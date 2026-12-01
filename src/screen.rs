@@ -154,20 +154,14 @@ fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Er
 }
 
 /// Entry and exit times of `dr + t dv` in an axis-aligned screening ellipsoid.
-///
 /// `axes` contains its three positive semi-axes. Times are ordered, may be negative,
 /// and coincide for tangency. Inputs are checked in order: `dr`, `dv`, `axes`.
-/// The discriminant uses `(sqrt(A) - |p x q|)(sqrt(A) + |p x q|)`;
-/// the roots use the stable quadratic form and their product `C / A`.
-///
+/// Factored cross-product discriminant and stable quadratic roots with product `C / A`.
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] named `"dr"` or `"dv"` for nonfinite components,
 /// or `"axes"` for nonfinite or nonpositive semi-axes. Returns [`Error::NoValue`]
 /// for a miss, zero relative velocity, or an unrepresentable intermediate or result.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_conjunction::screen::ellipsoid_entry_exit;
 /// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3])?, [1.0, 3.0]);
@@ -195,18 +189,13 @@ pub fn ellipsoid_entry_exit<T: Float>(
 }
 
 /// Duration of a straight relative path inside an axis-aligned screening ellipsoid.
-///
 /// Uses `2 sqrt(discriminant) / A` without subtracting the roots. Returns zero
 /// for a miss or tangency; `axes` contains the three positive semi-axes.
-///
 /// # Errors
-///
 /// Returns [`Error::InvalidInput`] for nonfinite `"dr"` or `"dv"`, or nonfinite
 /// or nonpositive `"axes"`, checked in that order. Returns [`Error::NoValue`]
 /// for zero relative velocity or an unrepresentable intermediate or result.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_conjunction::screen::ellipsoid_duration;
 /// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3])?, 4.0);

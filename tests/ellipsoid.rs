@@ -67,7 +67,7 @@ fn equal_axes_and_float_agreement() {
     for radius in [1_u16, 4, 10000] {
         for fraction in [0.0_f32, 0.25, 0.75, 1.0, 1.5] {
             let d = f32::from(radius);
-            let dr = [0.0, d * fraction, 0.0];
+            let dr = [-3.0 * d, d * fraction, 0.0];
             let dv = [2.0, 0.0, 0.0];
             let duration = ellipsoid_duration(dr, dv, [d; 3]).unwrap();
             let sphere = encounter_duration(d * fraction, 2.0, d).unwrap();
@@ -82,16 +82,4 @@ fn equal_axes_and_float_agreement() {
             }
         }
     }
-}
-
-#[test]
-fn sphere_and_root_difference() {
-    let dr = [-3.0_f64, 0.5, 0.0];
-    let dv = [2.0, 0.0, 0.0];
-    let axes = [1.0; 3];
-    let [entry, exit] = ellipsoid_entry_exit(dr, dv, axes).unwrap();
-    let duration = ellipsoid_duration(dr, dv, axes).unwrap();
-    let sphere = encounter_duration(0.5, 2.0, 1.0).unwrap();
-    assert!((duration - sphere).abs() <= 32.0 * f64::EPSILON * sphere);
-    assert!((duration - (exit - entry)).abs() <= 32.0 * f64::EPSILON * exit.abs());
 }
