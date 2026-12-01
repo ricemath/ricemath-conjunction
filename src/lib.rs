@@ -16,6 +16,17 @@
 //! module holds the description of the functions that a row writes; functions are called by
 //! their module path, for example `ricemath_conjunction::approach::closest_approach`.
 //!
+//! Root imports cover the complete public function API and its input types.
+//!
+//! ```
+//! use ricemath_conjunction::{
+//!     closest_approach, encounter_frame, encounter_plane, principal_2d, mahalanobis_2d,
+//!     pc_small_radius, normal_interval, normal_centred, pc_foster, pc_chan,
+//!     pc_max_small_radius, pc_equal_area_square, apsis_gap, encounter_duration,
+//!     State, Cov3, Encounter,
+//! };
+//! ```
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
