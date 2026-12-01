@@ -120,7 +120,7 @@ fn ellipsoid_path<T: Float>(
     dr: [T; 3],
     dv: [T; 3],
     axes: [T; 3],
-) -> Result<([T; 3], [T; 3], T), Error> {
+) -> Result<([T; 3], [T; 3], T, Option<T>), Error> {
     for x in dr {
         check_finite("dr", x)?;
     }
@@ -139,16 +139,15 @@ fn ellipsoid_path<T: Float>(
         return Err(no_value("the relative velocity is zero"));
     }
     // Rescale time before forming A: slow and fast paths do not square their speed.
-    Ok((p, [qx / speed, qy / speed, qz / speed], speed))
-}
-
-fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Error> {
+    let q = [qx / speed, qy / speed, qz / speed];
     let length = value(norm(cross(p, q)))?;
-    let speed = a.sqrt();
-    if length > speed {
-        return Ok(None);
-    }
-    Ok(Some(value(((speed - length) * (speed + length)).sqrt())?))
+    let magnitude = dot(q, q).sqrt();
+    let root = if length > magnitude {
+        None
+    } else {
+        Some(value(((magnitude - length) * (magnitude + length)).sqrt())?)
+    };
+    Ok((p, q, speed, root))
 }
 
 /// Entry and exit times of `dr + t dv` in an axis-aligned screening ellipsoid.
@@ -169,11 +168,10 @@ pub fn ellipsoid_entry_exit<T: Float>(
     dv: [T; 3],
     axes: [T; 3],
 ) -> Result<[T; 2], Error> {
-    let (p, q, speed) = ellipsoid_path(dr, dv, axes)?;
+    let (p, q, speed, root) = ellipsoid_path(dr, dv, axes)?;
     let a = dot(q, q);
     let b = value(dot(p, q))?;
-    let root =
-        ellipsoid_chord(p, q, a)?.ok_or_else(|| no_value("the path misses the ellipsoid"))?;
+    let root = root.ok_or_else(|| no_value("the path misses the ellipsoid"))?;
     let stable = -b - root.copysign(b);
     let (r1, r2) = if stable == T::ZERO {
         (T::ZERO, T::ZERO)
@@ -196,9 +194,9 @@ pub fn ellipsoid_entry_exit<T: Float>(
 /// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3]).unwrap(), 4.0);
 /// ```
 pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error> {
-    let (p, q, speed) = ellipsoid_path(dr, dv, axes)?;
+    let (_, q, speed, root) = ellipsoid_path(dr, dv, axes)?;
     let a = dot(q, q);
-    match ellipsoid_chord(p, q, a)? {
+    match root {
         Some(root) => value((T::TWO * root / a) / speed),
         None => Ok(T::ZERO),
     }
