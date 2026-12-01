@@ -15,6 +15,8 @@
 //! ```text
 //! apsis_gap:           q_i = a_i (1 - e_i),  Q_i = a_i (1 + e_i)
 //!                      gap = max(q1, q2) - min(Q1, Q2)
+//!                      one shell inside the other: gap = -2 a e of the inner orbit
+//!                      (q - Q of that orbit cancels when e is small)
 //!                      (gap > 0: the radial shells of the two orbits do not overlap; a pair
 //!                       with gap greater than the screening distance cannot meet)
 //! encounter_duration:  miss >= d: 0
@@ -37,7 +39,8 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 }
 
 /// The radial gap of the shells of two elliptic orbits: `max(q1, q2) - min(Q1, Q2)`, with
-/// `q = a (1 - e)` and `Q = a (1 + e)`.
+/// `q = a (1 - e)` and `Q = a (1 + e)`. When one shell lies inside the other, that difference
+/// is `-2 a e` of the inner orbit.
 ///
 /// A positive gap means the radial shells do not overlap. `a1` and `a2` are the semi-major
 /// axes; `e1` and `e2` are the eccentricities. Each `a` must be finite and greater than 0.
@@ -67,7 +70,15 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
     let apo1 = a1 * (T::ONE + e1);
     let q2 = a2 * (T::ONE - e2);
     let apo2 = a2 * (T::ONE + e2);
-    value(q1.max(q2) - apo1.min(apo2))
+    // q - Q of one orbit is -2 a e. The subtraction of the two radii cancels when e is small.
+    let gap = if q1 >= q2 && apo1 <= apo2 {
+        -(a1 * e1) * T::TWO
+    } else if q2 >= q1 && apo2 <= apo1 {
+        -(a2 * e2) * T::TWO
+    } else {
+        q1.max(q2) - apo1.min(apo2)
+    };
+    value(gap)
 }
 
 /// The time a straight relative path stays inside a screening sphere of radius `d`.
