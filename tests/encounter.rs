@@ -81,6 +81,10 @@ fn n<T: Float>(k: u16) -> T {
     T::from(k)
 }
 
+fn neg<T: Float>(k: u16) -> T {
+    T::ZERO - T::from(k)
+}
+
 fn q<T: Float>(num: u16, den: u16) -> T {
     T::from(num) / T::from(den)
 }
@@ -115,7 +119,7 @@ fn scenes<T: Float>() -> [Scene<T>; 4] {
     [
         Scene {
             s1: st(n(0), n(0), n(0), n(0), n(0), n(0)),
-            s2: st(n(10), n(3), n(0), -n(2), n(0), n(0)),
+            s2: st(n(10), n(3), n(0), neg(2), n(0), n(0)),
             c1: cv(n(4), -n(1), q(1, 2), n(2), q(1, 2), n(1)),
             c2: cv(n(2), q(1, 2), -q(1, 4), n(2), q(1, 2), n(2)),
         },
