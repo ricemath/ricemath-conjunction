@@ -26,8 +26,11 @@
 //! Each result through `crate::error::value`. The tolerance of the rows is `k = 32` times
 //! `eps` times the condition scale of the row.
 
-use crate::error::{Error, check_non_negative, check_positive, invalid, value};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_positive, invalid, no_value, value,
+};
 use crate::float::Float;
+use crate::vector::{cross, dot, norm};
 
 /// `e` finite, at least 0 and less than 1 (an elliptic eccentricity).
 fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
@@ -110,5 +113,98 @@ pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
         value(T::ZERO)
     } else {
         value(T::TWO * ((d - miss) * (d + miss)).sqrt() / speed)
+    }
+}
+
+struct EllipsoidPath<T> {
+    p: [T; 3],
+    q: [T; 3],
+    speed: T,
+    root: Option<T>,
+}
+
+fn ellipsoid_path<T: Float>(
+    dr: [T; 3],
+    dv: [T; 3],
+    axes: [T; 3],
+) -> Result<EllipsoidPath<T>, Error> {
+    for x in dr {
+        check_finite("dr", x)?;
+    }
+    for x in dv {
+        check_finite("dv", x)?;
+    }
+    for x in axes {
+        check_positive("axes", x)?;
+    }
+    let ([x, y, z], [vx, vy, vz], [a, b, c]) = (dr, dv, axes);
+    let p = [x / a, y / b, z / c];
+    let q = [vx / a, vy / b, vz / c];
+    let [qx, qy, qz] = q;
+    let speed = value(qx.abs().max(qy.abs()).max(qz.abs()))?;
+    if speed == T::ZERO {
+        return Err(no_value("the relative velocity is zero"));
+    }
+    // Rescale time before forming A: slow and fast paths do not square their speed.
+    let q = [qx / speed, qy / speed, qz / speed];
+    let length = value(norm(cross(p, q)))?;
+    let magnitude = dot(q, q).sqrt();
+    let root = if length > magnitude {
+        None
+    } else {
+        Some(value(((magnitude - length) * (magnitude + length)).sqrt())?)
+    };
+    Ok(EllipsoidPath { p, q, speed, root })
+}
+
+/// Entry and exit times of `dr + t dv` in an axis-aligned screening ellipsoid.
+/// `axes` contains its three positive semi-axes. Times are ordered, may be negative,
+/// and coincide for tangency. Inputs are checked in order: `dr`, `dv`, `axes`.
+/// Factored cross-product discriminant and stable quadratic roots with product `C / A`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"dr"` or `"dv"` for nonfinite components,
+/// or `"axes"` for nonfinite or nonpositive semi-axes. Returns [`Error::NoValue`]
+/// for a miss, zero relative velocity, or an unrepresentable intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::screen::ellipsoid_entry_exit;
+/// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3]).unwrap(), [1.0, 3.0]);
+/// ```
+pub fn ellipsoid_entry_exit<T: Float>(
+    dr: [T; 3],
+    dv: [T; 3],
+    axes: [T; 3],
+) -> Result<[T; 2], Error> {
+    let EllipsoidPath { p, q, speed, root } = ellipsoid_path(dr, dv, axes)?;
+    let a = dot(q, q);
+    let b = value(dot(p, q))?;
+    let root = root.ok_or_else(|| no_value("the path misses the ellipsoid"))?;
+    let stable = -b - root.copysign(b);
+    let (r1, r2) = if stable == T::ZERO {
+        (T::ZERO, T::ZERO)
+    } else {
+        let length = norm(p);
+        let c = (length - T::ONE) * (length + T::ONE);
+        (stable / a, c / stable)
+    };
+    Ok([value(r1.min(r2) / speed)?, value(r1.max(r2) / speed)?])
+}
+
+/// Duration of a straight relative path inside an axis-aligned screening ellipsoid.
+/// Uses `2 sqrt(discriminant) / A`; zero for a miss or tangency.
+/// # Errors
+/// Input errors as in [`ellipsoid_entry_exit`]; [`Error::NoValue`] for zero velocity
+/// or an unrepresentable intermediate or result.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::screen::ellipsoid_duration;
+/// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3]).unwrap(), 4.0);
+/// ```
+pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error> {
+    let EllipsoidPath { q, speed, root, .. } = ellipsoid_path(dr, dv, axes)?;
+    let a = dot(q, q);
+    match root {
+        Some(root) => value((T::TWO * root / a) / speed),
+        None => Ok(T::ZERO),
     }
 }
