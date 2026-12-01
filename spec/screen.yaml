@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: screen
 module: screen
-status: planned
+status: implemented
 row: SCREENING-FILTERS
 functions: [apsis_gap, encounter_duration]
 signatures: |
