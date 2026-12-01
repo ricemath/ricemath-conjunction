@@ -26,7 +26,9 @@
 //! Each result through `crate::error::value`. The tolerance of the rows is `k = 32` times
 //! `eps` times the condition scale of the row.
 
-use crate::error::{Error, check_finite, check_non_negative, check_positive, invalid, no_value, value};
+use crate::error::{
+    Error, check_finite, check_non_negative, check_positive, invalid, no_value, value,
+};
 use crate::float::Float;
 use crate::vector::{cross, dot, norm};
 
@@ -116,17 +118,27 @@ pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
 
 /// Validates inputs and returns normalized position, velocity, and its time scale.
 fn ellipsoid_path<T: Float>(
-    dr: [T; 3], dv: [T; 3], axes: [T; 3],
+    dr: [T; 3],
+    dv: [T; 3],
+    axes: [T; 3],
 ) -> Result<([T; 3], [T; 3], T), Error> {
-    for x in dr { check_finite("dr", x)?; }
-    for x in dv { check_finite("dv", x)?; }
-    for x in axes { check_positive("axes", x)?; }
+    for x in dr {
+        check_finite("dr", x)?;
+    }
+    for x in dv {
+        check_finite("dv", x)?;
+    }
+    for x in axes {
+        check_positive("axes", x)?;
+    }
     let ([x, y, z], [vx, vy, vz], [a, b, c]) = (dr, dv, axes);
     let p = [x / a, y / b, z / c];
     let q = [vx / a, vy / b, vz / c];
     let [qx, qy, qz] = q;
     let speed = value(qx.abs().max(qy.abs()).max(qz.abs()))?;
-    if speed == T::ZERO { return Err(no_value("the relative velocity is zero")); }
+    if speed == T::ZERO {
+        return Err(no_value("the relative velocity is zero"));
+    }
     // Rescale time before forming A: slow and fast paths do not square their speed.
     Ok((p, [qx / speed, qy / speed, qz / speed], speed))
 }
@@ -135,7 +147,9 @@ fn ellipsoid_path<T: Float>(
 fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Error> {
     let length = value(norm(cross(p, q)))?;
     let speed = a.sqrt();
-    if length > speed { return Ok(None); }
+    if length > speed {
+        return Ok(None);
+    }
     Ok(Some(value(((speed - length) * (speed + length)).sqrt())?))
 }
 
@@ -159,11 +173,16 @@ fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Er
 /// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3])?, [1.0, 3.0]);
 /// # Ok::<(), ricemath_conjunction::Error>(())
 /// ```
-pub fn ellipsoid_entry_exit<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<[T; 2], Error> {
+pub fn ellipsoid_entry_exit<T: Float>(
+    dr: [T; 3],
+    dv: [T; 3],
+    axes: [T; 3],
+) -> Result<[T; 2], Error> {
     let (p, q, speed) = ellipsoid_path(dr, dv, axes)?;
     let a = dot(q, q);
     let b = value(dot(p, q))?;
-    let root = ellipsoid_chord(p, q, a)?.ok_or_else(|| no_value("the path misses the ellipsoid"))?;
+    let root =
+        ellipsoid_chord(p, q, a)?.ok_or_else(|| no_value("the path misses the ellipsoid"))?;
     let stable = -b - root.copysign(b);
     let (r1, r2) = if stable == T::ZERO {
         (T::ZERO, T::ZERO)
