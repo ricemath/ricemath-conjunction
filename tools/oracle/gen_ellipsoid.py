@@ -15,11 +15,9 @@ def roots(args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf] | None:
     """Route O: high precision defining quadratic, without the Rust cross product."""
     p = [args[i] / args[i + 6] for i in range(3)]
     q = [args[i + 3] / args[i + 6] for i in range(3)]
-    a, b, c = (
-        sum(x * x for x in q),
-        sum(x * y for x, y in zip(p, q, strict=True)),
-        sum(x * x for x in p) - 1,
-    )
+    a = sum(x * x for x in q)
+    b = sum(x * y for x, y in zip(p, q, strict=True))
+    c = sum(x * x for x in p) - 1
     disc = b * b - a * c
     if a == 0 or disc < 0:
         return None
@@ -42,9 +40,7 @@ def cases() -> list[tuple[float, ...]]:
             (-3 * axes[0], miss * axes[1], 0, axes[0], 0, 0, *axes)
             for miss in [0, 0.5, 1 - 2**-30, 1, 1.01]
         )
-    rows.extend(
-        (0, 0.25, 0, speed, 0, 0, 1, 2, 3) for speed in [1e-20, 1e-9, 1e9, 1e20]
-    )
+    rows.extend((0, 0.25, 0, speed, 0, 0, 1, 2, 3) for speed in [1e-20, 1e-9, 1e9, 1e20])
     rows += [
         (2, 3, 4, -1, -2, -3, 5, 6, 7),
         (0, 0, 0, 1, 2, 3, 1, 2, 3),
@@ -139,20 +135,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
                     and abs(mp.mpf(float(reference)) - value) <= mp.mpf("1e-6") * bound
                 ):
                     x = repr(float(reference))
-            output.append(
-                "\t".join(
-                    [
-                        function,
-                        variant,
-                        " ".join(repr(float(v)) for v in args),
-                        err,
-                        o,
-                        condition,
-                        "32",
-                        x,
-                    ]
-                )
-            )
+            text = " ".join(repr(float(v)) for v in args)
+            output.append(f"{function}\t{variant}\t{text}\t{err}\t{o}\t{condition}\t32\t{x}")
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
         (
@@ -170,12 +154,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         "# error: InvalidInput:<name> (first invalid) or NoValue; variants 0/1: entry/exit",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
-    path = (
-        ROOT
-        / "tests"
-        / "data"
-        / ("ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv")
-    )
+    path = ROOT / "tests/data" / ("ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv")
     path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(header + output) + "\n", encoding="utf-8")
 
