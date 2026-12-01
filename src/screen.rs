@@ -116,7 +116,6 @@ pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
     }
 }
 
-/// Validates inputs and returns normalized position, velocity, and its time scale.
 fn ellipsoid_path<T: Float>(
     dr: [T; 3],
     dv: [T; 3],
@@ -143,7 +142,6 @@ fn ellipsoid_path<T: Float>(
     Ok((p, [qx / speed, qy / speed, qz / speed], speed))
 }
 
-/// The factored discriminant square root, or None for a path outside the ellipsoid.
 fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Error> {
     let length = value(norm(cross(p, q)))?;
     let speed = a.sqrt();
@@ -164,8 +162,7 @@ fn ellipsoid_chord<T: Float>(p: [T; 3], q: [T; 3], a: T) -> Result<Option<T>, Er
 /// # Examples
 /// ```
 /// use ricemath_conjunction::screen::ellipsoid_entry_exit;
-/// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3])?, [1.0, 3.0]);
-/// # Ok::<(), ricemath_conjunction::Error>(())
+/// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3]).unwrap(), [1.0, 3.0]);
 /// ```
 pub fn ellipsoid_entry_exit<T: Float>(
     dr: [T; 3],
@@ -189,17 +186,14 @@ pub fn ellipsoid_entry_exit<T: Float>(
 }
 
 /// Duration of a straight relative path inside an axis-aligned screening ellipsoid.
-/// Uses `2 sqrt(discriminant) / A` without subtracting the roots. Returns zero
-/// for a miss or tangency; `axes` contains the three positive semi-axes.
+/// Uses `2 sqrt(discriminant) / A`; zero for a miss or tangency.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite `"dr"` or `"dv"`, or nonfinite
-/// or nonpositive `"axes"`, checked in that order. Returns [`Error::NoValue`]
-/// for zero relative velocity or an unrepresentable intermediate or result.
+/// Input errors as in [`ellipsoid_entry_exit`]; [`Error::NoValue`] for zero velocity
+/// or an unrepresentable intermediate or result.
 /// # Examples
 /// ```
 /// use ricemath_conjunction::screen::ellipsoid_duration;
-/// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3])?, 4.0);
-/// # Ok::<(), ricemath_conjunction::Error>(())
+/// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3]).unwrap(), 4.0);
 /// ```
 pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error> {
     let (p, q, speed) = ellipsoid_path(dr, dv, axes)?;
