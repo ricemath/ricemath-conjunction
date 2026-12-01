@@ -188,8 +188,7 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
         } else {
             z.erfc() - T::TWO * tail
         };
-        let derivative = T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI
-            * (-(x * x) * T::HALF).exp();
+        let derivative = T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * (-(x * x) * T::HALF).exp();
         let ratio = residual / derivative;
         let step = ratio / (T::ONE - x * ratio * T::HALF);
         x = x + step;
@@ -197,7 +196,9 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
             return value(if q > T::HALF { -x } else { x });
         }
     }
-    Err(no_value("normal upper quantile did not converge in eight steps"))
+    Err(no_value(
+        "normal upper quantile did not converge in eight steps",
+    ))
 }
 
 /// The standard normal quantile `Phi(x) = p`, by upper-tail symmetry.
