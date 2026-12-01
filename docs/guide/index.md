@@ -33,7 +33,7 @@ The groups below follow [README: What you can compute](../../README.md#what-you-
 | Question or search terms | Public function(s) | Guide |
 |---|---|---|
 | When is time of closest approach, TCA, or minimum separation? What is relative speed? | `closest_approach` | [Closest approach](closest-approach-and-encounter-plane.md) |
-| How do I build an encounter frame or B-plane axes and project position covariance? | `encounter_frame`, `encounter_plane` | [Encounter plane](closest-approach-and-encounter-plane.md) |
+| How do I build an encounter frame with axes normal to relative velocity and project position covariance? | `encounter_frame`, `encounter_plane` | [Encounter plane](closest-approach-and-encounter-plane.md) |
 | How do I integrate collision probability, Pc, over a hard-body disk with Foster's method? | `pc_foster` | [Disk Pc](collision-probability-foster-chan-square.md) |
 | How do I use Chan's series or an equal-area square estimate? | `pc_chan`, `pc_equal_area_square` | [Approximate Pc models](collision-probability-foster-chan-square.md) |
 | What are the covariance ellipse principal axes, eigenvalues, and orientation? | `principal_2d` | [Covariance axes](covariance-principal-axes-and-mahalanobis-distance.md) |
