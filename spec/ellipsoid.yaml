@@ -8,17 +8,9 @@ fixture: ../data/ellipsoid.tsv ellipsoid_duration
 formula: "p = dr / axes; q = dv / axes; A = q.q; B = p.q; C = p.p - 1; disc = (sqrt(A) - |p x q|)(sqrt(A) + |p x q|); stable roots; duration = 2 sqrt(disc) / A."
 range_note: "Finite dr and dv; finite positive axes. NoValue for stationary paths; a miss gives NoValue for roots and zero duration. Times may be negative; tangency gives equal times. Velocity is rescaled before forming A to avoid squaring extreme speeds."
 citations:
-  - source: "The defining relations of linear motion and an ellipsoid; no source text read."
-    locator: missing
-    read: none
+  - {source: "Defining relations of linear motion and an ellipsoid; no source text read.", locator: missing, read: none}
 validation:
-  - route: O
-    what: "mpmath defining quadratic at 60 digits; independent polyroots route S; condition scales at 40 digits; k = 32. Both typed data files, errors included, replayed by replay_f64 and replay_f32."
-    test: tests/ellipsoid.rs
-  - route: X
-    what: "numpy.roots in float64, checked against route O before inclusion."
-    test: tests/ellipsoid.rs
-  - route: P
-    what: "equal_axes_and_float_agreement check spherical equivalence, root differences, and agreement of f32 with f64."
-    test: tests/ellipsoid.rs
+  - {route: O, what: "mpmath quadratic at 60 digits, polyroots cross-check; condition scale at 40 digits; k = 32; replay_oracles tests both types and errors.", test: tests/ellipsoid.rs}
+  - {route: X, what: "numpy.roots in float64 checked against O, replayed by replay_oracles.", test: tests/ellipsoid.rs}
+  - {route: P, what: "equal_axes_and_float_agreement: sphere equivalence, root differences, f32/f64 agreement.", test: tests/ellipsoid.rs}
 types: [f32, f64]
