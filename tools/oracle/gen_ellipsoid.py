@@ -30,9 +30,7 @@ def roots(args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf] | None:
 def result(args: list[mp.mpf], variant: str) -> mp.mpf:
     """Return one defining result, including the zero duration of a miss."""
     r = roots(args)
-    if r is None:
-        return mp.mpf(0)
-    return r[1] - r[0] if variant == "-" else r[int(variant)]
+    return mp.mpf(0) if r is None else r[1] - r[0] if variant == "-" else r[int(variant)]
 
 
 def cases() -> list[tuple[float, ...]]:
@@ -53,7 +51,7 @@ def cases() -> list[tuple[float, ...]]:
         (2, 0, 0, 0, 0, 0, 1, 2, 3),
     ]
     for i, bad in ((0, float("nan")), (3, float("nan")),
-                   (5, -float("inf")), (6, float("nan")), 
+                   (5, -float("inf")), (6, float("nan")),
                    (8, -float("inf")), (6, 0.0), (8, -1.0)):
         row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
         row[i] = bad
@@ -97,9 +95,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             xroots = sorted(np.roots([float(x) for x in coeff]))
         results = []
         for variant in ("0", "1", "-"):
-            err = error
-            if err == "-" and (stationary or (r is None and variant != "-")):
-                err = "NoValue"
+            absent = stationary or (r is None and variant != "-")
+            err = "NoValue" if error == "-" and absent else error
             o, condition, x = "-", "-", "-"
             if err == "-":
                 value, bound = result(args, variant), scale(args, variant)
