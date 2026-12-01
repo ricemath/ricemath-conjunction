@@ -5,14 +5,10 @@ use ricemath_conjunction::{Error, Float};
 
 fn replay<T: Float + core::str::FromStr>(data: &str) {
     let mut counts = [0; 3];
-    for line in data
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("args"))
-    {
+    for line in data.lines().filter(|l| !l.starts_with('#')) {
         let mut columns = line.split('\t');
-        let args: Vec<T> = columns
-            .next()
-            .unwrap()
+        let input = columns.next().unwrap();
+        let args: Vec<T> = input
             .split_whitespace()
             .map(|s| s.parse().ok().unwrap())
             .collect();
@@ -28,13 +24,14 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             let fields: Vec<_> = expected.split_whitespace().collect();
             let [error, oracle, scale, cross]: [&str; 4] = fields.try_into().unwrap();
             if error != "-" {
-                match result {
-                    Err(Error::InvalidInput { name, .. }) => {
-                        assert_eq!(error, format!("InvalidInput:{name}"));
+                let actual = match result.unwrap_err() {
+                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                    other => {
+                        assert!(matches!(other, Error::NoValue { .. }));
+                        "NoValue".into()
                     }
-                    Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
-                    _ => assert_eq!(format!("unexpected result {result:?}: {line}"), error),
-                }
+                };
+                assert_eq!(error, actual, "{line}");
                 continue;
             }
             let y = result.unwrap().to_f64();
@@ -54,11 +51,8 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_oracles() {
     replay::<f64>(include_str!("data/ellipsoid.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/ellipsoid_f32.tsv"));
 }
 

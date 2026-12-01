@@ -9,9 +9,6 @@ from importlib.metadata import version
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from formulas import dot, mp, np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
 def coefficients(args: list[mp.mpf]) -> list[mp.mpf]:
     """Quadratic coefficients shared by the independent root solvers."""
     p = [args[i] / args[i + 6] for i in range(3)]
@@ -78,7 +75,7 @@ def scale(args: list[mp.mpf], variant: str) -> mp.mpf:
 
 def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     """Write typed rows, checking route S and retaining trustworthy route X values."""
-    output, checked, worst = [], 0, mp.mpf(0)
+    output = []
     for row in cases():
         args = [mp.mpf(float(dtype(x))) for x in row]
         error = "-"
@@ -94,9 +91,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             raw = mp.polyroots(coeff, maxsteps=1000, extraprec=200)
             assert all(abs(mp.im(z)) <= mp.mpf("1e-25") * (1 + abs(z)) for z in raw)
             s = sorted(mp.re(z) for z in raw)
-            worst = max(worst, *(abs(x-y)/(1+abs(x)) for x, y in zip(r, s, strict=True)))
-            assert worst <= mp.mpf("1e-25")
-            checked += 1
+            assert all(abs(x-y) <= mp.mpf("1e-25") * (1+abs(x))
+                       for x, y in zip(r, s, strict=True))
             xroots = sorted(np.roots([float(x) for x in coeff]))
         results = []
         for variant in ("0", "1", "-"):
@@ -119,18 +115,17 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         output.append(" ".join(repr(float(v)) for v in args) + "\t" + "\t".join(results))
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
-        f"# generator: tools/oracle/gen_ellipsoid.py 1.1; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; date {date}",
+        (f"# generator: tools/oracle/gen_ellipsoid.py 1.1; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; date {date}"),
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
-        "# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
-        "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality",
+        ("# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
+        "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality"),
         "# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O",
-        f"# S: mpmath.polyroots; {checked} cases; max relative difference {float(worst):.3g}",
-        "# result columns: error o scale x; InvalidInput:<name> (first invalid) or NoValue",
-        "args\tentry\texit\tduration",
+        "# S: polyroots checked at 1e-25 relative; columns: args, entry, exit, duration; "
+        "result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue",
     ]
-    path = ROOT / "tests/data" / ("ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv")
-    path.parent.mkdir(exist_ok=True)
+    name = "ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv"
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
     path.write_text("\n".join(header + output) + "\n", encoding="utf-8")
 
 
