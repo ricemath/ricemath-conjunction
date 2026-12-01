@@ -35,7 +35,7 @@ def cases(dtype: type) -> list[float]:
     """Tail probabilities, midpoint neighbors and upper endpoint neighbors."""
     tiny = [1e-38, 1e-35, 1e-30, 1e-25] if dtype == np.float32 else [
         1e-300, 1e-250, 1e-200, 1e-150, 1e-100, 1e-50]
-    return tiny + [1e-20, 1e-16, 1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.05,
+    return [*tiny, 1e-20, 1e-16, 1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.05,
                    0.1, 0.2, 0.249999, 0.25, 0.250001, 0.3, 0.4, 0.4999,
                    float(np.nextafter(dtype(0.5), dtype(0))), 0.5,
                    float(np.nextafter(dtype(0.5), dtype(1))), 0.5001, 0.6,
@@ -71,7 +71,8 @@ def rows(dtype: type) -> tuple[list[str], mp.mpf]:
                 discrepancy = abs(o-secondary(name, a))/scale
                 largest = max(largest, discrepancy)
                 if discrepancy > mp.mpf("1e-50"):
-                    raise ValueError("O/S disagree")
+                    message = "O/S disagree"
+                    raise ValueError(message)
             x = special.ndtr(-arg) if tail else special.ndtri(arg)
             x = -x if name == "normal_upper_quantile" else x
             xtext = repr(float(x)) if abs(mp.mpf(float(x))-o) <= mp.mpf("1e-6")*scale else "-"
@@ -91,12 +92,16 @@ def main() -> None:
     root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         data, largest = rows(dtype)
-        header = [f"# generator: tools/oracle/gen_quantile.py 1.0; python {platform.python_version()}, "
-                  f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}",
+        versions = (f"python {platform.python_version()}, mpmath {mp.__version__}, "
+                    f"numpy {np.__version__}, scipy {scipy.__version__}")
+        header = [f"# generator: tools/oracle/gen_quantile.py 1.0; {versions}; date {date}",
                   f"# type: {dtype.__name__}; O/S at 60 digits; inputs and O rounded to type",
-                  "# O: |y-o| <= k*eps*scale; scale=|O|+|a*dO/da|, central differences at 40 digits, "
-                  "relative step 1e-12 (smaller endpoint distance for inverses); k=32 tail, 64 inverse",
-                  "# scale zero requires exact O; underflow bounds evaluated in f64; infinite inputs use scale=|O|",
+                  ("# O: |y-o| <= k*eps*scale; scale=|O|+|a*dO/da|; "
+                   "central differences at 40 digits, relative step 1e-12 "
+                   "(smaller endpoint distance for inverses); k=32 tail, 64 inverse"),
+                  ("# scale zero requires exact O; underflow bounds evaluated in f64; "
+                   "infinite inputs use scale=|O|"),
+                  "# f32/f64 comparison also allows half the smallest subnormal of the type",
                   "# X: |y-x| <= k*eps*scale+|x-o|; omit X farther than 1e-6*scale from O",
                   f"# S: inverse log-CDF findroot; largest |O-S|/scale = {float(largest):.3g}",
                   "# errors: InvalidInput:<argument>; eps=2^-52 (f64), 2^-23 (f32)",

@@ -29,7 +29,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         if error != "-" {
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"))
+                    assert_eq!(error, format!("InvalidInput:{name}"));
                 }
                 other => panic!("{line}: {other:?}"),
             }
