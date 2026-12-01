@@ -3,7 +3,7 @@
 # route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O at 40 digits, relative step 1e-12); a row with scale 0 must give o exactly
 # route X: |y - x| <= k * eps * scale + |x - o| where x is given (x farther than 1e-6 scale from o is dropped: 0 values dropped)
 # route S (f64 inputs only): 0 cases, largest |o - s| / scale = 0.0
-# cases left out (a result below 1e-290 in f64 or 1e-30 in f32, an angle within 1e-6 of +-pi/2, or a scale above the largest value of the type): 0
+# cases left out (a result below 1e-290 in f64 or 1e-30 in f32, an angle within 1e-6 of +-pi/2, or a scale above the largest value of the type): 1
 # error: InvalidInput:<name> (the first input that fails its check) or NoValue
 function	variant	args	error	o	scale	k	x
 rtn_frame	x_x	7000.0 0.0 0.0 0.0 7.5 0.0	-	1.0	1.0	64	1.0
@@ -317,6 +317,7 @@ cov_rtn_to_inertial	zz	30800.0 1612.0 -954.0 2.299999952316284 4.0 1.79999995231
 cov_rtn_to_inertial	xx	0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_rtn_to_inertial	xx	1.0 2.0 3.0 1.0 2.0 3.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_rtn_to_inertial	xx	1.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
+cov_rtn_to_inertial	xx	1.0 1.0 1.0 -1.0 2.0 0.0 inf inf inf inf inf inf	InvalidInput:c	-	-	-	-
 cov_rtn_to_inertial	xx	0.0 0.0 0.0 0.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 1.0	InvalidInput:c	-	-	-	-
 cov_rtn_to_inertial	xx	nan nan nan nan nan nan inf inf inf inf inf inf	InvalidInput:s	-	-	-	-
 cov_rtn_to_inertial	xx	nan 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
@@ -473,6 +474,8 @@ cov_inertial_to_rtn	zz	30800.0 1612.0 -954.0 2.299999952316284 4.0 1.79999995231
 cov_inertial_to_rtn	xx	0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_inertial_to_rtn	xx	1.0 2.0 3.0 1.0 2.0 3.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_inertial_to_rtn	xx	1.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
+cov_inertial_to_rtn	xx	1.0 1.0 1.0 -1.0 2.0 0.0 1.6999999760721821e+38 1.6999999760721821e+38 1.6999999760721821e+38 1.6999999760721821e+38 1.6999999760721821e+38 1.6999999760721821e+38	NoValue	-	-	-	-
+cov_inertial_to_rtn	xx	1.0 1.0 1.0 -1.0 2.0 0.0 inf inf inf inf inf inf	InvalidInput:c	-	-	-	-
 cov_inertial_to_rtn	xx	0.0 0.0 0.0 0.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 1.0	InvalidInput:c	-	-	-	-
 cov_inertial_to_rtn	xx	nan nan nan nan nan nan inf inf inf inf inf inf	InvalidInput:s	-	-	-	-
 cov_inertial_to_rtn	xx	nan 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
