@@ -181,6 +181,11 @@ fn ellipsoid_path<T: Float>(
 /// `axes` contains its three positive semi-axes. Times are ordered, may be negative,
 /// and coincide for tangency. Inputs are checked in order: `dr`, `dv`, `axes`.
 /// Factored cross-product discriminant and stable quadratic roots with product `C / A`.
+///
+/// # Usage
+/// Supply relative position, relative velocity and ellipsoid semi-axes in the
+/// same axes and consistent units. Times are relative to the supplied position epoch.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"dr"` or `"dv"` for nonfinite components,
 /// or `"axes"` for nonfinite or nonpositive semi-axes. Returns [`Error::NoValue`]
@@ -190,6 +195,10 @@ fn ellipsoid_path<T: Float>(
 /// use ricemath_conjunction::screen::ellipsoid_entry_exit;
 /// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3]).unwrap(), [1.0, 3.0]);
 /// ```
+///
+/// # See also
+/// - [`ellipsoid_duration`]: time inside the ellipsoid, including zero for a miss.
+/// - [`encounter_duration`]: duration for a spherical screening region.
 pub fn ellipsoid_entry_exit<T: Float>(
     dr: [T; 3],
     dv: [T; 3],
@@ -212,6 +221,11 @@ pub fn ellipsoid_entry_exit<T: Float>(
 
 /// Duration of a straight relative path inside an axis-aligned screening ellipsoid.
 /// Uses `2 sqrt(discriminant) / A`; zero for a miss or tangency.
+///
+/// # Usage
+/// Supply relative position, velocity and positive semi-axes in the same axes.
+/// The duration covers the entire straight path, including times before the epoch.
+///
 /// # Errors
 /// Input errors as in [`ellipsoid_entry_exit`]; [`Error::NoValue`] for zero velocity
 /// or an unrepresentable intermediate or result.
@@ -220,6 +234,10 @@ pub fn ellipsoid_entry_exit<T: Float>(
 /// use ricemath_conjunction::screen::ellipsoid_duration;
 /// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3]).unwrap(), 4.0);
 /// ```
+///
+/// # See also
+/// - [`ellipsoid_entry_exit`]: the two boundary times for an intersecting path.
+/// - [`encounter_duration`]: duration for a spherical screening region.
 pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error> {
     let EllipsoidPath { q, speed, root, .. } = ellipsoid_path(dr, dv, axes)?;
     let a = dot(q, q);
