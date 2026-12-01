@@ -37,7 +37,9 @@ def tokens_of(text: str) -> list[tuple[str, int]]:
                 offset += boundary.end()
             if depth:
                 break
-        elif (lexeme.startswith("///") and not lexeme.startswith("////")) or not lexeme.startswith("//"):
+        elif (
+            lexeme.startswith("///") and not lexeme.startswith("////")
+        ) or not lexeme.startswith("//"):
             tokens.append((lexeme, match.start()))
     return tokens
 
