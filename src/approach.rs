@@ -54,8 +54,15 @@ fn fallback_x<T: Float>(y: [T; 3]) -> [T; 3] {
 /// The closest approach of two objects whose relative motion is linear: the time after the
 /// epoch, the miss distance and the relative speed.
 ///
-/// `s1` and `s2` are the states of the two objects at the same epoch in one frame. Method in
-/// the module doc.
+/// # Usage
+///
+/// Use this for the closest separation on a straight relative path; use
+/// [`crate::encounter_plane`] when you also need a projected covariance.
+/// Both states must be finite, at one epoch in one inertial frame.
+/// Positions use one length unit `L`, velocities `L / t`; results use `t`, `L`, `L / t`.
+/// Equal velocities have no single closest-approach time. A negative time is allowed:
+/// it locates the closest approach before the epoch, not a future conjunction.
+/// Do not mix metres and kilometres or treat this as orbit propagation.
 ///
 /// # Errors
 ///
@@ -63,16 +70,22 @@ fn fallback_x<T: Float>(y: [T; 3]) -> [T; 3] {
 /// [`Error::NoValue`] when the relative velocity is zero (no single time of closest approach)
 /// or a result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::State;
-/// use ricemath_conjunction::approach::closest_approach;
+/// use ricemath_conjunction::closest_approach;
 /// let s1 = State { r: [0.0_f64, 0.0, 0.0], v: [0.0, 0.0, 0.0] };
 /// let s2 = State { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
 /// let a = closest_approach(s1, s2).unwrap();
 /// assert_eq!((a.t, a.miss, a.speed), (5.0, 3.0, 2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::encounter_frame`]: orientation of the encounter axes.
+/// - [`crate::encounter_plane`]: miss point and projected combined covariance.
+/// - [`crate::encounter_duration`]: time spent inside a screening sphere.
 pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach<T>, Error> {
     let (dr, dv, speed) = relative(&s1, &s2)?;
     let u = div(dv, speed);
@@ -84,24 +97,35 @@ pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach
 /// The encounter frame of two objects: `y` along the relative velocity, `x` along the miss
 /// vector, `z = x x y`.
 ///
-/// `s1` and `s2` are the states of the two objects at the same epoch in one frame. Method and
-/// the rule for a zero miss vector in the module doc.
+/// # Usage
+///
+/// Use this for encounter axes; use [`crate::closest_approach`] for time and distance,
+/// or [`crate::encounter_plane`] to project position covariances as well.
+/// Both states must be finite, at one epoch in one inertial frame, with distinct velocities.
+/// Use one length unit `L` for positions and `L / t` for velocities; output axes are unit vectors.
+/// `y` follows `v2 - v1`; the encounter plane uses `x` and `z`, not `x` and `y`.
+/// A zero miss is allowed and uses the deterministic fallback in the module doc.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"s1"` or `"s2"` when a part of that state is not finite;
 /// [`Error::NoValue`] when the relative velocity is zero or an intermediate value is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::State;
-/// use ricemath_conjunction::approach::encounter_frame;
+/// use ricemath_conjunction::encounter_frame;
 /// let s1 = State { r: [0.0_f64, 0.0, 0.0], v: [0.0, 0.0, 0.0] };
 /// let s2 = State { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
 /// let f = encounter_frame(s1, s2).unwrap();
 /// assert_eq!((f.x, f.y, f.z), ([0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::closest_approach`]: closest time, miss distance and relative speed.
+/// - [`crate::encounter_plane`]: projects covariances onto these axes.
 pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error> {
     let (dr, dv, speed) = relative(&s1, &s2)?;
     let y = div(dv, speed);

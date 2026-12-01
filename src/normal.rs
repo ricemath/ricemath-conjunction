@@ -68,22 +68,34 @@ fn mass<T: Float>(lo: T, hi: T, c: T, h: T) -> Result<T, Error> {
 /// The probability `Phi(hi) - Phi(lo)` that a standard normal variable is between `lo` and
 /// `hi`.
 ///
-/// `lo` and `hi` may be infinite. Method in the module doc.
+/// # Usage
+///
+/// Use this for standard normal mass given lower and upper bounds; use
+/// [`crate::normal_centred`] when the centre and half width are already known.
+/// Bounds are dimensionless standard-normal coordinates, not physical lengths.
+/// Require `hi >= lo` and neither bound NaN; infinite bounds are allowed.
+/// Equal bounds return zero. Standardize physical bounds by their mean and deviation first.
+/// For a very short interval, avoid forming two nearly equal bounds from a centre and width.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"lo"` or `"hi"` when it is `NaN`, `"hi"` when `hi < lo`;
 /// [`Error::NoValue`] when the result is not finite (it does not occur for valid inputs).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_conjunction::normal::normal_interval;
+/// use ricemath_conjunction::normal_interval;
 /// assert_eq!(normal_interval(f64::NEG_INFINITY, f64::INFINITY).unwrap(), 1.0);
 /// assert_eq!(normal_interval(0.0_f64, f64::INFINITY).unwrap(), 0.5);
 /// let p = normal_interval(-1.0_f64, 1.0).unwrap();
 /// assert!((p - 0.682_689_492_137_085_9).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::normal_centred`]: accepts centre and half width without subtracting near bounds.
+/// - [`crate::pc_equal_area_square`]: multiplies two standardized normal masses.
 pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
     if lo.is_nan() {
         return Err(invalid("lo", "must not be NaN"));
@@ -108,7 +120,14 @@ pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
 /// The probability `Phi(centre + half) - Phi(centre - half)` that a standard normal variable is
 /// within `half` of `centre`.
 ///
-/// Method in the module doc (the series uses `centre` and `half` directly).
+/// # Usage
+///
+/// Use this when a standard normal interval is specified by its centre and half width;
+/// use [`crate::normal_interval`] for existing bounds or infinite endpoints.
+/// `centre` must be finite; `half` must be finite and nonnegative. Both are dimensionless
+/// standard-normal coordinates. Zero half width returns zero.
+/// Pass half the full interval width, not the full width; standardize physical inputs first.
+/// Giving the half width directly preserves short intervals that near-equal bounds would lose.
 ///
 /// # Errors
 ///
@@ -116,15 +135,21 @@ pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
 /// less than 0; [`Error::NoValue`] when the result is not finite (it does not occur for valid
 /// inputs).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_conjunction::normal::{normal_centred, normal_interval};
+/// use ricemath_conjunction::{normal_centred, normal_interval};
 /// assert_eq!(normal_centred(0.0_f64, 0.0).unwrap(), 0.0);
 /// let a = normal_centred(0.5_f64, 0.25).unwrap();
 /// let b = normal_interval(0.25_f64, 0.75).unwrap();
 /// assert!((a - b).abs() <= 4.0 * f64::EPSILON * b);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::normal_interval`]: interval mass from lower and upper bounds, including infinity.
+/// - [`crate::pc_foster`]: uses centred normal masses for disk chords.
+/// - [`crate::pc_equal_area_square`]: uses centred normal masses for square sides.
 pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
     check_finite("centre", centre)?;
     check_non_negative("half", half)?;
