@@ -1,15 +1,6 @@
 //! The probability of collision by the Chan series: the probability of the equal-area
 //! isotropic model, a series of Poisson weights and regularized incomplete gamma functions.
 //!
-//! Status: planned. Row `CHAN-PC` writes this module and its test file `tests/chan.rs`, and sets
-//! `status: implemented` in `spec/chan.yaml`. Nothing else is in this file yet.
-//!
-//! Function to write (keep the signature exactly):
-//!
-//! ```text
-//! pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
-//! ```
-//!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `pc_chan`
 //! (variant `-`; arguments `xm zm sxx sxz szz r`).
 //!
@@ -38,3 +29,87 @@
 //! `crate::error::value`. Each term is computed from logarithms, so no term overflows or
 //! underflows before the product. The series is converged, not cut after a fixed number of
 //! terms. The tolerance of the rows is `k = 128` times `eps` times the condition scale.
+
+use crate::error::{Error, check_encounter, check_positive, value};
+use crate::float::Float;
+use crate::gauss2::mahalanobis;
+use crate::types::Encounter;
+
+/// The collision probability of the equal-area isotropic model, summed to convergence.
+///
+/// With `u = r^2 / sqrt(det(C))` and `v = m^T C^-1 m`, this is
+/// `sum_m exp(-v/2) (v/2)^m / m! * P(m + 1, u/2)`, where `P` is the
+/// regularized lower incomplete gamma function. The encounter fields must be finite,
+/// its covariance positive definite, and `r` finite and greater than zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid encounter field, then the radius
+/// `"r"`. [`Error::NoValue`] indicates a nonfinite computed value.
+/// [`Error::NoConvergence`] indicates that the gamma series exceeded 100000 terms
+/// or the Poisson mixture exceeded `2^20` terms without meeting its stop rule.
+///
+/// # Example
+///
+/// At zero miss and unit covariance, the result is `1 - exp(-r^2 / 2)`.
+///
+/// ```
+/// use ricemath_conjunction::Encounter;
+/// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// let p = ricemath_conjunction::chan::pc_chan(e, 1.0).unwrap();
+/// assert!((p - (-libm::expm1(-0.5))).abs() < 1e-15);
+/// ```
+pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    let det = e.sxx * e.szz - e.sxz * e.sxz;
+    let y = value(r * r / (T::TWO * det.sqrt()))?;
+    let d = mahalanobis(&e);
+    let x = value(d * d / T::TWO)?;
+    if x == T::ZERO {
+        return value(-(-y).exp_m1());
+    }
+    let log_x = x.ln();
+    let log_y = y.ln();
+    let mut sum = T::ZERO;
+    let mut upper = T::ZERO;
+    let mut m = T::ZERO;
+    for _ in 0..1_048_576 {
+        let shape = m + T::ONE;
+        let gamma = if y < m + T::TWO {
+            lower_gamma(shape, y, log_y)?
+        } else {
+            upper = upper + (-y + m * log_y - shape.ln_gamma()).exp();
+            T::ONE - upper
+        };
+        let weight = (-x + m * log_x - shape.ln_gamma()).exp();
+        let term = weight * gamma;
+        sum = sum + term;
+        if shape >= T::TWO * x && term <= T::EPSILON * sum / T::TWO {
+            return Ok(value(sum)?.min(T::ONE));
+        }
+        m = shape;
+    }
+    Err(Error::NoConvergence {
+        reason: "the Chan Poisson mixture",
+    })
+}
+
+/// The lower gamma series for shape `m + 1`, used when `y < m + 2`.
+fn lower_gamma<T: Float>(shape: T, y: T, log_y: T) -> Result<T, Error> {
+    let mut term = T::ONE;
+    let mut sum = T::ONE;
+    let mut denominator = shape;
+    for _ in 0..100_000 {
+        denominator = denominator + T::ONE;
+        term = term * y / denominator;
+        sum = sum + term;
+        if term <= T::EPSILON * sum {
+            let factor = (-y + shape * log_y - (shape + T::ONE).ln_gamma()).exp();
+            return value(factor * sum);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "the Chan lower incomplete gamma series",
+    })
+}

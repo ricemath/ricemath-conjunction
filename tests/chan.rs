@@ -29,8 +29,7 @@ fn last<T: Float>(a: &[T]) -> Result<T, Error> {
 }
 
 fn replay_all<T: Float + core::str::FromStr>() -> (usize, usize) {
-    let report = common::replay::<T, _>("pc_chan", |_, _, a| pc_chan(enc(a)?, last(a)?))
-        .unwrap();
+    let report = common::replay::<T, _>("pc_chan", |_, _, a| pc_chan(enc(a)?, last(a)?)).unwrap();
     (report.rows, report.error_rows)
 }
 
@@ -115,8 +114,15 @@ fn radius_and_miss_monotonicity() {
     }
     previous = pc_chan(e, 0.5).unwrap();
     for scale in [2.0, 3.0, 4.0] {
-        let p = pc_chan(Encounter { xm: scale * e.xm, zm: scale * e.zm, ..e }, 0.5)
-            .unwrap();
+        let p = pc_chan(
+            Encounter {
+                xm: scale * e.xm,
+                zm: scale * e.zm,
+                ..e
+            },
+            0.5,
+        )
+        .unwrap();
         assert!(p < previous);
         previous = p;
     }
@@ -126,7 +132,10 @@ fn radius_and_miss_monotonicity() {
 #[test]
 fn invalid_radius_and_input_order() {
     let e = encounter::<f64>();
-    assert!(matches!(pc_chan(e, -1.0), Err(Error::InvalidInput { name: "r", .. })));
+    assert!(matches!(
+        pc_chan(e, -1.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
     assert!(matches!(
         pc_chan(Encounter { xm: f64::NAN, ..e }, -1.0),
         Err(Error::InvalidInput { name: "xm", .. })
