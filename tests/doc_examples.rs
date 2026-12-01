@@ -34,18 +34,21 @@ fn readme_indexes_every_root_function() {
     }
 }
 
-// Given the first four README guides, when their Rust blocks are read, then each has an exact test body.
+// Given the guide pages, when their Rust blocks are read, then each has an exact test body.
 #[test]
 fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::Error>> {
     let tests = include_str!("doc_examples.rs");
-    for page in [
-        "closest-approach-and-encounter-plane",
-        "collision-probability-foster-chan-square",
-        "covariance-principal-axes-and-mahalanobis-distance",
-        "normal-interval-probability",
-    ] {
-        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
-        let guide = std::fs::read_to_string(path)?;
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let page = path
+            .file_stem()
+            .and_then(|name| name.to_str())
+            .ok_or("invalid page name")?;
+        let guide = std::fs::read_to_string(&path)?;
         let mut blocks = 0;
         for (index, tail) in guide.split("```rust\n").skip(1).enumerate() {
             blocks += 1;
@@ -69,7 +72,71 @@ fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::E
                 "example drift: {name}"
             );
         }
-        assert!(blocks > 0, "missing Rust example in {page}");
+        assert!(
+            blocks > 0 || page == "index",
+            "missing Rust example in {page}"
+        );
+    }
+    Ok(())
+}
+
+// Given README task groups, when opening the index, then each has a page and a question mapping.
+#[test]
+fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let (_, questions) = index
+        .split_once("## Which function do I need?")
+        .ok_or("missing question map")?;
+    let readme = include_str!("../README.md");
+    let (_, groups) = readme
+        .split_once("## What you can compute")
+        .ok_or("missing task groups")?;
+    let (groups, _) = groups
+        .split_once("## Install")
+        .ok_or("missing install heading")?;
+    for group in groups.lines().filter(|line| line.starts_with("- [")) {
+        let (_, tail) = group
+            .split_once("](docs/guide/")
+            .ok_or("missing task guide link")?;
+        let (page, _) = tail.split_once(')').ok_or("unclosed guide link")?;
+        assert!(
+            root.join("docs/guide").join(page).is_file(),
+            "missing {page}"
+        );
+        let link = format!("]({page})");
+        assert!(index.contains(&link), "unindexed {page}");
+        assert!(questions.contains(&link), "no question mapping for {page}");
+    }
+    Ok(())
+}
+
+// Given README and all guides, when resolving Markdown links, then every target stays in the repository and exists.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for tail in text.split("](").skip(1) {
+            let (target, _) = tail.split_once(')').ok_or("unclosed Markdown link")?;
+            let target = target.split('#').next().ok_or("missing link target")?;
+            let resolved = page
+                .parent()
+                .ok_or("missing page directory")?
+                .join(target)
+                .canonicalize()?;
+            assert!(
+                resolved.starts_with(&root),
+                "link outside repository: {target}"
+            );
+        }
     }
     Ok(())
 }
@@ -176,5 +243,63 @@ fn normal_interval_probability_block_1() -> Result<(), Box<dyn core::error::Erro
     assert_eq!(bounded.to_bits(), centred.to_bits());
     assert_eq!(upper_half.to_bits(), 0.5_f64.to_bits());
     assert_eq!(normal_centred(0.0_f64, 0.0)?.to_bits(), 0.0_f64.to_bits());
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then results and boundary cases satisfy the assertions.
+#[test]
+fn maximum_small_radius_collision_probability_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{Encounter, Error, pc_max_small_radius, pc_small_radius};
+    use std::io::Write;
+    let e = Encounter {
+        xm: 3.0_f64,
+        zm: 0.0,
+        sxx: 4.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    let r = 0.01; // Hard-body disk radius in metres.
+    let supplied = pc_small_radius(e, r)?;
+    let maximum = pc_max_small_radius(e, r)?;
+    writeln!(
+        std::io::stdout(),
+        "small-radius Pc={supplied}; maximum={}, scale k={}",
+        maximum.pc,
+        maximum.k
+    )?;
+    assert!(maximum.pc >= supplied && maximum.k > 0.0);
+    let zero_miss = Encounter {
+        xm: 0.0,
+        zm: 0.0,
+        ..e
+    };
+    assert!(matches!(
+        pc_max_small_radius(zero_miss, r),
+        Err(Error::NoValue { .. })
+    ));
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then results and boundary cases satisfy the assertions.
+#[test]
+fn orbit_screening_and_encounter_duration_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{apsis_gap, encounter_duration};
+    use std::io::Write;
+    let gap = apsis_gap(7_000_000.0_f64, 0.0, 7_100_000.0, 0.0)?;
+    let duration = encounter_duration(3.0_f64, 2.0, 5.0)?;
+    writeln!(
+        std::io::stdout(),
+        "radial gap={gap} m; time inside sphere={duration} s"
+    )?;
+    assert!(gap > 0.0);
+    assert_eq!(duration.to_bits(), 4.0_f64.to_bits());
+    assert_eq!(
+        encounter_duration(5.0_f64, 2.0, 5.0)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        encounter_duration(6.0_f64, 2.0, 5.0)?.to_bits(),
+        0.0_f64.to_bits()
+    );
     Ok(())
 }
