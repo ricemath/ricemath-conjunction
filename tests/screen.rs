@@ -25,7 +25,10 @@ fn replay_both<T: Float + core::str::FromStr>() -> [(usize, usize); 2] {
         }),
     })
     .unwrap();
-    [(gap.rows, gap.error_rows), (duration.rows, duration.error_rows)]
+    [
+        (gap.rows, gap.error_rows),
+        (duration.rows, duration.error_rows),
+    ]
 }
 
 #[test]
