@@ -4,7 +4,9 @@ use ricemath_conjunction::{Cov3, Error, Float, State};
 
 fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
     let (&[rx, ry, rz, vx, vy, vz], tail) = a.split_at(6) else {
-        unreachable!()
+        return Err(Error::NoValue {
+            reason: "fixture shape",
+        });
     };
     let s = State {
         r: [rx, ry, rz],
@@ -18,7 +20,9 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
         )
     } else {
         let &[xx, xy, xz, yy, yz, zz] = tail else {
-            unreachable!()
+            return Err(Error::NoValue {
+                reason: "fixture shape",
+            });
         };
         let c = Cov3 {
             xx,
@@ -54,7 +58,8 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
     {
         let cols: Vec<_> = line.split('\t').collect();
         let &[name, field, args, error, o, scale, k, x] = cols.as_slice() else {
-            unreachable!()
+            assert_eq!(cols.len(), 8);
+            continue;
         };
         let a: Vec<T> = args
             .split_whitespace()
@@ -68,20 +73,19 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         };
         let count = counts.get_mut(i).unwrap();
         count.0 += 1;
-        if error != "-" {
-            count.1 += 1;
-            match result {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"))
-                }
-                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
-                other => assert!(other.is_err(), "{line}: {other:?}"),
-            }
-        } else {
+        if error == "-" {
             let y = result.unwrap().to_f64();
+            let double: Vec<f64> = args
+                .split_whitespace()
+                .map(|v| v.parse().unwrap())
+                .collect();
+            let near = evaluate(name, field, &double).unwrap();
             let o: f64 = o.parse().unwrap();
             let bound =
                 k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+            assert!(
+                (y - near).abs() <= bound + 64.0 * f64::EPSILON * scale.parse::<f64>().unwrap()
+            );
             assert!((y - o).abs() <= bound, "{line}: y={y}, bound={bound}");
             if x != "-" {
                 let x: f64 = x.parse().unwrap();
@@ -89,6 +93,15 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
                     (y - x).abs() <= bound + (x - o).abs(),
                     "{line}: route X y={y}"
                 );
+            }
+        } else {
+            count.1 += 1;
+            match result {
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(error, format!("InvalidInput:{name}"));
+                }
+                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
+                other => assert_eq!(format!("{other:?}"), error, "{line}"),
             }
         }
     }

@@ -162,15 +162,13 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
         return Err(no_value("zero angular momentum"));
     }
     let z = div(n, nn);
-    let checked = |a: [T; 3]| {
-        let [a0, a1, a2] = a;
-        Ok([value(a0)?, value(a1)?, value(a2)?])
-    };
-    Ok(Frame {
-        x: checked(x)?,
-        y: checked(cross(z, x))?,
-        z: checked(z)?,
-    })
+    let y = cross(z, x);
+    for axis in [x, y, z] {
+        for a in axis {
+            value(a)?;
+        }
+    }
+    Ok(Frame { x, y, z })
 }
 
 /// Rotate an RTN position covariance into inertial axes: `F^T C F`.
