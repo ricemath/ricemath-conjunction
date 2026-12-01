@@ -11,7 +11,7 @@ const COUNTS_F64: (usize, usize) = (136, 76);
 const COUNTS_F32: (usize, usize) = (131, 76);
 
 /// The two states and two covariances of the 24 arguments.
-fn parts<T: Float>(a: &[T]) -> Result<(State<T>, State<T>, Cov3<T>, Cov3<T>), Error> {
+fn parts<T: Float>(a: &[T]) -> Result<Scene<T>, Error> {
     match a {
         &[
             r1x,
@@ -38,16 +38,16 @@ fn parts<T: Float>(a: &[T]) -> Result<(State<T>, State<T>, Cov3<T>, Cov3<T>), Er
             byy,
             byz,
             bzz,
-        ] => Ok((
-            State {
+        ] => Ok(Scene {
+            s1: State {
                 r: [r1x, r1y, r1z],
                 v: [v1x, v1y, v1z],
             },
-            State {
+            s2: State {
                 r: [r2x, r2y, r2z],
                 v: [v2x, v2y, v2z],
             },
-            Cov3 {
+            c1: Cov3 {
                 xx: axx,
                 xy: axy,
                 xz: axz,
@@ -55,7 +55,7 @@ fn parts<T: Float>(a: &[T]) -> Result<(State<T>, State<T>, Cov3<T>, Cov3<T>), Er
                 yz: ayz,
                 zz: azz,
             },
-            Cov3 {
+            c2: Cov3 {
                 xx: bxx,
                 xy: bxy,
                 xz: bxz,
@@ -63,7 +63,7 @@ fn parts<T: Float>(a: &[T]) -> Result<(State<T>, State<T>, Cov3<T>, Cov3<T>), Er
                 yz: byz,
                 zz: bzz,
             },
-        )),
+        }),
         _ => Err(Error::NoValue {
             reason: "24 arguments",
         }),
@@ -83,8 +83,8 @@ fn pick<T: Float>(e: &Encounter<T>, field: &str) -> Result<T, Error> {
 
 fn replay_one<T: Float + core::str::FromStr>() -> (usize, usize) {
     let r = common::replay::<T, _>("encounter_plane", |_, f, a| {
-        let (s1, s2, c1, c2) = parts(a)?;
-        encounter_plane(s1, s2, c1, c2).and_then(|e| pick(&e, f))
+        let s = parts(a)?;
+        encounter_plane(s.s1, s.s2, s.c1, s.c2).and_then(|e| pick(&e, f))
     })
     .unwrap();
     (r.rows, r.error_rows)
