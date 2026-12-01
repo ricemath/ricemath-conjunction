@@ -13,34 +13,57 @@ const COUNTS_F32: (usize, usize) = (131, 76);
 /// The two states and two covariances of the 24 arguments.
 fn parts<T: Float>(a: &[T]) -> Result<(State<T>, State<T>, Cov3<T>, Cov3<T>), Error> {
     match a {
-        &[r1x, r1y, r1z, v1x, v1y, v1z, r2x, r2y, r2z, v2x, v2y, v2z, axx, axy, axz, ayy, ayz, azz, bxx, bxy, bxz, byy, byz, bzz] => {
-            Ok((
-                State {
-                    r: [r1x, r1y, r1z],
-                    v: [v1x, v1y, v1z],
-                },
-                State {
-                    r: [r2x, r2y, r2z],
-                    v: [v2x, v2y, v2z],
-                },
-                Cov3 {
-                    xx: axx,
-                    xy: axy,
-                    xz: axz,
-                    yy: ayy,
-                    yz: ayz,
-                    zz: azz,
-                },
-                Cov3 {
-                    xx: bxx,
-                    xy: bxy,
-                    xz: bxz,
-                    yy: byy,
-                    yz: byz,
-                    zz: bzz,
-                },
-            ))
-        }
+        &[
+            r1x,
+            r1y,
+            r1z,
+            v1x,
+            v1y,
+            v1z,
+            r2x,
+            r2y,
+            r2z,
+            v2x,
+            v2y,
+            v2z,
+            axx,
+            axy,
+            axz,
+            ayy,
+            ayz,
+            azz,
+            bxx,
+            bxy,
+            bxz,
+            byy,
+            byz,
+            bzz,
+        ] => Ok((
+            State {
+                r: [r1x, r1y, r1z],
+                v: [v1x, v1y, v1z],
+            },
+            State {
+                r: [r2x, r2y, r2z],
+                v: [v2x, v2y, v2z],
+            },
+            Cov3 {
+                xx: axx,
+                xy: axy,
+                xz: axz,
+                yy: ayy,
+                yz: ayz,
+                zz: azz,
+            },
+            Cov3 {
+                xx: bxx,
+                xy: bxy,
+                xz: bxz,
+                yy: byy,
+                yz: byz,
+                zz: bzz,
+            },
+        )),
         _ => Err(Error::NoValue {
             reason: "24 arguments",
         }),
@@ -89,6 +112,10 @@ fn q<T: Float>(num: u16, den: u16) -> T {
     T::from(num) / T::from(den)
 }
 
+fn neg_q<T: Float>(num: u16, den: u16) -> T {
+    T::ZERO - q(num, den)
+}
+
 fn st<T: Float>(rx: T, ry: T, rz: T, vx: T, vy: T, vz: T) -> State<T> {
     State {
         r: [rx, ry, rz],
@@ -108,6 +135,7 @@ fn cv<T: Float>(xx: T, xy: T, xz: T, yy: T, yz: T, zz: T) -> Cov3<T> {
 }
 
 /// One encounter: two states and two full position covariances (every entry set).
+#[derive(Clone, Copy)]
 struct Scene<T> {
     s1: State<T>,
     s2: State<T>,
@@ -120,26 +148,26 @@ fn scenes<T: Float>() -> [Scene<T>; 4] {
         Scene {
             s1: st(n(0), n(0), n(0), n(0), n(0), n(0)),
             s2: st(n(10), n(3), n(0), neg(2), n(0), n(0)),
-            c1: cv(n(4), -n(1), q(1, 2), n(2), q(1, 2), n(1)),
-            c2: cv(n(2), q(1, 2), -q(1, 4), n(2), q(1, 2), n(2)),
+            c1: cv(n(4), neg(1), q(1, 2), n(2), q(1, 2), n(1)),
+            c2: cv(n(2), q(1, 2), neg_q(1, 4), n(2), q(1, 2), n(2)),
         },
         Scene {
             s1: st(n(1), n(2), n(3), n(1), n(0), n(0)),
-            s2: st(n(4), -n(2), n(4), n(0), n(1), n(1)),
-            c1: cv(n(3), q(1, 2), -q(1, 4), n(2), q(1, 4), n(2)),
-            c2: cv(n(1), -q(1, 4), q(1, 2), n(2), -q(1, 4), n(1)),
+            s2: st(n(4), neg(2), n(4), n(0), n(1), n(1)),
+            c1: cv(n(3), q(1, 2), neg_q(1, 4), n(2), q(1, 4), n(2)),
+            c2: cv(n(1), neg_q(1, 4), q(1, 2), n(2), neg_q(1, 4), n(1)),
         },
         Scene {
             s1: st(n(0), n(0), n(0), n(0), n(0), n(0)),
             s2: st(n(2), n(1), n(1), n(1), q(1, 2), q(1, 4)),
-            c1: cv(n(2), q(1, 4), q(1, 2), n(3), -q(1, 2), n(2)),
-            c2: cv(n(4), -q(1, 2), q(1, 4), n(1), q(1, 4), n(2)),
+            c1: cv(n(2), q(1, 4), q(1, 2), n(3), neg_q(1, 2), n(2)),
+            c2: cv(n(4), neg_q(1, 2), q(1, 4), n(1), q(1, 4), n(2)),
         },
         Scene {
-            s1: st(-n(4), n(2), n(1), q(1, 2), -q(1, 2), n(1)),
-            s2: st(-n(3), n(3), n(2), -n(1), q(1, 2), -n(1)),
-            c1: cv(n(5), n(1), -n(1), n(4), q(1, 2), n(3)),
-            c2: cv(n(2), -q(1, 2), n(1), n(3), -q(1, 2), n(4)),
+            s1: st(neg(4), n(2), n(1), q(1, 2), neg_q(1, 2), n(1)),
+            s2: st(neg(3), n(3), n(2), neg(1), q(1, 2), neg(1)),
+            c1: cv(n(5), n(1), neg(1), n(4), q(1, 2), n(3)),
+            c2: cv(n(2), neg_q(1, 2), n(1), n(3), neg_q(1, 2), n(4)),
         },
     ]
 }
