@@ -12,7 +12,7 @@ scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 
 
-def oracle(name: str, a):
+def oracle(name: str, a: mp.mpf) -> mp.mpf:
     """Route O: erfc or erfinv; extend working precision for tiny inverse tails."""
     if name == "normal_upper_tail":
         return mp.erfc(a / mp.sqrt(2)) / 2
@@ -24,7 +24,7 @@ def oracle(name: str, a):
         return +x if name == "normal_upper_quantile" else -x
 
 
-def secondary(name: str, a):
+def secondary(name: str, a: mp.mpf) -> mp.mpf:
     """Route S: findroot of the log CDF, retaining tiny tails at 60 digits."""
     q = min(a, 1-a)
     start = mp.sqrt(-2*mp.log(q))
@@ -51,7 +51,7 @@ def reference_row(name: str, arg: float, dtype: type) -> tuple[str, float]:
     tail, a = name == "normal_upper_tail", mp.mpf(arg)
     prefix = f"{name}\t-\t{arg!r}"
     if mp.isnan(a) or (not tail and not 0 < a < 1):
-        field = {"normal_upper_tail": "x", "normal_upper_quantile": "q", "normal_quantile": "p"}[name]
+        field = "x" if tail else {"normal_upper_quantile": "q", "normal_quantile": "p"}[name]
         return f"{prefix}\tInvalidInput:{field}\t-\t-\t-\t-", 0.0
     o, scale = oracle(name, a), condition_scale(name, a)
     discrepancy = abs(o-secondary(name, a))/scale if not tail else mp.mpf(0)
@@ -66,7 +66,7 @@ def reference_row(name: str, arg: float, dtype: type) -> tuple[str, float]:
             float(discrepancy))
 
 
-def condition_scale(name: str, a):
+def condition_scale(name: str, a: mp.mpf) -> mp.mpf:
     """Condition scale by central differences of O, independent of Rust."""
     o = oracle(name, a)
     if mp.isinf(a):
@@ -84,8 +84,8 @@ def rows(dtype: type) -> tuple[list[str], float]:
              -0.5, -1e-8, -0.0, 0, 1e-8, 0.5, 1, 2, 3, 4, 6, 8, 10,
              12, 20, 30, 38, 40, -np.inf, np.inf, np.nan]
     for name in ("normal_upper_tail", "normal_upper_quantile", "normal_quantile"):
-        args = tails if name == "normal_upper_tail" else cases(dtype) + [
-            0, -0.0, 1, -1, 2, np.nan, -np.inf, np.inf]
+        args = tails if name == "normal_upper_tail" else [
+            *cases(dtype), 0, -0.0, 1, -1, 2, np.nan, -np.inf, np.inf]
         for arg in dict.fromkeys(float(dtype(a)) for a in args):
             row, discrepancy = reference_row(name, arg, dtype)
             result.append(row)
