@@ -317,6 +317,8 @@ cov_rtn_to_inertial	zz	30800.0 1612.0 -954.0 2.299999952316284 4.0 1.79999995231
 cov_rtn_to_inertial	xx	0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_rtn_to_inertial	xx	1.0 2.0 3.0 1.0 2.0 3.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_rtn_to_inertial	xx	1.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
+cov_rtn_to_inertial	xx	0.0 0.0 0.0 0.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 1.0	InvalidInput:c	-	-	-	-
+cov_rtn_to_inertial	xx	nan nan nan nan nan nan inf inf inf inf inf inf	InvalidInput:s	-	-	-	-
 cov_rtn_to_inertial	xx	nan 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
 cov_rtn_to_inertial	xx	inf 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
 cov_rtn_to_inertial	xx	-inf 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
@@ -471,6 +473,8 @@ cov_inertial_to_rtn	zz	30800.0 1612.0 -954.0 2.299999952316284 4.0 1.79999995231
 cov_inertial_to_rtn	xx	0.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_inertial_to_rtn	xx	1.0 2.0 3.0 1.0 2.0 3.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
 cov_inertial_to_rtn	xx	1.0 0.0 0.0 0.0 0.0 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	NoValue	-	-	-	-
+cov_inertial_to_rtn	xx	0.0 0.0 0.0 0.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 1.0	InvalidInput:c	-	-	-	-
+cov_inertial_to_rtn	xx	nan nan nan nan nan nan inf inf inf inf inf inf	InvalidInput:s	-	-	-	-
 cov_inertial_to_rtn	xx	nan 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
 cov_inertial_to_rtn	xx	inf 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-
 cov_inertial_to_rtn	xx	-inf 0.0 0.0 0.0 7.5 0.0 4.0 0.20000000298023224 -0.10000000149011612 2.0 0.30000001192092896 1.0	InvalidInput:s	-	-	-	-

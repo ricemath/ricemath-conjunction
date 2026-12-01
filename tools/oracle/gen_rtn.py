@@ -27,10 +27,8 @@ def evaluate(*args: mp.mpf, name: str, route: str) -> dict:
             raise gen.fm.NoValueError
         return [t / length for t in a]
     if route == "X":
-        x = np.array(r, dtype=float)
-        x /= np.linalg.norm(x)
-        z = np.cross(r, v)
-        z /= np.linalg.norm(z)
+        x, z = np.array(r, dtype=float), np.cross(r, v)
+        x, z = x / np.linalg.norm(x), z / np.linalg.norm(z)
         f = np.array([x, np.cross(z, x), z])
     elif route == "S":
         x = unit(r)
@@ -45,8 +43,8 @@ def evaluate(*args: mp.mpf, name: str, route: str) -> dict:
     xx, xy, xz, yy, yz, zz = args[6:]
     c = [[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]
     if route == "X":
-        f = f.T if name == "cov_rtn_to_inertial" else f
-        out = f @ np.array(c, dtype=float) @ f.T
+        out = f.T @ np.array(c, dtype=float) @ f if name == "cov_rtn_to_inertial" else (
+            f @ np.array(c, dtype=float) @ f.T)
     else:
         f = f.T if name == "cov_rtn_to_inertial" else f
         out = f * mp.matrix(c) * f.T if route == "S" else mp.matrix(
@@ -95,9 +93,8 @@ def main() -> None:
                 g.rows.extend(out["rows"])
                 g.x_dropped += out["dropped"]
                 g.left_out += out["left_out"]
-                if out["s"] is not None:
-                    g.s_rows += 1
-                    g.s_worst = max(g.s_worst, out["s"])
+                g.s_rows += out["s"] is not None
+                g.s_worst = max(g.s_worst, out["s"] or 0)
         lines = [s.replace("gen_fixtures.py", "gen_rtn.py") for s in gen.header(g, date, f32=f32)]
         lines += ["\t".join(gen.COLUMNS)] + ["\t".join(row) for row in g.rows]
         dest = gen.ROOT / "tests" / "data" / ("rtn_f32.tsv" if f32 else "rtn.tsv")
