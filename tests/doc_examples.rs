@@ -63,9 +63,118 @@ fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::E
                 return Err(format!("missing end for {name}").into());
             };
             let normalize = |text: &str| text.split_whitespace().collect::<String>();
-            assert_eq!(normalize(body), normalize(function), "example drift: {name}");
+            assert_eq!(
+                normalize(body),
+                normalize(function),
+                "example drift: {name}"
+            );
         }
         assert!(blocks > 0, "missing Rust example in {page}");
     }
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then the printed result satisfies the assertions.
+#[test]
+fn closest_approach_and_encounter_plane_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{Cov3, State, closest_approach, encounter_frame, encounter_plane};
+    use std::io::Write;
+    let s1 = State {
+        r: [0.0_f64, 0.0, 0.0],
+        v: [0.0, 0.0, 0.0],
+    };
+    let s2 = State {
+        r: [10.0, 3.0, 0.0],
+        v: [-2.0, 0.0, 0.0],
+    };
+    let c = Cov3 {
+        xx: 1.0,
+        xy: 0.0,
+        xz: 0.0,
+        yy: 1.0,
+        yz: 0.0,
+        zz: 1.0,
+    };
+    let a = closest_approach(s1, s2)?;
+    let f = encounter_frame(s1, s2)?;
+    let e = encounter_plane(s1, s2, c, c)?;
+    writeln!(
+        std::io::stdout(),
+        "TCA={} s, miss={} m, speed={} m/s",
+        a.t,
+        a.miss,
+        a.speed
+    )?;
+    writeln!(std::io::stdout(), "frame={f:?}; encounter (m, m²)={e:?}")?;
+    assert_eq!((a.t, a.miss, a.speed), (5.0, 3.0, 2.0));
+    assert_eq!((e.xm, e.zm, e.sxx, e.sxz, e.szz), (3.0, 0.0, 2.0, 0.0, 2.0));
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then the printed result satisfies the assertions.
+#[test]
+fn collision_probability_foster_chan_square_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{Encounter, pc_chan, pc_equal_area_square, pc_foster};
+    use std::io::Write;
+    let e = Encounter {
+        xm: 3.0_f64,
+        zm: 0.0,
+        sxx: 4.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    let r = 0.01; // Hard-body disk radius in metres.
+    let foster = pc_foster(e, r)?;
+    let chan = pc_chan(e, r)?;
+    let square = pc_equal_area_square(e, r)?;
+    writeln!(
+        std::io::stdout(),
+        "Pc: Foster={foster}, Chan={chan}, square={square}"
+    )?;
+    for p in [foster, chan, square] {
+        assert!((0.0..=1.0).contains(&p));
+    }
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then the printed result satisfies the assertions.
+#[test]
+fn covariance_principal_axes_and_mahalanobis_distance_block_1()
+-> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{Encounter, mahalanobis_2d, principal_2d};
+    use std::io::Write;
+    let e = Encounter {
+        xm: 3.0_f64,
+        zm: 0.0,
+        sxx: 4.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    let axes = principal_2d(e.sxx, e.sxz, e.szz)?;
+    let d = mahalanobis_2d(e)?;
+    writeln!(
+        std::io::stdout(),
+        "axes (m², rad)={axes:?}; Mahalanobis distance={d}"
+    )?;
+    assert!(axes.var_major >= axes.var_minor && axes.var_minor > 0.0);
+    assert!(d > 0.0 && d.is_finite());
+    Ok(())
+}
+
+// Given valid guide inputs, when the public API runs, then the printed result satisfies the assertions.
+#[test]
+fn normal_interval_probability_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_conjunction::{normal_centred, normal_interval};
+    use std::io::Write;
+    let bounded = normal_interval(-1.0_f64, 1.0)?;
+    let centred = normal_centred(0.0_f64, 1.0)?;
+    let upper_half = normal_interval(0.0_f64, f64::INFINITY)?;
+    writeln!(
+        std::io::stdout(),
+        "mass: bounds={bounded}, centred={centred}, upper half={upper_half}"
+    )?;
+    assert_eq!(bounded.to_bits(), centred.to_bits());
+    assert_eq!(upper_half.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(normal_centred(0.0_f64, 0.0)?.to_bits(), 0.0_f64.to_bits());
     Ok(())
 }
