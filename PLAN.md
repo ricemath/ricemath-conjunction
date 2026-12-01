@@ -1,9 +1,8 @@
 # PLAN: ricemath-conjunction
 
-Status 2026-12-01: repository seeded (shared API, `approach`, `gauss2`, `normal` and `vector` with tests,
-oracle and fixtures of every planned function, stubs and specs, gate, lint standard v1). The rows below are
-drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service adds
-the project prefix `CONJ-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: all rows of release 0.1 are done. Release 0.1.0 is ready for the owner;
+the owner does the first publish. Nothing is published and `publish = false` remains in place.
+Plan source: the owner's `ricemathplan` directory
 (domains/astro-astronomy-astrodynamics.md row ASTRO-6; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
