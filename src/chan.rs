@@ -37,28 +37,40 @@ use crate::types::Encounter;
 
 /// The collision probability of the equal-area isotropic model, summed to convergence.
 ///
-/// With `u = r^2 / sqrt(det(C))` and `v = m^T C^-1 m`, this is
-/// `sum_m exp(-v/2) (v/2)^m / m! * P(m + 1, u/2)`, where `P` is the
-/// regularized lower incomplete gamma function. The encounter fields must be finite,
-/// its covariance positive definite, and `r` finite and greater than zero.
+/// # Usage
+///
+/// Use this for the converged Chan equal-area isotropic model; use [`crate::pc_foster`]
+/// for integration over the disk with the original anisotropic covariance.
+/// `e.xm`, `e.zm` and the hard-body radius `r` use one length unit `L`; covariance uses `L^2`.
+/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
+/// The result is dimensionless. Zero miss is allowed; zero radius is rejected.
+/// Do not pass standard deviations as variances or confuse this model with the exact disk integral.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid encounter field, then the radius
-/// `"r"`. [`Error::NoValue`] indicates a nonfinite computed value.
-/// [`Error::NoConvergence`] indicates that the gamma series exceeded 100000 terms
-/// or the Poisson mixture exceeded `2^20` terms without meeting its stop rule.
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// [`Error::NoValue`] means a nonfinite computed value. [`Error::NoConvergence`]
+/// means the gamma series exceeded 100000 terms or the Poisson mixture exceeded
+/// `2^20` terms without meeting its stop rule.
 ///
-/// # Example
+/// # Examples
 ///
 /// At zero miss and unit covariance, the result is `1 - exp(-r^2 / 2)`.
 ///
 /// ```
-/// use ricemath_conjunction::Encounter;
+/// use ricemath_conjunction::{Encounter, pc_chan};
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let p = ricemath_conjunction::chan::pc_chan(e, 1.0).unwrap();
-/// assert!((p - (-libm::expm1(-0.5))).abs() < 1e-15);
+/// let p = pc_chan(e, 1.0).unwrap();
+/// assert!((p - (-libm::expm1(-0.5))).abs() <= 128.0 * f64::EPSILON * p);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pc_foster`]: disk integration retaining covariance anisotropy.
+/// - [`crate::pc_small_radius`]: cheaper small-radius approximation.
+/// - [`crate::pc_equal_area_square`]: product of normal masses over an equal-area square.
 pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;

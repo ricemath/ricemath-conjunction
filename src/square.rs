@@ -35,28 +35,29 @@ use crate::types::Encounter;
 /// The probability that the miss point lies in the square of side `r sqrt(pi)` (the area of the
 /// disk of radius `r`) centred on the origin and aligned with the principal axes.
 ///
-/// ```text
-/// a = r sqrt(pi) / 2
-/// P = N((-a - xp) / s1, (a - xp) / s1) N((-a - zp) / s2, (a - zp) / s2)
-/// ```
+/// # Usage
 ///
-/// `(xp, zp)` is the miss point on the principal axes and `s1`, `s2` are the principal standard
-/// deviations. Each factor is [`normal_centred`] at the centre `-xp / s1` (respectively
-/// `-zp / s2`) with half width `a / s1` (respectively `a / s2`). The encounter is checked
-/// first, then `r` must be finite and greater than 0. Method in the module doc.
+/// Use this as a cheap equal-area square estimate of disk Pc; use [`crate::pc_foster`]
+/// for integration over the disk itself.
+/// `e.xm`, `e.zm` and the disk radius `r` use one length unit `L`; covariance uses `L^2`.
+/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
+/// The square has side `r * sqrt(pi)` and follows the covariance principal axes.
+/// Do not pass the square side as `r` or interpret the estimate as an exact disk probability.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid (see
-/// [`Encounter`]), `"r"` when `r` is not finite or not greater than 0;
-/// [`Error::NoValue`] when the smaller principal standard deviation is 0, or when a result is
-/// not a finite value of the type.
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// Nonfinite standardized centres or half widths give `"centre"` or `"half"`
+/// via [`crate::normal_centred`]. [`Error::NoValue`] means a zero minor standard
+/// deviation or a nonfinite intermediate or result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::square::pc_equal_area_square;
+/// use ricemath_conjunction::pc_equal_area_square;
 /// // Side `sqrt(pi)` on deviations of `0.01`: each factor is 1 in `f64`, so `P` is 1.
 /// let e = Encounter {
 ///     xm: 0.0_f64,
@@ -70,6 +71,12 @@ use crate::types::Encounter;
 ///     1.0_f64.to_bits()
 /// );
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pc_foster`]: numerical integration over the disk.
+/// - [`crate::pc_chan`]: equal-area isotropic model instead of a square.
+/// - [`crate::normal_centred`]: normal mass used for each square side.
 pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;

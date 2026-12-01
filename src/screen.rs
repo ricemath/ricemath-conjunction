@@ -45,10 +45,14 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// `q = a (1 - e)` and `Q = a (1 + e)`. When one shell lies inside the other, that difference
 /// is `-2 a e` of the inner orbit.
 ///
-/// A positive gap means the radial shells do not overlap. `a1` and `a2` are the semi-major
-/// axes; `e1` and `e2` are the eccentricities. Each `a` must be finite and greater than 0.
-/// Each `e` must be finite, at least 0 and less than 1. The checks run in the order `a1`,
-/// `e1`, `a2`, `e2`.
+/// # Usage
+///
+/// Use this as a radial-shell screening filter; use [`crate::closest_approach`] for
+/// separation of two states on straight relative paths.
+/// `a1`, `a2` are finite positive semi-major axes in one length unit `L`;
+/// `e1`, `e2` are dimensionless eccentricities in `[0, 1)`. The gap is in `L`.
+/// A positive gap means disjoint radial shells; a nonpositive gap does not prove collision.
+/// Do not mix length units or pass parabolic or hyperbolic eccentricities.
 ///
 /// # Errors
 ///
@@ -56,14 +60,20 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// `"e1"` or `"e2"` when it is not finite, less than 0, or at least 1;
 /// [`Error::NoValue`] when the gap is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_conjunction::apsis_gap;
 /// assert_eq!(
-///     ricemath_conjunction::screen::apsis_gap(1.0_f64, 0.0, 4.0, 0.0).unwrap(),
+///     apsis_gap(1.0_f64, 0.0, 4.0, 0.0).unwrap(),
 ///     3.0
 /// );
 /// ```
+///
+/// # See also
+///
+/// - [`crate::closest_approach`]: geometric closest approach from states.
+/// - [`crate::encounter_duration`]: duration within a screening sphere.
 pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
     check_positive("a1", a1)?;
     check_eccentricity("e1", e1)?;
@@ -86,10 +96,14 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
 
 /// The time a straight relative path stays inside a screening sphere of radius `d`.
 ///
-/// The path has miss distance `miss` and relative speed `speed`. The duration is `0` when
-/// `miss >= d`, and `2 sqrt((d - miss) (d + miss)) / speed` otherwise. `miss` must be finite
-/// and at least 0. `speed` and `d` must be finite and greater than 0. The checks run in that
-/// order.
+/// # Usage
+///
+/// Use this for time spent inside a screening sphere on a straight relative path;
+/// use [`crate::closest_approach`] to obtain its miss distance and relative speed.
+/// `miss` is finite and nonnegative; `d` is a finite positive screening radius, both in `L`.
+/// `speed` must be finite and positive in `L / t`; the returned duration is in `t`.
+/// A tangent or outside path (`miss >= d`) returns zero, not an error.
+/// Do not pass a sphere diameter for `d` or an individual object's speed for relative speed.
 ///
 /// # Errors
 ///
@@ -97,14 +111,20 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
 /// when it is not finite or not greater than 0; [`Error::NoValue`] when the duration is not a
 /// finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_conjunction::encounter_duration;
 /// assert_eq!(
-///     ricemath_conjunction::screen::encounter_duration(0.0_f64, 1.0, 1.0).unwrap(),
+///     encounter_duration(0.0_f64, 1.0, 1.0).unwrap(),
 ///     2.0
 /// );
 /// ```
+///
+/// # See also
+///
+/// - [`crate::closest_approach`]: miss distance and relative speed from states.
+/// - [`crate::apsis_gap`]: radial-shell screening for elliptic orbits.
 pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error> {
     check_non_negative("miss", miss)?;
     check_positive("speed", speed)?;
