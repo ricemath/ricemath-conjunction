@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-conjunction"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Conjunction geometry and probability of collision for f32 and f64: closest approach of two states, the encounter frame and plane, the 2-D probability of collision by Foster numerical integration, the Chan series and the equal-area square, the Alfano maximum probability, and screening filters; no_std, no allocation, bit-identical on every platform through libm."
