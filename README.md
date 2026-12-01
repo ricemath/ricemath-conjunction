@@ -8,7 +8,7 @@ velocities use `L/t`, and covariances use `L²`. Probabilities are dimensionless
 
 ## What you can compute
 
-The linked guide pages are planned. Use the function index below until they are available.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a calculation.
 
 - [Find closest approach and project the encounter plane](docs/guide/closest-approach-and-encounter-plane.md): time, miss distance, relative speed, frame, and combined position covariance.
 - [Compute collision probability with Foster, Chan, or an equal-area square](docs/guide/collision-probability-foster-chan-square.md): a hard-body disk integral or an approximate model.
