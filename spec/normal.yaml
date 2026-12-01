@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal
+module: normal
+status: implemented
+row: seed
+functions: [normal_interval, normal_centred]
+signatures: |
+  pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error>
+  pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error>
+summary: "the probability that a standard normal variable is in [lo, hi] (by the bounds, or by the centre and the half width), with no cancellation in the tails or for a short interval"
+fixture: values.tsv normal_interval
+formula: "short interval (h <= 1/8, |c| h <= 1): 2 h phi(c) sum_{n even} He_n(c) h^n / (n + 1)!; else the erfc difference on one side of 0, the erf difference across 0"
+range_note: "lo, hi not NaN (InvalidInput lo or hi), hi >= lo (else InvalidInput hi), infinite bounds allowed; centre finite, half finite and at least 0 (InvalidInput centre, half); fixtures: tails to 40, intervals of length 1e-10 to infinity, a half width of 8.6e-5 at the centre -2.14"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the erfc and erf forms (route S: mpmath.quad of the density over [lo, hi]); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/normal.rs
+  - route: X
+    what: "scipy.special.ndtr(hi) - ndtr(lo) in float64; the x column, check as in the fixture header"
+    test: tests/normal.rs
+  - route: P
+    what: "mirror symmetry [lo, hi] -> [-hi, -lo] (bits); masses of adjacent intervals add up; the two halves of the line give 1; normal_centred(c, h) agrees with normal_interval(c - h, c + h) where c - h and c + h are exact"
+    test: tests/normal.rs
+types: [f32, f64]

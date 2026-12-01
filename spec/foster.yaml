@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: foster
+module: foster
+status: planned
+row: FOSTER-PC
+functions: [pc_foster]
+signatures: |
+  pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+summary: "the two-dimensional probability of collision by Foster numerical integration over the disk of the hard-body radius"
+fixture: values.tsv pc_foster
+formula: "principal axes; P = integral over t in [-pi/2, pi/2] of h phi((r sin t - xp) / s1) / s1 * N(chord), h = r cos t; composite 20-point Gauss-Legendre with break points at the density peak and the chord edge"
+range_note: "encounter valid (InvalidInput with the field name); r finite and greater than 0; NoConvergence after 2^10 panels on a piece; fixtures: P from 1e-200 to 1, r from 1e-4 to 1e4 deviations, a thin covariance (aspect 1e-3), a correlated covariance"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Foster, J. L. (1992), the NASA report that gives the numerical integration of the two-dimensional probability of collision (named by the plan row ASTRO-6 as the Foster method; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: mpmath.quad on the principal axes with break points and erfc chord masses (route S: the conditional normal of z given x on the input axes, no rotation); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/foster.rs
+  - route: X
+    what: "scipy.integrate.quad of the conditional form in float64; the x column, check as in the fixture header"
+    test: tests/foster.rs
+  - route: P
+    what: "P in [0, 1]; P falls as the miss distance rises and rises with r; for a small r P tends to pc_small_radius; an isotropic covariance gives the Rice value 1 - exp(-r^2 / (2 s^2)) at zero miss; f32 agrees with f64"
+    test: tests/foster.rs
+types: [f32, f64]

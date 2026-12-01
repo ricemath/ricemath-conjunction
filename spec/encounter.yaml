@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: encounter
+module: encounter
+status: planned
+row: ENCOUNTER-PLANE
+functions: [encounter_plane]
+signatures: |
+  pub fn encounter_plane<T: Float>(s1: State<T>, s2: State<T>, c1: Cov3<T>, c2: Cov3<T>) -> Result<Encounter<T>, Error>
+summary: "the miss point and the combined position covariance of two objects in the encounter plane"
+fixture: values.tsv encounter_plane
+formula: "frame of encounter_frame; xm = miss, zm = 0; sxx = x^T (C1 + C2) x, sxz = x^T (C1 + C2) z, szz = z^T (C1 + C2) z"
+range_note: "states finite (InvalidInput s1, s2); each Cov3 finite, diagonal at least 0, 2 x 2 minors at least 0 (InvalidInput c1, c2); NoValue when v2 = v1; fixtures: the states of approach with km^2 and m^2 covariances, zero covariances, the zero-miss frame"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; the relative motion and the frames of a conjunction; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with the cross-product frame (route S: the Gram-Schmidt frame and the 2 x 3 projection P C P^T of each covariance); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/encounter.rs
+  - route: X
+    what: "numpy float64 of the Gram-Schmidt construction; the x column, check as in the fixture header"
+    test: tests/encounter.rs
+  - route: P
+    what: "sxx szz - sxz^2 >= 0; with C1 = C2 = s^2 I the result is s^2 (2, 0, 2) in the plane; swapping the two covariances gives the same bits; a rotation of all states and covariances by a fixed rotation keeps xm, sxx, sxz, szz"
+    test: tests/encounter.rs
+types: [f32, f64]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-conjunction"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Conjunction geometry and the two-dimensional probability of collision for f32 and f64: closest approach, encounter frame and plane, Foster numerical integration, the Chan series, the equal-area square, the Alfano maximum probability and screening filters."

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: alfano
+module: alfano
+status: planned
+row: ALFANO-MAX-PC
+functions: [pc_max_small_radius]
+signatures: |
+  pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+summary: "the largest small-radius probability of collision over a scale factor k of the covariance, and the k where it occurs"
+fixture: values.tsv pc_max_small_radius
+formula: "P(k) = r^2 / (2 k^2 sqrt(det)) exp(-d^2 / (2 k^2)); max at k = d / sqrt 2: pc = r^2 / (e d^2 sqrt(det))"
+range_note: "encounter valid (InvalidInput with the field name); r finite and greater than 0; NoValue when d = 0 (no maximum); fixtures: the encounter cases of foster"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Alfano, S. (2005), the paper on the maximum probability of collision over the size of the covariance (named by the plan row ASTRO-6 as the Alfano method; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed maximum (route S: the root of d ln P / d ln k by mpmath.findroot on the eigen form of mpmath.eigsy); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/alfano.rs
+  - route: X
+    what: "numpy float64 of the closed form; the x column, check as in the fixture header"
+    test: tests/alfano.rs
+  - route: P
+    what: "pc is at least the small-radius probability at k = 1 and at k = 0.5 k_max, 2 k_max; pc scales as r^2 (bits for a doubled r); scaling C by s^2 scales k by 1/s and keeps pc times sqrt(det) d^2; f32 agrees with f64"
+    test: tests/alfano.rs
+types: [f32, f64]

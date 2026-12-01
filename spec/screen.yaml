@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: screen
+module: screen
+status: planned
+row: SCREENING-FILTERS
+functions: [apsis_gap, encounter_duration]
+signatures: |
+  pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error>
+  pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
+summary: "the radial gap of two elliptic orbits (the apsis filter) and the time that a straight relative path stays inside a screening sphere"
+fixture: values.tsv apsis_gap
+formula: "gap = max(a1 (1 - e1), a2 (1 - e2)) - min(a1 (1 + e1), a2 (1 + e2)); duration = 2 sqrt((d - miss)(d + miss)) / speed, 0 when miss >= d"
+range_note: "a finite and greater than 0, e in [0, 1) (InvalidInput a1, e1, a2, e2); miss finite and at least 0, speed and d finite and greater than 0; fixtures: LEO, GPS and GEO orbits, near-equal shells, a path that touches the sphere (miss = 1 - 2^-30)"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; the relative motion and the frames of a conjunction; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: the conic radius a (1 - e^2) / (1 + e cos nu) at nu = 0, pi, and the two roots of |m + t v|^2 = d^2 by mpmath.polyroots); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/screen.rs
+  - route: X
+    what: "float64 of the textbook forms (d^2 - miss^2); the x column, check as in the fixture header"
+    test: tests/screen.rs
+  - route: P
+    what: "apsis_gap is symmetric in the two orbits (bits) and negative when one orbit crosses the other; encounter_duration falls as the miss rises, is 0 at miss = d, and doubling the speed halves it (bits)"
+    test: tests/screen.rs
+types: [f32, f64]

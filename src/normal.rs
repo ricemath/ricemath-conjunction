@@ -1,0 +1,174 @@
+//! The probability that a standard normal variable is in an interval: `Phi(hi) - Phi(lo)`,
+//! with no cancellation in the tails or for a short interval. Two forms: by the bounds
+//! ([`normal_interval`]) and by the centre and the half width ([`normal_centred`]).
+//!
+//! Row: seed. Spec: `spec/normal.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `normal_interval` and `normal_centred`. The row modules of the
+//! probability of collision (`foster`, `square`) call [`normal_centred`] for the normal mass of
+//! a chord or a side: a caller that has the centre and the half width gives them directly, so
+//! the width is not lost by the subtraction of two near bounds.
+//!
+//! ```text
+//! normal_interval: c = lo/2 + hi/2,  h = hi/2 - lo/2    (both bounds finite)
+//! normal_centred:  lo = c - h,  hi = c + h
+//! h <= 1/8 and |c| h <= 1:  2 h phi(c) sum_{n even} He_n(c) h^n / (n + 1)!
+//!                           (He_0 = 1, He_1 = c, He_{n+1} = c He_n - n He_{n-1};
+//!                            2 h phi(c) = h (1/sqrt 2) (2/sqrt pi) exp(-c^2 / 2);
+//!                            stop after the first even term at most EPSILON times the sum,
+//!                            at most n = 60)
+//! else lo >= 0:             (erfc(lo / sqrt 2) - erfc(hi / sqrt 2)) / 2
+//! else hi <= 0:             (erfc(-hi / sqrt 2) - erfc(-lo / sqrt 2)) / 2
+//! else:                     (erf(hi / sqrt 2) - erf(lo / sqrt 2)) / 2
+//! ```
+//!
+//! The series is the Taylor series of the integral of the density about the midpoint (the
+//! derivatives of the density are `He_n(c) phi(c)`). The textbook form `(erf(hi / sqrt 2) -
+//! erf(lo / sqrt 2)) / 2` cancels in the tails and for a short interval (design point C8 of
+//! `PLAN.md`). `lo` may be `-inf` and `hi` may be `+inf`.
+
+use crate::error::{Error, check_finite, check_non_negative, invalid, value};
+use crate::float::Float;
+
+/// `2 h phi(c) sum_{n even} He_n(c) h^n / (n + 1)!` (the short-interval series).
+fn series<T: Float>(c: T, h: T) -> T {
+    let (mut he_prev, mut he) = (T::ONE, c);
+    let mut f = h * T::HALF;
+    let mut sum = T::ONE;
+    for n in 1_u16..60 {
+        let next = c * he - T::from(n) * he_prev;
+        (he_prev, he) = (he, next);
+        f = f * h / T::from(n + 2);
+        if n % 2 == 1 {
+            let term = he * f;
+            sum = sum + term;
+            if term.abs() <= T::EPSILON * sum.abs() {
+                break;
+            }
+        }
+    }
+    h * T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * (-(c * c) * T::HALF).exp() * sum
+}
+
+/// The mass of `[lo, hi]` with its centre `c` and half width `h` (no input check).
+fn mass<T: Float>(lo: T, hi: T, c: T, h: T) -> Result<T, Error> {
+    if c.is_finite() && h.is_finite() && h * T::from(8) <= T::ONE && c.abs() * h <= T::ONE {
+        return value(series(c, h));
+    }
+    let s = T::FRAC_1_SQRT_2;
+    let p = if lo >= T::ZERO {
+        (lo * s).erfc() - (hi * s).erfc()
+    } else if hi <= T::ZERO {
+        (-(hi * s)).erfc() - (-(lo * s)).erfc()
+    } else {
+        (hi * s).erf() - (lo * s).erf()
+    };
+    value(p * T::HALF)
+}
+
+/// The probability `Phi(hi) - Phi(lo)` that a standard normal variable is between `lo` and
+/// `hi`.
+///
+/// `lo` and `hi` may be infinite. Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lo"` or `"hi"` when it is `NaN`, `"hi"` when `hi < lo`;
+/// [`Error::NoValue`] when the result is not finite (it does not occur for valid inputs).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_conjunction::normal::normal_interval;
+/// assert_eq!(normal_interval(f64::NEG_INFINITY, f64::INFINITY).unwrap(), 1.0);
+/// assert_eq!(normal_interval(0.0_f64, f64::INFINITY).unwrap(), 0.5);
+/// let p = normal_interval(-1.0_f64, 1.0).unwrap();
+/// assert!((p - 0.682_689_492_137_085_9).abs() < 1e-15);
+/// ```
+pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
+    if lo.is_nan() {
+        return Err(invalid("lo", "must not be NaN"));
+    }
+    if hi.is_nan() {
+        return Err(invalid("hi", "must not be NaN"));
+    }
+    if hi < lo {
+        return Err(invalid("hi", "must be at least lo"));
+    }
+    if hi == lo {
+        return Ok(T::ZERO);
+    }
+    mass(
+        lo,
+        hi,
+        lo * T::HALF + hi * T::HALF,
+        hi * T::HALF - lo * T::HALF,
+    )
+}
+
+/// The probability `Phi(centre + half) - Phi(centre - half)` that a standard normal variable is
+/// within `half` of `centre`.
+///
+/// Method in the module doc (the series uses `centre` and `half` directly).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"centre"` when it is not finite, `"half"` when it is not finite or
+/// less than 0; [`Error::NoValue`] when the result is not finite (it does not occur for valid
+/// inputs).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_conjunction::normal::{normal_centred, normal_interval};
+/// assert_eq!(normal_centred(0.0_f64, 0.0).unwrap(), 0.0);
+/// let a = normal_centred(0.5_f64, 0.25).unwrap();
+/// let b = normal_interval(0.25_f64, 0.75).unwrap();
+/// assert!((a - b).abs() <= 4.0 * f64::EPSILON * b);
+/// ```
+pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
+    check_finite("centre", centre)?;
+    check_non_negative("half", half)?;
+    if half == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    mass(centre - half, centre + half, centre, half)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{normal_centred, normal_interval, series};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn series_and_erfc_forms_join() {
+        // At h = 1/8 both forms hold; they agree to a few units of the rounding.
+        let (lo, hi) = (0.5_f64, 0.75);
+        let s = series(0.625_f64, 0.125);
+        let e = (Float::erfc(lo * core::f64::consts::FRAC_1_SQRT_2)
+            - Float::erfc(hi * core::f64::consts::FRAC_1_SQRT_2))
+            * 0.5;
+        assert!(Float::abs(s - e) <= 16.0 * f64::EPSILON * e);
+    }
+
+    #[test]
+    fn input_rules() {
+        assert!(matches!(
+            normal_interval(1.0_f64, 0.0),
+            Err(Error::InvalidInput { name: "hi", .. })
+        ));
+        assert!(matches!(
+            normal_interval(f32::NAN, 0.0),
+            Err(Error::InvalidInput { name: "lo", .. })
+        ));
+        assert_eq!(normal_interval(2.0_f32, 2.0).map(f32::to_bits), Ok(0));
+        assert!(matches!(
+            normal_centred(1.0_f64, -1.0),
+            Err(Error::InvalidInput { name: "half", .. })
+        ));
+        assert!(matches!(
+            normal_centred(f64::INFINITY, 1.0),
+            Err(Error::InvalidInput { name: "centre", .. })
+        ));
+    }
+}
