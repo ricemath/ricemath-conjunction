@@ -1,6 +1,4 @@
 """Generate RTN O/S/X references: python -I tools/oracle/gen_rtn.py --date YYYY-MM-DD."""
-from __future__ import annotations
-
 import argparse
 import importlib
 import pathlib
