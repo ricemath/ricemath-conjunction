@@ -34,18 +34,18 @@ fn readme_indexes_every_root_function() {
     }
 }
 
-// Given the first four README guides, when their Rust blocks are read, then each has an exact test body.
+// Given the guide pages, when their Rust blocks are read, then each has an exact test body.
 #[test]
 fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::Error>> {
     let tests = include_str!("doc_examples.rs");
-    for page in [
-        "closest-approach-and-encounter-plane",
-        "collision-probability-foster-chan-square",
-        "covariance-principal-axes-and-mahalanobis-distance",
-        "normal-interval-probability",
-    ] {
-        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
-        let guide = std::fs::read_to_string(path)?;
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let page = path.file_stem().and_then(|name| name.to_str()).ok_or("invalid page name")?;
+        let guide = std::fs::read_to_string(&path)?;
         let mut blocks = 0;
         for (index, tail) in guide.split("```rust\n").skip(1).enumerate() {
             blocks += 1;
@@ -69,7 +69,49 @@ fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::E
                 "example drift: {name}"
             );
         }
-        assert!(blocks > 0, "missing Rust example in {page}");
+        assert!(blocks > 0 || page == "index", "missing Rust example in {page}");
+    }
+    Ok(())
+}
+
+// Given README task groups, when opening the index, then each has a page and a question mapping.
+#[test]
+fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let (_, questions) = index.split_once("## Which function do I need?").ok_or("missing question map")?;
+    let readme = include_str!("../README.md");
+    let (_, groups) = readme.split_once("## What you can compute").ok_or("missing task groups")?;
+    let (groups, _) = groups.split_once("## Install").ok_or("missing install heading")?;
+    for tail in groups.split("](docs/guide/").skip(1) {
+        let (page, _) = tail.split_once(')').ok_or("unclosed guide link")?;
+        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        let link = format!("]({page})");
+        assert!(index.contains(&link), "unindexed {page}");
+        assert!(questions.contains(&link), "no question mapping for {page}");
+    }
+    Ok(())
+}
+
+// Given README and all guides, when resolving Markdown links, then every target stays in the repository and exists.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).canonicalize()?;
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        for tail in text.split("](").skip(1) {
+            let (target, _) = tail.split_once(')').ok_or("unclosed Markdown link")?;
+            let target = target.split('#').next().ok_or("missing link target")?;
+            let resolved = page.parent().ok_or("missing page directory")?.join(target).canonicalize()?;
+            assert!(resolved.starts_with(&root), "link outside repository: {target}");
+        }
     }
     Ok(())
 }
