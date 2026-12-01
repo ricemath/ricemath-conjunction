@@ -31,7 +31,7 @@ use crate::error::{Error, check_state, invalid, value};
 use crate::float::Float;
 use crate::types::{Cov3, Encounter, State};
 
-/// Checks one position covariance: fields in order, then the three 2 x 2 principal minors.
+/// Fields in order, then the three 2 x 2 principal minors. `&&` stops at the first failure.
 fn check_cov<T: Float>(name: &'static str, c: &Cov3<T>) -> Result<(), Error> {
     let Cov3 {
         xx,
@@ -41,40 +41,26 @@ fn check_cov<T: Float>(name: &'static str, c: &Cov3<T>) -> Result<(), Error> {
         yz,
         zz,
     } = *c;
-    if !(xx.is_finite() && xx >= T::ZERO) {
-        return Err(invalid(name, "xx must be finite and at least 0"));
+    let fields = xx.is_finite()
+        && xx >= T::ZERO
+        && xy.is_finite()
+        && xz.is_finite()
+        && yy.is_finite()
+        && yy >= T::ZERO
+        && yz.is_finite()
+        && zz.is_finite()
+        && zz >= T::ZERO;
+    let minors = xy * xy <= xx * yy && xz * xz <= xx * zz && yz * yz <= yy * zz;
+    if fields && minors {
+        Ok(())
+    } else {
+        Err(invalid(name, "not a positive semidefinite covariance"))
     }
-    if !xy.is_finite() {
-        return Err(invalid(name, "xy must be finite"));
-    }
-    if !xz.is_finite() {
-        return Err(invalid(name, "xz must be finite"));
-    }
-    if !(yy.is_finite() && yy >= T::ZERO) {
-        return Err(invalid(name, "yy must be finite and at least 0"));
-    }
-    if !yz.is_finite() {
-        return Err(invalid(name, "yz must be finite"));
-    }
-    if !(zz.is_finite() && zz >= T::ZERO) {
-        return Err(invalid(name, "zz must be finite and at least 0"));
-    }
-    if xy * xy > xx * yy {
-        return Err(invalid(name, "the xy minor must be at least 0"));
-    }
-    if xz * xz > xx * zz {
-        return Err(invalid(name, "the xz minor must be at least 0"));
-    }
-    if yz * yz > yy * zz {
-        return Err(invalid(name, "the yz minor must be at least 0"));
-    }
-    Ok(())
 }
 
-/// `a^T C b`: the nine products `a_i C_ij b_j` in the order `i` then `j`.
+/// `a^T C b`: nine products `a_i * C_ij * b_j`, summed `i` then `j`.
 fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
-    let [ax, ay, az] = a;
-    let [bx, by, bz] = b;
+    let ([ax, ay, az], [bx, by, bz]) = (a, b);
     let Cov3 {
         xx,
         xy,
@@ -94,24 +80,12 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
         + az * zz * bz
 }
 
-/// The two quadratic forms of one pair of axes, `c1` then `c2`.
-fn project<T: Float>(c1: &Cov3<T>, c2: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
-    form(c1, a, b) + form(c2, a, b)
-}
-
 /// The miss point and the combined position covariance of two objects in the encounter plane.
 ///
-/// `s1` and `s2` are the states at one epoch, and `c1` and `c2` are the position covariances
-/// in that frame. The objects are independent, so the combined covariance is `c1 + c2`. With
-/// the encounter-frame axes `x` and `z` and the miss distance `miss`:
-///
-/// ```text
-/// xm = miss,  zm = 0,
-/// sxx = x^T (c1 + c2) x,  sxz = x^T (c1 + c2) z,  szz = z^T (c1 + c2) z
-/// ```
-///
-/// Each covariance is checked field by field (`xx xy xz yy yz zz`: finite, and `xx`, `yy`,
-/// `zz` at least 0), then its three 2 x 2 principal minors. Method in the module doc.
+/// With the encounter-frame axes `x` and `z` and the miss distance `miss` (method in the module
+/// doc): `xm = miss`, `zm = 0`, `sxx = x^T (c1 + c2) x`, `sxz = x^T (c1 + c2) z`,
+/// `szz = z^T (c1 + c2) z`. Each covariance is checked field by field (`xx xy xz yy yz zz`:
+/// finite, and `xx`, `yy`, `zz` at least 0), then its three 2 x 2 principal minors.
 ///
 /// # Errors
 ///
@@ -142,16 +116,13 @@ pub fn encounter_plane<T: Float>(
     check_cov("c2", &c2)?;
     let frame = encounter_frame(s1, s2)?;
     let miss = closest_approach(s1, s2)?.miss;
-    let xm = value(miss)?;
-    let zm = value(T::ZERO)?;
-    let sxx = value(project(&c1, &c2, frame.x, frame.x))?;
-    let sxz = value(project(&c1, &c2, frame.x, frame.z))?;
-    let szz = value(project(&c1, &c2, frame.z, frame.z))?;
+    let x = frame.x;
+    let z = frame.z;
     Ok(Encounter {
-        xm,
-        zm,
-        sxx,
-        sxz,
-        szz,
+        xm: value(miss)?,
+        zm: value(T::ZERO)?,
+        sxx: value(form(&c1, x, x) + form(&c2, x, x))?,
+        sxz: value(form(&c1, x, z) + form(&c2, x, z))?,
+        szz: value(form(&c1, z, z) + form(&c2, z, z))?,
     })
 }

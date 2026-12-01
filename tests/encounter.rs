@@ -10,6 +10,24 @@ use ricemath_conjunction::{Cov3, Encounter, Error, Float, State};
 const COUNTS_F64: (usize, usize) = (136, 76);
 const COUNTS_F32: (usize, usize) = (131, 76);
 
+fn state<T: Float>(rx: T, ry: T, rz: T, vx: T, vy: T, vz: T) -> State<T> {
+    State {
+        r: [rx, ry, rz],
+        v: [vx, vy, vz],
+    }
+}
+
+fn cov<T: Float>(xx: T, xy: T, xz: T, yy: T, yz: T, zz: T) -> Cov3<T> {
+    Cov3 {
+        xx,
+        xy,
+        xz,
+        yy,
+        yz,
+        zz,
+    }
+}
+
 /// The two states and two covariances of the 24 arguments.
 fn parts<T: Float>(a: &[T]) -> Result<Scene<T>, Error> {
     match a {
@@ -39,30 +57,10 @@ fn parts<T: Float>(a: &[T]) -> Result<Scene<T>, Error> {
             byz,
             bzz,
         ] => Ok(Scene {
-            s1: State {
-                r: [r1x, r1y, r1z],
-                v: [v1x, v1y, v1z],
-            },
-            s2: State {
-                r: [r2x, r2y, r2z],
-                v: [v2x, v2y, v2z],
-            },
-            c1: Cov3 {
-                xx: axx,
-                xy: axy,
-                xz: axz,
-                yy: ayy,
-                yz: ayz,
-                zz: azz,
-            },
-            c2: Cov3 {
-                xx: bxx,
-                xy: bxy,
-                xz: bxz,
-                yy: byy,
-                yz: byz,
-                zz: bzz,
-            },
+            s1: state(r1x, r1y, r1z, v1x, v1y, v1z),
+            s2: state(r2x, r2y, r2z, v2x, v2y, v2z),
+            c1: cov(axx, axy, axz, ayy, ayz, azz),
+            c2: cov(bxx, bxy, bxz, byy, byz, bzz),
         }),
         _ => Err(Error::NoValue {
             reason: "24 arguments",
@@ -100,41 +98,13 @@ fn replay_f32() {
     assert_eq!(replay_one::<f32>(), COUNTS_F32);
 }
 
-fn n<T: Float>(k: u16) -> T {
-    T::from(k)
+/// One route-P sample is `k / 4`, exact in `f32` and `f64`.
+fn q<T: Float>(k: i8) -> T {
+    let v = T::from(u16::from(k.unsigned_abs())) / T::from(4);
+    if k < 0 { T::ZERO - v } else { v }
 }
 
-fn neg<T: Float>(k: u16) -> T {
-    T::ZERO - T::from(k)
-}
-
-fn q<T: Float>(num: u16, den: u16) -> T {
-    T::from(num) / T::from(den)
-}
-
-fn neg_q<T: Float>(num: u16, den: u16) -> T {
-    T::ZERO - q(num, den)
-}
-
-fn st<T: Float>(rx: T, ry: T, rz: T, vx: T, vy: T, vz: T) -> State<T> {
-    State {
-        r: [rx, ry, rz],
-        v: [vx, vy, vz],
-    }
-}
-
-fn cv<T: Float>(xx: T, xy: T, xz: T, yy: T, yz: T, zz: T) -> Cov3<T> {
-    Cov3 {
-        xx,
-        xy,
-        xz,
-        yy,
-        yz,
-        zz,
-    }
-}
-
-/// One encounter: two states and two full position covariances (every entry set).
+/// One encounter: two states and two full position covariances.
 #[derive(Clone, Copy)]
 struct Scene<T> {
     s1: State<T>,
@@ -143,33 +113,57 @@ struct Scene<T> {
     c2: Cov3<T>,
 }
 
+fn scene<T: Float>(row: [i8; 24]) -> Scene<T> {
+    let [
+        r1x,
+        r1y,
+        r1z,
+        v1x,
+        v1y,
+        v1z,
+        r2x,
+        r2y,
+        r2z,
+        v2x,
+        v2y,
+        v2z,
+        axx,
+        axy,
+        axz,
+        ayy,
+        ayz,
+        azz,
+        bxx,
+        bxy,
+        bxz,
+        byy,
+        byz,
+        bzz,
+    ] = row;
+    Scene {
+        s1: state(q(r1x), q(r1y), q(r1z), q(v1x), q(v1y), q(v1z)),
+        s2: state(q(r2x), q(r2y), q(r2z), q(v2x), q(v2y), q(v2z)),
+        c1: cov(q(axx), q(axy), q(axz), q(ayy), q(ayz), q(azz)),
+        c2: cov(q(bxx), q(bxy), q(bxz), q(byy), q(byz), q(bzz)),
+    }
+}
+
 fn scenes<T: Float>() -> [Scene<T>; 4] {
     [
-        Scene {
-            s1: st(n(0), n(0), n(0), n(0), n(0), n(0)),
-            s2: st(n(10), n(3), n(0), neg(2), n(0), n(0)),
-            c1: cv(n(4), neg(1), q(1, 2), n(2), q(1, 2), n(1)),
-            c2: cv(n(2), q(1, 2), neg_q(1, 4), n(2), q(1, 2), n(2)),
-        },
-        Scene {
-            s1: st(n(1), n(2), n(3), n(1), n(0), n(0)),
-            s2: st(n(4), neg(2), n(4), n(0), n(1), n(1)),
-            c1: cv(n(3), q(1, 2), neg_q(1, 4), n(2), q(1, 4), n(2)),
-            c2: cv(n(1), neg_q(1, 4), q(1, 2), n(2), neg_q(1, 4), n(1)),
-        },
-        Scene {
-            s1: st(n(0), n(0), n(0), n(0), n(0), n(0)),
-            s2: st(n(2), n(1), n(1), n(1), q(1, 2), q(1, 4)),
-            c1: cv(n(2), q(1, 4), q(1, 2), n(3), neg_q(1, 2), n(2)),
-            c2: cv(n(4), neg_q(1, 2), q(1, 4), n(1), q(1, 4), n(2)),
-        },
-        Scene {
-            s1: st(neg(4), n(2), n(1), q(1, 2), neg_q(1, 2), n(1)),
-            s2: st(neg(3), n(3), n(2), neg(1), q(1, 2), neg(1)),
-            c1: cv(n(5), n(1), neg(1), n(4), q(1, 2), n(3)),
-            c2: cv(n(2), neg_q(1, 2), n(1), n(3), neg_q(1, 2), n(4)),
-        },
+        [
+            0, 0, 0, 0, 0, 0, 40, 12, 0, -8, 0, 0, 16, -4, 2, 8, 2, 4, 8, 2, -1, 8, 2, 8,
+        ],
+        [
+            4, 8, 12, 4, 0, 0, 16, -8, 16, 0, 4, 4, 12, 2, -1, 8, 1, 8, 4, -1, 2, 8, -1, 4,
+        ],
+        [
+            0, 0, 0, 0, 0, 0, 8, 4, 4, 4, 2, 1, 8, 1, 2, 12, -2, 8, 16, -2, 1, 4, 1, 8,
+        ],
+        [
+            -16, 8, 4, 2, -2, 4, -12, 12, 8, -4, 2, -4, 20, 4, -4, 16, 2, 12, 8, -2, 4, 12, -2, 16,
+        ],
     ]
+    .map(scene)
 }
 
 fn plane<T: Float>(s: &Scene<T>) -> Encounter<T> {
@@ -182,6 +176,10 @@ fn near(got: f64, want: f64, rel: f64) -> bool {
     (got - want).abs() <= rel * scale
 }
 
+fn eye<T: Float>(v: T) -> Cov3<T> {
+    cov(v, T::ZERO, T::ZERO, v, T::ZERO, v)
+}
+
 /// Route P: the combined 2 x 2 covariance is positive semidefinite for four full encounters.
 #[test]
 fn combined_plane_is_positive_semidefinite() {
@@ -192,20 +190,14 @@ fn combined_plane_is_positive_semidefinite() {
     }
 }
 
-fn eye<T: Float>(v: T) -> Cov3<T> {
-    cv(v, T::ZERO, T::ZERO, v, T::ZERO, v)
-}
-
 /// Route P: `c1 = c2 = s^2 I` gives `sxx = szz = 2 s^2` and a near-zero `sxz`.
 #[test]
 fn isotropic_sum_is_twice_the_scalar() {
-    let s = 2.0_f64;
-    let s2 = s * s;
-    let want = 2.0 * s2;
+    let s2 = 4.0_f64;
     for scene in scenes::<f64>() {
         let e = encounter_plane(scene.s1, scene.s2, eye(s2), eye(s2)).unwrap();
-        assert!(near(e.sxx, want, 1e-14), "{}", e.sxx);
-        assert!(near(e.szz, want, 1e-14), "{}", e.szz);
+        assert!(near(e.sxx, 2.0 * s2, 1e-14), "{}", e.sxx);
+        assert!(near(e.szz, 2.0 * s2, 1e-14), "{}", e.szz);
         assert!(e.sxz.abs() <= 1e-14 * s2, "{}", e.sxz);
     }
 }
@@ -214,13 +206,23 @@ fn isotropic_sum_is_twice_the_scalar() {
 #[test]
 fn swap_of_covariances_keeps_the_bits() {
     for s in scenes::<f64>() {
-        let a = plane(&s);
-        let b = encounter_plane(s.s1, s.s2, s.c2, s.c1).unwrap();
-        assert_eq!(a.xm.to_bits(), b.xm.to_bits());
-        assert_eq!(a.zm.to_bits(), b.zm.to_bits());
-        assert_eq!(a.sxx.to_bits(), b.sxx.to_bits());
-        assert_eq!(a.sxz.to_bits(), b.sxz.to_bits());
-        assert_eq!(a.szz.to_bits(), b.szz.to_bits());
+        let (a, b) = (plane(&s), encounter_plane(s.s1, s.s2, s.c2, s.c1).unwrap());
+        assert_eq!(
+            (
+                a.xm.to_bits(),
+                a.zm.to_bits(),
+                a.sxx.to_bits(),
+                a.sxz.to_bits(),
+                a.szz.to_bits()
+            ),
+            (
+                b.xm.to_bits(),
+                b.zm.to_bits(),
+                b.sxx.to_bits(),
+                b.sxz.to_bits(),
+                b.szz.to_bits()
+            )
+        );
     }
 }
 
@@ -237,7 +239,7 @@ fn rot_state(st0: State<f64>, c: f64, s: f64) -> State<f64> {
 }
 
 /// `R C R^T` for the rotation about `z` by the angle with cosine `c` and sine `s`.
-fn rot_cov(c0: Cov3<f64>, c: f64, s: f64) -> Cov3<f64> {
+fn rot_cov(m: Cov3<f64>, c: f64, s: f64) -> Cov3<f64> {
     let Cov3 {
         xx,
         xy,
@@ -245,16 +247,16 @@ fn rot_cov(c0: Cov3<f64>, c: f64, s: f64) -> Cov3<f64> {
         yy,
         yz,
         zz,
-    } = c0;
+    } = m;
     let (cc, ss, cs) = (c * c, s * s, c * s);
-    Cov3 {
-        xx: cc * xx - 2.0 * cs * xy + ss * yy,
-        xy: cs * (xx - yy) + (cc - ss) * xy,
-        xz: c * xz - s * yz,
-        yy: ss * xx + 2.0 * cs * xy + cc * yy,
-        yz: s * xz + c * yz,
+    cov(
+        cc * xx - 2.0 * cs * xy + ss * yy,
+        cs * (xx - yy) + (cc - ss) * xy,
+        c * xz - s * yz,
+        ss * xx + 2.0 * cs * xy + cc * yy,
+        s * xz + c * yz,
         zz,
-    }
+    )
 }
 
 /// Route P: a rotation of both states and both covariances about `z` by 30 degrees keeps the
@@ -274,25 +276,31 @@ fn rotation_about_z_keeps_the_plane() {
             rot_cov(scene.c2, c, s),
         )
         .unwrap();
-        assert!(near(b.xm, a.xm, 1e-12), "{} {}", a.xm, b.xm);
-        assert!(near(b.sxx, a.sxx, 1e-12), "{} {}", a.sxx, b.sxx);
-        assert!(near(b.sxz, a.sxz, 1e-12), "{} {}", a.sxz, b.sxz);
-        assert!(near(b.szz, a.szz, 1e-12), "{} {}", a.szz, b.szz);
+        assert!(
+            near(b.xm, a.xm, 1e-12) && near(b.sxx, a.sxx, 1e-12),
+            "{} {}",
+            a.xm,
+            b.xm
+        );
+        assert!(
+            near(b.sxz, a.sxz, 1e-12) && near(b.szz, a.szz, 1e-12),
+            "{} {}",
+            a.sxz,
+            b.szz
+        );
     }
 }
 
-/// Route P: a negative variance is `InvalidInput` named `c1`; a zero relative velocity has no
-/// value.
+/// Route P: a negative variance is `InvalidInput` named `c1`; a zero relative velocity has no value.
 #[test]
 fn bad_covariance_and_zero_velocity() {
     let s = scenes::<f64>()[0];
-    let mut bad = s.c1;
-    bad.xx = -1.0;
+    let bad = Cov3 { xx: -1.0, ..s.c1 };
     assert!(matches!(
         encounter_plane(s.s1, s.s2, bad, s.c2),
         Err(Error::InvalidInput { name: "c1", .. })
     ));
-    let same = st(n(1), n(2), n(3), n(0), n(0), n(0));
+    let same = state(1.0, 2.0, 3.0, 0.0, 0.0, 0.0);
     assert!(matches!(
         encounter_plane(same, same, s.c1, s.c2),
         Err(Error::NoValue { .. })
@@ -303,8 +311,7 @@ fn bad_covariance_and_zero_velocity() {
 #[test]
 fn f32_agrees_with_f64() {
     for (a, b) in scenes::<f64>().into_iter().zip(scenes::<f32>()) {
-        let e = plane(&a);
-        let f = plane(&b);
+        let (e, f) = (plane(&a), plane(&b));
         for (got, want) in [
             (f64::from(f.xm), e.xm),
             (f64::from(f.zm), e.zm),
