@@ -1,8 +1,4 @@
-"""Generate RTN references with independent cross-product and Gram-Schmidt routes.
-
-Run with an oracle Python: python -I tools/oracle/gen_rtn.py --date YYYY-MM-DD.
-Uses the seed generator for rounding, condition scales, checks and TSV formatting.
-"""
+"""Generate RTN O/S/X references: python -I tools/oracle/gen_rtn.py --date YYYY-MM-DD."""
 from __future__ import annotations
 
 import argparse
@@ -74,6 +70,9 @@ def functions() -> list:
         tail = [] if frame else covs[0]
         cases = [s + ([] if frame else covs[i % 3]) for i, s in enumerate(states)]
         cases += [s + tail for s in [[0]*6, [1, 2, 3, 1, 2, 3], [1, 0, 0, 0, 0, 0]]]
+        if not frame:
+            cases += [[0]*6 + [-1, 0, 0, 1, 0, 1],
+                      [float("nan")]*6 + [float("inf")]*6]
         rules = [("s", "finite")]*6 + ([] if frame else
                  [("c", "ge0" if i in (0, 3, 5) else "finite") for i in range(6)])
         result.append(gen.Fn(name, rules, FRAME if frame else COV,
