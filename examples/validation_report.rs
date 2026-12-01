@@ -168,106 +168,69 @@ struct Scene<T> {
     c2: Cov3<T>,
 }
 
+fn replay<T, F>(name: &'static str, f: F) -> Result<(&'static str, common::Report), String>
+where
+    T: Float + FromStr,
+    F: Fn(&str, &str, &[T]) -> Result<T, Error>,
+{
+    Ok((name, common::replay::<T, _>(name, f)?))
+}
+
 /// Replay in module-declaration order, then function-definition order within each module.
 fn reports<T: Float + FromStr>() -> Result<[(&'static str, common::Report); 14], String> {
     Ok([
-        (
-            "pc_max_small_radius",
-            common::replay::<T, _>("pc_max_small_radius", |_, f, a| {
-                pc_max_small_radius(enc(a)?, last(a)?).and_then(|p| pick_alfano(&p, f))
-            })?,
-        ),
-        (
-            "closest_approach",
-            common::replay::<T, _>("closest_approach", |_, f, a| {
-                let (s1, s2) = states(a)?;
-                closest_approach(s1, s2).and_then(|s| pick_approach(&s, f))
-            })?,
-        ),
-        (
-            "encounter_frame",
-            common::replay::<T, _>("encounter_frame", |_, f, a| {
-                let (s1, s2) = states(a)?;
-                encounter_frame(s1, s2).and_then(|s| pick_frame(&s, f))
-            })?,
-        ),
-        (
-            "pc_chan",
-            common::replay::<T, _>("pc_chan", |_, _, a| pc_chan(enc(a)?, last(a)?))?,
-        ),
-        (
-            "encounter_plane",
-            common::replay::<T, _>("encounter_plane", |_, f, a| {
-                let s = parts(a)?;
-                encounter_plane(s.s1, s.s2, s.c1, s.c2).and_then(|e| pick_encounter(&e, f))
-            })?,
-        ),
-        (
-            "pc_foster",
-            common::replay::<T, _>("pc_foster", |_, _, a| pc_foster(enc(a)?, last(a)?))?,
-        ),
-        (
-            "principal_2d",
-            common::replay::<T, _>("principal_2d", |_, f, a| match a {
-                &[sxx, sxy, syy] => principal_2d(sxx, sxy, syy).and_then(|p| pick_gauss2(&p, f)),
-                _ => Err(Error::NoValue { reason: "3" }),
-            })?,
-        ),
-        (
-            "mahalanobis_2d",
-            common::replay::<T, _>("mahalanobis_2d", |_, _, a| mahalanobis_2d(enc(a)?))?,
-        ),
-        (
-            "pc_small_radius",
-            common::replay::<T, _>("pc_small_radius", |_, _, a| {
-                pc_small_radius(enc(a)?, last(a)?)
-            })?,
-        ),
-        (
-            "normal_interval",
-            common::replay::<T, _>("normal_interval", |_, _, a| match a {
-                &[lo, hi] => normal_interval(lo, hi),
-                _ => Err(Error::NoValue { reason: "2" }),
-            })?,
-        ),
-        (
-            "normal_centred",
-            common::replay::<T, _>("normal_centred", |_, _, a| match a {
-                &[c, h] => normal_centred(c, h),
-                _ => Err(Error::NoValue { reason: "2" }),
-            })?,
-        ),
-        (
-            "apsis_gap",
-            common::replay::<T, _>("apsis_gap", |_, _, a| match a {
-                &[a1, e1, a2, e2, ..] => apsis_gap(a1, e1, a2, e2),
-                _ => Err(Error::NoValue {
-                    reason: "4 arguments",
-                }),
-            })?,
-        ),
-        (
-            "encounter_duration",
-            common::replay::<T, _>("encounter_duration", |_, _, a| match a {
-                &[miss, speed, d, ..] => encounter_duration(miss, speed, d),
-                _ => Err(Error::NoValue {
-                    reason: "3 arguments",
-                }),
-            })?,
-        ),
-        (
-            "pc_equal_area_square",
-            common::replay::<T, _>("pc_equal_area_square", |_, _, a| {
-                pc_equal_area_square(enc(a)?, last(a)?)
-            })?,
-        ),
+        replay::<T, _>("pc_max_small_radius", |_, f, a| {
+            pc_max_small_radius(enc(a)?, last(a)?).and_then(|p| pick_alfano(&p, f))
+        })?,
+        replay::<T, _>("closest_approach", |_, f, a| {
+            let (s1, s2) = states(a)?;
+            closest_approach(s1, s2).and_then(|s| pick_approach(&s, f))
+        })?,
+        replay::<T, _>("encounter_frame", |_, f, a| {
+            let (s1, s2) = states(a)?;
+            encounter_frame(s1, s2).and_then(|s| pick_frame(&s, f))
+        })?,
+        replay::<T, _>("pc_chan", |_, _, a| pc_chan(enc(a)?, last(a)?))?,
+        replay::<T, _>("encounter_plane", |_, f, a| {
+            let s = parts(a)?;
+            encounter_plane(s.s1, s.s2, s.c1, s.c2).and_then(|e| pick_encounter(&e, f))
+        })?,
+        replay::<T, _>("pc_foster", |_, _, a| pc_foster(enc(a)?, last(a)?))?,
+        replay::<T, _>("principal_2d", |_, f, a| match a {
+            &[sxx, sxy, syy] => principal_2d(sxx, sxy, syy).and_then(|p| pick_gauss2(&p, f)),
+            _ => Err(Error::NoValue { reason: "3" }),
+        })?,
+        replay::<T, _>("mahalanobis_2d", |_, _, a| mahalanobis_2d(enc(a)?))?,
+        replay::<T, _>("pc_small_radius", |_, _, a| {
+            pc_small_radius(enc(a)?, last(a)?)
+        })?,
+        replay::<T, _>("normal_interval", |_, _, a| match a {
+            &[lo, hi] => normal_interval(lo, hi),
+            _ => Err(Error::NoValue { reason: "2" }),
+        })?,
+        replay::<T, _>("normal_centred", |_, _, a| match a {
+            &[c, h] => normal_centred(c, h),
+            _ => Err(Error::NoValue { reason: "2" }),
+        })?,
+        replay::<T, _>("apsis_gap", |_, _, a| match a {
+            &[a1, e1, a2, e2, ..] => apsis_gap(a1, e1, a2, e2),
+            _ => Err(Error::NoValue {
+                reason: "4 arguments",
+            }),
+        })?,
+        replay::<T, _>("encounter_duration", |_, _, a| match a {
+            &[miss, speed, d, ..] => encounter_duration(miss, speed, d),
+            _ => Err(Error::NoValue {
+                reason: "3 arguments",
+            }),
+        })?,
+        replay::<T, _>("pc_equal_area_square", |_, _, a| {
+            pc_equal_area_square(enc(a)?, last(a)?)
+        })?,
     ])
 }
 
-fn main() -> Result<(), String> {
-    let path = std::env::args_os()
-        .nth(1)
-        .ok_or("expected an output path")?;
+fn validation_report() -> Result<String, String> {
     // Complete both replays before opening the output: a failed row writes no report.
     let f64_reports = reports::<f64>()?;
     let f32_reports = reports::<f32>()?;
@@ -282,5 +245,39 @@ fn main() -> Result<(), String> {
         }
     }
     json.push_str("\n]\n");
+    Ok(json)
+}
+
+fn main() -> Result<(), String> {
+    let path = std::env::args_os()
+        .nth(1)
+        .ok_or("expected an output path")?;
+    let json = validation_report()?;
     std::fs::write(path, json).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validation_report;
+
+    /// Given all fixture functions, replay yields 28 deterministic entries, f64 before f32.
+    #[test]
+    fn report_covers_all_functions_and_both_types() {
+        let json = validation_report().unwrap();
+        let entries: Vec<_> = json
+            .lines()
+            .filter(|line| line.starts_with("  {"))
+            .collect();
+        assert_eq!(entries.len(), 28);
+        for pair in entries.chunks_exact(2) {
+            let [wide, narrow] = pair else {
+                panic!("expected two types")
+            };
+            assert!(wide.contains("\"type\":\"f64\""));
+            assert!(narrow.contains("\"type\":\"f32\""));
+            assert_eq!(wide.split(',').next(), narrow.split(',').next());
+        }
+        assert_eq!(json, include_str!("../docs/validation-report.json"));
+        assert_eq!(json, validation_report().unwrap());
+    }
 }
