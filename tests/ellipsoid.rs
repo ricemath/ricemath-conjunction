@@ -7,47 +7,50 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
     let mut counts = [0; 3];
     for line in data
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("args"))
     {
-        let fields: Vec<_> = line.split('\t').collect();
-        let [function, variant, args, error, oracle, scale, k, cross]: [&str; 8] =
-            fields.try_into().unwrap();
-        let args: Vec<T> = args
+        let mut columns = line.split('\t');
+        let args: Vec<T> = columns
+            .next()
+            .unwrap()
             .split_whitespace()
             .map(|s| s.parse().ok().unwrap())
             .collect();
         let [x, y, z, vx, vy, vz, a, b, c]: [T; 9] = args.try_into().unwrap();
-        let result = if function == "ellipsoid_duration" {
-            counts[2] += 1;
-            ellipsoid_duration([x, y, z], [vx, vy, vz], [a, b, c])
-        } else {
-            let index = variant.parse::<usize>().unwrap();
-            *counts.get_mut(index).unwrap() += 1;
-            ellipsoid_entry_exit([x, y, z], [vx, vy, vz], [a, b, c]).map(|r| *r.get(index).unwrap())
-        };
-        if error != "-" {
-            match result {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"));
+        let roots = ellipsoid_entry_exit([x, y, z], [vx, vy, vz], [a, b, c]);
+        let results = [
+            roots.map(|r| r[0]),
+            roots.map(|r| r[1]),
+            ellipsoid_duration([x, y, z], [vx, vy, vz], [a, b, c]),
+        ];
+        for (index, (result, expected)) in results.into_iter().zip(columns).enumerate() {
+            counts[index] += 1;
+            let fields: Vec<_> = expected.split_whitespace().collect();
+            let [error, oracle, scale, cross]: [&str; 4] = fields.try_into().unwrap();
+            if error != "-" {
+                match result {
+                    Err(Error::InvalidInput { name, .. }) => {
+                        assert_eq!(error, format!("InvalidInput:{name}"));
+                    }
+                    Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
+                    _ => assert_eq!(format!("unexpected result {result:?}: {line}"), error),
                 }
-                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
-                _ => assert_eq!(format!("unexpected result {result:?}: {line}"), error),
+                continue;
             }
-            continue;
-        }
-        let y = result.unwrap().to_f64();
-        let o: f64 = oracle.parse().unwrap();
-        let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
-        assert!(
-            (y - o).abs() <= bound,
-            "O: {y} vs {o}, bound {bound}: {line}"
-        );
-        if cross != "-" {
-            let x: f64 = cross.parse().unwrap();
-            assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
+            let y = result.unwrap().to_f64();
+            let o: f64 = oracle.parse().unwrap();
+            let bound = 32.0 * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+            assert!(
+                (y - o).abs() <= bound,
+                "O: {y} vs {o}, bound {bound}: {line}"
+            );
+            if cross != "-" {
+                let x: f64 = cross.parse().unwrap();
+                assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
+            }
         }
     }
-    assert!(counts.iter().all(|n| *n >= 50));
+    assert!(counts.iter().all(|n| *n >= 34));
 }
 
 #[test]

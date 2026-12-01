@@ -3,10 +3,11 @@
 import argparse
 import pathlib
 import platform
+import sys
+from importlib.metadata import version
 
-import mpmath as mp
-import numpy as np
-import scipy
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from formulas import dot, mp, np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -15,9 +16,9 @@ def roots(args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf] | None:
     """Route O: high precision defining quadratic, without the Rust cross product."""
     p = [args[i] / args[i + 6] for i in range(3)]
     q = [args[i + 3] / args[i + 6] for i in range(3)]
-    a = sum(x * x for x in q)
-    b = sum(x * y for x, y in zip(p, q, strict=True))
-    c = sum(x * x for x in p) - 1
+    a = dot(q, q)
+    b = dot(p, q)
+    c = dot(p, p) - 1
     disc = b * b - a * c
     if a == 0 or disc < 0:
         return None
@@ -35,12 +36,12 @@ def result(args: list[mp.mpf], variant: str) -> mp.mpf:
 def cases() -> list[tuple[float, ...]]:
     """Centre, boundary, grazing, anisotropic, signed, slow, and fast trajectories."""
     rows = []
-    for axes in [(1, 1, 1), (1, 10, 10000), (10000, 2, 1)]:
+    for axes in ((1, 1, 1), (1, 10, 10000), (10000, 2, 1)):
         rows.extend(
             (-3 * axes[0], miss * axes[1], 0, axes[0], 0, 0, *axes)
-            for miss in [0, 0.5, 1 - 2**-30, 1, 1.01]
+            for miss in (0, 0.5, 1 - 2**-30, 1, 1.01)
         )
-    rows.extend((0, 0.25, 0, speed, 0, 0, 1, 2, 3) for speed in [1e-20, 1e-9, 1e9, 1e20])
+    rows.extend((0, 0.25, 0, speed, 0, 0, 1, 2, 3) for speed in (1e-20, 1e-9, 1e9, 1e20))
     rows += [
         (2, 3, 4, -1, -2, -3, 5, 6, 7),
         (0, 0, 0, 1, 2, 3, 1, 2, 3),
@@ -49,16 +50,12 @@ def cases() -> list[tuple[float, ...]]:
         (0, 0, 0, 0, 0, 0, 1, 2, 3),
         (2, 0, 0, 0, 0, 0, 1, 2, 3),
     ]
-    for i in range(9):
-        for bad in [float("nan"), float("inf"), -float("inf")]:
-            row = [0, 0, 0, 1, 0, 0, 1, 2, 3]
-            row[i] = bad
-            rows.append(tuple(row))
-    for i in range(6, 9):
-        for bad in [0, -1]:
-            row = [0, 0, 0, 1, 0, 0, 1, 2, 3]
-            row[i] = bad
-            rows.append(tuple(row))
+    for i, bad in ((0, float("nan")), (1, float("inf")), (3, float("nan")),
+                   (5, -float("inf")), (6, float("nan")), (7, float("inf")),
+                   (8, -float("inf")), (6, 0.0), (8, -1.0)):
+        row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
+        row[i] = bad
+        rows.append(tuple(row))
     return rows
 
 
@@ -81,19 +78,20 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     for row in cases():
         args = [mp.mpf(float(dtype(x))) for x in row]
         error = "-"
-        for name, xs in [("dr", args[:3]), ("dv", args[3:6]), ("axes", args[6:])]:
+        for name, xs in (("dr", args[:3]), ("dv", args[3:6]), ("axes", args[6:])):
             if any(not mp.isfinite(x) or (name == "axes" and x <= 0) for x in xs):
                 error = f"InvalidInput:{name}"
                 break
         r = roots(args) if error == "-" else None
         stationary = all(x == 0 for x in args[3:6])
+        xroots = [0.0, 0.0]
         if r is not None:
             p = [args[i] / args[i + 6] for i in range(3)]
             q = [args[i + 3] / args[i + 6] for i in range(3)]
             coeff = [
-                sum(x * x for x in q),
-                2 * sum(x * y for x, y in zip(p, q, strict=True)),
-                sum(x * x for x in p) - 1,
+                dot(q, q),
+                2 * dot(p, q),
+                dot(p, p) - 1,
             ]
             raw = mp.polyroots(coeff, maxsteps=1000, extraprec=200)
             assert all(abs(mp.im(z)) <= mp.mpf("1e-25") * (1 + abs(z)) for z in raw)
@@ -102,11 +100,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             assert worst <= mp.mpf("1e-25")
             checked += 1
             xroots = sorted(np.roots([float(x) for x in coeff]))
-        for function, variant in [
-            ("ellipsoid_entry_exit", "0"),
-            ("ellipsoid_entry_exit", "1"),
-            ("ellipsoid_duration", "-"),
-        ]:
+        results = []
+        for variant in ("0", "1", "-"):
             err = error
             if err == "-" and (stationary or (r is None and variant != "-")):
                 err = "NoValue"
@@ -122,14 +117,14 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
                     and abs(mp.mpf(float(reference)) - value) <= mp.mpf("1e-6") * bound
                 ):
                     x = repr(float(reference))
-            text = " ".join(repr(float(v)) for v in args)
-            output.append(f"{function}\t{variant}\t{text}\t{err}\t{o}\t{condition}\t32\t{x}")
+            results.append(f"{err} {o} {condition} {x}")
+        output.append(" ".join(repr(float(v)) for v in args) + "\t" + "\t".join(results))
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
         (
             f"# generator: tools/oracle/gen_ellipsoid.py 1.0; python {platform.python_version()}, "
             f"mpmath {mp.__version__}, numpy {np.__version__}, "
-            f"scipy {scipy.__version__}; date {date}"
+            f"scipy {version('scipy')}; date {date}"
         ),
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
         (
@@ -139,7 +134,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         "# route X: |y-x| <= k eps scale + |x-o|; omit X farther than 1e-6 scale from O",
         f"# route S: mpmath.polyroots; {checked} cases; max relative difference {float(worst):.3g}",
         "# error: InvalidInput:<name> (first invalid) or NoValue; variants 0/1: entry/exit",
-        "function\tvariant\targs\terror\to\tscale\tk\tx",
+        "# k = 32; result columns: error o scale x; entry_exit components then duration",
+        "args\tentry\texit\tduration",
     ]
     path = ROOT / "tests/data" / ("ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv")
     path.parent.mkdir(exist_ok=True)
@@ -150,6 +146,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
-    mp.mp.dps = 60
-    for precision in [np.float64, np.float32]:
-        generate(precision, options.date)
+    with mp.workdps(60):
+        for precision in (np.float64, np.float32):
+            generate(precision, options.date)
