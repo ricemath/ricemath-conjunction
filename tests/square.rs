@@ -35,6 +35,7 @@ fn last<T: Float>(a: &[T]) -> Result<T, Error> {
     })
 }
 
+/// `(rows, error rows)` from replaying `pc_equal_area_square`.
 fn replay_one<T: Float + core::str::FromStr>() -> (usize, usize) {
     let r = common::replay::<T, _>("pc_equal_area_square", |_, _, a| {
         pc_equal_area_square(enc(a)?, last(a)?)
@@ -175,10 +176,7 @@ fn f32_agrees(e64: Encounter<f64>, r64: f64, e32: Encounter<f32>, r32: f32) {
     let p64 = pc_equal_area_square(e64, r64).unwrap();
     let p32 = pc_equal_area_square(e32, r32).unwrap();
     if p64 > 1e-20 {
-        assert!(
-            (f64::from(p32) - p64).abs() <= 1e-3 * p64,
-            "{p64} vs {p32}"
-        );
+        assert!((f64::from(p32) - p64).abs() <= 1e-3 * p64, "{p64} vs {p32}");
     }
 }
 
