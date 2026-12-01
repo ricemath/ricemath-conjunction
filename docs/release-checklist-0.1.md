@@ -29,3 +29,82 @@ These points from PLAN.md's "Not measured or not done in the seed" remain open:
 
 ## Inspected package contents
 
+Command run during preparation: `cargo package --offline --locked --list --allow-dirty` (exit 0).
+This lists package contents; it does not perform package compilation or publish anything.
+Both `tests/fixtures/` and `tools/` are included. The 3 fixture files total 186,120 bytes
+(181.76 KiB of file contents, before compression). The owner decides whether to retain them.
+The generated `Cargo.toml.orig` and `.cargo_vcs_info.json` entries are Cargo package metadata.
+
+- `.cargo/config.toml`
+- `.cargo_vcs_info.json`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-85c98d2a993d4cd089519619a5ea2f49.md`
+- `examples/validation_report.rs`
+- `rust-toolchain.toml`
+- `spec/alfano.yaml`
+- `spec/approach.yaml`
+- `spec/chan.yaml`
+- `spec/encounter.yaml`
+- `spec/foster.yaml`
+- `spec/gauss2.yaml`
+- `spec/normal.yaml`
+- `spec/screen.yaml`
+- `spec/square.yaml`
+- `src/alfano.rs`
+- `src/approach.rs`
+- `src/chan.rs`
+- `src/encounter.rs`
+- `src/error.rs`
+- `src/float.rs`
+- `src/foster.rs`
+- `src/gauss2.rs`
+- `src/lib.rs`
+- `src/normal.rs`
+- `src/screen.rs`
+- `src/square.rs`
+- `src/types.rs`
+- `src/vector.rs`
+- `tests/alfano.rs`
+- `tests/approach.rs`
+- `tests/chan.rs`
+- `tests/common/mod.rs`
+- `tests/encounter.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/values.tsv`
+- `tests/fixtures/values_f32.tsv`
+- `tests/fixtures.rs`
+- `tests/foster.rs`
+- `tests/gauss2.rs`
+- `tests/normal.rs`
+- `tests/replay_guard.rs`
+- `tests/screen.rs`
+- `tests/square.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/lint/baseline.txt`
+- `tools/lint/check_lints.py`
+- `tools/lint/clang-tidy.yaml`
+- `tools/lint/clippy.toml`
+- `tools/lint/ruff-baseline.toml`
+- `tools/lint/ruff.toml`
+- `tools/lint/tsconfig.lint.json`
+- `tools/oracle/README.md`
+- `tools/oracle/formulas.py`
+- `tools/oracle/gen_fixtures.py`

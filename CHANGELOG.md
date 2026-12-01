@@ -9,7 +9,7 @@
 - Screening filters: `apsis_gap` and `encounter_duration`.
 - All 14 functions are re-exported at the crate root for f64 and f32, with independent oracle,
   cross-check and property tests. The deterministic [validation report](docs/validation-report.json)
-  records the largest route O errors in fixture-bound units; the gate compares its regenerated output.
+  records the largest route O errors in units of `EPSILON * scale`; the gate compares its regenerated output.
 - Shared API: the sealed `Float` trait backed by libm, input errors, and the `State`, `Cov3`,
   `Approach`, `Frame`, `Encounter`, `Principal2` and `PcMax` structs. Supports `no_std` without
   allocation or unsafe code; libm is the only dependency.

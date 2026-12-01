@@ -57,9 +57,10 @@ positive variances and a positive covariance determinant. Fixture ranges describ
 not a guarantee for every floating-point input.
 
 The largest route O errors are the `worst` values in
-[the validation report](docs/validation-report.json), in units of each fixture's bound
-`k * EPSILON * scale`: `abs(result - oracle) / (k * EPSILON * scale)`.
-They are not relative errors or ULP counts; values at most 1 pass. Struct results include all fields.
+[the validation report](docs/validation-report.json), in units of each fixture's
+`EPSILON * scale`: `abs(result - oracle) / (EPSILON * scale)`.
+They are not relative errors or ULP counts; the pass threshold is the fixture factor `k`
+(32 to 256, depending on the function). Struct results include all fields.
 
 | Function | What it gives | Stated range (short form) | Largest O error f64 | Largest O error f32 |
 |---|---|---|---|---|
