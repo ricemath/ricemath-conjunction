@@ -35,12 +35,8 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
             vec![c.xx, c.xy, c.xz, c.yy, c.yz, c.zz],
         )
     };
-    Ok(names
-        .split_whitespace()
-        .zip(values)
-        .find(|(f, _)| *f == field)
-        .unwrap()
-        .1)
+    let index = names.split_whitespace().position(|f| f == field).unwrap();
+    Ok(*values.get(index).unwrap())
 }
 
 fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
@@ -114,16 +110,11 @@ fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
 }
 #[test]
 fn frame_and_covariance_properties() {
-    for s in [
-        State {
-            r: [6778.137, 12.5, -3.25],
-            v: [0.1, 7.6, 1.2],
-        },
-        State {
-            r: [1.0, 0.0, 0.0],
-            v: [1.0, 1e-12, 0.0],
-        },
+    for (r, v) in [
+        ([6778.137, 12.5, -3.25], [0.1, 7.6, 1.2]),
+        ([1.0, 0.0, 0.0], [1.0, 1e-12, 0.0]),
     ] {
+        let s = State { r, v };
         let f = rtn_frame(s).unwrap();
         let ([xx, xy, xz], [yx, yy, yz]) = (f.x, f.y);
         let cross = [xy * yz - xz * yy, xz * yx - xx * yz, xx * yy - xy * yx];
