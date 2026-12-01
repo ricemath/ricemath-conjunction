@@ -31,28 +31,39 @@ use crate::types::{Encounter, PcMax};
 
 /// The maximum small-radius collision probability over covariance scales `k^2 C`.
 ///
-/// Returns `pc = r^2 / (E d^2 sqrt(det(C)))` and `k = d / sqrt(2)`, where `d` is
-/// the Mahalanobis distance. The encounter must be valid and `r` finite and greater
-/// than zero. This approximation can exceed 1 when the radius is not small.
-/// Method in the module doc.
+/// # Usage
+///
+/// Use this to maximize the small-radius approximation over covariance scales `k^2 C`;
+/// use [`crate::pc_foster`] for the disk probability at a fixed covariance.
+/// `e.xm`, `e.zm` and `r` share a length unit `L`; covariance entries use `L^2`.
+/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
+/// The returned `k` scales standard deviations, not variances; zero miss has no maximum.
+/// The approximation can exceed 1 when the radius is not small.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid, or
-/// `"r"` when the radius is not finite or not greater than zero. The encounter is
-/// checked before the radius. [`Error::NoValue`] when the miss distance is zero
-/// (no maximum) or either result is not finite in the chosen type.
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// The encounter is checked before the radius. [`Error::NoValue`] means zero
+/// Mahalanobis distance (no maximum) or a nonfinite computed `pc` or `k`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::alfano::pc_max_small_radius;
+/// use ricemath_conjunction::pc_max_small_radius;
 /// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// let maximum = pc_max_small_radius(e, 0.1).unwrap();
 /// assert!((maximum.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
 /// assert!((maximum.k - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pc_small_radius`]: approximation at the supplied covariance.
+/// - [`crate::pc_foster`]: numerical disk probability at the supplied covariance.
+/// - [`crate::mahalanobis_2d`]: dimensionless miss distance used to find the scale.
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
