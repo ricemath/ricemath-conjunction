@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: chan
 module: chan
-status: planned
+status: implemented
 row: CHAN-PC
 functions: [pc_chan]
 signatures: |
