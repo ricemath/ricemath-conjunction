@@ -11,10 +11,7 @@
 //! The crate is unit-neutral: give all lengths in one unit `L` and all times in one unit `t`; a
 //! speed is then in `L / t` and a variance in `L^2`. Angles are in radians.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`approach`], [`gauss2`] and [`normal`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_conjunction::approach::closest_approach`.
+//! All public functions are available at the crate root and through their modules.
 //!
 //! Root imports cover the complete public function API and its input types.
 //!
@@ -60,11 +57,17 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the public functions.
+pub use alfano::pc_max_small_radius;
 pub use approach::{closest_approach, encounter_frame};
+pub use chan::pc_chan;
+pub use encounter::encounter_plane;
+pub use foster::pc_foster;
 pub use gauss2::{mahalanobis_2d, pc_small_radius, principal_2d};
 pub use normal::{normal_centred, normal_interval};
+
+pub use screen::{apsis_gap, encounter_duration};
+pub use square::pc_equal_area_square;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
