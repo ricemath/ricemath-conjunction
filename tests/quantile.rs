@@ -46,7 +46,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         if name != "normal_upper_tail" {
             let p = a.to_f64();
             let roundtrip = if name == "normal_quantile" {
-                normal_interval(-T::INFINITY, output).unwrap()
+                normal_interval("-inf".parse::<T>().ok().unwrap(), output).unwrap()
             } else {
                 normal_upper_tail(output).unwrap()
             };
