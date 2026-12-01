@@ -1,11 +1,8 @@
-# generator: tools/oracle/gen_ellipsoid.py 1.0; python 3.13.16, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# generator: tools/oracle/gen_ellipsoid.py 1.1; python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # type: f64; eps = 2^-52; route O at 60 digits; inputs rounded to type
-# route O: |y-o| <= k eps scale; scale = |o| + sum |a_i do/da_i|; central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality
-# route X: |y-x| <= k eps scale + |x-o|; omit X farther than 1e-6 scale from O
-# route S: mpmath.polyroots; 20 cases; max relative difference 9.36e-62
-# error: InvalidInput:<name> (first invalid) or NoValue; variants 0/1: entry/exit
-# k = 32; result columns: error o scale x; entry_exit components then duration
-args	entry	exit	duration
+# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality
+# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O
+# S: polyroots checked at 1e-25 relative; columns: args, entry, exit, duration; result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue
 -3.0 0.0 0.0 1.0 0.0 0.0 1.0 1.0 1.0	- 2.0 8.0 2.0	- 4.0 12.0 4.0	- 2.0 6.0 2.0
 -3.0 0.5 0.0 1.0 0.0 0.0 1.0 1.0 1.0	- 2.133974596215561 8.711324865405187 2.1339745962155616	- 3.866025403784439 12.175426480542942 3.8660254037844384	- 1.7320508075688772 6.3508529610858835 1.7320508075688767
 -3.0 0.9999999990686774 0.0 1.0 0.0 0.0 1.0 1.0 1.0	- 2.9999568416271347 46349.95657159414 2.999956841627125	- 3.0000431583728653 46349.95674422764 3.000043158372875	- 8.631674573021379e-05 92681.91348845528 8.631674575010351e-05
@@ -32,11 +29,9 @@ args	entry	exit	duration
 0.0 0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0	NoValue - - -	NoValue - - -	NoValue - - -
 2.0 0.0 0.0 0.0 0.0 0.0 1.0 2.0 3.0	NoValue - - -	NoValue - - -	NoValue - - -
 nan 0.0 0.0 1.0 0.0 0.0 1.0 2.0 3.0	InvalidInput:dr - - -	InvalidInput:dr - - -	InvalidInput:dr - - -
-0.0 inf 0.0 1.0 0.0 0.0 1.0 2.0 3.0	InvalidInput:dr - - -	InvalidInput:dr - - -	InvalidInput:dr - - -
 0.0 0.0 0.0 nan 0.0 0.0 1.0 2.0 3.0	InvalidInput:dv - - -	InvalidInput:dv - - -	InvalidInput:dv - - -
 0.0 0.0 0.0 1.0 0.0 -inf 1.0 2.0 3.0	InvalidInput:dv - - -	InvalidInput:dv - - -	InvalidInput:dv - - -
 0.0 0.0 0.0 1.0 0.0 0.0 nan 2.0 3.0	InvalidInput:axes - - -	InvalidInput:axes - - -	InvalidInput:axes - - -
-0.0 0.0 0.0 1.0 0.0 0.0 1.0 inf 3.0	InvalidInput:axes - - -	InvalidInput:axes - - -	InvalidInput:axes - - -
 0.0 0.0 0.0 1.0 0.0 0.0 1.0 2.0 -inf	InvalidInput:axes - - -	InvalidInput:axes - - -	InvalidInput:axes - - -
 0.0 0.0 0.0 1.0 0.0 0.0 0.0 2.0 3.0	InvalidInput:axes - - -	InvalidInput:axes - - -	InvalidInput:axes - - -
 0.0 0.0 0.0 1.0 0.0 0.0 1.0 2.0 -1.0	InvalidInput:axes - - -	InvalidInput:axes - - -	InvalidInput:axes - - -

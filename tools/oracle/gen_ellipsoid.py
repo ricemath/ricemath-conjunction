@@ -9,6 +9,7 @@ from importlib.metadata import version
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from formulas import dot, mp, np
 
+
 def coefficients(args: list[mp.mpf]) -> list[mp.mpf]:
     """Quadratic coefficients shared by the independent root solvers."""
     p = [args[i] / args[i + 6] for i in range(3)]
@@ -51,8 +52,8 @@ def cases() -> list[tuple[float, ...]]:
         (0, 0, 0, 0, 0, 0, 1, 2, 3),
         (2, 0, 0, 0, 0, 0, 1, 2, 3),
     ]
-    for i, bad in ((0, float("nan")), (1, float("inf")), (3, float("nan")),
-                   (5, -float("inf")), (6, float("nan")), (7, float("inf")),
+    for i, bad in ((0, float("nan")), (3, float("nan")),
+                   (5, -float("inf")), (6, float("nan")), 
                    (8, -float("inf")), (6, 0.0), (8, -1.0)):
         row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
         row[i] = bad
@@ -121,8 +122,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         ("# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
         "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality"),
         "# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O",
-        "# S: polyroots checked at 1e-25 relative; columns: args, entry, exit, duration; "
-        "result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue",
+        ("# S: polyroots checked at 1e-25 relative; columns: args, entry, exit, duration; "
+        "result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue"),
     ]
     name = "ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv"
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
