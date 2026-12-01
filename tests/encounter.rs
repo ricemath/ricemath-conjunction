@@ -114,37 +114,12 @@ struct Scene<T> {
 }
 
 fn scene<T: Float>(row: [i8; 24]) -> Scene<T> {
-    let [
-        r1x,
-        r1y,
-        r1z,
-        v1x,
-        v1y,
-        v1z,
-        r2x,
-        r2y,
-        r2z,
-        v2x,
-        v2y,
-        v2z,
-        axx,
-        axy,
-        axz,
-        ayy,
-        ayz,
-        azz,
-        bxx,
-        bxy,
-        bxz,
-        byy,
-        byz,
-        bzz,
-    ] = row;
+    let v = |i: usize| q(row[i]);
     Scene {
-        s1: state(q(r1x), q(r1y), q(r1z), q(v1x), q(v1y), q(v1z)),
-        s2: state(q(r2x), q(r2y), q(r2z), q(v2x), q(v2y), q(v2z)),
-        c1: cov(q(axx), q(axy), q(axz), q(ayy), q(ayz), q(azz)),
-        c2: cov(q(bxx), q(bxy), q(bxz), q(byy), q(byz), q(bzz)),
+        s1: state(v(0), v(1), v(2), v(3), v(4), v(5)),
+        s2: state(v(6), v(7), v(8), v(9), v(10), v(11)),
+        c1: cov(v(12), v(13), v(14), v(15), v(16), v(17)),
+        c2: cov(v(18), v(19), v(20), v(21), v(22), v(23)),
     }
 }
 
@@ -202,27 +177,22 @@ fn isotropic_sum_is_twice_the_scalar() {
     }
 }
 
+fn bits(e: &Encounter<f64>) -> (u64, u64, u64, u64, u64) {
+    (
+        e.xm.to_bits(),
+        e.zm.to_bits(),
+        e.sxx.to_bits(),
+        e.sxz.to_bits(),
+        e.szz.to_bits(),
+    )
+}
+
 /// Route P: swapping the two covariances does not change a bit.
 #[test]
 fn swap_of_covariances_keeps_the_bits() {
     for s in scenes::<f64>() {
         let (a, b) = (plane(&s), encounter_plane(s.s1, s.s2, s.c2, s.c1).unwrap());
-        assert_eq!(
-            (
-                a.xm.to_bits(),
-                a.zm.to_bits(),
-                a.sxx.to_bits(),
-                a.sxz.to_bits(),
-                a.szz.to_bits()
-            ),
-            (
-                b.xm.to_bits(),
-                b.zm.to_bits(),
-                b.sxx.to_bits(),
-                b.sxz.to_bits(),
-                b.szz.to_bits()
-            )
-        );
+        assert_eq!(bits(&a), bits(&b));
     }
 }
 
@@ -240,22 +210,14 @@ fn rot_state(st0: State<f64>, c: f64, s: f64) -> State<f64> {
 
 /// `R C R^T` for the rotation about `z` by the angle with cosine `c` and sine `s`.
 fn rot_cov(m: Cov3<f64>, c: f64, s: f64) -> Cov3<f64> {
-    let Cov3 {
-        xx,
-        xy,
-        xz,
-        yy,
-        yz,
-        zz,
-    } = m;
     let (cc, ss, cs) = (c * c, s * s, c * s);
     cov(
-        cc * xx - 2.0 * cs * xy + ss * yy,
-        cs * (xx - yy) + (cc - ss) * xy,
-        c * xz - s * yz,
-        ss * xx + 2.0 * cs * xy + cc * yy,
-        s * xz + c * yz,
-        zz,
+        cc * m.xx - 2.0 * cs * m.xy + ss * m.yy,
+        cs * (m.xx - m.yy) + (cc - ss) * m.xy,
+        c * m.xz - s * m.yz,
+        ss * m.xx + 2.0 * cs * m.xy + cc * m.yy,
+        s * m.xz + c * m.yz,
+        m.zz,
     )
 }
 
@@ -276,18 +238,8 @@ fn rotation_about_z_keeps_the_plane() {
             rot_cov(scene.c2, c, s),
         )
         .unwrap();
-        assert!(
-            near(b.xm, a.xm, 1e-12) && near(b.sxx, a.sxx, 1e-12),
-            "{} {}",
-            a.xm,
-            b.xm
-        );
-        assert!(
-            near(b.sxz, a.sxz, 1e-12) && near(b.szz, a.szz, 1e-12),
-            "{} {}",
-            a.sxz,
-            b.szz
-        );
+        assert!(near(b.xm, a.xm, 1e-12) && near(b.sxx, a.sxx, 1e-12));
+        assert!(near(b.sxz, a.sxz, 1e-12) && near(b.szz, a.szz, 1e-12));
     }
 }
 

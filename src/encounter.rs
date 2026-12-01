@@ -33,25 +33,19 @@ use crate::types::{Cov3, Encounter, State};
 
 /// Fields in order, then the three 2 x 2 principal minors. `&&` stops at the first failure.
 fn check_cov<T: Float>(name: &'static str, c: &Cov3<T>) -> Result<(), Error> {
-    let Cov3 {
-        xx,
-        xy,
-        xz,
-        yy,
-        yz,
-        zz,
-    } = *c;
-    let fields = xx.is_finite()
-        && xx >= T::ZERO
-        && xy.is_finite()
-        && xz.is_finite()
-        && yy.is_finite()
-        && yy >= T::ZERO
-        && yz.is_finite()
-        && zz.is_finite()
-        && zz >= T::ZERO;
-    let minors = xy * xy <= xx * yy && xz * xz <= xx * zz && yz * yz <= yy * zz;
-    if fields && minors {
+    let ok = c.xx.is_finite()
+        && c.xx >= T::ZERO
+        && c.xy.is_finite()
+        && c.xz.is_finite()
+        && c.yy.is_finite()
+        && c.yy >= T::ZERO
+        && c.yz.is_finite()
+        && c.zz.is_finite()
+        && c.zz >= T::ZERO
+        && c.xy * c.xy <= c.xx * c.yy
+        && c.xz * c.xz <= c.xx * c.zz
+        && c.yz * c.yz <= c.yy * c.zz;
+    if ok {
         Ok(())
     } else {
         Err(invalid(name, "not a positive semidefinite covariance"))
@@ -61,23 +55,15 @@ fn check_cov<T: Float>(name: &'static str, c: &Cov3<T>) -> Result<(), Error> {
 /// `a^T C b`: nine products `a_i * C_ij * b_j`, summed `i` then `j`.
 fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
     let ([ax, ay, az], [bx, by, bz]) = (a, b);
-    let Cov3 {
-        xx,
-        xy,
-        xz,
-        yy,
-        yz,
-        zz,
-    } = *c;
-    ax * xx * bx
-        + ax * xy * by
-        + ax * xz * bz
-        + ay * xy * bx
-        + ay * yy * by
-        + ay * yz * bz
-        + az * xz * bx
-        + az * yz * by
-        + az * zz * bz
+    ax * c.xx * bx
+        + ax * c.xy * by
+        + ax * c.xz * bz
+        + ay * c.xy * bx
+        + ay * c.yy * by
+        + ay * c.yz * bz
+        + az * c.xz * bx
+        + az * c.yz * by
+        + az * c.zz * bz
 }
 
 /// The miss point and the combined position covariance of two objects in the encounter plane.
