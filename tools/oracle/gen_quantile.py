@@ -3,16 +3,18 @@ import argparse
 import importlib
 import pathlib
 import platform
+from typing import Any, TypeAlias
 
 import numpy as np
 
 # Oracle dependencies live in the separate reference-value environment.
+OracleReal: TypeAlias = Any  # Untyped arbitrary-precision values from the oracle environment.
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 
 
-def oracle(name: str, a: mp.mpf) -> mp.mpf:
+def oracle(name: str, a: OracleReal) -> OracleReal:
     """Route O: erfc or erfinv; extend working precision for tiny inverse tails."""
     if name == "normal_upper_tail":
         return mp.erfc(a / mp.sqrt(2)) / 2
@@ -24,7 +26,7 @@ def oracle(name: str, a: mp.mpf) -> mp.mpf:
         return +x if name == "normal_upper_quantile" else -x
 
 
-def secondary(name: str, a: mp.mpf) -> mp.mpf:
+def secondary(name: str, a: OracleReal) -> OracleReal:
     """Route S: findroot of the log CDF, retaining tiny tails at 60 digits."""
     q = min(a, 1-a)
     start = mp.sqrt(-2*mp.log(q))
@@ -66,7 +68,7 @@ def reference_row(name: str, arg: float, dtype: type) -> tuple[str, float]:
             float(discrepancy))
 
 
-def condition_scale(name: str, a: mp.mpf) -> mp.mpf:
+def condition_scale(name: str, a: OracleReal) -> OracleReal:
     """Condition scale by central differences of O, independent of Rust."""
     o = oracle(name, a)
     if mp.isinf(a):
@@ -112,7 +114,7 @@ def main() -> None:
                    "infinite inputs use scale=|O|"),
                   "# f32/f64 comparison also allows half the smallest subnormal of the type",
                   "# X: |y-x| <= k*eps*scale+|x-o|; omit X farther than 1e-6*scale from O",
-                  f"# S: inverse log-CDF findroot; largest |O-S|/scale = {float(largest):.3g}",
+                  f"# S: inverse log-CDF findroot; largest |O-S|/scale = {largest:.3g}",
                   "# errors: InvalidInput:<argument>; eps=2^-52 (f64), 2^-23 (f32)",
                   "function\tvariant\targs\terror\to\tscale\tk\tx"]
         (root / f"quantile{suffix}.tsv").write_text("\n".join(header+data)+"\n", encoding="utf-8")
