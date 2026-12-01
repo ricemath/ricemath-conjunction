@@ -1,19 +1,8 @@
 //! Screening filters: the radial gap of two orbits (the apsis filter) and the time that a
 //! straight relative path stays inside a screening sphere.
 //!
-//! Status: planned. Row `SCREENING-FILTERS` writes this module and its test file
-//! `tests/screen.rs`, and sets `status: implemented` in `spec/screen.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error>
-//! pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, functions `apsis_gap` and
-//! `encounter_duration` (variant `-`).
+//! Row: `SCREENING-FILTERS`. Spec: `spec/screen.yaml`. Fixture rows: `tests/fixtures/values.tsv`
+//! and `values_f32.tsv`, functions `apsis_gap` and `encounter_duration` (variant `-`).
 //!
 //! Inputs, checked first in the order of the arguments: `apsis_gap`: `a1` finite and greater
 //! than 0 (`crate::error::check_positive`), `e1` finite, at least 0 and less than 1
@@ -26,6 +15,8 @@
 //! ```text
 //! apsis_gap:           q_i = a_i (1 - e_i),  Q_i = a_i (1 + e_i)
 //!                      gap = max(q1, q2) - min(Q1, Q2)
+//!                      one shell inside the other: gap = -2 a e of the inner orbit
+//!                      (q - Q of that orbit cancels when e is small)
 //!                      (gap > 0: the radial shells of the two orbits do not overlap; a pair
 //!                       with gap greater than the screening distance cannot meet)
 //! encounter_duration:  miss >= d: 0
@@ -34,3 +25,90 @@
 //!
 //! Each result through `crate::error::value`. The tolerance of the rows is `k = 32` times
 //! `eps` times the condition scale of the row.
+
+use crate::error::{Error, check_non_negative, check_positive, invalid, value};
+use crate::float::Float;
+
+/// `e` finite, at least 0 and less than 1 (an elliptic eccentricity).
+fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
+    if e.is_finite() && e >= T::ZERO && e < T::ONE {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite, at least 0 and less than 1"))
+    }
+}
+
+/// The radial gap of the shells of two elliptic orbits: `max(q1, q2) - min(Q1, Q2)`, with
+/// `q = a (1 - e)` and `Q = a (1 + e)`. When one shell lies inside the other, that difference
+/// is `-2 a e` of the inner orbit.
+///
+/// A positive gap means the radial shells do not overlap. `a1` and `a2` are the semi-major
+/// axes; `e1` and `e2` are the eccentricities. Each `a` must be finite and greater than 0.
+/// Each `e` must be finite, at least 0 and less than 1. The checks run in the order `a1`,
+/// `e1`, `a2`, `e2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"a1"` or `"a2"` when it is not finite or not greater than 0,
+/// `"e1"` or `"e2"` when it is not finite, less than 0, or at least 1;
+/// [`Error::NoValue`] when the gap is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(
+///     ricemath_conjunction::screen::apsis_gap(1.0_f64, 0.0, 4.0, 0.0).unwrap(),
+///     3.0
+/// );
+/// ```
+pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
+    check_positive("a1", a1)?;
+    check_eccentricity("e1", e1)?;
+    check_positive("a2", a2)?;
+    check_eccentricity("e2", e2)?;
+    let q1 = a1 * (T::ONE - e1);
+    let apo1 = a1 * (T::ONE + e1);
+    let q2 = a2 * (T::ONE - e2);
+    let apo2 = a2 * (T::ONE + e2);
+    // q - Q of one orbit is -2 a e. The subtraction of the two radii cancels when e is small.
+    let gap = if q1 >= q2 && apo1 <= apo2 {
+        -(a1 * e1) * T::TWO
+    } else if q2 >= q1 && apo2 <= apo1 {
+        -(a2 * e2) * T::TWO
+    } else {
+        q1.max(q2) - apo1.min(apo2)
+    };
+    value(gap)
+}
+
+/// The time a straight relative path stays inside a screening sphere of radius `d`.
+///
+/// The path has miss distance `miss` and relative speed `speed`. The duration is `0` when
+/// `miss >= d`, and `2 sqrt((d - miss) (d + miss)) / speed` otherwise. `miss` must be finite
+/// and at least 0. `speed` and `d` must be finite and greater than 0. The checks run in that
+/// order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"miss"` when it is not finite or less than 0, `"speed"` or `"d"`
+/// when it is not finite or not greater than 0; [`Error::NoValue`] when the duration is not a
+/// finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(
+///     ricemath_conjunction::screen::encounter_duration(0.0_f64, 1.0, 1.0).unwrap(),
+///     2.0
+/// );
+/// ```
+pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error> {
+    check_non_negative("miss", miss)?;
+    check_positive("speed", speed)?;
+    check_positive("d", d)?;
+    if miss >= d {
+        value(T::ZERO)
+    } else {
+        value(T::TWO * ((d - miss) * (d + miss)).sqrt() / speed)
+    }
+}
