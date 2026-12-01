@@ -174,21 +174,30 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
     let unit_scale = |a: [T; 3]| {
         let [a0, a1, a2] = a;
         let m = a0.abs().max(a1.abs()).max(a2.abs());
-        if m == T::ZERO { Err(no_value("zero position or angular momentum")) }
-        else { Ok(div(a, m)) }
+        if m == T::ZERO {
+            Err(no_value("zero position or angular momentum"))
+        } else {
+            Ok(div(a, m))
+        }
     };
     let r = unit_scale(s.r)?;
     let v = unit_scale(s.v)?;
     let x = div(r, norm(r));
     let n = cross(r, v);
     let nn = value(norm(n))?;
-    if nn == T::ZERO { return Err(no_value("zero angular momentum")); }
+    if nn == T::ZERO {
+        return Err(no_value("zero angular momentum"));
+    }
     let z = div(n, nn);
     let checked = |a: [T; 3]| {
         let [a0, a1, a2] = a;
         Ok([value(a0)?, value(a1)?, value(a2)?])
     };
-    Ok(Frame { x: checked(x)?, y: checked(cross(z, x))?, z: checked(z)? })
+    Ok(Frame {
+        x: checked(x)?,
+        y: checked(cross(z, x))?,
+        z: checked(z)?,
+    })
 }
 
 /// Rotate an RTN position covariance into inertial axes: `F^T C F`.
@@ -230,23 +239,47 @@ pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
 /// Validate inputs before computing the frame, then apply a symmetric congruence.
 fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3<T>, Error> {
     check_state("s", &s)?;
-    for (v, diagonal) in [(c.xx, true), (c.xy, false), (c.xz, false),
-                          (c.yy, true), (c.yz, false), (c.zz, true)] {
+    for (v, diagonal) in [
+        (c.xx, true),
+        (c.xy, false),
+        (c.xz, false),
+        (c.yy, true),
+        (c.yz, false),
+        (c.zz, true),
+    ] {
         if !v.is_finite() || (diagonal && v < T::ZERO) {
-            return Err(invalid("c", "finite entries and nonnegative variances required"));
+            return Err(invalid(
+                "c",
+                "finite entries and nonnegative variances required",
+            ));
         }
     }
-    let Frame { mut x, mut y, mut z } = rtn_frame(s)?;
+    let Frame {
+        mut x,
+        mut y,
+        mut z,
+    } = rtn_frame(s)?;
     if transpose {
         let ([xx, xy, xz], [yx, yy, yz], [zx, zy, zz]) = (x, y, z);
         (x, y, z) = ([xx, yx, zx], [xy, yy, zy], [xz, yz, zz]);
     }
     let product = |a: [T; 3], b| {
         let [a0, a1, a2] = a;
-        value(dot([c.xx*a0 + c.xy*a1 + c.xz*a2,
-                   c.xy*a0 + c.yy*a1 + c.yz*a2,
-                   c.xz*a0 + c.yz*a1 + c.zz*a2], b))
+        value(dot(
+            [
+                c.xx * a0 + c.xy * a1 + c.xz * a2,
+                c.xy * a0 + c.yy * a1 + c.yz * a2,
+                c.xz * a0 + c.yz * a1 + c.zz * a2,
+            ],
+            b,
+        ))
     };
-    Ok(Cov3 { xx: product(x, x)?, xy: product(x, y)?, xz: product(x, z)?,
-              yy: product(y, y)?, yz: product(y, z)?, zz: product(z, z)? })
+    Ok(Cov3 {
+        xx: product(x, x)?,
+        xy: product(x, y)?,
+        xz: product(x, z)?,
+        yy: product(y, y)?,
+        yz: product(y, z)?,
+        zz: product(z, z)?,
+    })
 }

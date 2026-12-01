@@ -54,7 +54,7 @@ def evaluate(*args: mp.mpf, name: str, route: str) -> dict:
     else:
         f = f.T if name == "cov_rtn_to_inertial" else f
         out = f * mp.matrix(c) * f.T if route == "S" else mp.matrix(
-            [[sum(f[i, k]*c[k][l]*f[j, l] for k in range(3) for l in range(3))
+            [[sum(f[i, k]*c[k][q]*f[j, q] for k in range(3) for q in range(3))
               for j in range(3)] for i in range(3)])
     return dict(zip(COV, (out[i, j] for i, j in [(0, 0), (0, 1), (0, 2),
                                                (1, 1), (1, 2), (2, 2)]), strict=True))

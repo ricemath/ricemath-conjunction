@@ -1,0 +1,29 @@
+# RTN extension: generated data are separate from the seed fixtures.
+name: rtn
+module: approach
+status: implemented
+row: CONJ-RTN-FRAME-AND-COVARIANCE-ROTATION
+functions: [rtn_frame, cov_rtn_to_inertial, cov_inertial_to_rtn]
+signatures: |
+  pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error>
+  pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error>
+  pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error>
+summary: "RTN axes and symmetric position covariance rotation"
+fixture: ../data/rtn.tsv rtn_frame
+formula: "x = r/|r|; z = (r cross v)/|r cross v|; y = z cross x; F rows x,y,z; inertial = F^T C F; RTN = F C F^T"
+range_note: "Check finite s first, then finite c with nonnegative diagonal; zero position or angular momentum and nonfinite results give NoValue. No positive-definiteness check."
+citations:
+  - source: "Relations of vector geometry and covariance under a change of basis; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Cross-product frame and scalar covariance sums at 60 digits; checked against Gram-Schmidt and matrix products (S); condition scales and k=64 from the seed generator"
+    test: tests/rtn.rs
+  - route: X
+    what: "numpy float64 frame and matrix products, checked using the TSV header bound"
+    test: tests/rtn.rs
+  - route: P
+    what: "Orthonormal right-handed axes, covariance round trip and trace preservation; f32 and f64 replay independently rounded references"
+    test: tests/rtn.rs
+types: [f32, f64]
