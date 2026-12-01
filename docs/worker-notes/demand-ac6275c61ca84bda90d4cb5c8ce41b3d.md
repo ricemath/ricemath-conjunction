@@ -1,0 +1,7 @@
+# CONJ-EQUAL-AREA-SQUARE-PC
+
+I will implement `pc_equal_area_square` in `src/square.rs` exactly as the module doc and `spec/square.yaml` specify: equal-area square of side `r * sqrt(pi)` on the principal axes, product of two `normal_centred` masses.
+
+Tests go in `tests/square.rs` first (replay of fixture rows plus route P checks), then the function, then `status: implemented` in the spec. Only those three files change. Gate must end `GATE GREEN`.
+
+Next: read AGENTS.md, PLAN.md, the square module doc, gauss2/normal helpers, and an existing replay test.
