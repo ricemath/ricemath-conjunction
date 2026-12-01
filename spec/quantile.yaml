@@ -1,0 +1,28 @@
+name: quantile
+module: normal
+status: implemented
+row: CONJ-NORMAL-QUANTILE-AND-TAIL
+functions: [normal_upper_tail, normal_upper_quantile, normal_quantile]
+signatures: |
+  pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error>
+  pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error>
+  pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error>
+summary: "Standard normal upper tail and inverse probabilities"
+fixture: ../data/quantile.tsv normal_upper_tail
+formula: "Q(x)=erfc(x/sqrt(2))/2; inverse by reflected leading-tail asymptotic and at most eight Halley steps; Phi inverse = -Q inverse"
+range_note: "x not NaN; p and q strictly between zero and one; NoValue if the inverse does not converge; stop at |step| <= 2 eps max(|x|,1)"
+citations:
+  - source: "Relations of the standard normal distribution and Halley iteration; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath erfc/erfinv at 60 result digits; inverse findroot log-CDF cross-check S; generated condition scales and error rows"
+    test: tests/quantile.rs
+  - route: X
+    what: "scipy.special.ndtr and ndtri in float64; bound of the data header"
+    test: tests/quantile.rs
+  - route: P
+    what: "CDF and upper-tail inverse round trips, exact midpoint, f32 near f64"
+    test: tests/quantile.rs
+types: [f32, f64]

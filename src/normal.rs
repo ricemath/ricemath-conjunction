@@ -26,7 +26,7 @@
 //! erf(lo / sqrt 2)) / 2` cancels in the tails and for a short interval (design point C8 of
 //! `PLAN.md`). `lo` may be `-inf` and `hi` may be `+inf`.
 
-use crate::error::{Error, check_finite, check_non_negative, invalid, value};
+use crate::error::{Error, check_finite, check_non_negative, invalid, no_value, value};
 use crate::float::Float;
 
 /// `2 h phi(c) sum_{n even} He_n(c) h^n / (n + 1)!` (the short-interval series).
@@ -132,6 +132,93 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
         return Ok(T::ZERO);
     }
     mass(centre - half, centre + half, centre, half)
+}
+
+/// The standard normal upper tail `Q(x) = erfc(x / sqrt(2)) / 2`.
+/// Infinite arguments give the exact limiting probabilities.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"x"` for NaN.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::normal::normal_upper_tail;
+/// assert_eq!(normal_upper_tail(0.0_f64).unwrap(), 0.5);
+/// ```
+pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
+    if x.is_nan() {
+        return Err(invalid("x", "must not be NaN"));
+    }
+    Ok((x * T::FRAC_1_SQRT_2).erfc() * T::HALF)
+}
+
+/// The inverse standard normal upper tail: `Q(x) = q`.
+/// Reflects to the smaller tail and starts at `sqrt(-2 ln(q))`, or zero near
+/// one half. At most eight Halley steps solve the erfc equation. The stop rule
+/// is `|step| <= 2 EPSILON max(|x|, 1)`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"q"` unless `0 < q < 1`, and
+/// [`Error::NoValue`] if the iteration does not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::normal::normal_upper_quantile;
+/// assert_eq!(normal_upper_quantile(0.5_f64).unwrap(), 0.0);
+/// ```
+pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
+    if !(q > T::ZERO && q < T::ONE) {
+        return Err(invalid("q", "must be strictly between 0 and 1"));
+    }
+    if q == T::HALF {
+        return Ok(T::ZERO);
+    }
+    let tail = q.min(T::ONE - q);
+    let mut x = if tail > T::ONE / T::from(4) {
+        T::ZERO
+    } else {
+        (-T::TWO * tail.ln()).sqrt()
+    };
+    for _ in 0..8 {
+        let z = x * T::FRAC_1_SQRT_2;
+        // Near the midpoint use erf to retain the small residual. Else use
+        // erfc directly, without subtracting a tail from one.
+        let residual = if tail > T::ONE / T::from(4) {
+            (T::HALF - tail) * T::TWO - z.erf()
+        } else {
+            z.erfc() - T::TWO * tail
+        };
+        let derivative = T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI
+            * (-(x * x) * T::HALF).exp();
+        let ratio = residual / derivative;
+        let step = ratio / (T::ONE - x * ratio * T::HALF);
+        x = x + step;
+        if step.abs() <= T::TWO * T::EPSILON * x.abs().max(T::ONE) {
+            return value(if q > T::HALF { -x } else { x });
+        }
+    }
+    Err(no_value("normal upper quantile did not converge in eight steps"))
+}
+
+/// The standard normal quantile `Phi(x) = p`, by upper-tail symmetry.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `"p"` unless `0 < p < 1`, and
+/// [`Error::NoValue`] if the upper-tail iteration does not converge.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::normal::normal_quantile;
+/// assert_eq!(normal_quantile(0.5_f64).unwrap(), 0.0);
+/// ```
+pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
+    if !(p > T::ZERO && p < T::ONE) {
+        return Err(invalid("p", "must be strictly between 0 and 1"));
+    }
+    if p == T::HALF {
+        return Ok(T::ZERO);
+    }
+    normal_upper_quantile(p).map(|x| -x)
 }
 
 #[cfg(test)]
