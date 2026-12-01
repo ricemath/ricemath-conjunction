@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1 in `tools/lint/`).
-- Shared API: the sealed `Float` trait (f32, f64, libm, with `erf`, `erfc` and `ln_gamma`), `Error` with
-  the input checks, the structs `State`, `Cov3`, `Approach`, `Frame`, `Encounter`, `Principal2` and
-  `PcMax`, and the vector helpers of `vector`.
-- `closest_approach` and `encounter_frame` (`approach`); `principal_2d`, `mahalanobis_2d` and
-  `pc_small_radius` (`gauss2`); `normal_interval` and `normal_centred` (`normal`), with unit tests and the
-  replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 7 functions; fixtures for all of them with an mpmath oracle, an
-  independent mpmath route and numpy or scipy values; fixture and spec checks in the gate.
+- Conjunction geometry: `closest_approach`, `encounter_frame` and `encounter_plane`.
+- Covariance and small-radius probability: `principal_2d`, `mahalanobis_2d` and `pc_small_radius`.
+- Stable standard normal masses: `normal_interval` and `normal_centred`.
+- Collision probability: `pc_foster`, `pc_chan`, `pc_equal_area_square` and `pc_max_small_radius`.
+- Screening filters: `apsis_gap` and `encounter_duration`.
+- All 14 functions are re-exported at the crate root for f64 and f32, with independent oracle,
+  cross-check and property tests. The deterministic [validation report](docs/validation-report.json)
+  records the largest route O errors in fixture-bound units; the gate compares its regenerated output.
+- Shared API: the sealed `Float` trait backed by libm, input errors, and the `State`, `Cov3`,
+  `Approach`, `Frame`, `Encounter`, `Principal2` and `PcMax` structs. Supports `no_std` without
+  allocation or unsafe code; libm is the only dependency.
+- Release documentation and owner checklist are ready. `publish = false` remains until the owner
+  performs the first publish.
