@@ -5,3 +5,4 @@ I will implement `pc_equal_area_square` in `src/square.rs` exactly as the module
 Tests go in `tests/square.rs` first (replay of fixture rows plus route P checks), then the function, then `status: implemented` in the spec. Only those three files change. Gate must end `GATE GREEN`.
 
 Next: read AGENTS.md, PLAN.md, the square module doc, gauss2/normal helpers, and an existing replay test.
+- 2026-12-01T08:39:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ac6275c61ca84bda90d4cb5c8ce41b3d.md.
