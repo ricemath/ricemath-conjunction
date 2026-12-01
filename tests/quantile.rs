@@ -41,7 +41,19 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             _ => 2,
         };
         *counts.get_mut(index).unwrap() += 1;
-        let y = result.unwrap().to_f64();
+        let output = result.unwrap();
+        let y = output.to_f64();
+        if name != "normal_upper_tail" {
+            let p = a.to_f64();
+            let roundtrip = if name == "normal_quantile" {
+                normal_interval(-T::INFINITY, output).unwrap()
+            } else {
+                normal_upper_tail(output).unwrap()
+            };
+            let density = libm::exp(-y * y / 2.0) / libm::sqrt(2.0 * core::f64::consts::PI);
+            let bound = 64.0 * T::EPSILON.to_f64() * (p + y.abs() * density);
+            assert!((roundtrip.to_f64() - p).abs() <= bound, "{line}: route P");
+        }
         let o: f64 = o.parse().unwrap();
         let scale: f64 = scale.parse().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
@@ -70,35 +82,7 @@ fn replay_f32() {
 }
 
 #[test]
-fn inverse_properties() {
+fn exact_midpoint() {
     assert_eq!(normal_quantile(0.5_f64).unwrap().to_bits(), 0);
     assert_eq!(normal_quantile(0.5_f32).unwrap().to_bits(), 0);
-    for p in [
-        1e-300,
-        1e-100,
-        1e-38,
-        1e-16,
-        0.01,
-        0.25,
-        0.5,
-        0.75,
-        0.99,
-        1.0 - 1e-16,
-    ] {
-        let x = normal_quantile(p).unwrap();
-        let y = normal_interval(f64::NEG_INFINITY, x).unwrap();
-        let density = libm::exp(-x * x / 2.0) / libm::sqrt(2.0 * core::f64::consts::PI);
-        let bound = 64.0 * f64::EPSILON * (p + x.abs() * density);
-        assert!((y - p).abs() <= bound, "p={p}, y={y}");
-        let x = normal_upper_quantile(p).unwrap();
-        assert!((normal_upper_tail(x).unwrap() - p).abs() <= bound);
-    }
-    for q in [1e-38_f32, 1e-20, 0.01, 0.25, 0.5, 0.75, 1.0 - f32::EPSILON] {
-        let x = normal_upper_quantile(q).unwrap();
-        let density = libm::expf(-x * x / 2.0) / libm::sqrtf(2.0 * core::f32::consts::PI);
-        let bound = 64.0 * f32::EPSILON * (q + x.abs() * density);
-        assert!((normal_upper_tail(x).unwrap() - q).abs() <= bound);
-        let z = normal_quantile(q).unwrap();
-        assert!((normal_interval(f32::NEG_INFINITY, z).unwrap() - q).abs() <= bound);
-    }
 }
