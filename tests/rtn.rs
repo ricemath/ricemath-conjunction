@@ -10,22 +10,12 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
         r: [rx, ry, rz],
         v: [vx, vy, vz],
     };
-    let fields = if name == "rtn_frame" {
+    let (names, values) = if name == "rtn_frame" {
         let f = rtn_frame(s)?;
-        let [xx, xy, xz] = f.x;
-        let [yx, yy, yz] = f.y;
-        let [zx, zy, zz] = f.z;
-        vec![
-            ("x_x", xx),
-            ("x_y", xy),
-            ("x_z", xz),
-            ("y_x", yx),
-            ("y_y", yy),
-            ("y_z", yz),
-            ("z_x", zx),
-            ("z_y", zy),
-            ("z_z", zz),
-        ]
+        (
+            "x_x x_y x_z y_x y_y y_z z_x z_y z_z",
+            [f.x, f.y, f.z].concat(),
+        )
     } else {
         let &[xx, xy, xz, yy, yz, zz] = tail else {
             unreachable!()
@@ -38,21 +28,22 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
             yz,
             zz,
         };
-        let c = match name {
-            "cov_rtn_to_inertial" => cov_rtn_to_inertial(s, c)?,
-            "cov_inertial_to_rtn" => cov_inertial_to_rtn(s, c)?,
-            _ => unreachable!(),
+        let c = if name == "cov_rtn_to_inertial" {
+            cov_rtn_to_inertial(s, c)?
+        } else {
+            cov_inertial_to_rtn(s, c)?
         };
-        vec![
-            ("xx", c.xx),
-            ("xy", c.xy),
-            ("xz", c.xz),
-            ("yy", c.yy),
-            ("yz", c.yz),
-            ("zz", c.zz),
-        ]
+        (
+            "xx xy xz yy yz zz",
+            vec![c.xx, c.xy, c.xz, c.yy, c.yz, c.zz],
+        )
     };
-    Ok(fields.into_iter().find(|(f, _)| *f == field).unwrap().1)
+    Ok(names
+        .split_whitespace()
+        .zip(values)
+        .find(|(f, _)| *f == field)
+        .unwrap()
+        .1)
 }
 
 fn replay<T: Float + core::str::FromStr>(data: &str) {
@@ -84,7 +75,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
                     assert_eq!(error, format!("InvalidInput:{name}"))
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
-                other => assert!(false, "{line}: {other:?}"),
+                other => assert!(other.is_err(), "{line}: {other:?}"),
             }
         } else {
             let y = result.unwrap().to_f64();
