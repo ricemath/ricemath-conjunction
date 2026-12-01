@@ -19,9 +19,9 @@
 //! the smallest `|u_k|` (the first one on ties), `e` the unit vector of axis `k`, and
 //! `x = (e - u_k u) / |e - u_k u|`; then `z = x x y`.
 
-use crate::error::{Error, check_state, no_value, value};
+use crate::error::{Error, check_state, invalid, no_value, value};
 use crate::float::Float;
-use crate::types::{Approach, Frame, State};
+use crate::types::{Approach, Cov3, Frame, State};
 use crate::vector::{cross, div, dot, norm, scale, sub};
 
 /// The checked relative position, velocity and speed of object 2 relative to object 1.
@@ -125,6 +125,121 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
         x: cross(y, z),
         y,
         z,
+    })
+}
+
+/// The radial, transverse and normal axes, returned as `x`, `y` and `z`.
+/// Rows form the inertial-to-RTN matrix: `x = r/|r|`, `z = (r cross v)/|r cross v|`,
+/// `y = z cross x`. Inputs are scaled before the cross product.
+///
+/// # Errors
+/// `InvalidInput` named `"s"` for a nonfinite state; `NoValue` for zero position,
+/// zero angular momentum or a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, approach::rtn_frame};
+/// let s = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
+/// assert_eq!(rtn_frame(s).unwrap().x, [1.0, 0.0, 0.0]);
+/// ```
+pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
+    check_state("s", &s)?;
+    let unit_scale = |a: [T; 3]| {
+        let [a0, a1, a2] = a;
+        let m = a0.abs().max(a1.abs()).max(a2.abs());
+        if m == T::ZERO {
+            Err(no_value("zero position or angular momentum"))
+        } else {
+            Ok(div(a, m))
+        }
+    };
+    let r = unit_scale(s.r)?;
+    let v = unit_scale(s.v)?;
+    let x = div(r, norm(r));
+    let n = cross(r, v);
+    let nn = value(norm(n))?;
+    if nn == T::ZERO {
+        return Err(no_value("zero angular momentum"));
+    }
+    let z = div(n, nn);
+    let y = cross(z, x);
+    for a in [x, y, z].into_iter().flatten() {
+        value(a)?;
+    }
+    Ok(Frame { x, y, z })
+}
+
+/// Rotate an RTN covariance into inertial axes: `F^T C F`, with [`rtn_frame`] rows in `F`.
+///
+/// # Errors
+/// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
+/// `NoValue` for an undefined RTN frame or a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, Cov3, approach::cov_rtn_to_inertial};
+/// let s = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+/// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
+/// assert_eq!(cov_rtn_to_inertial(s, c).unwrap(), c);
+/// ```
+pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
+    rotate_rtn(s, c, true)
+}
+
+/// Rotate an inertial covariance into RTN axes: `F C F^T`, with [`rtn_frame`] rows in `F`.
+///
+/// # Errors
+/// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
+/// `NoValue` for an undefined RTN frame or a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, Cov3, approach::cov_inertial_to_rtn};
+/// let s = State { r: [1.0_f64, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+/// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
+/// assert_eq!(cov_inertial_to_rtn(s, c).unwrap(), c);
+/// ```
+pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
+    rotate_rtn(s, c, false)
+}
+
+/// Validate inputs before computing the frame, then apply a symmetric congruence.
+fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3<T>, Error> {
+    check_state("s", &s)?;
+    if [c.xx, c.xy, c.xz, c.yy, c.yz, c.zz]
+        .into_iter()
+        .any(|v| !v.is_finite())
+        || [c.xx, c.yy, c.zz].into_iter().any(|v| v < T::ZERO)
+    {
+        return Err(invalid(
+            "c",
+            "finite entries and nonnegative variances required",
+        ));
+    }
+    let f = rtn_frame(s)?;
+    let (mut x, mut y, mut z) = (f.x, f.y, f.z);
+    if transpose {
+        let ([xx, xy, xz], [yx, yy, yz], [zx, zy, zz]) = (x, y, z);
+        (x, y, z) = ([xx, yx, zx], [xy, yy, zy], [xz, yz, zz]);
+    }
+    let product = |a: [T; 3], b| {
+        let [a0, a1, a2] = a;
+        value(dot(
+            [
+                c.xx * a0 + c.xy * a1 + c.xz * a2,
+                c.xy * a0 + c.yy * a1 + c.yz * a2,
+                c.xz * a0 + c.yz * a1 + c.zz * a2,
+            ],
+            b,
+        ))
+    };
+    Ok(Cov3 {
+        xx: product(x, x)?,
+        xy: product(x, y)?,
+        xz: product(x, z)?,
+        yy: product(y, y)?,
+        yz: product(y, z)?,
+        zz: product(z, z)?,
     })
 }
 
