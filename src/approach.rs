@@ -163,16 +163,13 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
     }
     let z = div(n, nn);
     let y = cross(z, x);
-    for axis in [x, y, z] {
-        for a in axis {
-            value(a)?;
-        }
+    for a in [x, y, z].into_iter().flatten() {
+        value(a)?;
     }
     Ok(Frame { x, y, z })
 }
 
-/// Rotate an RTN position covariance into inertial axes: `F^T C F`.
-/// `F` has the axes returned by [`rtn_frame`] as its rows.
+/// Rotate an RTN covariance into inertial axes: `F^T C F`, with [`rtn_frame`] rows in `F`.
 ///
 /// # Errors
 /// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
@@ -189,8 +186,7 @@ pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
     rotate_rtn(s, c, true)
 }
 
-/// Rotate an inertial position covariance into RTN axes: `F C F^T`.
-/// `F` has the axes returned by [`rtn_frame`] as its rows.
+/// Rotate an inertial covariance into RTN axes: `F C F^T`, with [`rtn_frame`] rows in `F`.
 ///
 /// # Errors
 /// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
@@ -220,11 +216,8 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
             "finite entries and nonnegative variances required",
         ));
     }
-    let Frame {
-        mut x,
-        mut y,
-        mut z,
-    } = rtn_frame(s)?;
+    let f = rtn_frame(s)?;
+    let (mut x, mut y, mut z) = (f.x, f.y, f.z);
     if transpose {
         let ([xx, xy, xz], [yx, yy, yz], [zx, zy, zz]) = (x, y, z);
         (x, y, z) = ([xx, yx, zx], [xy, yy, zy], [xz, yz, zz]);

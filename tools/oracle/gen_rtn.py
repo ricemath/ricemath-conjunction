@@ -69,6 +69,7 @@ def functions() -> list:
         cases = [s + ([] if frame else covs[i % 3]) for i, s in enumerate(states)]
         cases += [s + tail for s in [[0]*6, [1, 2, 3, 1, 2, 3], [1, 0, 0, 0, 0, 0]]]
         if not frame:
+            cases += [[1, 1, 1, -1, 2, 0] + [m]*6 for m in (1.7e38, 1e308)]
             cases += [[0]*6 + [-1, 0, 0, 1, 0, 1],
                       [float("nan")]*6 + [float("inf")]*6]
         rules = [("s", "finite")]*6 + ([] if frame else
