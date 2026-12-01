@@ -156,6 +156,10 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
 /// Rows form the inertial-to-RTN matrix: `x = r/|r|`, `z = (r cross v)/|r cross v|`,
 /// `y = z cross x`. Inputs are scaled before the cross product.
 ///
+/// # Usage
+/// Supply position and velocity in the same inertial axes. The returned frame
+/// projects inertial vectors into radial, transverse and normal components.
+///
 /// # Errors
 /// `InvalidInput` named `"s"` for a nonfinite state; `NoValue` for zero position,
 /// zero angular momentum or a nonfinite result.
@@ -166,6 +170,10 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
 /// let s = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
 /// assert_eq!(rtn_frame(s).unwrap().x, [1.0, 0.0, 0.0]);
 /// ```
+///
+/// # See also
+/// - [`cov_inertial_to_rtn`]: rotate a covariance into this frame.
+/// - [`cov_rtn_to_inertial`]: rotate a covariance back into inertial axes.
 pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
     check_state("s", &s)?;
     let unit_scale = |a: [T; 3]| {
@@ -195,6 +203,10 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
 
 /// Rotate an RTN covariance into inertial axes: `F^T C F`, with [`rtn_frame`] rows in `F`.
 ///
+/// # Usage
+/// Supply the inertial state defining the RTN frame and a position covariance
+/// expressed in that frame. Covariance entries use squared position units.
+///
 /// # Errors
 /// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
 /// `NoValue` for an undefined RTN frame or a nonfinite result.
@@ -206,11 +218,19 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
 /// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
 /// assert_eq!(cov_rtn_to_inertial(s, c).unwrap(), c);
 /// ```
+///
+/// # See also
+/// - [`cov_inertial_to_rtn`]: the inverse rotation for the same state.
+/// - [`rtn_frame`]: the axes used by the rotation.
 pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
     rotate_rtn(s, c, true)
 }
 
 /// Rotate an inertial covariance into RTN axes: `F C F^T`, with [`rtn_frame`] rows in `F`.
+///
+/// # Usage
+/// Supply a state and a position covariance in the same inertial axes.
+/// The returned covariance uses the state's radial, transverse and normal axes.
 ///
 /// # Errors
 /// `InvalidInput` for nonfinite `s`, then nonfinite `c` or negative variances;
@@ -223,6 +243,10 @@ pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
 /// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
 /// assert_eq!(cov_inertial_to_rtn(s, c).unwrap(), c);
 /// ```
+///
+/// # See also
+/// - [`cov_rtn_to_inertial`]: the inverse rotation for the same state.
+/// - [`rtn_frame`]: the axes used by the rotation.
 pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
     rotate_rtn(s, c, false)
 }

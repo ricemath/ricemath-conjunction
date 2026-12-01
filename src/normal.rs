@@ -162,6 +162,10 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
 /// The standard normal upper tail `Q(x) = erfc(x / sqrt(2)) / 2`.
 /// Infinite arguments give the exact limiting probabilities.
 ///
+/// # Usage
+/// Pass a standard normal threshold `x` to obtain the probability above it.
+/// Use this tail form to avoid subtracting a probability close to one.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"x"` for NaN.
 ///
@@ -170,6 +174,10 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
 /// use ricemath_conjunction::normal::normal_upper_tail;
 /// assert_eq!(normal_upper_tail(0.0_f64).unwrap(), 0.5);
 /// ```
+///
+/// # See also
+/// - [`normal_upper_quantile`]: invert the upper-tail probability.
+/// - [`normal_interval`]: probability between two bounds.
 pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() {
         return Err(invalid("x", "must not be NaN"));
@@ -182,6 +190,10 @@ pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
 /// one half. At most eight Halley steps solve the erfc equation. The stop rule
 /// is `|step| <= 2 EPSILON max(|x|, 1)`.
 ///
+/// # Usage
+/// Pass an upper-tail probability strictly between zero and one to obtain
+/// its standard normal threshold. Use [`normal_quantile`] for a lower tail.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"q"` unless `0 < q < 1`, and
 /// [`Error::NoValue`] if the iteration does not converge.
@@ -191,6 +203,10 @@ pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
 /// use ricemath_conjunction::normal::normal_upper_quantile;
 /// assert_eq!(normal_upper_quantile(0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+/// - [`normal_upper_tail`]: evaluate the upper-tail probability.
+/// - [`normal_quantile`]: invert the lower-tail probability.
 pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
     if !(q > T::ZERO && q < T::ONE) {
         return Err(invalid("q", "must be strictly between 0 and 1"));
@@ -228,6 +244,10 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
 
 /// The standard normal quantile `Phi(x) = p`, by upper-tail symmetry.
 ///
+/// # Usage
+/// Pass a cumulative probability strictly between zero and one to obtain
+/// its standard normal threshold. The probability is measured below the threshold.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `"p"` unless `0 < p < 1`, and
 /// [`Error::NoValue`] if the upper-tail iteration does not converge.
@@ -237,6 +257,10 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
 /// use ricemath_conjunction::normal::normal_quantile;
 /// assert_eq!(normal_quantile(0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+/// - [`normal_upper_quantile`]: invert a probability above the threshold.
+/// - [`normal_interval`]: probability between two thresholds.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !(p > T::ZERO && p < T::ONE) {
         return Err(invalid("p", "must be strictly between 0 and 1"));
