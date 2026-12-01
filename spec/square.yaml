@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: square
 module: square
-status: planned
+status: implemented
 row: EQUAL-AREA-SQUARE-PC
 functions: [pc_equal_area_square]
 signatures: |
