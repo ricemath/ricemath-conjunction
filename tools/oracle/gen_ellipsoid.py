@@ -125,8 +125,9 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         ("# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
         "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality"),
         "# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O",
-        ("# S: polyroots checked at 1e-25 relative; rows: function then tab-separated cases; cases: args|results; "
-        "result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue"),
+        ("# S: polyroots checked at 1e-25 relative; rows: function then tab-separated cases; "
+         "cases: args|results; result: error o scale x; "
+         "errors: InvalidInput:<name> (first invalid), NoValue"),
     ]
     name = "ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv"
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
