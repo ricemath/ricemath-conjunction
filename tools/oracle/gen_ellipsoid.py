@@ -80,25 +80,16 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     output, checked, worst = [], 0, mp.mpf(0)
     for row in cases():
         args = [mp.mpf(float(dtype(x))) for x in row]
-        error = next(
-            (
-                f"InvalidInput:{name}"
-                for name, xs in [
-                    ("dr", args[:3]),
-                    ("dv", args[3:6]),
-                    ("axes", args[6:]),
-                ]
-                if any(not mp.isfinite(x) or (name == "axes" and x <= 0) for x in xs)
-            ),
-            "-",
-        )
+        error = "-"
+        for name, xs in [("dr", args[:3]), ("dv", args[3:6]), ("axes", args[6:])]:
+            if any(not mp.isfinite(x) or (name == "axes" and x <= 0) for x in xs):
+                error = f"InvalidInput:{name}"
+                break
         r = roots(args) if error == "-" else None
         stationary = all(x == 0 for x in args[3:6])
         if r is not None:
-            p, q = (
-                [args[i] / args[i + 6] for i in range(3)],
-                [args[i + 3] / args[i + 6] for i in range(3)],
-            )
+            p = [args[i] / args[i + 6] for i in range(3)]
+            q = [args[i + 3] / args[i + 6] for i in range(3)]
             coeff = [
                 sum(x * x for x in q),
                 2 * sum(x * y for x, y in zip(p, q, strict=True)),
@@ -107,9 +98,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             raw = mp.polyroots(coeff, maxsteps=1000, extraprec=200)
             assert all(abs(mp.im(z)) <= mp.mpf("1e-25") * (1 + abs(z)) for z in raw)
             s = sorted(mp.re(z) for z in raw)
-            worst = max(
-                worst, *(abs(x - y) / (1 + abs(x)) for x, y in zip(r, s, strict=True))
-            )
+            worst = max(worst, *(abs(x-y)/(1+abs(x)) for x, y in zip(r, s, strict=True)))
             assert worst <= mp.mpf("1e-25")
             checked += 1
             xroots = sorted(np.roots([float(x) for x in coeff]))
@@ -125,11 +114,9 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             if err == "-":
                 value, bound = result(args, variant), scale(args, variant)
                 o, condition = repr(float(value)), repr(float(bound))
-                reference = (
-                    (xroots[1] - xroots[0] if variant == "-" else xroots[int(variant)])
-                    if r is not None
-                    else 0
-                )
+                reference = 0
+                if r is not None:
+                    reference = xroots[1]-xroots[0] if variant == "-" else xroots[int(variant)]
                 if (
                     np.isreal(reference)
                     and abs(mp.mpf(float(reference)) - value) <= mp.mpf("1e-6") * bound
