@@ -1,0 +1,26 @@
+description = "Rust spacecraft conjunction geometry and collision probability (Pc): closest approach, encounter-plane covariance, Foster disk integration, Chan series, equal-area square, Alfano small-radius maximum, and orbit screening. Supports f32, f64, and no_std without allocation."
+topics = [
+    "spacecraft", "conjunction-assessment", "collision-probability", "space-debris",
+    "astrodynamics", "closest-approach", "encounter-plane", "covariance",
+    "mahalanobis-distance", "foster-method", "chan-series", "alfano-method",
+    "small-radius", "equal-area-square", "normal-distribution", "orbit-screening",
+    "rust", "no-std",
+]
+search_phrases = [
+    "spacecraft collision probability Rust",
+    "satellite conjunction assessment",
+    "closest approach time and miss distance",
+    "encounter frame relative velocity",
+    "project position covariance encounter plane",
+    "Foster collision probability integration",
+    "Chan series collision probability",
+    "equal area square collision probability",
+    "Alfano maximum small radius collision probability",
+    "covariance scale maximum collision probability",
+    "Mahalanobis distance encounter plane",
+    "covariance principal axes Rust",
+    "standard normal interval probability tails",
+    "apsis filter orbit radial gap",
+    "encounter duration screening sphere",
+    "no_std conjunction probability f32 f64",
+]
