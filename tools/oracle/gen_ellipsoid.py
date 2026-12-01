@@ -12,13 +12,17 @@ from formulas import dot, mp, np
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def roots(args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf] | None:
-    """Route O: high precision defining quadratic, without the Rust cross product."""
+def coefficients(args: list[mp.mpf]) -> list[mp.mpf]:
+    """Quadratic coefficients shared by the independent root solvers."""
     p = [args[i] / args[i + 6] for i in range(3)]
     q = [args[i + 3] / args[i + 6] for i in range(3)]
-    a = dot(q, q)
-    b = dot(p, q)
-    c = dot(p, p) - 1
+    return [dot(q, q), 2 * dot(p, q), dot(p, p) - 1]
+
+
+def roots(args: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf] | None:
+    """Route O: defining quadratic, without the Rust cross product."""
+    a, twice_b, c = coefficients(args)
+    b = twice_b / 2
     disc = b * b - a * c
     if a == 0 or disc < 0:
         return None
@@ -86,13 +90,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         stationary = all(x == 0 for x in args[3:6])
         xroots = [0.0, 0.0]
         if r is not None:
-            p = [args[i] / args[i + 6] for i in range(3)]
-            q = [args[i + 3] / args[i + 6] for i in range(3)]
-            coeff = [
-                dot(q, q),
-                2 * dot(p, q),
-                dot(p, p) - 1,
-            ]
+            coeff = coefficients(args)
             raw = mp.polyroots(coeff, maxsteps=1000, extraprec=200)
             assert all(abs(mp.im(z)) <= mp.mpf("1e-25") * (1 + abs(z)) for z in raw)
             s = sorted(mp.re(z) for z in raw)
@@ -121,20 +119,14 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         output.append(" ".join(repr(float(v)) for v in args) + "\t" + "\t".join(results))
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
-        (
-            f"# generator: tools/oracle/gen_ellipsoid.py 1.0; python {platform.python_version()}, "
-            f"mpmath {mp.__version__}, numpy {np.__version__}, "
-            f"scipy {version('scipy')}; date {date}"
-        ),
+        f"# generator: tools/oracle/gen_ellipsoid.py 1.1; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; date {date}",
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
-        (
-            "# route O: |y-o| <= k eps scale; scale = |o| + sum |a_i do/da_i|; "
-            "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality"
-        ),
-        "# route X: |y-x| <= k eps scale + |x-o|; omit X farther than 1e-6 scale from O",
-        f"# route S: mpmath.polyroots; {checked} cases; max relative difference {float(worst):.3g}",
-        "# error: InvalidInput:<name> (first invalid) or NoValue; variants 0/1: entry/exit",
-        "# k = 32; result columns: error o scale x; entry_exit components then duration",
+        "# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
+        "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality",
+        "# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O",
+        f"# S: mpmath.polyroots; {checked} cases; max relative difference {float(worst):.3g}",
+        "# result columns: error o scale x; InvalidInput:<name> (first invalid) or NoValue",
         "args\tentry\texit\tduration",
     ]
     path = ROOT / "tests/data" / ("ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv")

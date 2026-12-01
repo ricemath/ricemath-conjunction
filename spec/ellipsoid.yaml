@@ -3,9 +3,6 @@ module: screen
 status: implemented
 row: CONJ-SCREENING-ELLIPSOID
 functions: [ellipsoid_entry_exit, ellipsoid_duration]
-signatures: |
-  pub fn ellipsoid_entry_exit<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<[T; 2], Error>
-  pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error>
 summary: "Entry, exit, and duration of a straight path in an axis-aligned ellipsoid."
 fixture: ../data/ellipsoid.tsv ellipsoid_duration
 formula: "p = dr / axes; q = dv / axes; A = q.q; B = p.q; C = p.p - 1; disc = (sqrt(A) - |p x q|)(sqrt(A) + |p x q|); stable roots; duration = 2 sqrt(disc) / A."
@@ -22,6 +19,6 @@ validation:
     what: "numpy.roots in float64, checked against route O before inclusion."
     test: tests/ellipsoid.rs
   - route: P
-    what: "sphere_and_root_difference and equal_axes_and_float_agreement check spherical equivalence, root differences, and agreement of f32 with f64."
+    what: "equal_axes_and_float_agreement check spherical equivalence, root differences, and agreement of f32 with f64."
     test: tests/ellipsoid.rs
 types: [f32, f64]
