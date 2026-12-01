@@ -18,7 +18,7 @@ def coefficients(args: list[mp.mpf]) -> list[mp.mpf]:
 
 
 def results(args: list[mp.mpf]) -> dict[str, mp.mpf]:
-    """Route O: defining quadratic, without the Rust cross product."""
+    """Route O: defining quadratic; omit roots for misses or stationary paths."""
     a, twice_b, c = coefficients(args)
     b = twice_b / 2
     disc = b * b - a * c
@@ -61,13 +61,15 @@ def cases() -> list[tuple[float, ...]]:
 def scale(args: list[mp.mpf], variant: str) -> mp.mpf:
     """Condition scale from central differences at 40 digits, relative step 1e-12."""
     with mp.workdps(40):
-        total = abs(results(args)[variant])
+        total = abs(results(args).get(variant, mp.mpf(0)))
         for i, x in enumerate(args):
             if x:
                 h = abs(x) * mp.mpf("1e-12")
                 lo, hi = args.copy(), args.copy()
                 lo[i], hi[i] = x - h, x + h
-                total += abs(x * (results(hi)[variant] - results(lo)[variant]) / (2 * h))
+                high = results(hi).get(variant, mp.mpf(0))
+                low = results(lo).get(variant, mp.mpf(0))
+                total += abs(x * (high - low) / (2 * h))
         return total
 
 
