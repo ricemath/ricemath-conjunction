@@ -70,9 +70,15 @@ fn equal_axes_and_float_agreement() {
             let wide = ellipsoid_duration(dr.map(f64::from), dv.map(f64::from), [f64::from(d); 3])
                 .unwrap();
             let bound = 32.0 * f64::from(f32::EPSILON) * f64::from(d);
+            let sphere64 = encounter_duration(f64::from(d * fraction), 2.0, f64::from(d)).unwrap();
+            assert!((wide - sphere64).abs() <= 32.0 * f64::EPSILON * f64::from(d));
             assert!((f64::from(duration) - wide).abs() <= bound);
             assert!((f64::from(duration) - f64::from(sphere)).abs() <= bound);
             if fraction <= 1.0 {
+                let [lo, hi] =
+                    ellipsoid_entry_exit(dr.map(f64::from), dv.map(f64::from), [f64::from(d); 3])
+                        .unwrap();
+                assert!((hi - lo - wide).abs() <= 256.0 * f64::EPSILON * f64::from(d));
                 let [entry, exit] = ellipsoid_entry_exit(dr, dv, [d; 3]).unwrap();
                 assert!((f64::from(exit - entry) - f64::from(duration)).abs() <= bound);
             }
