@@ -10,17 +10,14 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
     {
         let fields: Vec<_> = line.split('\t').collect();
-        let [function, variant, args, error, oracle, scale, k, cross] = fields.as_slice() else {
-            unreachable!();
-        };
+        let [function, variant, args, error, oracle, scale, k, cross]: [&str; 8] =
+            fields.try_into().unwrap();
         let args: Vec<T> = args
             .split_whitespace()
             .map(|s| s.parse().ok().unwrap())
             .collect();
-        let &[x, y, z, vx, vy, vz, a, b, c] = args.as_slice() else {
-            unreachable!();
-        };
-        let result = if *function == "ellipsoid_duration" {
+        let [x, y, z, vx, vy, vz, a, b, c]: [T; 9] = args.try_into().unwrap();
+        let result = if function == "ellipsoid_duration" {
             counts[2] += 1;
             ellipsoid_duration([x, y, z], [vx, vy, vz], [a, b, c])
         } else {
@@ -28,13 +25,13 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             *counts.get_mut(index).unwrap() += 1;
             ellipsoid_entry_exit([x, y, z], [vx, vy, vz], [a, b, c]).map(|r| *r.get(index).unwrap())
         };
-        if *error != "-" {
+        if error != "-" {
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(*error, format!("InvalidInput:{name}"))
+                    assert_eq!(error, format!("InvalidInput:{name}"));
                 }
-                Err(Error::NoValue { .. }) => assert_eq!(*error, "NoValue"),
-                _ => assert!(result.is_err(), "unexpected result {result:?}: {line}"),
+                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
+                _ => assert_eq!(format!("unexpected result {result:?}: {line}"), error),
             }
             continue;
         }
@@ -45,7 +42,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             (y - o).abs() <= bound,
             "O: {y} vs {o}, bound {bound}: {line}"
         );
-        if *cross != "-" {
+        if cross != "-" {
             let x: f64 = cross.parse().unwrap();
             assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
         }
