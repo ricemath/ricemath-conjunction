@@ -50,12 +50,16 @@ def cases() -> list[tuple[float, ...]]:
         (0, 0, 0, 0, 0, 0, 1, 2, 3),
         (2, 0, 0, 0, 0, 0, 1, 2, 3),
     ]
-    for i, bad in ((0, float("nan")), (3, float("nan")),
-                   (5, -float("inf")), (6, float("nan")),
-                   (8, -float("inf")), (6, 0.0), (8, -1.0)):
-        row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
-        row[i] = bad
-        rows.append(tuple(row))
+    for i in range(9):
+        for bad in (float("nan"), float("inf"), -float("inf")):
+            row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
+            row[i] = bad
+            rows.append(tuple(row))
+    for i in range(6, 9):
+        for bad in (0.0, -1.0):
+            row = [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 2.0, 3.0]
+            row[i] = bad
+            rows.append(tuple(row))
     return rows
 
 
@@ -74,7 +78,7 @@ def scale(args: list[mp.mpf], variant: str) -> mp.mpf:
 
 def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     """Write typed rows, checking route S and retaining trustworthy route X values."""
-    output = []
+    output = {"ellipsoid_entry_exit": [], "ellipsoid_duration": []}
     for row in cases():
         args = [mp.mpf(float(dtype(x))) for x in row]
         error = "-"
@@ -110,7 +114,9 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
                 ):
                     x = repr(float(reference))
             results.append(f"{err} {o} {condition} {x}")
-        output.append(" ".join(repr(float(v)) for v in args) + "\t" + "\t".join(results))
+        text = " ".join(repr(float(v)) for v in args)
+        output["ellipsoid_entry_exit"].append("|".join([text, *results[:2]]))
+        output["ellipsoid_duration"].append(text + "|" + results[2])
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
         (f"# generator: tools/oracle/gen_ellipsoid.py 1.1; python {platform.python_version()}; "
@@ -119,12 +125,13 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         ("# O: |y-o| <= 32 eps scale; scale = |o| + sum |a_i do/da_i|; "
         "central differences at 40 digits, relative step 1e-12; scale 0 requires exact equality"),
         "# X: |y-x| <= 32 eps scale + |x-o|; omit X farther than 1e-6 scale from O",
-        ("# S: polyroots checked at 1e-25 relative; columns: args, entry, exit, duration; "
+        ("# S: polyroots checked at 1e-25 relative; rows: function then tab-separated cases; cases: args|results; "
         "result: error o scale x; errors: InvalidInput:<name> (first invalid), NoValue"),
     ]
     name = "ellipsoid_f32.tsv" if bits == 23 else "ellipsoid.tsv"
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
-    path.write_text("\n".join(header + output) + "\n", encoding="utf-8")
+    rows = ["\t".join([function, *cells]) for function, cells in output.items()]
+    path.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

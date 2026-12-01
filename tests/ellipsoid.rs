@@ -4,47 +4,52 @@ use ricemath_conjunction::screen::{ellipsoid_duration, ellipsoid_entry_exit, enc
 use ricemath_conjunction::{Error, Float};
 
 fn replay<T: Float + core::str::FromStr>(data: &str) {
-    let mut counts = [0; 3];
+    let mut counts = [0; 2];
     for line in data.lines().filter(|l| !l.starts_with('#')) {
-        let mut columns = line.split('\t');
-        let input = columns.next().unwrap();
-        let args: Vec<T> = input
-            .split_whitespace()
-            .map(|s| s.parse().ok().unwrap())
-            .collect();
-        let [x, y, z, vx, vy, vz, a, b, c]: [T; 9] = args.try_into().unwrap();
-        let roots = ellipsoid_entry_exit([x, y, z], [vx, vy, vz], [a, b, c]);
-        let results = [
-            roots.map(|r| r[0]),
-            roots.map(|r| r[1]),
-            ellipsoid_duration([x, y, z], [vx, vy, vz], [a, b, c]),
-        ];
-        for (index, (result, expected)) in results.into_iter().zip(columns).enumerate() {
-            counts[index] += 1;
-            let fields: Vec<_> = expected.split_whitespace().collect();
-            let [error, oracle, scale, cross]: [&str; 4] = fields.try_into().unwrap();
-            if error != "-" {
-                let actual = match result.unwrap_err() {
-                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                    other => {
-                        assert!(matches!(other, Error::NoValue { .. }));
-                        "NoValue".into()
-                    }
-                };
-                assert_eq!(error, actual, "{line}");
-                continue;
-            }
-            let y = result.unwrap().to_f64();
-            let o: f64 = oracle.parse().unwrap();
-            let bound = 32.0 * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
-            assert!((y - o).abs() <= bound, "O: {line}");
-            if cross != "-" {
-                let x: f64 = cross.parse().unwrap();
-                assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}");
+        let mut cells = line.split('\t');
+        let duration = cells.next().unwrap() == "ellipsoid_duration";
+        for cell in cells {
+            counts[usize::from(duration)] += 1;
+            let mut columns = cell.split('|');
+            let input = columns.next().unwrap();
+            let args: Vec<T> = input
+                .split_whitespace()
+                .map(|s| s.parse().ok().unwrap())
+                .collect();
+            let [x, y, z, vx, vy, vz, a, b, c]: [T; 9] = args.try_into().unwrap();
+            let results = if duration {
+                vec![ellipsoid_duration([x, y, z], [vx, vy, vz], [a, b, c])]
+            } else {
+                ellipsoid_entry_exit([x, y, z], [vx, vy, vz], [a, b, c])
+                    .map_or_else(|e| vec![Err(e); 2], |r| r.map(Ok).to_vec())
+            };
+            assert_eq!(results.len(), columns.clone().count());
+            for (result, expected) in results.into_iter().zip(columns) {
+                let fields: Vec<_> = expected.split_whitespace().collect();
+                let [error, oracle, scale, cross]: [&str; 4] = fields.try_into().unwrap();
+                if error != "-" {
+                    let actual = match result.unwrap_err() {
+                        Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                        other => {
+                            assert!(matches!(other, Error::NoValue { .. }));
+                            "NoValue".into()
+                        }
+                    };
+                    assert_eq!(error, actual, "{line}");
+                    continue;
+                }
+                let y = result.unwrap().to_f64();
+                let o: f64 = oracle.parse().unwrap();
+                let bound = 32.0 * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+                assert!((y - o).abs() <= bound, "O: {cell}");
+                if cross != "-" {
+                    let x: f64 = cross.parse().unwrap();
+                    assert!((y - x).abs() <= bound + (x - o).abs(), "X: {cell}");
+                }
             }
         }
     }
-    assert!(counts.iter().all(|n| *n >= 32));
+    assert!(counts.iter().all(|n| *n >= 58));
 }
 
 #[test]
