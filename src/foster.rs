@@ -1,15 +1,6 @@
 //! The two-dimensional probability of collision by Foster's numerical integration: the
 //! probability that the Gaussian miss point falls in the disk of the hard-body radius.
 //!
-//! Status: planned. Row `FOSTER-PC` writes this module and its test file `tests/foster.rs`,
-//! and sets `status: implemented` in `spec/foster.yaml`. Nothing else is in this file yet.
-//!
-//! Function to write (keep the signature exactly):
-//!
-//! ```text
-//! pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
-//! ```
-//!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `pc_foster`
 //! (variant `-`; arguments `xm zm sxx sxz szz r`).
 //!
@@ -46,3 +37,184 @@
 //! The break points put the peak of the density and the steep edge of the chord mass on piece
 //! ends, so the rule converges also when `s1` or `s2` is much smaller than `r`. The tolerance
 //! of the rows is `k = 256` times `eps` times the condition scale of the row.
+
+use core::cmp::Ordering;
+
+use crate::error::{Error, check_encounter, check_positive, no_value, value};
+use crate::float::Float;
+use crate::gauss2::principal_2d;
+use crate::normal::normal_centred;
+use crate::types::Encounter;
+
+/// The polynomial `P_20` and its derivative, by the three-term recurrence.
+fn legendre<T: Float>(x: T) -> (T, T) {
+    let (mut previous, mut current) = (T::ONE, x);
+    for n in 1_u16..20 {
+        let next = (T::from(2 * n + 1) * x * current - T::from(n) * previous) / T::from(n + 1);
+        (previous, current) = (current, next);
+    }
+    let derivative = T::from(20) * (x * current - previous) / (x * x - T::ONE);
+    (current, derivative)
+}
+
+/// Compute the ten positive nodes and their weights without a stored table.
+fn quadrature<T: Float>() -> Result<[(T, T); 10], Error> {
+    let mut rule = [(T::ZERO, T::ZERO); 10];
+    for (slot, i) in rule.iter_mut().zip(1_u16..=10) {
+        let mut x = (T::PI * (T::from(i) - T::HALF * T::HALF) / (T::from(20) + T::HALF)).cos();
+        let mut converged = false;
+        for _ in 0..100 {
+            let (polynomial, derivative) = legendre(x);
+            let step = polynomial / derivative;
+            x = x - step;
+            if step.abs() <= T::TWO * T::EPSILON {
+                converged = true;
+                break;
+            }
+        }
+        if !converged {
+            return Err(Error::NoConvergence {
+                reason: "Legendre node iteration",
+            });
+        }
+        let (_, derivative) = legendre(x);
+        *slot = (x, T::TWO / ((T::ONE - x * x) * derivative * derivative));
+    }
+    Ok(rule)
+}
+
+/// The integrand on the principal axes; `centre` is the standardized chord centre.
+struct Disk<T> {
+    radius: T,
+    xp: T,
+    zp: T,
+    s1: T,
+    s2: T,
+    centre: T,
+}
+
+impl<T: Float> Disk<T> {
+    fn integrand(&self, t: T) -> Result<T, Error> {
+        let h = self.radius * t.cos();
+        let d = (self.radius * t.sin() - self.xp) / self.s1;
+        let chord = normal_centred(self.centre, h / self.s2)?;
+        let density = (-(d * d) * T::HALF).exp() * T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * T::HALF;
+        value((h / self.s1) * density * chord)
+    }
+
+    fn break_points(&self) -> [T; 40] {
+        let half_pi = T::PI * T::HALF;
+        let mut points = [half_pi; 40];
+        let mut slots = points.iter_mut();
+        if let Some(first) = slots.next() {
+            *first = -half_pi;
+        }
+        for j in [-8_i16, -4, -2, -1, 0, 1, 2, 4, 8] {
+            let magnitude = T::from(j.unsigned_abs());
+            let offset = if j < 0 { -magnitude } else { magnitude };
+            let x = (self.xp + offset * self.s1) / self.radius;
+            if x > -T::ONE && x < T::ONE {
+                if let Some(slot) = slots.next() {
+                    *slot = x.asin();
+                }
+            }
+            let z = (self.zp.abs() + offset * self.s2) / self.radius;
+            if z > T::ZERO && z < T::ONE {
+                let angle = z.acos();
+                for t in [-angle, angle] {
+                    if let Some(slot) = slots.next() {
+                        *slot = t;
+                    }
+                }
+            }
+        }
+        points.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+        points
+    }
+
+    fn composite(&self, a: T, b: T, panels: u16, rule: &[(T, T); 10]) -> Result<T, Error> {
+        let width = (b - a) / T::from(panels);
+        let half = width * T::HALF;
+        let mut sum = T::ZERO;
+        for panel in 0..panels {
+            let midpoint = a + (T::from(panel) + T::HALF) * width;
+            for &(node, weight) in rule {
+                let offset = half * node;
+                sum = sum
+                    + weight
+                        * (self.integrand(midpoint - offset)?
+                            + self.integrand(midpoint + offset)?);
+            }
+        }
+        value(half * sum)
+    }
+
+    fn piece(&self, a: T, b: T, rule: &[(T, T); 10]) -> Result<T, Error> {
+        let mut previous = self.composite(a, b, 1, rule)?;
+        for level in 1..=10 {
+            let next = self.composite(a, b, 1_u16 << level, rule)?;
+            if (next - previous).abs() <= T::EPSILON.sqrt() * next {
+                return Ok(next);
+            }
+            previous = next;
+        }
+        Err(Error::NoConvergence {
+            reason: "Foster composite quadrature",
+        })
+    }
+}
+
+/// The probability that the encounter Gaussian falls within a disk of radius `r`.
+///
+/// Evaluates `integral h phi((r sin(t) - xp) / s1) / s1 * N(chord) dt`
+/// on the principal axes, over `[-pi/2, pi/2]`. See the module documentation for
+/// the quadrature and break points. The encounter fields must be finite, with
+/// positive variances and a positive determinant; `r` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid encounter field, then `"r"`.
+/// [`Error::NoValue`] indicates a zero minor deviation or a nonfinite intermediate
+/// or result. [`Error::NoConvergence`] indicates that the node iteration or the
+/// composite quadrature reached its iteration limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_conjunction::{Encounter, foster::pc_foster};
+/// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// let probability = pc_foster(e, 1.0).unwrap();
+/// let expected = -libm::expm1(-0.5);
+/// assert!((probability - expected).abs() < 1e-13);
+/// ```
+pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    let p = principal_2d(e.sxx, e.sxz, e.szz)?;
+    let (s1, s2) = (p.var_major.sqrt(), p.var_minor.sqrt());
+    if s2 == T::ZERO {
+        return Err(no_value("the minor standard deviation is zero"));
+    }
+    let (c, s) = (p.angle.cos(), p.angle.sin());
+    let xp = value(e.xm * c + e.zm * s)?;
+    let zp = value(-e.xm * s + e.zm * c)?;
+    let disk = Disk {
+        radius: r,
+        xp,
+        zp,
+        s1,
+        s2,
+        centre: value(-zp / s2)?,
+    };
+    let rule = quadrature()?;
+    let points = disk.break_points();
+    let mut probability = T::ZERO;
+    for pair in points.windows(2) {
+        if let &[a, b] = pair {
+            if a < b {
+                probability = probability + disk.piece(a, b, &rule)?;
+            }
+        }
+    }
+    value(probability.min(T::ONE))
+}
