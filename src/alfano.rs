@@ -44,12 +44,9 @@ use crate::types::{Encounter, PcMax};
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid, or
-/// `"r"` when the radius is not finite or not greater than zero. The encounter is
-/// checked before the radius. [`Error::NoValue`] when the miss distance is zero
-/// (no maximum) or either result is not finite in the chosen type.
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// The encounter is checked before the radius. [`Error::NoValue`] means zero
+/// Mahalanobis distance (no maximum) or a nonfinite computed `pc` or `k`.
 ///
 /// # Examples
 ///

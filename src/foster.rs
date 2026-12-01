@@ -180,12 +180,11 @@ impl<T: Float> Disk<T> {
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] names the first invalid encounter field, then `"r"`.
-/// [`Error::NoValue`] indicates a zero minor deviation or a nonfinite intermediate
-/// or result. [`Error::NoConvergence`] indicates that the node iteration or the
-/// composite quadrature reached its iteration limit.
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// An invalid standardized chord half width gives `"half"` via [`crate::normal_centred`].
+/// [`Error::NoValue`] means a zero minor deviation or a nonfinite intermediate or result.
+/// [`Error::NoConvergence`] means the Legendre node iteration did not converge within
+/// 100 steps or a quadrature piece did not converge through `2^10` panels.
 ///
 /// # Examples
 ///
@@ -194,7 +193,7 @@ impl<T: Float> Disk<T> {
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// let probability = pc_foster(e, 1.0).unwrap();
 /// let expected = -libm::expm1(-0.5);
-/// assert!((probability - expected).abs() < 1e-13);
+/// assert!((probability - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
 ///
 /// # See also

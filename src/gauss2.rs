@@ -111,10 +111,7 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid (see
-/// [`Encounter`]); [`Error::NoValue`] when the result is above the largest value of the type.
+/// positive gives `"sxz"`. [`Error::NoValue`] means the computed distance is not finite.
 ///
 /// # Examples
 ///
@@ -151,11 +148,8 @@ pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid, `"r"` when `r`
-/// is not finite or not greater than 0; [`Error::NoValue`] when the result is above the largest
-/// value of the type.
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// [`Error::NoValue`] means the computed probability is not finite.
 ///
 /// # Examples
 ///

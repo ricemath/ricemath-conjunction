@@ -48,12 +48,10 @@ use crate::types::Encounter;
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] with the field name when the encounter is not valid (see
-/// [`Encounter`]), `"r"` when `r` is not finite or not greater than 0;
-/// [`Error::NoValue`] when the smaller principal standard deviation is 0, or when a result is
-/// not a finite value of the type.
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// Nonfinite standardized centres or half widths give `"centre"` or `"half"`
+/// via [`crate::normal_centred`]. [`Error::NoValue`] means a zero minor standard
+/// deviation or a nonfinite intermediate or result.
 ///
 /// # Examples
 ///
