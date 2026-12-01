@@ -130,7 +130,6 @@ fn project<T: Float>(c1: &Cov3<T>, c2: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 /// let e = ricemath_conjunction::encounter::encounter_plane(s1, s2, c, c).unwrap();
 /// assert_eq!((e.xm, e.zm, e.sxx, e.sxz, e.szz), (3.0, 0.0, 2.0, 0.0, 2.0));
 /// ```
-#[must_use]
 pub fn encounter_plane<T: Float>(
     s1: State<T>,
     s2: State<T>,
