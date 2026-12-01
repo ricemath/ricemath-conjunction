@@ -2,3 +2,4 @@ Implement the normal upper tail and inverse normal functions within the authoriz
 Write failing Rust tests first, then generate independent oracle data.
 Use bounded Halley iteration and preserve the existing API and protected files.
 Run focused tests and the declared project gate before handoff.
+Added reference replay and inverse-property tests first; checking the expected missing-API failure.
