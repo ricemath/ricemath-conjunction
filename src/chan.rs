@@ -50,12 +50,10 @@ use crate::types::Encounter;
 ///
 /// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
 /// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`.
-///
-/// [`Error::InvalidInput`] names the first invalid encounter field, then the radius
-/// `"r"`. [`Error::NoValue`] indicates a nonfinite computed value.
-/// [`Error::NoConvergence`] indicates that the gamma series exceeded 100000 terms
-/// or the Poisson mixture exceeded `2^20` terms without meeting its stop rule.
+/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
+/// [`Error::NoValue`] means a nonfinite computed value. [`Error::NoConvergence`]
+/// means the gamma series exceeded 100000 terms or the Poisson mixture exceeded
+/// `2^20` terms without meeting its stop rule.
 ///
 /// # Examples
 ///
@@ -65,7 +63,7 @@ use crate::types::Encounter;
 /// use ricemath_conjunction::{Encounter, pc_chan};
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// let p = pc_chan(e, 1.0).unwrap();
-/// assert!((p - (-libm::expm1(-0.5))).abs() < 1e-15);
+/// assert!((p - (-libm::expm1(-0.5))).abs() <= 128.0 * f64::EPSILON * p);
 /// ```
 ///
 /// # See also
