@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: square
+module: square
+status: planned
+row: EQUAL-AREA-SQUARE-PC
+functions: [pc_equal_area_square]
+signatures: |
+  pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+summary: "the probability of collision over the square of equal area on the principal axes: a product of two normal masses"
+fixture: values.tsv pc_equal_area_square
+formula: "a = r sqrt(pi) / 2; P = N((-a - xp) / s1, (a - xp) / s1) N((-a - zp) / s2, (a - zp) / s2)"
+range_note: "encounter valid (InvalidInput with the field name); r finite and greater than 0; fixtures: the encounter cases of foster"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the erfc product on the closed-form principal axes (route S: two mpmath.quad of the normal density on the axes of mpmath.eigsy); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/square.rs
+  - route: X
+    what: "the textbook erf product in float64 on the axes of numpy.linalg.eigh; the x column, check as in the fixture header"
+    test: tests/square.rs
+  - route: P
+    what: "P in [0, 1]; P is the product of normal_interval values; a 90-degree turn of the miss point and the covariance keeps P; P rises with r; f32 agrees with f64"
+    test: tests/square.rs
+types: [f32, f64]

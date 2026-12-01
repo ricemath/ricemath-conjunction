@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: chan
+module: chan
+status: planned
+row: CHAN-PC
+functions: [pc_chan]
+signatures: |
+  pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+summary: "the probability of collision by the Chan series: the equal-area isotropic model summed to convergence"
+fixture: values.tsv pc_chan
+formula: "u = r^2 / sqrt(det), v = d^2; P = sum_m exp(-v/2) (v/2)^m / m! * P(m + 1, u / 2)"
+range_note: "encounter valid (InvalidInput with the field name); r finite and greater than 0; NoConvergence after 2^20 terms; fixtures: the encounter cases of foster"
+citations:
+  - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Chan, F. K., Spacecraft Collision Probability (book, 2008; named by the plan row ASTRO-6 as the Chan method; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (routes O and S: mpmath; route X: numpy, scipy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the series with mpmath.gammainc (route S: mpmath.quad of the Rice density rho exp(-(rho^2 + v)/2) I0(rho sqrt v) over [0, sqrt u]); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/chan.rs
+  - route: X
+    what: "scipy.stats.ncx2.cdf(u, 2, v) (chi2 at v = 0); the x column, check as in the fixture header"
+    test: tests/chan.rs
+  - route: P
+    what: "P in [0, 1]; v = 0 gives 1 - exp(-u/2); P rises with r and falls with the miss distance; P depends on the covariance only through det and d (a rotation of the encounter keeps it); f32 agrees with f64"
+    test: tests/chan.rs
+types: [f32, f64]

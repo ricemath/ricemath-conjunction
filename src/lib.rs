@@ -1,0 +1,67 @@
+//! Conjunction geometry and probability of collision for `f32` and `f64`.
+//!
+//! The closest approach of two objects whose relative motion is linear over the encounter, the
+//! encounter frame and the encounter plane with the combined position covariance; the
+//! two-dimensional probability of collision by Foster's numerical integration, the Chan series
+//! and the equal-area square; the small-radius probability and its maximum over a covariance
+//! scale factor (after Alfano); and two screening filters. Every function returns a value or an
+//! [`Error`]. The functions are generic over the sealed trait [`Float`]. The inputs are states
+//! and covariances that the caller gives: there is no orbit propagation in this crate.
+//!
+//! The crate is unit-neutral: give all lengths in one unit `L` and all times in one unit `t`; a
+//! speed is then in `L / t` and a variance in `L^2`. Angles are in radians.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the modules [`approach`], [`gauss2`] and [`normal`] are written. Each other function
+//! module holds the description of the functions that a row writes; functions are called by
+//! their module path, for example `ricemath_conjunction::approach::closest_approach`.
+//!
+//! The crate is `no_std` without the default feature `std`. It allocates nothing. All
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_conjunction::{Encounter, State, closest_approach, mahalanobis_2d};
+//! let s1 = State { r: [0.0_f64, 0.0, 0.0], v: [0.0, 0.0, 0.0] };
+//! let s2 = State { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
+//! assert_eq!(closest_approach(s1, s2).unwrap().miss, 3.0);
+//! let e = Encounter { xm: 3.0_f32, zm: 0.0, sxx: 9.0, sxz: 0.0, szz: 1.0 };
+//! assert_eq!(mahalanobis_2d(e).unwrap(), 1.0);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod float;
+mod types;
+mod vector;
+
+pub mod alfano;
+pub mod approach;
+pub mod chan;
+pub mod encounter;
+pub mod foster;
+pub mod gauss2;
+pub mod normal;
+pub mod screen;
+pub mod square;
+
+pub use error::Error;
+pub use float::Float;
+pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use approach::{closest_approach, encounter_frame};
+pub use gauss2::{mahalanobis_2d, pc_small_radius, principal_2d};
+pub use normal::{normal_centred, normal_interval};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}

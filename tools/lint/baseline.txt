@@ -1,0 +1,2 @@
+# Lint exception baseline (lint standard v1): `<path> <count>` per file. It only shrinks; a new
+# exception adds its line in the same change.
