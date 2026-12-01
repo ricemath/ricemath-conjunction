@@ -28,19 +28,17 @@ def tokens_of(text: str) -> list[tuple[str, int]]:
     tokens = []
     offset = 0
     while match := TOKEN.search(text, offset):
-        token = match.group()
+        lexeme = match.group()
         offset = match.end()
-        if token == "/*":
+        if lexeme == "/*":
             depth = 1
             while depth and (boundary := re.search(r"/\*|\*/", text[offset:])):
                 depth += 1 if boundary.group() == "/*" else -1
                 offset += boundary.end()
             if depth:
                 break
-        elif token.startswith("///") and not token.startswith("////"):
-            tokens.append((token, match.start()))
-        elif not token.startswith("//"):
-            tokens.append((token, match.start()))
+        elif (lexeme.startswith("///") and not lexeme.startswith("////")) or not lexeme.startswith("//"):
+            tokens.append((lexeme, match.start()))
     return tokens
 
 
@@ -49,16 +47,16 @@ def docs_before(tokens: list[tuple[str, int]], index: int) -> str:
     docs = []
     index -= 1
     while index >= 0:
-        token = tokens[index][0]
-        if token.startswith("///"):
-            docs.append(token[3:].strip())
+        lexeme = tokens[index][0]
+        if lexeme.startswith("///"):
+            docs.append(lexeme[3:].strip())
             index -= 1
-        elif token == "]":
+        elif lexeme == "]":
             depth = 1
             index -= 1
             while index >= 0 and depth:
-                token = tokens[index][0]
-                depth += (token == "]") - (token == "[")
+                lexeme = tokens[index][0]
+                depth += (lexeme == "]") - (lexeme == "[")
                 index -= 1
             if index < 0 or tokens[index][0] != "#":
                 break
@@ -87,17 +85,17 @@ def returns_result(tokens: list[tuple[str, int]], index: int) -> bool:
     """Find a direct Result return, including a qualified path, outside parameters."""
     depth = 0
     while index < len(tokens):
-        token = tokens[index][0]
-        if token in {"{", ";"} and depth == 0:
+        lexeme = tokens[index][0]
+        if lexeme in {"{", ";"} and depth == 0:
             return False
-        if token == "->" and depth == 0:
+        if lexeme == "->" and depth == 0:
             index += 1
             path = []
             while index < len(tokens) and tokens[index][0] not in {"<", "{", ";", "where"}:
                 path.append(tokens[index][0])
                 index += 1
             return "".join(path).split("::")[-1] == "Result"
-        depth += (token in {"(", "[", "<"}) - (token in {")", "]", ">"})
+        depth += (lexeme in {"(", "[", "<"}) - (lexeme in {")", "]", ">"})
         index += 1
     return False
 
@@ -107,8 +105,8 @@ def check_source(text: str, path: str) -> tuple[int, list[str]]:
     tokens = tokens_of(text)
     count = 0
     errors = []
-    for index, (token, offset) in enumerate(tokens):
-        if token != "pub":
+    for index, (lexeme, offset) in enumerate(tokens):
+        if lexeme != "pub":
             continue
         cursor = index + 1
         while cursor < len(tokens) and tokens[cursor][0] in {"const", "async", "unsafe"}:
@@ -138,7 +136,8 @@ def self_test() -> None:
         source = complete.replace(f"/// # {section}\n", "") + "pub fn f() -> Result<(), E> {}"
         count, errors = check_source(source, "src/sample.rs")
         assert count == 1
-        assert len(errors) == 1 and errors[0].endswith(f"missing # {section}")
+        assert len(errors) == 1
+        assert errors[0].endswith(f"missing # {section}")
         assert errors[0].startswith("src/sample.rs:4: f:")
     for signature in (
         "pub fn f() {}",
