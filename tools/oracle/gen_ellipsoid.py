@@ -157,7 +157,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     header = [
         (
             f"# generator: tools/oracle/gen_ellipsoid.py 1.0; python {platform.python_version()}, "
-            f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}"
+            f"mpmath {mp.__version__}, numpy {np.__version__}, "
+            f"scipy {scipy.__version__}; date {date}"
         ),
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
         (
