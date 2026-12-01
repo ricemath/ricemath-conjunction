@@ -71,7 +71,7 @@ def main() -> None:
                     q = min(a, 1-a)
                     start = mp.sqrt(-2*mp.log(q))
                     secondary = mp.findroot(
-                        lambda z: mp.log(mp.erfc(z/mp.sqrt(2))/2)-mp.log(q),
+                        lambda z, q=q: mp.log(mp.erfc(z/mp.sqrt(2))/2)-mp.log(q),
                         (start, start+1))
                     secondary = -secondary if a > mp.mpf("0.5") else secondary
                     secondary = secondary if name == "normal_upper_quantile" else -secondary
