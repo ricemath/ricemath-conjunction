@@ -166,27 +166,42 @@ impl<T: Float> Disk<T> {
 
 /// The probability that the encounter Gaussian falls within a disk of radius `r`.
 ///
-/// Evaluates `integral h phi((r sin(t) - xp) / s1) / s1 * N(chord) dt`
-/// on the principal axes, over `[-pi/2, pi/2]`. See the module documentation for
-/// the quadrature and break points. The encounter fields must be finite, with
-/// positive variances and a positive determinant; `r` must be finite and positive.
+/// # Usage
+///
+/// Use this to integrate the encounter Gaussian over the hard-body disk; use
+/// [`crate::pc_chan`] for the equal-area isotropic model or [`crate::pc_small_radius`]
+/// for a small-radius approximation.
+/// `e.xm`, `e.zm` and `r` use one length unit `L`; covariance entries use `L^2`.
+/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
+/// The result is dimensionless. Zero miss is allowed; zero radius is rejected.
+/// Do not pass standard deviations as variances or mix radius and covariance length units.
 ///
 /// # Errors
+///
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`.
 ///
 /// [`Error::InvalidInput`] names the first invalid encounter field, then `"r"`.
 /// [`Error::NoValue`] indicates a zero minor deviation or a nonfinite intermediate
 /// or result. [`Error::NoConvergence`] indicates that the node iteration or the
 /// composite quadrature reached its iteration limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_conjunction::{Encounter, foster::pc_foster};
+/// use ricemath_conjunction::{Encounter, pc_foster};
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// let probability = pc_foster(e, 1.0).unwrap();
 /// let expected = -libm::expm1(-0.5);
 /// assert!((probability - expected).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pc_chan`]: series for the equal-area isotropic model.
+/// - [`crate::pc_small_radius`]: density-times-area approximation for small radii.
+/// - [`crate::pc_equal_area_square`]: cheaper equal-area square estimate.
 pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;

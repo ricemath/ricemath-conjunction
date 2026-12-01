@@ -68,10 +68,15 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 
 /// The miss point and the combined position covariance of two objects in the encounter plane.
 ///
-/// With the encounter-frame axes `x` and `z` and the miss distance `miss` (method in the module
-/// doc): `xm = miss`, `zm = 0`, `sxx = x^T (c1 + c2) x`, `sxz = x^T (c1 + c2) z`,
-/// `szz = z^T (c1 + c2) z`. Each covariance is checked field by field (`xx xy xz yy yz zz`:
-/// finite, and `xx`, `yy`, `zz` at least 0), then its three 2 x 2 principal minors.
+/// # Usage
+///
+/// Use this to prepare independent objects' states and position covariances for Pc;
+/// use [`crate::closest_approach`] when covariance is not needed.
+/// States must be finite, at the same epoch in one inertial frame, with distinct velocities.
+/// Positions and output miss coordinates use `L`, velocities `L / t`, covariances `L^2`.
+/// Each covariance must be finite with nonnegative diagonal and 2 x 2 principal minors.
+/// Supply covariance in the states' frame, not standard deviations or another length unit.
+/// Zero covariances are accepted here, but a singular projection cannot be used by Pc functions.
 ///
 /// # Errors
 ///
@@ -80,16 +85,22 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 /// 2 x 2 principal minor is less than 0. [`Error::NoValue`] when the relative velocity is zero
 /// or a result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_conjunction::{Cov3, State};
+/// use ricemath_conjunction::{Cov3, State, encounter_plane};
 /// let s1 = State { r: [0.0_f64, 0.0, 0.0], v: [0.0, 0.0, 0.0] };
 /// let s2 = State { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
 /// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
-/// let e = ricemath_conjunction::encounter::encounter_plane(s1, s2, c, c).unwrap();
+/// let e = encounter_plane(s1, s2, c, c).unwrap();
 /// assert_eq!((e.xm, e.zm, e.sxx, e.sxz, e.szz), (3.0, 0.0, 2.0, 0.0, 2.0));
 /// ```
+///
+/// # See also
+///
+/// - [`crate::encounter_frame`]: encounter axes without covariance projection.
+/// - [`crate::closest_approach`]: closest time, distance and relative speed.
+/// - [`crate::pc_foster`]: disk probability from the resulting encounter.
 pub fn encounter_plane<T: Float>(
     s1: State<T>,
     s2: State<T>,

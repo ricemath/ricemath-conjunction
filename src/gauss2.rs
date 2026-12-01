@@ -37,7 +37,15 @@ pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
 /// The eigenvalues and the angle of the major axis of the symmetric positive semidefinite
 /// matrix `[[sxx, sxy], [sxy, syy]]`.
 ///
-/// Method in the module doc.
+/// # Usage
+///
+/// Use this to obtain covariance eigenvalues and orientation; use
+/// [`crate::mahalanobis_2d`] for a miss distance measured in standard deviations.
+/// `sxx`, `sxy`, `syy` are finite variances/covariance in one squared length unit `L^2`.
+/// Require `sxx >= 0`, `syy >= 0`, and `sxy^2 <= sxx * syy`.
+/// Eigenvalues use `L^2`; the angle is in radians in `(-pi/2, pi/2]`.
+/// Singular and zero matrices are accepted here, unlike inputs to Pc functions.
+/// Do not supply standard deviations instead of variances.
 ///
 /// # Errors
 ///
@@ -45,15 +53,20 @@ pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
 /// when it is not finite or when `sxy sxy > sxx syy` (not positive semidefinite);
 /// [`Error::NoValue`] when a result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_conjunction::gauss2::principal_2d;
+/// use ricemath_conjunction::principal_2d;
 /// let p = principal_2d(2.0_f64, 0.0, 1.0).unwrap();
 /// assert_eq!((p.var_major, p.var_minor, p.angle), (2.0, 1.0, 0.0));
 /// let q = principal_2d(1.0_f64, 0.5, 1.0).unwrap();
 /// assert!((q.angle - core::f64::consts::FRAC_PI_4).abs() < 1e-16);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::mahalanobis_2d`]: covariance-normalized miss distance.
+/// - [`crate::pc_foster`]: uses principal axes for disk integration.
 pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, Error> {
     check_non_negative("sxx", sxx)?;
     check_finite("sxy", sxy)?;
@@ -85,21 +98,38 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
 /// The Mahalanobis distance `sqrt(m^T C^-1 m)` of the miss point `m = (xm, zm)` of an
 /// encounter with covariance `C`: the distance in standard deviations.
 ///
-/// Method in the module doc.
+/// # Usage
+///
+/// Use this for a dimensionless miss distance accounting for covariance; use
+/// [`crate::closest_approach`] for geometric separation in length units.
+/// `e.xm` and `e.zm` use one length unit `L`; covariance entries use `L^2`.
+/// All fields must be finite, variances positive, and `sxx * szz - sxz^2 > 0`.
+/// Zero miss is allowed and returns zero; a singular covariance is rejected.
+/// Do not read the result as a distance in metres or as the squared Mahalanobis distance.
 ///
 /// # Errors
+///
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`.
 ///
 /// [`Error::InvalidInput`] with the field name when the encounter is not valid (see
 /// [`Encounter`]); [`Error::NoValue`] when the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::gauss2::mahalanobis_2d;
+/// use ricemath_conjunction::mahalanobis_2d;
 /// let e = Encounter { xm: 3.0_f64, zm: 4.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// assert_eq!(mahalanobis_2d(e).unwrap(), 5.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::principal_2d`]: covariance eigenvalues and orientation.
+/// - [`crate::pc_small_radius`]: converts density at the miss point into a Pc approximation.
+/// - [`crate::closest_approach`]: geometric miss distance from states.
 pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
     check_encounter(&e)?;
     value(mahalanobis(&e))
@@ -108,23 +138,39 @@ pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
 /// The probability of collision for a hard-body radius `r` that is small against the standard
 /// deviations: `pi r^2` times the density of the miss Gaussian at the centre of the disk.
 ///
-/// This is an approximation: it can be greater than 1 when `r` is not small. Method in the
-/// module doc.
+/// # Usage
+///
+/// Use this density-times-area approximation when `r` is small against the standard
+/// deviations; use [`crate::pc_foster`] to integrate the disk for general radii.
+/// `e.xm`, `e.zm` and `r` use one length unit `L`; covariance entries use `L^2`.
+/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
+/// Zero miss is allowed. Do not supply standard deviations as variances.
+/// This approximation can exceed 1 when `r` is not small; it is not clamped.
 ///
 /// # Errors
+///
+/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
+/// give [`Error::InvalidInput`] named for that field; a determinant that is not
+/// positive gives `"sxz"`.
 ///
 /// [`Error::InvalidInput`] with the field name when the encounter is not valid, `"r"` when `r`
 /// is not finite or not greater than 0; [`Error::NoValue`] when the result is above the largest
 /// value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::gauss2::pc_small_radius;
+/// use ricemath_conjunction::pc_small_radius;
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// assert_eq!(pc_small_radius(e, 0.1).unwrap(), 0.1 * 0.1 / 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::pc_foster`]: disk integration for general radii.
+/// - [`crate::pc_max_small_radius`]: maximum of this approximation over covariance scales.
+/// - [`crate::pc_chan`]: converged equal-area isotropic series.
 pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
