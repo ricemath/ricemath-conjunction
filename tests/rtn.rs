@@ -3,11 +3,8 @@ use ricemath_conjunction::approach::{cov_inertial_to_rtn, cov_rtn_to_inertial, r
 use ricemath_conjunction::{Cov3, Error, Float, State};
 
 fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
-    let (&[rx, ry, rz, vx, vy, vz], tail) = a.split_at(6) else {
-        return Err(Error::NoValue {
-            reason: "fixture shape",
-        });
-    };
+    let (state, tail) = a.split_at(6);
+    let [rx, ry, rz, vx, vy, vz] = state.try_into().unwrap();
     let s = State {
         r: [rx, ry, rz],
         v: [vx, vy, vz],
@@ -19,11 +16,7 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
             [f.x, f.y, f.z].concat(),
         )
     } else {
-        let &[xx, xy, xz, yy, yz, zz] = tail else {
-            return Err(Error::NoValue {
-                reason: "fixture shape",
-            });
-        };
+        let [xx, xy, xz, yy, yz, zz] = tail.try_into().unwrap();
         let c = Cov3 {
             xx,
             xy,
@@ -50,6 +43,12 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
         .1)
 }
 
+fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
+    text.split_whitespace()
+        .map(|s| s.parse().ok().unwrap())
+        .collect()
+}
+
 fn replay<T: Float + core::str::FromStr>(data: &str) {
     let mut counts = [(0, 0); 3];
     for line in data
@@ -61,10 +60,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             assert_eq!(cols.len(), 8);
             continue;
         };
-        let a: Vec<T> = args
-            .split_whitespace()
-            .map(|s| s.parse().ok().unwrap())
-            .collect();
+        let a = numbers::<T>(args);
         let result = evaluate(name, field, &a);
         let i = match name {
             "rtn_frame" => 0,
@@ -75,17 +71,11 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         count.0 += 1;
         if error == "-" {
             let y = result.unwrap().to_f64();
-            let double: Vec<f64> = args
-                .split_whitespace()
-                .map(|v| v.parse().unwrap())
-                .collect();
-            let near = evaluate(name, field, &double).unwrap();
+            let near = evaluate(name, field, &numbers::<f64>(args)).unwrap();
             let o: f64 = o.parse().unwrap();
-            let bound =
-                k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
-            assert!(
-                (y - near).abs() <= bound + 64.0 * f64::EPSILON * scale.parse::<f64>().unwrap()
-            );
+            let scale: f64 = scale.parse().unwrap();
+            let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+            assert!((y - near).abs() <= bound + 64.0 * f64::EPSILON * scale);
             assert!((y - o).abs() <= bound, "{line}: y={y}, bound={bound}");
             if x != "-" {
                 let x: f64 = x.parse().unwrap();

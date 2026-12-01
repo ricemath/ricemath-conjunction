@@ -210,20 +210,15 @@ pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
 /// Validate inputs before computing the frame, then apply a symmetric congruence.
 fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3<T>, Error> {
     check_state("s", &s)?;
-    for (v, diagonal) in [
-        (c.xx, true),
-        (c.xy, false),
-        (c.xz, false),
-        (c.yy, true),
-        (c.yz, false),
-        (c.zz, true),
-    ] {
-        if !v.is_finite() || (diagonal && v < T::ZERO) {
-            return Err(invalid(
-                "c",
-                "finite entries and nonnegative variances required",
-            ));
-        }
+    if [c.xx, c.xy, c.xz, c.yy, c.yz, c.zz]
+        .into_iter()
+        .any(|v| !v.is_finite())
+        || [c.xx, c.yy, c.zz].into_iter().any(|v| v < T::ZERO)
+    {
+        return Err(invalid(
+            "c",
+            "finite entries and nonnegative variances required",
+        ));
     }
     let Frame {
         mut x,
