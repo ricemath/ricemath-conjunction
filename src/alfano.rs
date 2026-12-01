@@ -1,15 +1,7 @@
 //! The maximum probability of collision over a scale factor of the covariance, after Alfano,
 //! for the small-radius probability.
 //!
-//! Status: planned. Row `ALFANO-MAX-PC` writes this module and its test file
-//! `tests/alfano.rs`, and sets `status: implemented` in `spec/alfano.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Function to write (keep the signature exactly):
-//!
-//! ```text
-//! pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
-//! ```
+//! Row: `ALFANO-MAX-PC`. Spec: `spec/alfano.yaml`. Tests: `tests/alfano.rs`.
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function
 //! `pc_max_small_radius`, variants `pc` and `k` (arguments `xm zm sxx sxz szz r`).
@@ -31,3 +23,47 @@
 //!
 //! Each field through `crate::error::value`. The tolerance of the rows is `k = 64` times `eps`
 //! times the condition scale of the row.
+
+use crate::error::{Error, check_encounter, check_positive, no_value, value};
+use crate::float::Float;
+use crate::gauss2::mahalanobis;
+use crate::types::{Encounter, PcMax};
+
+/// The maximum small-radius collision probability over covariance scales `k^2 C`.
+///
+/// Returns `pc = r^2 / (E d^2 sqrt(det(C)))` and `k = d / sqrt(2)`, where `d` is
+/// the Mahalanobis distance. The encounter must be valid and `r` finite and greater
+/// than zero. This approximation can exceed 1 when the radius is not small.
+/// Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the field name when the encounter is not valid, or
+/// `"r"` when the radius is not finite or not greater than zero. The encounter is
+/// checked before the radius. [`Error::NoValue`] when the miss distance is zero
+/// (no maximum) or either result is not finite in the chosen type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_conjunction::Encounter;
+/// use ricemath_conjunction::alfano::pc_max_small_radius;
+/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// let maximum = pc_max_small_radius(e, 0.1).unwrap();
+/// assert!((maximum.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
+/// assert!((maximum.k - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-16);
+/// ```
+pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    let d = mahalanobis(&e);
+    if d == T::ZERO {
+        return Err(no_value("zero miss distance has no maximum"));
+    }
+    let q = r / d;
+    let det = e.sxx * e.szz - e.sxz * e.sxz;
+    Ok(PcMax {
+        pc: value(q * q / (T::E * det.sqrt()))?,
+        k: value(d * T::FRAC_1_SQRT_2)?,
+    })
+}

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: alfano
 module: alfano
-status: planned
+status: implemented
 row: ALFANO-MAX-PC
 functions: [pc_max_small_radius]
 signatures: |
