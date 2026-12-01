@@ -1,7 +1,8 @@
 # generator: tools/oracle/gen_quantile.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
 # type: float64; O/S at 60 digits; inputs and O rounded to type
-# O: |y-o| <= k*eps*scale; scale=|O|+|a*dO/da|, central differences at 40 digits, relative step 1e-12 (smaller endpoint distance for inverses); k=32 tail, 64 inverse
+# O: |y-o| <= k*eps*scale; scale=|O|+|a*dO/da|; central differences at 40 digits, relative step 1e-12 (smaller endpoint distance for inverses); k=32 tail, 64 inverse
 # scale zero requires exact O; underflow bounds evaluated in f64; infinite inputs use scale=|O|
+# f32/f64 comparison also allows half the smallest subnormal of the type
 # X: |y-x| <= k*eps*scale+|x-o|; omit X farther than 1e-6*scale from O
 # S: inverse log-CDF findroot; largest |O-S|/scale = 5.25e-62
 # errors: InvalidInput:<argument>; eps=2^-52 (f64), 2^-23 (f32)
