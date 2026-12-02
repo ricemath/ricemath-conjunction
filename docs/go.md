@@ -35,7 +35,7 @@ replace github.com/ricemath/ricemath-conjunction-rust/go => /path/to/clone/go
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-conjunction-rust/go"
+import conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
 ```
 
 ## API
