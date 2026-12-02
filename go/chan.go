@@ -36,11 +36,8 @@ func PcChan[T Float](e Encounter[T], r T) (T, error) {
 		term := weight * gamma
 		sum += term
 		if shape >= T(2)*x && term <= epsilon[T]()*sum/T(2) {
-			p, err := finiteValue(sum)
-			if err != nil {
-				return 0, err
-			}
-			return fmin(p, T(1)), nil
+			pair, err := finitePair(sum, T(1))
+			return fmin(pair[0], pair[1]), err
 		}
 		m = shape
 	}
