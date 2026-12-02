@@ -7,9 +7,13 @@ mod tests {
     fn detail(dirty: bool) -> RmConjunctionErrorDetail {
         let n = u8::from(dirty);
         RmConjunctionErrorDetail {
-            code: i32::from(n), set: u32::from(n), expected: u64::from(n),
-            found: u64::from(n), index: u64::from(n),
-            expected_value: f64::from(n), found_value: f64::from(n),
+            code: i32::from(n),
+            set: u32::from(n),
+            expected: u64::from(n),
+            found: u64::from(n),
+            index: u64::from(n),
+            expected_value: f64::from(n),
+            found_value: f64::from(n),
             field: [core::ffi::c_char::from_ne_bytes([n]); 32],
             reason: [core::ffi::c_char::from_ne_bytes([n]); 128],
         }
@@ -24,8 +28,15 @@ mod tests {
     }
     impl Observation {
         fn new(code: i32, bits: Vec<u64>, detail: RmConjunctionErrorDetail) -> Self {
-            Self { code, bits, detail,
-                detail_bits: [detail.expected_value.to_bits(), detail.found_value.to_bits()] }
+            Self {
+                code,
+                bits,
+                detail,
+                detail_bits: [
+                    detail.expected_value.to_bits(),
+                    detail.found_value.to_bits(),
+                ],
+            }
         }
     }
     struct Info {
@@ -35,8 +46,12 @@ mod tests {
     fn error_code(e: &corelib::Error, info: &Info) -> i32 {
         match e {
             corelib::Error::InvalidInput { name, .. } => {
-                let position = info.errors.iter().find(|(n, _)| n == name)
-                    .unwrap_or_else(|| panic!("unknown core error name {name}" )).1;
+                let position = info
+                    .errors
+                    .iter()
+                    .find(|(n, _)| n == name)
+                    .unwrap_or_else(|| panic!("unknown core error name {name}"))
+                    .1;
                 1 + 256 * (position + 1)
             }
             corelib::Error::NoValue { .. } => 2,
@@ -49,12 +64,20 @@ mod tests {
         ($kind:ident) => { c::$kind<T> };
     }
     macro_rules! argument {
-        ($arg:ident, Value) => { $arg };
-        ($arg:ident, $kind:ident) => { &raw const $arg };
+        ($arg:ident, Value) => {
+            $arg
+        };
+        ($arg:ident, $kind:ident) => {
+            &raw const $arg
+        };
     }
     macro_rules! select {
-        (wide, $wide:ident, $narrow:ident) => { c::$wide };
-        (narrow, $wide:ident, $narrow:ident) => { c::$narrow };
+        (wide, $wide:ident, $narrow:ident) => {
+            c::$wide
+        };
+        (narrow, $wide:ident, $narrow:ident) => {
+            c::$narrow
+        };
     }
     macro_rules! layout {
         ($kind:ident, $a:ident => {$($field:ident: $value:expr),+}, $s:ident => $flat:expr) => {
