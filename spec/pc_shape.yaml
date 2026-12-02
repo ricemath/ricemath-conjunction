@@ -1,0 +1,29 @@
+# Small-radius Pc shape bounds and maxima: generated data are separate from the seed fixtures.
+name: pc_shape
+module: alfano
+status: implemented
+row: CONJ-PC-MAX-ORIENTATION-SHAPE
+functions: [pc_orientation_bounds, pc_max_major_axis, pc_max_orientation_scale]
+signatures: |
+  pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error>
+  pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+  pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+summary: "Small-radius Pc bounds over the covariance orientation and maxima over the major axis and over orientation and scale"
+fixture: ../data/pc_shape.tsv pc_orientation_bounds
+formula: "l1 >= l2 eigenvalues; rho = |miss|; P(d2) = r^2/(2 s1 s2) exp(-d2/2); bounds d2 = rho^2/l2 (min), rho^2/l1 (max); major axis: pc = r^2/(2 rho s2 sqrt(E)), k = rho/s1; orientation and scale: pc = r^2 s1/(E rho^2 s2), k = rho/(s1 sqrt 2)"
+range_note: "Encounter checked first, then r > 0; zero miss gives equal bounds and NoValue for the maxima; a zero eigenvalue gives NoValue."
+citations:
+  - source: "Maximization of the small-radius probability over covariance orientation and scale; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Closed forms from the eigenvalues in mpmath at 50 digits; k from a numpy float mirror (2^j at least 4 times its error, at least 16)"
+    test: tests/pc_shape.rs
+  - route: X
+    what: "numpy.linalg.eigh float64 form (coarse), checked using the TSV header bound"
+    test: tests/pc_shape.rs
+  - route: P
+    what: "min <= pc_small_radius <= max; the orientation-and-scale maximum is at least the scale and major-axis maxima; isotropic covariance gives min = max"
+    test: tests/pc_shape.rs
+types: [f32, f64]
