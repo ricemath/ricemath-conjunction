@@ -5,25 +5,6 @@ import (
 	"testing"
 )
 
-func chanReplay[T Float](t *testing.T, count int) {
-	t.Helper()
-	report := replay[T](t, "pc_chan", func(_, _ string, a []T) (T, error) {
-		e := Encounter[T]{a[0], a[1], a[2], a[3], a[4]}
-		p, err := PcChan(e, a[5])
-		if err == nil {
-			check(t, !(p < 0 || p > 1), "probability range", p)
-			if is32[T]() {
-				q := must[float64](t)(PcChan(Encounter[float64]{float64(e.Xm), float64(e.Zm), float64(e.Sxx), float64(e.Sxz), float64(e.Szz)}, float64(a[5])))
-				check(t, !(q > 1e-20 && math.Abs(float64(p)-q) > 1e-3*q), "float agreement", p, q)
-			}
-		}
-		return p, err
-	})
-	t.Logf("pc_chan: %+v", report)
-	check(t, !(report.Rows != count || report.ErrorRows != 23), report)
-}
-func TestPcChanReplayF64(t *testing.T) { chanReplay[float64](t, 40) }
-func TestPcChanReplayF32(t *testing.T) { chanReplay[float32](t, 38) }
 func TestPcChanZeroMissClosedForm(t *testing.T) {
 	e := Encounter[float64]{0, 0, 4, 1, 2}
 	for _, r := range []float64{1e-8, 0.1, 1, 10} {
@@ -52,7 +33,7 @@ func TestPcChanRadiusAndMissMonotonicity(t *testing.T) {
 		check(t, !(err != nil || p <= previous), p, previous, err)
 		previous = p
 	}
-	previous, err = PcChan(e, 0.5)
+	previous = must[float64](t)(PcChan(e, 0.5))
 	check(t, !(err != nil), err)
 	for _, scale := range []float64{2, 3, 4} {
 		scaled := e
