@@ -107,7 +107,7 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
             }
         }
     }
-    assert!(checked == 56);
+    assert_eq!(checked, 56);
 }
 
 #[test]
@@ -117,4 +117,78 @@ fn replay_f64() {
 #[test]
 fn replay_f32() {
     replay::<f32>(include_str!("data/pc_dilution_f32.tsv"));
+}
+
+fn errors<T: Float>() {
+    let e = sample::<T>();
+    let r = T::ONE / T::from(10);
+    for bad in [T::ZERO, -T::ONE, T::NAN, T::MAX * T::TWO] {
+        assert!(matches!(
+            pc_small_radius_scaled(e, r, bad),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+        assert!(matches!(
+            pc_dilution_scales(e, r, bad),
+            Err(Error::InvalidInput {
+                name: "threshold",
+                ..
+            })
+        ));
+        assert!(matches!(
+            pc_dilution_scales(e, bad, bad),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+        assert!(matches!(
+            pc_small_radius_scaled(e, bad, bad),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+    }
+    let invalid = Encounter {
+        xm: T::NAN,
+        sxx: -T::ONE,
+        ..e
+    };
+    assert!(matches!(
+        pc_dilution_scales(invalid, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput { name: "xm", .. })
+    ));
+    assert!(matches!(
+        pc_small_radius_scaled(invalid, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput { name: "xm", .. })
+    ));
+    let centre = Encounter {
+        xm: T::ZERO,
+        zm: T::ZERO,
+        ..e
+    };
+    assert!(matches!(
+        pc_dilution_scales(centre, r, r),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        pc_small_radius_scaled(e, T::MAX, T::MIN_POSITIVE),
+        Err(Error::NoValue { .. })
+    ));
+    let max = pc_max_small_radius(e, r).unwrap();
+    assert!(matches!(
+        pc_dilution_scales(e, r, max.pc * T::TWO),
+        Err(Error::NoValue { .. })
+    ));
+    // One representable step below the maximum exercises the coalescing W branches.
+    let threshold = max.pc * (T::ONE - T::EPSILON);
+    let [lo, hi] = pc_dilution_scales(e, r, threshold).unwrap();
+    assert!(lo <= max.k && hi >= max.k);
+    for k in [lo, hi] {
+        let p = pc_small_radius_scaled(e, r, k).unwrap();
+        assert!((p - threshold).abs() <= T::from(64) * T::EPSILON * threshold);
+    }
+}
+
+#[test]
+fn edges_f64() {
+    errors::<f64>();
+}
+#[test]
+fn edges_f32() {
+    errors::<f32>();
 }
