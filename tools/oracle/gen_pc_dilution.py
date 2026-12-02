@@ -33,8 +33,7 @@ def references(a: list, *, scaled: bool) -> tuple[list, list]:
     if scaled:
         return oo, [fm.x_pc_small_radius(xm, zm, xx * t * t, xz * t * t, zz * t * t, r)]
     det = math.sqrt(xx * zz - xz * xz)
-    miss = np.array([xm, zm])
-    d2 = float(miss @ np.linalg.solve(np.array([[xx, xz], [xz, zz]]), miss))
+    d2 = fm.x_mahalanobis_2d(xm, zm, xx, xz, zz) ** 2
     b = t * d2 * det / (r * r)
     roots = [math.sqrt(d2 / (-2 * special.lambertw(-b, branch).real))
              for branch in (-1, 0)]
@@ -87,16 +86,14 @@ def cases() -> list:
         out.append((False, a, "-"))
     out.extend((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-")
                for i in range(10))
-    for scaled, a, error in (
+    return out + [
         (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
         (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
         (True, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:k"),
         (False, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:threshold"),
         (False, [0, 0, 1, 0, 1, 1, 0.1], "NoValue"),
         (False, [1, 0, 1, 0, 1, 1, 1], "NoValue"),
-    ):
-        out.append((scaled, a, error))
-    return out
+    ]
 
 
 def build(date: str, *, f32: bool) -> str:
@@ -142,8 +139,7 @@ def build(date: str, *, f32: bool) -> str:
     return "\n".join(header + ["\t".join(row) for row in rows]) + "\n"
 
 
-def main() -> None:
-    """Write the generated reference pair."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -151,6 +147,3 @@ def main() -> None:
         path = ROOT / "tests/data" / ("pc_dilution_f32.tsv" if f32 else "pc_dilution.tsv")
         path.write_text(build(date, f32=f32), encoding="utf-8")
 
-
-if __name__ == "__main__":
-    main()
