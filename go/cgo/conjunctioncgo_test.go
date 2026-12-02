@@ -64,15 +64,16 @@ func functions(single bool) []api {
 
 // fill consumes flattened fixture arguments in declaration order, rounding to the API precision.
 func fill(v reflect.Value, a *[]float64) {
-	if v.Kind() == reflect.Struct {
+	switch {
+	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			fill(v.Field(i), a)
 		}
-	} else if v.Kind() == reflect.Array {
+	case v.Kind() == reflect.Array:
 		for i := 0; i < v.Len(); i++ {
 			fill(v.Index(i), a)
 		}
-	} else {
+	default:
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
 	}
@@ -174,6 +175,7 @@ func TestFixtureAgreement(t *testing.T) {
 		if single {
 			path, eps = "fixtures/values_f32.tsv", math.Ldexp(1, -23)
 		}
+		seen := make(map[string]int)
 		for _, path := range []string{path, "data/rtn" + strings.TrimPrefix(path, "fixtures/values")} {
 			table := mustTable(t, path)
 			for _, f := range functions(single) {
@@ -188,10 +190,16 @@ func TestFixtureAgreement(t *testing.T) {
 						equal++
 					}
 				}
-				if rows == 0 && !strings.HasPrefix(path, "data/") && f.name != "rtn_frame" && !strings.HasPrefix(f.name, "cov_") {
-					t.Errorf("no rows for %s", f.name)
+				seen[f.name] += rows
+				if rows == 0 {
+					continue
 				}
 				t.Logf("%s %s: rows=%d equal bits=%d", path, f.name, rows, equal)
+			}
+		}
+		for _, f := range functions(single) {
+			if seen[f.name] == 0 {
+				t.Errorf("no rows for %s", f.name)
 			}
 		}
 	}
@@ -226,7 +234,10 @@ func TestConcurrentCallDetails(t *testing.T) {
 	wg.Wait()
 }
 
-var benchmarkResult any
+var (
+	benchmarkApproach  conjunction.Approach[float64]
+	benchmarkPrincipal conjunction.Principal2[float64]
+)
 
 func benchmark(b *testing.B, name string, native bool) {
 	table := mustTable(b, "fixtures/values.tsv")
@@ -251,7 +262,7 @@ func benchmark(b *testing.B, name string, native bool) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			benchmarkResult = p
+			benchmarkPrincipal = p
 		}
 		return
 	}
@@ -267,7 +278,7 @@ func benchmark(b *testing.B, name string, native bool) {
 		if err != nil {
 			b.Fatal(err)
 		}
-		benchmarkResult = p
+		benchmarkApproach = p
 	}
 }
 
