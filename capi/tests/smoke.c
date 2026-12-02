@@ -16,13 +16,26 @@ static void check(int ok, const char *text)
     }
 }
 #define CHECK(x) check((x), #x)
-#define RANGE(x, lo, hi) CHECK((x) >= (lo) && (x) <= (hi))
-#define ERROR(call, code, out) do { \
-    unsigned char before[sizeof(out)]; \
-    (void)memcpy(before, &(out), sizeof(out)); \
-    CHECK((call) == (code)); \
-    CHECK(memcmp(before, &(out), sizeof(out)) == 0); \
-} while (0)
+static int in_range(double value, double lo, double hi)
+{
+    return value >= lo && value <= hi;
+}
+#define RANGE(x, lo, hi) CHECK(in_range((double)(x), (double)(lo), (double)(hi)))
+
+static void error_output(int32_t actual, int32_t code, const void *out, size_t size, const char *text)
+{
+    const unsigned char *bytes = out;
+    size_t i = 0;
+    check(actual == code, text);
+    while (i < size && bytes[i] == 0x5a) { ++i; }
+    check(i == size, text);
+}
+#define ERROR(call, code, out) error_output((call), (code), &(out), sizeof(out), #call)
+
+static int same_bytes(const void *left, const void *right, size_t size)
+{
+    return memcmp(left, right, size) == 0;
+}
 
 static void layouts_f64(void)
 {
@@ -170,19 +183,17 @@ static void errors_scalars_f64(void)
 
 static void details_f64(void)
 {
-    const rm_conjunction_encounter bad = {3, 0, 0, 0, 1}, f = {0.5, 0, 1, 0, 1};
+    const rm_conjunction_encounter bad = {3, 0, 0, 0, 1};
+    const rm_conjunction_encounter f = {0.5, 0, 1, 0, 1};
     const rm_conjunction_error_detail zero = {0};
     rm_conjunction_error_detail detail;
     double value = 123;
     (void)memset(&detail, 0x5a, sizeof(detail));
-    CHECK(rm_conjunction_pc_chan(&bad, 0.3, &value, &detail) == 257);
-    CHECK(detail.code == 257 && detail.set == 0);
-    CHECK(strcmp(detail.field, "sxx") == 0);
+    CHECK(rm_conjunction_pc_chan(&bad, 0.3, &value, &detail) == 257); RANGE(value, 123, 123);
+    CHECK(detail.code == 257 && detail.set == 0); CHECK(strcmp(detail.field, "sxx") == 0);
     CHECK(strcmp(detail.reason, "must be finite and greater than 0") == 0);
-    RANGE(value, 123, 123);
     CHECK(rm_conjunction_pc_chan(&bad, 0.3, &value, NULL) == 257);
-    CHECK(rm_conjunction_pc_chan(&f, 0.3, &value, &detail) == 0);
-    CHECK(memcmp(&detail, &zero, sizeof(detail)) == 0);
+    CHECK(rm_conjunction_pc_chan(&f, 0.3, &value, &detail) == 0);     CHECK(same_bytes(&detail, &zero, sizeof(detail)));
 }
 
 static void layouts_f32(void)
@@ -331,19 +342,17 @@ static void errors_scalars_f32(void)
 
 static void details_f32(void)
 {
-    const rm_conjunction_encounter_f32 bad = {3, 0, 0, 0, 1}, f = {0.5f, 0, 1, 0, 1};
+    const rm_conjunction_encounter_f32 bad = {3, 0, 0, 0, 1};
+    const rm_conjunction_encounter_f32 f = {0.5f, 0, 1, 0, 1};
     const rm_conjunction_error_detail zero = {0};
     rm_conjunction_error_detail detail;
     float value = 123;
     (void)memset(&detail, 0x5a, sizeof(detail));
-    CHECK(rm_conjunction_pc_chan_f32(&bad, 0.3f, &value, &detail) == 257);
-    CHECK(detail.code == 257 && detail.set == 0);
-    CHECK(strcmp(detail.field, "sxx") == 0);
+    CHECK(rm_conjunction_pc_chan_f32(&bad, 0.3f, &value, &detail) == 257); RANGE(value, 123, 123);
+    CHECK(detail.code == 257 && detail.set == 0); CHECK(strcmp(detail.field, "sxx") == 0);
     CHECK(strcmp(detail.reason, "must be finite and greater than 0") == 0);
-    RANGE(value, 123, 123);
     CHECK(rm_conjunction_pc_chan_f32(&bad, 0.3f, &value, NULL) == 257);
-    CHECK(rm_conjunction_pc_chan_f32(&f, 0.3f, &value, &detail) == 0);
-    CHECK(memcmp(&detail, &zero, sizeof(detail)) == 0);
+    CHECK(rm_conjunction_pc_chan_f32(&f, 0.3f, &value, &detail) == 0);     CHECK(same_bytes(&detail, &zero, sizeof(detail)));
 }
 
 static void fixed_exports(void)
