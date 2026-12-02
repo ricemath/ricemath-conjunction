@@ -66,7 +66,7 @@ func geometryReplay[T Float](t *testing.T) {
 		report := replayReport{}
 		for _, row := range table.Rows {
 			cell := func(key string) string { return row[table.Col(key)] }
-			if path == "fixtures/values" && !strings.Contains(" closest_approach encounter_frame encounter_plane ", " "+cell("function")+" ") {
+			if path == "fixtures/values" && !map[string]bool{"closest_approach": true, "encounter_frame": true, "encounter_plane": true}[cell("function")] {
 				continue
 			}
 			numbers := must[[]float64](t)(fixture.Floats(cell("args"), " "))
