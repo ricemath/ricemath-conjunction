@@ -19,11 +19,9 @@ type replayTB interface {
 	Errorf(string, ...any)
 }
 
-// replay checks all rows through f(option, field, args), splitting variant at
-// its last slash. Inputs are rounded to T; oracle values stay in float64.
-// Route O: |y-o| <= k*eps*scale; scale zero requires exact o.
-// Route X: |y-x| <= k*eps*scale + |x-o|. Errors match kind and input name.
-// Every failed check is collected into one Errorf starting with "failed rows".
+// replay calls f(option, field, args), splitting variant at its last slash; inputs round to T.
+// Route O: |y-o| <= k*eps*scale (scale zero: exact o); X: |y-x| <= k*eps*scale + |x-o|.
+// Oracle values stay float64; errors match kind/name; one Errorf starts with "failed rows".
 func replay[T Float](t replayTB, function string, f func(string, string, []T) (T, error)) replayReport {
 	t.Helper()
 	report, failures := replayRows(function, f)
