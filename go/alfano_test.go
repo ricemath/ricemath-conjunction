@@ -45,9 +45,7 @@ func alfanoReplay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay[T](t, "pc_max_small_radius", func(_, field string, a []T) (T, error) { return alfanoEvaluate("pc_max_small_radius", field, a) })
 	t.Logf("pc_max_small_radius: %+v", r)
-	if r.Rows != 57 || r.ErrorRows != 25 {
-		t.Fatal(r)
-	}
+	check(t, !(r.Rows != 57 || r.ErrorRows != 25), r)
 	dataReplay[T](t, "pc_dilution", 56)
 	rows := 290
 	if is32[T]() {
@@ -63,16 +61,12 @@ func dataReplay[T Float](t *testing.T, name string, count int) {
 		suffix = "_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/data/" + name + suffix)
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, !(err != nil), err)
 	report := replayReport{}
 	for _, row := range table.Rows {
 		cell := func(col string) string { return row[table.Col(col)] }
 		values, err := fixture.Floats(cell("args"), " ")
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, !(err != nil), err)
 		a := make([]T, len(values))
 		for i, v := range values {
 			a[i] = T(v)
@@ -87,9 +81,7 @@ func dataReplay[T Float](t *testing.T, name string, count int) {
 		}
 	}
 	t.Logf("%s: %+v", name+suffix, report)
-	if report.Rows != count {
-		t.Fatalf("rows %d, want %d", report.Rows, count)
-	}
+	check(t, !(report.Rows != count), "rows %d, want %d", report.Rows, count)
 }
 
 func TestPcMaxSmallRadiusReplayF64(t *testing.T) { alfanoReplay[float64](t) }
@@ -102,86 +94,50 @@ func alfanoSamples[T Float]() []Encounter[T] {
 func alfanoProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, e := range alfanoSamples[T]() {
-		p, err := PcMaxSmallRadius(e, T(0.01))
-		if err != nil {
-			t.Fatal(err)
-		}
-		doubled, err := PcMaxSmallRadius(e, T(0.02))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Float64bits(float64(doubled.Pc)) != math.Float64bits(float64(4*p.Pc)) || math.Float64bits(float64(doubled.K)) != math.Float64bits(float64(p.K)) {
-			t.Fatal("doubled radius", p, doubled)
-		}
+		p := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.01)))
+		doubled := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.02)))
+		check(t, !(math.Float64bits(float64(doubled.Pc)) != math.Float64bits(float64(4*p.Pc)) || math.Float64bits(float64(doubled.K)) != math.Float64bits(float64(p.K))), "doubled radius", p, doubled)
 		for _, s := range []T{1, p.K / 2, p.K * 2} {
 			scaled := e
 			scaled.Sxx, scaled.Sxz, scaled.Szz = s*s*e.Sxx, s*s*e.Sxz, s*s*e.Szz
 			sample, err := PcSmallRadius(scaled, T(0.01))
-			if err != nil || sample > p.Pc {
-				t.Fatal("maximum bound", p, sample, err)
-			}
+			check(t, !(err != nil || sample > p.Pc), "maximum bound", p, sample, err)
 		}
 		for _, s := range []T{0.25, 1.5, 3, 10} {
 			scaled := e
 			scaled.Sxx, scaled.Sxz, scaled.Szz = s*s*e.Sxx, s*s*e.Sxz, s*s*e.Szz
-			q, err := PcMaxSmallRadius(scaled, T(0.01))
-			if err != nil {
-				t.Fatal(err)
-			}
+			q := must[PcMax[T]](t)(PcMaxSmallRadius(scaled, T(0.01)))
 			relative(t, q.Pc, p.Pc, T(64))
 			relative(t, q.K, p.K/s, T(64))
 		}
 		e.Xm, e.Zm = 0, 0
 		_, err = PcMaxSmallRadius(e, T(0.01))
-		if !errors.Is(err, ErrNoValue) {
-			t.Fatal(err)
-		}
+		check(t, !(!errors.Is(err, ErrNoValue)), err)
 	}
 }
 
 func relative[T Float](t *testing.T, got, want, ulps T) {
 	t.Helper()
-	if !isFinite(got) || abs(got-want) > ulps*epsilon[T]()*abs(want) {
-		t.Fatalf("got %g want %g (%g eps)", got, want, ulps)
-	}
+	check(t, !(!isFinite(got) || abs(got-want) > ulps*epsilon[T]()*abs(want)), "got %g want %g (%g eps)", got, want, ulps)
 }
 
 func TestPcMaxSmallRadiusPropertiesF64(t *testing.T) { alfanoProperties[float64](t) }
 func TestPcMaxSmallRadiusPropertiesF32(t *testing.T) { alfanoProperties[float32](t) }
 func TestPcMaxSmallRadiusFloatTypesAgree(t *testing.T) {
 	for i, e := range alfanoSamples[float32]() {
-		p, err := PcMaxSmallRadius(e, 0.01)
-		if err != nil {
-			t.Fatal(err)
-		}
-		q, err := PcMaxSmallRadius(alfanoSamples[float64]()[i], 0.01)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Abs(float64(p.Pc)-q.Pc) > 1e-4*q.Pc || math.Abs(float64(p.K)-q.K) > 1e-4*q.K {
-			t.Fatal(p, q)
-		}
+		p := must[PcMax[float64]](t)(PcMaxSmallRadius(e, 0.01))
+		q := must[PcMax[float64]](t)(PcMaxSmallRadius(alfanoSamples[float64]()[i], 0.01))
+		check(t, !(math.Abs(float64(p.Pc)-q.Pc) > 1e-4*q.Pc || math.Abs(float64(p.K)-q.K) > 1e-4*q.K), p, q)
 	}
 }
 
 func dilutionEndpoints[T Float](t *testing.T, e Encounter[T], r, threshold, ulps T) [2]T {
 	t.Helper()
-	pair, err := PcDilutionScales(e, r, threshold)
-	if err != nil {
-		t.Fatal(err)
-	}
-	m, err := PcMaxSmallRadius(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if pair[0] > m.K || pair[1] < m.K {
-		t.Fatal("scale order", pair, m)
-	}
+	pair := must[[2]T](t)(PcDilutionScales(e, r, threshold))
+	m := must[PcMax[T]](t)(PcMaxSmallRadius(e, r))
+	check(t, !(pair[0] > m.K || pair[1] < m.K), "scale order", pair, m)
 	for _, k := range pair {
-		p, err := PcSmallRadiusScaled(e, r, k)
-		if err != nil {
-			t.Fatal(err)
-		}
+		p := must[T](t)(PcSmallRadiusScaled(e, r, k))
 		relative(t, p, threshold, ulps)
 	}
 	return pair
@@ -190,41 +146,25 @@ func dilutionEndpoints[T Float](t *testing.T, e Encounter[T], r, threshold, ulps
 func dilutionProperties[T Float](t *testing.T) {
 	t.Helper()
 	e := Encounter[T]{2, 1, 4, 0.5, 2}
-	m, err := PcMaxSmallRadius(e, T(0.1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	p, err := PcSmallRadius(e, T(0.1))
-	if err != nil {
-		t.Fatal(err)
-	}
-	q, err := PcSmallRadiusScaled(e, T(0.1), T(1))
-	if err != nil {
-		t.Fatal(err)
-	}
+	m := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.1)))
+	p := must[T](t)(PcSmallRadius(e, T(0.1)))
+	q := must[T](t)(PcSmallRadiusScaled(e, T(0.1), T(1)))
 	relative(t, q, p, T(64))
 	previous := [2]T{m.K, m.K}
 	for _, d := range []T{2, 10, 100, 1000} {
 		pair := dilutionEndpoints(t, e, T(0.1), m.Pc/d, T(64))
-		if pair[0] >= previous[0] || pair[1] <= previous[1] {
-			t.Fatal("nested intervals")
-		}
+		check(t, !(pair[0] >= previous[0] || pair[1] <= previous[1]), "nested intervals")
 		previous = pair
 	}
 	pair := dilutionEndpoints(t, e, T(0.1), m.Pc, T(64))
-	if math.Float64bits(float64(pair[0])) != math.Float64bits(float64(m.K)) || math.Float64bits(float64(pair[1])) != math.Float64bits(float64(m.K)) {
-		t.Fatal("coincident endpoints")
-	}
+	check(t, !(math.Float64bits(float64(pair[0])) != math.Float64bits(float64(m.K)) || math.Float64bits(float64(pair[1])) != math.Float64bits(float64(m.K))), "coincident endpoints")
 	dilutionEndpoints(t, e, T(0.1), m.Pc*(1-epsilon[T]()), T(64))
 }
 
 func dilutionErrors[T Float](t *testing.T) {
 	t.Helper()
 	e := Encounter[T]{2, 1, 4, 0.5, 2}
-	m, err := PcMaxSmallRadius(e, T(0.1))
-	if err != nil {
-		t.Fatal(err)
-	}
+	m := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.1)))
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		_, err := PcSmallRadiusScaled(e, T(0.1), bad)
 		requireInput(t, err, "k")
@@ -236,14 +176,10 @@ func dilutionErrors[T Float](t *testing.T) {
 		requireInput(t, err, "r")
 	}
 	_, err = PcDilutionScales(e, T(0.1), m.Pc*2)
-	if !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
-	}
+	check(t, !(!errors.Is(err, ErrNoValue)), err)
 	e.Xm, e.Zm = 0, 0
 	_, err = PcDilutionScales(e, T(0.1), T(0.1))
-	if !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
-	}
+	check(t, !(!errors.Is(err, ErrNoValue)), err)
 	e.Xm = T(math.NaN())
 	e.Sxx = -1
 	_, err = PcDilutionScales(e, T(0), T(0))
@@ -285,58 +221,27 @@ func TestPcOrientationBoundsMaximaOrder(t *testing.T) {
 
 func shapeProperty(t *testing.T, e Encounter[float64], r float64) {
 	t.Helper()
-	b, err := PcOrientationBounds(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	p, err := PcSmallRadius(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if b[0] > p+1e-12*b[1] || p > b[1]*(1+1e-12) {
-		t.Fatal(b, p)
-	}
-	scale, err := PcMaxSmallRadius(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	major, err := PcMaxMajorAxis(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	both, err := PcMaxOrientationScale(e, r)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if both.Pc < scale.Pc*(1-1e-12) {
-		t.Fatal(both, scale)
-	}
-	principal, err := Principal2d(e.Sxx, e.Sxz, e.Szz)
-	if err != nil {
-		t.Fatal(err)
-	}
+	b := must[[2]T](t)(PcOrientationBounds(e, r))
+	p := must[T](t)(PcSmallRadius(e, r))
+	check(t, !(b[0] > p+1e-12*b[1] || p > b[1]*(1+1e-12)), b, p)
+	scale := must[PcMax[T]](t)(PcMaxSmallRadius(e, r))
+	major := must[PcMax[T]](t)(PcMaxMajorAxis(e, r))
+	both := must[PcMax[T]](t)(PcMaxOrientationScale(e, r))
+	check(t, !(both.Pc < scale.Pc*(1-1e-12)), both, scale)
+	principal := must[Principal2[float64]](t)(Principal2d(e.Sxx, e.Sxz, e.Szz))
 	ratio := 2 * math.Sqrt(principal.VarMajor) / (math.Hypot(e.Xm, e.Zm) * math.Sqrt(math.E))
-	if math.Abs(both.Pc/major.Pc-ratio) > 1e-12*ratio {
-		t.Fatal(both, major, ratio)
-	}
-	if ratio >= 1 && both.Pc < major.Pc*(1-1e-12) {
-		t.Fatal("major ordering")
-	}
+	check(t, !(math.Abs(both.Pc/major.Pc-ratio) > 1e-12*ratio), both, major, ratio)
+	check(t, !(ratio >= 1 && both.Pc < major.Pc*(1-1e-12)), "major ordering")
 }
 
 func TestPcOrientationBoundsEqualAndZeroMiss(t *testing.T) {
 	for _, e := range []Encounter[float64]{{1, 2, 3, 0, 3}, {0, 0, 4, 1, 2}} {
-		b, err := PcOrientationBounds(e, 0.1)
-		if err != nil {
-			t.Fatal(err)
-		}
+		b := must[[2]T](t)(PcOrientationBounds(e, 0.1))
 		relative(t, b[0], b[1], 8.0)
 		if e.Xm == 0 {
 			for _, f := range []func(Encounter[float64], float64) (PcMax[float64], error){PcMaxMajorAxis[float64], PcMaxOrientationScale[float64]} {
 				_, err := f(e, 0.1)
-				if !errors.Is(err, ErrNoValue) {
-					t.Fatal(err)
-				}
+				check(t, !(!errors.Is(err, ErrNoValue)), err)
 			}
 		}
 	}
@@ -345,11 +250,25 @@ func TestPcOrientationBoundsEqualAndZeroMiss(t *testing.T) {
 // Given finite inputs whose scaled radius overflows, evaluation reports NoValue.
 func TestPcSmallRadiusScaledOverflow(t *testing.T) {
 	_, err := PcSmallRadiusScaled(Encounter[float64]{2, 1, 4, 0.5, 2}, math.MaxFloat64, math.Float64frombits(0x0010000000000000))
-	if !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
-	}
+	check(t, !(!errors.Is(err, ErrNoValue)), err)
 	_, err = PcSmallRadiusScaled(Encounter[float32]{2, 1, 4, 0.5, 2}, math.MaxFloat32, math.Float32frombits(0x00800000))
-	if !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
+	check(t, !(!errors.Is(err, ErrNoValue)), err)
+}
+
+func must[V any](t *testing.T) func(V, error) V {
+	t.Helper()
+	return func(v V, err error) V {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+}
+
+func check(t *testing.T, ok bool, details ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(details...)
 	}
 }
