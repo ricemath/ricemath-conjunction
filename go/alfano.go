@@ -11,8 +11,7 @@ func PcMaxSmallRadius[T Float](e Encounter[T], r T) (PcMax[T], error) {
 	if d == 0 {
 		return PcMax[T]{}, &NoValueError{Reason: "zero miss distance has no maximum"}
 	}
-	q := r / d
-	det := T(e.Sxx*e.Szz) - T(e.Sxz*e.Sxz)
+	q, det := r/d, T(e.Sxx*e.Szz)-T(e.Sxz*e.Sxz)
 	return pcMaxValue(q*q/(T(math.E)*sqrt(det)), d*T(math.Sqrt2/2))
 }
 
@@ -98,8 +97,7 @@ func PcSmallRadiusScaled[T Float](e Encounter[T], r, k T) (T, error) {
 	if err := checkPositive("k", k); err != nil {
 		return 0, err
 	}
-	d, q := mahalanobis(e)/k, r/k
-	det := T(e.Sxx*e.Szz) - T(e.Sxz*e.Sxz)
+	d, q, det := mahalanobis(e)/k, r/k, T(e.Sxx*e.Szz)-T(e.Sxz*e.Sxz)
 	return finiteValue(q * q / (T(2) * sqrt(det)) * exp(-T(d*d)*T(0.5)))
 }
 
@@ -166,8 +164,7 @@ func PcDilutionScales[T Float](e Encounter[T], r, threshold T) ([2]T, error) {
 	if err != nil {
 		return [2]T{}, err
 	}
-	lo := maximum.K / sqrt(u)
-	var hi T
+	lo, hi := maximum.K/sqrt(u), T(0)
 	if ratio < epsilon[T]() {
 		hi = exp(ln(maximum.K) + T((T(1)-logRatio)*T(0.5)))
 	} else {

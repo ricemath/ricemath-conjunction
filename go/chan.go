@@ -5,8 +5,7 @@ func PcChan[T Float](e Encounter[T], r T) (T, error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return 0, err
 	}
-	det := T(e.Sxx*e.Szz) - T(e.Sxz*e.Sxz)
-	y, err := finiteValue(r * r / (T(2) * sqrt(det)))
+	y, err := finiteValue(r * r / (T(2) * sqrt(T(e.Sxx*e.Szz)-T(e.Sxz*e.Sxz))))
 	if err != nil {
 		return 0, err
 	}
