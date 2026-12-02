@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared, 17 functions in f64 and f32, stateless status codes and caller-owned error details; generated header `capi/include/ricemath_conjunction.h`; not published).
+
 ## 0.1.0 (not yet published)
 
 - Conjunction geometry: `closest_approach`, `encounter_frame` and `encounter_plane`.
