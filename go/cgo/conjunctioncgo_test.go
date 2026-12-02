@@ -4,6 +4,9 @@ package conjunctioncgo
 
 import (
 	"errors"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
 	"reflect"
 	"strings"
@@ -215,3 +218,24 @@ func BenchmarkClosestApproachGo(b *testing.B) {
 func BenchmarkClosestApproachCgo(b *testing.B) { benchmark(b, "closest_approach", ClosestApproach) }
 func BenchmarkPrincipal2dGo(b *testing.B)      { principalBenchmark(b, conjunction.Principal2d[float64]) }
 func BenchmarkPrincipal2dCgo(b *testing.B)     { principalBenchmark(b, Principal2d) }
+
+// TestExportedFunctions ensures callers receive stable function declarations.
+func TestExportedFunctions(t *testing.T) {
+	file, err := parser.ParseFile(token.NewFileSet(), "conjunctioncgo.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	functions := make(map[string]bool)
+	for _, decl := range file.Decls {
+		if f, ok := decl.(*ast.FuncDecl); ok {
+			functions[f.Name.Name] = true
+		}
+	}
+	for _, name := range strings.Fields("ClosestApproach EncounterFrame RtnFrame CovRtnToInertial CovInertialToRtn EncounterPlane Principal2d Mahalanobis2d PcSmallRadius NormalInterval NormalCentred PcFoster PcChan PcEqualAreaSquare PcMaxSmallRadius ApsisGap EncounterDuration") {
+		for _, suffix := range []string{"", "F32"} {
+			if !functions[name+suffix] {
+				t.Errorf("%s must be a function declaration", name+suffix)
+			}
+		}
+	}
+}
