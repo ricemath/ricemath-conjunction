@@ -50,35 +50,15 @@ func TestErrors(t *testing.T) {
 			}
 			wrapped := fmt.Errorf("wrapped: %w", tc.err)
 			for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
-				if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+				if errors.Is(wrapped, sentinel) != errors.Is(tc.sentinel, sentinel) {
 					t.Fatalf("wrong sentinel match: %v", sentinel)
 				}
 			}
-			checkErrorFields(t, wrapped, tc.err)
+			target := reflect.New(reflect.TypeOf(tc.err))
+			if !errors.As(wrapped, target.Interface()) || !reflect.DeepEqual(target.Elem().Interface(), tc.err) {
+				t.Fatal("typed error fields lost")
+			}
 		})
-	}
-}
-
-func checkErrorFields(t *testing.T, wrapped, original error) {
-	t.Helper()
-	switch expected := original.(type) {
-	case *InvalidInputError:
-		var got *InvalidInputError
-		if !errors.As(wrapped, &got) || *got != *expected {
-			t.Fatal("invalid input fields lost")
-		}
-	case *NoValueError:
-		var got *NoValueError
-		if !errors.As(wrapped, &got) || *got != *expected {
-			t.Fatal("no value fields lost")
-		}
-	case *NoConvergenceError:
-		var got *NoConvergenceError
-		if !errors.As(wrapped, &got) || *got != *expected {
-			t.Fatal("no convergence fields lost")
-		}
-	default:
-		t.Fatalf("unexpected error type %T", original)
 	}
 }
 
@@ -153,6 +133,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	for field, sep := range map[string]string{"1 2": " ", "1,2": ","} {
 		got, err := fixture.Floats(field, sep)
 		if err != nil || !reflect.DeepEqual(got, []float64{1, 2}) {
