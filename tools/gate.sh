@@ -124,7 +124,7 @@ have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installe
 step "Go: build, vet, standard library only (go/)"
 if have_go "build, vet, standard library only (go/)"; then
   test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod
+  ! grep -q '^require' go/go.mod || exit 1
   (cd go && go build ./... && go vet ./...)
 fi
 
