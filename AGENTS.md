@@ -112,3 +112,12 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1 (do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+Fallible C functions take a caller-owned detail pointer last; null requests no details.
+`error_kind`, `error_kind_name`, and `version` have no detail argument.
+Use compact `Fault` results and `finish` after panic catching to write the whole detail once.
+Order: null checks, input reads, core call, output on success, detail write, return.
+The code identifies the C argument position; `field` retains the core input name.
+Each call in progress uses its own struct; no error state is stored between calls.
