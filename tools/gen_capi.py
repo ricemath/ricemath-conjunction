@@ -123,7 +123,7 @@ def exports(line: str, models: dict[str, str]) -> list[str]:
 def functions(source: str, models: dict[str, str]) -> list[str]:
     """Check macro coverage, unmangled emitters, and detail parameters."""
     output = []
-    for match in re.finditer(r"^\w+![^\n]*", source, FLAGS):
+    for match in re.finditer(r"^(?!macro_rules!)\w+![^\n]*", source, FLAGS):
         line = match.group()
         if line.startswith("copy!"):
             require(r"copy!\(\w+ => \w+(?:, \w+)+\);", line)
@@ -157,7 +157,7 @@ def generate(source: str) -> str:
         output.append(f"#define {name} (({c_type(kind, '')}){value})")
     declarations, models = structs(source)
     output.extend(["", *declarations, "", *functions(source, models)])
-    result = "\n".join(output) + '\n\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    result = "\n".join(output) + "\n\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
     names = re.findall(r"\b(rm_conjunction_\w+)\(", result)
     names += re.findall(r"\} (rm_conjunction_\w+);", result)
     names += re.findall(r"^#define (RM_\w+)", result, re.MULTILINE)
