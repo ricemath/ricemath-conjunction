@@ -8,3 +8,4 @@ Focused replay passed: f64 1293/439 errors and RTN 201/167/168; f32 1251/445 err
 Mutation check: Foster dispatch rejected (exit 101); both replay tests fail and diagnostics name pc_foster. Original C source restored.
 Mutation check: Encounter field position rejected (exit 101); both replay and NaN tests fail for both precisions. Original C source restored.
 Both required mutations were detected and reverted: wrong Foster dispatch failed both replay tests; mapping encounter fields to r failed all four tests. The gate is running; reviewing independence of expected input/output conversion before final validation.
+Review found shared C conversion implementations in the expected path. Added independent field-copy mirrors in the test so C input/output conversion defects cannot be reproduced by the expected path; no production change.
