@@ -2,6 +2,7 @@ package conjunction
 
 import (
 	"errors"
+	"io"
 	"math"
 	"os"
 	"strings"
@@ -99,8 +100,12 @@ func TestApsisGapEncounterDurationInvalidInputs(t *testing.T) {
 
 func replayEllipsoid[T Float](t *testing.T, name string) {
 	t.Helper()
-	data, err := os.ReadFile("../tests/data/" + name)
+	file, err := os.OpenInRoot("../tests/data", name)
 	if err != nil {
+		t.Fatal(err)
+	}
+	data, readErr := io.ReadAll(file)
+	if err := errors.Join(readErr, file.Close()); err != nil {
 		t.Fatal(err)
 	}
 	counts := [2]int{}
