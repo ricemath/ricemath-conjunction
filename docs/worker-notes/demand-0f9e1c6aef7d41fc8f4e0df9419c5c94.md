@@ -2,3 +2,4 @@ Implement optional cgo wrappers over the existing C ABI; keep pure Go types and 
 Write fixture agreement and concurrency tests first, then implement wrappers.
 Document measured benchmarks and run the declared gate; preserve protected paths.
 Header has 17 computing functions per precision, not 20; wrapping every declared computing function. CodeGraph returned no source from its empty index.
+Fixture tests written first; initial build checks missing wrappers. Added explicit C struct conversions without unsafe or lint exceptions.
