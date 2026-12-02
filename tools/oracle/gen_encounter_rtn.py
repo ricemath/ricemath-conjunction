@@ -15,35 +15,35 @@ FIELDS = {"encounter_plane_rtn": ["xm", "zm", "sxx", "sxz", "szz"],
           "miss_vector_rtn": ["x", "y", "z"]}
 
 
-def frame(r: tuple, v: tuple, dtype: type[np.float32 | np.float64] | None) -> np.ndarray:
-    """RTN axes from existing scalar helpers or the NumPy mirror."""
-    if dtype is None:
-        fm = gen.fm
-        n = fm.cross(r, v)
-        rn, nn = fm.norm(r), fm.norm(n)
-        if 0 in (rn, nn):
-            raise fm.NoValueError
-        x, z = [a/rn for a in r], [a/nn for a in n]
-        return np.array([x, fm.cross(z, x), z], dtype=object)
-    r_array = np.array(r, dtype=dtype)
-    n = np.cross(r_array, np.array(v, dtype=dtype))
-    rn, nn = np.linalg.norm(r_array), np.linalg.norm(n)
-    if 0 in (rn, nn):
-        raise gen.fm.NoValueError
-    x, z = r_array/rn, n/nn
-    return np.array([x, np.cross(z, x), z], dtype=dtype)
-
-
 def evaluate(*args: float, name: str,
              dtype: type[np.float32 | np.float64] | None = None) -> dict:
-    """Reuse scalar oracle relations; keep a NumPy mirror for each float type."""
-    f1 = frame(args[:3], args[3:6], dtype)
+    """Reuse scalar oracle relations; mirror each float type with NumPy products."""
+    fm = gen.fm
+    frames = []
+    starts = (0, 6) if name == "encounter_plane_rtn" else (0,)
+    for start in starts:
+        r, v = args[start:start+3], args[start+3:start+6]
+        if dtype is None:
+            n = fm.cross(r, v)
+            rn, nn = fm.norm(r), fm.norm(n)
+            if 0 in (rn, nn):
+                raise fm.NoValueError
+            x, z = [a/rn for a in r], [a/nn for a in n]
+            frames.append(np.array([x, fm.cross(z, x), z], dtype=object))
+        else:
+            r_array = np.array(r, dtype=dtype)
+            n = np.cross(r_array, np.array(v, dtype=dtype))
+            rn, nn = np.linalg.norm(r_array), np.linalg.norm(n)
+            if 0 in (rn, nn):
+                raise fm.NoValueError
+            x, z = r_array/rn, n/nn
+            frames.append(np.array([x, np.cross(z, x), z], dtype=dtype))
+    f1 = frames[0]
     if dtype is None:
-        fm = gen.fm
         dr, dv = fm.relative(args)
         if name == "encounter_plane_rtn":
             inertial = []
-            for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
+            for start, f in zip((12, 18), frames, strict=True):
                 rotation = gen.mp.matrix(f.tolist())
                 c = rotation.T * fm.cov_matrix(args[start:start+6]) * rotation
                 inertial.extend(c[i, j] for i, j in ((0, 0), (0, 1), (0, 2),
@@ -54,14 +54,8 @@ def evaluate(*args: float, name: str,
             out = f1 @ [r+t*v for r, v in zip(dr, dv, strict=True)]
         else:
             out = [*(f1 @ dr), *(f1 @ dv)]
-    else:
-        return mirror(*args, name=name, dtype=dtype)
-    return dict(zip(FIELDS[name], out, strict=True))
+        return dict(zip(FIELDS[name], out, strict=True))
 
-
-def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64]) -> dict:
-    """NumPy mirror, including f32 intermediate rounding for bound calibration."""
-    f1 = frame(args[:3], args[3:6], dtype)
     a = np.array(args, dtype=dtype)
     dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
     if name == "relative_state_rtn":
@@ -69,7 +63,7 @@ def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64]) -> dic
     else:
         speed = np.linalg.norm(dv)
         if speed == 0:
-            raise gen.fm.NoValueError
+            raise fm.NoValueError
         y = dv/speed
         if name == "miss_vector_rtn":
             t = -np.dot(dr, y)/speed
@@ -87,7 +81,7 @@ def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64]) -> dic
                 z = n/miss
                 x = np.cross(y, z)
             covs = []
-            for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
+            for start, f in zip((12, 18), frames, strict=True):
                 xx, xy, xz, yy, yz, zz = a[start:start+6]
                 c = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]], dtype=dtype)
                 covs.append(f.T @ c @ f)
@@ -96,8 +90,12 @@ def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64]) -> dic
     return dict(zip(FIELDS[name], out, strict=True))
 
 
-def functions() -> list:
-    """LEO/GEO states, crossing angles 1e-3 to pi, and degenerate inputs."""
+def main() -> None:
+    """Generate LEO/GEO references and calibrate k without calling the Rust crate."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    gen.__dict__.update(DPS=50)
     cases = []
     for i in range(36):
         radius, speed = (7000, 7.5) if i % 2 == 0 else (42164, 3.07)
@@ -115,7 +113,7 @@ def functions() -> list:
               [*a, 7000, 0, 0, 0, 7, 0],
               [*a, 7000, 2, 0, 0, 7, 0]]
     c1, c2 = [4, 0.2, -0.1, 2, 0.3, 1], [2, -0.3, 0.1, 3, -0.2, 1]
-    result = []
+    functions = []
     for name, fields in FIELDS.items():
         tail = c1+c2 if name == "encounter_plane_rtn" else []
         rules = [("s1", "finite")]*6+[("s2", "finite")]*6
@@ -124,21 +122,12 @@ def functions() -> list:
         fn = gen.Fn(name, rules, fields, partial(evaluate, name=name), None,
                     partial(evaluate, name=name, dtype=np.float64), 16,
                     [s+tail for s in cases], cases[0]+tail)
-        result.append(fn)
-    return result
-
-
-def main() -> None:
-    """Write the assigned data pair; calibrate k without calling the Rust crate."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    gen.__dict__.update(DPS=50)
+        functions.append(fn)
     for f32 in (False, True):
         rows, dropped, left_out = [], 0, 0
         dtype: type[np.float32 | np.float64] = np.float32 if f32 else np.float64
         eps = 2.0**(-23 if f32 else -52)
-        for fn in functions():
+        for fn in functions:
             for case in fn.cases+gen.error_cases(fn):
                 with np.errstate(all="ignore"):
                     result = gen.case_rows(fn, case, f32=f32)
