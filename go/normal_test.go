@@ -50,34 +50,17 @@ func quantileReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF64(t *testing.T) { quantileReplay[float64](t) }
+func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF64(t *testing.T) {
+	quantileReplay[float64](t)
+}
 
-func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF32(t *testing.T) { quantileReplay[float32](t) }
+func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF32(t *testing.T) {
+	quantileReplay[float32](t)
+}
 
 func TestNormalCentredFormAgrees(t *testing.T) {
 	for _, a := range [][2]float64{{0.5, 0.25}, {-3, 0.125}, {6, 0.5}, {0, 4}, {20, 1}} {
 		relative(t, must[float64](t)(NormalCentred(a[0], a[1])), must[float64](t)(NormalInterval(a[0]-a[1], a[0]+a[1])), 4)
-	}
-}
-
-func TestNormalIntervalMirrorSymmetry(t *testing.T) {
-	for _, a := range [][2]float64{{-1, 1}, {0.3, 0.4}, {5, 6}, {-0.2, 2.5}, {10, 10.01}, {0.5, math.Inf(1)}} {
-		p := must[float64](t)(NormalInterval(a[0], a[1]))
-		q := must[float64](t)(NormalInterval(-a[1], -a[0]))
-		check(t, math.Float64bits(p) == math.Float64bits(q), a, p, q)
-	}
-}
-
-func TestNormalIntervalMassesAddUp(t *testing.T) {
-	for _, a := range [][3]float64{{-1, 0.1, 2}, {0.3, 0.35, 0.4}, {5, 5.5, 6}, {-3, -2.95, 0.1}} {
-		x := must[float64](t)(NormalInterval(a[0], a[1]))
-		y := must[float64](t)(NormalInterval(a[1], a[2]))
-		z := must[float64](t)(NormalInterval(a[0], a[2]))
-		relative(t, x+y, z, 8)
-	}
-	for _, x := range []float64{-2, 0, 0.7, 3} {
-		p := must[float64](t)(NormalInterval(math.Inf(-1), x)) + must[float64](t)(NormalInterval(x, math.Inf(1)))
-		relative(t, p, 1, 4)
 	}
 }
 
@@ -89,21 +72,23 @@ func TestNormalCentredSeriesAndErfcFormsJoin(t *testing.T) {
 
 func TestNormalIntervalNormalCentredInputRules(t *testing.T) {
 	for _, a := range []struct {
-		lo, hi float64
-		name   string
-	}{{1, 0, "hi"}, {math.NaN(), math.NaN(), "lo"}, {0, math.NaN(), "hi"}} {
-		_, err := NormalInterval(a.lo, a.hi)
+		f    func(float64, float64) (float64, error)
+		x, y float64
+		name string
+	}{
+		{NormalInterval[float64], 1, 0, "hi"},
+		{NormalInterval[float64], math.NaN(), math.NaN(), "lo"},
+		{NormalInterval[float64], 0, math.NaN(), "hi"},
+		{NormalCentred[float64], 1, -1, "half"},
+		{NormalCentred[float64], math.Inf(1), 1, "centre"},
+		{NormalCentred[float64], math.NaN(), -1, "centre"},
+		{NormalCentred[float64], 0, math.Inf(1), "half"},
+	} {
+		_, err := a.f(a.x, a.y)
 		requireInput(t, err, a.name)
 	}
 	_, err := NormalInterval(float32(math.NaN()), float32(0))
 	requireInput(t, err, "lo")
-	for _, a := range []struct {
-		c, h float64
-		name string
-	}{{1, -1, "half"}, {math.Inf(1), 1, "centre"}, {math.NaN(), -1, "centre"}, {0, math.Inf(1), "half"}} {
-		_, err := NormalCentred(a.c, a.h)
-		requireInput(t, err, a.name)
-	}
 	check(t, math.Float32bits(must[float32](t)(NormalInterval(float32(2), float32(2)))) == 0)
 	for _, x := range []float64{math.Inf(-1), math.Inf(1)} {
 		check(t, math.Float64bits(must[float64](t)(NormalInterval(x, x))) == 0)

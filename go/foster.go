@@ -117,11 +117,7 @@ func (d fosterDisk[T]) piece(a, b T, rule [10][2]T) (T, error) {
 	return 0, &NoConvergenceError{Reason: "Foster composite quadrature"}
 }
 
-// PcFoster integrates the encounter Gaussian over x^2+z^2<=r^2 using
-// principal axes and normal chord masses. Miss and r use L, covariance L^2,
-// probability is dimensionless. InvalidInputError checks encounter fields then
-// positive finite r; NoValueError reports nonfinite arithmetic or zero minor
-// deviation; NoConvergenceError reports failed node or quadrature iteration.
+// PcFoster integrates the encounter Gaussian over x^2+z^2<=r^2 using principal axes and normal chord masses. Miss and r use L, covariance L^2, probability is dimensionless. InvalidInputError checks encounter fields then positive finite r; NoValueError reports nonfinite arithmetic or zero minor deviation; NoConvergenceError reports failed node or quadrature iteration.
 func PcFoster[T Float](e Encounter[T], r T) (T, error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return 0, err
@@ -135,15 +131,15 @@ func PcFoster[T Float](e Encounter[T], r T) (T, error) {
 		return 0, &NoValueError{Reason: "the minor standard deviation is zero"}
 	}
 	c, s := cos(p.Angle), sin(p.Angle)
-	xp, zp, err := finitePair(T(e.Xm*c)+T(e.Zm*s), T(-e.Xm*s)+T(e.Zm*c))
+	miss, err := finitePair(T(e.Xm*c)+T(e.Zm*s), T(-e.Xm*s)+T(e.Zm*c))
 	if err != nil {
 		return 0, err
 	}
-	centre, err := finiteValue(-zp / s2)
+	centre, err := finiteValue(-miss[1] / s2)
 	if err != nil {
 		return 0, err
 	}
-	disk := fosterDisk[T]{r, xp, zp, s1, s2, centre}
+	disk := fosterDisk[T]{r, miss[0], miss[1], s1, s2, centre}
 	rule, err := fosterQuadrature[T]()
 	if err != nil {
 		return 0, err

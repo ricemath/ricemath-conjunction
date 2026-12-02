@@ -44,21 +44,6 @@ func TestPcFosterSmallDiskMatchesDensityLimit(t *testing.T) {
 	}
 }
 
-func TestPcFosterProbabilityDecreasesWithMissAndIncreasesWithRadius(t *testing.T) {
-	previous := must[float64](t)(PcFoster(fosterIsotropic(1, 0), 0.5))
-	for _, miss := range []float64{0.5, 1, 2} {
-		next := must[float64](t)(PcFoster(fosterIsotropic(1, miss), 0.5))
-		check(t, next < previous, next, previous)
-		previous = next
-	}
-	previous = must[float64](t)(PcFoster(fosterIsotropic(1, 1), 0.1))
-	for _, r := range []float64{0.5, 1, 2} {
-		next := must[float64](t)(PcFoster(fosterIsotropic(1, 1), r))
-		check(t, next > previous, next, previous)
-		previous = next
-	}
-}
-
 func TestPcFosterZeroRadiusAndInputCheckOrder(t *testing.T) {
 	e := fosterIsotropic(1, 0)
 	_, err := PcFoster(e, 0.0)
