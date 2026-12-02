@@ -343,7 +343,10 @@ mod tests {
 /// # See also
 /// - [`cov_rtn_to_inertial`]: covariance rotation used for each object.
 pub fn encounter_plane_rtn<T: Float>(
-    s1: State<T>, s2: State<T>, c1_rtn: Cov3<T>, c2_rtn: Cov3<T>,
+    s1: State<T>,
+    s2: State<T>,
+    c1_rtn: Cov3<T>,
+    c2_rtn: Cov3<T>,
 ) -> Result<Encounter<T>, Error> {
     check_state("s1", &s1)?;
     check_state("s2", &s2)?;
@@ -416,5 +419,9 @@ pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], E
 
 /// Project a vector onto checked RTN axes and reject nonfinite results.
 fn project_rtn<T: Float>(f: Frame<T>, v: [T; 3]) -> Result<[T; 3], Error> {
-    Ok([value(dot(v, f.x))?, value(dot(v, f.y))?, value(dot(v, f.z))?])
+    Ok([
+        value(dot(v, f.x))?,
+        value(dot(v, f.y))?,
+        value(dot(v, f.z))?,
+    ])
 }

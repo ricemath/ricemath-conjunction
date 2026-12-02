@@ -11,13 +11,13 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 gen = importlib.import_module("gen_fixtures")
-FIELDS = {"encounter_plane_rtn": "xm zm sxx sxz szz".split(),
-          "relative_state_rtn": "r_x r_y r_z v_x v_y v_z".split(),
-          "miss_vector_rtn": "x y z".split()}
+FIELDS = {"encounter_plane_rtn": ["xm", "zm", "sxx", "sxz", "szz"],
+          "relative_state_rtn": ["r_x", "r_y", "r_z", "v_x", "v_y", "v_z"],
+          "miss_vector_rtn": ["x", "y", "z"]}
 
 
-def evaluate(*args: mp.mpf, name: str, dtype: object = None) -> dict:
-    """Defining projections in mpmath; NumPy matrix products for X and the mirror."""
+def arithmetic(dtype: object) -> tuple:
+    """Build the scalar operations for an independent numerical route."""
     numeric = dtype is not None
     def vector(a: object) -> object:
         return np.array(a, dtype=dtype) if numeric else mp.matrix(a)
@@ -36,6 +36,13 @@ def evaluate(*args: mp.mpf, name: str, dtype: object = None) -> dict:
         x, z = unit(r), unit(cross(r, v))
         axes = [list(x), list(cross(z, x)), list(z)]
         return np.array(axes, dtype=dtype) if numeric else mp.matrix(axes)
+    return vector, dot, cross, unit, frame
+
+
+def evaluate(*args: mp.mpf, name: str, dtype: object = None) -> dict:
+    """Evaluate projections in mpmath and NumPy without calling the Rust crate."""
+    numeric = dtype is not None
+    vector, dot, cross, unit, frame = arithmetic(dtype)
     r1, v1, r2, v2 = [vector(args[i:i+3]) for i in range(0, 12, 3)]
     f1 = frame(r1, v1)
     dr, dv = r2-r1, v2-v1
@@ -81,10 +88,10 @@ def functions() -> list:
              speed*math.sin(angle), speed*math.cos(angle), -0.3]
         cases.append(a+b)
     a = [7000, 0, 0, 0, 7.5, 0]
-    cases += [a+a, a+[7001, 0, 0, 0, 7.5, 0],
-              [0]*6+a, [1, 0, 0, 1, 0, 0]+a,
-              a+[7000, 0, 0, 0, 7, 0],
-              a+[7000, 2, 0, 0, 7, 0]]
+    cases += [a+a, [*a, 7001, 0, 0, 0, 7.5, 0],
+              [0]*6+a, [1, 0, 0, 1, 0, 0, *a],
+              [*a, 7000, 0, 0, 0, 7, 0],
+              [*a, 7000, 2, 0, 0, 7, 0]]
     c1, c2 = [4, 0.2, -0.1, 2, 0.3, 1], [2, -0.3, 0.1, 3, -0.2, 1]
     result = []
     for name, fields in FIELDS.items():
