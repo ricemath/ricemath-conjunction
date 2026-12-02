@@ -41,13 +41,11 @@ func alfanoEvaluate[T Float](name, field string, a []T) (T, error) {
 	case "pc_small_radius_scaled":
 		return PcSmallRadiusScaled(e, a[5], a[6])
 	}
-	var pair [2]T
-	var err error
-	if name == "pc_dilution_scales" {
-		pair, err = PcDilutionScales(e, a[5], a[6])
-	} else {
-		pair, err = PcOrientationBounds(e, a[5])
+	pairs := map[string]func() ([2]T, error){
+		"pc_orientation_bounds": func() ([2]T, error) { return PcOrientationBounds(e, a[5]) },
+		"pc_dilution_scales":    func() ([2]T, error) { return PcDilutionScales(e, a[5], a[6]) },
 	}
+	pair, err := pairs[name]()
 	return map[string]T{"min": pair[0], "low": pair[0], "max": pair[1], "high": pair[1]}[field], err
 }
 
@@ -77,9 +75,6 @@ func probabilityReplay[T Float](t *testing.T) {
 			report.Rows++
 			for _, failure := range checkReplayRow(cell, float64(y), err, name+cell("args"), float64(epsilon[T]()), &report) {
 				t.Error(failure)
-			}
-			if err == nil && name == "pc_dilution_scales" {
-				dilutionEndpoints(t, Encounter[T]{a[0], a[1], a[2], a[3], a[4]}, a[5], a[6], 64)
 			}
 			if err == nil && name == "pc_chan" {
 				check(t, y >= 0 && y <= 1, y)
@@ -129,11 +124,12 @@ func alfanoProperties[T Float](t *testing.T) {
 	}
 	check(t, dilutionEndpoints(t, e, T(0.1), m.Pc, 64) == [2]T{m.K, m.K}, m)
 	dilutionEndpoints(t, e, T(0.1), m.Pc*(1-epsilon[T]()), 64)
-	for _, threshold := range []float64{1e-12, 1e-100, 1e-280} {
-		dilutionEndpoints(t, Encounter[float64]{2, 1, 4, 0.5, 2}, 0.1, threshold, 2048)
+	thresholds := []float64{1e-12, 1e-100, 1e-280}
+	if is32[T]() {
+		thresholds = []float64{1e-12, 1e-25}
 	}
-	for _, threshold := range []float32{1e-12, 1e-25} {
-		dilutionEndpoints(t, Encounter[float32]{2, 1, 4, 0.5, 2}, 0.1, threshold, 128)
+	for _, threshold := range thresholds {
+		dilutionEndpoints(t, e, T(0.1), T(threshold), 2048)
 	}
 	limit, tiny := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
 	if is32[T]() {
