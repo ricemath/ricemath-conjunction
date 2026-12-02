@@ -123,10 +123,7 @@ func (d fosterDisk[T]) piece(a, b T, rule [10][2]T) (T, error) {
 // positive finite r; NoValueError reports nonfinite arithmetic or zero minor
 // deviation; NoConvergenceError reports failed node or quadrature iteration.
 func PcFoster[T Float](e Encounter[T], r T) (T, error) {
-	if err := checkEncounter(&e); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r", r); err != nil {
+	if err := checkPcInputs(e, r); err != nil {
 		return 0, err
 	}
 	p, err := Principal2d(e.Sxx, e.Sxz, e.Szz)
@@ -138,11 +135,7 @@ func PcFoster[T Float](e Encounter[T], r T) (T, error) {
 		return 0, &NoValueError{Reason: "the minor standard deviation is zero"}
 	}
 	c, s := cos(p.Angle), sin(p.Angle)
-	xp, err := finiteValue(T(e.Xm*c) + T(e.Zm*s))
-	if err != nil {
-		return 0, err
-	}
-	zp, err := finiteValue(T(-e.Xm*s) + T(e.Zm*c))
+	xp, zp, err := finitePair(T(e.Xm*c)+T(e.Zm*s), T(-e.Xm*s)+T(e.Zm*c))
 	if err != nil {
 		return 0, err
 	}
