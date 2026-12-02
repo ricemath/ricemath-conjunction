@@ -1,0 +1,134 @@
+"""Generate dilution O/X references; --date YYYY-MM-DD fixes header metadata."""
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+import sys
+
+import mpmath as mp
+import numpy as np
+import scipy
+from scipy import optimize, special
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+fm = importlib.import_module("formulas")
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+mp.mp.dps = 50
+
+
+def references(a: list, *, scaled: bool) -> tuple[list, list]:
+    """Routes O/X: shared density or Lambert W, with independent bracketed X roots."""
+    xm, zm, xx, xz, zz, r, t = a
+    mx, mz, mxx, mxz, mzz, mr, mt = [mp.mpf(v) for v in a]
+    if scaled:
+        oo = [fm.o_pc_small_radius(mx, mz, mxx * mt * mt, mxz * mt * mt,
+                                  mzz * mt * mt, mr)]
+    else:
+        d2 = fm.mahalanobis_sq(mx, mz, mxx, mxz, mzz)
+        b = mt * d2 * mp.sqrt(mxx * mzz - mxz * mxz) / (mr * mr)
+        oo = [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
+    if scaled:
+        return oo, [fm.x_pc_small_radius(xm, zm, xx * t * t, xz * t * t, zz * t * t, r)]
+    det = math.sqrt(xx * zz - xz * xz)
+    d2 = fm.x_mahalanobis_2d(xm, zm, xx, xz, zz) ** 2
+    b = t * d2 * det / (r * r)
+    roots = [math.sqrt(d2 / (-2 * special.lambertw(-b, branch).real))
+             for branch in (-1, 0)]
+    peak = math.log(math.sqrt(d2 / 2))
+    for root, bounds in zip(roots, ((peak - 30, peak), (peak, peak + 30)), strict=True):
+        bracketed = math.exp(optimize.brentq(
+            lambda log_k: 2 * math.log(r) - math.log(2 * det) - 2 * log_k
+            - d2 / 2 * math.exp(-2 * log_k) - math.log(t), *bounds, xtol=1e-14))
+        assert abs(root - bracketed) <= 1e-10 * root, "Lambert W and brentq disagree"
+    return oo, roots
+
+
+def mirror(a: list, typ: type, *, scaled: bool) -> list:
+    """Numpy type arithmetic, with Halley refinement of u exp(-u) = b."""
+    xm, zm, xx, xz, zz, r, t = [typ(v) for v in a]
+    two, one = typ(2), typ(1)
+    det = xx * zz - xz * xz
+    d2 = (zz * xm * xm - two * xz * xm * zm + xx * zm * zm) / det
+    det = np.sqrt(det)
+    if scaled:
+        return [r * r / (two * t * t * det) * np.exp(-d2 / (two * t * t))]
+    b = t * d2 * det / (r * r)
+    u = np.array([-np.log(b), b], dtype=typ)
+    for _ in range(32):
+        ex = np.exp(-u)
+        f, df = u * ex - b, (one - u) * ex
+        step = f / (df - f * (u - two) * ex / (two * df))
+        u -= step
+        if np.all(abs(step) <= two * np.finfo(typ).eps * u):
+            break
+    return list(np.sqrt(d2 / (two * u)))
+
+
+def cases() -> list:
+    """Twenty dilution cases and ten fixed-scale cases, including correlated covariances."""
+    out = []
+    for i in range(20):
+        a = [1.0 + i / 4, -0.5, 2.0 + i, 0.25, 1.0 + i / 10, 0.01, 0.0]
+        xm, zm, xx, xz, zz, r, _ = a
+        d2 = fm.x_mahalanobis_2d(xm, zm, xx, xz, zz) ** 2
+        det = math.sqrt(xx * zz - xz * xz)
+        fraction = [1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999][i % 10]
+        a[-1] = fraction * r * r / (math.e * d2 * det)
+        out.append((False, a, "-"))
+    out.extend((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-")
+               for i in range(10))
+    return [*out,
+        (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
+        (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
+        (True, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:k"),
+        (False, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:threshold"),
+        (False, [0, 0, 1, 0, 1, 1, 0.1], "NoValue"),
+        (False, [1, 0, 1, 0, 1, 1, 1], "NoValue"),
+    ]
+
+
+def build(date: str, *, f32: bool) -> str:
+    """Make one file, with bounds set only by the independent numpy mirror."""
+    typ: type[np.float32 | np.float64] = np.float32 if f32 else np.float64
+    eps = 2.0 ** (-23 if f32 else -52)
+    rows = []
+    for scaled, raw, error in cases():
+        a = [float(typ(v)) for v in raw]
+        name = "pc_small_radius_scaled" if scaled else "pc_dilution_scales"
+        args = " ".join(repr(v) for v in a)
+        if error != "-":
+            rows.append([name, "-", args, error, "-", "-", "-", "-"])
+            continue
+        oo, xx = references(a, scaled=scaled)
+        mm = mirror(a, typ, scaled=scaled)
+        for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
+            units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
+            k = 16
+            while k < 4 * units:
+                k *= 2
+            assert math.isfinite(units), "nonfinite mirror error"
+            assert k <= 2**20, "unusable mirror bound"
+            assert abs(x - float(o)) <= 1e-6 * abs(float(o)), "route X disagrees with O"
+            rows.append([name, "-" if scaled else ["low", "high"][i], args, "-",
+                         repr(float(o)), repr(abs(float(o))), str(k), repr(x)])
+    header = [
+        (f"# generator: tools/oracle/gen_pc_dilution.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
+        f"# type: {'f32' if f32 else 'f64'}; eps = {eps}; O precision 50 digits; typed inputs",
+        "# args: xm zm sxx sxz szz r k_or_threshold; 20 dilution/10 scaled/6 error cases",
+        "# bound: |y-o| <= k eps scale; scale=|o|; k=2^j >= 4 times numpy mirror error, >=16",
+        "# X: scipy Lambert W/brentq; |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-6 scale",
+        "# errors: first invalid input in argument order; NoValue for zero miss or above maximum",
+        "function\tvariant\targs\terror\to\tscale\tk\tx",
+    ]
+    return "\n".join(header + ["\t".join(row) for row in rows]) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    for f32 in (False, True):
+        path = ROOT / "tests/data" / ("pc_dilution_f32.tsv" if f32 else "pc_dilution.tsv")
+        path.write_text(build(date, f32=f32), encoding="utf-8")
