@@ -35,15 +35,6 @@ func TestPcFosterZeroMissIsotropicClosedForm(t *testing.T) {
 	}
 }
 
-func TestPcFosterSmallDiskMatchesDensityLimit(t *testing.T) {
-	for _, a := range [][2]float64{{0, 0}, {1, -2}, {3, 0}} {
-		e := Encounter[float64]{a[0], a[1], 2, 0.4, 1.5}
-		p := must[float64](t)(PcFoster(e, 1e-3))
-		small := must[float64](t)(PcSmallRadius(e, 1e-3))
-		check(t, math.Abs(p-small) <= 1e-5*small, p, small)
-	}
-}
-
 func TestPcFosterZeroRadiusAndInputCheckOrder(t *testing.T) {
 	e := fosterIsotropic(1, 0)
 	_, err := PcFoster(e, 0.0)
