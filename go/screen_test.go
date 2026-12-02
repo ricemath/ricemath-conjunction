@@ -26,9 +26,7 @@ func replayScreen[T Float](t *testing.T) {
 		}
 		r := replay(t, tc.name, tc.f)
 		t.Logf("%s float32=%v: %+v", tc.name, is32[T](), r)
-		if r.Rows != tc.rows || r.ErrorRows != tc.errs {
-			t.Fatalf("counts: %+v", r)
-		}
+		failScreenIf(t, r.Rows != tc.rows || r.ErrorRows != tc.errs, "counts: %+v", r)
 	}
 }
 
@@ -41,34 +39,24 @@ func TestApsisGapSymmetryAndCrossing(t *testing.T) {
 	for _, a := range [][4]float64{{1, 0, 2, 0}, {1.5, 0.25, 3, 0.5}, {7, 0.125, 6.5, 0}, {2, 0.5, 2, 0.5}} {
 		p, err := ApsisGap(a[0], a[1], a[2], a[3])
 		q, err2 := ApsisGap(a[2], a[3], a[0], a[1])
-		if err != nil || err2 != nil || math.Float64bits(p) != math.Float64bits(q) {
-			t.Fatalf("symmetry: %g %g %v %v", p, q, err, err2)
-		}
+		failScreenIf(t, err != nil || err2 != nil || math.Float64bits(p) != math.Float64bits(q), "symmetry: %g %g %v %v", p, q, err, err2)
 	}
 	p, err := ApsisGap(1.0, 0.1, 1.2, 0.3)
-	if err != nil || math.Abs(p+0.2) > 1e-15 {
-		t.Fatalf("crossing %g %v", p, err)
-	}
+	failScreenIf(t, err != nil || math.Abs(p+0.2) > 1e-15, "crossing %g %v", p, err)
 }
 
 func TestEncounterDurationLimitsAndScaling(t *testing.T) {
 	for _, a := range [][3]float64{{1, 1, 1}, {2, 3, 1}} {
 		p, err := EncounterDuration(a[0], a[1], a[2])
-		if err != nil || math.Float64bits(p) != 0 {
-			t.Fatalf("outside: %g %v", p, err)
-		}
+		failScreenIf(t, err != nil || math.Float64bits(p) != 0, "outside: %g %v", p, err)
 	}
 	slow, err := EncounterDuration(0.0, 2.0, 4.0)
 	fast, err2 := EncounterDuration(0.0, 4.0, 4.0)
-	if err != nil || err2 != nil || math.Float64bits(fast) != math.Float64bits(slow/2) {
-		t.Fatal("speed scaling")
-	}
+	failScreenIf(t, err != nil || err2 != nil || math.Float64bits(fast) != math.Float64bits(slow/2), "%s", "speed scaling")
 	previous := math.Inf(1)
 	for _, miss := range []float64{0, 0.5, 1.5} {
 		p, err := EncounterDuration(miss, 1, 2)
-		if err != nil || p >= previous {
-			t.Fatalf("miss monotonicity %g %v", p, err)
-		}
+		failScreenIf(t, err != nil || p >= previous, "miss monotonicity %g %v", p, err)
 		previous = p
 	}
 }
@@ -87,27 +75,19 @@ func TestApsisGapEncounterDurationInvalidInputs(t *testing.T) {
 	} {
 		_, err := ApsisGap(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
 		var input *InvalidInputError
-		if !errors.As(err, &input) || input.Name != tc.name {
-			t.Fatalf("%s: %v", tc.name, err)
-		}
+		failScreenIf(t, !errors.As(err, &input) || input.Name != tc.name, "%s: %v", tc.name, err)
 	}
 	_, err := EncounterDuration(0.0, 0.0, 1.0)
 	var input *InvalidInputError
-	if !errors.As(err, &input) || input.Name != "speed" {
-		t.Fatalf("speed: %v", err)
-	}
+	failScreenIf(t, !errors.As(err, &input) || input.Name != "speed", "speed: %v", err)
 }
 
 func replayEllipsoid[T Float](t *testing.T, name string) {
 	t.Helper()
 	file, err := os.OpenInRoot("../tests/data", name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	failScreenIf(t, err != nil, "%s", err)
 	data, readErr := io.ReadAll(file)
-	if err := errors.Join(readErr, file.Close()); err != nil {
-		t.Fatal(err)
-	}
+	failScreenIf(t, err := errors.Join(readErr, file.Close()); err != nil, "%s", err)
 	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
@@ -119,9 +99,7 @@ func replayEllipsoid[T Float](t *testing.T, name string) {
 		for _, cell := range cells[1:] {
 			parts := strings.Split(cell, "|")
 			values, err := fixture.Floats(parts[0], " ")
-			if err != nil || len(values) != 9 {
-				t.Fatalf("arguments: %v", err)
-			}
+			failScreenIf(t, err != nil || len(values) != 9, "arguments: %v", err)
 			var a [9]T
 			for i, v := range values {
 				a[i] = T(v)
@@ -138,26 +116,20 @@ func replayEllipsoid[T Float](t *testing.T, name string) {
 			}
 			counts[index]++
 			report.Rows++
-			if len(results) != len(parts)-1 {
-				t.Fatal("result count")
-			}
+			failScreenIf(t, len(results) != len(parts)-1, "%s", "result count")
 			for i, y := range results {
 				checkEllipsoidResult(t, parts[i+1], float64(y), gotErr, float64(epsilon[T]()), &report)
 			}
 		}
 		t.Logf("%s %s: %+v", name, cells[0], report)
 	}
-	if counts[0] < 58 || counts[1] < 58 {
-		t.Fatalf("counts %v", counts)
-	}
+	failScreenIf(t, counts[0] < 58 || counts[1] < 58, "counts %v", counts)
 }
 
 func checkEllipsoidResult(t *testing.T, expected string, y float64, err error, eps float64, report *replayReport) {
 	t.Helper()
 	f := strings.Fields(expected)
-	if len(f) != 4 {
-		t.Fatal("result fields")
-	}
+	failScreenIf(t, len(f) != 4, "%s", "result fields")
 	columns := map[string]string{"error": f[0], "o": f[1], "scale": f[2], "x": f[3], "k": "32"}
 	for _, failure := range checkReplayRow(func(key string) string { return columns[key] }, y, err, expected, eps, report) {
 		t.Error(failure)
@@ -184,15 +156,11 @@ func TestEllipsoidDurationEqualAxesAndFloatAgreement(t *testing.T) {
 			wide, err3 := EllipsoidDuration(dr64, dv64, axes64)
 			sphere64, err4 := EncounterDuration(float64(radius*fraction), 2, float64(radius))
 			bound := 32 * 0x1p-23 * float64(radius)
-			if err != nil || err2 != nil || err3 != nil || err4 != nil || math.Abs(wide-sphere64) > 32*0x1p-52*float64(radius) || math.Abs(float64(narrow)-wide) > bound || math.Abs(float64(narrow-sphere)) > bound {
-				t.Fatalf("equal axes %g %g", radius, fraction)
-			}
+			failScreenIf(t, err != nil || err2 != nil || err3 != nil || err4 != nil || math.Abs(wide-sphere64) > 32*0x1p-52*float64(radius) || math.Abs(float64(narrow)-wide) > bound || math.Abs(float64(narrow-sphere)) > bound, "equal axes %g %g", radius, fraction)
 			if fraction <= 1 {
 				pair, err := EllipsoidEntryExit(dr64, dv64, axes64)
 				p32, err2 := EllipsoidEntryExit(dr, dv, axes)
-				if err != nil || err2 != nil || math.Abs(pair[1]-pair[0]-wide) > 256*0x1p-52*float64(radius) || math.Abs(float64(p32[1]-p32[0])-float64(narrow)) > bound {
-					t.Fatal("entry/exit duration")
-				}
+				failScreenIf(t, err != nil || err2 != nil || math.Abs(pair[1]-pair[0]-wide) > 256*0x1p-52*float64(radius) || math.Abs(float64(p32[1]-p32[0])-float64(narrow)) > bound, "%s", "entry/exit duration")
 			}
 		}
 	}
