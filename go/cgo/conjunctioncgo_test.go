@@ -19,47 +19,33 @@ type api struct {
 	pure, native any
 }
 
-func functions(single bool) []api {
-	if single {
-		return []api{
-			{"closest_approach", conjunction.ClosestApproach[float32], ClosestApproachF32},
-			{"encounter_frame", conjunction.EncounterFrame[float32], EncounterFrameF32},
-			{"rtn_frame", conjunction.RtnFrame[float32], RtnFrameF32},
-			{"cov_rtn_to_inertial", conjunction.CovRtnToInertial[float32], CovRtnToInertialF32},
-			{"cov_inertial_to_rtn", conjunction.CovInertialToRtn[float32], CovInertialToRtnF32},
-			{"encounter_plane", conjunction.EncounterPlane[float32], EncounterPlaneF32},
-			{"principal_2d", conjunction.Principal2d[float32], Principal2dF32},
-			{"mahalanobis_2d", conjunction.Mahalanobis2d[float32], Mahalanobis2dF32},
-			{"pc_small_radius", conjunction.PcSmallRadius[float32], PcSmallRadiusF32},
-			{"normal_interval", conjunction.NormalInterval[float32], NormalIntervalF32},
-			{"normal_centred", conjunction.NormalCentred[float32], NormalCentredF32},
-			{"pc_foster", conjunction.PcFoster[float32], PcFosterF32},
-			{"pc_chan", conjunction.PcChan[float32], PcChanF32},
-			{"pc_equal_area_square", conjunction.PcEqualAreaSquare[float32], PcEqualAreaSquareF32},
-			{"pc_max_small_radius", conjunction.PcMaxSmallRadius[float32], PcMaxSmallRadiusF32},
-			{"apsis_gap", conjunction.ApsisGap[float32], ApsisGapF32},
-			{"encounter_duration", conjunction.EncounterDuration[float32], EncounterDurationF32},
-		}
-	}
+func functions[T conjunction.Float](native []any) []api {
 	return []api{
-		{"closest_approach", conjunction.ClosestApproach[float64], ClosestApproach},
-		{"encounter_frame", conjunction.EncounterFrame[float64], EncounterFrame},
-		{"rtn_frame", conjunction.RtnFrame[float64], RtnFrame},
-		{"cov_rtn_to_inertial", conjunction.CovRtnToInertial[float64], CovRtnToInertial},
-		{"cov_inertial_to_rtn", conjunction.CovInertialToRtn[float64], CovInertialToRtn},
-		{"encounter_plane", conjunction.EncounterPlane[float64], EncounterPlane},
-		{"principal_2d", conjunction.Principal2d[float64], Principal2d},
-		{"mahalanobis_2d", conjunction.Mahalanobis2d[float64], Mahalanobis2d},
-		{"pc_small_radius", conjunction.PcSmallRadius[float64], PcSmallRadius},
-		{"normal_interval", conjunction.NormalInterval[float64], NormalInterval},
-		{"normal_centred", conjunction.NormalCentred[float64], NormalCentred},
-		{"pc_foster", conjunction.PcFoster[float64], PcFoster},
-		{"pc_chan", conjunction.PcChan[float64], PcChan},
-		{"pc_equal_area_square", conjunction.PcEqualAreaSquare[float64], PcEqualAreaSquare},
-		{"pc_max_small_radius", conjunction.PcMaxSmallRadius[float64], PcMaxSmallRadius},
-		{"apsis_gap", conjunction.ApsisGap[float64], ApsisGap},
-		{"encounter_duration", conjunction.EncounterDuration[float64], EncounterDuration},
+		{"closest_approach", conjunction.ClosestApproach[T], native[0]},
+		{"encounter_frame", conjunction.EncounterFrame[T], native[1]},
+		{"rtn_frame", conjunction.RtnFrame[T], native[2]},
+		{"cov_rtn_to_inertial", conjunction.CovRtnToInertial[T], native[3]},
+		{"cov_inertial_to_rtn", conjunction.CovInertialToRtn[T], native[4]},
+		{"encounter_plane", conjunction.EncounterPlane[T], native[5]},
+		{"principal_2d", conjunction.Principal2d[T], native[6]},
+		{"mahalanobis_2d", conjunction.Mahalanobis2d[T], native[7]},
+		{"pc_small_radius", conjunction.PcSmallRadius[T], native[8]},
+		{"normal_interval", conjunction.NormalInterval[T], native[9]},
+		{"normal_centred", conjunction.NormalCentred[T], native[10]},
+		{"pc_foster", conjunction.PcFoster[T], native[11]},
+		{"pc_chan", conjunction.PcChan[T], native[12]},
+		{"pc_equal_area_square", conjunction.PcEqualAreaSquare[T], native[13]},
+		{"pc_max_small_radius", conjunction.PcMaxSmallRadius[T], native[14]},
+		{"apsis_gap", conjunction.ApsisGap[T], native[15]},
+		{"encounter_duration", conjunction.EncounterDuration[T], native[16]},
 	}
+}
+
+func apis(single bool) []api {
+	if single {
+		return functions[float32]([]any{ClosestApproachF32, EncounterFrameF32, RtnFrameF32, CovRtnToInertialF32, CovInertialToRtnF32, EncounterPlaneF32, Principal2dF32, Mahalanobis2dF32, PcSmallRadiusF32, NormalIntervalF32, NormalCentredF32, PcFosterF32, PcChanF32, PcEqualAreaSquareF32, PcMaxSmallRadiusF32, ApsisGapF32, EncounterDurationF32})
+	}
+	return functions[float64]([]any{ClosestApproach, EncounterFrame, RtnFrame, CovRtnToInertial, CovInertialToRtn, EncounterPlane, Principal2d, Mahalanobis2d, PcSmallRadius, NormalInterval, NormalCentred, PcFoster, PcChan, PcEqualAreaSquare, PcMaxSmallRadius, ApsisGap, EncounterDuration})
 }
 
 // fill consumes flattened fixture arguments in declaration order, rounding to the API precision.
@@ -107,22 +93,22 @@ func evaluate(f any, a []float64, field string) (float64, error) {
 	return v.Float(), nil
 }
 
-func mustTable(t testing.TB, path string) *fixture.Table {
+func must[T any](t testing.TB, value T, err error) T {
 	t.Helper()
-	table, err := fixture.Read("../../tests/" + path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return table
+	return value
+}
+
+func mustTable(t testing.TB, path string) *fixture.Table {
+	value, err := fixture.Read("../../tests/" + path)
+	return must(t, value, err)
 }
 
 func numbers(t testing.TB, cell string) []float64 {
-	t.Helper()
-	a, err := fixture.Floats(cell, " ")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return a
+	value, err := fixture.Floats(cell, " ")
+	return must(t, value, err)
 }
 
 func errorIdentity(err error) string {
@@ -178,7 +164,7 @@ func TestFixtureAgreement(t *testing.T) {
 		seen := make(map[string]int)
 		for _, path := range []string{path, "data/rtn" + strings.TrimPrefix(path, "fixtures/values")} {
 			table := mustTable(t, path)
-			for _, f := range functions(single) {
+			for _, f := range apis(single) {
 				rows, equal := 0, 0
 				for _, row := range table.Rows {
 					cell := func(key string) string { return row[table.Col(key)] }
@@ -197,7 +183,7 @@ func TestFixtureAgreement(t *testing.T) {
 				t.Logf("%s %s: rows=%d equal bits=%d", path, f.name, rows, equal)
 			}
 		}
-		for _, f := range functions(single) {
+		for _, f := range apis(single) {
 			if seen[f.name] == 0 {
 				t.Errorf("no rows for %s", f.name)
 			}
@@ -217,7 +203,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 					a[i%3] = math.NaN()
 				}
 				for _, single := range []bool{false, true} {
-					for _, f := range functions(single) {
+					for _, f := range apis(single) {
 						if f.name != "principal_2d" {
 							continue
 						}
