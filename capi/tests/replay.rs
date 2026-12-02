@@ -87,6 +87,16 @@ mod tests {
             }
         };
     }
+    // Keep the expected path independent of the boundary's conversion implementations.
+    macro_rules! mirror {
+        ($c:ident, $rust:ident, $($field:ident),+) => {
+            impl Mirror for c::$c<T> {
+                type Core = corelib::$rust<T>;
+                fn core(self) -> Self::Core { corelib::$rust { $($field: self.$field),+ } }
+                fn from_core(value: Self::Core) -> Self { Self { $($field: value.$field),+ } }
+            }
+        };
+    }
     macro_rules! precision {
         ($module:ident, $t:ident, $which:ident, $files:expr, $minimum:expr, $rtn:expr;
          $($path:ident::$function:ident, $wide:ident, $narrow:ident, $result:ident,
@@ -95,6 +105,23 @@ mod tests {
             mod $module {
                 use super::*;
                 type T = $t;
+                trait Mirror: Sized {
+                    type Core;
+                    fn core(self) -> Self::Core;
+                    fn from_core(value: Self::Core) -> Self;
+                }
+                impl Mirror for T {
+                    type Core = T;
+                    fn core(self) -> T { self }
+                    fn from_core(value: T) -> Self { value }
+                }
+                mirror!(RmConjunctionState, State, r, v);
+                mirror!(RmConjunctionCov3, Cov3, xx, xy, xz, yy, yz, zz);
+                mirror!(RmConjunctionEncounter, Encounter, xm, zm, sxx, sxz, szz);
+                mirror!(RmConjunctionApproach, Approach, t, miss, speed);
+                mirror!(RmConjunctionFrame, Frame, x, y, z);
+                mirror!(RmConjunctionPrincipal2, Principal2, var_major, var_minor, angle);
+                mirror!(RmConjunctionPcMax, PcMax, pc, k);
                 trait Pack: Sized {
                     fn pack(a: &[T]) -> Self;
                     fn numbers(self) -> Vec<T>;
@@ -152,10 +179,10 @@ mod tests {
                     match row.name {
                         $(stringify!($function) => {
                             $(let $arg = <kind!($kind)>::pack(&a[$start..]);)+
-                            let result = corelib::$path::$function::<T>($($arg.into()),+);
+                            let result = corelib::$path::$function::<T>($($arg.core()),+);
                             match result {
                                 Ok(value) => {
-                                    let value: kind!($result) = value.into();
+                                    let value = <kind!($result)>::from_core(value);
                                     Observation::new(0, value.bits(), detail(false))
                                 }
                                 Err(e) => Observation::new(error_code(&e, &info(row.name).unwrap()),
