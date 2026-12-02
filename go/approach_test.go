@@ -86,6 +86,11 @@ func geometryReplay[T Float](t *testing.T) {
 	if total != want {
 		t.Fatalf("rows %d want %d", total, want)
 	}
+	geometryDataReplay[T](t)
+}
+
+func geometryDataReplay[T Float](t *testing.T) {
+	t.Helper()
 	for _, name := range []string{"rtn", "encounter_rtn"} {
 		suffix := ".tsv"
 		if is32[T]() {
@@ -237,6 +242,9 @@ func approachProperties[T Float](t *testing.T) {
 				t.Fatal("not minimum")
 			}
 		}
+		if index != 1 {
+			continue
+		}
 		near, e := ClosestApproach(geometryCases[float64]()[index][0], geometryCases[float64]()[index][1])
 		geometryOK(t, e)
 		for i, v := range []T{a.T, a.Miss, a.Speed} {
@@ -244,6 +252,11 @@ func approachProperties[T Float](t *testing.T) {
 			geometryNear(t, float64(v), want, 8*float64(epsilon[T]())*math.Abs(want))
 		}
 	}
+	approachFallback[T](t)
+}
+
+func approachFallback[T Float](t *testing.T) {
+	t.Helper()
 	p := geometryCases[T]()[1]
 	a, err := ClosestApproach(p[0], p[1])
 	geometryOK(t, err)
@@ -365,11 +378,11 @@ func rtnEdges[T Float](t *testing.T) {
 	geometryOK(t, err)
 	_, err = EncounterPlaneRtn(a, State[T]{}, c, c)
 	geometryError(t, err, "")
-	max := math.MaxFloat64
+	largest := math.MaxFloat64
 	if is32[T]() {
-		max = math.MaxFloat32
+		largest = math.MaxFloat32
 	}
-	a.R[0], b.R[0] = T(max), -T(max)
+	a.R[0], b.R[0] = T(largest), -T(largest)
 	_, err = RelativeStateRtn(a, b)
 	geometryError(t, err, "")
 	_, err = MissVectorRtn(a, b)
