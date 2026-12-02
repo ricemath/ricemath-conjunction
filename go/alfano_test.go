@@ -50,7 +50,6 @@ func alfanoEvaluate[T Float](name, field string, a []T) (T, error) {
 }
 
 func probabilityReplay[T Float](t *testing.T) {
-	t.Helper()
 	suffix, counts := ".tsv", []int{97, 56, 290}
 	if is32[T]() {
 		suffix, counts = "_f32.tsv", []int{95, 56, 273}
@@ -73,9 +72,8 @@ func probabilityReplay[T Float](t *testing.T) {
 			}
 			y, err := alfanoEvaluate(name, cell("variant"), a)
 			report.Rows++
-			for _, failure := range checkReplayRow(cell, float64(y), err, name+cell("args"), float64(epsilon[T]()), &report) {
-				t.Error(failure)
-			}
+			failures := checkReplayRow(cell, float64(y), err, name+cell("args"), float64(epsilon[T]()), &report)
+			check(t, len(failures) == 0, failures)
 			if err == nil && name == "pc_chan" {
 				check(t, y >= 0 && y <= 1, y)
 				q := must[float64](t)(alfanoEvaluate(name, cell("variant"), values))
