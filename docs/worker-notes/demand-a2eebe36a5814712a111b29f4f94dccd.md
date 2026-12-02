@@ -4,3 +4,4 @@ Exercise NaN inputs and repeated calls across four threads to detect shared stat
 Run the focused tests, both requested mutation checks, and the declared project gate; record evidence here for the launcher commit.
 - 2026-12-02T10:48:14Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-a2eebe36a5814712a111b29f4f94dccd.md.
 Implemented the shared table, both precision modules, marker/detail comparisons, NaN positions, and scoped threads; running the first full replay.
+Focused replay passed: f64 1293/439 errors and RTN 201/167/168; f32 1251/445 errors and RTN 193/157/158. All four tests including 127 NaNs per type and threaded replay finished in 0.24 seconds. Checking formatting and lints next.
