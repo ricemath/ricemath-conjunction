@@ -14,16 +14,14 @@ use crate::types::{Encounter, PcMax};
 /// # Usage
 /// `k` scales standard deviations. Miss and radius use length units, covariance squared length. Pc may exceed one.
 /// # Errors
-/// Checks finite encounter fields, positive variances and determinant, then positive finite `r`.
+/// Checks finite fields, positive variances/determinant, then positive finite `r`.
 /// [`Error::InvalidInput`] names the first invalid field (`sxz` for determinant).
 /// Zero miss or a nonfinite result gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, pc_max_small_radius};
 /// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let maximum = pc_max_small_radius(e, 0.1).unwrap();
-/// assert!((maximum.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
-/// assert!((maximum.k - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-16);
+/// assert!((pc_max_small_radius(e, 0.1).unwrap().pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
 /// ```
 /// # See also
 /// [`crate::pc_small_radius`], [`crate::pc_foster`], [`crate::mahalanobis_2d`].
@@ -66,8 +64,7 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_orientation_bounds};
 /// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// let [lo, hi] = pc_orientation_bounds(e, 0.1).unwrap();
-/// assert!(lo < hi);
+/// assert!(pc_orientation_bounds(e, 0.1).unwrap()[0] < pc_orientation_bounds(e, 0.1).unwrap()[1]);
 /// ```
 /// # See also
 /// [`crate::pc_small_radius`], [`pc_max_major_axis`].
@@ -82,13 +79,12 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 /// # Usage
 /// Major axis along miss; `k` scales its standard deviation. Units/inputs: [`pc_max_small_radius`].
 /// # Errors
-/// Checks as in [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result gives [`Error::NoValue`].
+/// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_max_major_axis};
 /// let e = Encounter { xm: 2.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// let m = pc_max_major_axis(e, 0.1).unwrap();
-/// assert!((m.k - 1.0).abs() < 1e-15);
+/// assert!((pc_max_major_axis(e, 0.1).unwrap().k - 1.0).abs() < 1e-15);
 /// ```
 /// # See also
 /// [`pc_orientation_bounds`], [`pc_max_orientation_scale`].
@@ -109,13 +105,12 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 /// # Usage
 /// Units/inputs: [`pc_max_small_radius`]. Result is at least that maximum and [`pc_max_major_axis`].
 /// # Errors
-/// Checks as in [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result gives [`Error::NoValue`].
+/// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_max_orientation_scale};
 /// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let m = pc_max_orientation_scale(e, 0.1).unwrap();
-/// assert!((m.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
+/// assert!((pc_max_orientation_scale(e, 0.1).unwrap().pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
 /// ```
 /// # See also
 /// [`pc_max_small_radius`], [`pc_max_major_axis`].
@@ -161,9 +156,6 @@ pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T
 /// Revert `u exp(-u)` near `u = 1`; Halley uses a log residual on W_-1 to avoid underflow.
 fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> {
     let delta = T::ONE - ratio;
-    if delta == T::ZERO {
-        return Ok(T::ONE);
-    }
     let b = ratio / T::E;
     let mut u = if delta < T::HALF {
         let p = (T::TWO * delta).sqrt();

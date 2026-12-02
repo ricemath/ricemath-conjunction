@@ -6,15 +6,14 @@ import pathlib
 import platform
 import sys
 
+import mpmath as mp
 import numpy as np
+import scipy
+from scipy import optimize, special
 
 # Match the isolated-script loading used by gen_fixtures.py.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
-mp = importlib.import_module("mpmath")
-scipy = importlib.import_module("scipy")
-optimize = importlib.import_module("scipy.optimize")
-special = importlib.import_module("scipy.special")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
@@ -73,9 +72,8 @@ def cases() -> list:
     for i in range(20):
         a = [1.0 + i / 4, -0.5, 2.0 + i, 0.25, 1.0 + i / 10, 0.01, 0.0]
         xm, zm, xx, xz, zz, r, _ = a
-        det = xx * zz - xz * xz
-        d2 = (zz * xm * xm - 2 * xz * xm * zm + xx * zm * zm) / det
-        det = math.sqrt(det)
+        d2 = fm.x_mahalanobis_2d(xm, zm, xx, xz, zz) ** 2
+        det = math.sqrt(xx * zz - xz * xz)
         fraction = [1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999][i % 10]
         a[-1] = fraction * r * r / (math.e * d2 * det)
         out.append((False, a, "-"))
