@@ -2,8 +2,11 @@
 package fixture
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,8 +20,12 @@ type Table struct {
 
 // Read loads a table, ignoring comment lines and rejecting inconsistent row widths.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // The caller selects the local fixture path.
+	file, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
+		return nil, fmt.Errorf("read fixture: %w", err)
+	}
+	data, readErr := io.ReadAll(file)
+	if err := errors.Join(readErr, file.Close()); err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
 	table := &Table{}
