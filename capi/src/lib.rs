@@ -2,7 +2,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_conjunction::{Approach, Cov3, Error, Frame, State, approach};
+use ricemath_conjunction::{
+    Approach, Cov3, Encounter, Error, Frame, PcMax, Principal2, State, alfano, approach, chan,
+    encounter, foster, gauss2, normal, screen, square,
+};
 
 // Standalone no_std C artifacts supply their own panic handler and require panic=abort.
 #[cfg(all(not(feature = "std"), not(test)))]
@@ -135,10 +138,15 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmConjunctionErrorDetai
 }
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
-    params
-        .iter()
-        .zip(1_i32..)
-        .find_map(|(p, position)| (*p == name).then_some(kind + 256 * position))
+    let find = |wanted: &str| {
+        params
+            .iter()
+            .zip(1_i32..)
+            .find_map(|(p, position)| (*p == wanted).then_some(kind + 256 * position))
+    };
+    let field = matches!(name, "xm" | "zm" | "sxx" | "sxz" | "szz");
+    find(name)
+        .or_else(|| if field { find("e") } else { None })
         .unwrap_or(kind)
 }
 
@@ -201,6 +209,41 @@ pub struct RmConjunctionFrame<T> {
     /// Dimensionless z unit vector.
     pub z: [T; 3],
 }
+/// C encounter-plane Gaussian: miss offsets in L and covariance in L^2.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionEncounter<T> {
+    /// Miss offset along x in L.
+    pub xm: T,
+    /// Miss offset along z in L.
+    pub zm: T,
+    /// Variance in L^2.
+    pub sxx: T,
+    /// Covariance in L^2.
+    pub sxz: T,
+    /// Variance in L^2.
+    pub szz: T,
+}
+/// C principal form of a 2 x 2 covariance.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionPrincipal2<T> {
+    /// Larger variance in L^2.
+    pub var_major: T,
+    /// Smaller variance in L^2.
+    pub var_minor: T,
+    /// Major axis angle in radians.
+    pub angle: T,
+}
+/// C maximum probability and its scale factor.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionPcMax<T> {
+    /// Probability, dimensionless.
+    pub pc: T,
+    /// Covariance scale factor, dimensionless.
+    pub k: T,
+}
 macro_rules! copy {
     ($from:ident => $to:ident, $($field:ident),+) => {
         impl<T> From<$from<T>> for $to<T> {
@@ -213,6 +256,10 @@ copy!(RmConjunctionCov3 => Cov3, xx, xy, xz, yy, yz, zz);
 copy!(Cov3 => RmConjunctionCov3, xx, xy, xz, yy, yz, zz);
 copy!(Approach => RmConjunctionApproach, t, miss, speed);
 copy!(Frame => RmConjunctionFrame, x, y, z);
+copy!(RmConjunctionEncounter => Encounter, xm, zm, sxx, sxz, szz);
+copy!(Encounter => RmConjunctionEncounter, xm, zm, sxx, sxz, szz);
+copy!(Principal2 => RmConjunctionPrincipal2, var_major, var_minor, angle);
+copy!(PcMax => RmConjunctionPcMax, pc, k);
 
 // Caller guarantees a writable, aligned output unless its matching null flag is true.
 unsafe fn call<T>(
@@ -257,6 +304,9 @@ macro_rules! c_type {
     (Cov3, $t:ty) => { RmConjunctionCov3<$t> };
     (Approach, $t:ty) => { RmConjunctionApproach<$t> };
     (Frame, $t:ty) => { RmConjunctionFrame<$t> };
+    (Encounter, $t:ty) => { RmConjunctionEncounter<$t> };
+    (Principal2, $t:ty) => { RmConjunctionPrincipal2<$t> };
+    (PcMax, $t:ty) => { RmConjunctionPcMax<$t> };
 }
 macro_rules! input_type {
     (Value, $t:ty) => { $t };
@@ -307,6 +357,18 @@ export! { "dimensionless encounter axes.", rm_conjunction_encounter_frame, rm_co
 export! { "dimensionless RTN axes.", rm_conjunction_rtn_frame, rm_conjunction_rtn_frame_f32, approach::rtn_frame, Frame, s: State }
 export! { "inertial covariance in L^2.", rm_conjunction_cov_rtn_to_inertial, rm_conjunction_cov_rtn_to_inertial_f32, approach::cov_rtn_to_inertial, Cov3, s: State, c: Cov3 }
 export! { "RTN covariance in L^2.", rm_conjunction_cov_inertial_to_rtn, rm_conjunction_cov_inertial_to_rtn_f32, approach::cov_inertial_to_rtn, Cov3, s: State, c: Cov3 }
+export! { "encounter plane offsets and covariance in L and L^2.", rm_conjunction_encounter_plane, rm_conjunction_encounter_plane_f32, encounter::encounter_plane, Encounter, s1: State, s2: State, c1: Cov3, c2: Cov3 }
+export! { "principal variances in L^2 and angle in radians.", rm_conjunction_principal_2d, rm_conjunction_principal_2d_f32, gauss2::principal_2d, Principal2, sxx: Value, sxy: Value, syy: Value }
+export! { "squared Mahalanobis distance, dimensionless.", rm_conjunction_mahalanobis_2d, rm_conjunction_mahalanobis_2d_f32, gauss2::mahalanobis_2d, Value, e: Encounter }
+export! { "small-radius probability, dimensionless.", rm_conjunction_pc_small_radius, rm_conjunction_pc_small_radius_f32, gauss2::pc_small_radius, Value, e: Encounter, r: Value }
+export! { "normal probability of an interval, dimensionless.", rm_conjunction_normal_interval, rm_conjunction_normal_interval_f32, normal::normal_interval, Value, lo: Value, hi: Value }
+export! { "normal probability of a centred interval, dimensionless.", rm_conjunction_normal_centred, rm_conjunction_normal_centred_f32, normal::normal_centred, Value, centre: Value, half: Value }
+export! { "Foster collision probability, dimensionless.", rm_conjunction_pc_foster, rm_conjunction_pc_foster_f32, foster::pc_foster, Value, e: Encounter, r: Value }
+export! { "Chan collision probability, dimensionless.", rm_conjunction_pc_chan, rm_conjunction_pc_chan_f32, chan::pc_chan, Value, e: Encounter, r: Value }
+export! { "equal-area square collision probability, dimensionless.", rm_conjunction_pc_equal_area_square, rm_conjunction_pc_equal_area_square_f32, square::pc_equal_area_square, Value, e: Encounter, r: Value }
+export! { "maximum probability and scale, dimensionless.", rm_conjunction_pc_max_small_radius, rm_conjunction_pc_max_small_radius_f32, alfano::pc_max_small_radius, PcMax, e: Encounter, r: Value }
+export! { "apsis gap in L.", rm_conjunction_apsis_gap, rm_conjunction_apsis_gap_f32, screen::apsis_gap, Value, a1: Value, e1: Value, a2: Value, e2: Value }
+export! { "encounter duration in t.", rm_conjunction_encounter_duration, rm_conjunction_encounter_duration_f32, screen::encounter_duration, Value, miss: Value, speed: Value, d: Value }
 
 /// The low byte of a full status code.
 #[must_use]
@@ -624,6 +686,140 @@ mod tests {
     }
     suite! { double, f64, rm_conjunction_closest_approach, rm_conjunction_encounter_frame, rm_conjunction_rtn_frame, rm_conjunction_cov_rtn_to_inertial, rm_conjunction_cov_inertial_to_rtn, 8 }
     suite! { single, f32, rm_conjunction_closest_approach_f32, rm_conjunction_encounter_frame_f32, rm_conjunction_rtn_frame_f32, rm_conjunction_cov_rtn_to_inertial_f32, rm_conjunction_cov_inertial_to_rtn_f32, 4 }
+    macro_rules! bits2 {
+        ($a:ident, $b:ident, Value) => { assert_eq!($a.to_bits(), $b.to_bits()); };
+        ($a:ident, $b:ident, Encounter) => { bits!($a, $b; xm, zm, sxx, sxz, szz); };
+        ($a:ident, $b:ident, Principal2) => { bits!($a, $b; var_major, var_minor, angle); };
+        ($a:ident, $b:ident, PcMax) => { bits!($a, $b; pc, k); };
+    }
+    macro_rules! same {
+        ($f:ident, $kind:ident, $marker:expr, $expected:expr; $($a:expr),+) => {{
+            let mut out = $marker;
+            assert_eq!(invoke!($f($($a),+, &raw mut out)), 0);
+            let expected = $expected?;
+            bits2!(out, expected, $kind);
+        }};
+    }
+    macro_rules! codes {
+        ($f:ident, $kind:ident, $marker:expr; $($code:expr => ($($a:expr),+)),+ $(,)?) => {{
+            let marker = $marker;
+            let mut out = marker;
+            $( assert_eq!(invoke!($f($($a),+, &raw mut out)), $code); bits2!(out, marker, $kind); )+
+        }};
+    }
+    macro_rules! suite2 {
+        ($module:ident, $t:ty, $n:expr; $plane:ident, $princ:ident, $mah:ident, $small:ident, $interval:ident, $centred:ident, $foster:ident, $chan:ident, $square:ident, $pcmax:ident, $gap:ident, $dur:ident) => {
+            mod $module {
+                use super::*;
+                type T = $t;
+                type CS = RmConjunctionState<T>;
+                type CC = RmConjunctionCov3<T>;
+                type CE = RmConjunctionEncounter<T>;
+                const A1: CS = CS { r: [0.0; 3], v: [0.0; 3] };
+                const A2: CS = CS { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
+                const I: CC = CC { xx: 1.0, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+                const B: CC = CC { xy: 2.0, ..I };
+                const E: CE = CE { xm: 3.0, zm: 0.0, sxx: 9.0, sxz: 0.0, szz: 1.0 };
+                const F: CE = CE { xm: 0.5, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+                const G: CE = CE { xm: 1.0, zm: 0.5, sxx: 4.0, sxz: 0.5, szz: 1.0 };
+                const Z: CE = CE { xm: 0.0, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+                const M: T = 41.0;
+                const NE: CE = CE { xm: M, zm: M, sxx: M, sxz: M, szz: M };
+                #[test]
+                fn values() -> Result<(), Error> {
+                    same!($plane, Encounter, NE, encounter::encounter_plane::<T>(A1.into(), A2.into(), I.into(), I.into()); &A1, &A2, &I, &I);
+                    same!($princ, Principal2, RmConjunctionPrincipal2 { var_major: M, var_minor: M, angle: M }, gauss2::principal_2d::<T>(2.0, 0.5, 1.0); 2.0, 0.5, 1.0);
+                    same!($mah, Value, M, gauss2::mahalanobis_2d::<T>(E.into()); &E);
+                    same!($small, Value, M, gauss2::pc_small_radius::<T>(E.into(), 0.1); &E, 0.1);
+                    same!($interval, Value, M, normal::normal_interval::<T>(-1.0, 1.0); -1.0, 1.0);
+                    same!($interval, Value, M, normal::normal_interval::<T>(T::NEG_INFINITY, 0.0); T::NEG_INFINITY, 0.0);
+                    same!($centred, Value, M, normal::normal_centred::<T>(0.5, 1.0); 0.5, 1.0);
+                    for c in [&F, &G] {
+                        same!($foster, Value, M, foster::pc_foster::<T>((*c).into(), 0.3); c, 0.3);
+                        same!($chan, Value, M, chan::pc_chan::<T>((*c).into(), 0.3); c, 0.3);
+                        same!($square, Value, M, square::pc_equal_area_square::<T>((*c).into(), 0.3); c, 0.3);
+                    }
+                    same!($pcmax, PcMax, RmConjunctionPcMax { pc: M, k: M }, alfano::pc_max_small_radius::<T>(G.into(), 0.1); &G, 0.1);
+                    same!($gap, Value, M, screen::apsis_gap::<T>(7000.0, 0.001, 7100.0, 0.01); 7000.0, 0.001, 7100.0, 0.01);
+                    same!($dur, Value, M, screen::encounter_duration::<T>(0.1, 7.0, 1.0); 0.1, 7.0, 1.0);
+                    Ok(())
+                }
+                #[test]
+                fn status_codes() {
+                    let zero = CE { sxx: 0.0, ..E };
+                    let flat = CE { xm: 1.0, sxz: 1.0, ..Z };
+                    codes!($plane, Encounter, NE; 769 => (&A1, &A2, &B, &I), 1025 => (&A1, &A2, &I, &B), 772 => (&A1, &A2, ptr::null::<CC>(), &I), 1028 => (&A1, &A2, &I, ptr::null::<CC>()));
+                    codes!($princ, Principal2, RmConjunctionPrincipal2 { var_major: M, var_minor: M, angle: M }; 513 => (1.0, 2.0, 1.0));
+                    codes!($mah, Value, M; 257 => (&flat), 260 => (ptr::null::<CE>()));
+                    codes!($chan, Value, M; 257 => (&zero, 0.3));
+                    codes!($small, Value, M; 513 => (&E, 0.0));
+                    codes!($foster, Value, M; 513 => (&E, 0.0));
+                    codes!($square, Value, M; 513 => (&E, 0.0));
+                    codes!($pcmax, PcMax, RmConjunctionPcMax { pc: M, k: M }; 2 => (&Z, 0.1));
+                    codes!($interval, Value, M; 513 => (1.0, -1.0), 257 => (T::NAN, 0.0));
+                    codes!($centred, Value, M; 513 => (0.0, -1.0));
+                    codes!($gap, Value, M; 513 => (7000.0, 1.0, 7100.0, 0.01));
+                    codes!($dur, Value, M; 513 => (0.1, 0.0, 1.0));
+                }
+                #[test]
+                fn null_pointers() {
+                    let mut e = NE;
+                    let mut p = RmConjunctionPrincipal2 { var_major: M, var_minor: M, angle: M };
+                    let mut v = M;
+                    assert_eq!(invoke!($plane(&A1, &A2, &I, &I, ptr::null_mut::<CE>())), 1284);
+                    assert_eq!(invoke!($plane(&A1, &A2, ptr::null::<CC>(), &I, &raw mut e)), 772);
+                    assert_eq!(invoke!($princ(1.0, 0.0, 1.0, ptr::null_mut::<RmConjunctionPrincipal2<T>>())), 1028);
+                    assert_eq!(invoke!($princ(1.0, 0.0, 1.0, &raw mut p)), 0);
+                    assert_eq!(invoke!($mah(ptr::null::<CE>(), &raw mut v)), 260);
+                    assert_eq!(invoke!($mah(&E, ptr::null_mut::<T>())), 516);
+                    assert_eq!(invoke!($small(&E, 0.1, ptr::null_mut::<T>())), 772);
+                    assert_eq!(invoke!($gap(7000.0, 0.001, 7100.0, 0.01, ptr::null_mut::<T>())), 1284);
+                    assert_eq!(e.xm.to_bits(), NE.xm.to_bits());
+                }
+                #[test]
+                fn details_and_layout() {
+                    let zero = CE { sxx: 0.0, ..E };
+                    let mut v = M;
+                    let mut e = NE;
+                    let mut pm = RmConjunctionPcMax { pc: M, k: M };
+                    let mut d = dirty_detail();
+                    assert_eq!(detailed!($chan(&zero, 0.3, &raw mut v, &raw mut d)), 257);
+                    check_detail(d, 257, "sxx", "must be finite and greater than 0");
+                    assert_eq!(detailed!($plane(&A1, &A2, &B, &I, &raw mut e, &raw mut d)), 769);
+                    check_detail(d, 769, "c1", "not a positive semidefinite covariance");
+                    assert_eq!(detailed!($pcmax(&Z, 0.1, &raw mut pm, &raw mut d)), 2);
+                    check_detail(d, 2, "", "zero miss distance has no maximum");
+                    assert_eq!(detailed!($mah(ptr::null::<CE>(), &raw mut v, &raw mut d)), 260);
+                    check_detail(d, 260, "e", "the pointer is null");
+                    assert_eq!(detailed!($chan(&zero, 0.3, &raw mut v, ptr::null_mut())), 257);
+                    assert_eq!(detailed!($pcmax(&Z, 0.1, &raw mut pm, ptr::null_mut())), 2);
+                    assert_eq!(size_of::<CE>(), 5 * $n);
+                    assert_eq!(offset_of!(CE, szz), 4 * $n);
+                    assert_eq!(size_of::<RmConjunctionPrincipal2<T>>(), 3 * $n);
+                    assert_eq!(offset_of!(RmConjunctionPrincipal2<T>, angle), 2 * $n);
+                    assert_eq!(size_of::<RmConjunctionPcMax<T>>(), 2 * $n);
+                    assert_eq!(offset_of!(RmConjunctionPcMax<T>, k), $n);
+                }
+            }
+        };
+    }
+    suite2! { double2, f64, 8; rm_conjunction_encounter_plane, rm_conjunction_principal_2d, rm_conjunction_mahalanobis_2d, rm_conjunction_pc_small_radius, rm_conjunction_normal_interval, rm_conjunction_normal_centred, rm_conjunction_pc_foster, rm_conjunction_pc_chan, rm_conjunction_pc_equal_area_square, rm_conjunction_pc_max_small_radius, rm_conjunction_apsis_gap, rm_conjunction_encounter_duration }
+    suite2! { single2, f32, 4; rm_conjunction_encounter_plane_f32, rm_conjunction_principal_2d_f32, rm_conjunction_mahalanobis_2d_f32, rm_conjunction_pc_small_radius_f32, rm_conjunction_normal_interval_f32, rm_conjunction_normal_centred_f32, rm_conjunction_pc_foster_f32, rm_conjunction_pc_chan_f32, rm_conjunction_pc_equal_area_square_f32, rm_conjunction_pc_max_small_radius_f32, rm_conjunction_apsis_gap_f32, rm_conjunction_encounter_duration_f32 }
+    #[test]
+    fn field_position_rule() {
+        let e = Error::InvalidInput {
+            name: "sxz",
+            reason: "x",
+        };
+        assert_eq!(error_code(&e, &["e", "r", "out"]), 257);
+        assert_eq!(fault_of(&e, &["e", "r", "out"]).detail().code, 257);
+        assert_eq!(error_code(&e, &["sxz", "e", "out"]), 257);
+        let other = Error::InvalidInput {
+            name: "other",
+            reason: "x",
+        };
+        assert_eq!(error_code(&other, &["e", "r", "out"]), 1);
+    }
     #[test]
     fn status_and_version() {
         for (code, name) in [
