@@ -5,3 +5,4 @@ Run focused Go tests and the project gate; leave commits to the launcher.
 - 2026-12-02T17:48:45Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-64cc552bb1d14affb06f17dfe153a6f4.md.
 Read Rust formulas, replay rules and Go helpers; wrote replay adapters and all requested property/input tests before implementation. Focused baseline run started; next implement the missing functions.
 Baseline focused tests failed because Principal2d, Mahalanobis2d and PcSmallRadius did not exist. Implemented the Rust operation order with explicit product rounding; running race-enabled replays and mutation guards next.
+All 135 f64 and 133 f32 fixture rows passed with exact error counts; worst error was below 0.45 eps*scale. Both 1+1e-6 and 1+2^-40 mutation injections were rejected, with the original functions intact. Go lint reported zero issues; move lint cache to writable /tmp for the full gate.
