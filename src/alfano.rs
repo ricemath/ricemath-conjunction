@@ -288,7 +288,9 @@ fn lambert_u<T: Float>(ratio: T, lower: bool) -> Result<T, Error> {
         }
         u = next;
     }
-    Err(Error::NoConvergence { reason: "Lambert W iteration did not converge" })
+    Err(Error::NoConvergence {
+        reason: "Lambert W iteration did not converge",
+    })
 }
 
 /// The ordered scales `[k_low, k_high]` where the small-radius Pc equals a threshold.
@@ -319,15 +321,15 @@ fn lambert_u<T: Float>(ratio: T, lower: bool) -> Result<T, Error> {
 ///
 /// - [`pc_small_radius_scaled`]: probability at either endpoint.
 /// - [`pc_max_small_radius`]: maximum and its scale.
-pub fn pc_dilution_scales<T: Float>(
-    e: Encounter<T>, r: T, threshold: T,
-) -> Result<[T; 2], Error> {
+pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
     check_positive("threshold", threshold)?;
     let maximum = pc_max_small_radius(e, r)?;
     if threshold > maximum.pc {
-        return Err(no_value("threshold exceeds the maximum small-radius probability"));
+        return Err(no_value(
+            "threshold exceeds the maximum small-radius probability",
+        ));
     }
     if threshold == maximum.pc {
         return Ok([maximum.k, maximum.k]);
