@@ -85,7 +85,7 @@ func NormalUpperTail[T Float](x T) (T, error) {
 // threshold. InvalidInputError names q unless 0<q<1; NoValueError reports
 // failure to converge in eight Halley steps or a nonfinite result.
 func NormalUpperQuantile[T Float](q T) (T, error) {
-	if !(q > 0 && q < 1) {
+	if isNaN(q) || q <= 0 || q >= 1 {
 		return 0, &InvalidInputError{Name: "q", Reason: "must be strictly between 0 and 1"}
 	}
 	if q == T(0.5) {
@@ -120,7 +120,7 @@ func NormalUpperQuantile[T Float](q T) (T, error) {
 // standard normal coordinates. InvalidInputError names p unless 0<p<1;
 // NoValueError reports a nonfinite result or failure of the eight-step iteration.
 func NormalQuantile[T Float](p T) (T, error) {
-	if !(p > 0 && p < 1) {
+	if isNaN(p) || p <= 0 || p >= 1 {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be strictly between 0 and 1"}
 	}
 	if p == T(0.5) {

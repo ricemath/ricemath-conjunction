@@ -53,33 +53,37 @@ func quantileReplay[T Float](t *testing.T) {
 			continue
 		}
 		counts[name]++
-		scale, _, parseErr := fixture.Float(cell("scale"))
-		check(t, parseErr == nil, parseErr)
-		k, _, parseErr := fixture.Float(cell("k"))
-		check(t, parseErr == nil, parseErr)
-		near := must[float64](t)(quantileEvaluate(name, values[0]))
-		rounding := math.SmallestNonzeroFloat64 * 0.5
-		if is32[T]() {
-			rounding = float64(math.SmallestNonzeroFloat32) * 0.5
-		}
-		bound := k * float64(epsilon[T]()) * scale
-		check(t, math.Abs(float64(y)-near) <= bound+rounding+64*0x1p-52*scale, y, near)
-		if name != "normal_upper_tail" {
-			var roundtrip T
-			if name == "normal_quantile" {
-				roundtrip = must[T](t)(NormalInterval(T(math.Inf(-1)), y))
-			} else {
-				roundtrip = must[T](t)(NormalUpperTail(y))
-			}
-			density := math.Exp(-float64(y)*float64(y)/2) / math.Sqrt(2*math.Pi)
-			bound := 64 * float64(epsilon[T]()) * (float64(a) + math.Abs(float64(y))*density)
-			check(t, math.Abs(float64(roundtrip)-float64(a)) <= bound, name, a, y, roundtrip, bound)
-		}
+		quantileProperties(t, name, a, y, values[0], cell)
 	}
 	t.Logf("quantile%s: %+v", suffix, report)
 	check(t, report.Rows == want, report)
 	for _, name := range []string{"normal_upper_tail", "normal_upper_quantile", "normal_quantile"} {
 		check(t, counts[name] >= 25, name, counts)
+	}
+}
+
+func quantileProperties[T Float](t *testing.T, name string, a, y T, input float64, cell func(string) string) {
+	scale, _, parseErr := fixture.Float(cell("scale"))
+	check(t, parseErr == nil, parseErr)
+	k, _, parseErr := fixture.Float(cell("k"))
+	check(t, parseErr == nil, parseErr)
+	near := must[float64](t)(quantileEvaluate(name, input))
+	rounding := math.SmallestNonzeroFloat64 * 0.5
+	if is32[T]() {
+		rounding = float64(math.SmallestNonzeroFloat32) * 0.5
+	}
+	bound := k * float64(epsilon[T]()) * scale
+	check(t, math.Abs(float64(y)-near) <= bound+rounding+64*0x1p-52*scale, y, near)
+	if name != "normal_upper_tail" {
+		var roundtrip T
+		if name == "normal_quantile" {
+			roundtrip = must[T](t)(NormalInterval(T(math.Inf(-1)), y))
+		} else {
+			roundtrip = must[T](t)(NormalUpperTail(y))
+		}
+		density := math.Exp(-float64(y)*float64(y)/2) / math.Sqrt(2*math.Pi)
+		bound := 64 * float64(epsilon[T]()) * (float64(a) + math.Abs(float64(y))*density)
+		check(t, math.Abs(float64(roundtrip)-float64(a)) <= bound, name, a, y, roundtrip, bound)
 	}
 }
 
