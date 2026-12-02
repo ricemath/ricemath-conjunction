@@ -116,6 +116,8 @@ The C library exposes 17 functions in f64 and f32 with the bits of the Rust resu
 `unsafe` is only at the C boundary; the library is not published.
 See [the C API guide](docs/c-api.md) for build, link and call examples.
 
+A pure Go port of every function is in `go/` (package `conjunction`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
