@@ -1,0 +1,138 @@
+package conjunction
+
+import (
+	"errors"
+	"math"
+	"testing"
+
+	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+)
+
+func must[V any](t *testing.T) func(V, error) V {
+	return func(v V, err error) V {
+		t.Helper()
+		check(t, err == nil, err)
+		return v
+	}
+}
+
+func check(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
+	}
+}
+
+func relative[T Float](t *testing.T, a, b, ulps T) {
+	t.Helper()
+	check(t, isFinite(a) && abs(a-b) <= ulps*epsilon[T]()*abs(b), a, b)
+}
+
+func alfanoEvaluate[T Float](name, field string, a []T) (T, error) {
+	e := Encounter[T]{a[0], a[1], a[2], a[3], a[4]}
+	maxima := map[string]func(Encounter[T], T) (PcMax[T], error){"pc_max_small_radius": PcMaxSmallRadius[T], "pc_max_major_axis": PcMaxMajorAxis[T], "pc_max_orientation_scale": PcMaxOrientationScale[T]}
+	if f := maxima[name]; f != nil {
+		p, err := f(e, a[5])
+		return map[string]T{"pc": p.Pc, "k": p.K}[field], err
+	}
+	switch name {
+	case "pc_chan":
+		return PcChan(e, a[5])
+	case "pc_small_radius_scaled":
+		return PcSmallRadiusScaled(e, a[5], a[6])
+	}
+	pairs := map[string]func() ([2]T, error){
+		"pc_orientation_bounds": func() ([2]T, error) { return PcOrientationBounds(e, a[5]) },
+		"pc_dilution_scales":    func() ([2]T, error) { return PcDilutionScales(e, a[5], a[6]) },
+	}
+	pair, err := pairs[name]()
+	return map[string]T{"min": pair[0], "low": pair[0], "max": pair[1], "high": pair[1]}[field], err
+}
+
+func probabilityReplay[T Float](t *testing.T) {
+	suffix, counts := ".tsv", []int{97, 56, 290}
+	if is32[T]() {
+		suffix, counts = "_f32.tsv", []int{95, 56, 273}
+	}
+	for i, path := range []string{"fixtures/values", "data/pc_dilution", "data/pc_shape"} {
+		table, err := fixture.Read("../tests/" + path + suffix)
+		check(t, err == nil, err)
+		report := replayReport{}
+		for _, row := range table.Rows {
+			cell := func(col string) string { return row[table.Col(col)] }
+			name := cell("function")
+			if i == 0 && name != "pc_max_small_radius" && name != "pc_chan" {
+				continue
+			}
+			values, err := fixture.Floats(cell("args"), " ")
+			check(t, err == nil, err)
+			a := make([]T, len(values))
+			for j, v := range values {
+				a[j] = T(v)
+			}
+			y, err := alfanoEvaluate(name, cell("variant"), a)
+			report.Rows++
+			failures := checkReplayRow(cell, float64(y), err, name+cell("args"), float64(epsilon[T]()), &report)
+			check(t, len(failures) == 0, failures)
+			if err == nil && name == "pc_chan" {
+				check(t, y >= 0 && y <= 1, y)
+				q := must[float64](t)(alfanoEvaluate(name, cell("variant"), values))
+				check(t, q <= 1e-20 || math.Abs(float64(y)-q) <= 1e-3*q, y, q)
+			}
+		}
+		t.Logf("%s%s: %+v", path, suffix, report)
+		check(t, report.Rows == counts[i], report)
+	}
+	alfanoProperties[T](t)
+}
+func TestPcChanPcMaxSmallRadiusReplayF64(t *testing.T) { probabilityReplay[float64](t) }
+func TestPcChanPcMaxSmallRadiusReplayF32(t *testing.T) { probabilityReplay[float32](t) }
+func dilutionEndpoints[T Float](t *testing.T, e Encounter[T], r, threshold, ulps T) [2]T {
+	pair := must[[2]T](t)(PcDilutionScales(e, r, threshold))
+	m := must[PcMax[T]](t)(PcMaxSmallRadius(e, r))
+	check(t, pair[0] <= m.K && pair[1] >= m.K, pair, m)
+	for _, k := range pair {
+		relative(t, must[T](t)(PcSmallRadiusScaled(e, r, k)), threshold, ulps)
+	}
+	return pair
+}
+
+func alfanoProperties[T Float](t *testing.T) {
+	for _, e := range []Encounter[T]{{3, 4, 1, 0, 1}, {2, 1, 4, 1, 2}, {1, -2, 1, -0.5, 2}, {1, 1, 100, 0, 25}, {10, 1, 1, 0.5, 4}} {
+		p := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.01)))
+		doubled := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.02)))
+		check(t, math.Float64bits(float64(doubled.Pc)) == math.Float64bits(float64(4*p.Pc)) && doubled.K == p.K, p, doubled)
+
+		for _, s := range []T{1, p.K / 2, p.K * 2, 0.25, 1.5, 3, 10} {
+			scaled := Encounter[T]{e.Xm, e.Zm, s * s * e.Sxx, s * s * e.Sxz, s * s * e.Szz}
+			v := must[PcMax[T]](t)(PcMaxSmallRadius(scaled, T(0.01)))
+			check(t, must[T](t)(PcSmallRadius(scaled, T(0.01))) <= p.Pc, p, s)
+			relative(t, v.Pc, p.Pc, 64)
+			relative(t, v.K, p.K/s, 64)
+		}
+	}
+	e := Encounter[T]{2, 1, 4, 0.5, 2}
+	m := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.1)))
+	relative(t, must[T](t)(PcSmallRadiusScaled(e, T(0.1), T(1))), must[T](t)(PcSmallRadius(e, T(0.1))), 64)
+	previous := [2]T{m.K, m.K}
+	for _, d := range []T{2, 10, 100, 1000} {
+		pair := dilutionEndpoints(t, e, T(0.1), m.Pc/d, 64)
+		check(t, pair[0] < previous[0] && pair[1] > previous[1], pair, previous)
+		previous = pair
+	}
+	check(t, dilutionEndpoints(t, e, T(0.1), m.Pc, 64) == [2]T{m.K, m.K}, m)
+	dilutionEndpoints(t, e, T(0.1), m.Pc*(1-epsilon[T]()), 64)
+	thresholds := []float64{1e-12, 1e-100, 1e-280}
+	if is32[T]() {
+		thresholds = []float64{1e-12, 1e-25}
+	}
+	for _, threshold := range thresholds {
+		dilutionEndpoints(t, e, T(0.1), T(threshold), 2048)
+	}
+	limit, tiny := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
+	if is32[T]() {
+		limit, tiny = math.MaxFloat32, float64(math.Float32frombits(0x00800000))
+	}
+	_, err := PcSmallRadiusScaled(e, T(limit), T(tiny))
+	check(t, errors.Is(err, ErrNoValue), err)
+}
