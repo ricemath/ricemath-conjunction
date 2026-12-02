@@ -5,3 +5,4 @@ Consolidated fixture replay and assertion helpers; preserving property cases whi
 - 2026-12-02T18:26:05Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-e694bd9b28ca4dea9e5e9c265ccbad9c.md, go/alfano.go, go/alfano_test.go, go/chan.go, go/chan_test.go.
 Focused race tests passed with all 867 fixture rows. Reducing redundant validation coverage through fixture replay and sharing the shape maximum implementation.
 Focused tests pass. Combined shape properties with the generic maximum tests; the full gate is running while the final budget reduction continues.
+Gate reached Go static analysis, blocked by a read-only staticcheck cache. Will rerun with XDG_CACHE_HOME in /tmp; fixture replays retain generated input error checks.

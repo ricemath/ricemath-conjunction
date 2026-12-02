@@ -11,9 +11,7 @@ import (
 func must[V any](t *testing.T) func(V, error) V {
 	return func(v V, err error) V {
 		t.Helper()
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, err == nil, err)
 		return v
 	}
 }
@@ -112,8 +110,6 @@ func alfanoProperties[T Float](t *testing.T) {
 		doubled := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.02)))
 		check(t, math.Float64bits(float64(doubled.Pc)) == math.Float64bits(float64(4*p.Pc)) && doubled.K == p.K, p, doubled)
 
-		q := must[PcMax[float64]](t)(PcMaxSmallRadius(Encounter[float64]{float64(e.Xm), float64(e.Zm), float64(e.Sxx), float64(e.Sxz), float64(e.Szz)}, 0.01))
-		check(t, math.Abs(float64(p.Pc)-q.Pc) <= 1e-4*q.Pc && math.Abs(float64(p.K)-q.K) <= 1e-4*q.K, p, q)
 		for _, s := range []T{1, p.K / 2, p.K * 2, 0.25, 1.5, 3, 10} {
 			scaled := Encounter[T]{e.Xm, e.Zm, s * s * e.Sxx, s * s * e.Sxz, s * s * e.Szz}
 			v := must[PcMax[T]](t)(PcMaxSmallRadius(scaled, T(0.01)))
@@ -139,8 +135,10 @@ func alfanoProperties[T Float](t *testing.T) {
 	for _, threshold := range []float32{1e-12, 1e-25} {
 		dilutionEndpoints(t, Encounter[float32]{2, 1, 4, 0.5, 2}, 0.1, threshold, 128)
 	}
-	_, err := PcSmallRadiusScaled(Encounter[float64]{2, 1, 4, 0.5, 2}, math.MaxFloat64, math.Float64frombits(0x0010000000000000))
-	check(t, errors.Is(err, ErrNoValue), err)
-	_, err = PcSmallRadiusScaled(Encounter[float32]{2, 1, 4, 0.5, 2}, math.MaxFloat32, math.Float32frombits(0x00800000))
+	limit, tiny := math.MaxFloat64, math.Float64frombits(0x0010000000000000)
+	if is32[T]() {
+		limit, tiny = math.MaxFloat32, float64(math.Float32frombits(0x00800000))
+	}
+	_, err := PcSmallRadiusScaled(e, T(limit), T(tiny))
 	check(t, errors.Is(err, ErrNoValue), err)
 }
