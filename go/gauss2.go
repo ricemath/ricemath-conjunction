@@ -44,9 +44,9 @@ func Principal2d[T Float](sxx, sxy, syy T) (Principal2[T], error) {
 
 // Mahalanobis2d returns sqrt(m^T C^-1 m), the dimensionless distance of the
 // encounter mean m=(Xm,Zm), in L, under covariance C, in L^2. It uses Cholesky
-// coordinates and hypot. InvalidInputError names the first invalid field in
-// Xm,Zm,Sxx,Sxz,Szz order, or sxz for a nonpositive determinant. Variances must
-// be positive and all fields finite. NoValueError means a nonfinite result.
+// coordinates and hypot. InvalidInputError checks finite Xm,Zm,Sxx,Sxz,Szz
+// in order, positive variances, then positive determinant (sxz on failure).
+// NoValueError means a nonfinite result.
 func Mahalanobis2d[T Float](e Encounter[T]) (T, error) {
 	if err := checkEncounter(&e); err != nil {
 		return 0, err

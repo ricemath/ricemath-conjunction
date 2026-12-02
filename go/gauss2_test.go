@@ -101,13 +101,10 @@ func TestPrincipal2dRules(t *testing.T) {
 	if err != nil || math.Float32bits(z.VarMajor)|math.Float32bits(z.VarMinor)|math.Float32bits(z.Angle) != 0 {
 		t.Fatalf("%+v: %v", z, err)
 	}
-	for _, tc := range []struct {
-		a    [3]float64
-		name string
-	}{{[3]float64{1, 2, 1}, "sxy"}, {[3]float64{-1, 0, 1}, "sxx"}} {
-		_, err := Principal2d(tc.a[0], tc.a[1], tc.a[2])
-		requireInput(t, err, tc.name)
-	}
+	_, err = Principal2d[float64](1, 2, 1)
+	requireInput(t, err, "sxy")
+	_, err = Principal2d[float64](-1, 0, 1)
+	requireInput(t, err, "sxx")
 }
 
 func requireInput(t *testing.T, err error, name string) {
