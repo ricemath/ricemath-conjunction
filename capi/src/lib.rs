@@ -4,7 +4,8 @@
 use core::ffi::c_char;
 use ricemath_conjunction::{Approach, Cov3, Error, Frame, State, approach};
 
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+// Standalone no_std C artifacts supply their own panic handler and require panic=abort.
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
     loop {
@@ -469,10 +470,13 @@ mod tests {
                 value,
             );
         }
-        let reason = "é".repeat(64);
+        let reason = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé";
         let mut buffer = [0; 128];
-        copy_text(&mut buffer, &reason);
-        text(buffer, &"é".repeat(63));
+        copy_text(&mut buffer, reason);
+        text(
+            buffer,
+            "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        );
     }
     macro_rules! detailed {
         ($f:ident($($a:expr),* $(,)?)) => {{
