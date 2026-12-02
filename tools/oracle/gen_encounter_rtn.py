@@ -56,6 +56,13 @@ def evaluate(*args: float, name: str,
             out = [*(f1 @ dr), *(f1 @ dv)]
         return dict(zip(FIELDS[name], out, strict=True))
 
+    return mirror(*args, name=name, dtype=dtype, frames=frames)
+
+
+def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64],
+           frames: list[np.ndarray]) -> dict:
+    """NumPy mirror, including f32 intermediate rounding for bound calibration."""
+    f1 = frames[0]
     a = np.array(args, dtype=dtype)
     dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
     if name == "relative_state_rtn":
@@ -63,7 +70,7 @@ def evaluate(*args: float, name: str,
     else:
         speed = np.linalg.norm(dv)
         if speed == 0:
-            raise fm.NoValueError
+            raise gen.fm.NoValueError
         y = dv/speed
         if name == "miss_vector_rtn":
             t = -np.dot(dr, y)/speed
