@@ -7,3 +7,5 @@ Initial tests failed on missing wrappers as expected. Static library built; runn
 Fixed Go 1.24 compatibility in concurrency test and exhaustive reflection lint; lint cache redirected to writable /tmp.
 Agreement and 8-goroutine race tests pass (0.11 s and <0.01 s). Strengthened row coverage and removed benchmark boxing before recording timings.
 Focused lint clean. Benchmarks recorded: closest Go/cgo 135.9/361.4 ns, principal Go/cgo 19.00/209.3 ns. Updated docs; running full gate.
+Commit summary data: equal-bit successful rows values f64=391, values f32=387, RTN f64=432, RTN f32=399 (totals 823 and 786). All oracle and pairwise bounds pass.
+Full gate reached Go lint; staticcheck could not write its default cache. Rerunning unchanged gate with XDG_CACHE_HOME in /tmp.
