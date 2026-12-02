@@ -208,51 +208,30 @@ reason: the relative velocity is zero
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-conjunction-rust/go/cgo`
-(package name `conjunctioncgo`) returns the Rust results through the C library.
-Build the static library from the repository root before building a cgo client:
+Import `github.com/ricemath/ricemath-conjunction-rust/go/cgo` as `conjunctioncgo`.
+It requires cgo and a C compiler. Build the static library from the repository root first:
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi
 ```
 
-Then import the package:
+The package links `target/release/libricemath_conjunction_capi.a` and returns Rust results
+through the C library. Its callable bindings cover all 17 C computing functions in float64
+and with the suffix `F32` in float32, using the pure Go structs and error types.
+The package doc lists the 13 pure Go only functions. Every call owns its error record;
+`CGO_ENABLED=0` builds only package documentation. Agreement tests replay both precisions'
+value and RTN fixtures against their oracles and check eight concurrent callers.
 
-```go
-import conjunctioncgo "github.com/ricemath/ricemath-conjunction-rust/go/cgo"
-```
-
-It requires cgo and a C compiler, and links the static library at
-`target/release/libricemath_conjunction_capi.a`. Inputs and results use the
-pure Go package's types. For example, call `conjunctioncgo.ClosestApproach(s1, s2)`
-with `conjunction.State[float64]` values. The 17 computing functions in the
-C header are available with their pure Go names for `float64` and with an
-`F32` suffix for `float32`. The 13 functions without a C entry point remain
-pure Go only; the cgo package documentation lists them.
-
-Each call owns its error detail record. Errors use the same concrete types,
-input names, and `errors.Is` categories as the pure Go package. No error state
-is shared between calls. With `CGO_ENABLED=0`, only the cgo package's
-documentation is built; use the pure Go functions for those builds.
-
-Agreement tests replay every applicable row of `values.tsv` and
-`values_f32.tsv`, plus `data/rtn.tsv` and `data/rtn_f32.tsv` for the three RTN
-functions. Both implementations must meet each oracle tolerance, and their
-difference must be at most twice that bound. Tests report equal-bit row counts
-and check concurrent valid and invalid calls with eight goroutines.
-
-One benchmark run with `go test -run '^$' -bench . -benchtime 1s ./cgo/`
-from `go/`, on Intel(R) Xeon(R) CPU @ 2.80GHz, gave:
+One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`,
+on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| ClosestApproachGo | 135.9 |
-| ClosestApproachCgo | 361.4 |
-| Principal2dGo | 19.00 |
-| Principal2dCgo | 209.3 |
+| ClosestApproachGo | 150.3 |
+| ClosestApproachCgo | 497.0 |
+| Principal2dGo | 19.91 |
+| Principal2dCgo | 369.6 |
 
-The benchmarks use the first successful fixture inputs for each function and
-exclude fixture loading from the measured time. These timings describe this
-run, not a performance guarantee. Choose pure Go by default for portability,
-a simpler build, and lower call overhead in these examples. Choose cgo when
-you need the Rust results exactly and can build and link the static library.
+Benchmarks use each function's first good fixture row and exclude fixture loading.
+Choose pure Go by default for portability and lower call overhead; choose cgo for exact
+Rust results when you can build and link the static library. Timings describe this run only.

@@ -81,7 +81,7 @@ func evaluate(f any, a []float64, field string) (float64, error) {
 	if v.Kind() == reflect.Struct {
 		// Fixture field spellings match Go fields after removing underscores and case.
 		name := strings.ReplaceAll(field, "_", "")
-		if len(name) == 2 && strings.Contains("xyz", name[:1]) {
+		if len(field) == 3 && field[1] == '_' {
 			v = v.FieldByName(strings.ToUpper(name[:1])).Index(strings.Index("xyz", name[1:]))
 		} else {
 			v = v.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, name) })
