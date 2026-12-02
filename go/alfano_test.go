@@ -110,7 +110,7 @@ func alfanoProperties[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if doubled.Pc != 4*p.Pc || doubled.K != p.K {
+		if math.Float64bits(float64(doubled.Pc)) != math.Float64bits(float64(4*p.Pc)) || math.Float64bits(float64(doubled.K)) != math.Float64bits(float64(p.K)) {
 			t.Fatal("doubled radius", p, doubled)
 		}
 		for _, s := range []T{1, p.K / 2, p.K * 2} {
@@ -210,10 +210,19 @@ func dilutionProperties[T Float](t *testing.T) {
 		previous = pair
 	}
 	pair := dilutionEndpoints(t, e, T(0.1), m.Pc, T(64))
-	if pair[0] != m.K || pair[1] != m.K {
+	if math.Float64bits(float64(pair[0])) != math.Float64bits(float64(m.K)) || math.Float64bits(float64(pair[1])) != math.Float64bits(float64(m.K)) {
 		t.Fatal("coincident endpoints")
 	}
 	dilutionEndpoints(t, e, T(0.1), m.Pc*(1-epsilon[T]()), T(64))
+}
+
+func dilutionErrors[T Float](t *testing.T) {
+	t.Helper()
+	e := Encounter[T]{2, 1, 4, 0.5, 2}
+	m, err := PcMaxSmallRadius(e, T(0.1))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		_, err := PcSmallRadiusScaled(e, T(0.1), bad)
 		requireInput(t, err, "k")
@@ -240,8 +249,17 @@ func dilutionProperties[T Float](t *testing.T) {
 	_, err = PcSmallRadiusScaled(e, T(0), T(0))
 	requireInput(t, err, "xm")
 }
-func TestPcDilutionScalesPropertiesF64(t *testing.T) { dilutionProperties[float64](t) }
-func TestPcDilutionScalesPropertiesF32(t *testing.T) { dilutionProperties[float32](t) }
+
+func TestPcDilutionScalesPropertiesF64(t *testing.T) {
+	dilutionProperties[float64](t)
+	dilutionErrors[float64](t)
+}
+
+func TestPcDilutionScalesPropertiesF32(t *testing.T) {
+	dilutionProperties[float32](t)
+	dilutionErrors[float32](t)
+}
+
 func TestPcDilutionScalesTinyThresholds(t *testing.T) {
 	for _, threshold := range []float64{1e-12, 1e-100, 1e-280} {
 		dilutionEndpoints(t, Encounter[float64]{2, 1, 4, 0.5, 2}, 0.1, threshold, 2048)
@@ -319,5 +337,17 @@ func TestPcOrientationBoundsEqualAndZeroMiss(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// Given finite inputs whose scaled radius overflows, evaluation reports NoValue.
+func TestPcSmallRadiusScaledOverflow(t *testing.T) {
+	_, err := PcSmallRadiusScaled(Encounter[float64]{2, 1, 4, 0.5, 2}, math.MaxFloat64, math.Float64frombits(0x0010000000000000))
+	if !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
+	}
+	_, err = PcSmallRadiusScaled(Encounter[float32]{2, 1, 4, 0.5, 2}, math.MaxFloat32, math.Float32frombits(0x00800000))
+	if !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
 	}
 }

@@ -16,7 +16,7 @@ func PcMaxSmallRadius[T Float](e Encounter[T], r T) (PcMax[T], error) {
 	}
 	q := r / d
 	det := T(e.Sxx*e.Szz) - T(e.Sxz*e.Sxz)
-	return pcMaxValue(q*q/(T(math.E)*sqrt(det)), d*T((math.Sqrt2/2)))
+	return pcMaxValue(q*q/(T(math.E)*sqrt(det)), d*T(math.Sqrt2/2))
 }
 
 func checkPcInputs[T Float](e Encounter[T], r T) error {
@@ -115,7 +115,7 @@ func PcMaxOrientationScale[T Float](e Encounter[T], r T) (PcMax[T], error) {
 		return PcMax[T]{}, &NoValueError{Reason: "zero miss distance has no maximum"}
 	}
 	q := r / rho
-	return pcMaxValue(q*q*(s1/s2)/T(math.E), rho/s1*T((math.Sqrt2/2)))
+	return pcMaxValue(q*q*(s1/s2)/T(math.E), rho/s1*T(math.Sqrt2/2))
 }
 
 // PcSmallRadiusScaled returns r^2*exp(-d^2/(2*k^2))/(2*k^2*sqrt(det(C))).
@@ -138,16 +138,17 @@ func PcSmallRadiusScaled[T Float](e Encounter[T], r, k T) (T, error) {
 func lambertU[T Float](ratio, logRatio T, lower bool) (T, error) {
 	delta, b := T(1)-ratio, ratio/T(math.E)
 	var u T
-	if delta < T(0.5) {
+	switch {
+	case delta < T(0.5):
 		p := sqrt(T(2) * delta)
 		if !lower {
 			p = -p
 		}
 		u = T(1) + p + T(p*p)/T(3) + T(11)*p*p*p/T(72)
-	} else if lower {
+	case lower:
 		l := T(1) - logRatio
 		u = l + ln(l)
-	} else {
+	default:
 		u = b
 	}
 	for range 32 {

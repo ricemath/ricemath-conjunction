@@ -34,12 +34,12 @@ func PcChan[T Float](e Encounter[T], r T) (T, error) {
 				return 0, err
 			}
 		} else {
-			upper = upper + exp(-y+T(m*logY)-lnGamma(shape))
+			upper += exp(-y + T(m*logY) - lnGamma(shape))
 			gamma = T(1) - upper
 		}
 		weight := exp(-x + T(m*logX) - lnGamma(shape))
 		term := weight * gamma
-		sum = sum + term
+		sum += term
 		if shape >= T(2)*x && term <= epsilon[T]()*sum/T(2) {
 			p, err := finiteValue(sum)
 			if err != nil {
@@ -55,9 +55,9 @@ func PcChan[T Float](e Encounter[T], r T) (T, error) {
 func chanLowerGamma[T Float](shape, y, logY T) (T, error) {
 	term, sum, denominator := T(1), T(1), shape
 	for range 100_000 {
-		denominator = denominator + T(1)
+		denominator += T(1)
 		term = term * y / denominator
-		sum = sum + term
+		sum += term
 		if term <= epsilon[T]()*sum {
 			factor := exp(-y + T(shape*logY) - lnGamma(shape+T(1)))
 			return finiteValue(factor * sum)
