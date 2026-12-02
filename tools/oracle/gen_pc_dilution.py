@@ -42,9 +42,7 @@ def references(a: list, *, scaled: bool) -> tuple[list, list]:
         bracketed = math.exp(optimize.brentq(
             lambda log_k: 2 * math.log(r) - math.log(2 * det) - 2 * log_k
             - d2 / 2 * math.exp(-2 * log_k) - math.log(t), *bounds, xtol=1e-14))
-        if abs(root - bracketed) > 1e-10 * root:
-            message = "Lambert W and brentq disagree"
-            raise ValueError(message)
+        assert abs(root - bracketed) <= 1e-10 * root, "Lambert W and brentq disagree"
     return oo, roots
 
 
@@ -58,18 +56,15 @@ def mirror(a: list, typ: type, *, scaled: bool) -> list:
     if scaled:
         return [r * r / (two * t * t * det) * np.exp(-d2 / (two * t * t))]
     b = t * d2 * det / (r * r)
-    out = []
-    for lower in (True, False):
-        u = -np.log(b) if lower else b
-        for _ in range(32):
-            ex = np.exp(-u)
-            f, df = u * ex - b, (one - u) * ex
-            step = f / (df - f * (u - two) * ex / (two * df))
-            u -= step
-            if abs(step) <= typ(2) * np.finfo(typ).eps * u:
-                break
-        out.append(np.sqrt(d2 / (two * u)))
-    return out
+    u = np.array([-np.log(b), b], dtype=typ)
+    for _ in range(32):
+        ex = np.exp(-u)
+        f, df = u * ex - b, (one - u) * ex
+        step = f / (df - f * (u - two) * ex / (two * df))
+        u -= step
+        if np.all(abs(step) <= two * np.finfo(typ).eps * u):
+            break
+    return list(np.sqrt(d2 / (two * u)))
 
 
 def cases() -> list:
@@ -116,12 +111,8 @@ def build(date: str, *, f32: bool) -> str:
             k = 16
             while k < 4 * units:
                 k *= 2
-            if not math.isfinite(units) or k > 2**20:
-                message = "unusable mirror bound"
-                raise ValueError(message)
-            if abs(x - float(o)) > 1e-6 * abs(float(o)):
-                message = "route X disagrees with O"
-                raise ValueError(message)
+            assert math.isfinite(units) and k <= 2**20, "unusable mirror bound"
+            assert abs(x - float(o)) <= 1e-6 * abs(float(o)), "route X disagrees with O"
             rows.append([name, "-" if scaled else ["low", "high"][i], args, "-",
                          repr(float(o)), repr(abs(float(o))), str(k), repr(x)])
     header = [

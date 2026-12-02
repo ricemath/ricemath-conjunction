@@ -1,5 +1,4 @@
-//! The maximum probability of collision over a scale factor of the covariance, after Alfano,
-//! for the small-radius probability.
+//! Small-radius collision probability over covariance scales and orientations, after Alfano.
 //!
 //! Specs: `spec/alfano.yaml`, `spec/pc_shape.yaml`, `spec/pc_dilution.yaml`.
 //! With covariance `k^2 C`, `P(k) = r^2 exp(-d^2/(2k^2))/(2k^2 sqrt(det))`.
@@ -13,12 +12,11 @@ use crate::types::{Encounter, PcMax};
 
 /// The maximum small-radius collision probability over covariance scales `k^2 C`.
 /// # Usage
-/// `k` scales standard deviations. Miss coordinates and radius share a length unit;
-/// covariances have squared length units. The approximation can exceed one.
+/// `k` scales standard deviations. Miss and radius use length units, covariance squared length. Pc may exceed one.
 /// # Errors
-/// Checks finite encounter fields, positive variances and determinant, then positive
-/// finite `r`. [`Error::InvalidInput`] names the first invalid field (`sxz` for the
-/// determinant). Zero miss or a nonfinite result gives [`Error::NoValue`].
+/// Checks finite encounter fields, positive variances and determinant, then positive finite `r`.
+/// [`Error::InvalidInput`] names the first invalid field (`sxz` for determinant).
+/// Zero miss or a nonfinite result gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, pc_max_small_radius};
@@ -44,14 +42,12 @@ pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, 
     })
 }
 
-/// The small-radius probability at the Mahalanobis distance `t` along the principal axes
-/// `s1`, `s2` (standard deviations); crate-internal helper of the shape functions.
+/// Small-radius Pc at distance `t`, with principal standard deviations `s1`, `s2`.
 fn pc_at<T: Float>(r: T, s1: T, s2: T, t: T) -> Result<T, Error> {
     value((r / s1) * (r / s2) * T::HALF * (-(t * t) * T::HALF).exp())
 }
 
-/// The principal standard deviations `[s1, s2]` and the miss distance `rho` of a checked
-/// encounter; `l2 = 0` gives [`Error::NoValue`].
+/// Principal deviations and miss `[s1, s2, rho]` of a checked encounter; zero eigenvalue gives `NoValue`.
 fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
     let p = principal_2d(e.sxx, e.sxz, e.szz)?;
     let (s1, s2) = (p.var_major.sqrt(), p.var_minor.sqrt());
@@ -63,11 +59,9 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 
 /// Smallest and largest small-radius Pc over covariance rotations, eigenvalues kept.
 /// # Usage
-/// Returns `[min, max]` for miss along the minor or major axis respectively.
-/// Units and input requirements follow [`pc_max_small_radius`].
+/// Returns `[min, max]` for miss along the minor or major axis. Units/inputs: [`pc_max_small_radius`].
 /// # Errors
-/// Input checks follow [`pc_max_small_radius`]; a zero eigenvalue or nonfinite bound
-/// gives [`Error::NoValue`].
+/// Checks as in [`pc_max_small_radius`]; zero eigenvalue or nonfinite bound gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_orientation_bounds};
@@ -86,11 +80,9 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 
 /// Maximum small-radius Pc over the major standard deviation, minor variance kept.
 /// # Usage
-/// The major axis follows the miss vector; `k` scales its given standard deviation.
-/// Units and input requirements follow [`pc_max_small_radius`].
+/// Major axis along miss; `k` scales its standard deviation. Units/inputs: [`pc_max_small_radius`].
 /// # Errors
-/// Input checks follow [`pc_max_small_radius`]; zero miss, a zero eigenvalue or a
-/// nonfinite result gives [`Error::NoValue`].
+/// Checks as in [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_max_major_axis};
@@ -115,11 +107,9 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 
 /// Maximum small-radius Pc over covariance orientation and scale together.
 /// # Usage
-/// Units and inputs follow [`pc_max_small_radius`]. The result is at least that
-/// maximum and [`pc_max_major_axis`].
+/// Units/inputs: [`pc_max_small_radius`]. Result is at least that maximum and [`pc_max_major_axis`].
 /// # Errors
-/// Input checks follow [`pc_max_small_radius`]; zero miss, a zero eigenvalue or a
-/// nonfinite result gives [`Error::NoValue`].
+/// Checks as in [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_max_orientation_scale};
@@ -168,8 +158,7 @@ pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T
 }
 
 /// Return `u = -W(-ratio / E)` on either real branch.
-/// The branch-point series follows by reverting `u exp(-u)` about `u = 1`.
-/// Halley refinement uses a log residual on the lower W branch to avoid underflow.
+/// Revert `u exp(-u)` near `u = 1`; Halley uses a log residual on W_-1 to avoid underflow.
 fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> {
     let delta = T::ONE - ratio;
     if delta == T::ZERO {
@@ -208,13 +197,12 @@ fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> 
 
 /// Ordered scales `[k_low, k_high]` where small-radius Pc equals `threshold`.
 /// # Usage
-/// Pc is at least `threshold` throughout the closed interval; endpoints coincide
-/// at the maximum. Units follow [`pc_max_small_radius`]. Threshold may exceed one.
+/// Pc is at least `threshold` throughout the interval; endpoints coincide at the maximum.
+/// Units: [`pc_max_small_radius`]. Threshold may exceed one.
 /// # Errors
 /// Checks encounter, then positive finite `r` and `threshold`, in order.
-/// [`Error::InvalidInput`] names the first invalid input. Zero miss, threshold above
-/// maximum or nonfinite result gives [`Error::NoValue`]; failed Lambert refinement
-/// gives [`Error::NoConvergence`].
+/// [`Error::InvalidInput`] names the first invalid input. Zero miss, threshold above maximum,
+/// or nonfinite result gives [`Error::NoValue`]; failed refinement gives [`Error::NoConvergence`].
 /// # Examples
 /// ```
 /// use ricemath_conjunction::{Encounter, alfano::pc_dilution_scales};
