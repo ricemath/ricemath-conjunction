@@ -15,33 +15,33 @@ import (
 )
 
 type api struct {
-	name         string
 	pure, native any
+	rows         int
 }
 
-func functions[T conjunction.Float](native []any) []api {
-	return []api{
-		{"closest_approach", conjunction.ClosestApproach[T], native[0]},
-		{"encounter_frame", conjunction.EncounterFrame[T], native[1]},
-		{"rtn_frame", conjunction.RtnFrame[T], native[2]},
-		{"cov_rtn_to_inertial", conjunction.CovRtnToInertial[T], native[3]},
-		{"cov_inertial_to_rtn", conjunction.CovInertialToRtn[T], native[4]},
-		{"encounter_plane", conjunction.EncounterPlane[T], native[5]},
-		{"principal_2d", conjunction.Principal2d[T], native[6]},
-		{"mahalanobis_2d", conjunction.Mahalanobis2d[T], native[7]},
-		{"pc_small_radius", conjunction.PcSmallRadius[T], native[8]},
-		{"normal_interval", conjunction.NormalInterval[T], native[9]},
-		{"normal_centred", conjunction.NormalCentred[T], native[10]},
-		{"pc_foster", conjunction.PcFoster[T], native[11]},
-		{"pc_chan", conjunction.PcChan[T], native[12]},
-		{"pc_equal_area_square", conjunction.PcEqualAreaSquare[T], native[13]},
-		{"pc_max_small_radius", conjunction.PcMaxSmallRadius[T], native[14]},
-		{"apsis_gap", conjunction.ApsisGap[T], native[15]},
-		{"encounter_duration", conjunction.EncounterDuration[T], native[16]},
+func functions[T conjunction.Float](native []any) map[string]*api {
+	return map[string]*api{
+		"closest_approach":     {conjunction.ClosestApproach[T], native[0], 0},
+		"encounter_frame":      {conjunction.EncounterFrame[T], native[1], 0},
+		"rtn_frame":            {conjunction.RtnFrame[T], native[2], 0},
+		"cov_rtn_to_inertial":  {conjunction.CovRtnToInertial[T], native[3], 0},
+		"cov_inertial_to_rtn":  {conjunction.CovInertialToRtn[T], native[4], 0},
+		"encounter_plane":      {conjunction.EncounterPlane[T], native[5], 0},
+		"principal_2d":         {conjunction.Principal2d[T], native[6], 0},
+		"mahalanobis_2d":       {conjunction.Mahalanobis2d[T], native[7], 0},
+		"pc_small_radius":      {conjunction.PcSmallRadius[T], native[8], 0},
+		"normal_interval":      {conjunction.NormalInterval[T], native[9], 0},
+		"normal_centred":       {conjunction.NormalCentred[T], native[10], 0},
+		"pc_foster":            {conjunction.PcFoster[T], native[11], 0},
+		"pc_chan":              {conjunction.PcChan[T], native[12], 0},
+		"pc_equal_area_square": {conjunction.PcEqualAreaSquare[T], native[13], 0},
+		"pc_max_small_radius":  {conjunction.PcMaxSmallRadius[T], native[14], 0},
+		"apsis_gap":            {conjunction.ApsisGap[T], native[15], 0},
+		"encounter_duration":   {conjunction.EncounterDuration[T], native[16], 0},
 	}
 }
 
-func apis(single bool) []api {
+func apis(single bool) map[string]*api {
 	if single {
 		return functions[float32]([]any{ClosestApproachF32, EncounterFrameF32, RtnFrameF32, CovRtnToInertialF32, CovInertialToRtnF32, EncounterPlaneF32, Principal2dF32, Mahalanobis2dF32, PcSmallRadiusF32, NormalIntervalF32, NormalCentredF32, PcFosterF32, PcChanF32, PcEqualAreaSquareF32, PcMaxSmallRadiusF32, ApsisGapF32, EncounterDurationF32})
 	}
@@ -93,23 +93,13 @@ func evaluate(f any, a []float64, field string) (float64, error) {
 	return v.Float(), nil
 }
 
-func must[T any](t testing.TB, value T, err error) T {
-	t.Helper()
+func must[T any](value T, err error) T {
 	if err != nil {
-		t.Fatal(err)
+		panic(err)
 	}
 	return value
 }
-
-func mustTable(t testing.TB, path string) *fixture.Table {
-	value, err := fixture.Read("../../tests/" + path)
-	return must(t, value, err)
-}
-
-func numbers(t testing.TB, cell string) []float64 {
-	value, err := fixture.Floats(cell, " ")
-	return must(t, value, err)
-}
+func numbers(cell string) []float64 { return must(fixture.Floats(cell, " ")) }
 
 func errorIdentity(err error) string {
 	if err == nil {
@@ -134,30 +124,26 @@ func TestFixtureAgreement(t *testing.T) {
 		if single {
 			suffix, eps = "_f32.tsv", math.Ldexp(1, -23)
 		}
-		remaining := make(map[string]api)
-		for _, f := range apis(single) {
-			remaining[f.name] = f
-		}
-		seen, equal, count := make(map[string]bool), 0, 0
+		remaining, equal, count := apis(single), 0, 0
 		for _, path := range []string{"fixtures/values" + suffix, "data/rtn" + suffix} {
-			table := mustTable(t, path)
+			table := must(fixture.Read("../../tests/" + path))
 			for _, row := range table.Rows {
 				cell := func(key string) string { return row[table.Col(key)] }
 				f, ok := remaining[cell("function")]
 				if !ok {
 					continue
 				}
-				seen[f.name] = true
-				a := numbers(t, cell("args"))
+				f.rows++
+				a := numbers(cell("args"))
 				x, xe := evaluate(f.pure, a, cell("variant"))
 				y, ye := evaluate(f.native, a, cell("variant"))
 				if errorIdentity(xe) != cell("error") || errorIdentity(ye) != cell("error") {
-					t.Errorf("%s %v: want %s; Go %v; cgo %v", f.name, a, cell("error"), xe, ye)
+					t.Errorf("%s %v: want %s; Go %v; cgo %v", cell("function"), a, cell("error"), xe, ye)
 				} else if xe == nil {
-					o := numbers(t, cell("o"))[0]
-					bound := numbers(t, cell("k"))[0] * eps * numbers(t, cell("scale"))[0]
+					o := numbers(cell("o"))[0]
+					bound := numbers(cell("k"))[0] * eps * numbers(cell("scale"))[0]
 					if math.IsNaN(x) || math.IsNaN(y) || math.Abs(x-o) > bound || math.Abs(y-o) > bound || math.Abs(x-y) > 2*bound {
-						t.Errorf("%s %v %s: Go %g cgo %g oracle %g bound %g", f.name, a, cell("variant"), x, y, o, bound)
+						t.Errorf("%s %v %s: Go %g cgo %g oracle %g bound %g", cell("function"), a, cell("variant"), x, y, o, bound)
 					}
 					count++
 					if math.Float64bits(x) == math.Float64bits(y) {
@@ -166,8 +152,8 @@ func TestFixtureAgreement(t *testing.T) {
 				}
 			}
 		}
-		for name := range remaining {
-			if !seen[name] {
+		for name, f := range remaining {
+			if f.rows == 0 {
 				t.Errorf("no rows for %s", name)
 			}
 		}
@@ -182,7 +168,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for _, single := range []bool{false, true} {
-				f := apis(single)[6]
+				f := apis(single)["principal_2d"]
 				for j := range 40 {
 					a := []float64{float64(i + j + 1), 0, 1}
 					if i%2 == 0 {
@@ -200,45 +186,35 @@ func TestConcurrentCallDetails(t *testing.T) {
 	wg.Wait()
 }
 
-func runBenchmark[T any](b *testing.B, f func() (T, error)) {
-	b.Helper()
-	b.ResetTimer()
-	for b.Loop() {
-		if _, err := f(); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func benchmark(b *testing.B, name string, native bool) {
-	table := mustTable(b, "fixtures/values.tsv")
+func benchmark[A, B, O any](b *testing.B, name string, f func(A, B) (O, error)) {
+	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue
 		}
-		a := numbers(b, row[table.Col("args")])
-		if name == "principal_2d" {
-			f := conjunction.Principal2d[float64]
-			if native {
-				f = Principal2d
+		args := numbers(row[table.Col("args")])
+		var a A
+		var second B
+		fill(reflect.ValueOf(&a).Elem(), &args)
+		fill(reflect.ValueOf(&second).Elem(), &args)
+		b.ResetTimer()
+		for b.Loop() {
+			if _, err := f(a, second); err != nil {
+				b.Fatal(err)
 			}
-			runBenchmark(b, func() (conjunction.Principal2[float64], error) { return f(a[0], a[1], a[2]) })
-		} else {
-			var s1, s2 conjunction.State[float64]
-			fill(reflect.ValueOf(&s1).Elem(), &a)
-			fill(reflect.ValueOf(&s2).Elem(), &a)
-			f := conjunction.ClosestApproach[float64]
-			if native {
-				f = ClosestApproach
-			}
-			runBenchmark(b, func() (conjunction.Approach[float64], error) { return f(s1, s2) })
 		}
 		return
 	}
 	b.Fatal("no successful fixture row")
 }
 
-func BenchmarkClosestApproachGo(b *testing.B)  { benchmark(b, "closest_approach", false) }
-func BenchmarkClosestApproachCgo(b *testing.B) { benchmark(b, "closest_approach", true) }
-func BenchmarkPrincipal2dGo(b *testing.B)      { benchmark(b, "principal_2d", false) }
-func BenchmarkPrincipal2dCgo(b *testing.B)     { benchmark(b, "principal_2d", true) }
+func principalBenchmark(b *testing.B, f func(float64, float64, float64) (conjunction.Principal2[float64], error)) {
+	benchmark(b, "principal_2d", func(a [3]float64, _ struct{}) (conjunction.Principal2[float64], error) { return f(a[0], a[1], a[2]) })
+}
+
+func BenchmarkClosestApproachGo(b *testing.B) {
+	benchmark(b, "closest_approach", conjunction.ClosestApproach[float64])
+}
+func BenchmarkClosestApproachCgo(b *testing.B) { benchmark(b, "closest_approach", ClosestApproach) }
+func BenchmarkPrincipal2dGo(b *testing.B)      { principalBenchmark(b, conjunction.Principal2d[float64]) }
+func BenchmarkPrincipal2dCgo(b *testing.B)     { principalBenchmark(b, Principal2d) }
