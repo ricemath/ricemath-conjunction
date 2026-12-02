@@ -9,3 +9,4 @@ Shared factories now cover every C entry point and precision; reducing fixture h
 Fixture agreement, race tests, and golangci-lint now pass after consolidating factories. Preparing final benchmark documentation and gate run.
 Package reduced to 350 lines before docs; all lint checks passed. Benchmark rerun recorded 150.3/497.0 ns closest approach and 19.91/369.6 ns principal axes (Go/cgo). Running declared gate now.
 Gate is in progress; grouped callable bindings keep all signatures while avoiding repeated wrapper bodies. Fixture equal-bit counts: f64 823/854, f32 786/806 successful value rows.
+Gate passed Rust, C, docs, and Go formatting; staticcheck could not write its default cache outside the sandbox. Rerunning with XDG_CACHE_HOME under /tmp; no source change needed.
