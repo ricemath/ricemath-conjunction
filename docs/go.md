@@ -1,7 +1,6 @@
 # Go library
 
-`go/` is a pure Go port of every public function of the Rust crate, in package
-`conjunction`. It uses the standard library only. The package is not published.
+`go/` ports every public Rust function to package `conjunction`, using only the standard library. It is not published.
 See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Status
@@ -20,11 +19,8 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-conjunction-rust/go`; its package name is
-`conjunction`. Until publication, use a local clone. In your application's
-`go.mod`, add a requirement and a replacement pointing to the clone's `go/`
-directory (replace `/path/to/clone` with your local path):
+Use Go 1.24 or newer. The module is `github.com/ricemath/ricemath-conjunction-rust/go`, package `conjunction`.
+Until publication, use a local clone. Add these lines to your application's `go.mod`, replacing `/path/to/clone` with your local path:
 
 ```go
 require github.com/ricemath/ricemath-conjunction-rust/go v0.0.0
@@ -40,12 +36,10 @@ import conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
 
 ## API
 
-The functions are generic over `Float`, whose type set is
-`~float32 | ~float64`. Use explicit type arguments such as
-`NormalInterval[float32](-1, 1)`, or let Go infer `float64` from floating-point
-arguments. All numeric structs below take the same type parameter `T Float`.
-Computing functions return `(result, error)`; check the error before using the
-result. Plain structs perform no validation on assignment.
+Functions are generic over `Float`, whose type set is `~float32 | ~float64`.
+Use `NormalInterval[float32](-1, 1)`, or let Go infer `float64` from floating-point arguments.
+All numeric structs below take `T Float`. Computing functions return `(result, error)`; check the error before using the result.
+Plain structs perform no validation on assignment.
 
 | Rust function | Go function |
 |---|---|
@@ -93,13 +87,10 @@ result. Plain structs perform no validation on assignment.
 | crate version | `Version` | version of the Rust crate being ported |
 | `Error` | `error` | one of the concrete error pointers below |
 
-Choose one length unit `L` and one time unit `t` throughout a call. Positions,
-miss distances, hard-body radii, ellipsoid semi-axes, semimajor axes and apsis
-gaps use `L`; velocities and relative speeds use `L/t`; covariance entries
-and principal variances use `L²`. Closest-approach times, entry/exit times and
-durations use `t`. Angles use radians. Probabilities, eccentricities, scale
-factors, Mahalanobis distance and unit axes are dimensionless. Normal function
-coordinates are in standard deviations of a standard normal.
+Choose one length unit `L` and one time unit `t` throughout a call.
+Positions, miss distances, radii, ellipsoid semi-axes, semimajor axes and apsis gaps use `L`; velocities and relative speeds use `L/t`.
+Covariance entries and principal variances use `L²`; closest-approach times, entry/exit times and durations use `t`; angles use radians.
+Probabilities, eccentricities, scale factors, Mahalanobis distance and unit axes are dimensionless. Normal coordinates use standard deviations.
 
 `EncounterFrame` puts `Y` along relative velocity and spans the encounter plane
 with `X, Z`. `RtnFrame` uses radial `X`, transverse `Y` and orbit-normal `Z`.
@@ -111,9 +102,8 @@ Small-radius probabilities and their maxima can exceed one.
 
 ## Errors
 
-Use `errors.Is` to test a category, including through wrapped errors. Use
-`errors.As` with a pointer target to read the details. The concrete errors
-retain the texts of the Rust `Display` implementation:
+Use `errors.Is` to test a category, including through wrapped errors, and `errors.As` with a pointer target to read details.
+The concrete errors retain the texts of the Rust `Display` implementation:
 
 | Rust error variant | Go sentinel | Go concrete type and fields | Error text |
 |---|---|---|---|
@@ -121,9 +111,8 @@ retain the texts of the Rust `Display` implementation:
 | `Error::NoValue` | `ErrNoValue` | `*NoValueError`, `Reason string` | `no value: {reason}` |
 | `Error::NoConvergence` | `ErrNoConvergence` | `*NoConvergenceError`, `Reason string` | `no convergence: {reason}` |
 
-Inputs are checked in argument order. Invalid input identifies the first failed
-check; valid inputs can have no finite value, and iterative methods can fail
-to converge. The checked error example below shows equal velocities.
+Inputs are checked in argument order; invalid input identifies the first failed check.
+Valid inputs can have no finite value, and iterative methods can fail to converge. The error example below shows equal velocities.
 
 ## Results and bits
 
@@ -140,11 +129,9 @@ rounds the product so no architecture fuses it into an FMA (fused multiply-add).
 
 ## Tests
 
-Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and both the
-`.tsv` and `_f32.tsv` files for `tests/data/quantile`, `pc_dilution`, `pc_shape`,
-`ellipsoid`, `rtn` and `encounter_rtn`. They also check mathematical properties,
-input errors, and agreement between precisions. No third-party Go module is
-needed.
+Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus the `.tsv` and `_f32.tsv` files for
+`tests/data/quantile`, `pc_dilution`, `pc_shape`, `ellipsoid`, `rtn` and `encounter_rtn`.
+They also check mathematical properties, input errors, and agreement between precisions. No third-party Go module is needed.
 
 Run the full repository gate from the root:
 
