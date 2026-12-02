@@ -157,12 +157,14 @@ func geometryNear[T Float](t *testing.T, a, b, tol T) {
 		t.Fatalf("got %g want %g tolerance %g", a, b, tol)
 	}
 }
+
 func geometryOK(t *testing.T, err error) {
 	t.Helper()
 	if err != nil {
 		t.Fatal(err)
 	}
 }
+
 func geometryError(t *testing.T, err error, name string) {
 	t.Helper()
 	var input *InvalidInputError
@@ -175,4 +177,206 @@ func geometryError(t *testing.T, err error, name string) {
 	if !errors.As(err, &input) || input.Name != name {
 		t.Fatalf("want InvalidInput:%s: %v", name, err)
 	}
+}
+
+func geometryCases[T Float]() [][2]State[T] {
+	return [][2]State[T]{
+		{{[3]T{7000, 0, 0}, [3]T{0, 7.5, 0}}, {[3]T{7000.1, 0.5, -0.2}, [3]T{0, -7.4, 0.3}}},
+		{{[3]T{1, 2, 3}, [3]T{1, 0, 0}}, {[3]T{4, -2, 3.5}, [3]T{0, 1, 1}}},
+		{{}, {[3]T{2, 1, -1}, [3]T{3, 0.5, 0.25}}},
+		{{[3]T{-50, 20, 5}, [3]T{0.25, -0.5, 1}}, {[3]T{-49, 21, 5.5}, [3]T{-0.75, 0.5, -1}}},
+	}
+}
+
+func geometryAxes[T Float](t *testing.T, f Frame[T]) {
+	t.Helper()
+	for i, a := range [3][3]T{f.X, f.Y, f.Z} {
+		for j, b := range [3][3]T{f.X, f.Y, f.Z} {
+			want := T(0)
+			if i == j {
+				want = 1
+			}
+			geometryNear(t, dot(a, b), want, 16*epsilon[T]())
+		}
+	}
+	z := cross(f.X, f.Y)
+	for i, v := range z {
+		geometryNear(t, v, f.Z[i], 16*epsilon[T]())
+	}
+}
+
+func approachProperties[T Float](t *testing.T) {
+	t.Helper()
+	for index, pair := range geometryCases[T]() {
+		s1, s2 := pair[0], pair[1]
+		a, err := ClosestApproach(s1, s2)
+		geometryOK(t, err)
+		b, err := ClosestApproach(s2, s1)
+		geometryOK(t, err)
+		if math.Float64bits(float64(a.T)) != math.Float64bits(float64(b.T)) || math.Float64bits(float64(a.Speed)) != math.Float64bits(float64(b.Speed)) {
+			t.Fatal("swap bits")
+		}
+		geometryNear(t, a.Miss, b.Miss, 4*epsilon[T]()*a.Miss)
+		f, err := EncounterFrame(s1, s2)
+		geometryOK(t, err)
+		geometryAxes(t, f)
+		dr, dv := sub(s2.R, s1.R), sub(s2.V, s1.V)
+		geometryNear(t, dot(dv, f.Y), a.Speed, 16*epsilon[T]()*a.Speed)
+		for i, r := range dr {
+			m := r + T(a.T*dv[i])
+			size := fmax(abs(r)+abs(a.T*dv[i]), a.Miss)
+			geometryNear(t, m, a.Miss*f.X[i], 64*epsilon[T]()*size)
+		}
+		dt := T(1e-3) * (1 + abs(a.T))
+		for _, time := range []T{a.T - dt, a.T + dt} {
+			v := scale(time, dv)
+			for i := range v {
+				v[i] += dr[i]
+			}
+			if norm(v) <= a.Miss {
+				t.Fatal("not minimum")
+			}
+		}
+		near, e := ClosestApproach(geometryCases[float64]()[index][0], geometryCases[float64]()[index][1])
+		geometryOK(t, e)
+		for i, v := range []T{a.T, a.Miss, a.Speed} {
+			want := []float64{near.T, near.Miss, near.Speed}[i]
+			geometryNear(t, float64(v), want, 8*float64(epsilon[T]())*math.Abs(want))
+		}
+	}
+	p := geometryCases[T]()[1]
+	a, err := ClosestApproach(p[0], p[1])
+	geometryOK(t, err)
+	for i := range p {
+		for j, v := range [3]T{16, -8, 0.5} {
+			p[i].R[j] += v
+		}
+		for j, v := range [3]T{2, 0.25, -4} {
+			p[i].V[j] += v
+		}
+	}
+	b, err := ClosestApproach(p[0], p[1])
+	geometryOK(t, err)
+	if a != b {
+		t.Fatal("shift")
+	}
+	f, err := EncounterFrame(State[T]{}, State[T]{[3]T{0, 0, 5}, [3]T{0, 0, -2}})
+	geometryOK(t, err)
+	if f.X != [3]T{1, 0, 0} || f.Y != [3]T{0, 0, -1} || f.Z != [3]T{0, 1, 0} {
+		t.Fatal("fallback frame", f)
+	}
+	for _, p := range [][2][3]T{{{0, 0, 1}, {1, 0, 0}}, {{1, 0, 0}, {0, 1, 0}}, {{0.6, 0.8, 0}, {0, 0, 1}}} {
+		if fallbackX(p[0]) != p[1] {
+			t.Fatal("smallest part")
+		}
+	}
+	_, err = ClosestApproach(p[0], p[0])
+	geometryError(t, err, "")
+	_, err = EncounterFrame(p[0], p[0])
+	geometryError(t, err, "")
+}
+
+func TestClosestApproachEncounterFrameProperties(t *testing.T) {
+	approachProperties[float64](t)
+	approachProperties[float32](t)
+}
+
+func rtnProperties[T Float](t *testing.T) {
+	t.Helper()
+	for _, s := range []State[T]{{[3]T{6778.137, 12.5, -3.25}, [3]T{0.1, 7.6, 1.2}}, {[3]T{1, 0, 0}, [3]T{1, 1e-12, 0}}} {
+		f, err := RtnFrame(s)
+		geometryOK(t, err)
+		geometryAxes(t, f)
+		c := Cov3[T]{4, 0.2, -0.1, 2, 0.3, 1}
+		d, err := CovRtnToInertial(s, c)
+		geometryOK(t, err)
+		e, err := CovInertialToRtn(s, d)
+		geometryOK(t, err)
+		bound := 64 * epsilon[T]() * (c.Xx + c.Yy + c.Zz)
+		geometryNear(t, d.Xx+d.Yy+d.Zz, c.Xx+c.Yy+c.Zz, bound)
+		for i, v := range []T{e.Xx, e.Xy, e.Xz, e.Yy, e.Yz, e.Zz} {
+			geometryNear(t, v, []T{c.Xx, c.Xy, c.Xz, c.Yy, c.Yz, c.Zz}[i], bound)
+		}
+	}
+	a := State[T]{[3]T{7000, 12, 3}, [3]T{1, 7, 1}}
+	c := Cov3[T]{4, 0.5, 0, 2, 0.5, 1}
+	for i := 1; i <= 40; i++ {
+		b := State[T]{[3]T{7001, T(i), 5}, [3]T{-1, 6, 0.5}}
+		actual, err := EncounterPlaneRtn(a, b, c, c)
+		geometryOK(t, err)
+		c1, err := CovRtnToInertial(a, c)
+		geometryOK(t, err)
+		c2, err := CovRtnToInertial(b, c)
+		geometryOK(t, err)
+		expected, err := EncounterPlane(a, b, c1, c2)
+		geometryOK(t, err)
+		if actual != expected {
+			t.Fatal("composition")
+		}
+		m, err := MissVectorRtn(a, b)
+		geometryOK(t, err)
+		miss, err := ClosestApproach(a, b)
+		geometryOK(t, err)
+		geometryNear(t, norm(m), miss.Miss, 64*epsilon[T]()*(1+miss.Miss))
+	}
+	zero, err := RelativeStateRtn(a, a)
+	geometryOK(t, err)
+	if zero != (State[T]{}) {
+		t.Fatal("equal states")
+	}
+}
+
+func TestCovInertialToRtnCovRtnToInertialEncounterPlaneRtnProperties(t *testing.T) {
+	rtnProperties[float64](t)
+	rtnProperties[float32](t)
+}
+
+func rtnEdges[T Float](t *testing.T) {
+	t.Helper()
+	a, b := State[T]{[3]T{7000, 0, 0}, [3]T{0, 2, 0}}, State[T]{[3]T{7001, 2, 0}, [3]T{0, 1, 0}}
+	c := Cov3[T]{1, 0, 0, 1, 0, 1}
+	bad := a
+	bad.R[0] = T(math.NaN())
+	for i, p := range [][2]State[T]{{bad, bad}, {a, bad}, {{}, bad}} {
+		name := "s2"
+		if i == 0 {
+			name = "s1"
+		}
+		_, err := RelativeStateRtn(p[0], p[1])
+		geometryError(t, err, name)
+		_, err = MissVectorRtn(p[0], p[1])
+		geometryError(t, err, name)
+		_, err = EncounterPlaneRtn(p[0], p[1], c, c)
+		geometryError(t, err, name)
+	}
+	invalid := c
+	invalid.Xy = 10
+	for i, p := range [][2]Cov3[T]{{invalid, c}, {c, invalid}} {
+		name := "c1"
+		if i == 1 {
+			name = "c2"
+		}
+		_, err := EncounterPlaneRtn(a, b, p[0], p[1])
+		geometryError(t, err, name)
+	}
+	_, err := RelativeStateRtn(a, State[T]{})
+	geometryOK(t, err)
+	_, err = MissVectorRtn(a, State[T]{})
+	geometryOK(t, err)
+	_, err = EncounterPlaneRtn(a, State[T]{}, c, c)
+	geometryError(t, err, "")
+	max := math.MaxFloat64
+	if is32[T]() {
+		max = math.MaxFloat32
+	}
+	a.R[0], b.R[0] = T(max), -T(max)
+	_, err = RelativeStateRtn(a, b)
+	geometryError(t, err, "")
+	_, err = MissVectorRtn(a, b)
+	geometryError(t, err, "")
+}
+
+func TestRelativeStateRtnMissVectorRtnEncounterPlaneRtnEdges(t *testing.T) {
+	rtnEdges[float64](t)
+	rtnEdges[float32](t)
 }

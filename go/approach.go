@@ -1,6 +1,6 @@
 package conjunction
 
-func relative[T Float](s1, s2 State[T]) ([3]T, [3]T, T, error) {
+func approachRelative[T Float](s1, s2 State[T]) ([3]T, [3]T, T, error) {
 	if err := checkState("s1", &s1); err != nil {
 		return [3]T{}, [3]T{}, 0, err
 	}
@@ -31,7 +31,7 @@ func fallbackX[T Float](y [3]T) [3]T {
 // States use L and L/t; outputs use t, L and L/t. InvalidInputError checks s1 then s2;
 // NoValueError means zero relative velocity or a nonfinite result.
 func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
-	dr, dv, speed, err := relative(s1, s2)
+	dr, dv, speed, err := approachRelative(s1, s2)
 	if err != nil {
 		return Approach[T]{}, err
 	}
@@ -51,7 +51,7 @@ func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
 // States use L and L/t. At zero miss x projects the first least-aligned Cartesian axis.
 // InvalidInputError checks s1 then s2; NoValueError means zero speed or nonfinite intermediates.
 func EncounterFrame[T Float](s1 State[T], s2 State[T]) (Frame[T], error) {
-	dr, dv, speed, err := relative(s1, s2)
+	dr, dv, speed, err := approachRelative(s1, s2)
 	if err != nil {
 		return Frame[T]{}, err
 	}
