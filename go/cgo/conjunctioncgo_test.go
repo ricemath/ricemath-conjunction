@@ -128,67 +128,59 @@ func errorIdentity(err error) string {
 	return err.Error()
 }
 
-func checkRow(t *testing.T, cell func(string) string, f api, eps float64) bool {
-	t.Helper()
-	a := numbers(t, cell("args"))
-	x, xe := evaluate(f.pure, a, cell("variant"))
-	y, ye := evaluate(f.native, a, cell("variant"))
-	want := cell("error")
-	if errorIdentity(xe) != want || errorIdentity(ye) != want {
-		t.Errorf("%s %s: want %s; Go %v; cgo %v", f.name, cell("variant"), want, xe, ye)
-		return false
-	}
-	if want != "-" {
-		return false
-	}
-	o := numbers(t, cell("o"))[0]
-	bound := numbers(t, cell("k"))[0] * eps * numbers(t, cell("scale"))[0]
-	if math.IsNaN(x) || math.IsNaN(y) || math.Abs(x-o) > bound || math.Abs(y-o) > bound || math.Abs(x-y) > 2*bound {
-		t.Errorf("%s %s: Go %g cgo %g oracle %g bound %g", f.name, cell("variant"), x, y, o, bound)
-	}
-	return math.Float64bits(x) == math.Float64bits(y)
-}
-
 func TestFixtureAgreement(t *testing.T) {
 	for _, single := range []bool{false, true} {
-		path, eps := "fixtures/values.tsv", math.Ldexp(1, -52)
+		suffix, eps := ".tsv", math.Ldexp(1, -52)
 		if single {
-			path, eps = "fixtures/values_f32.tsv", math.Ldexp(1, -23)
+			suffix, eps = "_f32.tsv", math.Ldexp(1, -23)
 		}
-		seen := make(map[string]int)
-		for _, path := range []string{path, "data/rtn" + strings.TrimPrefix(path, "fixtures/values")} {
+		remaining := make(map[string]api)
+		for _, f := range apis(single) {
+			remaining[f.name] = f
+		}
+		seen, equal, count := make(map[string]bool), 0, 0
+		for _, path := range []string{"fixtures/values" + suffix, "data/rtn" + suffix} {
 			table := mustTable(t, path)
-			for _, f := range apis(single) {
-				rows, equal := 0, 0
-				for _, row := range table.Rows {
-					cell := func(key string) string { return row[table.Col(key)] }
-					if cell("function") != f.name {
-						continue
+			for _, row := range table.Rows {
+				cell := func(key string) string { return row[table.Col(key)] }
+				f, ok := remaining[cell("function")]
+				if !ok {
+					continue
+				}
+				seen[f.name] = true
+				a := numbers(t, cell("args"))
+				x, xe := evaluate(f.pure, a, cell("variant"))
+				y, ye := evaluate(f.native, a, cell("variant"))
+				if errorIdentity(xe) != cell("error") || errorIdentity(ye) != cell("error") {
+					t.Errorf("%s %v: want %s; Go %v; cgo %v", f.name, a, cell("error"), xe, ye)
+				} else if xe == nil {
+					o := numbers(t, cell("o"))[0]
+					bound := numbers(t, cell("k"))[0] * eps * numbers(t, cell("scale"))[0]
+					if math.IsNaN(x) || math.IsNaN(y) || math.Abs(x-o) > bound || math.Abs(y-o) > bound || math.Abs(x-y) > 2*bound {
+						t.Errorf("%s %v %s: Go %g cgo %g oracle %g bound %g", f.name, a, cell("variant"), x, y, o, bound)
 					}
-					rows++
-					if checkRow(t, cell, f, eps) {
+					count++
+					if math.Float64bits(x) == math.Float64bits(y) {
 						equal++
 					}
 				}
-				seen[f.name] += rows
-				if rows == 0 {
-					continue
-				}
-				t.Logf("%s %s: rows=%d equal bits=%d", path, f.name, rows, equal)
 			}
 		}
-		for _, f := range apis(single) {
-			if seen[f.name] == 0 {
-				t.Errorf("no rows for %s", f.name)
+		for name := range remaining {
+			if !seen[name] {
+				t.Errorf("no rows for %s", name)
 			}
 		}
+		t.Logf("float32=%t: value rows=%d equal bits=%d", single, count, equal)
 	}
 }
 
 func TestConcurrentCallDetails(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for _, single := range []bool{false, true} {
 				f := apis(single)[6]
 				for j := range 40 {
@@ -203,7 +195,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 					}
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 }
