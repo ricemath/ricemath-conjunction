@@ -291,33 +291,6 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{closest_approach, encounter_frame, fallback_x};
-    use crate::error::Error;
-    use crate::types::State;
-
-    #[test]
-    fn fallback_uses_the_smallest_part() {
-        let x = fallback_x([0.0_f64, 0.0, 1.0]);
-        assert_eq!(x.map(f64::to_bits), [1.0_f64, 0.0, 0.0].map(f64::to_bits));
-        let x = fallback_x([1.0_f64, 0.0, 0.0]);
-        assert_eq!(x.map(f64::to_bits), [0.0_f64, 1.0, 0.0].map(f64::to_bits));
-        let x = fallback_x([0.6_f32, 0.8, 0.0]);
-        assert_eq!(x.map(f32::to_bits), [0.0_f32, 0.0, 1.0].map(f32::to_bits));
-    }
-
-    #[test]
-    fn zero_relative_velocity_has_no_value() {
-        let s = State {
-            r: [1.0_f64, 2.0, 3.0],
-            v: [4.0, 5.0, 6.0],
-        };
-        assert!(matches!(closest_approach(s, s), Err(Error::NoValue { .. })));
-        assert!(matches!(encounter_frame(s, s), Err(Error::NoValue { .. })));
-    }
-}
-
 /// The encounter plane from each object's position covariance on its own RTN axes.
 ///
 /// # Usage
@@ -424,4 +397,31 @@ fn project_rtn<T: Float>(f: Frame<T>, v: [T; 3]) -> Result<[T; 3], Error> {
         value(dot(v, f.y))?,
         value(dot(v, f.z))?,
     ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{closest_approach, encounter_frame, fallback_x};
+    use crate::error::Error;
+    use crate::types::State;
+
+    #[test]
+    fn fallback_uses_the_smallest_part() {
+        let x = fallback_x([0.0_f64, 0.0, 1.0]);
+        assert_eq!(x.map(f64::to_bits), [1.0_f64, 0.0, 0.0].map(f64::to_bits));
+        let x = fallback_x([1.0_f64, 0.0, 0.0]);
+        assert_eq!(x.map(f64::to_bits), [0.0_f64, 1.0, 0.0].map(f64::to_bits));
+        let x = fallback_x([0.6_f32, 0.8, 0.0]);
+        assert_eq!(x.map(f32::to_bits), [0.0_f32, 0.0, 1.0].map(f32::to_bits));
+    }
+
+    #[test]
+    fn zero_relative_velocity_has_no_value() {
+        let s = State {
+            r: [1.0_f64, 2.0, 3.0],
+            v: [4.0, 5.0, 6.0],
+        };
+        assert!(matches!(closest_approach(s, s), Err(Error::NoValue { .. })));
+        assert!(matches!(encounter_frame(s, s), Err(Error::NoValue { .. })));
+    }
 }

@@ -99,7 +99,7 @@ fn evaluate<T: Float>(name: &str, field: &str, a: &[T]) -> Result<T, Error> {
             ("r_x r_y r_z v_x v_y v_z", [s.r, s.v].concat())
         }
         "miss_vector_rtn" => ("x y z", miss_vector_rtn(s1, s2)?.to_vec()),
-        _ => unreachable!(),
+        _ => panic!("unknown function: {name}"),
     };
     let i = names.split_whitespace().position(|n| n == field).unwrap();
     Ok(*values.get(i).unwrap())
@@ -115,9 +115,9 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
     let mut x_checks = 0;
     for line in data
         .lines()
-        .filter(|s| !s.starts_with("#") && !s.starts_with("function"))
+        .filter(|s| !s.starts_with('#') && !s.starts_with("function"))
     {
-        let cols: Vec<_> = line.split("\t").collect();
+        let cols: Vec<_> = line.split('\t').collect();
         let &[name, field, args, error, o, scale, k, x] = cols.as_slice() else {
             panic!("bad row: {line}");
         };
@@ -139,13 +139,13 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
                 "encounter_plane_rtn" => successes[0] += 1,
                 "relative_state_rtn" => successes[1] += 1,
                 "miss_vector_rtn" => successes[2] += 1,
-                _ => unreachable!(),
+                _ => panic!("unknown function: {name}"),
             }
         } else {
             errors += 1;
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"))
+                    assert_eq!(error, format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
                 other => panic!("{line}: {other:?}"),
@@ -162,4 +162,85 @@ fn replay_f64() {
 #[test]
 fn replay_f32() {
     replay::<f32>(include_str!("data/encounter_rtn_f32.tsv"));
+}
+
+fn edge_cases<T: Float>() {
+    let a = State {
+        r: [T::from(7000), T::ZERO, T::ZERO],
+        v: [T::ZERO, T::TWO, T::ZERO],
+    };
+    let b = State {
+        r: [T::from(7001), T::TWO, T::ZERO],
+        v: [T::ZERO, T::ONE, T::ZERO],
+    };
+    let c = Cov3 {
+        xx: T::ONE,
+        xy: T::ZERO,
+        xz: T::ZERO,
+        yy: T::ONE,
+        yz: T::ZERO,
+        zz: T::ONE,
+    };
+    let bad = State {
+        r: [T::NAN, T::ZERO, T::ZERO],
+        ..a
+    };
+    for (s1, s2, expected) in [(bad, bad, "s1"), (a, bad, "s2")] {
+        for result in [
+            relative_state_rtn(s1, s2).map(|_| ()),
+            miss_vector_rtn(s1, s2).map(|_| ()),
+            encounter_plane_rtn(s1, s2, c, c).map(|_| ()),
+        ] {
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+        }
+    }
+    // A bad second state must precede the first state's undefined frame.
+    let zero = State {
+        r: [T::ZERO; 3],
+        v: [T::ZERO; 3],
+    };
+    assert!(matches!(
+        encounter_plane_rtn(zero, bad, c, c),
+        Err(Error::InvalidInput { name: "s2", .. })
+    ));
+    let invalid = Cov3 {
+        xy: T::from(10),
+        ..c
+    };
+    for (c1, c2, expected) in [(invalid, c, "c1"), (c, invalid, "c2")] {
+        assert!(matches!(encounter_plane_rtn(a, b, c1, c2),
+            Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
+    // Only object 1 defines axes for relative vectors; object 2 may have no RTN frame.
+    assert!(relative_state_rtn(a, zero).is_ok());
+    assert!(miss_vector_rtn(a, zero).is_ok());
+    assert!(matches!(
+        encounter_plane_rtn(a, zero, c, c),
+        Err(Error::NoValue { .. })
+    ));
+    // Finite inputs whose difference overflows must not produce nonfinite outputs.
+    let huge = State {
+        r: [T::MAX, T::ZERO, T::ZERO],
+        ..a
+    };
+    let opposite = State {
+        r: [-T::MAX, T::ZERO, T::ZERO],
+        ..b
+    };
+    assert!(matches!(
+        relative_state_rtn(huge, opposite),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        miss_vector_rtn(huge, opposite),
+        Err(Error::NoValue { .. })
+    ));
+}
+#[test]
+fn edge_cases_f64() {
+    edge_cases::<f64>();
+}
+#[test]
+fn edge_cases_f32() {
+    edge_cases::<f32>();
 }
