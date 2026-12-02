@@ -7,10 +7,8 @@ func checkEccentricity[T Float](name string, e T) error {
 	return &InvalidInputError{Name: name, Reason: "must be finite, at least 0 and less than 1"}
 }
 
-// ApsisGap returns max(q1,q2)-min(Q1,Q2), q=a*(1-e), Q=a*(1+e), in L.
-// A contained shell uses -2*a*e to avoid cancellation. Positive means disjoint shells.
-// InvalidInputError checks positive finite a1, e1 in [0,1), then a2 and e2.
-// NoValueError reports a nonfinite result. Eccentricities are dimensionless.
+// ApsisGap returns max(q1,q2)-min(Q1,Q2) in L, with q=a*(1-e), Q=a*(1+e); containment uses -2*a*e.
+// InvalidInputError checks a1>0, 0<=e1<1, a2>0, 0<=e2<1, all finite; NoValueError means a nonfinite result.
 func ApsisGap[T Float](a1, e1, a2, e2 T) (T, error) {
 	if err := checkPositive("a1", a1); err != nil {
 		return 0, err
@@ -38,10 +36,8 @@ func ApsisGap[T Float](a1, e1, a2, e2 T) (T, error) {
 	return finiteValue(gap)
 }
 
-// EncounterDuration returns 2*sqrt((d-miss)*(d+miss))/speed in t, or zero
-// for miss>=d. Miss and screening radius d use L; relative speed uses L/t.
-// InvalidInputError checks finite nonnegative miss, positive finite speed,
-// then positive finite d. NoValueError reports a nonfinite result.
+// EncounterDuration returns 2*sqrt((d-miss)*(d+miss))/speed in t, or zero for miss>=d; lengths use L, speed L/t.
+// InvalidInputError checks finite miss>=0, speed>0, then d>0; NoValueError means a nonfinite result.
 func EncounterDuration[T Float](miss, speed, d T) (T, error) {
 	if err := checkNonNegative("miss", miss); err != nil {
 		return 0, err
@@ -114,12 +110,9 @@ func makeEllipsoidPath[T Float](dr, dv, axes [3]T) (ellipsoidPath[T], error) {
 	return path, err
 }
 
-// EllipsoidEntryExit returns ordered boundary times for dr+t*dv in an
-// axis-aligned ellipsoid, using rescaled time and stable quadratic roots C/A.
-// Position and positive semi-axes use L, velocity L/t, and results t.
-// InvalidInputError checks finite dr, finite dv, then positive finite axes.
-// NoValueError reports a miss, zero velocity, or nonfinite intermediate/result.
-// Times may be negative and coincide at tangency.
+// EllipsoidEntryExit returns ordered times (t) on dr+t*dv at an ellipsoid boundary, via rescaled stable roots C/A.
+// Position and positive semi-axes use L, velocity L/t. InvalidInputError checks finite dr, dv, then positive finite axes.
+// NoValueError means a miss, zero velocity, or nonfinite intermediate/result; negative times and tangency are valid.
 func EllipsoidEntryExit[T Float](dr, dv, axes [3]T) ([2]T, error) {
 	path, err := makeEllipsoidPath(dr, dv, axes)
 	if err != nil {
@@ -151,11 +144,9 @@ func EllipsoidEntryExit[T Float](dr, dv, axes [3]T) ([2]T, error) {
 	return [2]T{lo, hi}, nil
 }
 
-// EllipsoidDuration returns 2*sqrt(discriminant)/A in rescaled time, then
-// divides by scaled speed. A miss or tangency returns zero. Position and
-// semi-axes use L, velocity L/t, and duration t across the entire straight path.
-// InvalidInputError checks finite dr, finite dv, then positive finite axes.
-// NoValueError reports zero velocity or a nonfinite intermediate/result.
+// EllipsoidDuration returns 2*sqrt(discriminant)/A divided by scaled speed, in t; misses and tangencies return zero.
+// Position and semi-axes use L, velocity L/t. InvalidInputError checks finite dr, dv, then positive finite axes.
+// NoValueError means zero velocity or a nonfinite intermediate/result.
 func EllipsoidDuration[T Float](dr, dv, axes [3]T) (T, error) {
 	path, err := makeEllipsoidPath(dr, dv, axes)
 	if err != nil {
