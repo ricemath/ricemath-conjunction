@@ -64,16 +64,15 @@ func functions(single bool) []api {
 
 // fill consumes flattened fixture arguments in declaration order, rounding to the API precision.
 func fill(v reflect.Value, a *[]float64) {
-	switch v.Kind() {
-	case reflect.Struct:
+	if v.Kind() == reflect.Struct {
 		for i := 0; i < v.NumField(); i++ {
 			fill(v.Field(i), a)
 		}
-	case reflect.Array:
+	} else if v.Kind() == reflect.Array {
 		for i := 0; i < v.Len(); i++ {
 			fill(v.Index(i), a)
 		}
-	default:
+	} else {
 		v.SetFloat((*a)[0])
 		*a = (*a)[1:]
 	}
@@ -201,7 +200,9 @@ func TestFixtureAgreement(t *testing.T) {
 func TestConcurrentCallDetails(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Go(func() {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for j := range 40 {
 				a := []float64{float64(i + j + 1), 0, 1}
 				if i%2 == 0 {
@@ -220,7 +221,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 					}
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 }

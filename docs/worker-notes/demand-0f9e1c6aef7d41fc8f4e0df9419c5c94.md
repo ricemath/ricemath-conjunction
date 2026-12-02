@@ -4,3 +4,4 @@ Document measured benchmarks and run the declared gate; preserve protected paths
 Header has 17 computing functions per precision, not 20; wrapping every declared computing function. CodeGraph returned no source from its empty index.
 Fixture tests written first; initial build checks missing wrappers. Added explicit C struct conversions without unsafe or lint exceptions.
 Initial tests failed on missing wrappers as expected. Static library built; running agreement and race tests for both precisions.
+Fixed Go 1.24 compatibility in concurrency test and exhaustive reflection lint; lint cache redirected to writable /tmp.
