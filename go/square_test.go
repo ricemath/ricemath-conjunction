@@ -10,7 +10,7 @@ func replaySquare[T Float](t *testing.T) {
 	t.Helper()
 	r := replayRadius(t, "pc_equal_area_square", func(e Encounter[T], radius T) (T, error) {
 		p, err := PcEqualAreaSquare(e, radius)
-		if err == nil && !(p >= 0 && p <= 1) {
+		if err == nil && (!isFinite(p) || p < 0 || p > 1) {
 			t.Errorf("probability outside [0,1]: %g", p)
 		}
 		return p, err
