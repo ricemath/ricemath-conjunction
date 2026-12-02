@@ -9,3 +9,4 @@ Confirmed replay tests fail on the base for all nine missing functions. Implemen
 Added table-driven ports of the geometry, RTN, encounter properties and edge cases, plus the 30-function Rust/Go coverage map. Four Go files currently total 793 lines, within the 800-line budget.
 All 3,147 oracle rows passed for both precisions. A broader-than-Rust precision property compared differently rounded inputs; restricted it to the Rust test case. Split long test helpers and fixed lint findings; gate continues.
 Focused race tests pass, including all replay rows, error-name checks, properties and the 30-function coverage test. Reduced duplicated test checks and reran lint without exceptions.
+Go lint now reports zero issues; all requested property ports fit. The full project gate has passed fixture/spec checks and is building/running the Rust and C checks.
