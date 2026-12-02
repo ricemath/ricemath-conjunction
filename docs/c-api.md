@@ -50,7 +50,8 @@ The three fixed functions described below have no `out` or `detail` argument.
 Choose one length unit `L` and one time unit `t` for the whole call. Positions,
 radii and semimajor axes use `L`, velocities use `L/t`, and covariance entries
 use `L²`. Angles use radians. Probabilities, scale factors and unit axes are
-dimensionless. Normal interval inputs are standard deviations of a standard normal.
+dimensionless. Normal interval inputs are dimensionless coordinates measured in
+standard deviations of a standard normal.
 
 In the table, names omit `rm_conjunction_`. The arguments column lists inputs;
 append `out, detail` to every row. Scalar inputs are `double` (or `float` for
