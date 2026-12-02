@@ -271,6 +271,10 @@ fn swap_invariance<T: Float>() {
                 ] {
                     close(u, v, T::from(128) * T::EPSILON * (u.abs() + v.abs()));
                 }
+                if forward.xm > T::ZERO {
+                    let scale = forward.sxx.sqrt() * forward.szz.sqrt();
+                    close(forward.sxz, -reverse.sxz, T::from(128) * T::EPSILON * scale);
+                }
             }
             let (a, b) = states::<T>().into_iter().next().unwrap();
             let forward = encounter_plane(a, b, c1, c2).unwrap();
