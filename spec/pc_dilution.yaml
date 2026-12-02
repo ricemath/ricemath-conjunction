@@ -1,16 +1,28 @@
+# Generated dilution references are separate from the seed fixtures.
 name: pc_dilution
 module: alfano
 status: implemented
 row: CONJ-PC-DILUTION-REGION-SCALES
 functions: [pc_small_radius_scaled, pc_dilution_scales]
+signatures: |
+  pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error>
+  pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error>
 summary: "Small-radius Pc at covariance scale k and the endpoints of its dilution region"
 fixture: ../data/pc_dilution.tsv pc_dilution_scales
 formula: "P(k) = r^2/(2 k^2 sqrt(det)) exp(-d^2/(2 k^2)); A = r^2/(d^2 sqrt(det)); u = -W(-threshold/A); k = d/sqrt(2u), branches -1 (low), 0 (high)"
 range_note: "Encounter checked first, then positive finite r and k or threshold. Zero miss has no dilution endpoints; threshold above maximum or nonfinite result gives NoValue. Equality at maximum gives coincident endpoints."
 citations:
-  - {source: "Bivariate normal density and inversion of u exp(-u)", locator: missing, read: none}
+  - source: "Bivariate normal density and inversion of u exp(-u); no source text read"
+    locator: missing
+    read: none
 validation:
-  - {route: O, what: "mpmath at 50 digits, lambertw branches 0 and -1; k bound from a numpy float mirror, power of two at least four times its error and at least 16", test: tests/pc_dilution.rs}
-  - {route: X, what: "scipy.special.lambertw in float64, independently checked by scipy.optimize.brentq roots on both sides of the maximum", test: tests/pc_dilution.rs}
-  - {route: P, what: "Both endpoints replay threshold within 64 eps; endpoints straddle maximum; scale one matches pc_small_radius; lower threshold widens interval; maximum has coincident endpoints", test: tests/pc_dilution.rs}
+  - route: O
+    what: "mpmath at 50 digits, lambertw branches 0 and -1; k bound from a numpy float mirror, power of two at least four times its error and at least 16"
+    test: tests/pc_dilution.rs
+  - route: X
+    what: "scipy.special.lambertw in float64, independently checked by scipy.optimize.brentq roots on both sides of the maximum"
+    test: tests/pc_dilution.rs
+  - route: P
+    what: "Both endpoints replay threshold within 64 eps; endpoints straddle maximum; scale one matches pc_small_radius; lower threshold widens interval; maximum has coincident endpoints"
+    test: tests/pc_dilution.rs
 types: [f32, f64]

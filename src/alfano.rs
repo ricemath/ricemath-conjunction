@@ -7,14 +7,13 @@
 
 //!
 //! ```
-//! use ricemath_conjunction::{Encounter, alfano::{pc_max_small_radius,
-//!     pc_orientation_bounds, pc_max_major_axis, pc_max_orientation_scale}};
+//! use ricemath_conjunction::{Encounter, alfano as a};
 //! let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-//! let [lo, hi] = pc_orientation_bounds(e, 0.1).unwrap();
+//! let [lo, hi] = a::pc_orientation_bounds(e, 0.1).unwrap();
 //! assert!(lo < hi);
-//! assert!(pc_max_small_radius(e, 0.1).unwrap().pc >= lo);
-//! assert!((pc_max_major_axis(e, 0.1).unwrap().k - 0.5).abs() < 1e-15);
-//! assert!(pc_max_orientation_scale(e, 0.1).unwrap().pc >= hi);
+//! assert!(a::pc_max_small_radius(e, 0.1).unwrap().pc >= lo);
+//! assert!((a::pc_max_major_axis(e, 0.1).unwrap().k - 0.5).abs() < 1e-15);
+//! assert!(a::pc_max_orientation_scale(e, 0.1).unwrap().pc >= hi);
 //! ```
 
 use crate::error::{Error, check_encounter, check_positive, no_value, value};
@@ -206,9 +205,7 @@ pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Resu
     check_positive("threshold", threshold)?;
     let maximum = pc_max_small_radius(e, r)?;
     if threshold > maximum.pc {
-        return Err(no_value(
-            "threshold exceeds the maximum small-radius probability",
-        ));
+        return Err(no_value("threshold exceeds maximum probability"));
     }
     if threshold == maximum.pc {
         return Ok([maximum.k, maximum.k]);
