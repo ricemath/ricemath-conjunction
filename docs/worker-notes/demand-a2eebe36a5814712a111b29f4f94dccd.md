@@ -11,3 +11,4 @@ Both required mutations were detected and reverted: wrong Foster dispatch failed
 Review found shared C conversion implementations in the expected path. Added independent field-copy mirrors in the test so C input/output conversion defects cannot be reproduced by the expected path; no production change.
 Independent conversion review complete; test file is 332 lines with no lint exceptions or dependency changes. First gate has passed workspace tests and is checking no_std; final gate will validate the conversion refinement too.
 Gate workspace and no_std tests, documentation, and microcontroller build passed. Awaiting final C smoke/static-library checks, then rerun the gate with the independent conversion refinement.
+Final focused test passed all four tests in 0.30 seconds with unchanged exact counts. Final gate passed clippy, lint checks, workspace tests (replay 0.17 seconds), and no_std tests; documentation and C packaging checks are finishing.
