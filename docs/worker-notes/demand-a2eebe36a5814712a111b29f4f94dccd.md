@@ -9,3 +9,4 @@ Mutation check: Foster dispatch rejected (exit 101); both replay tests fail and 
 Mutation check: Encounter field position rejected (exit 101); both replay and NaN tests fail for both precisions. Original C source restored.
 Both required mutations were detected and reverted: wrong Foster dispatch failed both replay tests; mapping encounter fields to r failed all four tests. The gate is running; reviewing independence of expected input/output conversion before final validation.
 Review found shared C conversion implementations in the expected path. Added independent field-copy mirrors in the test so C input/output conversion defects cannot be reproduced by the expected path; no production change.
+Independent conversion review complete; test file is 332 lines with no lint exceptions or dependency changes. First gate has passed workspace tests and is checking no_std; final gate will validate the conversion refinement too.
