@@ -10,3 +10,4 @@ Focused lint clean. Benchmarks recorded: closest Go/cgo 135.9/361.4 ns, principa
 Commit summary data: equal-bit successful rows values f64=391, values f32=387, RTN f64=432, RTN f32=399 (totals 823 and 786). All oracle and pairwise bounds pass.
 Full gate reached Go lint; staticcheck could not write its default cache. Rerunning unchanged gate with XDG_CACHE_HOME in /tmp.
 Gate now passes all Rust/C checks, Go lint, race tests, and all four benchmarks; cross builds are running. Scope audit shows only three cgo files, docs/go.md, and required worker notes.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN; host CGO_ENABLED=0 build also passed. No property-test ports were requested or omitted. Launcher owns commits; equal-bit counts above are ready for its commit message.
