@@ -1,10 +1,7 @@
 package conjunction
 
 func approachRelative[T Float](s1, s2 State[T]) ([3]T, [3]T, T, error) {
-	if err := checkState("s1", &s1); err != nil {
-		return [3]T{}, [3]T{}, 0, err
-	}
-	if err := checkState("s2", &s2); err != nil {
+	if err := checkStates(s1, s2); err != nil {
 		return [3]T{}, [3]T{}, 0, err
 	}
 	dr, dv := sub(s2.R, s1.R), sub(s2.V, s1.V)
@@ -35,15 +32,8 @@ func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
 		return Approach[T]{}, err
 	}
 	u := div(dv, speed)
-	time, err := finiteValue(-dot(dr, u) / speed)
-	if err != nil {
-		return Approach[T]{}, err
-	}
-	miss, err := finiteValue(norm(cross(dr, u)))
-	if err != nil {
-		return Approach[T]{}, err
-	}
-	return Approach[T]{time, miss, speed}, nil
+	time, miss := -dot(dr, u)/speed, norm(cross(dr, u))
+	return geometryResult(Approach[T]{time, miss, speed}, time, miss)
 }
 
 // EncounterFrame returns unit axes y=unit(dv), z=unit(dr cross y), x=y cross z for states in L and L/t.
@@ -100,14 +90,7 @@ func RtnFrame[T Float](s State[T]) (Frame[T], error) {
 	}
 	z := div(n, nn)
 	y := cross(z, x)
-	for _, a := range [3][3]T{x, y, z} {
-		for _, v := range a {
-			if _, err := finiteValue(v); err != nil {
-				return Frame[T]{}, err
-			}
-		}
-	}
-	return Frame[T]{x, y, z}, nil
+	return geometryResult(Frame[T]{x, y, z}, x[0], x[1], x[2], y[0], y[1], y[2], z[0], z[1], z[2])
 }
 
 // CovRtnToInertial rotates covariance in L^2 by F^T C F using RtnFrame rows F.
@@ -141,25 +124,14 @@ func rotateRtn[T Float](s State[T], c Cov3[T], transpose bool) (Cov3[T], error) 
 	product := func(a, b [3]T) T {
 		return dot([3]T{T(T(c.Xx*a[0])+T(c.Xy*a[1])) + T(c.Xz*a[2]), T(T(c.Xy*a[0])+T(c.Yy*a[1])) + T(c.Yz*a[2]), T(T(c.Xz*a[0])+T(c.Yz*a[1])) + T(c.Zz*a[2])}, b)
 	}
-	return checkedCov([6]T{product(x, x), product(x, y), product(x, z), product(y, y), product(y, z), product(z, z)})
-}
-
-func checkedCov[T Float](a [6]T) (Cov3[T], error) {
-	for _, v := range a {
-		if _, err := finiteValue(v); err != nil {
-			return Cov3[T]{}, err
-		}
-	}
-	return Cov3[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, nil
+	a := [6]T{product(x, x), product(x, y), product(x, z), product(y, y), product(y, z), product(z, z)}
+	return geometryResult(Cov3[T]{a[0], a[1], a[2], a[3], a[4], a[5]}, a[:]...)
 }
 
 // EncounterPlaneRtn rotates each RTN covariance by F^T C F, then applies EncounterPlane; states use L and L/t, covariance L^2.
 // InvalidInputError checks s1 then s2 and passes through c, c1 or c2 errors; NoValueError means undefined axes, equal velocities or nonfinite results.
 func EncounterPlaneRtn[T Float](s1 State[T], s2 State[T], c1Rtn Cov3[T], c2Rtn Cov3[T]) (Encounter[T], error) {
-	if err := checkState("s1", &s1); err != nil {
-		return Encounter[T]{}, err
-	}
-	if err := checkState("s2", &s2); err != nil {
+	if err := checkStates(s1, s2); err != nil {
 		return Encounter[T]{}, err
 	}
 	c1, err := CovRtnToInertial(s1, c1Rtn)
@@ -174,25 +146,15 @@ func EncounterPlaneRtn[T Float](s1 State[T], s2 State[T], c1Rtn Cov3[T], c2Rtn C
 }
 
 func relativeRtnFrame[T Float](s1, s2 State[T]) (Frame[T], error) {
-	if err := checkState("s1", &s1); err != nil {
-		return Frame[T]{}, err
-	}
-	if err := checkState("s2", &s2); err != nil {
+	if err := checkStates(s1, s2); err != nil {
 		return Frame[T]{}, err
 	}
 	return RtnFrame(s1)
 }
 
 func projectRtn[T Float](f Frame[T], v [3]T) ([3]T, error) {
-	var result [3]T
-	for i, a := range [3][3]T{f.X, f.Y, f.Z} {
-		r, err := finiteValue(dot(v, a))
-		if err != nil {
-			return [3]T{}, err
-		}
-		result[i] = r
-	}
-	return result, nil
+	result := [3]T{dot(v, f.X), dot(v, f.Y), dot(v, f.Z)}
+	return geometryResult(result, result[:]...)
 }
 
 // RelativeStateRtn projects dr and dv on object 1's epoch RTN axes in L and L/t, without rotating-frame correction; equal states are accepted.
@@ -226,4 +188,21 @@ func MissVectorRtn[T Float](s1 State[T], s2 State[T]) ([3]T, error) {
 	}
 	r, v := sub(s2.R, s1.R), scale(a.T, sub(s2.V, s1.V))
 	return projectRtn(f, [3]T{r[0] + v[0], r[1] + v[1], r[2] + v[2]})
+}
+
+func checkStates[T Float](s1, s2 State[T]) error {
+	if err := checkState("s1", &s1); err != nil {
+		return err
+	}
+	return checkState("s2", &s2)
+}
+
+func geometryResult[R any, T Float](result R, values ...T) (R, error) {
+	for _, v := range values {
+		if _, err := finiteValue(v); err != nil {
+			var zero R
+			return zero, err
+		}
+	}
+	return result, nil
 }

@@ -23,7 +23,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"encounter_duration": EncounterDuration[float64], "ellipsoid_entry_exit": EllipsoidEntryExit[float64], "ellipsoid_duration": EllipsoidDuration[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	seen := make(map[string]bool)
+	check(t, len(ports) == 30, len(ports))
 	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
 		file, err := os.OpenInRoot("../src", module+".rs")
 		check(t, err == nil, err)
@@ -35,18 +35,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			if ports[name] == nil {
 				t.Errorf("no Go port for %s", name)
 			}
-			if seen[name] {
-				t.Errorf("duplicate %s", name)
-			}
-			seen[name] = true
+			delete(ports, name)
 		}
 	}
-	for name := range ports {
-		if !seen[name] {
-			t.Errorf("no Rust function for %s", name)
-		}
-	}
-	if len(ports) != 30 {
-		t.Fatalf("got %d ports", len(ports))
-	}
+	check(t, len(ports) == 0, ports)
 }
