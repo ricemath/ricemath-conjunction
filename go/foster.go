@@ -8,7 +8,7 @@ import (
 func fosterLegendre[T Float](x T) (T, T) {
 	previous, current := T(1), x
 	for n := 1; n < 20; n++ {
-		next := (T(T(2*n+1)*x)*current - T(T(n)*previous)) / T(n+1)
+		next := (T(T(T(2*n+1)*x)*current) - T(T(n)*previous)) / T(n+1)
 		previous, current = current, next
 	}
 	derivative := T(20) * (T(x*current) - previous) / (T(x*x) - T(1))
@@ -84,7 +84,7 @@ func (d fosterDisk[T]) composite(a, b T, panels int, rule [10][2]T) (T, error) {
 	for panel := 0; panel < panels; panel++ {
 		midpoint := a + T((T(panel)+T(0.5))*width)
 		for _, pair := range rule {
-			offset := half * pair[0]
+			offset := T(half * pair[0])
 			left, err := d.integrand(midpoint - offset)
 			if err != nil {
 				return 0, err
@@ -93,7 +93,7 @@ func (d fosterDisk[T]) composite(a, b T, panels int, rule [10][2]T) (T, error) {
 			if err != nil {
 				return 0, err
 			}
-			sum += pair[1] * T(left+right)
+			sum += T(pair[1] * T(left+right))
 		}
 	}
 	return finiteValue(half * sum)
