@@ -114,7 +114,9 @@ func alfanoProperties[T Float](t *testing.T) {
 			t.Fatal("doubled radius", p, doubled)
 		}
 		for _, s := range []T{1, p.K / 2, p.K * 2} {
-			sample, err := PcSmallRadiusScaled(e, T(0.01), s)
+			scaled := e
+			scaled.Sxx, scaled.Sxz, scaled.Szz = s*s*e.Sxx, s*s*e.Sxz, s*s*e.Szz
+			sample, err := PcSmallRadius(scaled, T(0.01))
 			if err != nil || sample > p.Pc {
 				t.Fatal("maximum bound", p, sample, err)
 			}
