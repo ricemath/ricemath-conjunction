@@ -28,8 +28,7 @@ func fallbackX[T Float](y [3]T) [3]T {
 }
 
 // ClosestApproach computes u=dv/|dv|, time=-dot(dr,u)/|dv| and miss=|dr cross u|.
-// States use L and L/t; outputs use t, L and L/t. InvalidInputError checks s1 then s2;
-// NoValueError means zero relative velocity or a nonfinite result.
+// Outputs use t, L and L/t. InvalidInputError checks s1 then s2; NoValueError means zero speed or nonfinite output.
 func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
 	dr, dv, speed, err := approachRelative(s1, s2)
 	if err != nil {
@@ -115,13 +114,11 @@ func RtnFrame[T Float](s State[T]) (Frame[T], error) {
 }
 
 // CovRtnToInertial rotates covariance in L^2 by F^T C F using RtnFrame rows F.
-// The state uses L and L/t. InvalidInputError checks s then c (finite entries,
-// nonnegative diagonal); NoValueError means undefined RTN axes or nonfinite output.
+// State uses L and L/t. InvalidInputError checks s then finite c with nonnegative diagonal; NoValueError means undefined axes or nonfinite output.
 func CovRtnToInertial[T Float](s State[T], c Cov3[T]) (Cov3[T], error) { return rotateRtn(s, c, true) }
 
 // CovInertialToRtn rotates covariance in L^2 by F C F^T using RtnFrame rows F.
-// The state uses L and L/t. InvalidInputError checks s then c (finite entries,
-// nonnegative diagonal); NoValueError means undefined RTN axes or nonfinite output.
+// State uses L and L/t. InvalidInputError checks s then finite c with nonnegative diagonal; NoValueError means undefined axes or nonfinite output.
 func CovInertialToRtn[T Float](s State[T], c Cov3[T]) (Cov3[T], error) { return rotateRtn(s, c, false) }
 
 func rotateRtn[T Float](s State[T], c Cov3[T], transpose bool) (Cov3[T], error) {
@@ -205,8 +202,7 @@ func projectRtn[T Float](f Frame[T], v [3]T) ([3]T, error) {
 
 // RelativeStateRtn projects dr=r2-r1 and dv=v2-v1 on object 1's epoch RTN axes.
 // Position uses L and velocity L/t, with no rotating-frame correction.
-// InvalidInputError checks s1 then s2; NoValueError means undefined axes or
-// nonfinite output. Equal states are accepted.
+// InvalidInputError checks s1 then s2; NoValueError means undefined axes or nonfinite output. Equal states are accepted.
 func RelativeStateRtn[T Float](s1 State[T], s2 State[T]) (State[T], error) {
 	f, err := relativeRtnFrame(s1, s2)
 	if err != nil {
