@@ -97,16 +97,12 @@ func geometryDataReplay[T Float](t *testing.T) {
 			suffix = "_f32.tsv"
 		}
 		table, err := fixture.Read("../tests/data/" + name + suffix)
-		if err != nil {
-			t.Fatal(err)
-		}
+		geometryOK(t, err)
 		r := replayReport{}
 		for _, row := range table.Rows {
 			cell := func(key string) string { return row[table.Col(key)] }
 			numbers, err := fixture.Floats(cell("args"), " ")
-			if err != nil {
-				t.Fatal(err)
-			}
+			geometryOK(t, err)
 			a := make([]T, len(numbers))
 			for i, v := range numbers {
 				a[i] = T(v)
@@ -118,17 +114,11 @@ func geometryDataReplay[T Float](t *testing.T) {
 			}
 			if name == "rtn" && err == nil {
 				near, e := geometryEvaluate(cell("function"), cell("variant"), numbers)
-				if e != nil {
-					t.Fatal(e)
-				}
+				geometryOK(t, e)
 				scale, _, e := fixture.Float(cell("scale"))
-				if e != nil {
-					t.Fatal(e)
-				}
+				geometryOK(t, e)
 				k, _, e := fixture.Float(cell("k"))
-				if e != nil {
-					t.Fatal(e)
-				}
+				geometryOK(t, e)
 				if math.Abs(float64(y)-near) > (k*float64(epsilon[T]())+64*float64(epsilon[float64]()))*scale {
 					t.Fatal("precision agreement", row)
 				}
