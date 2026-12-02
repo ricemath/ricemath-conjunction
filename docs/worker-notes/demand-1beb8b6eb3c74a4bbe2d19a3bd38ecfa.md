@@ -4,3 +4,4 @@ Keep changes to the four assigned Go files and these required worker notes.
 Run focused Go tests and the declared project gate; record any scope left unfinished.
 Read the Rust implementations and existing replay helpers; preserve the distinct rotation/projection covariance checks and operation order. Writing replay tests before implementation.
 - 2026-12-02T21:55:39Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-1beb8b6eb3c74a4bbe2d19a3bd38ecfa.md, go/approach_test.go.
+Confirmed replay tests fail on the base for all nine missing functions. Implemented the ports with explicit rounding at product/sum boundaries; focused race replay is running.
