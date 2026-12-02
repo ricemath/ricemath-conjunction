@@ -1,0 +1,41 @@
+package conjunction
+
+import (
+	"math"
+	"testing"
+)
+
+func fosterReplay[T Float](t *testing.T, rows int) {
+	report := replayRadius(t, "pc_foster", func(e Encounter[T], r T) (T, error) {
+		p, err := PcFoster(e, r)
+		if err == nil {
+			check(t, p >= 0 && p <= 1, p)
+			wide := Encounter[float64]{float64(e.Xm), float64(e.Zm), float64(e.Sxx), float64(e.Sxz), float64(e.Szz)}
+			reference := must[float64](t)(PcFoster(wide, float64(r)))
+			check(t, reference <= 1e-20 || math.Abs(float64(p)-reference) <= 1e-3*reference, p, reference)
+		}
+		return p, err
+	})
+	t.Logf("pc_foster: %+v", report)
+	check(t, report.Rows == rows && report.ErrorRows == 23, report)
+}
+func TestPcFosterReplayF64AndProbabilityBounds(t *testing.T) { fosterReplay[float64](t, 41) }
+func TestPcFosterReplayF32AndAgreementWithF64(t *testing.T)  { fosterReplay[float32](t, 39) }
+func TestPcFosterZeroMissIsotropicClosedForm(t *testing.T) {
+	for _, s := range []float64{0.25, 1, 4} {
+		for _, ratio := range []float64{0.1, 1, 3} {
+			p := must[float64](t)(PcFoster(Encounter[float64]{0, 0, s * s, 0, s * s}, s*ratio))
+			expected := -math.Expm1(-ratio * ratio / 2)
+			check(t, math.Abs(p-expected) <= 1e-13*expected, p, expected)
+		}
+	}
+}
+
+func TestPcFosterZeroRadiusAndInputCheckOrder(t *testing.T) {
+	e := Encounter[float64]{0, 0, 1, 0, 1}
+	_, err := PcFoster(e, 0.0)
+	requireInput(t, err, "r")
+	e.Xm = math.NaN()
+	_, err = PcFoster(e, 0.0)
+	requireInput(t, err, "xm")
+}
