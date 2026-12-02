@@ -357,16 +357,11 @@ static void details_f32(void)
 
 static void fixed_exports(void)
 {
-    CHECK(sizeof(rm_conjunction_error_detail) == 208);
-    CHECK(offsetof(rm_conjunction_error_detail, code) == 0);
-    CHECK(offsetof(rm_conjunction_error_detail, set) == 4);
-    CHECK(offsetof(rm_conjunction_error_detail, expected) == 8);
-    CHECK(offsetof(rm_conjunction_error_detail, found) == 16);
-    CHECK(offsetof(rm_conjunction_error_detail, index) == 24);
-    CHECK(offsetof(rm_conjunction_error_detail, expected_value) == 32);
-    CHECK(offsetof(rm_conjunction_error_detail, found_value) == 40);
-    CHECK(offsetof(rm_conjunction_error_detail, field) == 48);
-    CHECK(offsetof(rm_conjunction_error_detail, reason) == 80);
+    CHECK(sizeof(rm_conjunction_error_detail) == 208); CHECK(offsetof(rm_conjunction_error_detail, code) == 0);
+    CHECK(offsetof(rm_conjunction_error_detail, set) == 4); CHECK(offsetof(rm_conjunction_error_detail, expected) == 8);
+    CHECK(offsetof(rm_conjunction_error_detail, found) == 16); CHECK(offsetof(rm_conjunction_error_detail, index) == 24);
+    CHECK(offsetof(rm_conjunction_error_detail, expected_value) == 32); CHECK(offsetof(rm_conjunction_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_conjunction_error_detail, field) == 48); CHECK(offsetof(rm_conjunction_error_detail, reason) == 80);
     CHECK(rm_conjunction_error_kind(769) == 1);
     CHECK(strcmp(rm_conjunction_error_kind_name(0), "ok") == 0);
     CHECK(strcmp(rm_conjunction_error_kind_name(769), "invalid_input") == 0);
