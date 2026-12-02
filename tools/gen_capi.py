@@ -107,10 +107,10 @@ def exports(line: str, models: dict[str, str]) -> list[str]:
     doc, wide, narrow, result, inputs = require(pattern, line).groups()
     args = [require(r"(\w+): (\w+)", item).groups() for item in inputs.split(", ")]
     output = [f"/* {doc} */"]
-    for scalar, suffix, name in [("double", "", wide), ("float", "_f32", narrow)]:
+    for scalar, suffix, name in (("double", "", wide), ("float", "_f32", narrow)):
         kinds = {kind: value + suffix for kind, value in models.items()}
         kinds["Value"] = scalar
-        for kind in [result, *(kind for _, kind in args)]:
+        for kind in (result, *(kind for _, kind in args)):
             if kind not in kinds or kind == "ErrorDetail":
                 unread(line)
         params = [f"{scalar} {arg}" if kind == "Value" else f"const {kinds[kind]} *{arg}"
