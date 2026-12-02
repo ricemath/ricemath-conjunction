@@ -174,6 +174,12 @@ fn errors<T: Float>() {
         pc_dilution_scales(e, r, max.pc * T::TWO),
         Err(Error::NoValue { .. })
     ));
+}
+
+fn coalescing_branches<T: Float>() {
+    let e = sample::<T>();
+    let r = T::ONE / T::from(10);
+    let max = pc_max_small_radius(e, r).unwrap();
     // One representable step below the maximum exercises the coalescing W branches.
     let threshold = max.pc * (T::ONE - T::EPSILON);
     let [lo, hi] = pc_dilution_scales(e, r, threshold).unwrap();
@@ -187,8 +193,30 @@ fn errors<T: Float>() {
 #[test]
 fn edges_f64() {
     errors::<f64>();
+    coalescing_branches::<f64>();
 }
 #[test]
 fn edges_f32() {
     errors::<f32>();
+    coalescing_branches::<f32>();
+}
+
+#[test]
+fn tiny_thresholds() {
+    let e = sample::<f64>();
+    for threshold in [1e-12, 1e-100, 1e-280] {
+        let [lo, hi] = pc_dilution_scales(e, 0.1, threshold).unwrap();
+        for k in [lo, hi] {
+            let p = pc_small_radius_scaled(e, 0.1, k).unwrap();
+            assert!((p - threshold).abs() <= 2048.0 * f64::EPSILON * threshold);
+        }
+    }
+    let e = sample::<f32>();
+    for threshold in [1e-12, 1e-25] {
+        let [lo, hi] = pc_dilution_scales(e, 0.1, threshold).unwrap();
+        for k in [lo, hi] {
+            let p = pc_small_radius_scaled(e, 0.1, k).unwrap();
+            assert!((p - threshold).abs() <= 128.0 * f32::EPSILON * threshold);
+        }
+    }
 }

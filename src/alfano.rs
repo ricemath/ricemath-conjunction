@@ -256,12 +256,11 @@ pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T
 /// Return `u = -W(-ratio / E)` on either real branch.
 /// The branch-point series follows by reverting `u exp(-u)` about `u = 1`.
 /// Halley refinement uses a log residual on the lower W branch to avoid underflow.
-fn lambert_u<T: Float>(ratio: T, lower: bool) -> Result<T, Error> {
+fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> {
     let delta = T::ONE - ratio;
     if delta == T::ZERO {
         return Ok(T::ONE);
     }
-    let log_ratio = ratio.ln();
     let b = ratio / T::E;
     let mut u = if delta < T::HALF {
         let p = (T::TWO * delta).sqrt();
@@ -335,7 +334,18 @@ pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Resu
         return Ok([maximum.k, maximum.k]);
     }
     let ratio = threshold / maximum.pc;
-    let lo = maximum.k / lambert_u(ratio, true)?.sqrt();
-    let hi = maximum.k / lambert_u(ratio, false)?.sqrt();
+    let log_ratio = if ratio > T::ZERO {
+        ratio.ln()
+    } else {
+        threshold.ln() - maximum.pc.ln()
+    };
+    let lo = maximum.k / lambert_u(ratio, log_ratio, true)?.sqrt();
+    // W0(-b) = -b + O(b^2). The logarithmic limit preserves finite scales
+    // even when threshold / maximum or b itself underflows.
+    let hi = if ratio < T::EPSILON {
+        (maximum.k.ln() + (T::ONE - log_ratio) * T::HALF).exp()
+    } else {
+        maximum.k / lambert_u(ratio, log_ratio, false)?.sqrt()
+    };
     Ok([value(lo)?, value(hi)?])
 }
