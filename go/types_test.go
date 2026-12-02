@@ -22,12 +22,12 @@ func TestStateTypesArePlainData(t *testing.T) {
 
 func assertCopy[T comparable](t *testing.T, original T) {
 	t.Helper()
-	copy := original
-	if copy != original {
+	copied := original
+	if copied != original {
 		t.Fatal("copy differs")
 	}
 	var zero T
-	copy = zero
+	copied = zero
 	if original == zero {
 		t.Fatal("original changed with copy")
 	}
