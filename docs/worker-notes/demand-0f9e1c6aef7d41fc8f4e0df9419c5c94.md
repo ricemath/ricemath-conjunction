@@ -5,3 +5,4 @@ Inspected current 723-line cgo package; excess is duplicated precision and call 
 Using typed input aggregates and shared C trampolines to remove repeated marshaling in both precisions. Existing agreement tests will run before and after the refactor.
 Baseline race test passed. First trampoline build exposed static C function-address linking; corrected linkage, retaining call-local detail records.
 Refactored wrappers pass fixture and concurrent race tests. Continuing line reduction and checking lint before the full gate.
+Shared factories now cover every C entry point and precision; reducing fixture harness duplication while keeping all required outcomes.
