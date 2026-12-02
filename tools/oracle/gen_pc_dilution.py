@@ -15,20 +15,20 @@ from scipy import optimize, special
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+mp.mp.dps = 50
 
 
 def references(a: list, *, scaled: bool) -> tuple[list, list]:
     """Routes O/X: shared density or Lambert W, with independent bracketed X roots."""
     xm, zm, xx, xz, zz, r, t = a
-    with mp.workdps(50):
-        mx, mz, mxx, mxz, mzz, mr, mt = [mp.mpf(v) for v in a]
-        if scaled:
-            oo = [fm.o_pc_small_radius(mx, mz, mxx * mt * mt, mxz * mt * mt,
-                                      mzz * mt * mt, mr)]
-        else:
-            d2 = fm.mahalanobis_sq(mx, mz, mxx, mxz, mzz)
-            b = mt * d2 * mp.sqrt(mxx * mzz - mxz * mxz) / (mr * mr)
-            oo = [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
+    mx, mz, mxx, mxz, mzz, mr, mt = [mp.mpf(v) for v in a]
+    if scaled:
+        oo = [fm.o_pc_small_radius(mx, mz, mxx * mt * mt, mxz * mt * mt,
+                                  mzz * mt * mt, mr)]
+    else:
+        d2 = fm.mahalanobis_sq(mx, mz, mxx, mxz, mzz)
+        b = mt * d2 * mp.sqrt(mxx * mzz - mxz * mxz) / (mr * mr)
+        oo = [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
     if scaled:
         return oo, [fm.x_pc_small_radius(xm, zm, xx * t * t, xz * t * t, zz * t * t, r)]
     det = math.sqrt(xx * zz - xz * xz)
@@ -104,8 +104,7 @@ def build(date: str, *, f32: bool) -> str:
         oo, xx = references(a, scaled=scaled)
         mm = mirror(a, typ, scaled=scaled)
         for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
-            with mp.workdps(50):
-                units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
+                        units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
             k = 16
             while k < 4 * units:
                 k *= 2
