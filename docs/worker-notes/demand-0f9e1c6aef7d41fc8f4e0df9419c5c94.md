@@ -9,3 +9,4 @@ Agreement and 8-goroutine race tests pass (0.11 s and <0.01 s). Strengthened row
 Focused lint clean. Benchmarks recorded: closest Go/cgo 135.9/361.4 ns, principal Go/cgo 19.00/209.3 ns. Updated docs; running full gate.
 Commit summary data: equal-bit successful rows values f64=391, values f32=387, RTN f64=432, RTN f32=399 (totals 823 and 786). All oracle and pairwise bounds pass.
 Full gate reached Go lint; staticcheck could not write its default cache. Rerunning unchanged gate with XDG_CACHE_HOME in /tmp.
+Gate now passes all Rust/C checks, Go lint, race tests, and all four benchmarks; cross builds are running. Scope audit shows only three cgo files, docs/go.md, and required worker notes.
