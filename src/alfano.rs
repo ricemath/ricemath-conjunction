@@ -217,3 +217,123 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
         k: value(rho / s1 * T::FRAC_1_SQRT_2)?,
     })
 }
+
+/// The small-radius collision probability at covariance `k^2 C`.
+///
+/// # Usage
+///
+/// `k` scales standard deviations. The encounter and radius use the units of
+/// [`pc_max_small_radius`]. This approximation can exceed one.
+///
+/// # Errors
+///
+/// Checks the encounter, then positive finite `r`, then positive finite `k`.
+/// Invalid inputs give [`Error::InvalidInput`] with the first invalid name.
+/// A nonfinite computed probability gives [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conjunction::{Encounter, alfano::pc_small_radius_scaled};
+/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// assert!(pc_small_radius_scaled(e, 0.1, 2.0).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`pc_dilution_scales`]: endpoints of a threshold region.
+/// - [`crate::pc_small_radius`]: probability at scale one.
+pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    check_positive("k", k)?;
+    let d = mahalanobis(&e) / k;
+    let q = r / k;
+    let det = e.sxx * e.szz - e.sxz * e.sxz;
+    value(q * q / (T::TWO * det.sqrt()) * (-(d * d) * T::HALF).exp())
+}
+
+/// Return `u = -W(-ratio / E)` on either real branch.
+/// The branch-point series follows by reverting `u exp(-u)` about `u = 1`.
+/// Halley refinement uses a log residual on the lower W branch to avoid underflow.
+fn lambert_u<T: Float>(ratio: T, lower: bool) -> Result<T, Error> {
+    let delta = T::ONE - ratio;
+    if delta == T::ZERO {
+        return Ok(T::ONE);
+    }
+    let log_ratio = ratio.ln();
+    let b = ratio / T::E;
+    let mut u = if delta < T::HALF {
+        let p = (T::TWO * delta).sqrt();
+        let p = if lower { p } else { -p };
+        T::ONE + p + p * p / T::from(3) + T::from(11) * p * p * p / T::from(72)
+    } else if lower {
+        let l = T::ONE - log_ratio;
+        l + l.ln()
+    } else {
+        b
+    };
+    for _ in 0..32 {
+        let (f, first, second) = if u < T::HALF {
+            let ex = (-u).exp();
+            (u * ex - b, (T::ONE - u) * ex, (u - T::TWO) * ex)
+        } else {
+            let v = u - T::ONE;
+            (v - v.ln_1p() + log_ratio, v / u, T::ONE / (u * u))
+        };
+        let step = f / (first - T::HALF * f * second / first);
+        let next = u - step;
+        if step.abs() <= T::from(4) * T::EPSILON * u {
+            return value(next);
+        }
+        u = next;
+    }
+    Err(Error::NoConvergence { reason: "Lambert W iteration did not converge" })
+}
+
+/// The ordered scales `[k_low, k_high]` where the small-radius Pc equals a threshold.
+///
+/// # Usage
+///
+/// Pc is at least `threshold` throughout this closed scale interval for covariance
+/// `k^2 C`. At the maximum the two endpoints coincide. Units and the small-radius
+/// approximation are as for [`pc_max_small_radius`]. A threshold can exceed one.
+///
+/// # Errors
+///
+/// Checks the encounter, then positive finite `r`, then positive finite `threshold`.
+/// Invalid inputs give [`Error::InvalidInput`] with the first invalid name.
+/// Zero miss, a threshold above the maximum, or a nonfinite result gives
+/// [`Error::NoValue`]. Failed Lambert refinement gives [`Error::NoConvergence`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conjunction::{Encounter, alfano::pc_dilution_scales};
+/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// let [lo, hi] = pc_dilution_scales(e, 0.1, 0.001).unwrap();
+/// assert!(lo < hi);
+/// ```
+///
+/// # See also
+///
+/// - [`pc_small_radius_scaled`]: probability at either endpoint.
+/// - [`pc_max_small_radius`]: maximum and its scale.
+pub fn pc_dilution_scales<T: Float>(
+    e: Encounter<T>, r: T, threshold: T,
+) -> Result<[T; 2], Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    check_positive("threshold", threshold)?;
+    let maximum = pc_max_small_radius(e, r)?;
+    if threshold > maximum.pc {
+        return Err(no_value("threshold exceeds the maximum small-radius probability"));
+    }
+    if threshold == maximum.pc {
+        return Ok([maximum.k, maximum.k]);
+    }
+    let ratio = threshold / maximum.pc;
+    let lo = maximum.k / lambert_u(ratio, true)?.sqrt();
+    let hi = maximum.k / lambert_u(ratio, false)?.sqrt();
+    Ok([value(lo)?, value(hi)?])
+}
