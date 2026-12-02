@@ -56,9 +56,9 @@ func testFloatHelpers[T Float](t *testing.T) {
 		{sqrt[T], 9, 3},
 		{cbrt[T], 27, 3},
 		{exp[T], 0, 1},
-		{exp_m1[T], 0, 0},
+		{expM1[T], 0, 0},
 		{ln[T], 1, 0},
-		{ln_1p[T], 0, 0},
+		{ln1p[T], 0, 0},
 		{sin[T], 0, 0},
 		{cos[T], 0, 1},
 		{tan[T], 0, 0},
@@ -72,7 +72,7 @@ func testFloatHelpers[T Float](t *testing.T) {
 		{atanh[T], 0, 0},
 		{erf[T], 0, 0},
 		{erfc[T], 0, 1},
-		{ln_gamma[T], 1, 0},
+		{lnGamma[T], 1, 0},
 	}
 	for i, tc := range unary {
 		if tc.f(tc.x) != tc.want {
@@ -95,7 +95,7 @@ func testFloatHelpers[T Float](t *testing.T) {
 	if !isFinite(T(1)) || isFinite(nan) || isFinite(T(math.Inf(1))) {
 		t.Fatal("finite flag")
 	}
-	if abs(ln_gamma(T(3))-fromF64[T](math.Ln2)) > 4*epsilon[T]() {
+	if abs(lnGamma(T(3))-fromF64[T](math.Ln2)) > 4*epsilon[T]() {
 		t.Fatal("gamma")
 	}
 }
