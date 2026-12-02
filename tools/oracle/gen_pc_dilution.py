@@ -15,14 +15,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
 def geometry(a: list, sqrt: object) -> tuple:
-    """Defining quadratic form, independent of the crate's Cholesky calculation."""
+    """Evaluate the quadratic form independently of the crate's Cholesky calculation."""
     xm, zm, xx, xz, zz, r, t = a
     det = xx * zz - xz * xz
     d2 = (zz * xm * xm - 2 * xz * xm * zm + xx * zm * zm) / det
     return d2, sqrt(det), r, t
 
 
-def oracle(a: list, scaled: bool) -> list:
+def oracle(a: list, *, scaled: bool) -> list:
     """Route O: mpmath closed forms and both real Lambert W branches."""
     d2, det, r, t = geometry([mp.mpf(v) for v in a], mp.sqrt)
     if scaled:
@@ -31,7 +31,7 @@ def oracle(a: list, scaled: bool) -> list:
     return [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
 
 
-def mirror(a: list, scaled: bool, typ: type) -> list:
+def mirror(a: list, typ: type, *, scaled: bool) -> list:
     """Numpy type arithmetic, with Halley refinement of u exp(-u) = b."""
     xm, zm, xx, xz, zz, r, t = [typ(v) for v in a]
     two, one = typ(2), typ(1)
@@ -55,7 +55,7 @@ def mirror(a: list, scaled: bool, typ: type) -> list:
     return out
 
 
-def crosscheck(a: list, scaled: bool) -> list:
+def crosscheck(a: list, *, scaled: bool) -> list:
     """Route X: scipy Lambert W checked against brentq in log scale k."""
     d2, det, r, t = geometry(a, math.sqrt)
     if scaled:
@@ -71,7 +71,8 @@ def crosscheck(a: list, scaled: bool) -> list:
     for root, bounds in zip(roots, [(peak - 30, peak), (peak, peak + 30)], strict=True):
         bracketed = math.exp(brentq(residual, *bounds, xtol=1e-14))
         if abs(root - bracketed) > 1e-10 * root:
-            raise ValueError("Lambert W and brentq disagree")
+            message = "Lambert W and brentq disagree"
+            raise ValueError(message)
     return roots
 
 
@@ -84,8 +85,8 @@ def cases() -> list:
         fraction = [1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999][i % 10]
         a[-1] = fraction * r * r / (math.e * d2 * det)
         out.append((False, a, "-"))
-    for i in range(10):
-        out.append((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-"))
+    out.extend((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-")
+               for i in range(10))
     for scaled, a, error in [
         (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
         (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
@@ -110,29 +111,31 @@ def build(date: str, *, f32: bool) -> str:
         if error != "-":
             rows.append([name, "-", args, error, "-", "-", "-", "-"])
             continue
-        oo, mm, xx = oracle(a, scaled), mirror(a, scaled, typ), crosscheck(a, scaled)
+        oo, mm, xx = oracle(a, scaled=scaled), mirror(a, typ, scaled=scaled), crosscheck(a, scaled=scaled)
         for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
             units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
             k = 16
             while k < 4 * units:
                 k *= 2
             if not math.isfinite(units) or k > 2**20:
-                raise ValueError("unusable mirror bound")
+                message = "unusable mirror bound"
+                raise ValueError(message)
             if abs(x - float(o)) > 1e-6 * abs(float(o)):
-                raise ValueError("route X disagrees with O")
+                message = "route X disagrees with O"
+                raise ValueError(message)
             rows.append([name, "-" if scaled else ["low", "high"][i], args, "-",
                          repr(float(o)), repr(abs(float(o))), str(k), repr(x)])
     header = [
-        f"# generator: tools/oracle/gen_pc_dilution.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+        (f"# generator: tools/oracle/gen_pc_dilution.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
         f"# type: {'f32' if f32 else 'f64'}; eps = {eps}; O precision 50 digits; typed inputs",
-        "# arguments: xm zm sxx sxz szz r k_or_threshold; 20 dilution cases (two endpoints), "
-        "10 scaled cases, 6 error cases",
+        ("# arguments: xm zm sxx sxz szz r k_or_threshold; 20 dilution cases (two endpoints), "
+        "10 scaled cases, 6 error cases"),
         "# bound: |y-o| <= k eps scale; scale=|o|; k=2^j >= 4 times numpy mirror error, >=16",
-        "# X: scipy.special.lambertw branches -1 and 0, independently checked with brentq; "
-        "|y-x| <= k eps scale + |x-o|; X agrees with O within 1e-6 scale",
+        ("# X: scipy.special.lambertw branches -1 and 0, independently checked with brentq; "
+        "|y-x| <= k eps scale + |x-o|; X agrees with O within 1e-6 scale"),
         "# errors: first invalid input in argument order; NoValue for zero miss or above maximum",
-        "\t".join(["function", "variant", "args", "error", "o", "scale", "k", "x"]),
+        "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
     return "\n".join(header + ["\t".join(row) for row in rows]) + "\n"
 
