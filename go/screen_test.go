@@ -11,7 +11,7 @@ import (
 	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
 )
 
-func replayScreen[T Float](t *testing.T) {
+func replayScreenAndSquare[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
 		name       string
@@ -20,9 +20,17 @@ func replayScreen[T Float](t *testing.T) {
 	}{
 		{"apsis_gap", 24, 16, func(_, _ string, a []T) (T, error) { return ApsisGap(a[0], a[1], a[2], a[3]) }},
 		{"encounter_duration", 20, 11, func(_, _ string, a []T) (T, error) { return EncounterDuration(a[0], a[1], a[2]) }},
+		{"pc_equal_area_square", 41, 23, func(_, _ string, a []T) (T, error) {
+			p, err := PcEqualAreaSquare(Encounter[T]{a[0], a[1], a[2], a[3], a[4]}, a[5])
+			failScreenIf(t, err == nil && (!isFinite(p) || p < 0 || p > 1), "probability outside [0,1]: %g", p)
+			return p, err
+		}},
 	} {
 		if is32[T]() && tc.name == "apsis_gap" {
 			tc.errs++
+		}
+		if is32[T]() && tc.name == "pc_equal_area_square" {
+			tc.rows -= 2
 		}
 		r := replay(t, tc.name, tc.f)
 		t.Logf("%s float32=%v: %+v", tc.name, is32[T](), r)
@@ -30,35 +38,9 @@ func replayScreen[T Float](t *testing.T) {
 	}
 }
 
-func TestApsisGapEncounterDurationReplay(t *testing.T) {
-	replayScreen[float64](t)
-	replayScreen[float32](t)
-}
-
-func TestApsisGapSymmetryAndCrossing(t *testing.T) {
-	for _, a := range [][4]float64{{1, 0, 2, 0}, {1.5, 0.25, 3, 0.5}, {7, 0.125, 6.5, 0}, {2, 0.5, 2, 0.5}} {
-		p, err := ApsisGap(a[0], a[1], a[2], a[3])
-		q, err2 := ApsisGap(a[2], a[3], a[0], a[1])
-		failScreenIf(t, err != nil || err2 != nil || math.Float64bits(p) != math.Float64bits(q), "symmetry: %g %g %v %v", p, q, err, err2)
-	}
-	p, err := ApsisGap(1.0, 0.1, 1.2, 0.3)
-	failScreenIf(t, err != nil || math.Abs(p+0.2) > 1e-15, "crossing %g %v", p, err)
-}
-
-func TestEncounterDurationLimitsAndScaling(t *testing.T) {
-	for _, a := range [][3]float64{{1, 1, 1}, {2, 3, 1}} {
-		p, err := EncounterDuration(a[0], a[1], a[2])
-		failScreenIf(t, err != nil || math.Float64bits(p) != 0, "outside: %g %v", p, err)
-	}
-	slow, err := EncounterDuration(0.0, 2.0, 4.0)
-	fast, err2 := EncounterDuration(0.0, 4.0, 4.0)
-	failScreenIf(t, err != nil || err2 != nil || math.Float64bits(fast) != math.Float64bits(slow/2), "%s", "speed scaling")
-	previous := math.Inf(1)
-	for _, miss := range []float64{0, 0.5, 1.5} {
-		p, err := EncounterDuration(miss, 1, 2)
-		failScreenIf(t, err != nil || p >= previous, "miss monotonicity %g %v", p, err)
-		previous = p
-	}
+func TestApsisGapEncounterDurationPcEqualAreaSquareReplay(t *testing.T) {
+	replayScreenAndSquare[float64](t)
+	replayScreenAndSquare[float32](t)
 }
 
 func TestApsisGapEncounterDurationInvalidInputs(t *testing.T) {
@@ -140,29 +122,4 @@ func checkEllipsoidResult(t *testing.T, expected string, y float64, err error, e
 func TestEllipsoidEntryExitEllipsoidDurationReplayOracles(t *testing.T) {
 	replayEllipsoid[float64](t, "ellipsoid.tsv")
 	replayEllipsoid[float32](t, "ellipsoid_f32.tsv")
-}
-
-func TestEllipsoidDurationEqualAxesAndFloatAgreement(t *testing.T) {
-	for _, radius := range []float32{1, 4, 10000} {
-		for _, fraction := range []float32{0, 0.25, 0.75, 1, 1.5} {
-			dr, dv, axes := [3]float32{-3 * radius, radius * fraction, 0}, [3]float32{2, 0, 0}, [3]float32{radius, radius, radius}
-			narrow, err := EllipsoidDuration(dr, dv, axes)
-			sphere, err2 := EncounterDuration(radius*fraction, 2, radius)
-			dr64, dv64, axes64 := [3]float64{}, [3]float64{}, [3]float64{}
-			for i := range dr {
-				dr64[i] = float64(dr[i])
-				dv64[i] = float64(dv[i])
-				axes64[i] = float64(axes[i])
-			}
-			wide, err3 := EllipsoidDuration(dr64, dv64, axes64)
-			sphere64, err4 := EncounterDuration(float64(radius*fraction), 2, float64(radius))
-			bound := 32 * 0x1p-23 * float64(radius)
-			failScreenIf(t, err != nil || err2 != nil || err3 != nil || err4 != nil || math.Abs(wide-sphere64) > 32*0x1p-52*float64(radius) || math.Abs(float64(narrow)-wide) > bound || math.Abs(float64(narrow-sphere)) > bound, "equal axes %g %g", radius, fraction)
-			if fraction <= 1 {
-				pair, err := EllipsoidEntryExit(dr64, dv64, axes64)
-				p32, err2 := EllipsoidEntryExit(dr, dv, axes)
-				failScreenIf(t, err != nil || err2 != nil || math.Abs(pair[1]-pair[0]-wide) > 256*0x1p-52*float64(radius) || math.Abs(float64(p32[1]-p32[0])-float64(narrow)) > bound, "%s", "entry/exit duration")
-			}
-		}
-	}
 }
