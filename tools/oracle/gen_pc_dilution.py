@@ -111,7 +111,9 @@ def build(date: str, *, f32: bool) -> str:
         if error != "-":
             rows.append([name, "-", args, error, "-", "-", "-", "-"])
             continue
-        oo, mm, xx = oracle(a, scaled=scaled), mirror(a, typ, scaled=scaled), crosscheck(a, scaled=scaled)
+        oo = oracle(a, scaled=scaled)
+        mm = mirror(a, typ, scaled=scaled)
+        xx = crosscheck(a, scaled=scaled)
         for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
             units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
             k = 16
