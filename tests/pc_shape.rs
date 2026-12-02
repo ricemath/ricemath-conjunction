@@ -121,7 +121,18 @@ fn bounds_enclose_the_pc_and_maxima_order() {
         let major = pc_max_major_axis(e, r).unwrap();
         let both = pc_max_orientation_scale(e, r).unwrap();
         assert!(both.pc >= scale.pc * (1.0 - 1e-12));
-        assert!(both.pc >= major.pc * (1.0 - 1e-12));
+        // The two maxima are not nested: both / major = 2 s1 / (rho sqrt(E)), so the
+        // orientation-and-scale maximum is the larger one only while rho <= 2 s1 / sqrt(E).
+        let s1 = ricemath_conjunction::principal_2d(e.sxx, e.sxz, e.szz)
+            .unwrap()
+            .var_major
+            .sqrt();
+        let rho = e.xm.hypot(e.zm);
+        let ratio = 2.0 * s1 / (rho * core::f64::consts::E.sqrt());
+        assert!((both.pc / major.pc - ratio).abs() <= 1e-12 * ratio);
+        if ratio >= 1.0 {
+            assert!(both.pc >= major.pc * (1.0 - 1e-12));
+        }
     }
 }
 
