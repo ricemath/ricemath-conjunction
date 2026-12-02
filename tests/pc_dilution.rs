@@ -13,7 +13,7 @@ fn properties<T: Float>() {
     let baseline = pc_small_radius(e, r).unwrap();
     let scaled = pc_small_radius_scaled(e, r, T::ONE).unwrap();
     assert!((scaled - baseline).abs() <= T::from(64) * T::EPSILON * baseline);
-    let mut previous = None;
+    let mut previous: Option<[T; 2]> = None;
     for divisor in [2, 10, 100, 1000] {
         let threshold = m.pc / T::from(divisor);
         let [lo, hi] = pc_dilution_scales(e, r, threshold).unwrap();
