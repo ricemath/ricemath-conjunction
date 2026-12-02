@@ -3,3 +3,4 @@ Write the four requested Go files, starting with tests that fail before implemen
 Replay the existing generated fixtures and port the relevant Rust tests within the 800-line limit.
 Run focused Go tests and the declared project gate; leave git writes to the launcher.
 Tests written first: normal and quantile fixture replays, all requested properties, and Foster replay/property ports. Next verify missing-function failure, then implement.
+- 2026-12-02T19:59:36Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-9d2f3debd8bf48989113b09abd3a94f5.md, go/foster_test.go, go/normal_test.go.
