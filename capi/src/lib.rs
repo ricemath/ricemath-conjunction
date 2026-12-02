@@ -4,7 +4,8 @@
 use core::ffi::c_char;
 use ricemath_conjunction::{Approach, Cov3, Error, Frame, State, approach};
 
-#[cfg(all(not(feature = "std"), target_os = "none"))]
+// Standalone no_std C artifacts supply their own panic handler and require panic=abort.
+#[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
     loop {
@@ -26,6 +27,112 @@ pub const RM_CONJUNCTION_NULL_POINTER: i32 = 4;
 pub const RM_CONJUNCTION_PANIC: i32 = 5;
 /// An unrecognized core error variant.
 pub const RM_CONJUNCTION_UNKNOWN_ERROR: i32 = 6;
+
+/// Validity bit for the expected integer.
+pub const RM_CONJUNCTION_DETAIL_EXPECTED: u32 = 1;
+/// Validity bit for the found integer.
+pub const RM_CONJUNCTION_DETAIL_FOUND: u32 = 2;
+/// Validity bit for the index.
+pub const RM_CONJUNCTION_DETAIL_INDEX: u32 = 4;
+/// Validity bit for the expected floating value.
+pub const RM_CONJUNCTION_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Validity bit for the found floating value.
+pub const RM_CONJUNCTION_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error details shared by both floating precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionErrorDetail {
+    /// Full status code, including the C argument position when available.
+    pub code: i32,
+    /// Validity bits for numeric details; currently always zero.
+    pub set: u32,
+    /// Expected integer, zero unless its validity bit is set.
+    pub expected: u64,
+    /// Found integer, zero unless its validity bit is set.
+    pub found: u64,
+    /// Index, zero unless its validity bit is set.
+    pub index: u64,
+    /// Expected floating value, zero unless its validity bit is set.
+    pub expected_value: f64,
+    /// Found floating value, zero unless its validity bit is set.
+    pub found_value: f64,
+    /// Core input name as NUL-terminated UTF-8, or empty when unavailable.
+    pub field: [c_char; 32],
+    /// Reason as NUL-terminated UTF-8, truncated at a character boundary.
+    pub reason: [c_char; 128],
+}
+
+/// Compact boundary failure, expanded only when writing caller-owned details.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Map a core error while retaining its core field name and reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+fn copy_text<const N: usize>(out: &mut [c_char; N], value: &str) {
+    out.fill(0);
+    let mut length = value.len().min(N.saturating_sub(1));
+    while !value.is_char_boundary(length) {
+        length -= 1;
+    }
+    for (to, byte) in out.iter_mut().zip(value.bytes().take(length)) {
+        *to = c_char::from_ne_bytes([byte]);
+    }
+}
+
+impl Fault {
+    /// Expand this failure into a fully initialized C detail struct.
+    #[must_use]
+    pub fn detail(&self) -> RmConjunctionErrorDetail {
+        let mut detail = RmConjunctionErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+
+// Caller guarantees detail is null or writable, aligned and disjoint from other arguments.
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmConjunctionErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: caller guarantees a writable aligned detail; the null check passed.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
+}
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     params
@@ -109,19 +216,27 @@ copy!(Frame => RmConjunctionFrame, x, y, z);
 
 // Caller guarantees a writable, aligned output unless its matching null flag is true.
 unsafe fn call<T>(
-    params: &[&str],
+    params: &[&'static str],
     nulls: &[bool],
     out: *mut T,
     f: impl FnOnce() -> Result<T, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     for (name, null) in params.iter().zip(nulls) {
         if *null {
-            return at(RM_CONJUNCTION_NULL_POINTER, name, params);
+            return Err(Fault {
+                code: at(RM_CONJUNCTION_NULL_POINTER, name, params),
+                field: name,
+                reason: "the pointer is null",
+            });
         }
     }
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_CONJUNCTION_PANIC;
+        return Err(Fault {
+            code: RM_CONJUNCTION_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -131,9 +246,9 @@ unsafe fn call<T>(
             unsafe {
                 out.write(value);
             }
-            RM_CONJUNCTION_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, params),
+        Err(e) => Err(fault_of(&e, params)),
     }
 }
 macro_rules! c_type {
@@ -175,11 +290,15 @@ macro_rules! export {
         /// # Safety
         /// Non-null inputs must point to readable aligned objects; out must point to a writable
         /// aligned object. Objects must remain live and free of concurrent writes during the call.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not
+        /// overlap another argument. A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: input_type!($kind, $t),)+ out: *mut c_type!($result, $t)) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: input_type!($kind, $t),)+ out: *mut c_type!($result, $t), detail: *mut RmConjunctionErrorDetail) -> i32 {
             let f = || { $core($(read!($arg, $kind)),+).map(Into::into) };
             // SAFETY: the caller supplies valid pointers; nulls are checked before reads or writes.
-            unsafe { call(&[$(stringify!($arg),)+ "out"], &[$(null!($arg, $kind),)+ out.is_null()], out, f) }
+            let result = unsafe { call(&[$(stringify!($arg),)+ "out"], &[$(null!($arg, $kind),)+ out.is_null()], out, f) };
+            // SAFETY: the caller guarantees detail is null or valid for one disjoint write.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -226,10 +345,149 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
+    fn dirty_detail() -> RmConjunctionErrorDetail {
+        RmConjunctionErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn text<const N: usize>(actual: [c_char; N], expected: &str) {
+        let bytes = actual.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+        assert!(core::str::from_utf8(&bytes).is_ok());
+        for (actual, expected) in bytes
+            .iter()
+            .copied()
+            .zip(expected.bytes().chain(core::iter::repeat(0)))
+        {
+            assert_eq!(actual, expected);
+        }
+        assert_eq!(bytes.last(), Some(&0));
+    }
+    fn check_detail(d: RmConjunctionErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!([d.expected_value, d.found_value].map(f64::to_bits), [0; 2]);
+        text(d.field, field);
+        text(d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        type D = RmConjunctionErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!(
+            [
+                offset_of!(D, code),
+                offset_of!(D, set),
+                offset_of!(D, expected),
+                offset_of!(D, found),
+                offset_of!(D, index),
+                offset_of!(D, expected_value),
+                offset_of!(D, found_value),
+                offset_of!(D, field),
+                offset_of!(D, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_CONJUNCTION_DETAIL_EXPECTED,
+                RM_CONJUNCTION_DETAIL_FOUND,
+                RM_CONJUNCTION_DETAIL_INDEX,
+                RM_CONJUNCTION_DETAIL_EXPECTED_VALUE,
+                RM_CONJUNCTION_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+    #[test]
+    fn core_fault_details() {
+        for (e, code, field, reason) in [
+            (
+                Error::InvalidInput {
+                    name: "c",
+                    reason: "x",
+                },
+                513,
+                "c",
+                "x",
+            ),
+            (
+                Error::InvalidInput {
+                    name: "other",
+                    reason: "x",
+                },
+                1,
+                "other",
+                "x",
+            ),
+            (Error::NoConvergence { reason: "y" }, 3, "", "y"),
+            (Error::NoValue { reason: "z" }, 2, "", "z"),
+        ] {
+            check_detail(
+                fault_of(&e, &["s", "c", "out"]).detail(),
+                code,
+                field,
+                reason,
+            );
+        }
+    }
+    #[test]
+    fn utf8_truncation() {
+        for (value, expected) in [
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            check_detail(
+                Fault {
+                    code: 1,
+                    field: value,
+                    reason: value,
+                }
+                .detail(),
+                1,
+                expected,
+                value,
+            );
+        }
+        let reason = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé";
+        let mut buffer = [0; 128];
+        copy_text(&mut buffer, reason);
+        text(
+            buffer,
+            "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        );
+    }
+    macro_rules! detailed {
+        ($f:ident($($a:expr),* $(,)?)) => {{
+            // SAFETY: each pointer is live and aligned or an intentional null, with no overlap.
+            unsafe { $f($($a),*) }
+        }};
+    }
     macro_rules! invoke {
         ($f:ident($($a:expr),* $(,)?)) => {{
             // SAFETY: arguments are live aligned objects or intentional nulls handled by the ABI.
-            unsafe { $f($($a),*) }
+            unsafe { $f($($a),*, ptr::null_mut()) }
         }};
     }
     macro_rules! bits {
@@ -271,6 +529,57 @@ mod tests {
                 const S: CS = CS { r: [7000.0, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
                 const BAD: CS = CS { r: [T::NAN, 0.0, 0.0], ..A1 };
                 const K: CC = CC { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
+                fn failed_detail(case: u8) -> RmConjunctionErrorDetail {
+                    let mut d = dirty_detail();
+                    let marker = RmConjunctionApproach { t: 41.0, miss: 42.0, speed: 43.0 };
+                    let mut out = marker;
+                    let (a, b, null_out, code, field, reason) = match case {
+                        0 => (&A1, &BAD, false, 513, "s2", "must be finite"),
+                        1 => (&A1, &A1, false, 2, "", "the relative velocity is zero"),
+                        _ => (&A1, &A2, true, 772, "out", "the pointer is null"),
+                    };
+                    let output = if null_out { ptr::null_mut() } else { &raw mut out };
+                    assert_eq!(detailed!($closest(a, b, output, &raw mut d)), code);
+                    check_detail(d, code, field, reason);
+                    bits!(out, marker, Approach);
+                    assert_eq!(detailed!($closest(a, b, output, ptr::null_mut())), code);
+                    bits!(out, marker, Approach);
+                    d
+                }
+                #[test]
+                fn error_details() {
+                    for case in 0..3 { let _ = failed_detail(case); }
+                    let mut d = dirty_detail();
+                    let negative = CC { xx: -1.0, ..K };
+                    let mut out = K;
+                    assert_eq!(detailed!($from(&S, &negative, &raw mut out, &raw mut d)), 513);
+                    check_detail(d, 513, "c", "finite entries and nonnegative variances required");
+                    bits!(out, K, Cov3);
+                    assert_eq!(detailed!($from(&S, &negative, &raw mut out, ptr::null_mut())), 513);
+                    bits!(out, K, Cov3);
+                    let mut result = RmConjunctionApproach { t: 0.0, miss: 0.0, speed: 0.0 };
+                    assert_eq!(detailed!($closest(&A1, &A2, &raw mut result, &raw mut d)), 0);
+                    check_detail(d, 0, "", "");
+                    let mut uninitialized = core::mem::MaybeUninit::uninit();
+                    assert_eq!(detailed!($closest(&A1, &BAD, &raw mut result, uninitialized.as_mut_ptr())), 513);
+                    // SAFETY: the failed call writes the complete detail object.
+                    check_detail(unsafe { uninitialized.assume_init() }, 513, "s2", "must be finite");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    std::thread::scope(|scope| {
+                        for case in 0..4 { scope.spawn(move || {
+                            if case < 3 { let _ = failed_detail(case); }
+                            else {
+                                let mut d = dirty_detail();
+                                let mut out = K;
+                                assert_eq!(detailed!($from(&BAD, &K, &raw mut out, &raw mut d)), 257);
+                                check_detail(d, 257, "s", "must be finite");
+                            }
+                        }); }
+                    });
+                }
                 fn cases() -> [(*const CS, *const CS, i32); 6] {
                     [(&A1, &A1, 2), (&BAD, &A2, 257), (&A1, &BAD, 513), (ptr::null(), &A2, 260), (ptr::null(), ptr::null(), 260), (&A1, ptr::null(), 516)]
                 }
@@ -343,7 +652,7 @@ mod tests {
     fn panic_preserves_output() {
         let mut marker = 41;
         // SAFETY: marker is live and writable, and the null flags match the parameter.
-        let code = unsafe {
+        let result = unsafe {
             call(
                 &["out"],
                 &[false],
@@ -351,7 +660,10 @@ mod tests {
                 || -> Result<i32, Error> { std::panic::resume_unwind(Box::new(())) },
             )
         };
-        assert_eq!(code, 5);
+        let mut d = dirty_detail();
+        // SAFETY: d is live, aligned, writable and disjoint from marker.
+        assert_eq!(unsafe { finish(result, &raw mut d) }, 5);
+        check_detail(d, 5, "", "the library had an internal error");
         assert_eq!(marker, 41);
     }
 }
