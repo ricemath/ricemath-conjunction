@@ -120,9 +120,8 @@ unsafe fn call<T>(
         }
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_CONJUNCTION_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_CONJUNCTION_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -227,30 +226,46 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
-
     macro_rules! invoke {
         ($f:ident($($a:expr),* $(,)?)) => {{
-            // SAFETY: arguments are live, aligned objects or intentional nulls handled by the ABI.
+            // SAFETY: arguments are live aligned objects or intentional nulls handled by the ABI.
             unsafe { $f($($a),*) }
         }};
     }
+    macro_rules! bits {
+        ($a:ident, $b:ident; $($field:ident),+) => {
+            assert_eq!([$($a.$field),+].map(T::to_bits), [$($b.$field),+].map(T::to_bits));
+        };
+    }
+    macro_rules! frame_bits {
+        ($a:ident, $b:ident) => {
+            for (x, y) in [($a.x, $b.x), ($a.y, $b.y), ($a.z, $b.z)] {
+                assert_eq!(x.map(T::to_bits), y.map(T::to_bits));
+            }
+        };
+    }
     macro_rules! suite {
-        ($test:ident, $t:ty, $closest:ident, $encounter:ident, $rtn:ident, $to:ident, $from:ident, $n:expr) => {
-            #[test]
-            fn $test() -> Result<(), Error> {
-                let a1 = RmConjunctionState::<$t> {
+        ($module:ident, $t:ty, $closest:ident, $encounter:ident, $rtn:ident, $to:ident, $from:ident, $n:expr) => {
+            mod $module {
+                use super::*;
+                type T = $t;
+                const A1: RmConjunctionState<T> = RmConjunctionState {
                     r: [0.0; 3],
                     v: [0.0; 3],
                 };
-                let a2 = RmConjunctionState {
+                const A2: RmConjunctionState<T> = RmConjunctionState {
                     r: [10.0, 3.0, 0.0],
                     v: [-2.0, 0.0, 0.0],
                 };
-                let s = RmConjunctionState {
+                const S: RmConjunctionState<T> = RmConjunctionState {
                     r: [7000.0, 0.0, 0.0],
                     v: [0.0, 7.5, 0.0],
                 };
-                let k = RmConjunctionCov3 {
+                const BAD: RmConjunctionState<T> = RmConjunctionState {
+                    r: [T::NAN, 0.0, 0.0],
+                    ..A1
+                };
+                const K: RmConjunctionCov3<T> = RmConjunctionCov3 {
                     xx: 1.0,
                     xy: 0.0,
                     xz: 0.0,
@@ -258,180 +273,132 @@ mod tests {
                     yz: 0.0,
                     zz: 3.0,
                 };
-                let bad = RmConjunctionState {
-                    r: [<$t>::NAN, 0.0, 0.0],
-                    ..a1
-                };
-                let marker = RmConjunctionApproach {
-                    t: 41.0,
-                    miss: 42.0,
-                    speed: 43.0,
-                };
-                let mut out = marker;
-                assert_eq!(invoke!($closest(&raw const a1, &raw const a2, &mut out)), 0);
-                let expected = approach::closest_approach(a1.into(), a2.into())?;
-                assert_eq!(
-                    [out.t, out.miss, out.speed].map(<$t>::to_bits),
-                    [expected.t, expected.miss, expected.speed].map(<$t>::to_bits)
+                type Pair = (
+                    *const RmConjunctionState<T>,
+                    *const RmConjunctionState<T>,
+                    i32,
                 );
-                let exact: [$t; 3] = [5.0, 3.0, 2.0];
-                assert_eq!(
-                    [out.t, out.miss, out.speed].map(<$t>::to_bits),
-                    exact.map(<$t>::to_bits)
-                );
-                out = marker;
-                for (x, y, code) in [
-                    (&raw const a1, &raw const a1, 2),
-                    (&raw const bad, &raw const a2, 257),
-                    (&raw const a1, &raw const bad, 513),
-                    (ptr::null(), &raw const a2, 260),
-                    (ptr::null(), ptr::null(), 260),
-                    (&raw const a1, ptr::null(), 516),
-                ] {
-                    assert_eq!(invoke!($closest(x, y, &mut out)), code);
-                    assert_eq!(
-                        [out.t, out.miss, out.speed].map(<$t>::to_bits),
-                        [marker.t, marker.miss, marker.speed].map(<$t>::to_bits)
-                    );
-                }
-                assert_eq!(
-                    invoke!($closest(&raw const a1, &raw const a2, ptr::null_mut())),
-                    772
-                );
-                let fm = RmConjunctionFrame {
-                    x: [41.0; 3],
-                    y: [42.0; 3],
-                    z: [43.0; 3],
-                };
-                let mut frame = fm;
-                assert_eq!(
-                    invoke!($encounter(&raw const a1, &raw const a2, &mut frame)),
-                    0
-                );
-                let expected = approach::encounter_frame(a1.into(), a2.into())?;
-                for (a, b) in [
-                    (frame.x, expected.x),
-                    (frame.y, expected.y),
-                    (frame.z, expected.z),
-                ] {
-                    assert_eq!(a.map(<$t>::to_bits), b.map(<$t>::to_bits));
-                }
-                frame = fm;
-                for (x, y, code) in [
-                    (&raw const a1, &raw const a1, 2),
-                    (&raw const bad, &raw const a2, 257),
-                    (&raw const a1, &raw const bad, 513),
-                    (ptr::null(), &raw const a2, 260),
-                    (ptr::null(), ptr::null(), 260),
-                    (&raw const a1, ptr::null(), 516),
-                ] {
-                    assert_eq!(invoke!($encounter(x, y, &mut frame)), code);
-                    for (a, b) in [(frame.x, fm.x), (frame.y, fm.y), (frame.z, fm.z)] {
-                        assert_eq!(a.map(<$t>::to_bits), b.map(<$t>::to_bits));
-                    }
-                }
-                assert_eq!(
-                    invoke!($encounter(&raw const a1, &raw const a2, ptr::null_mut())),
-                    772
-                );
-                assert_eq!(invoke!($rtn(&raw const s, &mut frame)), 0);
-                let expected = approach::rtn_frame(s.into())?;
-                for (a, b) in [
-                    (frame.x, expected.x),
-                    (frame.y, expected.y),
-                    (frame.z, expected.z),
-                ] {
-                    assert_eq!(a.map(<$t>::to_bits), b.map(<$t>::to_bits));
-                }
-                frame = fm;
-                for (x, code) in [
-                    (&raw const a1, 2),
-                    (&raw const bad, 257),
-                    (ptr::null(), 260),
-                ] {
-                    assert_eq!(invoke!($rtn(x, &mut frame)), code);
-                    for (a, b) in [(frame.x, fm.x), (frame.y, fm.y), (frame.z, fm.z)] {
-                        assert_eq!(a.map(<$t>::to_bits), b.map(<$t>::to_bits));
-                    }
-                }
-                assert_eq!(invoke!($rtn(ptr::null(), ptr::null_mut())), 260);
-                assert_eq!(invoke!($rtn(&raw const s, ptr::null_mut())), 516);
-                let km = RmConjunctionCov3 {
-                    xx: 41.0,
-                    xy: 42.0,
-                    xz: 43.0,
-                    yy: 44.0,
-                    yz: 45.0,
-                    zz: 46.0,
-                };
-                let rotations: [(
-                    unsafe extern "C" fn(
-                        *const RmConjunctionState<$t>,
-                        *const RmConjunctionCov3<$t>,
-                        *mut RmConjunctionCov3<$t>,
-                    ) -> i32,
-                    fn(State<$t>, Cov3<$t>) -> Result<Cov3<$t>, Error>,
-                ); 2] = [
-                    ($to, approach::cov_rtn_to_inertial::<$t>),
-                    ($from, approach::cov_inertial_to_rtn::<$t>),
-                ];
-                for (f, core_f) in rotations {
-                    let mut cov = km;
-                    assert_eq!(invoke!(f(&raw const s, &raw const k, &mut cov)), 0);
-                    let e = core_f(s.into(), k.into())?;
-                    assert_eq!(
-                        [cov.xx, cov.xy, cov.xz, cov.yy, cov.yz, cov.zz].map(<$t>::to_bits),
-                        [e.xx, e.xy, e.xz, e.yy, e.yz, e.zz].map(<$t>::to_bits)
-                    );
-                    cov = km;
-                    let negative = RmConjunctionCov3 { xx: -1.0, ..k };
-                    for (x, c, code) in [
-                        (&raw const a1, &raw const k, 2),
-                        (&raw const bad, &raw const k, 257),
-                        (&raw const s, &raw const negative, 513),
-                        (ptr::null(), &raw const k, 260),
+                fn cases() -> [Pair; 6] {
+                    [
+                        (&A1, &A1, 2),
+                        (&BAD, &A2, 257),
+                        (&A1, &BAD, 513),
+                        (ptr::null(), &A2, 260),
                         (ptr::null(), ptr::null(), 260),
-                        (&raw const s, ptr::null(), 516),
-                    ] {
-                        assert_eq!(invoke!(f(x, c, &mut cov)), code);
-                        assert_eq!(
-                            [cov.xx, cov.xy, cov.xz, cov.yy, cov.yz, cov.zz].map(<$t>::to_bits),
-                            [km.xx, km.xy, km.xz, km.yy, km.yz, km.zz].map(<$t>::to_bits)
-                        );
-                    }
-                    assert_eq!(invoke!(f(&raw const s, &raw const k, ptr::null_mut())), 772);
+                        (&A1, ptr::null(), 516),
+                    ]
                 }
-                assert_eq!(size_of::<RmConjunctionState<$t>>(), 6 * $n);
-                assert_eq!(offset_of!(RmConjunctionState<$t>, v), 3 * $n);
-                assert_eq!(size_of::<RmConjunctionCov3<$t>>(), 6 * $n);
-                assert_eq!(offset_of!(RmConjunctionCov3<$t>, zz), 5 * $n);
-                assert_eq!(size_of::<RmConjunctionApproach<$t>>(), 3 * $n);
-                assert_eq!(size_of::<RmConjunctionFrame<$t>>(), 9 * $n);
-                Ok(())
+                #[test]
+                fn closest() -> Result<(), Error> {
+                    let marker = RmConjunctionApproach {
+                        t: 41.0,
+                        miss: 42.0,
+                        speed: 43.0,
+                    };
+                    let mut out = marker;
+                    assert_eq!(invoke!($closest(&A1, &A2, &raw mut out)), 0);
+                    let expected = approach::closest_approach(A1.into(), A2.into())?;
+                    bits! { out, expected; t, miss, speed }
+                    let exact = RmConjunctionApproach::<T> {
+                        t: 5.0,
+                        miss: 3.0,
+                        speed: 2.0,
+                    };
+                    bits! { out, exact; t, miss, speed }
+                    out = marker;
+                    for (a, b, code) in cases() {
+                        assert_eq!(invoke!($closest(a, b, &raw mut out)), code);
+                        bits! { out, marker; t, miss, speed }
+                    }
+                    assert_eq!(invoke!($closest(&A1, &A2, ptr::null_mut())), 772);
+                    Ok(())
+                }
+                #[test]
+                fn frames() -> Result<(), Error> {
+                    let marker = RmConjunctionFrame {
+                        x: [41.0; 3],
+                        y: [42.0; 3],
+                        z: [43.0; 3],
+                    };
+                    let mut out = marker;
+                    assert_eq!(invoke!($encounter(&A1, &A2, &raw mut out)), 0);
+                    let expected = approach::encounter_frame(A1.into(), A2.into())?;
+                    frame_bits! { out, expected }
+                    out = marker;
+                    for (a, b, code) in cases() {
+                        assert_eq!(invoke!($encounter(a, b, &raw mut out)), code);
+                        frame_bits! { out, marker }
+                    }
+                    assert_eq!(invoke!($encounter(&A1, &A2, ptr::null_mut())), 772);
+                    assert_eq!(invoke!($rtn(&S, &raw mut out)), 0);
+                    let expected = approach::rtn_frame(S.into())?;
+                    frame_bits! { out, expected }
+                    out = marker;
+                    let errors: [(*const RmConjunctionState<T>, i32); 3] =
+                        [(&A1, 2), (&BAD, 257), (ptr::null(), 260)];
+                    for (a, code) in errors {
+                        assert_eq!(invoke!($rtn(a, &raw mut out)), code);
+                        frame_bits! { out, marker }
+                    }
+                    assert_eq!(invoke!($rtn(ptr::null(), ptr::null_mut())), 260);
+                    assert_eq!(invoke!($rtn(&S, ptr::null_mut())), 516);
+                    Ok(())
+                }
+                #[test]
+                fn rotations() -> Result<(), Error> {
+                    type C = RmConjunctionCov3<T>;
+                    type Rotation =
+                        unsafe extern "C" fn(*const RmConjunctionState<T>, *const C, *mut C) -> i32;
+                    type CoreRotation = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
+                    let rotations: [(Rotation, CoreRotation); 2] = [
+                        ($to, approach::cov_rtn_to_inertial),
+                        ($from, approach::cov_inertial_to_rtn),
+                    ];
+                    let marker = C {
+                        xx: 41.0,
+                        xy: 42.0,
+                        xz: 43.0,
+                        yy: 44.0,
+                        yz: 45.0,
+                        zz: 46.0,
+                    };
+                    let negative = C { xx: -1.0, ..K };
+                    let errors: [(*const RmConjunctionState<T>, *const C, i32); 6] = [
+                        (&A1, &K, 2),
+                        (&BAD, &K, 257),
+                        (&S, &negative, 513),
+                        (ptr::null(), &K, 260),
+                        (ptr::null(), ptr::null(), 260),
+                        (&S, ptr::null(), 516),
+                    ];
+                    for (f, core_f) in rotations {
+                        let mut out = marker;
+                        assert_eq!(invoke!(f(&S, &K, &raw mut out)), 0);
+                        let expected = core_f(S.into(), K.into())?;
+                        bits! { out, expected; xx, xy, xz, yy, yz, zz }
+                        out = marker;
+                        for (a, c, code) in errors {
+                            assert_eq!(invoke!(f(a, c, &raw mut out)), code);
+                            bits! { out, marker; xx, xy, xz, yy, yz, zz }
+                        }
+                        assert_eq!(invoke!(f(&S, &K, ptr::null_mut())), 772);
+                    }
+                    Ok(())
+                }
+                #[test]
+                fn layout() {
+                    assert_eq!(size_of::<RmConjunctionState<T>>(), 6 * $n);
+                    assert_eq!(offset_of!(RmConjunctionState<T>, v), 3 * $n);
+                    assert_eq!(size_of::<RmConjunctionCov3<T>>(), 6 * $n);
+                    assert_eq!(offset_of!(RmConjunctionCov3<T>, zz), 5 * $n);
+                    assert_eq!(size_of::<RmConjunctionApproach<T>>(), 3 * $n);
+                    assert_eq!(size_of::<RmConjunctionFrame<T>>(), 9 * $n);
+                }
             }
         };
     }
-    suite!(
-        double,
-        f64,
-        rm_conjunction_closest_approach,
-        rm_conjunction_encounter_frame,
-        rm_conjunction_rtn_frame,
-        rm_conjunction_cov_rtn_to_inertial,
-        rm_conjunction_cov_inertial_to_rtn,
-        8
-    );
-    suite!(
-        single,
-        f32,
-        rm_conjunction_closest_approach_f32,
-        rm_conjunction_encounter_frame_f32,
-        rm_conjunction_rtn_frame_f32,
-        rm_conjunction_cov_rtn_to_inertial_f32,
-        rm_conjunction_cov_inertial_to_rtn_f32,
-        4
-    );
-
+    suite! { double, f64, rm_conjunction_closest_approach, rm_conjunction_encounter_frame, rm_conjunction_rtn_frame, rm_conjunction_cov_rtn_to_inertial, rm_conjunction_cov_inertial_to_rtn, 8 }
+    suite! { single, f32, rm_conjunction_closest_approach_f32, rm_conjunction_encounter_frame_f32, rm_conjunction_rtn_frame_f32, rm_conjunction_cov_rtn_to_inertial_f32, rm_conjunction_cov_inertial_to_rtn_f32, 4 }
     #[test]
     fn status_and_version() {
         for (code, name) in [
@@ -447,38 +414,31 @@ mod tests {
         ] {
             assert_eq!(rm_conjunction_error_kind(code), code & 255);
             // SAFETY: the function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_conjunction_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_conjunction_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: the version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_conjunction_version()) }.to_bytes(),
-            ricemath_conjunction::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_conjunction_version()) };
+        assert_eq!(version.to_bytes(), ricemath_conjunction::VERSION.as_bytes());
         assert_eq!(error_code(&Error::NoConvergence { reason: "test" }, &[]), 3);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "missing",
-                    reason: "test"
-                },
-                &["s"]
-            ),
-            1
-        );
+        let unknown_name = Error::InvalidInput {
+            name: "missing",
+            reason: "test",
+        };
+        assert_eq!(error_code(&unknown_name, &["s"]), 1);
     }
-
     #[cfg(feature = "std")]
     #[test]
     fn panic_preserves_output() {
         let mut marker = 41;
-        // SAFETY: marker is a live writable output, and the null flags match the parameter.
+        // SAFETY: marker is live and writable, and the null flags match the parameter.
         let code = unsafe {
-            call(&["out"], &[false], &mut marker, || -> Result<i32, Error> {
-                std::panic::resume_unwind(std::boxed::Box::new(()))
-            })
+            call(
+                &["out"],
+                &[false],
+                &raw mut marker,
+                || -> Result<i32, Error> { std::panic::resume_unwind(Box::new(())) },
+            )
         };
         assert_eq!(code, 5);
         assert_eq!(marker, 41);
