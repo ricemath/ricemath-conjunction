@@ -1,0 +1,42 @@
+package conjunction
+
+import (
+	"errors"
+	"io"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"closest_approach": ClosestApproach[float64], "encounter_frame": EncounterFrame[float64], "rtn_frame": RtnFrame[float64],
+		"cov_rtn_to_inertial": CovRtnToInertial[float64], "cov_inertial_to_rtn": CovInertialToRtn[float64],
+		"encounter_plane_rtn": EncounterPlaneRtn[float64], "relative_state_rtn": RelativeStateRtn[float64], "miss_vector_rtn": MissVectorRtn[float64],
+		"encounter_plane": EncounterPlane[float64], "principal_2d": Principal2d[float64], "mahalanobis_2d": Mahalanobis2d[float64], "pc_small_radius": PcSmallRadius[float64],
+		"pc_foster": PcFoster[float64], "pc_chan": PcChan[float64], "pc_equal_area_square": PcEqualAreaSquare[float64],
+		"pc_max_small_radius": PcMaxSmallRadius[float64], "pc_orientation_bounds": PcOrientationBounds[float64], "pc_max_major_axis": PcMaxMajorAxis[float64],
+		"pc_max_orientation_scale": PcMaxOrientationScale[float64], "pc_small_radius_scaled": PcSmallRadiusScaled[float64], "pc_dilution_scales": PcDilutionScales[float64],
+		"normal_interval": NormalInterval[float64], "normal_centred": NormalCentred[float64], "normal_upper_tail": NormalUpperTail[float64],
+		"normal_upper_quantile": NormalUpperQuantile[float64], "normal_quantile": NormalQuantile[float64], "apsis_gap": ApsisGap[float64],
+		"encounter_duration": EncounterDuration[float64], "ellipsoid_entry_exit": EllipsoidEntryExit[float64], "ellipsoid_duration": EllipsoidDuration[float64],
+	}
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
+	check(t, len(ports) == 30, len(ports))
+	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
+		file, err := os.OpenInRoot("../src", module+".rs")
+		check(t, err == nil, err)
+		data, readErr := io.ReadAll(file)
+		check(t, errors.Join(readErr, file.Close()) == nil, readErr)
+		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+			name := match[1]
+			if ports[name] == nil {
+				t.Errorf("no Go port for %s", name)
+			}
+			delete(ports, name)
+		}
+	}
+	check(t, len(ports) == 0, ports)
+}
