@@ -75,7 +75,7 @@ mod tests {
                 trait Pack: Sized {
                     fn pack(a: &[T]) -> Self;
                     fn numbers(self) -> Vec<T>;
-                    fn marker() -> Self { Self::pack(&[-123.0 as_marker!($t); 9]) }
+                    fn marker() -> Self { let marker: T = -123.0; Self::pack(&[marker; 9]) }
                     fn bits(self) -> Vec<u64> {
                         self.numbers().into_iter().map(|v| u64::from(v.to_bits())).collect()
                     }
@@ -129,7 +129,7 @@ mod tests {
                     match row.name {
                         $(stringify!($function) => {
                             $(let $arg = <kind!($kind)>::pack(&a[$start..]);)+
-                            let result = corelib::$path::$function($($arg.into()),+);
+                            let result = corelib::$path::$function::<T>($($arg.into()),+);
                             match result {
                                 Ok(value) => {
                                     let value: kind!($result) = value.into();
@@ -238,3 +238,45 @@ mod tests {
                 (1251, 445), [193, 157, 158]; $($rows)*);
         };
     }
+    suites! {
+        approach::closest_approach, rm_conjunction_closest_approach, rm_conjunction_closest_approach_f32, RmConjunctionApproach,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6],
+        [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
+        approach::encounter_frame, rm_conjunction_encounter_frame, rm_conjunction_encounter_frame_f32, RmConjunctionFrame,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6],
+        [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
+        approach::rtn_frame, rm_conjunction_rtn_frame, rm_conjunction_rtn_frame_f32, RmConjunctionFrame,
+        [s: RmConjunctionState @ 0], [0,0,0,0,0,0], ["s": 0];
+        approach::cov_rtn_to_inertial, rm_conjunction_cov_rtn_to_inertial, rm_conjunction_cov_rtn_to_inertial_f32, RmConjunctionCov3,
+        [s: RmConjunctionState @ 0, c: RmConjunctionCov3 @ 6],
+        [0,0,0,0,0,0,1,1,1,1,1,1], ["s": 0, "c": 1];
+        approach::cov_inertial_to_rtn, rm_conjunction_cov_inertial_to_rtn, rm_conjunction_cov_inertial_to_rtn_f32, RmConjunctionCov3,
+        [s: RmConjunctionState @ 0, c: RmConjunctionCov3 @ 6],
+        [0,0,0,0,0,0,1,1,1,1,1,1], ["s": 0, "c": 1];
+        encounter::encounter_plane, rm_conjunction_encounter_plane, rm_conjunction_encounter_plane_f32, RmConjunctionEncounter,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6, c1: RmConjunctionCov3 @ 12, c2: RmConjunctionCov3 @ 18],
+        [0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3], ["s1": 0, "s2": 1, "c1": 2, "c2": 3];
+        gauss2::principal_2d, rm_conjunction_principal_2d, rm_conjunction_principal_2d_f32, RmConjunctionPrincipal2,
+        [sxx: Value @ 0, sxy: Value @ 1, syy: Value @ 2], [0,1,2], ["sxx": 0, "sxy": 1, "syy": 2];
+        gauss2::mahalanobis_2d, rm_conjunction_mahalanobis_2d, rm_conjunction_mahalanobis_2d_f32, Value,
+        [e: RmConjunctionEncounter @ 0], [0,0,0,0,0], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0];
+        gauss2::pc_small_radius, rm_conjunction_pc_small_radius, rm_conjunction_pc_small_radius_f32, Value,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        normal::normal_interval, rm_conjunction_normal_interval, rm_conjunction_normal_interval_f32, Value,
+        [lo: Value @ 0, hi: Value @ 1], [0,1], ["lo": 0, "hi": 1];
+        normal::normal_centred, rm_conjunction_normal_centred, rm_conjunction_normal_centred_f32, Value,
+        [centre: Value @ 0, half: Value @ 1], [0,1], ["centre": 0, "half": 1];
+        foster::pc_foster, rm_conjunction_pc_foster, rm_conjunction_pc_foster_f32, Value,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        chan::pc_chan, rm_conjunction_pc_chan, rm_conjunction_pc_chan_f32, Value,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        square::pc_equal_area_square, rm_conjunction_pc_equal_area_square, rm_conjunction_pc_equal_area_square_f32, Value,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        alfano::pc_max_small_radius, rm_conjunction_pc_max_small_radius, rm_conjunction_pc_max_small_radius_f32, RmConjunctionPcMax,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        screen::apsis_gap, rm_conjunction_apsis_gap, rm_conjunction_apsis_gap_f32, Value,
+        [a1: Value @ 0, e1: Value @ 1, a2: Value @ 2, e2: Value @ 3], [0,1,2,3], ["a1": 0, "e1": 1, "a2": 2, "e2": 3];
+        screen::encounter_duration, rm_conjunction_encounter_duration, rm_conjunction_encounter_duration_f32, Value,
+        [miss: Value @ 0, speed: Value @ 1, d: Value @ 2], [0,1,2], ["miss": 0, "speed": 1, "d": 2];
+    }
+}
