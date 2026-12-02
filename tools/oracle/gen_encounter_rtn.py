@@ -6,7 +6,6 @@ import pathlib
 import sys
 from functools import partial
 
-import mpmath as mp
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,64 +15,77 @@ FIELDS = {"encounter_plane_rtn": ["xm", "zm", "sxx", "sxz", "szz"],
           "miss_vector_rtn": ["x", "y", "z"]}
 
 
-def arithmetic(dtype: object) -> tuple:
-    """Build the scalar operations for an independent numerical route."""
-    numeric = dtype is not None
-    def vector(a: object) -> object:
-        return np.array(a, dtype=dtype) if numeric else mp.matrix(a)
-    def dot(a: object, b: object) -> object:
-        return np.dot(a, b) if numeric else sum(x*y for x, y in zip(a, b, strict=True))
-    def cross(a: object, b: object) -> object:
-        if numeric:
-            return np.cross(a, b)
-        return vector([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
-    def unit(a: object) -> object:
-        length = np.linalg.norm(a) if numeric else mp.sqrt(dot(a, a))
-        if length == 0:
-            raise gen.fm.NoValueError
-        return a/length
-    def frame(r: object, v: object) -> object:
-        x, z = unit(r), unit(cross(r, v))
-        axes = [list(x), list(cross(z, x)), list(z)]
-        return np.array(axes, dtype=dtype) if numeric else mp.matrix(axes)
-    return vector, dot, cross, unit, frame
+def frame(r: tuple, v: tuple, dtype: type[np.float32] | type[np.float64] | None) -> np.ndarray:
+    """RTN axes from existing scalar helpers or the NumPy mirror."""
+    if dtype is None:
+        fm = gen.fm
+        n = fm.cross(r, v)
+        rn, nn = fm.norm(r), fm.norm(n)
+        if rn == 0 or nn == 0:
+            raise fm.NoValueError
+        x, z = [a/rn for a in r], [a/nn for a in n]
+        return np.array([x, fm.cross(z, x), z], dtype=object)
+    r_array = np.array(r, dtype=dtype)
+    n = np.cross(r_array, np.array(v, dtype=dtype))
+    rn, nn = np.linalg.norm(r_array), np.linalg.norm(n)
+    if rn == 0 or nn == 0:
+        raise gen.fm.NoValueError
+    x, z = r_array/rn, n/nn
+    return np.array([x, np.cross(z, x), z], dtype=dtype)
 
 
-def evaluate(*args: mp.mpf, name: str, dtype: object = None) -> dict:
-    """Evaluate projections in mpmath and NumPy without calling the Rust crate."""
-    numeric = dtype is not None
-    vector, dot, cross, unit, frame = arithmetic(dtype)
-    r1, v1, r2, v2 = [vector(args[i:i+3]) for i in range(0, 12, 3)]
-    f1 = frame(r1, v1)
-    dr, dv = r2-r1, v2-v1
-    if name == "relative_state_rtn":
-        out = list(f1 @ dr) + list(f1 @ dv) if numeric else list(f1*dr)+list(f1*dv)
-    else:
-        y = unit(dv)
-        t = -dot(dr, y)/(np.linalg.norm(dv) if numeric else mp.sqrt(dot(dv, dv)))
+def evaluate(*args: float, name: str,
+             dtype: type[np.float32] | type[np.float64] | None = None) -> dict:
+    """Reuse scalar oracle relations; keep a NumPy mirror for each float type."""
+    f1 = frame(args[:3], args[3:6], dtype)
+    if dtype is None:
+        fm = gen.fm
+        dr, dv = fm.relative(args)
+        if name == "encounter_plane_rtn":
+            inertial = []
+            for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
+                rotation = gen.mp.matrix(f.tolist())
+                c = rotation.T * fm.cov_matrix(args[start:start+6]) * rotation
+                inertial.extend(c[i, j] for i, j in ((0, 0), (0, 1), (0, 2),
+                                                    (1, 1), (1, 2), (2, 2)))
+            return fm.o_encounter_plane(*args[:12], *inertial)
         if name == "miss_vector_rtn":
-            out = list(f1 @ (dr+t*dv)) if numeric else list(f1*(dr+t*dv))
+            t = fm.o_closest_approach(*args[:12])["t"]
+            out = f1 @ [r+t*v for r, v in zip(dr, dv, strict=True)]
         else:
-            n = cross(dr, y)
-            miss = np.linalg.norm(n) if numeric else mp.sqrt(dot(n, n))
-            if miss == 0:
-                k = min(range(3), key=lambda i: abs(y[i]))
-                e = vector([int(i == k) for i in range(3)])
-                x = unit(e-y[k]*y)
-                z = cross(x, y)
+            out = [*(f1 @ dr), *(f1 @ dv)]
+    else:
+        a = np.array(args, dtype=dtype)
+        dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
+        if name == "relative_state_rtn":
+            out = [*(f1 @ dr), *(f1 @ dv)]
+        else:
+            speed = np.linalg.norm(dv)
+            if speed == 0:
+                raise gen.fm.NoValueError
+            y = dv/speed
+            if name == "miss_vector_rtn":
+                t = -np.dot(dr, y)/speed
+                out = f1 @ (dr+t*dv)
             else:
-                z = unit(n)
-                x = cross(y, z)
-            covs = []
-            for start, f in [(12, f1), (18, frame(r2, v2))]:
-                xx, xy, xz, yy, yz, zz = args[start:start+6]
-                c = [[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]
-                c = np.array(c, dtype=dtype) if numeric else mp.matrix(c)
-                covs.append(f.T @ c @ f if numeric else f.T*c*f)
-            c = covs[0]+covs[1]
-            def form(a: object, b: object) -> object:
-                return dot(a, c @ b if numeric else c*b)
-            out = [miss, 0, form(x, x), form(x, z), form(z, z)]
+                n = np.cross(dr, y)
+                miss = np.linalg.norm(n)
+                if miss == 0:
+                    k = int(np.argmin(np.abs(y)))
+                    e = np.eye(3, dtype=dtype)[k]
+                    x = e-y[k]*y
+                    x /= np.linalg.norm(x)
+                    z = np.cross(x, y)
+                else:
+                    z = n/miss
+                    x = np.cross(y, z)
+                covs = []
+                for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
+                    xx, xy, xz, yy, yz, zz = a[start:start+6]
+                    c = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]], dtype=dtype)
+                    covs.append(f.T @ c @ f)
+                c = covs[0]+covs[1]
+                out = [miss, 0, x @ c @ x, x @ c @ z, z @ c @ z]
     return dict(zip(FIELDS[name], out, strict=True))
 
 
@@ -114,10 +126,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    gen.DPS = 50
+    gen.__dict__.update(DPS=50)
     for f32 in (False, True):
-        g = gen.Gen()
-        dtype = np.float32 if f32 else np.float64
+        rows, dropped, left_out = [], 0, 0
+        dtype: type[np.float32] | type[np.float64] = np.float32 if f32 else np.float64
         eps = float(np.finfo(dtype).eps)
         for fn in functions():
             for case in fn.cases+gen.error_cases(fn):
@@ -131,9 +143,10 @@ def main() -> None:
                         units = abs(mirror-oracle)/(eps*scale) if scale else 0
                         k = 2**max(4, math.ceil(math.log2(max(1, 4*units))))
                         row[6] = str(k)
-                    g.rows.append(row)
-                g.x_dropped += result["dropped"]
-                g.left_out += result["left_out"]
+                    rows.append(row)
+                dropped += result["dropped"]
+                left_out += result["left_out"]
+        g = gen.Gen(rows=rows, x_dropped=dropped, left_out=left_out)
         lines = [s.replace("gen_fixtures.py", "gen_encounter_rtn.py")
                  for s in gen.header(g, date, f32=f32)]
         lines += ["# k: power of two >= 16 and >= 4 times NumPy mirror error / (eps scale)"]
