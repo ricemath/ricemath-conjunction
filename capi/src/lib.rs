@@ -226,10 +226,71 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
+    fn dirty_detail() -> RmConjunctionErrorDetail {
+        RmConjunctionErrorDetail { code: -1, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+    fn text<const N: usize>(actual: [c_char; N], expected: &str) {
+        let bytes = actual.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+        assert!(core::str::from_utf8(&bytes).is_ok());
+        for (actual, expected) in bytes.iter().copied().zip(expected.bytes().chain(core::iter::repeat(0))) {
+            assert_eq!(actual, expected);
+        }
+        assert_eq!(bytes.last(), Some(&0));
+    }
+    fn check_detail(d: RmConjunctionErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!([d.expected_value, d.found_value].map(f64::to_bits), [0; 2]);
+        text(d.field, field);
+        text(d.reason, reason);
+    }
+    #[test]
+    fn detail_layout() {
+        type D = RmConjunctionErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        assert_eq!([offset_of!(D, code), offset_of!(D, set), offset_of!(D, expected),
+            offset_of!(D, found), offset_of!(D, index), offset_of!(D, expected_value),
+            offset_of!(D, found_value), offset_of!(D, field), offset_of!(D, reason)],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_CONJUNCTION_DETAIL_EXPECTED, RM_CONJUNCTION_DETAIL_FOUND,
+            RM_CONJUNCTION_DETAIL_INDEX, RM_CONJUNCTION_DETAIL_EXPECTED_VALUE,
+            RM_CONJUNCTION_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    #[test]
+    fn core_fault_details() {
+        for (e, code, field, reason) in [
+            (Error::InvalidInput { name: "c", reason: "x" }, 513, "c", "x"),
+            (Error::InvalidInput { name: "other", reason: "x" }, 1, "other", "x"),
+            (Error::NoConvergence { reason: "y" }, 3, "", "y"),
+            (Error::NoValue { reason: "z" }, 2, "", "z"),
+        ] { check_detail(fault_of(&e, &["s", "c", "out"]).detail(), code, field, reason); }
+    }
+    #[test]
+    fn utf8_truncation() {
+        for (value, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            check_detail(Fault { code: 1, field: value, reason: value }.detail(), 1, expected, value);
+        }
+        let reason = "é".repeat(64);
+        let mut buffer = [0; 128];
+        copy_text(&mut buffer, &reason);
+        text(buffer, &"é".repeat(63));
+    }
+    macro_rules! detailed {
+        ($f:ident($($a:expr),* $(,)?)) => {{
+            // SAFETY: each pointer is live and aligned or an intentional null, with no overlap.
+            unsafe { $f($($a),*) }
+        }};
+    }
     macro_rules! invoke {
         ($f:ident($($a:expr),* $(,)?)) => {{
             // SAFETY: arguments are live aligned objects or intentional nulls handled by the ABI.
-            unsafe { $f($($a),*) }
+            unsafe { $f($($a),*, ptr::null_mut()) }
         }};
     }
     macro_rules! bits {
@@ -271,6 +332,57 @@ mod tests {
                 const S: CS = CS { r: [7000.0, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
                 const BAD: CS = CS { r: [T::NAN, 0.0, 0.0], ..A1 };
                 const K: CC = CC { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
+                fn failed_detail(case: u8) -> RmConjunctionErrorDetail {
+                    let mut d = dirty_detail();
+                    let marker = RmConjunctionApproach { t: 41.0, miss: 42.0, speed: 43.0 };
+                    let mut out = marker;
+                    let (a, b, null_out, code, field, reason) = match case {
+                        0 => (&A1, &BAD, false, 513, "s2", "must be finite"),
+                        1 => (&A1, &A1, false, 2, "", "the relative velocity is zero"),
+                        _ => (&A1, &A2, true, 772, "out", "the pointer is null"),
+                    };
+                    let output = if null_out { ptr::null_mut() } else { &raw mut out };
+                    assert_eq!(detailed!($closest(a, b, output, &raw mut d)), code);
+                    check_detail(d, code, field, reason);
+                    bits!(out, marker, Approach);
+                    assert_eq!(detailed!($closest(a, b, output, ptr::null_mut())), code);
+                    bits!(out, marker, Approach);
+                    d
+                }
+                #[test]
+                fn error_details() {
+                    for case in 0..3 { let _ = failed_detail(case); }
+                    let mut d = dirty_detail();
+                    let negative = CC { xx: -1.0, ..K };
+                    let mut out = K;
+                    assert_eq!(detailed!($from(&S, &negative, &raw mut out, &raw mut d)), 513);
+                    check_detail(d, 513, "c", "finite entries and nonnegative variances required");
+                    bits!(out, K, Cov3);
+                    assert_eq!(detailed!($from(&S, &negative, &raw mut out, ptr::null_mut())), 513);
+                    bits!(out, K, Cov3);
+                    let mut result = RmConjunctionApproach { t: 0.0, miss: 0.0, speed: 0.0 };
+                    assert_eq!(detailed!($closest(&A1, &A2, &raw mut result, &raw mut d)), 0);
+                    check_detail(d, 0, "", "");
+                    let mut uninitialized = core::mem::MaybeUninit::uninit();
+                    assert_eq!(detailed!($closest(&A1, &BAD, &raw mut result, uninitialized.as_mut_ptr())), 513);
+                    // SAFETY: the failed call writes the complete detail object.
+                    check_detail(unsafe { uninitialized.assume_init() }, 513, "s2", "must be finite");
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    std::thread::scope(|scope| {
+                        for case in 0..4 { scope.spawn(move || {
+                            if case < 3 { let _ = failed_detail(case); }
+                            else {
+                                let mut d = dirty_detail();
+                                let mut out = K;
+                                assert_eq!(detailed!($from(&BAD, &K, &raw mut out, &raw mut d)), 257);
+                                check_detail(d, 257, "s", "must be finite");
+                            }
+                        }); }
+                    });
+                }
                 fn cases() -> [(*const CS, *const CS, i32); 6] {
                     [(&A1, &A1, 2), (&BAD, &A2, 257), (&A1, &BAD, 513), (ptr::null(), &A2, 260), (ptr::null(), ptr::null(), 260), (&A1, ptr::null(), 516)]
                 }
