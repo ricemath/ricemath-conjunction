@@ -4,3 +4,5 @@ Run focused Go tests and tools/gate.sh; preserve fixtures and existing Go files.
 The required worker note is the sole task-path exception requested by the session instructions.
 - 2026-12-02T18:14:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e694bd9b28ca4dea9e5e9c265ccbad9c.md.
 - 2026-12-02T18:15:42Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-e694bd9b28ca4dea9e5e9c265ccbad9c.md, go/alfano_test.go, go/chan_test.go.
+Read the Rust implementations, property tests, fixture headers and Go replay helper; wrote both test files first and started the expected failing Go build before implementation.
+Confirmed tests fail on missing functions, then wrote the seven Go functions and started focused race tests. Kept typed rounding around product-to-sum boundaries and reused existing error/replay helpers.
