@@ -12,3 +12,5 @@ Rust workspace tests and C tests passed in the gate. Final review preserves oper
 Rounding review verified by a fresh focused race run (passed in 1.325s). Validation report matches; gate now builds no_std before Go lint and cross-build stages.
 Gate passed no_std host tests, documentation, microcontroller builds, C symbols/smoke/examples. It has reached Go build/vet/lint; scope diff from starting head contains only four Go files and required worker notes.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and lint caches under /tmp; this changes no repository configuration.
+Gate rerun again passed Rust/C/no_std stages and formatting, now executing Go static analysis with writable caches. No source or test failures have occurred.
+Go lint found quantileReplay above its 40-statement limit and two boolean style findings. Split property checks into a helper and made NaN rejection explicit; rerunning the full gate.
