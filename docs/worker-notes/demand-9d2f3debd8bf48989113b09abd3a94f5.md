@@ -8,3 +8,5 @@ Confirmed tests fail on missing PcFoster before implementation. Implemented all 
 Four Go files total 512 lines before final formatter adjustments; no requested test port omitted. Focused race tests and full gate are compiling; fixtures and spec checks already passed.
 Focused race tests passed: 84/81 value rows and 112/106 quantile rows, all requested property and input-rule ports. Full gate continues through Rust/C checks.
 Reviewed operation order and added explicit conversions on products feeding sums to prevent permitted Go fused operations; focused fixtures passed before this rounding-only review. Gate is still running.
+Rust workspace tests and C tests passed in the gate. Final review preserves operation order and adds no dependencies; awaiting remaining gate stages.
+Rounding review verified by a fresh focused race run (passed in 1.325s). Validation report matches; gate now builds no_std before Go lint and cross-build stages.
