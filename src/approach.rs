@@ -353,9 +353,11 @@ pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<
     check_state("s1", &s1)?;
     check_state("s2", &s2)?;
     let f = rtn_frame(s1)?;
+    let [[rx, ry, rz], [vx, vy, vz]] =
+        [sub(s2.r, s1.r), sub(s2.v, s1.v)].map(|v| [f.x, f.y, f.z].map(|axis| value(dot(v, axis))));
     Ok(State {
-        r: project_rtn(f, sub(s2.r, s1.r))?,
-        v: project_rtn(f, sub(s2.v, s1.v))?,
+        r: [rx?, ry?, rz?],
+        v: [vx?, vy?, vz?],
     })
 }
 
@@ -387,16 +389,9 @@ pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], E
     let t = closest_approach(s1, s2)?.t;
     let [rx, ry, rz] = sub(s2.r, s1.r);
     let [vx, vy, vz] = scale(t, sub(s2.v, s1.v));
-    project_rtn(f, [rx + vx, ry + vy, rz + vz])
-}
-
-/// Project a vector onto checked RTN axes and reject nonfinite results.
-fn project_rtn<T: Float>(f: Frame<T>, v: [T; 3]) -> Result<[T; 3], Error> {
-    Ok([
-        value(dot(v, f.x))?,
-        value(dot(v, f.y))?,
-        value(dot(v, f.z))?,
-    ])
+    let miss = [rx + vx, ry + vy, rz + vz];
+    let [x, y, z] = [f.x, f.y, f.z].map(|axis| value(dot(miss, axis)));
+    Ok([x?, y?, z?])
 }
 
 #[cfg(test)]
