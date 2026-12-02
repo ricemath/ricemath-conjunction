@@ -256,6 +256,7 @@ mod tests {
                 bits!(out, marker, $kind);
             }
             assert_eq!(invoke!($f($(&$arg),+, ptr::null_mut())), $nullcode);
+            assert_eq!(invoke!($f($({ let _ = &$arg; ptr::null() }),+, ptr::null_mut())), 260);
         }};
     }
     macro_rules! suite {
