@@ -45,7 +45,7 @@ func alfanoReplay[T Float](t *testing.T) {
 	t.Helper()
 	r := replay[T](t, "pc_max_small_radius", func(_, field string, a []T) (T, error) { return alfanoEvaluate("pc_max_small_radius", field, a) })
 	t.Logf("pc_max_small_radius: %+v", r)
-	check(t, !(r.Rows != 57 || r.ErrorRows != 25), r)
+	check(t, r.Rows == 57 && r.ErrorRows == 25, r)
 	dataReplay[T](t, "pc_dilution", 56)
 	rows := 290
 	if is32[T]() {
@@ -61,12 +61,12 @@ func dataReplay[T Float](t *testing.T, name string, count int) {
 		suffix = "_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/data/" + name + suffix)
-	check(t, !(err != nil), err)
+	check(t, err == nil, err)
 	report := replayReport{}
 	for _, row := range table.Rows {
 		cell := func(col string) string { return row[table.Col(col)] }
 		values, err := fixture.Floats(cell("args"), " ")
-		check(t, !(err != nil), err)
+		check(t, err == nil, err)
 		a := make([]T, len(values))
 		for i, v := range values {
 			a[i] = T(v)
@@ -81,7 +81,7 @@ func dataReplay[T Float](t *testing.T, name string, count int) {
 		}
 	}
 	t.Logf("%s: %+v", name+suffix, report)
-	check(t, !(report.Rows != count), "rows %d, want %d", report.Rows, count)
+	check(t, report.Rows == count, "rows %d, want %d", report.Rows, count)
 }
 
 func TestPcMaxSmallRadiusReplayF64(t *testing.T) { alfanoReplay[float64](t) }
@@ -111,21 +111,21 @@ func alfanoProperties[T Float](t *testing.T) {
 			relative(t, q.K, p.K/s, T(64))
 		}
 		e.Xm, e.Zm = 0, 0
-		_, err = PcMaxSmallRadius(e, T(0.01))
-		check(t, !(!errors.Is(err, ErrNoValue)), err)
+		_, err := PcMaxSmallRadius(e, T(0.01))
+		check(t, errors.Is(err, ErrNoValue), err)
 	}
 }
 
 func relative[T Float](t *testing.T, got, want, ulps T) {
 	t.Helper()
-	check(t, !(!isFinite(got) || abs(got-want) > ulps*epsilon[T]()*abs(want)), "got %g want %g (%g eps)", got, want, ulps)
+	check(t, isFinite(got) && abs(got-want) <= ulps*epsilon[T]()*abs(want), "got %g want %g (%g eps)", got, want, ulps)
 }
 
 func TestPcMaxSmallRadiusPropertiesF64(t *testing.T) { alfanoProperties[float64](t) }
 func TestPcMaxSmallRadiusPropertiesF32(t *testing.T) { alfanoProperties[float32](t) }
 func TestPcMaxSmallRadiusFloatTypesAgree(t *testing.T) {
 	for i, e := range alfanoSamples[float32]() {
-		p := must[PcMax[float64]](t)(PcMaxSmallRadius(e, 0.01))
+		p := must[PcMax[float32]](t)(PcMaxSmallRadius(e, 0.01))
 		q := must[PcMax[float64]](t)(PcMaxSmallRadius(alfanoSamples[float64]()[i], 0.01))
 		check(t, !(math.Abs(float64(p.Pc)-q.Pc) > 1e-4*q.Pc || math.Abs(float64(p.K)-q.K) > 1e-4*q.K), p, q)
 	}
@@ -175,11 +175,11 @@ func dilutionErrors[T Float](t *testing.T) {
 		_, err = PcDilutionScales(e, bad, bad)
 		requireInput(t, err, "r")
 	}
-	_, err = PcDilutionScales(e, T(0.1), m.Pc*2)
-	check(t, !(!errors.Is(err, ErrNoValue)), err)
+	_, err := PcDilutionScales(e, T(0.1), m.Pc*2)
+	check(t, errors.Is(err, ErrNoValue), err)
 	e.Xm, e.Zm = 0, 0
 	_, err = PcDilutionScales(e, T(0.1), T(0.1))
-	check(t, !(!errors.Is(err, ErrNoValue)), err)
+	check(t, errors.Is(err, ErrNoValue), err)
 	e.Xm = T(math.NaN())
 	e.Sxx = -1
 	_, err = PcDilutionScales(e, T(0), T(0))
@@ -221,12 +221,12 @@ func TestPcOrientationBoundsMaximaOrder(t *testing.T) {
 
 func shapeProperty(t *testing.T, e Encounter[float64], r float64) {
 	t.Helper()
-	b := must[[2]T](t)(PcOrientationBounds(e, r))
-	p := must[T](t)(PcSmallRadius(e, r))
+	b := must[[2]float64](t)(PcOrientationBounds(e, r))
+	p := must[float64](t)(PcSmallRadius(e, r))
 	check(t, !(b[0] > p+1e-12*b[1] || p > b[1]*(1+1e-12)), b, p)
-	scale := must[PcMax[T]](t)(PcMaxSmallRadius(e, r))
-	major := must[PcMax[T]](t)(PcMaxMajorAxis(e, r))
-	both := must[PcMax[T]](t)(PcMaxOrientationScale(e, r))
+	scale := must[PcMax[float64]](t)(PcMaxSmallRadius(e, r))
+	major := must[PcMax[float64]](t)(PcMaxMajorAxis(e, r))
+	both := must[PcMax[float64]](t)(PcMaxOrientationScale(e, r))
 	check(t, !(both.Pc < scale.Pc*(1-1e-12)), both, scale)
 	principal := must[Principal2[float64]](t)(Principal2d(e.Sxx, e.Sxz, e.Szz))
 	ratio := 2 * math.Sqrt(principal.VarMajor) / (math.Hypot(e.Xm, e.Zm) * math.Sqrt(math.E))
@@ -236,12 +236,12 @@ func shapeProperty(t *testing.T, e Encounter[float64], r float64) {
 
 func TestPcOrientationBoundsEqualAndZeroMiss(t *testing.T) {
 	for _, e := range []Encounter[float64]{{1, 2, 3, 0, 3}, {0, 0, 4, 1, 2}} {
-		b := must[[2]T](t)(PcOrientationBounds(e, 0.1))
+		b := must[[2]float64](t)(PcOrientationBounds(e, 0.1))
 		relative(t, b[0], b[1], 8.0)
 		if e.Xm == 0 {
 			for _, f := range []func(Encounter[float64], float64) (PcMax[float64], error){PcMaxMajorAxis[float64], PcMaxOrientationScale[float64]} {
 				_, err := f(e, 0.1)
-				check(t, !(!errors.Is(err, ErrNoValue)), err)
+				check(t, errors.Is(err, ErrNoValue), err)
 			}
 		}
 	}
@@ -250,9 +250,9 @@ func TestPcOrientationBoundsEqualAndZeroMiss(t *testing.T) {
 // Given finite inputs whose scaled radius overflows, evaluation reports NoValue.
 func TestPcSmallRadiusScaledOverflow(t *testing.T) {
 	_, err := PcSmallRadiusScaled(Encounter[float64]{2, 1, 4, 0.5, 2}, math.MaxFloat64, math.Float64frombits(0x0010000000000000))
-	check(t, !(!errors.Is(err, ErrNoValue)), err)
+	check(t, errors.Is(err, ErrNoValue), err)
 	_, err = PcSmallRadiusScaled(Encounter[float32]{2, 1, 4, 0.5, 2}, math.MaxFloat32, math.Float32frombits(0x00800000))
-	check(t, !(!errors.Is(err, ErrNoValue)), err)
+	check(t, errors.Is(err, ErrNoValue), err)
 }
 
 func must[V any](t *testing.T) func(V, error) V {
