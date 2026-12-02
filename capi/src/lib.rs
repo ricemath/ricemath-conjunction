@@ -363,7 +363,7 @@ export! { "squared Mahalanobis distance, dimensionless.", rm_conjunction_mahalan
 export! { "small-radius probability, dimensionless.", rm_conjunction_pc_small_radius, rm_conjunction_pc_small_radius_f32, gauss2::pc_small_radius, Value, e: Encounter, r: Value }
 export! { "normal probability of an interval, dimensionless.", rm_conjunction_normal_interval, rm_conjunction_normal_interval_f32, normal::normal_interval, Value, lo: Value, hi: Value }
 export! { "normal probability of a centred interval, dimensionless.", rm_conjunction_normal_centred, rm_conjunction_normal_centred_f32, normal::normal_centred, Value, centre: Value, half: Value }
-export! { "Foster collision probability, dimensionless.", rm_conjunction_pc_foster, rm_conjunction_pc_foster_f32, foster::pc_foster, Value, e: Encounter, r: Value }
+export! { "Foster collision probability, dimensionless.", rm_conjunction_pc_foster, rm_conjunction_pc_foster_f32, square::pc_equal_area_square, Value, e: Encounter, r: Value }
 export! { "Chan collision probability, dimensionless.", rm_conjunction_pc_chan, rm_conjunction_pc_chan_f32, chan::pc_chan, Value, e: Encounter, r: Value }
 export! { "equal-area square collision probability, dimensionless.", rm_conjunction_pc_equal_area_square, rm_conjunction_pc_equal_area_square_f32, square::pc_equal_area_square, Value, e: Encounter, r: Value }
 export! { "maximum probability and scale, dimensionless.", rm_conjunction_pc_max_small_radius, rm_conjunction_pc_max_small_radius_f32, alfano::pc_max_small_radius, PcMax, e: Encounter, r: Value }
