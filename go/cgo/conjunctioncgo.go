@@ -85,73 +85,40 @@ func quaternary[A, B, O any](fn unsafe.Pointer) func(A, A, B, B) (O, error) {
 	return func(a, b A, c, d B) (O, error) { return invoke[O](fn, pair[[2]A, [2]B]{[2]A{a, b}, [2]B{c, d}}) }
 }
 
+// C ABI functions have the pure Go signatures; F32 selects float32.
 var (
-	// ClosestApproach calls the corresponding Rust function through the C ABI.
-	ClosestApproach = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Approach[float64]](C.call_closest_approach)
-	// EncounterFrame calls the corresponding Rust function through the C ABI.
-	EncounterFrame = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Frame[float64]](C.call_encounter_frame)
-	// RtnFrame calls the corresponding Rust function through the C ABI.
-	RtnFrame = unary[conjunction.State[float64], conjunction.Frame[float64]](C.call_rtn_frame)
-	// CovRtnToInertial calls the corresponding Rust function through the C ABI.
-	CovRtnToInertial = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_rtn_to_inertial)
-	// CovInertialToRtn calls the corresponding Rust function through the C ABI.
-	CovInertialToRtn = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_inertial_to_rtn)
-	// EncounterPlane calls the corresponding Rust function through the C ABI.
-	EncounterPlane = quaternary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Encounter[float64]](C.call_encounter_plane)
-	// Principal2d calls the corresponding Rust function through the C ABI.
-	Principal2d = ternary[float64, conjunction.Principal2[float64]](C.call_principal_2d)
-	// Mahalanobis2d calls the corresponding Rust function through the C ABI.
-	Mahalanobis2d = unary[conjunction.Encounter[float64], float64](C.call_mahalanobis_2d)
-	// PcSmallRadius calls the corresponding Rust function through the C ABI.
-	PcSmallRadius = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_small_radius)
-	// PcFoster calls the corresponding Rust function through the C ABI.
-	PcFoster = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_foster)
-	// PcChan calls the corresponding Rust function through the C ABI.
-	PcChan = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_chan)
-	// PcEqualAreaSquare calls the corresponding Rust function through the C ABI.
-	PcEqualAreaSquare = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_equal_area_square)
-	// PcMaxSmallRadius calls the corresponding Rust function through the C ABI.
-	PcMaxSmallRadius = binary[conjunction.Encounter[float64], float64, conjunction.PcMax[float64]](C.call_pc_max_small_radius)
-	// NormalInterval calls the corresponding Rust function through the C ABI.
-	NormalInterval = binary[float64, float64, float64](C.call_normal_interval)
-	// NormalCentred calls the corresponding Rust function through the C ABI.
-	NormalCentred = binary[float64, float64, float64](C.call_normal_centred)
-	// ApsisGap calls the corresponding Rust function through the C ABI.
-	ApsisGap = quaternary[float64, float64, float64](C.call_apsis_gap)
-	// EncounterDuration calls the corresponding Rust function through the C ABI.
-	EncounterDuration = ternary[float64, float64](C.call_encounter_duration)
-	// ClosestApproachF32 calls the corresponding Rust function through the C ABI.
-	ClosestApproachF32 = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Approach[float32]](C.call_closest_approach_f32)
-	// EncounterFrameF32 calls the corresponding Rust function through the C ABI.
-	EncounterFrameF32 = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Frame[float32]](C.call_encounter_frame_f32)
-	// RtnFrameF32 calls the corresponding Rust function through the C ABI.
-	RtnFrameF32 = unary[conjunction.State[float32], conjunction.Frame[float32]](C.call_rtn_frame_f32)
-	// CovRtnToInertialF32 calls the corresponding Rust function through the C ABI.
-	CovRtnToInertialF32 = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_rtn_to_inertial_f32)
-	// CovInertialToRtnF32 calls the corresponding Rust function through the C ABI.
-	CovInertialToRtnF32 = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_inertial_to_rtn_f32)
-	// EncounterPlaneF32 calls the corresponding Rust function through the C ABI.
-	EncounterPlaneF32 = quaternary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Encounter[float32]](C.call_encounter_plane_f32)
-	// Principal2dF32 calls the corresponding Rust function through the C ABI.
-	Principal2dF32 = ternary[float32, conjunction.Principal2[float32]](C.call_principal_2d_f32)
-	// Mahalanobis2dF32 calls the corresponding Rust function through the C ABI.
-	Mahalanobis2dF32 = unary[conjunction.Encounter[float32], float32](C.call_mahalanobis_2d_f32)
-	// PcSmallRadiusF32 calls the corresponding Rust function through the C ABI.
-	PcSmallRadiusF32 = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_small_radius_f32)
-	// PcFosterF32 calls the corresponding Rust function through the C ABI.
-	PcFosterF32 = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_foster_f32)
-	// PcChanF32 calls the corresponding Rust function through the C ABI.
-	PcChanF32 = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_chan_f32)
-	// PcEqualAreaSquareF32 calls the corresponding Rust function through the C ABI.
+	ClosestApproach      = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Approach[float64]](C.call_closest_approach)
+	EncounterFrame       = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Frame[float64]](C.call_encounter_frame)
+	RtnFrame             = unary[conjunction.State[float64], conjunction.Frame[float64]](C.call_rtn_frame)
+	CovRtnToInertial     = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_rtn_to_inertial)
+	CovInertialToRtn     = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_inertial_to_rtn)
+	EncounterPlane       = quaternary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Encounter[float64]](C.call_encounter_plane)
+	Principal2d          = ternary[float64, conjunction.Principal2[float64]](C.call_principal_2d)
+	Mahalanobis2d        = unary[conjunction.Encounter[float64], float64](C.call_mahalanobis_2d)
+	PcSmallRadius        = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_small_radius)
+	PcFoster             = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_foster)
+	PcChan               = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_chan)
+	PcEqualAreaSquare    = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_equal_area_square)
+	PcMaxSmallRadius     = binary[conjunction.Encounter[float64], float64, conjunction.PcMax[float64]](C.call_pc_max_small_radius)
+	NormalInterval       = binary[float64, float64, float64](C.call_normal_interval)
+	NormalCentred        = binary[float64, float64, float64](C.call_normal_centred)
+	ApsisGap             = quaternary[float64, float64, float64](C.call_apsis_gap)
+	EncounterDuration    = ternary[float64, float64](C.call_encounter_duration)
+	ClosestApproachF32   = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Approach[float32]](C.call_closest_approach_f32)
+	EncounterFrameF32    = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Frame[float32]](C.call_encounter_frame_f32)
+	RtnFrameF32          = unary[conjunction.State[float32], conjunction.Frame[float32]](C.call_rtn_frame_f32)
+	CovRtnToInertialF32  = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_rtn_to_inertial_f32)
+	CovInertialToRtnF32  = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_inertial_to_rtn_f32)
+	EncounterPlaneF32    = quaternary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Encounter[float32]](C.call_encounter_plane_f32)
+	Principal2dF32       = ternary[float32, conjunction.Principal2[float32]](C.call_principal_2d_f32)
+	Mahalanobis2dF32     = unary[conjunction.Encounter[float32], float32](C.call_mahalanobis_2d_f32)
+	PcSmallRadiusF32     = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_small_radius_f32)
+	PcFosterF32          = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_foster_f32)
+	PcChanF32            = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_chan_f32)
 	PcEqualAreaSquareF32 = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_equal_area_square_f32)
-	// PcMaxSmallRadiusF32 calls the corresponding Rust function through the C ABI.
-	PcMaxSmallRadiusF32 = binary[conjunction.Encounter[float32], float32, conjunction.PcMax[float32]](C.call_pc_max_small_radius_f32)
-	// NormalIntervalF32 calls the corresponding Rust function through the C ABI.
-	NormalIntervalF32 = binary[float32, float32, float32](C.call_normal_interval_f32)
-	// NormalCentredF32 calls the corresponding Rust function through the C ABI.
-	NormalCentredF32 = binary[float32, float32, float32](C.call_normal_centred_f32)
-	// ApsisGapF32 calls the corresponding Rust function through the C ABI.
-	ApsisGapF32 = quaternary[float32, float32, float32](C.call_apsis_gap_f32)
-	// EncounterDurationF32 calls the corresponding Rust function through the C ABI.
+	PcMaxSmallRadiusF32  = binary[conjunction.Encounter[float32], float32, conjunction.PcMax[float32]](C.call_pc_max_small_radius_f32)
+	NormalIntervalF32    = binary[float32, float32, float32](C.call_normal_interval_f32)
+	NormalCentredF32     = binary[float32, float32, float32](C.call_normal_centred_f32)
+	ApsisGapF32          = quaternary[float32, float32, float32](C.call_apsis_gap_f32)
 	EncounterDurationF32 = ternary[float32, float32](C.call_encounter_duration_f32)
 )

@@ -79,15 +79,12 @@ func evaluate(f any, a []float64, field string) (float64, error) {
 	}
 	v := result[0]
 	if v.Kind() == reflect.Struct {
-		parts := strings.Split(field, "_")
-		name := ""
-		for _, part := range parts {
-			name += strings.ToUpper(part[:1]) + part[1:]
-		}
-		if len(parts) == 2 && len(parts[0]) == 1 {
-			v = v.FieldByName(strings.ToUpper(parts[0])).Index(strings.Index("xyz", parts[1]))
+		// Fixture field spellings match Go fields after removing underscores and case.
+		name := strings.ReplaceAll(field, "_", "")
+		if len(name) == 2 && strings.Contains("xyz", name[:1]) {
+			v = v.FieldByName(strings.ToUpper(name[:1])).Index(strings.Index("xyz", name[1:]))
 		} else {
-			v = v.FieldByName(name)
+			v = v.FieldByNameFunc(func(s string) bool { return strings.EqualFold(s, name) })
 		}
 	}
 	return v.Float(), nil
