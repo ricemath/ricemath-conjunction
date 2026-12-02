@@ -37,9 +37,7 @@ func normalMass[T Float](lo, hi, c, h T) (T, error) {
 	return finiteValue(p * T(0.5))
 }
 
-// NormalInterval returns Phi(hi)-Phi(lo), the dimensionless standard normal
-// interval mass. Infinite bounds are allowed. InvalidInputError names lo or hi
-// for NaN, or hi when hi<lo; NoValueError reports a nonfinite result.
+// NormalInterval returns Phi(hi)-Phi(lo), the dimensionless standard normal interval mass. Infinite bounds are allowed. InvalidInputError names lo or hi for NaN, or hi when hi<lo; NoValueError reports a nonfinite result.
 func NormalInterval[T Float](lo, hi T) (T, error) {
 	if isNaN(lo) {
 		return 0, &InvalidInputError{Name: "lo", Reason: "must not be NaN"}
@@ -56,9 +54,7 @@ func NormalInterval[T Float](lo, hi T) (T, error) {
 	return normalMass(lo, hi, T(lo*T(0.5))+T(hi*T(0.5)), T(hi*T(0.5))-T(lo*T(0.5)))
 }
 
-// NormalCentred returns Phi(centre+half)-Phi(centre-half), a dimensionless
-// standard normal mass that preserves short widths. InvalidInputError checks
-// finite centre, then finite nonnegative half; NoValueError reports nonfinite output.
+// NormalCentred returns Phi(centre+half)-Phi(centre-half), a dimensionless standard normal mass that preserves short widths. InvalidInputError checks finite centre, then finite nonnegative half; NoValueError reports nonfinite output.
 func NormalCentred[T Float](centre, half T) (T, error) {
 	if err := checkFinite("centre", centre); err != nil {
 		return 0, err
@@ -72,8 +68,7 @@ func NormalCentred[T Float](centre, half T) (T, error) {
 	return normalMass(centre-half, centre+half, centre, half)
 }
 
-// NormalUpperTail returns Q(x)=erfc(x/sqrt(2))/2, a dimensionless standard
-// normal tail, including infinite thresholds. InvalidInputError names x for NaN.
+// NormalUpperTail returns Q(x)=erfc(x/sqrt(2))/2, a dimensionless standard normal tail, including infinite thresholds. InvalidInputError names x for NaN.
 func NormalUpperTail[T Float](x T) (T, error) {
 	if isNaN(x) {
 		return 0, &InvalidInputError{Name: "x", Reason: "must not be NaN"}
@@ -81,9 +76,7 @@ func NormalUpperTail[T Float](x T) (T, error) {
 	return erfc(x*T(1/math.Sqrt2)) * T(0.5), nil
 }
 
-// NormalUpperQuantile solves Q(x)=q for a dimensionless standard normal
-// threshold. InvalidInputError names q unless 0<q<1; NoValueError reports
-// failure to converge in eight Halley steps or a nonfinite result.
+// NormalUpperQuantile solves Q(x)=q for a dimensionless standard normal threshold. InvalidInputError names q unless 0<q<1; NoValueError reports failure to converge in eight Halley steps or a nonfinite result.
 func NormalUpperQuantile[T Float](q T) (T, error) {
 	if isNaN(q) || q <= 0 || q >= 1 {
 		return 0, &InvalidInputError{Name: "q", Reason: "must be strictly between 0 and 1"}
@@ -116,9 +109,7 @@ func NormalUpperQuantile[T Float](q T) (T, error) {
 	return 0, &NoValueError{Reason: "normal upper quantile did not converge in eight steps"}
 }
 
-// NormalQuantile solves Phi(x)=p by upper-tail symmetry, in dimensionless
-// standard normal coordinates. InvalidInputError names p unless 0<p<1;
-// NoValueError reports a nonfinite result or failure of the eight-step iteration.
+// NormalQuantile solves Phi(x)=p by upper-tail symmetry, in dimensionless standard normal coordinates. InvalidInputError names p unless 0<p<1; NoValueError reports a nonfinite result or failure of the eight-step iteration.
 func NormalQuantile[T Float](p T) (T, error) {
 	if isNaN(p) || p <= 0 || p >= 1 {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be strictly between 0 and 1"}
