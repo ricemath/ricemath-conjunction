@@ -16,8 +16,9 @@ func ExamplePrincipal2d() {
 	}
 	fmt.Printf("principal_2d: %.10g %.10g %.10g\n", p.VarMajor, p.VarMinor, p.Angle)
 	// docs:end
+
 	// Output:
-	// pending
+	// principal_2d: 1 1 0
 }
 
 func ExamplePcMaxSmallRadius() {
@@ -29,7 +30,7 @@ func ExamplePcMaxSmallRadius() {
 	}
 	fmt.Printf("pc_max_small_radius: %.10g %.10g\n", p.Pc, p.K)
 	// Output:
-	// pending
+	// pc_max_small_radius: 0.1324365988 0.3535533906
 }
 
 func ExampleNormalInterval() {
@@ -40,7 +41,7 @@ func ExampleNormalInterval() {
 	}
 	fmt.Printf("normal_interval: %.10g\n", p)
 	// Output:
-	// pending
+	// normal_interval: 0.6826894921
 }
 
 func ExampleApsisGap() {
@@ -51,7 +52,7 @@ func ExampleApsisGap() {
 	}
 	fmt.Printf("apsis_gap: %.10g\n", gap)
 	// Output:
-	// pending
+	// apsis_gap: 22
 }
 
 func Example_errors() {
@@ -65,6 +66,8 @@ func Example_errors() {
 		fmt.Printf("reason: %s\n", detail.Reason)
 	}
 	// docs:end
+
 	// Output:
-	// pending
+	// no value: true
+	// reason: the relative velocity is zero
 }

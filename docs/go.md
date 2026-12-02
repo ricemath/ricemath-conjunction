@@ -191,3 +191,30 @@ digits. The marked principal-axis and error examples appear below; import
 a function. `TestDocsGoHoldsTheExample` checks their code and output against
 this document. `TestDocsGoNamesEveryFunction` checks the 30-function table.
 
+```go
+p, err := conjunction.Principal2d(1.0, 0.0, 1.0)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("principal_2d: %.10g %.10g %.10g\n", p.VarMajor, p.VarMinor, p.Angle)
+```
+
+```go
+s1 := conjunction.State[float64]{R: [3]float64{100.0, 200.0, 300.0}, V: [3]float64{1.0, 2.0, 3.0}}
+s2 := conjunction.State[float64]{R: [3]float64{101.0, 199.0, 300.5}, V: [3]float64{1.0, 2.0, 3.0}}
+_, err := conjunction.ClosestApproach(s1, s2)
+fmt.Printf("no value: %t\n", errors.Is(err, conjunction.ErrNoValue))
+var detail *conjunction.NoValueError
+if errors.As(err, &detail) {
+	fmt.Printf("reason: %s\n", detail.Reason)
+}
+```
+
+<!-- expected output of go/example_test.go -->
+
+```text
+principal_2d: 1 1 0
+no value: true
+reason: the relative velocity is zero
+```
