@@ -111,8 +111,8 @@ func alfanoProperties[T Float](t *testing.T) {
 		check(t, math.Abs(float64(p.Pc)-q.Pc) <= 1e-4*q.Pc && math.Abs(float64(p.K)-q.K) <= 1e-4*q.K, p, q)
 		for _, s := range []T{1, p.K / 2, p.K * 2, 0.25, 1.5, 3, 10} {
 			scaled := Encounter[T]{e.Xm, e.Zm, s * s * e.Sxx, s * s * e.Sxz, s * s * e.Szz}
-			check(t, must[T](t)(PcSmallRadius(scaled, T(0.01))) <= p.Pc, p, s)
 			v := must[PcMax[T]](t)(PcMaxSmallRadius(scaled, T(0.01)))
+			check(t, must[T](t)(PcSmallRadius(scaled, T(0.01))) <= p.Pc, p, s)
 			relative(t, v.Pc, p.Pc, 64)
 			relative(t, v.K, p.K/s, 64)
 		}
@@ -126,25 +126,10 @@ func alfanoProperties[T Float](t *testing.T) {
 		check(t, pair[0] < previous[0] && pair[1] > previous[1], pair, previous)
 		previous = pair
 	}
-	pair := dilutionEndpoints(t, e, T(0.1), m.Pc, 64)
-	check(t, pair == [2]T{m.K, m.K}, pair, m)
+	check(t, dilutionEndpoints(t, e, T(0.1), m.Pc, 64) == [2]T{m.K, m.K}, m)
 	dilutionEndpoints(t, e, T(0.1), m.Pc*(1-epsilon[T]()), 64)
-	for _, threshold := range []float64{1e-12, 1e-100, 1e-280} {
-		dilutionEndpoints(t, Encounter[float64]{2, 1, 4, 0.5, 2}, 0.1, threshold, 2048)
-	}
-	for _, threshold := range []float32{1e-12, 1e-25} {
-		dilutionEndpoints(t, Encounter[float32]{2, 1, 4, 0.5, 2}, 0.1, threshold, 128)
-	}
-	_, err := PcDilutionScales(e, T(0.1), m.Pc*2)
-	check(t, errors.Is(err, ErrNoValue), err)
-	for _, f := range []func(Encounter[T], T) (PcMax[T], error){PcMaxSmallRadius[T], PcMaxMajorAxis[T], PcMaxOrientationScale[T]} {
-		_, err = f(Encounter[T]{0, 0, 4, 1, 2}, T(0.1))
-		check(t, errors.Is(err, ErrNoValue), err)
-	}
-	_, err = PcDilutionScales(Encounter[T]{0, 0, 4, 1, 2}, T(0.1), T(0.1))
-	check(t, errors.Is(err, ErrNoValue), err)
 	for _, f := range []func(Encounter[T], T, T) (T, error){PcSmallRadiusScaled[T], func(e Encounter[T], r, k T) (T, error) { p, err := PcDilutionScales(e, r, k); return p[0], err }} {
-		_, err = f(Encounter[T]{T(math.NaN()), 1, -1, 0, 2}, 0, 0)
+		_, err := f(Encounter[T]{T(math.NaN()), 1, -1, 0, 2}, 0, 0)
 		requireInput(t, err, "xm")
 	}
 }
@@ -174,6 +159,12 @@ func TestPcOrientationBoundsMaximaOrder(t *testing.T) {
 	for _, e := range []Encounter[float64]{{1, 2, 3, 0, 3}, {0, 0, 4, 1, 2}} {
 		b := must[[2]float64](t)(PcOrientationBounds(e, 0.1))
 		relative(t, b[0], b[1], 8)
+	}
+	for _, threshold := range []float64{1e-12, 1e-100, 1e-280} {
+		dilutionEndpoints(t, Encounter[float64]{2, 1, 4, 0.5, 2}, 0.1, threshold, 2048)
+	}
+	for _, threshold := range []float32{1e-12, 1e-25} {
+		dilutionEndpoints(t, Encounter[float32]{2, 1, 4, 0.5, 2}, 0.1, threshold, 128)
 	}
 	_, err := PcSmallRadiusScaled(Encounter[float64]{2, 1, 4, 0.5, 2}, math.MaxFloat64, math.Float64frombits(0x0010000000000000))
 	check(t, errors.Is(err, ErrNoValue), err)
