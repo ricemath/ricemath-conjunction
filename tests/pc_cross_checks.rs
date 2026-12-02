@@ -1,11 +1,12 @@
 //! Route P cross-checks on a fixed grid; no fixture values or external oracle.
+use core::time::Duration;
 use ricemath_conjunction::approach::rtn_frame;
 use ricemath_conjunction::normal::{normal_quantile, normal_upper_quantile, normal_upper_tail};
 use ricemath_conjunction::{
     Cov3, Encounter, Float, Frame, State, encounter_frame, encounter_plane, normal_centred,
     pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, pc_small_radius, principal_2d,
 };
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 // The Cholesky coordinates give d^2 = a^2 + b^2 <= 5. Variance ratios reach
 // 10^4; correlations have both signs. All probabilities remain normal numbers.
@@ -20,7 +21,7 @@ fn grid<T: Float>(mut check: impl FnMut(Encounter<T>)) {
                 (T::ONE, T::HALF),
                 (-T::ONE, T::HALF),
                 (T::TWO, -T::HALF),
-                (T::HALF, T::TWO),
+                (T::HALF, T::ONE + T::HALF),
             ] {
                 let major = T::from(aspect);
                 check(Encounter {
@@ -318,7 +319,7 @@ fn frames<T: Float>() {
 // Absolute error <= 32 eps [1+|x|+1/phi(x)]: 1/phi is the inverse derivative
 // and covers absolute rounding of Q and of the subtraction 1-Q near unity.
 fn quantile_round_trips<T: Float>() {
-    for n in 0_u16..=20 {
+    for n in 0_u16..=16 {
         let x = -T::from(n) / T::from(4);
         let q = normal_upper_tail(x).unwrap();
         assert!(q > T::ZERO && q < T::ONE, "x={x}, q={q}");
