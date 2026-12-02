@@ -142,17 +142,17 @@ def build(date: str, *, f32: bool) -> list:
     kind = "f32" if f32 else "f64"
     exp = -23 if f32 else -52
     head = [
-        f"# generator: tools/oracle/gen_pc_shape.py 1.0; python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-        f"# type: {kind}; eps = 2^{exp}; route O at 50 digits; inputs rounded to the type; "
-        "arguments xm zm sxx sxz szz r",
-        "# bound rule: |y - o| <= k * eps * scale, scale = |o|; k = 2^j >= 4 x the error of a "
+        (f"# generator: tools/oracle/gen_pc_shape.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; date {date}"),
+        (f"# type: {kind}; eps = 2^{exp}; route O at 50 digits; inputs rounded to the type; "
+        "arguments xm zm sxx sxz szz r"),
+        ("# bound rule: |y - o| <= k * eps * scale, scale = |o|; k = 2^j >= 4 x the error of a "
         "numpy mirror of the closed form in the type (in eps scale), at least 16; "
-        f"worst mirror error {worst:.3g}; rows dropped (o tiny or k too large): {dropped}",
-        "# route X: numpy.linalg.eigh in float64: |y - x| <= k * eps * scale + |x - o|; "
-        "x kept only within 1e-6 scale of o",
-        "# errors: InvalidInput:<name> (first invalid, encounter before r) or NoValue "
-        "(zero miss distance has no maximum)",
+        f"worst mirror error {worst:.3g}; rows dropped (o tiny or k too large): {dropped}"),
+        ("# route X: numpy.linalg.eigh in float64: |y - x| <= k * eps * scale + |x - o|; "
+        "x kept only within 1e-6 scale of o"),
+        ("# errors: InvalidInput:<name> (first invalid, encounter before r) or NoValue "
+        "(zero miss distance has no maximum)"),
         "\t".join(COLUMNS),
     ]
     return head + ["\t".join(r) for r in rows]
