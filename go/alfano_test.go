@@ -107,6 +107,16 @@ func alfanoProperties[T Float](t *testing.T) {
 		p := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.01)))
 		doubled := must[PcMax[T]](t)(PcMaxSmallRadius(e, T(0.02)))
 		check(t, math.Float64bits(float64(doubled.Pc)) == math.Float64bits(float64(4*p.Pc)) && doubled.K == p.K, p, doubled)
+
+		bounds := must[[2]T](t)(PcOrientationBounds(e, T(0.01)))
+		baseline := must[T](t)(PcSmallRadius(e, T(0.01)))
+		both := must[PcMax[T]](t)(PcMaxOrientationScale(e, T(0.01)))
+		major := must[PcMax[T]](t)(PcMaxMajorAxis(e, T(0.01)))
+		principal := must[Principal2[T]](t)(Principal2d(e.Sxx, e.Sxz, e.Szz))
+		ratio := 2 * sqrt(principal.VarMajor) / (hypot(e.Xm, e.Zm) * sqrt(T(math.E)))
+		check(t, bounds[0] <= baseline+T(64)*epsilon[T]()*bounds[1] && baseline <= bounds[1]*(1+T(64)*epsilon[T]()) && both.Pc >= p.Pc*(1-T(64)*epsilon[T]()), bounds, baseline, both, p)
+		relative(t, both.Pc/major.Pc, ratio, 64)
+		check(t, ratio < 1 || both.Pc >= major.Pc*(1-T(64)*epsilon[T]()), both, major)
 		q := must[PcMax[float64]](t)(PcMaxSmallRadius(Encounter[float64]{float64(e.Xm), float64(e.Zm), float64(e.Sxx), float64(e.Sxz), float64(e.Szz)}, 0.01))
 		check(t, math.Abs(float64(p.Pc)-q.Pc) <= 1e-4*q.Pc && math.Abs(float64(p.K)-q.K) <= 1e-4*q.K, p, q)
 		for _, s := range []T{1, p.K / 2, p.K * 2, 0.25, 1.5, 3, 10} {
@@ -132,30 +142,6 @@ func alfanoProperties[T Float](t *testing.T) {
 		_, err := f(Encounter[T]{T(math.NaN()), 1, -1, 0, 2}, 0, 0)
 		requireInput(t, err, "xm")
 	}
-}
-
-func TestPcMaxSmallRadiusPcDilutionScalesPropertiesF64(t *testing.T) { alfanoProperties[float64](t) }
-
-func TestPcMaxSmallRadiusPcDilutionScalesPropertiesF32(t *testing.T) { alfanoProperties[float32](t) }
-
-func TestPcOrientationBoundsMaximaOrder(t *testing.T) {
-	for _, axes := range [][2]float64{{4, 1}, {100, 1}, {1, 1}, {9, 8}} {
-		for _, rotation := range [][2]float64{{1, 0}, {0.6, 0.8}, {0, 1}} {
-			l1, l2, c, s := axes[0], axes[1], rotation[0], rotation[1]
-			for _, r := range []float64{1e-3, 0.1} {
-				e := Encounter[float64]{0.7, -1.3, l1*c*c + l2*s*s, (l1 - l2) * c * s, l1*s*s + l2*c*c}
-				b := must[[2]float64](t)(PcOrientationBounds(e, r))
-				p := must[float64](t)(PcSmallRadius(e, r))
-				scale := must[PcMax[float64]](t)(PcMaxSmallRadius(e, r))
-				major := must[PcMax[float64]](t)(PcMaxMajorAxis(e, r))
-				both := must[PcMax[float64]](t)(PcMaxOrientationScale(e, r))
-				check(t, b[0] <= p+1e-12*b[1] && p <= b[1]*(1+1e-12) && both.Pc >= scale.Pc*(1-1e-12), b, p, both, scale)
-				ratio := 2 * math.Sqrt(l1) / (math.Hypot(e.Xm, e.Zm) * math.Sqrt(math.E))
-				relative(t, both.Pc/major.Pc, ratio, 8192)
-				check(t, ratio < 1 || both.Pc >= major.Pc*(1-1e-12), both, major)
-			}
-		}
-	}
 	for _, e := range []Encounter[float64]{{1, 2, 3, 0, 3}, {0, 0, 4, 1, 2}} {
 		b := must[[2]float64](t)(PcOrientationBounds(e, 0.1))
 		relative(t, b[0], b[1], 8)
@@ -170,4 +156,12 @@ func TestPcOrientationBoundsMaximaOrder(t *testing.T) {
 	check(t, errors.Is(err, ErrNoValue), err)
 	_, err = PcSmallRadiusScaled(Encounter[float32]{2, 1, 4, 0.5, 2}, math.MaxFloat32, math.Float32frombits(0x00800000))
 	check(t, errors.Is(err, ErrNoValue), err)
+}
+
+func TestPcMaxSmallRadiusPcDilutionScalesPcOrientationBoundsPropertiesF64(t *testing.T) {
+	alfanoProperties[float64](t)
+}
+
+func TestPcMaxSmallRadiusPcDilutionScalesPcOrientationBoundsPropertiesF32(t *testing.T) {
+	alfanoProperties[float32](t)
 }
