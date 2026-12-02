@@ -1,8 +1,8 @@
 # generator: tools/oracle/gen_pc_dilution.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # type: f32; eps = 1.1920928955078125e-07; O precision 50 digits; typed inputs
-# arguments: xm zm sxx sxz szz r k_or_threshold; 20 dilution cases (two endpoints), 10 scaled cases, 6 error cases
+# args: xm zm sxx sxz szz r k_or_threshold; 20 dilution/10 scaled/6 error cases
 # bound: |y-o| <= k eps scale; scale=|o|; k=2^j >= 4 times numpy mirror error, >=16
-# X: scipy.special.lambertw branches -1 and 0, independently checked with brentq; |y-x| <= k eps scale + |x-o|; X agrees with O within 1e-6 scale
+# X: scipy Lambert W/brentq; |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-6 scale
 # errors: first invalid input in argument order; NoValue for zero miss or above maximum
 function	variant	args	error	o	scale	k	x
 pc_dilution_scales	low	1.0 -0.5 2.0 0.25 1.0 0.009999999776482582 2.926094506880192e-17	-	0.11861278774577164	0.11861278774577164	16	0.11861278774577162

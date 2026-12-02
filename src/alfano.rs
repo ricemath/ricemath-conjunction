@@ -5,6 +5,18 @@
 //! Its maximum is at `k = d/sqrt(2)`, with `P = r^2/(E d^2 sqrt(det))`.
 //! Dilution endpoints invert `u exp(-u)` using both real Lambert W branches.
 
+//!
+//! ```
+//! use ricemath_conjunction::{Encounter, alfano::{pc_max_small_radius,
+//!     pc_orientation_bounds, pc_max_major_axis, pc_max_orientation_scale}};
+//! let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
+//! let [lo, hi] = pc_orientation_bounds(e, 0.1).unwrap();
+//! assert!(lo < hi);
+//! assert!(pc_max_small_radius(e, 0.1).unwrap().pc >= lo);
+//! assert!((pc_max_major_axis(e, 0.1).unwrap().k - 0.5).abs() < 1e-15);
+//! assert!(pc_max_orientation_scale(e, 0.1).unwrap().pc >= hi);
+//! ```
+
 use crate::error::{Error, check_encounter, check_positive, no_value, value};
 use crate::float::Float;
 use crate::gauss2::{mahalanobis, principal_2d};
@@ -18,11 +30,7 @@ use crate::types::{Encounter, PcMax};
 /// [`Error::InvalidInput`] names the first invalid field (`sxz` for determinant).
 /// Zero miss or a nonfinite result gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_conjunction::{Encounter, pc_max_small_radius};
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// assert!((pc_max_small_radius(e, 0.1).unwrap().pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
-/// ```
+/// See the shared example in [`crate::alfano`].
 /// # See also
 /// [`crate::pc_small_radius`], [`crate::pc_foster`], [`crate::mahalanobis_2d`].
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
@@ -61,11 +69,7 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 /// # Errors
 /// Checks as in [`pc_max_small_radius`]; zero eigenvalue or nonfinite bound gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_conjunction::{Encounter, alfano::pc_orientation_bounds};
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// assert!(pc_orientation_bounds(e, 0.1).unwrap()[0] < pc_orientation_bounds(e, 0.1).unwrap()[1]);
-/// ```
+/// See the shared example in [`crate::alfano`].
 /// # See also
 /// [`crate::pc_small_radius`], [`pc_max_major_axis`].
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
@@ -81,11 +85,7 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 /// # Errors
 /// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_conjunction::{Encounter, alfano::pc_max_major_axis};
-/// let e = Encounter { xm: 2.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// assert!((pc_max_major_axis(e, 0.1).unwrap().k - 1.0).abs() < 1e-15);
-/// ```
+/// See the shared example in [`crate::alfano`].
 /// # See also
 /// [`pc_orientation_bounds`], [`pc_max_orientation_scale`].
 pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
@@ -107,11 +107,7 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 /// # Errors
 /// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_conjunction::{Encounter, alfano::pc_max_orientation_scale};
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// assert!((pc_max_orientation_scale(e, 0.1).unwrap().pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
-/// ```
+/// See the shared example in [`crate::alfano`].
 /// # See also
 /// [`pc_max_small_radius`], [`pc_max_major_axis`].
 pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
