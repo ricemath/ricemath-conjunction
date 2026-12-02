@@ -63,6 +63,15 @@ fn evaluate<T: Float>(name: &str, variant: &str, a: &[T]) -> Result<T, Error> {
         pc_small_radius_scaled(e, r, t)
     } else {
         let [lo, hi] = pc_dilution_scales(e, r, t)?;
+        let maximum = pc_max_small_radius(e, r)?;
+        assert!(lo < maximum.k && maximum.k < hi);
+        for k in [lo, hi] {
+            let p = pc_small_radius_scaled(e, r, k)?;
+            assert!(
+                (p - t).abs() <= T::from(64) * T::EPSILON * t,
+                "k={k}, p={p}, threshold={t}"
+            );
+        }
         Ok(if variant == "low" { lo } else { hi })
     }
 }
