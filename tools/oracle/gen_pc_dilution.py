@@ -1,34 +1,52 @@
 """Generate dilution O/X references; --date YYYY-MM-DD fixes header metadata."""
 import argparse
+import importlib
 import math
 import pathlib
 import platform
+import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
-from scipy.special import lambertw
 
-mp.mp.dps = 50
+# Match the isolated-script loading used by gen_fixtures.py.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+fm = importlib.import_module("formulas")
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+optimize = importlib.import_module("scipy.optimize")
+special = importlib.import_module("scipy.special")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
-def geometry(a: list, sqrt: object) -> tuple:
-    """Evaluate the quadratic form independently of the crate's Cholesky calculation."""
+def references(a: list, *, scaled: bool) -> tuple[list, list]:
+    """Routes O/X: shared density or Lambert W, with independent bracketed X roots."""
     xm, zm, xx, xz, zz, r, t = a
-    det = xx * zz - xz * xz
-    d2 = (zz * xm * xm - 2 * xz * xm * zm + xx * zm * zm) / det
-    return d2, sqrt(det), r, t
-
-
-def oracle(a: list, *, scaled: bool) -> list:
-    """Route O: mpmath closed forms and both real Lambert W branches."""
-    d2, det, r, t = geometry([mp.mpf(v) for v in a], mp.sqrt)
+    with mp.workdps(50):
+        mx, mz, mxx, mxz, mzz, mr, mt = [mp.mpf(v) for v in a]
+        if scaled:
+            oo = [fm.o_pc_small_radius(mx, mz, mxx * mt * mt, mxz * mt * mt,
+                                      mzz * mt * mt, mr)]
+        else:
+            d2 = fm.mahalanobis_sq(mx, mz, mxx, mxz, mzz)
+            b = mt * d2 * mp.sqrt(mxx * mzz - mxz * mxz) / (mr * mr)
+            oo = [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
     if scaled:
-        return [r * r / (2 * t * t * det) * mp.exp(-d2 / (2 * t * t))]
+        return oo, [fm.x_pc_small_radius(xm, zm, xx * t * t, xz * t * t, zz * t * t, r)]
+    det = math.sqrt(xx * zz - xz * xz)
+    miss = np.array([xm, zm])
+    d2 = float(miss @ np.linalg.solve(np.array([[xx, xz], [xz, zz]]), miss))
     b = t * d2 * det / (r * r)
-    return [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
+    roots = [math.sqrt(d2 / (-2 * special.lambertw(-b, branch).real))
+             for branch in (-1, 0)]
+    peak = math.log(math.sqrt(d2 / 2))
+    for root, bounds in zip(roots, ((peak - 30, peak), (peak, peak + 30)), strict=True):
+        bracketed = math.exp(optimize.brentq(
+            lambda log_k: 2 * math.log(r) - math.log(2 * det) - 2 * log_k
+            - d2 / 2 * math.exp(-2 * log_k) - math.log(t), *bounds, xtol=1e-14))
+        if abs(root - bracketed) > 1e-10 * root:
+            message = "Lambert W and brentq disagree"
+            raise ValueError(message)
+    return oo, roots
 
 
 def mirror(a: list, typ: type, *, scaled: bool) -> list:
@@ -55,54 +73,36 @@ def mirror(a: list, typ: type, *, scaled: bool) -> list:
     return out
 
 
-def crosscheck(a: list, *, scaled: bool) -> list:
-    """Route X: scipy Lambert W checked against brentq in log scale k."""
-    d2, det, r, t = geometry(a, math.sqrt)
-    if scaled:
-        return [r * r / (2 * t * t * det) * math.exp(-d2 / (2 * t * t))]
-    b = t * d2 * det / (r * r)
-    roots = [math.sqrt(d2 / (-2 * lambertw(-b, branch).real)) for branch in (-1, 0)]
-    peak = math.log(math.sqrt(d2 / 2))
-
-    def residual(log_k: float) -> float:
-        return 2 * math.log(r) - math.log(2 * det) - 2 * log_k - d2 / 2 * math.exp(
-            -2 * log_k) - math.log(t)
-
-    for root, bounds in zip(roots, [(peak - 30, peak), (peak, peak + 30)], strict=True):
-        bracketed = math.exp(brentq(residual, *bounds, xtol=1e-14))
-        if abs(root - bracketed) > 1e-10 * root:
-            message = "Lambert W and brentq disagree"
-            raise ValueError(message)
-    return roots
-
-
 def cases() -> list:
     """Twenty dilution cases and ten fixed-scale cases, including correlated covariances."""
     out = []
     for i in range(20):
         a = [1.0 + i / 4, -0.5, 2.0 + i, 0.25, 1.0 + i / 10, 0.01, 0.0]
-        d2, det, r, _ = geometry(a, math.sqrt)
+        xm, zm, xx, xz, zz, r, _ = a
+        det = xx * zz - xz * xz
+        d2 = (zz * xm * xm - 2 * xz * xm * zm + xx * zm * zm) / det
+        det = math.sqrt(det)
         fraction = [1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999][i % 10]
         a[-1] = fraction * r * r / (math.e * d2 * det)
         out.append((False, a, "-"))
     out.extend((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-")
                for i in range(10))
-    for scaled, a, error in [
+    for scaled, a, error in (
         (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
         (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
         (True, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:k"),
         (False, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:threshold"),
         (False, [0, 0, 1, 0, 1, 1, 0.1], "NoValue"),
         (False, [1, 0, 1, 0, 1, 1, 1], "NoValue"),
-    ]:
+    ):
         out.append((scaled, a, error))
     return out
 
 
 def build(date: str, *, f32: bool) -> str:
     """Make one file, with bounds set only by the independent numpy mirror."""
-    typ = np.float32 if f32 else np.float64
-    eps = float(np.finfo(typ).eps)
+    typ: type[np.float32 | np.float64] = np.float32 if f32 else np.float64
+    eps = 2.0 ** (-23 if f32 else -52)
     rows = []
     for scaled, raw, error in cases():
         a = [float(typ(v)) for v in raw]
@@ -111,11 +111,11 @@ def build(date: str, *, f32: bool) -> str:
         if error != "-":
             rows.append([name, "-", args, error, "-", "-", "-", "-"])
             continue
-        oo = oracle(a, scaled=scaled)
+        oo, xx = references(a, scaled=scaled)
         mm = mirror(a, typ, scaled=scaled)
-        xx = crosscheck(a, scaled=scaled)
         for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
-            units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
+            with mp.workdps(50):
+                units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
             k = 16
             while k < 4 * units:
                 k *= 2
