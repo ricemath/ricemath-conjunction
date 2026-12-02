@@ -6,3 +6,4 @@ Tests written first: normal and quantile fixture replays, all requested properti
 - 2026-12-02T19:59:36Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-9d2f3debd8bf48989113b09abd3a94f5.md, go/foster_test.go, go/normal_test.go.
 Confirmed tests fail on missing PcFoster before implementation. Implemented all six functions with explicit generic rounding at product/sum boundaries; running race-enabled focused tests.
 Four Go files total 512 lines before final formatter adjustments; no requested test port omitted. Focused race tests and full gate are compiling; fixtures and spec checks already passed.
+Focused race tests passed: 84/81 value rows and 112/106 quantile rows, all requested property and input-rule ports. Full gate continues through Rust/C checks.
