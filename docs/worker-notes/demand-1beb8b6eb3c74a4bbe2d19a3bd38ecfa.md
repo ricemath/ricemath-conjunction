@@ -12,3 +12,4 @@ Focused race tests pass, including all replay rows, error-name checks, propertie
 Go lint now reports zero issues; all requested property ports fit. The full project gate has passed fixture/spec checks and is building/running the Rust and C checks.
 Full Rust workspace tests and C API tests passed; validation report matches. Waiting for the no_std, documentation and Go gate steps; final code remains within the Go line cap.
 Trimmed exported comments while retaining formulas, units and error contracts so required notes also fit the overall line allowance. No property-test ports were omitted.
+Gate passed Rust/no_std/docs, C builds/smoke/examples and Go build/vet/format, then staticcheck could not write its read-only default cache. Rerunning the gate with caches under /tmp; no repository configuration changes.
