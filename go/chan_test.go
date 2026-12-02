@@ -34,7 +34,6 @@ func TestPcChanRadiusAndMissMonotonicity(t *testing.T) {
 		previous = p
 	}
 	previous = must[float64](t)(PcChan(e, 0.5))
-	check(t, !(err != nil), err)
 	for _, scale := range []float64{2, 3, 4} {
 		scaled := e
 		scaled.Xm, scaled.Zm = scale*e.Xm, scale*e.Zm
