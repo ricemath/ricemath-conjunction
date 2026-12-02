@@ -10,7 +10,7 @@ func normalSeries[T Float](c, h T) T {
 		previous, he = he, next
 		f = f * h / T(n+2)
 		if n%2 == 1 {
-			term := he * f
+			term := T(he * f)
 			sum += term
 			if abs(term) <= epsilon[T]()*abs(sum) {
 				break
@@ -98,7 +98,7 @@ func NormalUpperQuantile[T Float](q T) (T, error) {
 	}
 	for range 8 {
 		z := x * T(1/math.Sqrt2)
-		residual := erfc(z) - T(2)*tail
+		residual := erfc(z) - T(T(2)*tail)
 		if tail > T(0.25) {
 			residual = T((T(0.5)-tail)*T(2)) - erf(z)
 		}

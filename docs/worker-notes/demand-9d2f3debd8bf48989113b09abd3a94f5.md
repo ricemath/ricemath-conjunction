@@ -7,3 +7,4 @@ Tests written first: normal and quantile fixture replays, all requested properti
 Confirmed tests fail on missing PcFoster before implementation. Implemented all six functions with explicit generic rounding at product/sum boundaries; running race-enabled focused tests.
 Four Go files total 512 lines before final formatter adjustments; no requested test port omitted. Focused race tests and full gate are compiling; fixtures and spec checks already passed.
 Focused race tests passed: 84/81 value rows and 112/106 quantile rows, all requested property and input-rule ports. Full gate continues through Rust/C checks.
+Reviewed operation order and added explicit conversions on products feeding sums to prevent permitted Go fused operations; focused fixtures passed before this rounding-only review. Gate is still running.
