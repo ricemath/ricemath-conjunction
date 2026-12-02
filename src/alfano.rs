@@ -4,7 +4,6 @@
 //! With covariance `k^2 C`, `P(k) = r^2 exp(-d^2/(2k^2))/(2k^2 sqrt(det))`.
 //! Its maximum is at `k = d/sqrt(2)`, with `P = r^2/(E d^2 sqrt(det))`.
 //! Dilution endpoints invert `u exp(-u)` using both real Lambert W branches.
-
 //!
 //! ```
 //! use ricemath_conjunction::{Encounter, alfano as a};

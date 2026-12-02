@@ -11,7 +11,6 @@ import numpy as np
 import scipy
 from scipy import optimize, special
 
-# Match the isolated-script loading used by gen_fixtures.py.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 fm = importlib.import_module("formulas")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -79,7 +78,7 @@ def cases() -> list:
         out.append((False, a, "-"))
     out.extend((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-")
                for i in range(10))
-    return out + [
+    return [*out,
         (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
         (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
         (True, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:k"),
@@ -104,11 +103,12 @@ def build(date: str, *, f32: bool) -> str:
         oo, xx = references(a, scaled=scaled)
         mm = mirror(a, typ, scaled=scaled)
         for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
-                        units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
+            units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
             k = 16
             while k < 4 * units:
                 k *= 2
-            assert math.isfinite(units) and k <= 2**20, "unusable mirror bound"
+            assert math.isfinite(units), "nonfinite mirror error"
+            assert k <= 2**20, "unusable mirror bound"
             assert abs(x - float(o)) <= 1e-6 * abs(float(o)), "route X disagrees with O"
             rows.append([name, "-" if scaled else ["low", "high"][i], args, "-",
                          repr(float(o)), repr(abs(float(o))), str(k), repr(x)])
@@ -132,4 +132,3 @@ if __name__ == "__main__":
     for f32 in (False, True):
         path = ROOT / "tests/data" / ("pc_dilution_f32.tsv" if f32 else "pc_dilution.tsv")
         path.write_text(build(date, f32=f32), encoding="utf-8")
-
