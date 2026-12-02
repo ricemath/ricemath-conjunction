@@ -15,27 +15,27 @@ FIELDS = {"encounter_plane_rtn": ["xm", "zm", "sxx", "sxz", "szz"],
           "miss_vector_rtn": ["x", "y", "z"]}
 
 
-def frame(r: tuple, v: tuple, dtype: type[np.float32] | type[np.float64] | None) -> np.ndarray:
+def frame(r: tuple, v: tuple, dtype: type[np.float32 | np.float64] | None) -> np.ndarray:
     """RTN axes from existing scalar helpers or the NumPy mirror."""
     if dtype is None:
         fm = gen.fm
         n = fm.cross(r, v)
         rn, nn = fm.norm(r), fm.norm(n)
-        if rn == 0 or nn == 0:
+        if 0 in (rn, nn):
             raise fm.NoValueError
         x, z = [a/rn for a in r], [a/nn for a in n]
         return np.array([x, fm.cross(z, x), z], dtype=object)
     r_array = np.array(r, dtype=dtype)
     n = np.cross(r_array, np.array(v, dtype=dtype))
     rn, nn = np.linalg.norm(r_array), np.linalg.norm(n)
-    if rn == 0 or nn == 0:
+    if 0 in (rn, nn):
         raise gen.fm.NoValueError
     x, z = r_array/rn, n/nn
     return np.array([x, np.cross(z, x), z], dtype=dtype)
 
 
 def evaluate(*args: float, name: str,
-             dtype: type[np.float32] | type[np.float64] | None = None) -> dict:
+             dtype: type[np.float32 | np.float64] | None = None) -> dict:
     """Reuse scalar oracle relations; keep a NumPy mirror for each float type."""
     f1 = frame(args[:3], args[3:6], dtype)
     if dtype is None:
@@ -55,37 +55,44 @@ def evaluate(*args: float, name: str,
         else:
             out = [*(f1 @ dr), *(f1 @ dv)]
     else:
-        a = np.array(args, dtype=dtype)
-        dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
-        if name == "relative_state_rtn":
-            out = [*(f1 @ dr), *(f1 @ dv)]
+        return mirror(*args, name=name, dtype=dtype)
+    return dict(zip(FIELDS[name], out, strict=True))
+
+
+def mirror(*args: float, name: str, dtype: type[np.float32 | np.float64]) -> dict:
+    """NumPy mirror, including f32 intermediate rounding for bound calibration."""
+    f1 = frame(args[:3], args[3:6], dtype)
+    a = np.array(args, dtype=dtype)
+    dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
+    if name == "relative_state_rtn":
+        out = [*(f1 @ dr), *(f1 @ dv)]
+    else:
+        speed = np.linalg.norm(dv)
+        if speed == 0:
+            raise gen.fm.NoValueError
+        y = dv/speed
+        if name == "miss_vector_rtn":
+            t = -np.dot(dr, y)/speed
+            out = f1 @ (dr+t*dv)
         else:
-            speed = np.linalg.norm(dv)
-            if speed == 0:
-                raise gen.fm.NoValueError
-            y = dv/speed
-            if name == "miss_vector_rtn":
-                t = -np.dot(dr, y)/speed
-                out = f1 @ (dr+t*dv)
+            n = np.cross(dr, y)
+            miss = np.linalg.norm(n)
+            if miss == 0:
+                k = int(np.argmin(np.abs(y)))
+                e = np.eye(3, dtype=dtype)[k]
+                x = e-y[k]*y
+                x /= np.linalg.norm(x)
+                z = np.cross(x, y)
             else:
-                n = np.cross(dr, y)
-                miss = np.linalg.norm(n)
-                if miss == 0:
-                    k = int(np.argmin(np.abs(y)))
-                    e = np.eye(3, dtype=dtype)[k]
-                    x = e-y[k]*y
-                    x /= np.linalg.norm(x)
-                    z = np.cross(x, y)
-                else:
-                    z = n/miss
-                    x = np.cross(y, z)
-                covs = []
-                for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
-                    xx, xy, xz, yy, yz, zz = a[start:start+6]
-                    c = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]], dtype=dtype)
-                    covs.append(f.T @ c @ f)
-                c = covs[0]+covs[1]
-                out = [miss, 0, x @ c @ x, x @ c @ z, z @ c @ z]
+                z = n/miss
+                x = np.cross(y, z)
+            covs = []
+            for start, f in ((12, f1), (18, frame(args[6:9], args[9:12], dtype))):
+                xx, xy, xz, yy, yz, zz = a[start:start+6]
+                c = np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]], dtype=dtype)
+                covs.append(f.T @ c @ f)
+            c = covs[0]+covs[1]
+            out = [miss, 0, x @ c @ x, x @ c @ z, z @ c @ z]
     return dict(zip(FIELDS[name], out, strict=True))
 
 
@@ -129,8 +136,8 @@ def main() -> None:
     gen.__dict__.update(DPS=50)
     for f32 in (False, True):
         rows, dropped, left_out = [], 0, 0
-        dtype: type[np.float32] | type[np.float64] = np.float32 if f32 else np.float64
-        eps = float(np.finfo(dtype).eps)
+        dtype: type[np.float32 | np.float64] = np.float32 if f32 else np.float64
+        eps = 2.0**(-23 if f32 else -52)
         for fn in functions():
             for case in fn.cases+gen.error_cases(fn):
                 with np.errstate(all="ignore"):
