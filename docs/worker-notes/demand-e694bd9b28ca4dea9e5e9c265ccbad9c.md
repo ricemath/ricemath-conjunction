@@ -7,3 +7,4 @@ The required worker note is the sole task-path exception requested by the sessio
 Read the Rust implementations, property tests, fixture headers and Go replay helper; wrote both test files first and started the expected failing Go build before implementation.
 Confirmed tests fail on missing functions, then wrote the seven Go functions and started focused race tests. Kept typed rounding around product-to-sum boundaries and reused existing error/replay helpers.
 Started the full project gate and Go lint after the focused test build; checking formatting, bounded functions and replay counts without changing any reference data.
+Focused race tests pass: main 97/95 rows, dilution 56/56, shape 290/273. Split a long test helper and fixed lint style findings; added explicit scaled-overflow coverage from the Rust edge tests.
