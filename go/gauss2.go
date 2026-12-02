@@ -3,10 +3,9 @@ package conjunction
 import "math"
 
 // Principal2d returns eigenvalues (L^2) and major-axis angle (radians) of
-// [[sxx,sxy],[sxy,syy]]: h=(sxx-syy)/2, major=(sxx+syy)/2+hypot(h,sxy),
-// minor=det/major (zero for a zero matrix), angle=atan2(sxy,h)/2. At sxy=0,
-// angle is zero if sxx>=syy, else pi/2. InvalidInputError checks sxx,sxy,syy
-// in order, then positive semidefiniteness (sxy). NoValueError means overflow.
+// [[sxx,sxy],[sxy,syy]]: h=(sxx-syy)/2, major=(sxx+syy)/2+hypot(h,sxy), minor=det/major
+// (zero for a zero matrix), angle=atan2(sxy,h)/2 (sxy=0: zero if sxx>=syy, else pi/2).
+// InvalidInputError checks sxx,sxy,syy then positive semidefiniteness (sxy); NoValueError means overflow.
 func Principal2d[T Float](sxx, sxy, syy T) (Principal2[T], error) {
 	if err := checkNonNegative("sxx", sxx); err != nil {
 		return Principal2[T]{}, err
@@ -42,9 +41,8 @@ func Principal2d[T Float](sxx, sxy, syy T) (Principal2[T], error) {
 }
 
 // Mahalanobis2d returns dimensionless sqrt(m^T C^-1 m) using Cholesky and hypot;
-// mean uses L and covariance L^2. InvalidInputError checks finite xm,zm,sxx,sxz,szz
-// in order, positive variances, then positive determinant (sxz on failure).
-// NoValueError means a nonfinite result.
+// mean uses L and covariance L^2. InvalidInputError checks finite xm,zm,sxx,sxz,szz in order,
+// positive variances, then positive determinant (sxz); NoValueError means a nonfinite result.
 func Mahalanobis2d[T Float](e Encounter[T]) (T, error) {
 	if err := checkEncounter(&e); err != nil {
 		return 0, err
@@ -61,8 +59,7 @@ func mahalanobis[T Float](e Encounter[T]) T {
 
 // PcSmallRadius returns dimensionless r^2/(2*sqrt(det(C)))*exp(-d^2/2), with
 // d=Mahalanobis2d(e). Mean and radius use L, covariance L^2. It can exceed one.
-// InvalidInputError follows Mahalanobis2d checks, then finite positive r ("r").
-// NoValueError means a nonfinite result.
+// InvalidInputError checks Mahalanobis2d fields then finite positive r ("r"); NoValueError means nonfinite output.
 func PcSmallRadius[T Float](e Encounter[T], r T) (T, error) {
 	if err := checkEncounter(&e); err != nil {
 		return 0, err
