@@ -15,7 +15,7 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 | 6 | Done |
 | 7 | Done |
 | 8 (document and checked examples) | Done |
-| 9 (cgo package) | Planned |
+| 9 (cgo package) | Done |
 
 ## Use
 
@@ -205,3 +205,34 @@ principal_2d: 1 1 0
 no value: true
 reason: the relative velocity is zero
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-conjunction-rust/go/cgo` as `conjunctioncgo`.
+It requires cgo and a C compiler. Build the static library from the repository root first:
+
+```sh
+cargo build --release -p ricemath-conjunction-capi
+```
+
+The package links `target/release/libricemath_conjunction_capi.a` and returns Rust results
+through the C library. Its callable bindings cover all 17 C computing functions in float64
+and with the suffix `F32` in float32, using the pure Go structs and error types.
+The package doc lists the 13 pure Go only functions. Exported functions marshal fields
+into typed C structs. Every call owns its output and error record;
+`CGO_ENABLED=0` builds only package documentation. Agreement tests replay both precisions'
+value and RTN fixtures against their oracles and check eight concurrent callers.
+
+One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`,
+on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| ClosestApproachGo | 258.7 |
+| ClosestApproachCgo | 683.4 |
+| Principal2dGo | 35.27 |
+| Principal2dCgo | 606.3 |
+
+Benchmarks use each function's first good fixture row and exclude fixture loading.
+Choose pure Go by default for portability and lower call overhead; choose cgo for exact
+Rust results when you can build and link the static library. Timings describe this run only.
