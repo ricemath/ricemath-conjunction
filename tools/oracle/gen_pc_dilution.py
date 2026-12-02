@@ -1,0 +1,151 @@
+"""Generate dilution O/X references; --date YYYY-MM-DD fixes header metadata."""
+import argparse
+import math
+import pathlib
+import platform
+
+import mpmath as mp
+import numpy as np
+import scipy
+from scipy.optimize import brentq
+from scipy.special import lambertw
+
+mp.mp.dps = 50
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+
+
+def geometry(a: list, sqrt: object) -> tuple:
+    """Defining quadratic form, independent of the crate's Cholesky calculation."""
+    xm, zm, xx, xz, zz, r, t = a
+    det = xx * zz - xz * xz
+    d2 = (zz * xm * xm - 2 * xz * xm * zm + xx * zm * zm) / det
+    return d2, sqrt(det), r, t
+
+
+def oracle(a: list, scaled: bool) -> list:
+    """Route O: mpmath closed forms and both real Lambert W branches."""
+    d2, det, r, t = geometry([mp.mpf(v) for v in a], mp.sqrt)
+    if scaled:
+        return [r * r / (2 * t * t * det) * mp.exp(-d2 / (2 * t * t))]
+    b = t * d2 * det / (r * r)
+    return [mp.sqrt(d2 / (-2 * mp.lambertw(-b, branch))) for branch in (-1, 0)]
+
+
+def mirror(a: list, scaled: bool, typ: type) -> list:
+    """Numpy type arithmetic, with Halley refinement of u exp(-u) = b."""
+    xm, zm, xx, xz, zz, r, t = [typ(v) for v in a]
+    two, one = typ(2), typ(1)
+    det = xx * zz - xz * xz
+    d2 = (zz * xm * xm - two * xz * xm * zm + xx * zm * zm) / det
+    det = np.sqrt(det)
+    if scaled:
+        return [r * r / (two * t * t * det) * np.exp(-d2 / (two * t * t))]
+    b = t * d2 * det / (r * r)
+    out = []
+    for lower in (True, False):
+        u = -np.log(b) if lower else b
+        for _ in range(32):
+            ex = np.exp(-u)
+            f, df = u * ex - b, (one - u) * ex
+            step = f / (df - f * (u - two) * ex / (two * df))
+            u -= step
+            if abs(step) <= typ(2) * np.finfo(typ).eps * u:
+                break
+        out.append(np.sqrt(d2 / (two * u)))
+    return out
+
+
+def crosscheck(a: list, scaled: bool) -> list:
+    """Route X: scipy Lambert W checked against brentq in log scale k."""
+    d2, det, r, t = geometry(a, math.sqrt)
+    if scaled:
+        return [r * r / (2 * t * t * det) * math.exp(-d2 / (2 * t * t))]
+    b = t * d2 * det / (r * r)
+    roots = [math.sqrt(d2 / (-2 * lambertw(-b, branch).real)) for branch in (-1, 0)]
+    peak = math.log(math.sqrt(d2 / 2))
+
+    def residual(log_k: float) -> float:
+        return 2 * math.log(r) - math.log(2 * det) - 2 * log_k - d2 / 2 * math.exp(
+            -2 * log_k) - math.log(t)
+
+    for root, bounds in zip(roots, [(peak - 30, peak), (peak, peak + 30)], strict=True):
+        bracketed = math.exp(brentq(residual, *bounds, xtol=1e-14))
+        if abs(root - bracketed) > 1e-10 * root:
+            raise ValueError("Lambert W and brentq disagree")
+    return roots
+
+
+def cases() -> list:
+    """Twenty dilution cases and ten fixed-scale cases, including correlated covariances."""
+    out = []
+    for i in range(20):
+        a = [1.0 + i / 4, -0.5, 2.0 + i, 0.25, 1.0 + i / 10, 0.01, 0.0]
+        d2, det, r, _ = geometry(a, math.sqrt)
+        fraction = [1e-12, 1e-9, 1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999][i % 10]
+        a[-1] = fraction * r * r / (math.e * d2 * det)
+        out.append((False, a, "-"))
+    for i in range(10):
+        out.append((True, [1.0, 0.5, 4.0, 0.5, 2.0, 0.1, 0.2 + i / 3], "-"))
+    for scaled, a, error in [
+        (True, [float("nan"), 0, 1, 0, 1, 0, 0], "InvalidInput:xm"),
+        (True, [1, 0, 1, 0, 1, 0, 0], "InvalidInput:r"),
+        (True, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:k"),
+        (False, [1, 0, 1, 0, 1, 1, 0], "InvalidInput:threshold"),
+        (False, [0, 0, 1, 0, 1, 1, 0.1], "NoValue"),
+        (False, [1, 0, 1, 0, 1, 1, 1], "NoValue"),
+    ]:
+        out.append((scaled, a, error))
+    return out
+
+
+def build(date: str, *, f32: bool) -> str:
+    """Make one file, with bounds set only by the independent numpy mirror."""
+    typ = np.float32 if f32 else np.float64
+    eps = float(np.finfo(typ).eps)
+    rows = []
+    for scaled, raw, error in cases():
+        a = [float(typ(v)) for v in raw]
+        name = "pc_small_radius_scaled" if scaled else "pc_dilution_scales"
+        args = " ".join(repr(v) for v in a)
+        if error != "-":
+            rows.append([name, "-", args, error, "-", "-", "-", "-"])
+            continue
+        oo, mm, xx = oracle(a, scaled), mirror(a, scaled, typ), crosscheck(a, scaled)
+        for i, (o, m, x) in enumerate(zip(oo, mm, xx, strict=True)):
+            units = float(abs(mp.mpf(float(m)) - o) / abs(o)) / eps
+            k = 16
+            while k < 4 * units:
+                k *= 2
+            if not math.isfinite(units) or k > 2**20:
+                raise ValueError("unusable mirror bound")
+            if abs(x - float(o)) > 1e-6 * abs(float(o)):
+                raise ValueError("route X disagrees with O")
+            rows.append([name, "-" if scaled else ["low", "high"][i], args, "-",
+                         repr(float(o)), repr(abs(float(o))), str(k), repr(x)])
+    header = [
+        f"# generator: tools/oracle/gen_pc_dilution.py 1.0; python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+        f"# type: {'f32' if f32 else 'f64'}; eps = {eps}; O precision 50 digits; typed inputs",
+        "# arguments: xm zm sxx sxz szz r k_or_threshold; 20 dilution cases (two endpoints), "
+        "10 scaled cases, 6 error cases",
+        "# bound: |y-o| <= k eps scale; scale=|o|; k=2^j >= 4 times numpy mirror error, >=16",
+        "# X: scipy.special.lambertw branches -1 and 0, independently checked with brentq; "
+        "|y-x| <= k eps scale + |x-o|; X agrees with O within 1e-6 scale",
+        "# errors: first invalid input in argument order; NoValue for zero miss or above maximum",
+        "\t".join(["function", "variant", "args", "error", "o", "scale", "k", "x"]),
+    ]
+    return "\n".join(header + ["\t".join(row) for row in rows]) + "\n"
+
+
+def main() -> None:
+    """Write the generated reference pair."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    for f32 in (False, True):
+        path = ROOT / "tests/data" / ("pc_dilution_f32.tsv" if f32 else "pc_dilution.tsv")
+        path.write_text(build(date, f32=f32), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
