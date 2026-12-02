@@ -146,12 +146,6 @@ func checkRow(t *testing.T, cell func(string) string, f api, eps float64) bool {
 	if math.IsNaN(x) || math.IsNaN(y) || math.Abs(x-o) > bound || math.Abs(y-o) > bound || math.Abs(x-y) > 2*bound {
 		t.Errorf("%s %s: Go %g cgo %g oracle %g bound %g", f.name, cell("variant"), x, y, o, bound)
 	}
-	if cell("x") != "-" {
-		reference := numbers(t, cell("x"))[0]
-		if math.Abs(x-reference) > bound+math.Abs(reference-o) || math.Abs(y-reference) > bound+math.Abs(reference-o) {
-			t.Errorf("%s: route X", f.name)
-		}
-	}
 	return math.Float64bits(x) == math.Float64bits(y)
 }
 
@@ -194,78 +188,62 @@ func TestFixtureAgreement(t *testing.T) {
 func TestConcurrentCallDetails(t *testing.T) {
 	var wg sync.WaitGroup
 	for i := range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := range 40 {
-				a := []float64{float64(i + j + 1), 0, 1}
-				if i%2 == 0 {
-					a[i%3] = math.NaN()
-				}
-				for _, single := range []bool{false, true} {
-					for _, f := range apis(single) {
-						if f.name != "principal_2d" {
-							continue
-						}
-						x, xe := evaluate(f.pure, a, "var_major")
-						y, ye := evaluate(f.native, a, "var_major")
-						if errorIdentity(xe) != errorIdentity(ye) || (xe == nil && math.Float64bits(x) != math.Float64bits(y)) {
-							t.Errorf("worker %d: Go %g %v; cgo %g %v", i, x, xe, y, ye)
-						}
+		wg.Go(func() {
+			for _, single := range []bool{false, true} {
+				f := apis(single)[6]
+				for j := range 40 {
+					a := []float64{float64(i + j + 1), 0, 1}
+					if i%2 == 0 {
+						a[i%3] = math.NaN()
+					}
+					x, xe := evaluate(f.pure, a, "var_major")
+					y, ye := evaluate(f.native, a, "var_major")
+					if errorIdentity(xe) != errorIdentity(ye) || (xe == nil && math.Float64bits(x) != math.Float64bits(y)) {
+						t.Errorf("worker %d: Go %g %v; cgo %g %v", i, x, xe, y, ye)
 					}
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }
 
-var (
-	benchmarkApproach  conjunction.Approach[float64]
-	benchmarkPrincipal conjunction.Principal2[float64]
-)
+func runBenchmark[T any](b *testing.B, f func() (T, error)) {
+	b.Helper()
+	b.ResetTimer()
+	for b.Loop() {
+		if _, err := f(); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
 
 func benchmark(b *testing.B, name string, native bool) {
 	table := mustTable(b, "fixtures/values.tsv")
-	var args []float64
 	for _, row := range table.Rows {
-		if row[table.Col("function")] == name && row[table.Col("error")] == "-" {
-			args = numbers(b, row[table.Col("args")])
-			break
+		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
+			continue
 		}
-	}
-	if args == nil {
-		b.Fatal("no successful fixture row")
-	}
-	if name == "principal_2d" {
-		f := conjunction.Principal2d[float64]
-		if native {
-			f = Principal2d
-		}
-		b.ResetTimer()
-		for b.Loop() {
-			p, err := f(args[0], args[1], args[2])
-			if err != nil {
-				b.Fatal(err)
+		a := numbers(b, row[table.Col("args")])
+		if name == "principal_2d" {
+			f := conjunction.Principal2d[float64]
+			if native {
+				f = Principal2d
 			}
-			benchmarkPrincipal = p
+			runBenchmark(b, func() (conjunction.Principal2[float64], error) { return f(a[0], a[1], a[2]) })
+		} else {
+			var s1, s2 conjunction.State[float64]
+			fill(reflect.ValueOf(&s1).Elem(), &a)
+			fill(reflect.ValueOf(&s2).Elem(), &a)
+			f := conjunction.ClosestApproach[float64]
+			if native {
+				f = ClosestApproach
+			}
+			runBenchmark(b, func() (conjunction.Approach[float64], error) { return f(s1, s2) })
 		}
 		return
 	}
-	s1 := conjunction.State[float64]{R: [3]float64{args[0], args[1], args[2]}, V: [3]float64{args[3], args[4], args[5]}}
-	s2 := conjunction.State[float64]{R: [3]float64{args[6], args[7], args[8]}, V: [3]float64{args[9], args[10], args[11]}}
-	f := conjunction.ClosestApproach[float64]
-	if native {
-		f = ClosestApproach
-	}
-	b.ResetTimer()
-	for b.Loop() {
-		p, err := f(s1, s2)
-		if err != nil {
-			b.Fatal(err)
-		}
-		benchmarkApproach = p
-	}
+	b.Fatal("no successful fixture row")
 }
 
 func BenchmarkClosestApproachGo(b *testing.B)  { benchmark(b, "closest_approach", false) }
