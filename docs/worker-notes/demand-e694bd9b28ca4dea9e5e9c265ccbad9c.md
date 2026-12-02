@@ -2,3 +2,4 @@ Port the six Alfano functions and Chan probability to Go, preserving Rust checks
 Write fixture replays and property/error tests first, then implement within the four assigned Go files.
 Run focused Go tests and tools/gate.sh; preserve fixtures and existing Go files.
 The required worker note is the sole task-path exception requested by the session instructions.
+- 2026-12-02T18:14:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e694bd9b28ca4dea9e5e9c265ccbad9c.md.
