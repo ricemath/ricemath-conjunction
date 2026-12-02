@@ -10,3 +10,4 @@ Added table-driven ports of the geometry, RTN, encounter properties and edge cas
 All 3,147 oracle rows passed for both precisions. A broader-than-Rust precision property compared differently rounded inputs; restricted it to the Rust test case. Split long test helpers and fixed lint findings; gate continues.
 Focused race tests pass, including all replay rows, error-name checks, properties and the 30-function coverage test. Reduced duplicated test checks and reran lint without exceptions.
 Go lint now reports zero issues; all requested property ports fit. The full project gate has passed fixture/spec checks and is building/running the Rust and C checks.
+Full Rust workspace tests and C API tests passed; validation report matches. Waiting for the no_std, documentation and Go gate steps; final code remains within the Go line cap.

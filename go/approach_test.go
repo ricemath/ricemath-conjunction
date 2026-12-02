@@ -138,13 +138,9 @@ func geometryDataReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestClosestApproachEncounterFrameEncounterPlaneRtnReplayF64(t *testing.T) {
-	geometryReplay[float64](t)
-}
+func TestClosestApproachReplayF64(t *testing.T) { geometryReplay[float64](t) }
 
-func TestClosestApproachEncounterFrameEncounterPlaneRtnReplayF32(t *testing.T) {
-	geometryReplay[float32](t)
-}
+func TestClosestApproachReplayF32(t *testing.T) { geometryReplay[float32](t) }
 
 func geometryNear[T Float](t *testing.T, a, b, tol T) {
 	t.Helper()
