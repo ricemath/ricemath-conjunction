@@ -1,6 +1,8 @@
 package conjunction
 
 import (
+	"errors"
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -24,8 +26,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	seen := make(map[string]bool)
 	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		file, err := os.OpenInRoot("../src", module+".rs")
 		geometryOK(t, err)
+		data, readErr := io.ReadAll(file)
+		geometryOK(t, errors.Join(readErr, file.Close()))
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]

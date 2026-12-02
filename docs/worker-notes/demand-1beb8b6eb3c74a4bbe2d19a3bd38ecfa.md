@@ -7,3 +7,4 @@ Read the Rust implementations and existing replay helpers; preserve the distinct
 Confirmed replay tests fail on the base for all nine missing functions. Implemented the ports with explicit rounding at product/sum boundaries; focused race replay is running.
 - 2026-12-02T21:57:12Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-1beb8b6eb3c74a4bbe2d19a3bd38ecfa.md, go/approach.go, go/approach_test.go, go/encounter.go.
 Added table-driven ports of the geometry, RTN, encounter properties and edge cases, plus the 30-function Rust/Go coverage map. Four Go files currently total 793 lines, within the 800-line budget.
+All 3,147 oracle rows passed for both precisions. A broader-than-Rust precision property compared differently rounded inputs; restricted it to the Rust test case. Split long test helpers and fixed lint findings; gate continues.
