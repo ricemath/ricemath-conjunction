@@ -25,10 +25,7 @@ func covarianceForm[T Float](c Cov3[T], a, b [3]T) T {
 // EncounterPlane returns xm=miss, zm=0 and x^T(C1+C2)x, x^T(C1+C2)z, z^T(C1+C2)z using separate nine-product forms; units are L and L^2.
 // InvalidInputError checks s1, s2, c1, c2 (finite entries, nonnegative diagonal and 2x2 minors); NoValueError means zero relative speed or nonfinite output.
 func EncounterPlane[T Float](s1 State[T], s2 State[T], c1 Cov3[T], c2 Cov3[T]) (Encounter[T], error) {
-	if err := checkState("s1", &s1); err != nil {
-		return Encounter[T]{}, err
-	}
-	if err := checkState("s2", &s2); err != nil {
+	if err := checkStates(s1, s2); err != nil {
 		return Encounter[T]{}, err
 	}
 	if err := checkCov("c1", c1); err != nil {
@@ -46,10 +43,5 @@ func EncounterPlane[T Float](s1 State[T], s2 State[T], c1 Cov3[T], c2 Cov3[T]) (
 		return Encounter[T]{}, err
 	}
 	v := [5]T{a.Miss, 0, covarianceForm(c1, f.X, f.X) + covarianceForm(c2, f.X, f.X), covarianceForm(c1, f.X, f.Z) + covarianceForm(c2, f.X, f.Z), covarianceForm(c1, f.Z, f.Z) + covarianceForm(c2, f.Z, f.Z)}
-	for _, x := range v {
-		if _, err := finiteValue(x); err != nil {
-			return Encounter[T]{}, err
-		}
-	}
-	return Encounter[T]{v[0], v[1], v[2], v[3], v[4]}, nil
+	return geometryResult(Encounter[T]{v[0], v[1], v[2], v[3], v[4]}, v[:]...)
 }
