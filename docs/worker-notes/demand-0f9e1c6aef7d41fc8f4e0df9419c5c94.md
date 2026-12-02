@@ -2,3 +2,4 @@ Will reduce the existing cgo row to the enforced 400-line budget.
 Preserve wrappers, fixture agreement, error isolation, and benchmarks.
 Run focused Go checks, then the declared project gate; no git writes.
 Inspected current 723-line cgo package; excess is duplicated precision and call plumbing. Refactoring shared boundary helpers while retaining fixture coverage.
+Using typed input aggregates and shared C trampolines to remove repeated marshaling in both precisions. Existing agreement tests will run before and after the refactor.
