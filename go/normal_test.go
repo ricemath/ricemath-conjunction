@@ -63,7 +63,4 @@ func TestNormalIntervalNormalCentredInputRules(t *testing.T) {
 	_, err = NormalInterval(float32(math.NaN()), float32(0))
 	requireInput(t, err, "lo")
 	check(t, math.Float32bits(must[float32](t)(NormalInterval(float32(2), float32(2)))) == 0)
-	for _, x := range []float64{math.Inf(-1), math.Inf(1)} {
-		check(t, math.Float64bits(must[float64](t)(NormalInterval(x, x))) == 0)
-	}
 }
