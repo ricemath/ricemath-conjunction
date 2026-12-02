@@ -1,0 +1,29 @@
+# RTN encounter extension: references are separate from seed fixtures.
+name: encounter_rtn
+module: approach
+status: implemented
+row: CONJ-ENCOUNTER-FROM-RTN-COVARIANCES
+functions: [encounter_plane_rtn, relative_state_rtn, miss_vector_rtn]
+signatures: |
+  pub fn encounter_plane_rtn<T: Float>(s1: State<T>, s2: State<T>, c1_rtn: Cov3<T>, c2_rtn: Cov3<T>) -> Result<Encounter<T>, Error>
+  pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<T>, Error>
+  pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], Error>
+summary: "Encounter covariance and relative vectors from RTN axes"
+fixture: ../data/encounter_rtn.tsv encounter_plane_rtn
+formula: "Rotate each covariance into inertial axes, then encounter_plane; project dr and dv onto rtn_frame(s1); miss = F (dr + t dv). No rotating-frame velocity term."
+range_note: "Check finite s1 then s2; pass called-function errors unchanged. Relative state permits equal velocities; miss and encounter require nonzero relative velocity. Undefined RTN frames and nonfinite outputs give NoValue."
+citations:
+  - source: "Relations of linear motion, vector geometry and covariance projection; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath projections at 50 digits; condition scales from central differences; per-part power-of-two k >= 16 and >= four times the NumPy mirror error in eps scale units"
+    test: tests/encounter_rtn.rs
+  - route: X
+    what: "Independent NumPy float64 matrix products, coarse check using the TSV header bound"
+    test: tests/encounter_rtn.rs
+  - route: P
+    what: "Bit-identical composition with inertial encounter_plane; miss-vector norm equals closest-approach miss; self-relative state is zero, for f32 and f64"
+    test: tests/encounter_rtn.rs
+types: [f32, f64]

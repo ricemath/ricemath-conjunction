@@ -21,7 +21,7 @@
 
 use crate::error::{Error, check_state, invalid, no_value, value};
 use crate::float::Float;
-use crate::types::{Approach, Cov3, Frame, State};
+use crate::types::{Approach, Cov3, Encounter, Frame, State};
 use crate::vector::{cross, div, dot, norm, scale, sub};
 
 /// The checked relative position, velocity and speed of object 2 relative to object 1.
@@ -289,6 +289,109 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
         yz: product(y, z)?,
         zz: product(z, z)?,
     })
+}
+
+/// The encounter plane from each object's position covariance on its own RTN axes.
+///
+/// # Usage
+/// Supply inertial states at one epoch and independent RTN position covariances.
+/// Positions use one length unit, velocities length per time, covariances length squared.
+/// Each covariance is rotated using its own state's RTN frame before projection.
+///
+/// # Errors
+/// Nonfinite states give `InvalidInput` named `"s1"`, then `"s2"`.
+/// Errors from [`cov_rtn_to_inertial`] and [`crate::encounter::encounter_plane`]
+/// pass through unchanged, including covariance names `"c"`, `"c1"` and `"c2"`.
+/// Undefined frames, equal velocities and nonfinite results give `NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, Cov3, approach::encounter_plane_rtn};
+/// let a = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
+/// let b = State { r: [7001.0, 2.0, 0.0], v: [0.0, 7.0, 0.0] };
+/// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+/// assert!(encounter_plane_rtn(a, b, c, c).unwrap().xm > 0.0);
+/// ```
+///
+/// # See also
+/// - [`cov_rtn_to_inertial`]: covariance rotation used for each object.
+pub fn encounter_plane_rtn<T: Float>(
+    s1: State<T>,
+    s2: State<T>,
+    c1_rtn: Cov3<T>,
+    c2_rtn: Cov3<T>,
+) -> Result<Encounter<T>, Error> {
+    check_state("s1", &s1)?;
+    check_state("s2", &s2)?;
+    let c1 = cov_rtn_to_inertial(s1, c1_rtn)?;
+    let c2 = cov_rtn_to_inertial(s2, c2_rtn)?;
+    crate::encounter::encounter_plane(s1, s2, c1, c2)
+}
+
+/// Object 2 relative to object 1, projected onto object 1's RTN axes at the epoch.
+///
+/// # Usage
+/// Supply inertial states at one epoch. Both position and velocity differences
+/// are projected; velocity has no rotating-frame correction. Equal states are allowed.
+///
+/// # Errors
+/// Nonfinite states give `InvalidInput` named `"s1"`, then `"s2"`.
+/// Errors from [`rtn_frame`] pass through. An undefined frame or nonfinite result
+/// gives `NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, approach::relative_state_rtn};
+/// let a = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
+/// let b = State { r: [7001.0, 2.0, 3.0], v: [1.0, 7.0, 0.0] };
+/// assert_eq!(relative_state_rtn(a, b).unwrap().r, [1.0, 2.0, 3.0]);
+/// ```
+///
+/// # See also
+/// - [`miss_vector_rtn`]: relative position at closest approach on the same axes.
+pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<T>, Error> {
+    check_state("s1", &s1)?;
+    check_state("s2", &s2)?;
+    let f = rtn_frame(s1)?;
+    let [[rx, ry, rz], [vx, vy, vz]] =
+        [sub(s2.r, s1.r), sub(s2.v, s1.v)].map(|v| [f.x, f.y, f.z].map(|axis| value(dot(v, axis))));
+    Ok(State {
+        r: [rx?, ry?, rz?],
+        v: [vx?, vy?, vz?],
+    })
+}
+
+/// The closest-approach miss vector on object 1's RTN axes at the epoch.
+///
+/// # Usage
+/// Supply inertial states at one epoch. Linear relative motion gives `dr + t dv`;
+/// project this vector on the epoch RTN frame, without propagating that frame.
+///
+/// # Errors
+/// Nonfinite states give `InvalidInput` named `"s1"`, then `"s2"`.
+/// Errors from [`rtn_frame`] and [`closest_approach`] pass through unchanged.
+/// Undefined RTN axes, equal velocities and nonfinite results give `NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{State, approach::miss_vector_rtn};
+/// let a = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
+/// let b = State { r: [7001.0, 2.0, 3.0], v: [0.0, 7.0, 0.0] };
+/// assert_eq!(miss_vector_rtn(a, b).unwrap(), [1.0, 0.0, 3.0]);
+/// ```
+///
+/// # See also
+/// - [`closest_approach`]: closest time and scalar miss distance.
+pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], Error> {
+    check_state("s1", &s1)?;
+    check_state("s2", &s2)?;
+    let f = rtn_frame(s1)?;
+    let t = closest_approach(s1, s2)?.t;
+    let [rx, ry, rz] = sub(s2.r, s1.r);
+    let [vx, vy, vz] = scale(t, sub(s2.v, s1.v));
+    let miss = [rx + vx, ry + vy, rz + vz];
+    let [x, y, z] = [f.x, f.y, f.z].map(|axis| value(dot(miss, axis)));
+    Ok([x?, y?, z?])
 }
 
 #[cfg(test)]
