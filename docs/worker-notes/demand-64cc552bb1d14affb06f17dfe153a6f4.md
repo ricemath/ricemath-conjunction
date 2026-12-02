@@ -11,3 +11,4 @@ Final scope check contains only the three authorized Go files plus these launche
 The final focused race run passed again in about 1.1 seconds including race startup; individual new tests took at most 0.02 seconds. Rust workspace tests and validation-report comparison passed; waiting for no_std and remaining gate checks.
 no_std host tests and rustdoc completed successfully. The gate is building the installed microcontroller target before its C and Go checks; no changes needed.
 Gate reached Go lint, then staticcheck failed to write its default read-only cache. Re-running the unchanged gate with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE directed to /tmp; all earlier checks passed.
+- 2026-12-02T17:54:32Z launcher: no commit for 60 s; 438 s elapsed. Files changed so far: docs/worker-notes/demand-64cc552bb1d14affb06f17dfe153a6f4.md, go/gauss2.go, go/gauss2_test.go, go/replay_test.go.
