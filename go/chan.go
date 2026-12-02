@@ -1,11 +1,6 @@
 package conjunction
 
-// PcChan sums exp(-x)*x^m/m!*P(m+1,y), where x=d^2/2 and
-// y=r^2/(2*sqrt(det(C))), for the Chan equal-area isotropic model.
-// Miss and r use L, covariance L^2; the returned probability is dimensionless.
-// InvalidInputError checks encounter fields/determinant then positive finite r.
-// NoValueError reports nonfinite intermediates/output; NoConvergenceError reports
-// exhausted mixture or gamma iteration. Zero miss uses -expm1(-y).
+// PcChan sums exp(-x)*x^m/m!*P(m+1,y), where x=d^2/2 and y=r^2/(2*sqrt(det(C))), for the Chan equal-area isotropic model. Miss and r use L, covariance L^2; the returned probability is dimensionless. InvalidInputError checks encounter fields/determinant then positive finite r. NoValueError reports nonfinite intermediates/output; NoConvergenceError reports exhausted mixture or gamma iteration. Zero miss uses -expm1(-y).
 func PcChan[T Float](e Encounter[T], r T) (T, error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return 0, err

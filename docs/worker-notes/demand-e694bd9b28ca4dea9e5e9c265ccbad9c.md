@@ -3,3 +3,4 @@ Will preserve exported behavior, fixture coverage, and error validation while re
 Will run focused Go tests and the repository gate; the launcher handles commits.
 Consolidated fixture replay and assertion helpers; preserving property cases while reducing duplicated checks. Next run focused tests and trim shared source helpers.
 - 2026-12-02T18:26:05Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-e694bd9b28ca4dea9e5e9c265ccbad9c.md, go/alfano.go, go/alfano_test.go, go/chan.go, go/chan_test.go.
+Focused race tests passed with all 867 fixture rows. Reducing redundant validation coverage through fixture replay and sharing the shape maximum implementation.
