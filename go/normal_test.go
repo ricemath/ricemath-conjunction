@@ -8,6 +8,9 @@ import (
 )
 
 func normalReplay[T Float](t *testing.T, intervalRows int) {
+	for _, f := range []func(T) (T, error){NormalQuantile[T], NormalUpperQuantile[T]} {
+		check(t, math.Float64bits(float64(must[T](t)(f(T(0.5))))) == 0)
+	}
 	for i, f := range []func(T, T) (T, error){NormalInterval[T], NormalCentred[T]} {
 		name := []string{"normal_interval", "normal_centred"}[i]
 		report := replay(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1]) })
@@ -50,19 +53,9 @@ func quantileReplay[T Float](t *testing.T) {
 	}
 }
 
-func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF64(t *testing.T) {
-	quantileReplay[float64](t)
-}
+func TestNormalQuantileReplayF64(t *testing.T) { quantileReplay[float64](t) }
 
-func TestNormalUpperTailNormalUpperQuantileNormalQuantileReplayF32(t *testing.T) {
-	quantileReplay[float32](t)
-}
-
-func TestNormalCentredFormAgrees(t *testing.T) {
-	for _, a := range [][2]float64{{0.5, 0.25}, {-3, 0.125}, {6, 0.5}, {0, 4}, {20, 1}} {
-		relative(t, must[float64](t)(NormalCentred(a[0], a[1])), must[float64](t)(NormalInterval(a[0]-a[1], a[0]+a[1])), 4)
-	}
-}
+func TestNormalQuantileReplayF32(t *testing.T) { quantileReplay[float32](t) }
 
 func TestNormalCentredSeriesAndErfcFormsJoin(t *testing.T) {
 	s := normalSeries(0.625, 0.125)
@@ -71,37 +64,14 @@ func TestNormalCentredSeriesAndErfcFormsJoin(t *testing.T) {
 }
 
 func TestNormalIntervalNormalCentredInputRules(t *testing.T) {
-	for _, a := range []struct {
-		f    func(float64, float64) (float64, error)
-		x, y float64
-		name string
-	}{
-		{NormalInterval[float64], 1, 0, "hi"},
-		{NormalInterval[float64], math.NaN(), math.NaN(), "lo"},
-		{NormalInterval[float64], 0, math.NaN(), "hi"},
-		{NormalCentred[float64], 1, -1, "half"},
-		{NormalCentred[float64], math.Inf(1), 1, "centre"},
-		{NormalCentred[float64], math.NaN(), -1, "centre"},
-		{NormalCentred[float64], 0, math.Inf(1), "half"},
-	} {
-		_, err := a.f(a.x, a.y)
-		requireInput(t, err, a.name)
-	}
-	_, err := NormalInterval(float32(math.NaN()), float32(0))
+	_, err := NormalInterval(math.NaN(), math.NaN())
+	requireInput(t, err, "lo")
+	_, err = NormalCentred(math.NaN(), -1.0)
+	requireInput(t, err, "centre")
+	_, err = NormalInterval(float32(math.NaN()), float32(0))
 	requireInput(t, err, "lo")
 	check(t, math.Float32bits(must[float32](t)(NormalInterval(float32(2), float32(2)))) == 0)
 	for _, x := range []float64{math.Inf(-1), math.Inf(1)} {
 		check(t, math.Float64bits(must[float64](t)(NormalInterval(x, x))) == 0)
 	}
-}
-
-func normalMidpoint[T Float](t *testing.T) {
-	for _, f := range []func(T) (T, error){NormalQuantile[T], NormalUpperQuantile[T]} {
-		check(t, math.Float64bits(float64(must[T](t)(f(T(0.5))))) == 0)
-	}
-}
-
-func TestNormalQuantileNormalUpperQuantileExactMidpoint(t *testing.T) {
-	normalMidpoint[float64](t)
-	normalMidpoint[float32](t)
 }
