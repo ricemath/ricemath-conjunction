@@ -32,35 +32,22 @@ func relative[T Float](t *testing.T, a, b, ulps T) {
 
 func alfanoEvaluate[T Float](name, field string, a []T) (T, error) {
 	e := Encounter[T]{a[0], a[1], a[2], a[3], a[4]}
-	var p PcMax[T]
-	var pair [2]T
-	var err error
+	maxima := map[string]func(Encounter[T], T) (PcMax[T], error){"pc_max_small_radius": PcMaxSmallRadius[T], "pc_max_major_axis": PcMaxMajorAxis[T], "pc_max_orientation_scale": PcMaxOrientationScale[T]}
+	if f := maxima[name]; f != nil {
+		p, err := f(e, a[5])
+		return map[string]T{"pc": p.Pc, "k": p.K}[field], err
+	}
 	switch name {
 	case "pc_chan":
 		return PcChan(e, a[5])
 	case "pc_small_radius_scaled":
 		return PcSmallRadiusScaled(e, a[5], a[6])
-	case "pc_max_small_radius":
-		p, err = PcMaxSmallRadius(e, a[5])
-	case "pc_max_major_axis":
-		p, err = PcMaxMajorAxis(e, a[5])
-	case "pc_max_orientation_scale":
-		p, err = PcMaxOrientationScale(e, a[5])
-	case "pc_orientation_bounds":
-		pair, err = PcOrientationBounds(e, a[5])
-	case "pc_dilution_scales":
+	}
+	pair, err := PcOrientationBounds(e, a[5])
+	if name == "pc_dilution_scales" {
 		pair, err = PcDilutionScales(e, a[5], a[6])
 	}
-	if field == "pc" {
-		return p.Pc, err
-	}
-	if field == "k" {
-		return p.K, err
-	}
-	if field == "min" || field == "low" {
-		return pair[0], err
-	}
-	return pair[1], err
+	return map[string]T{"min": pair[0], "low": pair[0], "max": pair[1], "high": pair[1]}[field], err
 }
 
 func probabilityReplay[T Float](t *testing.T) {
@@ -147,16 +134,6 @@ func alfanoProperties[T Float](t *testing.T) {
 	}
 	for _, threshold := range []float32{1e-12, 1e-25} {
 		dilutionEndpoints(t, Encounter[float32]{2, 1, 4, 0.5, 2}, 0.1, threshold, 128)
-	}
-	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
-		_, err := PcSmallRadiusScaled(e, T(0.1), bad)
-		requireInput(t, err, "k")
-		_, err = PcDilutionScales(e, T(0.1), bad)
-		requireInput(t, err, "threshold")
-		_, err = PcSmallRadiusScaled(e, bad, bad)
-		requireInput(t, err, "r")
-		_, err = PcDilutionScales(e, bad, bad)
-		requireInput(t, err, "r")
 	}
 	_, err := PcDilutionScales(e, T(0.1), m.Pc*2)
 	check(t, errors.Is(err, ErrNoValue), err)

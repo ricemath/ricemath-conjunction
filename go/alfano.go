@@ -2,10 +2,7 @@ package conjunction
 
 import "math"
 
-// PcMaxSmallRadius maximizes r^2*exp(-d^2/(2*k^2))/(2*k^2*sqrt(det(C)))
-// at k=d/sqrt(2). Miss and r use L, covariance L^2; Pc and k are dimensionless.
-// InvalidInputError checks encounter fields/determinant then positive finite r.
-// NoValueError reports zero miss or a nonfinite result. Pc may exceed one.
+// PcMaxSmallRadius maximizes r^2*exp(-d^2/(2*k^2))/(2*k^2*sqrt(det(C))) at k=d/sqrt(2). Miss and r use L, covariance L^2; Pc and k are dimensionless. InvalidInputError checks encounter fields/determinant then positive finite r. NoValueError reports zero miss or a nonfinite result. Pc may exceed one.
 func PcMaxSmallRadius[T Float](e Encounter[T], r T) (PcMax[T], error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return PcMax[T]{}, err
@@ -59,10 +56,7 @@ func pcAt[T Float](r, s1, s2, d T) (T, error) {
 	return finiteValue((r / s1) * (r / s2) * T(0.5) * exp(-T(d*d)*T(0.5)))
 }
 
-// PcOrientationBounds returns min/max r^2*exp(-rho^2/(2*s^2))/(2*s1*s2),
-// with s the minor/major deviation. Miss and r use L; covariance uses L^2.
-// InvalidInputError checks encounter then positive finite r; NoValueError reports
-// a zero eigenvalue or nonfinite result. Dimensionless bounds may exceed one.
+// PcOrientationBounds returns min/max r^2*exp(-rho^2/(2*s^2))/(2*s1*s2), with s the minor/major deviation. Miss and r use L; covariance uses L^2. InvalidInputError checks encounter then positive finite r; NoValueError reports a zero eigenvalue or nonfinite result. Dimensionless bounds may exceed one.
 func PcOrientationBounds[T Float](e Encounter[T], r T) ([2]T, error) {
 	axes, err := shapeAxes(e, r)
 	if err != nil {
@@ -77,19 +71,12 @@ func PcOrientationBounds[T Float](e Encounter[T], r T) ([2]T, error) {
 	return [2]T{lo, hi}, err
 }
 
-// PcMaxMajorAxis returns Pc=(r/rho)*(r/s2)/(2*sqrt(E)), k=rho/s1,
-// maximizing over major deviation with minor variance fixed and major axis along miss.
-// Miss and r use L, covariance L^2; Pc and k are dimensionless.
-// InvalidInputError checks encounter then r; NoValueError reports zero miss,
-// zero eigenvalue or nonfinite output. Pc may exceed one.
+// PcMaxMajorAxis returns Pc=(r/rho)*(r/s2)/(2*sqrt(E)), k=rho/s1, maximizing over major deviation with minor variance fixed and major axis along miss. Miss and r use L, covariance L^2; Pc and k are dimensionless. InvalidInputError checks encounter then r; NoValueError reports zero miss, zero eigenvalue or nonfinite output. Pc may exceed one.
 func PcMaxMajorAxis[T Float](e Encounter[T], r T) (PcMax[T], error) {
 	return shapeMaximum(e, r, false)
 }
 
-// PcMaxOrientationScale returns Pc=(r/rho)^2*(s1/s2)/E and k=rho/(s1*sqrt(2)),
-// maximizing over covariance orientation and scale. Miss/r use L; covariance L^2.
-// Pc and k are dimensionless. InvalidInputError checks encounter then r;
-// NoValueError reports zero miss/eigenvalue or nonfinite output. Pc may exceed one.
+// PcMaxOrientationScale returns Pc=(r/rho)^2*(s1/s2)/E and k=rho/(s1*sqrt(2)), maximizing over covariance orientation and scale. Miss/r use L; covariance L^2. Pc and k are dimensionless. InvalidInputError checks encounter then r; NoValueError reports zero miss/eigenvalue or nonfinite output. Pc may exceed one.
 func PcMaxOrientationScale[T Float](e Encounter[T], r T) (PcMax[T], error) {
 	return shapeMaximum(e, r, true)
 }
@@ -110,10 +97,7 @@ func shapeMaximum[T Float](e Encounter[T], r T, scale bool) (PcMax[T], error) {
 	return pcMaxValue((r/rho)*(r/s2)*T(0.5)/sqrt(T(math.E)), rho/s1)
 }
 
-// PcSmallRadiusScaled returns r^2*exp(-d^2/(2*k^2))/(2*k^2*sqrt(det(C))).
-// Miss and r use L, covariance L^2; k scales deviations and Pc is dimensionless.
-// InvalidInputError checks encounter, positive finite r, then k, in order;
-// NoValueError reports nonfinite output. Pc may exceed one.
+// PcSmallRadiusScaled returns r^2*exp(-d^2/(2*k^2))/(2*k^2*sqrt(det(C))). Miss and r use L, covariance L^2; k scales deviations and Pc is dimensionless. InvalidInputError checks encounter, positive finite r, then k, in order; NoValueError reports nonfinite output. Pc may exceed one.
 func PcSmallRadiusScaled[T Float](e Encounter[T], r, k T) (T, error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return 0, err
@@ -162,12 +146,7 @@ func lambertU[T Float](ratio, logRatio T, lower bool) (T, error) {
 	return 0, &NoConvergenceError{Reason: "Lambert W iteration did not converge"}
 }
 
-// PcDilutionScales returns ordered k where PcSmallRadiusScaled equals threshold,
-// from u=-W(-threshold/(E*PcMax)), k=kMax/sqrt(u), on both real branches.
-// Miss/r use L; covariance L^2; threshold and returned scales are dimensionless.
-// InvalidInputError checks encounter, positive finite r, then threshold.
-// NoValueError reports zero miss, threshold above maximum or nonfinite result;
-// NoConvergenceError reports failed Lambert refinement. Threshold may exceed one.
+// PcDilutionScales returns ordered k where PcSmallRadiusScaled equals threshold, from u=-W(-threshold/(E*PcMax)), k=kMax/sqrt(u), on both real branches. Miss/r use L; covariance L^2; threshold and returned scales are dimensionless. InvalidInputError checks encounter, positive finite r, then threshold. NoValueError reports zero miss, threshold above maximum or nonfinite result; NoConvergenceError reports failed Lambert refinement. Threshold may exceed one.
 func PcDilutionScales[T Float](e Encounter[T], r, threshold T) ([2]T, error) {
 	if err := checkPcInputs(e, r); err != nil {
 		return [2]T{}, err
