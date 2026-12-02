@@ -3,6 +3,8 @@ package conjunction_test
 import (
 	"errors"
 	"fmt"
+
+	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
 )
 
 func ExamplePrincipal2d() {
