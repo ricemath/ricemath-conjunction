@@ -117,11 +117,9 @@ def build(date: str, *, f32: bool) -> str:
         (f"# generator: tools/oracle/gen_pc_dilution.py 1.0; python {platform.python_version()}; "
         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
         f"# type: {'f32' if f32 else 'f64'}; eps = {eps}; O precision 50 digits; typed inputs",
-        ("# arguments: xm zm sxx sxz szz r k_or_threshold; 20 dilution cases (two endpoints), "
-        "10 scaled cases, 6 error cases"),
+        "# args: xm zm sxx sxz szz r k_or_threshold; 20 dilution/10 scaled/6 error cases",
         "# bound: |y-o| <= k eps scale; scale=|o|; k=2^j >= 4 times numpy mirror error, >=16",
-        ("# X: scipy.special.lambertw branches -1 and 0, independently checked with brentq; "
-        "|y-x| <= k eps scale + |x-o|; X agrees with O within 1e-6 scale"),
+        "# X: scipy Lambert W/brentq; |y-x| <= k eps scale + |x-o|; |x-o| <= 1e-6 scale",
         "# errors: first invalid input in argument order; NoValue for zero miss or above maximum",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
