@@ -1,28 +1,19 @@
-//! The maximum probability of collision over a scale factor of the covariance, after Alfano,
-//! for the small-radius probability.
+//! Small-radius collision probability over covariance scales and orientations, after Alfano.
 //!
-//! Row: `ALFANO-MAX-PC`. Spec: `spec/alfano.yaml`. Tests: `tests/alfano.rs`.
+//! Specs: `spec/alfano.yaml`, `spec/pc_shape.yaml`, `spec/pc_dilution.yaml`.
+//! With covariance `k^2 C`, `P(k) = r^2 exp(-d^2/(2k^2))/(2k^2 sqrt(det))`.
+//! Its maximum is at `k = d/sqrt(2)`, with `P = r^2/(E d^2 sqrt(det))`.
+//! Dilution endpoints invert `u exp(-u)` using both real Lambert W branches.
 //!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function
-//! `pc_max_small_radius`, variants `pc` and `k` (arguments `xm zm sxx sxz szz r`).
-//!
-//! Inputs, checked first in this order: `crate::error::check_encounter(&e)`, then
-//! `crate::error::check_positive("r", r)`.
-//!
-//! Method (design point C12 of `PLAN.md`): with the covariance `k^2 C` the small-radius
-//! probability of `crate::gauss2::pc_small_radius` is
-//! `P(k) = r^2 / (2 k^2 sqrt(det)) exp(-d^2 / (2 k^2))`, `d` the Mahalanobis distance of `C`.
-//! `dP/dk = 0` at `k^2 = d^2 / 2`, so
-//!
-//! ```text
-//! d   = crate::gauss2::mahalanobis(&e);   d == 0 gives Error::NoValue (no maximum)
-//! q   = r / d
-//! pc  = q q / (E sqrt(det)),  det = sxx szz - sxz sxz,  E = exp(1) (Float::E)
-//! k   = d FRAC_1_SQRT_2
 //! ```
-//!
-//! Each field through `crate::error::value`. The tolerance of the rows is `k = 64` times `eps`
-//! times the condition scale of the row.
+//! use ricemath_conjunction::{Encounter, alfano as a};
+//! let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
+//! let [lo, hi] = a::pc_orientation_bounds(e, 0.1).unwrap();
+//! assert!(lo < hi);
+//! assert!(a::pc_max_small_radius(e, 0.1).unwrap().pc >= lo);
+//! assert!((a::pc_max_major_axis(e, 0.1).unwrap().k - 0.5).abs() < 1e-15);
+//! assert!(a::pc_max_orientation_scale(e, 0.1).unwrap().pc >= hi);
+//! ```
 
 use crate::error::{Error, check_encounter, check_positive, no_value, value};
 use crate::float::Float;
@@ -30,40 +21,16 @@ use crate::gauss2::{mahalanobis, principal_2d};
 use crate::types::{Encounter, PcMax};
 
 /// The maximum small-radius collision probability over covariance scales `k^2 C`.
-///
 /// # Usage
-///
-/// Use this to maximize the small-radius approximation over covariance scales `k^2 C`;
-/// use [`crate::pc_foster`] for the disk probability at a fixed covariance.
-/// `e.xm`, `e.zm` and `r` share a length unit `L`; covariance entries use `L^2`.
-/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
-/// The returned `k` scales standard deviations, not variances; zero miss has no maximum.
-/// The approximation can exceed 1 when the radius is not small.
-///
+/// `k` scales standard deviations. Miss and radius use length units, covariance squared length. Pc may exceed one.
 /// # Errors
-///
-/// Nonfinite `xm`, `zm` or `sxz`, or nonfinite/nonpositive `sxx` or `szz`,
-/// give [`Error::InvalidInput`] named for that field; a determinant that is not
-/// positive gives `"sxz"`. A nonfinite or nonpositive radius gives `"r"`.
-/// The encounter is checked before the radius. [`Error::NoValue`] means zero
-/// Mahalanobis distance (no maximum) or a nonfinite computed `pc` or `k`.
-///
+/// Checks finite fields, positive variances/determinant, then positive finite `r`.
+/// [`Error::InvalidInput`] names the first invalid field (`sxz` for determinant).
+/// Zero miss or a nonfinite result gives [`Error::NoValue`].
 /// # Examples
-///
-/// ```
-/// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::pc_max_small_radius;
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let maximum = pc_max_small_radius(e, 0.1).unwrap();
-/// assert!((maximum.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
-/// assert!((maximum.k - core::f64::consts::FRAC_1_SQRT_2).abs() < 1e-16);
-/// ```
-///
+/// See the shared example in [`crate::alfano`].
 /// # See also
-///
-/// - [`crate::pc_small_radius`]: approximation at the supplied covariance.
-/// - [`crate::pc_foster`]: numerical disk probability at the supplied covariance.
-/// - [`crate::mahalanobis_2d`]: dimensionless miss distance used to find the scale.
+/// [`crate::pc_small_radius`], [`crate::pc_foster`], [`crate::mahalanobis_2d`].
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -79,14 +46,12 @@ pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, 
     })
 }
 
-/// The small-radius probability at the Mahalanobis distance `t` along the principal axes
-/// `s1`, `s2` (standard deviations); crate-internal helper of the shape functions.
+/// Small-radius Pc at distance `t`, with principal standard deviations `s1`, `s2`.
 fn pc_at<T: Float>(r: T, s1: T, s2: T, t: T) -> Result<T, Error> {
     value((r / s1) * (r / s2) * T::HALF * (-(t * t) * T::HALF).exp())
 }
 
-/// The principal standard deviations `[s1, s2]` and the miss distance `rho` of a checked
-/// encounter; `l2 = 0` gives [`Error::NoValue`].
+/// Principal deviations and miss `[s1, s2, rho]` of a checked encounter; zero eigenvalue gives `NoValue`.
 fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
     let p = principal_2d(e.sxx, e.sxz, e.szz)?;
     let (s1, s2) = (p.var_major.sqrt(), p.var_minor.sqrt());
@@ -96,36 +61,15 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
     Ok([s1, s2, e.xm.hypot(e.zm)])
 }
 
-/// The smallest and largest small-radius collision probability over rotations of the
-/// covariance about its centre, with the eigenvalues kept.
-///
+/// Smallest and largest small-radius Pc over covariance rotations, eigenvalues kept.
 /// # Usage
-///
-/// Use this to bound the small-radius probability when the covariance orientation is
-/// uncertain; use [`crate::pc_small_radius`] at a known orientation.
-/// `e.xm`, `e.zm` and `r` share a length unit `L`; covariance entries use `L^2`.
-/// The result is `[min, max]`: the miss along the minor axis (`min`) or the major axis (`max`).
-/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
-///
+/// Returns `[min, max]` for miss along the minor or major axis. Units/inputs: [`pc_max_small_radius`].
 /// # Errors
-///
-/// Input errors are as for [`pc_max_small_radius`]: the encounter is checked before the
-/// radius. [`Error::NoValue`] means a zero eigenvalue or a nonfinite computed bound.
-///
+/// Checks as in [`pc_max_small_radius`]; zero eigenvalue or nonfinite bound gives [`Error::NoValue`].
 /// # Examples
-///
-/// ```
-/// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::alfano::pc_orientation_bounds;
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// let [lo, hi] = pc_orientation_bounds(e, 0.1).unwrap();
-/// assert!(lo < hi);
-/// ```
-///
+/// See the shared example in [`crate::alfano`].
 /// # See also
-///
-/// - [`crate::pc_small_radius`]: approximation at the supplied orientation.
-/// - [`pc_max_major_axis`]: maximum over the major standard deviation.
+/// [`crate::pc_small_radius`], [`pc_max_major_axis`].
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -133,35 +77,15 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
     Ok([pc_at(r, s1, s2, rho / s2)?, pc_at(r, s1, s2, rho / s1)?])
 }
 
-/// The maximum small-radius collision probability over the major standard deviation, with the
-/// major axis along the miss vector and the minor variance kept.
-///
+/// Maximum small-radius Pc over the major standard deviation, minor variance kept.
 /// # Usage
-///
-/// Use this when only the major-axis size is uncertain; `k` is the factor of the given
-/// major standard deviation where the maximum occurs. Zero miss has no maximum.
-/// `e.xm`, `e.zm` and `r` share a length unit `L`; covariance entries use `L^2`.
-/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
-///
+/// Major axis along miss; `k` scales its standard deviation. Units/inputs: [`pc_max_small_radius`].
 /// # Errors
-///
-/// Input errors are as for [`pc_max_small_radius`]. [`Error::NoValue`] means zero miss
-/// distance, a zero eigenvalue or a nonfinite computed field.
-///
+/// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
-///
-/// ```
-/// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::alfano::pc_max_major_axis;
-/// let e = Encounter { xm: 2.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
-/// let m = pc_max_major_axis(e, 0.1).unwrap();
-/// assert!((m.k - 1.0).abs() < 1e-15);
-/// ```
-///
+/// See the shared example in [`crate::alfano`].
 /// # See also
-///
-/// - [`pc_orientation_bounds`]: bounds over the orientation.
-/// - [`pc_max_orientation_scale`]: maximum over orientation and scale.
+/// [`pc_orientation_bounds`], [`pc_max_orientation_scale`].
 pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -175,35 +99,15 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
     })
 }
 
-/// The maximum small-radius collision probability over the covariance orientation and the
-/// scale `k` of [`pc_max_small_radius`] together.
-///
+/// Maximum small-radius Pc over covariance orientation and scale together.
 /// # Usage
-///
-/// Use this for the largest value of the approximation over a rotation and a scale of the
-/// covariance; it is at least [`pc_max_small_radius`] and [`pc_max_major_axis`].
-/// `e.xm`, `e.zm` and `r` share a length unit `L`; covariance entries use `L^2`.
-/// All fields must be finite, variances positive, `sxx * szz - sxz^2 > 0`, and `r > 0`.
-///
+/// Units/inputs: [`pc_max_small_radius`]. Result is at least that maximum and [`pc_max_major_axis`].
 /// # Errors
-///
-/// Input errors are as for [`pc_max_small_radius`]. [`Error::NoValue`] means zero miss
-/// distance, a zero eigenvalue or a nonfinite computed field.
-///
+/// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
-///
-/// ```
-/// use ricemath_conjunction::Encounter;
-/// use ricemath_conjunction::alfano::pc_max_orientation_scale;
-/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let m = pc_max_orientation_scale(e, 0.1).unwrap();
-/// assert!((m.pc - 0.01 / core::f64::consts::E).abs() < 1e-17);
-/// ```
-///
+/// See the shared example in [`crate::alfano`].
 /// # See also
-///
-/// - [`pc_max_small_radius`]: maximum over the scale only.
-/// - [`pc_max_major_axis`]: maximum over the major standard deviation.
+/// [`pc_max_small_radius`], [`pc_max_major_axis`].
 pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -216,4 +120,108 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
         pc: value(q * q * (s1 / s2) / T::E)?,
         k: value(rho / s1 * T::FRAC_1_SQRT_2)?,
     })
+}
+
+/// Small-radius collision probability at covariance `k^2 C`.
+/// # Usage
+/// `k` scales standard deviations; units follow [`pc_max_small_radius`]. Pc can exceed one.
+/// # Errors
+/// Checks the encounter, then positive finite `r` and `k`, in order.
+/// [`Error::InvalidInput`] names the first invalid input; nonfinite Pc gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{Encounter, alfano::pc_small_radius_scaled};
+/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// assert!(pc_small_radius_scaled(e, 0.1, 2.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`pc_dilution_scales`], [`crate::pc_small_radius`].
+pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    check_positive("k", k)?;
+    let d = mahalanobis(&e) / k;
+    let q = r / k;
+    let det = e.sxx * e.szz - e.sxz * e.sxz;
+    value(q * q / (T::TWO * det.sqrt()) * (-(d * d) * T::HALF).exp())
+}
+
+/// Return `u = -W(-ratio / E)` on either real branch.
+/// Revert `u exp(-u)` near `u = 1`; Halley uses a log residual on W_-1 to avoid underflow.
+fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> {
+    let delta = T::ONE - ratio;
+    let b = ratio / T::E;
+    let mut u = if delta < T::HALF {
+        let p = (T::TWO * delta).sqrt();
+        let p = if lower { p } else { -p };
+        T::ONE + p + p * p / T::from(3) + T::from(11) * p * p * p / T::from(72)
+    } else if lower {
+        let l = T::ONE - log_ratio;
+        l + l.ln()
+    } else {
+        b
+    };
+    for _ in 0..32 {
+        let (f, first, second) = if u < T::HALF {
+            let ex = (-u).exp();
+            (u * ex - b, (T::ONE - u) * ex, (u - T::TWO) * ex)
+        } else {
+            let v = u - T::ONE;
+            (v - v.ln_1p() + log_ratio, v / u, T::ONE / (u * u))
+        };
+        let step = f / (first - T::HALF * f * second / first);
+        let next = u - step;
+        if step.abs() <= T::from(4) * T::EPSILON * u {
+            return value(next);
+        }
+        u = next;
+    }
+    Err(Error::NoConvergence {
+        reason: "Lambert W iteration did not converge",
+    })
+}
+
+/// Ordered scales `[k_low, k_high]` where small-radius Pc equals `threshold`.
+/// # Usage
+/// Pc is at least `threshold` throughout the interval; endpoints coincide at the maximum.
+/// Units: [`pc_max_small_radius`]. Threshold may exceed one.
+/// # Errors
+/// Checks encounter, then positive finite `r` and `threshold`, in order.
+/// [`Error::InvalidInput`] names the first invalid input. Zero miss, threshold above maximum,
+/// or nonfinite result gives [`Error::NoValue`]; failed refinement gives [`Error::NoConvergence`].
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{Encounter, alfano::pc_dilution_scales};
+/// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+/// let [lo, hi] = pc_dilution_scales(e, 0.1, 0.001).unwrap();
+/// assert!(lo < hi);
+/// ```
+/// # See also
+/// [`pc_small_radius_scaled`], [`pc_max_small_radius`].
+pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error> {
+    check_encounter(&e)?;
+    check_positive("r", r)?;
+    check_positive("threshold", threshold)?;
+    let maximum = pc_max_small_radius(e, r)?;
+    if threshold > maximum.pc {
+        return Err(no_value("threshold exceeds maximum probability"));
+    }
+    if threshold == maximum.pc {
+        return Ok([maximum.k, maximum.k]);
+    }
+    let ratio = threshold / maximum.pc;
+    let log_ratio = if ratio > T::ZERO {
+        ratio.ln()
+    } else {
+        threshold.ln() - maximum.pc.ln()
+    };
+    let lo = maximum.k / lambert_u(ratio, log_ratio, true)?.sqrt();
+    // W0(-b) = -b + O(b^2). The logarithmic limit preserves finite scales
+    // even when threshold / maximum or b itself underflows.
+    let hi = if ratio < T::EPSILON {
+        (maximum.k.ln() + (T::ONE - log_ratio) * T::HALF).exp()
+    } else {
+        maximum.k / lambert_u(ratio, log_ratio, false)?.sqrt()
+    };
+    Ok([value(lo)?, value(hi)?])
 }
