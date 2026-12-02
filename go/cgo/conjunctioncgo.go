@@ -6,51 +6,19 @@ package conjunctioncgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm
 #include "ricemath_conjunction.h"
-// Each trampoline reads a numeric-only aggregate with the C ABI layout.
-#define BRIDGES(S, T) \
-int32_t call_closest_approach##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s1; rm_conjunction_state##S s2; } *a = in; return rm_conjunction_closest_approach##S(&a->s1, &a->s2, out, d); } \
-int32_t call_encounter_frame##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s1; rm_conjunction_state##S s2; } *a = in; return rm_conjunction_encounter_frame##S(&a->s1, &a->s2, out, d); } \
-int32_t call_rtn_frame##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s; } *a = in; return rm_conjunction_rtn_frame##S(&a->s, out, d); } \
-int32_t call_cov_rtn_to_inertial##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s; rm_conjunction_cov3##S c; } *a = in; return rm_conjunction_cov_rtn_to_inertial##S(&a->s, &a->c, out, d); } \
-int32_t call_cov_inertial_to_rtn##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s; rm_conjunction_cov3##S c; } *a = in; return rm_conjunction_cov_inertial_to_rtn##S(&a->s, &a->c, out, d); } \
-int32_t call_encounter_plane##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_state##S s1; rm_conjunction_state##S s2; rm_conjunction_cov3##S c1; rm_conjunction_cov3##S c2; } *a = in; return rm_conjunction_encounter_plane##S(&a->s1, &a->s2, &a->c1, &a->c2, out, d); } \
-int32_t call_principal_2d##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { T sxx; T sxy; T syy; } *a = in; return rm_conjunction_principal_2d##S(a->sxx, a->sxy, a->syy, out, d); } \
-int32_t call_mahalanobis_2d##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; } *a = in; return rm_conjunction_mahalanobis_2d##S(&a->e, out, d); } \
-int32_t call_pc_small_radius##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; T r; } *a = in; return rm_conjunction_pc_small_radius##S(&a->e, a->r, out, d); } \
-int32_t call_pc_foster##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; T r; } *a = in; return rm_conjunction_pc_foster##S(&a->e, a->r, out, d); } \
-int32_t call_pc_chan##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; T r; } *a = in; return rm_conjunction_pc_chan##S(&a->e, a->r, out, d); } \
-int32_t call_pc_equal_area_square##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; T r; } *a = in; return rm_conjunction_pc_equal_area_square##S(&a->e, a->r, out, d); } \
-int32_t call_pc_max_small_radius##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { rm_conjunction_encounter##S e; T r; } *a = in; return rm_conjunction_pc_max_small_radius##S(&a->e, a->r, out, d); } \
-int32_t call_normal_interval##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { T lo; T hi; } *a = in; return rm_conjunction_normal_interval##S(a->lo, a->hi, out, d); } \
-int32_t call_normal_centred##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { T centre; T half; } *a = in; return rm_conjunction_normal_centred##S(a->centre, a->half, out, d); } \
-int32_t call_apsis_gap##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { T a1; T e1; T a2; T e2; } *a = in; return rm_conjunction_apsis_gap##S(a->a1, a->e1, a->a2, a->e2, out, d); } \
-int32_t call_encounter_duration##S(void *in, void *out, rm_conjunction_error_detail *d) { struct { T miss; T speed; T d; } *a = in; return rm_conjunction_encounter_duration##S(a->miss, a->speed, a->d, out, d); }
-BRIDGES(, double)
-BRIDGES(_f32, float)
-typedef int32_t (*bridge)(void *, void *, rm_conjunction_error_detail *);
-static int32_t dispatch(void *fn, void *in, void *out, rm_conjunction_error_detail *d) { return ((bridge)fn)(in, out, d); }
 */
 import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
 )
 
-type pair[A, B any] struct {
-	A A
-	B B
-}
-
-// invoke is the only unsafe boundary. Its private callers use numeric structs
-// whose field order, widths, and alignment match the corresponding C aggregates.
-// C reads inputs and writes output and detail synchronously; it retains no pointers.
-func invoke[O, I any](fn unsafe.Pointer, in I) (out O, err error) {
+// invoke owns the output and detail for one synchronous C call. C retains no pointers.
+func invoke[O any](call func(*O, *C.rm_conjunction_error_detail) C.int32_t) (out O, err error) {
 	var detail C.rm_conjunction_error_detail
-	input, output := unsafe.Pointer(&in), unsafe.Pointer(&out)
-	code := C.dispatch(fn, input, output, &detail)
+	code := call(&out, &detail)
 	if code == 0 {
 		return out, nil
 	}
@@ -68,57 +36,336 @@ func invoke[O, I any](fn unsafe.Pointer, in I) (out O, err error) {
 	return out, err
 }
 
-// Factories bind the C entry point while preserving each public Go signature.
-func unary[I, O any](fn unsafe.Pointer) func(I) (O, error) {
-	return func(a I) (O, error) { return invoke[O](fn, a) }
+func toState(v conjunction.State[float64]) C.rm_conjunction_state {
+	return C.rm_conjunction_state{r: [3]C.double{C.double(v.R[0]), C.double(v.R[1]), C.double(v.R[2])}, v: [3]C.double{C.double(v.V[0]), C.double(v.V[1]), C.double(v.V[2])}}
 }
 
-func binary[A, B, O any](fn unsafe.Pointer) func(A, B) (O, error) {
-	return func(a A, b B) (O, error) { return invoke[O](fn, pair[A, B]{a, b}) }
+func toCov3(v conjunction.Cov3[float64]) C.rm_conjunction_cov3 {
+	return C.rm_conjunction_cov3{xx: C.double(v.Xx), xy: C.double(v.Xy), xz: C.double(v.Xz), yy: C.double(v.Yy), yz: C.double(v.Yz), zz: C.double(v.Zz)}
 }
 
-func ternary[T, O any](fn unsafe.Pointer) func(T, T, T) (O, error) {
-	return func(a, b, c T) (O, error) { return invoke[O](fn, [3]T{a, b, c}) }
+func toEncounter(v conjunction.Encounter[float64]) C.rm_conjunction_encounter {
+	return C.rm_conjunction_encounter{xm: C.double(v.Xm), zm: C.double(v.Zm), sxx: C.double(v.Sxx), sxz: C.double(v.Sxz), szz: C.double(v.Szz)}
 }
 
-func quaternary[A, B, O any](fn unsafe.Pointer) func(A, A, B, B) (O, error) {
-	return func(a, b A, c, d B) (O, error) { return invoke[O](fn, pair[[2]A, [2]B]{[2]A{a, b}, [2]B{c, d}}) }
+// ClosestApproach returns the Rust closest_approach result through the C library.
+func ClosestApproach(s1 conjunction.State[float64], s2 conjunction.State[float64]) (conjunction.Approach[float64], error) {
+	cs1 := toState(s1)
+	cs2 := toState(s2)
+	out, err := invoke(func(out *C.rm_conjunction_approach, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_closest_approach(&cs1, &cs2, out, detail)
+	})
+	return conjunction.Approach[float64]{float64(out.t), float64(out.miss), float64(out.speed)}, err
 }
 
-// C ABI functions have the pure Go signatures; F32 selects float32.
-var (
-	ClosestApproach      = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Approach[float64]](C.call_closest_approach)
-	EncounterFrame       = binary[conjunction.State[float64], conjunction.State[float64], conjunction.Frame[float64]](C.call_encounter_frame)
-	RtnFrame             = unary[conjunction.State[float64], conjunction.Frame[float64]](C.call_rtn_frame)
-	CovRtnToInertial     = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_rtn_to_inertial)
-	CovInertialToRtn     = binary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Cov3[float64]](C.call_cov_inertial_to_rtn)
-	EncounterPlane       = quaternary[conjunction.State[float64], conjunction.Cov3[float64], conjunction.Encounter[float64]](C.call_encounter_plane)
-	Principal2d          = ternary[float64, conjunction.Principal2[float64]](C.call_principal_2d)
-	Mahalanobis2d        = unary[conjunction.Encounter[float64], float64](C.call_mahalanobis_2d)
-	PcSmallRadius        = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_small_radius)
-	PcFoster             = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_foster)
-	PcChan               = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_chan)
-	PcEqualAreaSquare    = binary[conjunction.Encounter[float64], float64, float64](C.call_pc_equal_area_square)
-	PcMaxSmallRadius     = binary[conjunction.Encounter[float64], float64, conjunction.PcMax[float64]](C.call_pc_max_small_radius)
-	NormalInterval       = binary[float64, float64, float64](C.call_normal_interval)
-	NormalCentred        = binary[float64, float64, float64](C.call_normal_centred)
-	ApsisGap             = quaternary[float64, float64, float64](C.call_apsis_gap)
-	EncounterDuration    = ternary[float64, float64](C.call_encounter_duration)
-	ClosestApproachF32   = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Approach[float32]](C.call_closest_approach_f32)
-	EncounterFrameF32    = binary[conjunction.State[float32], conjunction.State[float32], conjunction.Frame[float32]](C.call_encounter_frame_f32)
-	RtnFrameF32          = unary[conjunction.State[float32], conjunction.Frame[float32]](C.call_rtn_frame_f32)
-	CovRtnToInertialF32  = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_rtn_to_inertial_f32)
-	CovInertialToRtnF32  = binary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Cov3[float32]](C.call_cov_inertial_to_rtn_f32)
-	EncounterPlaneF32    = quaternary[conjunction.State[float32], conjunction.Cov3[float32], conjunction.Encounter[float32]](C.call_encounter_plane_f32)
-	Principal2dF32       = ternary[float32, conjunction.Principal2[float32]](C.call_principal_2d_f32)
-	Mahalanobis2dF32     = unary[conjunction.Encounter[float32], float32](C.call_mahalanobis_2d_f32)
-	PcSmallRadiusF32     = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_small_radius_f32)
-	PcFosterF32          = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_foster_f32)
-	PcChanF32            = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_chan_f32)
-	PcEqualAreaSquareF32 = binary[conjunction.Encounter[float32], float32, float32](C.call_pc_equal_area_square_f32)
-	PcMaxSmallRadiusF32  = binary[conjunction.Encounter[float32], float32, conjunction.PcMax[float32]](C.call_pc_max_small_radius_f32)
-	NormalIntervalF32    = binary[float32, float32, float32](C.call_normal_interval_f32)
-	NormalCentredF32     = binary[float32, float32, float32](C.call_normal_centred_f32)
-	ApsisGapF32          = quaternary[float32, float32, float32](C.call_apsis_gap_f32)
-	EncounterDurationF32 = ternary[float32, float32](C.call_encounter_duration_f32)
-)
+// EncounterFrame returns the Rust encounter_frame result through the C library.
+func EncounterFrame(s1 conjunction.State[float64], s2 conjunction.State[float64]) (conjunction.Frame[float64], error) {
+	cs1 := toState(s1)
+	cs2 := toState(s2)
+	out, err := invoke(func(out *C.rm_conjunction_frame, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_frame(&cs1, &cs2, out, detail)
+	})
+	return conjunction.Frame[float64]{[3]float64{float64(out.x[0]), float64(out.x[1]), float64(out.x[2])}, [3]float64{float64(out.y[0]), float64(out.y[1]), float64(out.y[2])}, [3]float64{float64(out.z[0]), float64(out.z[1]), float64(out.z[2])}}, err
+}
+
+// RtnFrame returns the Rust rtn_frame result through the C library.
+func RtnFrame(s conjunction.State[float64]) (conjunction.Frame[float64], error) {
+	cs := toState(s)
+	out, err := invoke(func(out *C.rm_conjunction_frame, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_rtn_frame(&cs, out, detail)
+	})
+	return conjunction.Frame[float64]{[3]float64{float64(out.x[0]), float64(out.x[1]), float64(out.x[2])}, [3]float64{float64(out.y[0]), float64(out.y[1]), float64(out.y[2])}, [3]float64{float64(out.z[0]), float64(out.z[1]), float64(out.z[2])}}, err
+}
+
+// CovRtnToInertial returns the Rust cov_rtn_to_inertial result through the C library.
+func CovRtnToInertial(s conjunction.State[float64], c conjunction.Cov3[float64]) (conjunction.Cov3[float64], error) {
+	cs := toState(s)
+	cc := toCov3(c)
+	out, err := invoke(func(out *C.rm_conjunction_cov3, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_cov_rtn_to_inertial(&cs, &cc, out, detail)
+	})
+	return conjunction.Cov3[float64]{float64(out.xx), float64(out.xy), float64(out.xz), float64(out.yy), float64(out.yz), float64(out.zz)}, err
+}
+
+// CovInertialToRtn returns the Rust cov_inertial_to_rtn result through the C library.
+func CovInertialToRtn(s conjunction.State[float64], c conjunction.Cov3[float64]) (conjunction.Cov3[float64], error) {
+	cs := toState(s)
+	cc := toCov3(c)
+	out, err := invoke(func(out *C.rm_conjunction_cov3, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_cov_inertial_to_rtn(&cs, &cc, out, detail)
+	})
+	return conjunction.Cov3[float64]{float64(out.xx), float64(out.xy), float64(out.xz), float64(out.yy), float64(out.yz), float64(out.zz)}, err
+}
+
+// EncounterPlane returns the Rust encounter_plane result through the C library.
+func EncounterPlane(s1 conjunction.State[float64], s2 conjunction.State[float64], c1 conjunction.Cov3[float64], c2 conjunction.Cov3[float64]) (conjunction.Encounter[float64], error) {
+	cs1 := toState(s1)
+	cs2 := toState(s2)
+	cc1 := toCov3(c1)
+	cc2 := toCov3(c2)
+	out, err := invoke(func(out *C.rm_conjunction_encounter, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_plane(&cs1, &cs2, &cc1, &cc2, out, detail)
+	})
+	return conjunction.Encounter[float64]{float64(out.xm), float64(out.zm), float64(out.sxx), float64(out.sxz), float64(out.szz)}, err
+}
+
+// Principal2d returns the Rust principal_2d result through the C library.
+func Principal2d(sxx float64, sxy float64, syy float64) (conjunction.Principal2[float64], error) {
+	out, err := invoke(func(out *C.rm_conjunction_principal2, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_principal_2d(C.double(sxx), C.double(sxy), C.double(syy), out, detail)
+	})
+	return conjunction.Principal2[float64]{float64(out.var_major), float64(out.var_minor), float64(out.angle)}, err
+}
+
+// Mahalanobis2d returns the Rust mahalanobis_2d result through the C library.
+func Mahalanobis2d(e conjunction.Encounter[float64]) (float64, error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_mahalanobis_2d(&ce, out, detail)
+	})
+	return float64(out), err
+}
+
+// PcSmallRadius returns the Rust pc_small_radius result through the C library.
+func PcSmallRadius(e conjunction.Encounter[float64], r float64) (float64, error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_small_radius(&ce, C.double(r), out, detail)
+	})
+	return float64(out), err
+}
+
+// PcFoster returns the Rust pc_foster result through the C library.
+func PcFoster(e conjunction.Encounter[float64], r float64) (float64, error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_foster(&ce, C.double(r), out, detail)
+	})
+	return float64(out), err
+}
+
+// PcChan returns the Rust pc_chan result through the C library.
+func PcChan(e conjunction.Encounter[float64], r float64) (float64, error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_chan(&ce, C.double(r), out, detail)
+	})
+	return float64(out), err
+}
+
+// PcEqualAreaSquare returns the Rust pc_equal_area_square result through the C library.
+func PcEqualAreaSquare(e conjunction.Encounter[float64], r float64) (float64, error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_equal_area_square(&ce, C.double(r), out, detail)
+	})
+	return float64(out), err
+}
+
+// PcMaxSmallRadius returns the Rust pc_max_small_radius result through the C library.
+func PcMaxSmallRadius(e conjunction.Encounter[float64], r float64) (conjunction.PcMax[float64], error) {
+	ce := toEncounter(e)
+	out, err := invoke(func(out *C.rm_conjunction_pc_max, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_max_small_radius(&ce, C.double(r), out, detail)
+	})
+	return conjunction.PcMax[float64]{float64(out.pc), float64(out.k)}, err
+}
+
+// NormalInterval returns the Rust normal_interval result through the C library.
+func NormalInterval(lo float64, hi float64) (float64, error) {
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_normal_interval(C.double(lo), C.double(hi), out, detail)
+	})
+	return float64(out), err
+}
+
+// NormalCentred returns the Rust normal_centred result through the C library.
+func NormalCentred(centre float64, half float64) (float64, error) {
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_normal_centred(C.double(centre), C.double(half), out, detail)
+	})
+	return float64(out), err
+}
+
+// ApsisGap returns the Rust apsis_gap result through the C library.
+func ApsisGap(a1 float64, e1 float64, a2 float64, e2 float64) (float64, error) {
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_apsis_gap(C.double(a1), C.double(e1), C.double(a2), C.double(e2), out, detail)
+	})
+	return float64(out), err
+}
+
+// EncounterDuration returns the Rust encounter_duration result through the C library.
+func EncounterDuration(miss float64, speed float64, d float64) (float64, error) {
+	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_duration(C.double(miss), C.double(speed), C.double(d), out, detail)
+	})
+	return float64(out), err
+}
+
+func toStateF32(v conjunction.State[float32]) C.rm_conjunction_state_f32 {
+	return C.rm_conjunction_state_f32{r: [3]C.float{C.float(v.R[0]), C.float(v.R[1]), C.float(v.R[2])}, v: [3]C.float{C.float(v.V[0]), C.float(v.V[1]), C.float(v.V[2])}}
+}
+
+func toCov3F32(v conjunction.Cov3[float32]) C.rm_conjunction_cov3_f32 {
+	return C.rm_conjunction_cov3_f32{xx: C.float(v.Xx), xy: C.float(v.Xy), xz: C.float(v.Xz), yy: C.float(v.Yy), yz: C.float(v.Yz), zz: C.float(v.Zz)}
+}
+
+func toEncounterF32(v conjunction.Encounter[float32]) C.rm_conjunction_encounter_f32 {
+	return C.rm_conjunction_encounter_f32{xm: C.float(v.Xm), zm: C.float(v.Zm), sxx: C.float(v.Sxx), sxz: C.float(v.Sxz), szz: C.float(v.Szz)}
+}
+
+// ClosestApproachF32 returns the Rust closest_approach result through the C library.
+func ClosestApproachF32(s1 conjunction.State[float32], s2 conjunction.State[float32]) (conjunction.Approach[float32], error) {
+	cs1 := toStateF32(s1)
+	cs2 := toStateF32(s2)
+	out, err := invoke(func(out *C.rm_conjunction_approach_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_closest_approach_f32(&cs1, &cs2, out, detail)
+	})
+	return conjunction.Approach[float32]{float32(out.t), float32(out.miss), float32(out.speed)}, err
+}
+
+// EncounterFrameF32 returns the Rust encounter_frame result through the C library.
+func EncounterFrameF32(s1 conjunction.State[float32], s2 conjunction.State[float32]) (conjunction.Frame[float32], error) {
+	cs1 := toStateF32(s1)
+	cs2 := toStateF32(s2)
+	out, err := invoke(func(out *C.rm_conjunction_frame_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_frame_f32(&cs1, &cs2, out, detail)
+	})
+	return conjunction.Frame[float32]{[3]float32{float32(out.x[0]), float32(out.x[1]), float32(out.x[2])}, [3]float32{float32(out.y[0]), float32(out.y[1]), float32(out.y[2])}, [3]float32{float32(out.z[0]), float32(out.z[1]), float32(out.z[2])}}, err
+}
+
+// RtnFrameF32 returns the Rust rtn_frame result through the C library.
+func RtnFrameF32(s conjunction.State[float32]) (conjunction.Frame[float32], error) {
+	cs := toStateF32(s)
+	out, err := invoke(func(out *C.rm_conjunction_frame_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_rtn_frame_f32(&cs, out, detail)
+	})
+	return conjunction.Frame[float32]{[3]float32{float32(out.x[0]), float32(out.x[1]), float32(out.x[2])}, [3]float32{float32(out.y[0]), float32(out.y[1]), float32(out.y[2])}, [3]float32{float32(out.z[0]), float32(out.z[1]), float32(out.z[2])}}, err
+}
+
+// CovRtnToInertialF32 returns the Rust cov_rtn_to_inertial result through the C library.
+func CovRtnToInertialF32(s conjunction.State[float32], c conjunction.Cov3[float32]) (conjunction.Cov3[float32], error) {
+	cs := toStateF32(s)
+	cc := toCov3F32(c)
+	out, err := invoke(func(out *C.rm_conjunction_cov3_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_cov_rtn_to_inertial_f32(&cs, &cc, out, detail)
+	})
+	return conjunction.Cov3[float32]{float32(out.xx), float32(out.xy), float32(out.xz), float32(out.yy), float32(out.yz), float32(out.zz)}, err
+}
+
+// CovInertialToRtnF32 returns the Rust cov_inertial_to_rtn result through the C library.
+func CovInertialToRtnF32(s conjunction.State[float32], c conjunction.Cov3[float32]) (conjunction.Cov3[float32], error) {
+	cs := toStateF32(s)
+	cc := toCov3F32(c)
+	out, err := invoke(func(out *C.rm_conjunction_cov3_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_cov_inertial_to_rtn_f32(&cs, &cc, out, detail)
+	})
+	return conjunction.Cov3[float32]{float32(out.xx), float32(out.xy), float32(out.xz), float32(out.yy), float32(out.yz), float32(out.zz)}, err
+}
+
+// EncounterPlaneF32 returns the Rust encounter_plane result through the C library.
+func EncounterPlaneF32(s1 conjunction.State[float32], s2 conjunction.State[float32], c1 conjunction.Cov3[float32], c2 conjunction.Cov3[float32]) (conjunction.Encounter[float32], error) {
+	cs1 := toStateF32(s1)
+	cs2 := toStateF32(s2)
+	cc1 := toCov3F32(c1)
+	cc2 := toCov3F32(c2)
+	out, err := invoke(func(out *C.rm_conjunction_encounter_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_plane_f32(&cs1, &cs2, &cc1, &cc2, out, detail)
+	})
+	return conjunction.Encounter[float32]{float32(out.xm), float32(out.zm), float32(out.sxx), float32(out.sxz), float32(out.szz)}, err
+}
+
+// Principal2dF32 returns the Rust principal_2d result through the C library.
+func Principal2dF32(sxx float32, sxy float32, syy float32) (conjunction.Principal2[float32], error) {
+	out, err := invoke(func(out *C.rm_conjunction_principal2_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_principal_2d_f32(C.float(sxx), C.float(sxy), C.float(syy), out, detail)
+	})
+	return conjunction.Principal2[float32]{float32(out.var_major), float32(out.var_minor), float32(out.angle)}, err
+}
+
+// Mahalanobis2dF32 returns the Rust mahalanobis_2d result through the C library.
+func Mahalanobis2dF32(e conjunction.Encounter[float32]) (float32, error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_mahalanobis_2d_f32(&ce, out, detail)
+	})
+	return float32(out), err
+}
+
+// PcSmallRadiusF32 returns the Rust pc_small_radius result through the C library.
+func PcSmallRadiusF32(e conjunction.Encounter[float32], r float32) (float32, error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_small_radius_f32(&ce, C.float(r), out, detail)
+	})
+	return float32(out), err
+}
+
+// PcFosterF32 returns the Rust pc_foster result through the C library.
+func PcFosterF32(e conjunction.Encounter[float32], r float32) (float32, error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_foster_f32(&ce, C.float(r), out, detail)
+	})
+	return float32(out), err
+}
+
+// PcChanF32 returns the Rust pc_chan result through the C library.
+func PcChanF32(e conjunction.Encounter[float32], r float32) (float32, error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_chan_f32(&ce, C.float(r), out, detail)
+	})
+	return float32(out), err
+}
+
+// PcEqualAreaSquareF32 returns the Rust pc_equal_area_square result through the C library.
+func PcEqualAreaSquareF32(e conjunction.Encounter[float32], r float32) (float32, error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_equal_area_square_f32(&ce, C.float(r), out, detail)
+	})
+	return float32(out), err
+}
+
+// PcMaxSmallRadiusF32 returns the Rust pc_max_small_radius result through the C library.
+func PcMaxSmallRadiusF32(e conjunction.Encounter[float32], r float32) (conjunction.PcMax[float32], error) {
+	ce := toEncounterF32(e)
+	out, err := invoke(func(out *C.rm_conjunction_pc_max_f32, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_pc_max_small_radius_f32(&ce, C.float(r), out, detail)
+	})
+	return conjunction.PcMax[float32]{float32(out.pc), float32(out.k)}, err
+}
+
+// NormalIntervalF32 returns the Rust normal_interval result through the C library.
+func NormalIntervalF32(lo float32, hi float32) (float32, error) {
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_normal_interval_f32(C.float(lo), C.float(hi), out, detail)
+	})
+	return float32(out), err
+}
+
+// NormalCentredF32 returns the Rust normal_centred result through the C library.
+func NormalCentredF32(centre float32, half float32) (float32, error) {
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_normal_centred_f32(C.float(centre), C.float(half), out, detail)
+	})
+	return float32(out), err
+}
+
+// ApsisGapF32 returns the Rust apsis_gap result through the C library.
+func ApsisGapF32(a1 float32, e1 float32, a2 float32, e2 float32) (float32, error) {
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_apsis_gap_f32(C.float(a1), C.float(e1), C.float(a2), C.float(e2), out, detail)
+	})
+	return float32(out), err
+}
+
+// EncounterDurationF32 returns the Rust encounter_duration result through the C library.
+func EncounterDurationF32(miss float32, speed float32, d float32) (float32, error) {
+	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
+		return C.rm_conjunction_encounter_duration_f32(C.float(miss), C.float(speed), C.float(d), out, detail)
+	})
+	return float32(out), err
+}
