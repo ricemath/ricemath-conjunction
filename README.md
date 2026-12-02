@@ -110,6 +110,12 @@ Route P tests properties such as symmetry, scaling, and an orthonormal frame; se
 The report's `worst` is absolute error divided by `EPSILON * scale`, where `scale` includes input conditioning; each fixture sets its factor `k`, so this is neither relative error nor an ULP count.
 Validation checks these cases and their error bounds; it does not establish a bound for every input or compare against another conjunction tool.
 
+## C library
+
+The C library exposes 17 functions in f64 and f32 with the bits of the Rust result.
+`unsafe` is only at the C boundary; the library is not published.
+See [the C API guide](docs/c-api.md) for build, link and call examples.
+
 ## Citations and licence
 
 The [specifications](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
