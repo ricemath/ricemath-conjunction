@@ -83,9 +83,12 @@ def functions() -> list:
     for i in range(36):
         radius, speed = (7000, 7.5) if i % 2 == 0 else (42164, 3.07)
         angle = 1e-3 * (math.pi/1e-3)**(i/35)
-        a = [radius, 12+i*3, -4-i, 0.2, speed, 0.1]
-        b = [radius+2+i/10, 15-i, 1+i/2,
-             speed*math.sin(angle), speed*math.cos(angle), -0.3]
+        inclination = 0.1+i/50
+        a = [radius, 12+i*3, -4-i, 0,
+             speed*math.cos(inclination), speed*math.sin(inclination)]
+        b = [radius+2+i/10, 15-i, 1+i/2, speed*math.sin(angle),
+             speed*math.cos(angle)*math.cos(inclination),
+             speed*math.cos(angle)*math.sin(inclination)]
         cases.append(a+b)
     a = [7000, 0, 0, 0, 7.5, 0]
     cases += [a+a, [*a, 7001, 0, 0, 0, 7.5, 0],
