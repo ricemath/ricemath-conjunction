@@ -13,3 +13,4 @@ no_std host tests and rustdoc completed successfully. The gate is building the i
 Gate reached Go lint, then staticcheck failed to write its default read-only cache. Re-running the unchanged gate with STATICCHECK_CACHE and GOLANGCI_LINT_CACHE directed to /tmp; all earlier checks passed.
 - 2026-12-02T17:54:32Z launcher: no commit for 60 s; 438 s elapsed. Files changed so far: docs/worker-notes/demand-64cc552bb1d14affb06f17dfe153a6f4.md, go/gauss2.go, go/gauss2_test.go, go/replay_test.go.
 With writable caches, Go staticcheck, golangci-lint (zero issues), formatting, and the complete race suite passed. Only the final cross-platform builds remain in the gate.
+COMPLETE: tools/gate.sh exited 0 with final line GATE GREEN, including all cross builds. All 268 fixture rows and requested properties/input checks pass; mutation factors 1+1e-6 and 1+2^-40 are rejected. Three Go files total 400 lines; no git writes performed, leaving snapshot/commit to the launcher.
