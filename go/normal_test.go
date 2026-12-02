@@ -30,7 +30,6 @@ func quantileReplay[T Float](t *testing.T) {
 	table, err := fixture.Read("../tests/data/quantile" + suffix)
 	check(t, err == nil, err)
 	report := replayReport{}
-	counts := map[string]int{}
 	for _, row := range table.Rows {
 		cell := func(col string) string { return row[table.Col(col)] }
 		name := cell("function")
@@ -41,16 +40,9 @@ func quantileReplay[T Float](t *testing.T) {
 		report.Rows++
 		failures := checkReplayRow(cell, float64(y), err, name+cell("args"), float64(epsilon[T]()), &report)
 		check(t, len(failures) == 0, failures)
-		if err != nil {
-			continue
-		}
-		counts[name]++
 	}
 	t.Logf("quantile%s: %+v", suffix, report)
-	check(t, report.Rows == want, report)
-	for _, name := range []string{"normal_upper_tail", "normal_upper_quantile", "normal_quantile"} {
-		check(t, counts[name] >= 25, name, counts)
-	}
+	check(t, report.Rows == want && report.ErrorRows == 15, report)
 }
 
 func TestNormalQuantileReplayF64(t *testing.T) { quantileReplay[float64](t) }

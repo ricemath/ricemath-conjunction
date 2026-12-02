@@ -21,14 +21,10 @@ func fosterReplay[T Float](t *testing.T, rows int) {
 }
 func TestPcFosterReplayF64AndProbabilityBounds(t *testing.T) { fosterReplay[float64](t, 41) }
 func TestPcFosterReplayF32AndAgreementWithF64(t *testing.T)  { fosterReplay[float32](t, 39) }
-func fosterIsotropic(s, miss float64) Encounter[float64] {
-	return Encounter[float64]{miss, 0, s * s, 0, s * s}
-}
-
 func TestPcFosterZeroMissIsotropicClosedForm(t *testing.T) {
 	for _, s := range []float64{0.25, 1, 4} {
 		for _, ratio := range []float64{0.1, 1, 3} {
-			p := must[float64](t)(PcFoster(fosterIsotropic(s, 0), s*ratio))
+			p := must[float64](t)(PcFoster(Encounter[float64]{0, 0, s * s, 0, s * s}, s*ratio))
 			expected := -math.Expm1(-ratio * ratio / 2)
 			check(t, math.Abs(p-expected) <= 1e-13*expected, p, expected)
 		}
@@ -36,7 +32,7 @@ func TestPcFosterZeroMissIsotropicClosedForm(t *testing.T) {
 }
 
 func TestPcFosterZeroRadiusAndInputCheckOrder(t *testing.T) {
-	e := fosterIsotropic(1, 0)
+	e := Encounter[float64]{0, 0, 1, 0, 1}
 	_, err := PcFoster(e, 0.0)
 	requireInput(t, err, "r")
 	e.Xm = math.NaN()
