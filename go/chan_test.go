@@ -23,4 +23,6 @@ func TestPcChanProperties(t *testing.T) {
 		check(t, p < previous, p, previous)
 		previous = p
 	}
+	_, err := PcChan(Encounter[float64]{math.NaN(), -1, 4, 1, 2}, -1)
+	requireInput(t, err, "xm")
 }

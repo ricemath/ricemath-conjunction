@@ -7,3 +7,4 @@ Focused race tests passed with all 867 fixture rows. Reducing redundant validati
 Focused tests pass. Combined shape properties with the generic maximum tests; the full gate is running while the final budget reduction continues.
 Gate reached Go static analysis, blocked by a read-only staticcheck cache. Will rerun with XDG_CACHE_HOME in /tmp; fixture replays retain generated input error checks.
 Four Go files now total 400 lines. Gate passed with the cache override; rerunning after final consolidation, with fixture values and protected files unchanged.
+Final staticcheck caught an overwritten initial upper scale; use the asymptotic scale as the default and refine only when required. Restored a direct multiple-invalid-input Chan order check within 400 lines.

@@ -164,10 +164,8 @@ func PcDilutionScales[T Float](e Encounter[T], r, threshold T) ([2]T, error) {
 	if err != nil {
 		return [2]T{}, err
 	}
-	lo, hi := maximum.K/sqrt(u), T(0)
-	if ratio < epsilon[T]() {
-		hi = exp(ln(maximum.K) + T((T(1)-logRatio)*T(0.5)))
-	} else {
+	lo, hi := maximum.K/sqrt(u), exp(ln(maximum.K)+T((T(1)-logRatio)*T(0.5)))
+	if ratio >= epsilon[T]() {
 		u, err = lambertU(ratio, logRatio, false)
 		if err != nil {
 			return [2]T{}, err
