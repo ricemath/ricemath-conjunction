@@ -87,7 +87,8 @@ func replayEllipsoid[T Float](t *testing.T, name string) {
 	file, err := os.OpenInRoot("../tests/data", name)
 	failScreenIf(t, err != nil, "%s", err)
 	data, readErr := io.ReadAll(file)
-	failScreenIf(t, err := errors.Join(readErr, file.Close()); err != nil, "%s", err)
+	err = errors.Join(readErr, file.Close())
+	failScreenIf(t, err != nil, "%s", err)
 	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
