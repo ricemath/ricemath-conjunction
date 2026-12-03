@@ -10,3 +10,4 @@ Full gate is running; lint checks passed and Rust tests are compiling. Compared 
 Rust workspace tests, no_std tests, documentation, microcontroller builds, C smoke checks, and C examples passed. Gate has reached Go checks; waiting for its final WebAssembly replay and example comparison.
 Gate stopped at Go staticcheck because its default home cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected under target/ to fit the sandbox.
 With writable cache paths, the rerun cleared Go staticcheck and golangci-lint with zero issues. Go race tests and cross builds remain before the final WebAssembly checks.
+- 2026-12-03T10:42:56Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-2ab81325e0184fb5b4a1b84dfa1dfdf5.md, tools/gate.sh, wasm/js/example.mjs.
