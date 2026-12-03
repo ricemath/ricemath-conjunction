@@ -12,3 +12,6 @@ Gate stopped at Go staticcheck because its default home cache is read-only. Reru
 With writable cache paths, the rerun cleared Go staticcheck and golangci-lint with zero issues. Go race tests and cross builds remain before the final WebAssembly checks.
 - 2026-12-03T10:42:56Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-2ab81325e0184fb5b4a1b84dfa1dfdf5.md, tools/gate.sh, wasm/js/example.mjs.
 Go race tests and benchmarks passed; gate is running the prescribed cross builds. No implementation changes needed after focused validation.
+Cross builds are still running without reported failures; retaining the same gate process and waiting for completion.
+Gate rerun stopped during Go cross-build vetting with no space left on device in temporary build files. Checking writable storage and running the remaining WebAssembly steps directly; no task code failure reported.
+/tmp is full, while the checkout filesystem has 47 GB free. Rerunning the full gate with TMPDIR under target/tmp as well as the writable cache paths; this changes only the invocation environment.
