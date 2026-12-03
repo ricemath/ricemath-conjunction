@@ -5,3 +5,4 @@ Will run the configured project gate and record outcomes for launcher handoff.
 Inspected merged wrapper; checking existing gate before fixes.
 Declaration parity test failed: Functions omitted call; fixed interface, explicit member table, and result view order.
 Focused Node checks passed: 31 declaration members, f64/f32 results, errors, frozen structs, memory growth, and all source forms; added repeatable checks to docs.
+Gate reached Go staticcheck, then failed writing its read-only cache; rerunning with temporary cache environment.
