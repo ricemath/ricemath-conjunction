@@ -24,6 +24,20 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conjunction
 perl -Iperl/lib perl/examples/example.pl
 ```
 
+FFI::Platypus must be on Perl's module search path before the example starts.
+If the dependencies are installed under `$HOME/perl5`, as in the gate's local
+setup, first run:
+
+```sh
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+```
+
+A `Can't locate FFI/Platypus.pm` error means Perl cannot find that runtime
+dependency; building the C library does not install it. Use the module path of
+your Perl dependency installation, then rerun the example. For a standard Perl
+installation whose default search path already includes FFI::Platypus, no
+additional module path is needed.
+
 `-Iperl/lib` selects the source module. The first calculation loads the shared
 library, by default `target/release/libricemath_conjunction_capi.so` on Linux
 or `target/release/libricemath_conjunction_capi.dylib` on macOS, relative to the
