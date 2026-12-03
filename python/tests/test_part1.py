@@ -145,7 +145,7 @@ def test_version() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when importing, then both locations are named."""
     missing = tmp_path / "missing.so"
-    env = {**os.environ, "RICEMATH_CONJUNCTION_LIB": str(missing)}
+    env = os.environ | {"RICEMATH_CONJUNCTION_LIB": str(missing)}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_conjunction"],
         env=env,
