@@ -244,6 +244,20 @@ pub struct RmConjunctionPcMax<T> {
     /// Covariance scale factor, dimensionless.
     pub k: T,
 }
+/// C ordered pair of values, for example lower and upper bounds.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionPair<T> {
+    /// First value, the smaller one.
+    pub lo: T,
+    /// Second value, the larger one.
+    pub hi: T,
+}
+impl<T> From<[T; 2]> for RmConjunctionPair<T> {
+    fn from([lo, hi]: [T; 2]) -> Self {
+        Self { lo, hi }
+    }
+}
 macro_rules! copy {
     ($from:ident => $to:ident, $($field:ident),+) => {
         impl<T> From<$from<T>> for $to<T> {
@@ -307,6 +321,7 @@ macro_rules! c_type {
     (Encounter, $t:ty) => { RmConjunctionEncounter<$t> };
     (Principal2, $t:ty) => { RmConjunctionPrincipal2<$t> };
     (PcMax, $t:ty) => { RmConjunctionPcMax<$t> };
+    (Pair, $t:ty) => { RmConjunctionPair<$t> };
 }
 macro_rules! input_type {
     (Value, $t:ty) => { $t };
@@ -369,6 +384,14 @@ export! { "equal-area square collision probability, dimensionless.", rm_conjunct
 export! { "maximum probability and scale, dimensionless.", rm_conjunction_pc_max_small_radius, rm_conjunction_pc_max_small_radius_f32, alfano::pc_max_small_radius, PcMax, e: Encounter, r: Value }
 export! { "apsis gap in L.", rm_conjunction_apsis_gap, rm_conjunction_apsis_gap_f32, screen::apsis_gap, Value, a1: Value, e1: Value, a2: Value, e2: Value }
 export! { "encounter duration in t.", rm_conjunction_encounter_duration, rm_conjunction_encounter_duration_f32, screen::encounter_duration, Value, miss: Value, speed: Value, d: Value }
+export! { "smallest and largest probability over rotations, dimensionless.", rm_conjunction_pc_orientation_bounds, rm_conjunction_pc_orientation_bounds_f32, alfano::pc_orientation_bounds, Pair, e: Encounter, r: Value }
+export! { "maximum probability and scale with the major axis, dimensionless.", rm_conjunction_pc_max_major_axis, rm_conjunction_pc_max_major_axis_f32, alfano::pc_max_major_axis, PcMax, e: Encounter, r: Value }
+export! { "maximum probability and scale over orientation, dimensionless.", rm_conjunction_pc_max_orientation_scale, rm_conjunction_pc_max_orientation_scale_f32, alfano::pc_max_orientation_scale, PcMax, e: Encounter, r: Value }
+export! { "scaled small-radius probability, dimensionless.", rm_conjunction_pc_small_radius_scaled, rm_conjunction_pc_small_radius_scaled_f32, alfano::pc_small_radius_scaled, Value, e: Encounter, r: Value, k: Value }
+export! { "dilution scales at a probability threshold, dimensionless.", rm_conjunction_pc_dilution_scales, rm_conjunction_pc_dilution_scales_f32, alfano::pc_dilution_scales, Pair, e: Encounter, r: Value, threshold: Value }
+export! { "normal upper tail probability, dimensionless.", rm_conjunction_normal_upper_tail, rm_conjunction_normal_upper_tail_f32, normal::normal_upper_tail, Value, x: Value }
+export! { "normal upper quantile, dimensionless.", rm_conjunction_normal_upper_quantile, rm_conjunction_normal_upper_quantile_f32, normal::normal_upper_quantile, Value, q: Value }
+export! { "normal quantile, dimensionless.", rm_conjunction_normal_quantile, rm_conjunction_normal_quantile_f32, normal::normal_quantile, Value, p: Value }
 
 /// The low byte of a full status code.
 #[must_use]
