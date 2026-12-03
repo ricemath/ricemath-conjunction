@@ -10,3 +10,4 @@ Focused Perl suite passes all 8,898 assertions in about three seconds; new code 
 Reviewed scope against the actual starting merge: the Python replay file predates this task. Added explicit kind-name and argument-position checks to the module error assertions; gate continues through repository checks.
 The expanded error checks pushed the test main block over the complexity lint limit; extracted them into a named helper. No suppressions or changes to lint configuration are needed.
 Full Rust/C/doc tests passed in the gate; no_std checks are running. Current changes remain below 400 added lines, confined to Perl plus the launcher-required worker notes.
+New test file passes perlcritic after extraction; the full gate is still building/running no_std targets. No additional implementation changes are needed.
