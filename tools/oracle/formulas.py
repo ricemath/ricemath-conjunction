@@ -534,8 +534,9 @@ def o_pc_max_small_radius(*a: mpf) -> dict:
     return {"pc": r * r / (mp.e * v * mp.sqrt(det)), "k": mp.sqrt(v / 2)}
 
 
-def s_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> dict:
+def s_pc_max_small_radius(*a: mpf) -> dict:
     """Root of the derivative of ln Pc(k) in s = ln k by mpmath.findroot, then Pc there."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
     q = -xm * vec[1] + zm * vec[0]
@@ -548,18 +549,18 @@ def s_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf
     return {"pc": pc, "k": k}
 
 
-def x_pc_max_small_radius(
-    xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float
-) -> dict:
+def x_pc_max_small_radius(*a: float) -> dict:
     """Numpy float64 of the closed form."""
+    xm, zm, sxx, sxz, szz, r = a
     m = np.array([xm, zm])
     v = float(m @ np.linalg.solve(np.array([[sxx, sxz], [sxz, szz]]), m))
     det = sxx * szz - sxz * sxz
     return {"pc": r * r / (math.e * v * math.sqrt(det)), "k": math.sqrt(v / 2)}
 
 
-def o_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def o_pc_equal_area_square(*a: mpf) -> mpf:
     """Return the square of side r sqrt(pi) on the principal axes: two normal masses."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, angle = principal(sxx, sxz, szz)
     s1, s2 = mp.sqrt(l1), mp.sqrt(l2)
     xp, zp = rotate(xm, zm, angle)
@@ -567,8 +568,9 @@ def o_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mp
     return normal_mass((-a - xp) / s1, (a - xp) / s1) * normal_mass((-a - zp) / s2, (a - zp) / s2)
 
 
-def s_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def s_pc_equal_area_square(*a: mpf) -> mpf:
     """Two quadratures of the normal density on the axes of mpmath.eigsy."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
     q = -xm * vec[1] + zm * vec[0]
@@ -582,10 +584,9 @@ def s_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mp
     return mass(p, mp.sqrt(l1)) * mass(q, mp.sqrt(l2))
 
 
-def x_pc_equal_area_square(
-    xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float
-) -> float:
+def x_pc_equal_area_square(*a: float) -> float:
     """Return the textbook erf form in float64 on the axes of numpy.linalg.eigh."""
+    xm, zm, sxx, sxz, szz, r = a
     e, q = np.linalg.eigh(np.array([[sxx, sxz], [sxz, szz]]))
     v = q[:, 1]
     p = xm * v[0] + zm * v[1]
