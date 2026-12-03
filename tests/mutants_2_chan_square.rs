@@ -201,3 +201,15 @@ fn upper_quantile_quarter_tail_rounds_to_the_nearest_f32() {
         assert_eq!(actual.to_bits(), want.to_bits());
     }
 }
+
+/// Given an eccentric shell contained in another, when the order is swapped,
+/// then the gap is the inner shell width negated, exactly five length units.
+#[test]
+fn contained_eccentric_shell_gap_is_its_negative_width() {
+    for (e1, e2) in [(0.75_f64, 0.25), (0.25, 0.75)] {
+        assert_eq!(
+            apsis_gap(10.0, e1, 10.0, e2).unwrap().to_bits(),
+            (-5.0_f64).to_bits()
+        );
+    }
+}

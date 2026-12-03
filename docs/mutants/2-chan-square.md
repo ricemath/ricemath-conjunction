@@ -23,7 +23,7 @@ closed limiting probabilities, covariance boundaries, and a gamma/Poisson recurr
 | `src/chan.rs:119`, `lower_gamma` | `EPSILON * sum` to `EPSILON / sum` | Unit test `chan::tests::lower_gamma_integer_shape_recurrence` |
 | `src/encounter.rs:46`, `check_cov` | `xz * xz` to `xz + xz` | `encounter_xz_minor_boundary_is_checked_for_both_objects` |
 | `src/normal.rs:44`, `series` | `EPSILON * abs(sum)` to `EPSILON / abs(sum)` | `normal_short_interval_does_not_stop_at_a_nearly_zero_coefficient` |
-| `src/screen.rs:88`, `apsis_gap` | `a1 * e1` to `a1 / e1` | `contained_circular_shell_has_negative_zero_gap` |
+| `src/screen.rs:90`, `apsis_gap` | Final `* 2` to `/ 2` | `contained_eccentric_shell_gap_is_its_negative_width` |
 
 The public regressions are in `tests/mutants_2_chan_square.rs`; the private-helper
 regression is in the test module of `src/chan.rs`.
@@ -32,7 +32,7 @@ The normal stopping-rule mutant is not equivalent: near a vanishing coefficient,
 its looser threshold can skip a subsequent nonzero term. The regression uses an
 independent erf difference on an interval where that difference is well conditioned.
 
-Validation: cargo-mutants 27.1.0, targeted rerun of all 15 reported mutations:
+Validation: cargo-mutants 27.1.0, targeted checks of the reported mutations:
 12 caught, 3 missed (exactly the equivalent entries above), no timeouts.
 
 Existing correctness finding (not changed in this tests-only row):
@@ -62,3 +62,12 @@ The seven additional survivors comprise five killed by the two quantile tests
 and two equivalents (the starter and return-sign boundaries). The focused
 quantile rerun checked 10 generated mutations: 7 caught, 1 equivalent survivor,
 2 unviable; the return-sign equivalent is established by the earlier midpoint return.
+
+The contained eccentric-shell test checks both argument orders; the second-branch
+mutation at `src/screen.rs:90` is the historical screening site (its line moved).
+
+Full-selection validation was resource limited: the initial run established 167
+caught/unviable results; its final-test rerun checked 366 of 410 remaining
+mutations before the session limit, with 3 timeouts in other generated Chan
+mutations. All observed survivors are accounted for above; the complete full-selection
+rerun remains pending. Focused checks establish the reported-site results.
