@@ -221,11 +221,11 @@ def case_rows(fn: Fn, raw: list[float], *, f32: bool) -> dict:
     if any(abs(v) > typ.max for v in o.values()):
         out["rows"].append(row(fn, first, a, "NoValue"))
         return out
-    if any(v != 0 and abs(v) < TINY[f32] for v in o.values()):
-        out["left_out"] = 1
-        return out
     wrapped = WRAPPED.get(fn.name)
-    if wrapped is not None and a[1] != 0 and abs(abs(o[wrapped]) - mp.pi / 2) < mp.mpf(10) ** -6:
+    near_wrap = (
+        wrapped is not None and a[1] != 0 and abs(abs(o[wrapped]) - mp.pi / 2) < mp.mpf(10) ** -6
+    )
+    if near_wrap or any(v != 0 and abs(v) < TINY[f32] for v in o.values()):
         out["left_out"] = 1
         return out
     scale = scales(fn, mpa, o)
