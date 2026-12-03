@@ -1,7 +1,7 @@
 //! Regression tests for observable effects of the second conjunction mutation group.
 
 use ricemath_conjunction::{
-    Cov3, Encounter, Error, State, apsis_gap, encounter_plane, pc_chan, pc_foster,
+    Cov3, Encounter, Error, State, apsis_gap, encounter_plane, normal_centred, pc_chan, pc_foster,
 };
 
 /// Given isotropic covariance, when both disk methods run across the gamma switch,
@@ -156,4 +156,17 @@ fn chan_saturated_disk_rounds_to_one() {
         szz: 1.0,
     };
     assert_eq!(pc_chan(e, 16.0).unwrap().to_bits(), 1.0_f64.to_bits());
+}
+
+/// Given a short interval near cancellation of a series coefficient, when its
+/// mass is evaluated, then it agrees with the independent erf difference.
+#[test]
+fn normal_short_interval_does_not_stop_at_a_nearly_zero_coefficient() {
+    let centre = 0.741_963_784_317_721_3_f64;
+    let half = 0.125;
+    let expected = (libm::erf((centre + half) * core::f64::consts::FRAC_1_SQRT_2)
+        - libm::erf((centre - half) * core::f64::consts::FRAC_1_SQRT_2))
+        * 0.5;
+    let actual = normal_centred(centre, half).unwrap();
+    assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected);
 }

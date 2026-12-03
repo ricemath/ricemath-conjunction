@@ -1,0 +1,33 @@
+Previously uncaught: 15; killed by this row: 12; equivalent: 3.
+
+The locations below refer to the current source; the original report used older line numbers.
+Production code is unchanged. Tests use existing oracle data, independent disk quadrature,
+closed limiting probabilities, covariance boundaries, and a gamma/Poisson recurrence.
+
+| Equivalent location | Mutation | Code fact establishing equivalence |
+|---|---|---|
+| `src/gauss2.rs:79`, `principal_2d` | `var_major > 0` to `>= 0` | The extra branch occurs only for zero major variance, where the zero determinant divided by zero is NaN and `Float::max(NaN, ZERO)` returns the same positive zero as the original else branch. |
+| `src/square.rs:94`, `pc_equal_area_square` | Delete the minus on `xp` | `normal_centred` is even in its centre: the series uses only even Hermite terms and the reflected erfc/erf paths subtract the same two values in the same order. |
+| `src/square.rs:95`, `pc_equal_area_square` | Delete the minus on `zp` | The same evenness of `normal_centred` preserves the minor-axis factor, including zero, underflow, and validation errors. |
+
+| Killed location | Mutation | Regression test |
+|---|---|---|
+| `src/chan.rs:91` | `<` to `<=` | `chan_gamma_switch_preserves_the_rounded_central_limit` |
+| `src/chan.rs:94` | Inner `+` to `-` | `chan_large_disks_agree_with_disk_quadrature` |
+| `src/chan.rs:94` | `m * log_y` to `m / log_y` | `chan_large_disks_agree_with_disk_quadrature` |
+| `src/chan.rs:94` | Gamma subtraction to addition | `chan_large_disks_agree_with_disk_quadrature` |
+| `src/chan.rs:100` | `2 * x` to `2 + x` | `chan_iteration_cap_precedes_a_late_stop_boundary` |
+| `src/chan.rs:100` | `2 * x` to `2 / x` | `chan_gamma_switch_preserves_the_rounded_central_limit` |
+| `src/chan.rs:100` | `EPSILON * sum` to `EPSILON / sum` | `chan_small_probability_matches_rounded_fixture` |
+| `src/chan.rs:100` | Final `/ 2` to `* 2` | `chan_saturated_disk_rounds_to_one` |
+| `src/chan.rs:119`, `lower_gamma` | `EPSILON * sum` to `EPSILON / sum` | Unit test `chan::tests::lower_gamma_integer_shape_recurrence` |
+| `src/encounter.rs:46`, `check_cov` | `xz * xz` to `xz + xz` | `encounter_xz_minor_boundary_is_checked_for_both_objects` |
+| `src/normal.rs:44`, `series` | `EPSILON * abs(sum)` to `EPSILON / abs(sum)` | `normal_short_interval_does_not_stop_at_a_nearly_zero_coefficient` |
+| `src/screen.rs:88`, `apsis_gap` | `a1 * e1` to `a1 / e1` | `contained_circular_shell_has_negative_zero_gap` |
+
+The public regressions are in `tests/mutants_2_chan_square.rs`; the private-helper
+regression is in the test module of `src/chan.rs`.
+
+The normal stopping-rule mutant is not equivalent: near a vanishing coefficient,
+its looser threshold can skip a subsequent nonzero term. The regression uses an
+independent erf difference on an interval where that difference is well conditioned.
