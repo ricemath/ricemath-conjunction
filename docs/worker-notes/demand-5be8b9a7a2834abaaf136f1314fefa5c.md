@@ -2,3 +2,4 @@ Implement the part 3 Perl bindings and tests for the named C functions.
 Read the repository plan and existing binding patterns before changing code.
 Write failing tests first, then add wrappers and POD within the authorized paths.
 Run focused Perl checks and the project gate; record any concrete blockers here.
+- 2026-12-03T15:17:23Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-5be8b9a7a2834abaaf136f1314fefa5c.md.
