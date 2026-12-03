@@ -50,7 +50,7 @@ while ( my $line = <$cargo_fh> ) {
 close $cargo_fh or croak "Cannot close Cargo.toml: $!";
 ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Conjunction::VERSION,    $version, 'Perl and Cargo versions match' );
-is( \@Math::RiceMath::Conjunction::EXPORT_OK, [],       'Scaffold exports no functions' );
+is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 30, 'Part 2 exports thirty functions' );
 
 done_testing;
 
