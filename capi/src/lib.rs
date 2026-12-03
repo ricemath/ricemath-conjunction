@@ -258,6 +258,27 @@ impl<T> From<[T; 2]> for RmConjunctionPair<T> {
         Self { lo, hi }
     }
 }
+/// C vector of three values, for example a miss vector or ellipsoid axes.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionVec3<T> {
+    /// First component.
+    pub x: T,
+    /// Second component.
+    pub y: T,
+    /// Third component.
+    pub z: T,
+}
+impl<T> From<[T; 3]> for RmConjunctionVec3<T> {
+    fn from([x, y, z]: [T; 3]) -> Self {
+        Self { x, y, z }
+    }
+}
+impl<T> From<RmConjunctionVec3<T>> for [T; 3] {
+    fn from(v: RmConjunctionVec3<T>) -> Self {
+        [v.x, v.y, v.z]
+    }
+}
 macro_rules! copy {
     ($from:ident => $to:ident, $($field:ident),+) => {
         impl<T> From<$from<T>> for $to<T> {
@@ -266,6 +287,7 @@ macro_rules! copy {
     };
 }
 copy!(RmConjunctionState => State, r, v);
+copy!(State => RmConjunctionState, r, v);
 copy!(RmConjunctionCov3 => Cov3, xx, xy, xz, yy, yz, zz);
 copy!(Cov3 => RmConjunctionCov3, xx, xy, xz, yy, yz, zz);
 copy!(Approach => RmConjunctionApproach, t, miss, speed);
@@ -322,6 +344,7 @@ macro_rules! c_type {
     (Principal2, $t:ty) => { RmConjunctionPrincipal2<$t> };
     (PcMax, $t:ty) => { RmConjunctionPcMax<$t> };
     (Pair, $t:ty) => { RmConjunctionPair<$t> };
+    (Vec3, $t:ty) => { RmConjunctionVec3<$t> };
 }
 macro_rules! input_type {
     (Value, $t:ty) => { $t };
@@ -392,6 +415,11 @@ export! { "dilution scales at a probability threshold, dimensionless.", rm_conju
 export! { "normal upper tail probability, dimensionless.", rm_conjunction_normal_upper_tail, rm_conjunction_normal_upper_tail_f32, normal::normal_upper_tail, Value, x: Value }
 export! { "normal upper quantile, dimensionless.", rm_conjunction_normal_upper_quantile, rm_conjunction_normal_upper_quantile_f32, normal::normal_upper_quantile, Value, q: Value }
 export! { "normal quantile, dimensionless.", rm_conjunction_normal_quantile, rm_conjunction_normal_quantile_f32, normal::normal_quantile, Value, p: Value }
+export! { "entry and exit times in t.", rm_conjunction_ellipsoid_entry_exit, rm_conjunction_ellipsoid_entry_exit_f32, screen::ellipsoid_entry_exit, Pair, dr: Vec3, dv: Vec3, axes: Vec3 }
+export! { "duration inside the ellipsoid in t.", rm_conjunction_ellipsoid_duration, rm_conjunction_ellipsoid_duration_f32, screen::ellipsoid_duration, Value, dr: Vec3, dv: Vec3, axes: Vec3 }
+export! { "encounter plane offsets and covariance from RTN covariances in L and L^2.", rm_conjunction_encounter_plane_rtn, rm_conjunction_encounter_plane_rtn_f32, approach::encounter_plane_rtn, Encounter, s1: State, s2: State, c1_rtn: Cov3, c2_rtn: Cov3 }
+export! { "relative state on RTN axes in L and L/t.", rm_conjunction_relative_state_rtn, rm_conjunction_relative_state_rtn_f32, approach::relative_state_rtn, State, s1: State, s2: State }
+export! { "miss vector on RTN axes in L.", rm_conjunction_miss_vector_rtn, rm_conjunction_miss_vector_rtn_f32, approach::miss_vector_rtn, Vec3, s1: State, s2: State }
 
 /// The low byte of a full status code.
 #[must_use]
