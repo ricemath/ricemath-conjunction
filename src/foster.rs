@@ -232,3 +232,142 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     }
     value(probability.min(T::ONE))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64, rel: f64) -> bool {
+        libm::fabs(a - b) <= rel * libm::fabs(b)
+    }
+
+    fn disk(radius: f64, xp: f64, zp: f64, s1: f64, s2: f64) -> Disk<f64> {
+        Disk {
+            radius,
+            xp,
+            zp,
+            s1,
+            s2,
+            centre: -zp / s2,
+        }
+    }
+
+    /// The sorted fixed array that `break_points` must give: `-pi/2`, the listed values, `pi/2` padding.
+    fn expected(list: &[f64]) -> [f64; 40] {
+        let half_pi = core::f64::consts::FRAC_PI_2;
+        let mut out = [half_pi; 40];
+        for (slot, v) in out.iter_mut().zip(core::iter::once(&-half_pi).chain(list)) {
+            *slot = *v;
+        }
+        out.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(Ordering::Equal));
+        out
+    }
+
+    fn same_bits(a: &[f64; 40], b: &[f64; 40]) -> bool {
+        a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
+    }
+
+    /// Exact moments: the ten positive nodes and weights integrate `x^(2k)` over `[0, 1]`.
+    #[test]
+    fn rule_integrates_even_powers_exactly() {
+        let rule = quadrature::<f64>().unwrap();
+        let mut last = 1.0_f64;
+        for &(x, w) in &rule {
+            assert!(x > 0.0 && x < last, "nodes decrease in (0, 1)");
+            assert!(w > 0.0);
+            last = x;
+        }
+        for k in 0..20_u16 {
+            let mut sum = 0.0;
+            for &(x, w) in &rule {
+                sum += w * libm::pow(x, f64::from(2 * k));
+            }
+            let exact = 1.0 / f64::from(2 * k + 1);
+            assert!(close(sum, exact, 1e-13), "moment {k}: {sum} vs {exact}");
+        }
+    }
+
+    /// The density factor uses `r sin t - xp`: at `xp = r sin t` the exponent is zero.
+    #[test]
+    fn integrand_exponent_is_zero_at_the_peak() {
+        let t = 0.5_f64;
+        let d = disk(2.0, 2.0 * libm::sin(t), 0.0, 1.0, 1.0);
+        let h = 2.0 * libm::cos(t);
+        let chord = normal_centred(0.0_f64, h).unwrap();
+        let want = h * (1.0 / libm::sqrt(2.0 * core::f64::consts::PI)) * chord;
+        assert!(close(d.integrand(t).unwrap(), want, 1e-14));
+    }
+
+    /// Break points for a centred miss; the values `+-1` and `0` of the arguments are at the limits.
+    #[test]
+    fn break_points_centred_with_limit_arguments() {
+        let d = disk(2.0, 0.0, 0.0, 1.0, 0.5);
+        let want = expected(&[
+            libm::asin(-0.5),
+            0.0,
+            libm::asin(0.5),
+            -libm::acos(0.25),
+            libm::acos(0.25),
+            -libm::acos(0.5),
+            libm::acos(0.5),
+        ]);
+        assert!(same_bits(&d.break_points(), &want));
+    }
+
+    /// Break points for an off-centre miss: every offset has an in-range point on one side.
+    #[test]
+    fn break_points_off_centre() {
+        let d = disk(2.0, 0.5, -1.0, 0.5, 0.5);
+        let want = expected(&[
+            libm::asin(-0.75),
+            libm::asin(-0.25),
+            0.0,
+            libm::asin(0.25),
+            libm::asin(0.5),
+            libm::asin(0.75),
+            -libm::acos(0.25),
+            libm::acos(0.25),
+            -libm::acos(0.5),
+            libm::acos(0.5),
+            -libm::acos(0.75),
+            libm::acos(0.75),
+        ]);
+        assert!(same_bits(&d.break_points(), &want));
+    }
+
+    /// The convergence test is relative to the new sum: the piece agrees with a fine rule.
+    #[test]
+    fn piece_matches_fine_composite_rule() {
+        let rule = quadrature::<f64>().unwrap();
+        let half_pi = core::f64::consts::FRAC_PI_2;
+        for (xp, s) in [(0.0, 0.02), (1.04, 0.02), (1.0, 0.05), (0.3, 0.01)] {
+            let d = disk(1.0, xp, 0.0, s, s);
+            let fine = d.composite(-half_pi, half_pi, 1024, &rule).unwrap();
+            let got = d.piece(-half_pi, half_pi, &rule).unwrap_or(f64::NAN);
+            assert!(close(got, fine, 1e-12), "xp {xp} s {s}: {got} vs {fine}");
+        }
+    }
+
+    /// A rotated covariance with both miss parts nonzero equals the same case in its own axes.
+    #[test]
+    fn rotated_frame_matches_principal_frame() {
+        let q = core::f64::consts::FRAC_1_SQRT_2;
+        let rotated = Encounter {
+            xm: 1.0_f64,
+            zm: 2.0,
+            sxx: 1.0,
+            sxz: 0.5,
+            szz: 1.0,
+        };
+        let axes = Encounter {
+            xm: 3.0 * q,
+            zm: q,
+            sxx: 1.5,
+            sxz: 0.0,
+            szz: 0.5,
+        };
+        let a = pc_foster(rotated, 1.5).unwrap();
+        let b = pc_foster(axes, 1.5).unwrap();
+        assert!(close(a, b, 1e-10), "{a} vs {b}");
+    }
+}
