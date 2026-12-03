@@ -16,3 +16,5 @@ Gate stopped because staticcheck tried to write its cache outside the writable c
 Final source review is clean: 15 added functions and twins, POD for all exports, native bit replay and complete error-detail checks. Waiting for the cache-adjusted full gate.
 The rerun reached Go static analysis with writable cache settings; earlier gate stages remain green. Awaiting remaining language checks and Perl gate verification.
 Go static analysis reports zero issues; Go race tests and benchmarks passed. Gate is cross-building Go targets before the remaining bindings checks.
+Waiting for gate cross-compilation; no source edits are pending. The writable-cache rerun requires cold Go cross-target compilation.
+COMPLETE: unchanged tools/gate.sh exited 0 with final line GATE GREEN using writable cache environment overrides. All 8,908 Perl assertions passed in three seconds; perlcritic, perltidy and POD checks passed. Only Perl files and these required notes changed from the starting checkout; no git writes were performed.
