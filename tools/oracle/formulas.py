@@ -564,8 +564,10 @@ def o_pc_equal_area_square(*a: mpf) -> mpf:
     l1, l2, angle = principal(sxx, sxz, szz)
     s1, s2 = mp.sqrt(l1), mp.sqrt(l2)
     xp, zp = rotate(xm, zm, angle)
-    a = r * mp.sqrt(mp.pi) / 2
-    return normal_mass((-a - xp) / s1, (a - xp) / s1) * normal_mass((-a - zp) / s2, (a - zp) / s2)
+    half = r * mp.sqrt(mp.pi) / 2
+    return normal_mass((-half - xp) / s1, (half - xp) / s1) * normal_mass(
+        (-half - zp) / s2, (half - zp) / s2
+    )
 
 
 def s_pc_equal_area_square(*a: mpf) -> mpf:
@@ -574,10 +576,10 @@ def s_pc_equal_area_square(*a: mpf) -> mpf:
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
     q = -xm * vec[1] + zm * vec[0]
-    a = r * mp.sqrt(mp.pi) / 2
+    half = r * mp.sqrt(mp.pi) / 2
 
     def mass(c: mpf, s: mpf) -> mpf:
-        lo, hi = -a, a
+        lo, hi = -half, half
         mid = min(max(c, lo), hi)
         return scaled_quad(lambda t: mp.npdf(t, c, s), [lo, mid, hi])
 
@@ -591,11 +593,11 @@ def x_pc_equal_area_square(*a: float) -> float:
     v = q[:, 1]
     p = xm * v[0] + zm * v[1]
     w = -xm * v[1] + zm * v[0]
-    a = r * math.sqrt(math.pi) / 2
+    half = r * math.sqrt(math.pi) / 2
     s1, s2 = math.sqrt(e[1]), math.sqrt(e[0])
     r2 = math.sqrt(2)
-    fx = special.erf((a - p) / (s1 * r2)) - special.erf((-a - p) / (s1 * r2))
-    fz = special.erf((a - w) / (s2 * r2)) - special.erf((-a - w) / (s2 * r2))
+    fx = special.erf((half - p) / (s1 * r2)) - special.erf((-half - p) / (s1 * r2))
+    fz = special.erf((half - w) / (s2 * r2)) - special.erf((-half - w) / (s2 * r2))
     return float(fx * fz / 4)
 
 
