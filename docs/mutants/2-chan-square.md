@@ -1,4 +1,4 @@
-Previously uncaught: 15; killed by this row: 12; equivalent: 3.
+Previously uncaught (task report): 15; killed by this row: 12; equivalent: 3.
 
 The locations below refer to the current source; the original report used older line numbers.
 Production code is unchanged. Tests use existing oracle data, independent disk quadrature,
@@ -44,3 +44,13 @@ correctly continues and the mutation stops prematurely.
 
 The unchanged project gate completed successfully with `GATE GREEN`; writable
 static-analysis caches were supplied under `target/` through environment variables.
+
+Additional survivors generated from the current head, outside the historical set
+of 15, are listed separately below; they are not counted as equivalent.
+
+| Location | Mutation | Observable code fact / remaining work |
+|---|---|---|
+| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `==` | This changes the initial-guess branch from the near-midpoint region to equality with one quarter; bit-level convergence coverage remains to be established. |
+| `src/normal.rs:218`, `normal_upper_quantile` | `/` to `*` | The initial-guess threshold becomes four, so every valid tail uses the square-root starter; equivalence has not been established. |
+| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `>=` | The changed starter is used only at a tail probability of one quarter; a rounded-result boundary check remains to be established. |
+| `src/normal.rs:227`, `normal_upper_quantile` | `>` to `==` | This selects the erf residual only at a tail probability of one quarter instead of throughout the near-midpoint region; equivalence has not been established. |
