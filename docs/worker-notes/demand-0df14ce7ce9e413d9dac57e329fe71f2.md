@@ -1,1 +1,2 @@
 Plan: fix ruff findings in formulas.py (PLR0913/0917), check_lints.py (S603), gen_fixtures.py (PLR0911); shrink ruff-baseline; update MANIFEST sha lines of changed generators (owner waiver).
+- 2026-12-03T09:38:37Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-0df14ce7ce9e413d9dac57e329fe71f2.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py.
