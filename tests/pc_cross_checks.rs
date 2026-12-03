@@ -15,23 +15,27 @@ use std::time::Instant;
 // Both findings, including failing inputs, are recorded in the worker notes.
 fn grid<T: Float>(mut check: impl FnMut(Encounter<T>)) {
     for aspect in [1_u16, 10, 100, 10_000] {
-        for rho in [-T::HALF, T::ZERO, T::HALF] {
-            for (a, b) in [
-                (T::ZERO, T::ZERO),
-                (T::ONE, T::HALF),
-                (-T::ONE, T::HALF),
-                (T::TWO, -T::HALF),
-                (T::HALF, T::ONE + T::HALF),
-            ] {
-                let major = T::from(aspect);
-                check(Encounter {
-                    xm: a * major.sqrt(),
-                    zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
-                    sxx: major,
-                    sxz: rho * major.sqrt(),
-                    szz: T::ONE,
-                });
-            }
+        grid_aspect(aspect, &mut check);
+    }
+}
+
+fn grid_aspect<T: Float>(aspect: u16, mut check: impl FnMut(Encounter<T>)) {
+    for rho in [-T::HALF, T::ZERO, T::HALF] {
+        for (a, b) in [
+            (T::ZERO, T::ZERO),
+            (T::ONE, T::HALF),
+            (-T::ONE, T::HALF),
+            (T::TWO, -T::HALF),
+            (T::HALF, T::ONE + T::HALF),
+        ] {
+            let major = T::from(aspect);
+            check(Encounter {
+                xm: a * major.sqrt(),
+                zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
+                sxx: major,
+                sxz: rho * major.sqrt(),
+                szz: T::ONE,
+            });
         }
     }
 }
@@ -127,8 +131,10 @@ fn radius_monotonicity<T: Float>() {
 // the disk is inside the square of half side r. Equal-area half side is between.
 // Given those inclusions, both masses lie between the two product masses,
 // within 512 eps times their sum for rotation, normal mass and quadrature.
-fn square_sandwich<T: Float>() {
-    grid::<T>(|e| {
+// Keep each timed test to one aspect ratio so emulation and concurrent tests
+// do not charge the entire 480-case grid to a single five-second budget.
+fn square_sandwich<T: Float>(aspect: u16) {
+    grid_aspect::<T>(aspect, |e| {
         let axes = principal_2d(e.sxx, e.sxz, e.szz).unwrap();
         let (cos, sin) = (axes.angle.cos(), axes.angle.sin());
         let sx = axes.var_major.sqrt();
@@ -357,7 +363,19 @@ macro_rules! checks {
             }
             #[test]
             fn square_bounds() {
-                timed(square_sandwich::<$float>);
+                timed(|| square_sandwich::<$float>(1));
+            }
+            #[test]
+            fn square_bounds_aspect_10() {
+                timed(|| square_sandwich::<$float>(10));
+            }
+            #[test]
+            fn square_bounds_aspect_100() {
+                timed(|| square_sandwich::<$float>(100));
+            }
+            #[test]
+            fn square_bounds_aspect_10_000() {
+                timed(|| square_sandwich::<$float>(10_000));
             }
             #[test]
             fn maximum() {
