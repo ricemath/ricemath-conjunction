@@ -57,7 +57,11 @@ def test_rust_bits(name: str) -> None:
             _require(caught.value.name == ("" if field == "-" else field), case)
             continue
         result = getattr(rc, name)(*args)
-        actual = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        actual = (
+            dataclasses.astuple(result)
+            if dataclasses.is_dataclass(result) and not isinstance(result, type)
+            else (result,)
+        )
         # Hex bits come from one Rust core run, never from the binding under test.
         # Rust widens f32 to f64 for the TSV; compare f32 via struct.pack("<f", v).
         fmt = "<f" if f32 else "<d"
@@ -118,15 +122,18 @@ def test_error_details(name: str, args: tuple, error: type, *, f32: bool) -> Non
 def test_public_stubs() -> None:
     """Given exports, when inspecting the stub, then names and parameters match."""
     tree = ast.parse((ROOT / "python/ricemath_conjunction/__init__.pyi").read_text())
-    names = {
-        node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
-    }
-    names.update({node.target.id: node for node in tree.body if isinstance(node, ast.AnnAssign)})
-    _require(set(rc.__all__) <= names.keys())
+    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
+    names.update(
+        node.target.id
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    )
+    _require(set(rc.__all__) <= names | functions.keys())
     for name in FUNCTIONS:
         _require(
             list(inspect.signature(getattr(rc, name)).parameters)
-            == [arg.arg for arg in names[name].args.args],
+            == [arg.arg for arg in functions[name].args.args],
         )
 
 

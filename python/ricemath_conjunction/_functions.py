@@ -5,6 +5,10 @@ import ctypes
 import dataclasses
 import inspect
 from collections.abc import Callable
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
@@ -25,14 +29,18 @@ _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 
 def _to_c(kind: str, value: object, *, f32: bool) -> object:
     if kind == "value":
-        return float(value)
-    items = dataclasses.astuple(value) if dataclasses.is_dataclass(value) else tuple(value)
+        return float(cast("float", value))
+    items = (
+        dataclasses.astuple(value)
+        if dataclasses.is_dataclass(value) and not isinstance(value, type)
+        else tuple(cast("Iterable[object]", value))
+    )
     return ctypes.byref(CTYPES[kind, f32](*items))
 
 
 def _from_c(kind: str, out: object) -> object:
     if kind == "value":
-        return float(out.value)
+        return float(getattr(out, "value"))
     values = [
         tuple(float(x) for x in getattr(out, n)) if k else float(getattr(out, n))
         for n, k in STRUCTS[kind]
