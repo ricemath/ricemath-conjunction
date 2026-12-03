@@ -6,6 +6,7 @@ use ricemath_conjunction::{
     Cov3, Encounter, Float, Frame, State, encounter_frame, encounter_plane, normal_centred,
     pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, pc_small_radius, principal_2d,
 };
+use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 
 // The Cholesky coordinates give d^2 = a^2 + b^2 <= 5. Variance ratios reach
@@ -15,27 +16,23 @@ use std::time::Instant;
 // Both findings, including failing inputs, are recorded in the worker notes.
 fn grid<T: Float>(mut check: impl FnMut(Encounter<T>)) {
     for aspect in [1_u16, 10, 100, 10_000] {
-        grid_aspect(aspect, &mut check);
-    }
-}
-
-fn grid_aspect<T: Float>(aspect: u16, mut check: impl FnMut(Encounter<T>)) {
-    for rho in [-T::HALF, T::ZERO, T::HALF] {
-        for (a, b) in [
-            (T::ZERO, T::ZERO),
-            (T::ONE, T::HALF),
-            (-T::ONE, T::HALF),
-            (T::TWO, -T::HALF),
-            (T::HALF, T::ONE + T::HALF),
-        ] {
-            let major = T::from(aspect);
-            check(Encounter {
-                xm: a * major.sqrt(),
-                zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
-                sxx: major,
-                sxz: rho * major.sqrt(),
-                szz: T::ONE,
-            });
+        for rho in [-T::HALF, T::ZERO, T::HALF] {
+            for (a, b) in [
+                (T::ZERO, T::ZERO),
+                (T::ONE, T::HALF),
+                (-T::ONE, T::HALF),
+                (T::TWO, -T::HALF),
+                (T::HALF, T::ONE + T::HALF),
+            ] {
+                let major = T::from(aspect);
+                check(Encounter {
+                    xm: a * major.sqrt(),
+                    zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
+                    sxx: major,
+                    sxz: rho * major.sqrt(),
+                    szz: T::ONE,
+                });
+            }
         }
     }
 }
@@ -131,10 +128,8 @@ fn radius_monotonicity<T: Float>() {
 // the disk is inside the square of half side r. Equal-area half side is between.
 // Given those inclusions, both masses lie between the two product masses,
 // within 512 eps times their sum for rotation, normal mass and quadrature.
-// Keep each timed test to one aspect ratio so emulation and concurrent tests
-// do not charge the entire 480-case grid to a single five-second budget.
-fn square_sandwich<T: Float>(aspect: u16) {
-    grid_aspect::<T>(aspect, |e| {
+fn square_sandwich<T: Float>() {
+    grid::<T>(|e| {
         let axes = principal_2d(e.sxx, e.sxz, e.szz).unwrap();
         let (cos, sin) = (axes.angle.cos(), axes.angle.sin());
         let sx = axes.var_major.sqrt();
@@ -340,15 +335,20 @@ fn quantile_round_trips<T: Float>() {
     }
 }
 
+// Serialize the timed workloads so concurrent checks do not consume each
+// other's wall-clock budget, especially under emulation. Wait before timing.
+fn timed(check: impl FnOnce()) {
+    static LOCK: Mutex<()> = Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    let start = Instant::now();
+    check();
+    assert!(start.elapsed() < Duration::from_secs(5));
+}
+
 macro_rules! checks {
     ($module:ident, $float:ty) => {
         mod $module {
             use super::*;
-            fn timed(check: impl FnOnce()) {
-                let start = Instant::now();
-                check();
-                assert!(start.elapsed() < Duration::from_secs(5));
-            }
             #[test]
             fn chan_and_foster() {
                 timed(isotropic_agreement::<$float>);
@@ -363,19 +363,7 @@ macro_rules! checks {
             }
             #[test]
             fn square_bounds() {
-                timed(|| square_sandwich::<$float>(1));
-            }
-            #[test]
-            fn square_bounds_aspect_10() {
-                timed(|| square_sandwich::<$float>(10));
-            }
-            #[test]
-            fn square_bounds_aspect_100() {
-                timed(|| square_sandwich::<$float>(100));
-            }
-            #[test]
-            fn square_bounds_aspect_10_000() {
-                timed(|| square_sandwich::<$float>(10_000));
+                timed(square_sandwich::<$float>);
             }
             #[test]
             fn maximum() {
