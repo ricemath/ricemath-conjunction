@@ -170,3 +170,34 @@ fn normal_short_interval_does_not_stop_at_a_nearly_zero_coefficient() {
     let actual = normal_centred(centre, half).unwrap();
     assert!((actual - expected).abs() <= 16.0 * f64::EPSILON * expected);
 }
+
+/// Given exactly representable thresholds near zero, when their independent
+/// erfc tails are inverted, then the returned thresholds retain their bits.
+#[test]
+fn upper_quantile_preserves_near_midpoint_thresholds() {
+    for x in [17.0_f64 / 1024.0, 51.0 / 1024.0] {
+        let q = libm::erfc(x * core::f64::consts::FRAC_1_SQRT_2) * 0.5;
+        let actual = ricemath_conjunction::normal::normal_upper_quantile(q).unwrap();
+        assert_eq!(actual.to_bits(), x.to_bits());
+    }
+}
+
+/// Given quarter tails, when the f32 quantile is computed, then it rounds to
+/// the root independently bracketed in f64 using the erfc definition.
+#[test]
+fn upper_quantile_quarter_tail_rounds_to_the_nearest_f32() {
+    let (mut low, mut high) = (0.0_f64, 1.0_f64);
+    for _ in 0..64 {
+        let middle = (low + high) * 0.5;
+        if libm::erfc(middle * core::f64::consts::FRAC_1_SQRT_2) * 0.5 > 0.25 {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    let expected: f32 = ((low + high) * 0.5).to_string().parse().unwrap();
+    for (q, want) in [(0.25_f32, expected), (0.75, -expected)] {
+        let actual = ricemath_conjunction::normal::normal_upper_quantile(q).unwrap();
+        assert_eq!(actual.to_bits(), want.to_bits());
+    }
+}
