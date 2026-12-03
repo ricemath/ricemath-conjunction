@@ -11,7 +11,58 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 | 1 | module `wasm/`, 30 function calls, this document | done |
 | 2 | JavaScript wrapper | done |
 | 3 | gate step: types check and fixture replay | done |
-| 4 | document and example | not written |
+| 4 | document and example | done |
+
+## Build
+
+From the repository root, build the private module with the installed Rust target. Installing the target
+is an owner step, performed separately when needed:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build offline with the locked dependencies:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_conjunction_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 and the ES module wrapper directly from this checkout; no package install is needed.
+`load` accepts module bytes or a compiled `WebAssembly.Module`, so read the file before calling it:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/conjunction.js';
+
+const m = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm',
+));
+console.log(m.f64.normalInterval(-1, 1));
+```
+
+Choose `m.f64` or `m.f32` for each call. Named members accept the records described below and return
+numbers, arrays, or frozen records. Catch `ConjunctionError` to inspect `status`, `code`, `input`, and
+`reason`; the runnable example below shows this.
+
+## Rules
+
+- Use one module instance per thread and serialize calls to it. Argument, result, and error storage
+  belongs to that instance; calls are not re-entrant.
+- The module import list is empty: `WebAssembly.Module.imports(module)` returns `[]`. The wrapper
+  instantiates it with `{}` and requires no WASI, wasm-bindgen, network, or host math imports.
+- JavaScript numbers and ABI lists are f64. The `f32` members round every input to f32 with round to
+  nearest, ties to even, and return exact f32 results represented as JavaScript numbers.
+- An argument list holds at most 16,777,216 values. A larger list gives `bad_call` (status 100).
+  Wrong argument counts and unknown function names also give `bad_call`.
+- A panic traps and appears in JavaScript as `WebAssembly.RuntimeError`; it is not a
+  `ConjunctionError`. Core input and numerical errors use the status and detail fields instead.
+- The package `@ricemath/conjunction` is private and not published. Use the local wrapper and module.
 
 ## Module ABI
 
@@ -195,3 +246,25 @@ compares `Functions` members with both precision objects, and requires a private
 dependencies. Success prints `types check:` with the export and member counts.
 Both scripts accept the wasm path as their first argument; replay accepts the native TSV path second.
 The defaults are `target/wasm/ricemath_conjunction_wasm.wasm` and `target/wasm/fixture_results.tsv`.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) prints five members from different modules, including
+an f32 call, then an invalid-radius error with its status, code, input, and reason. All printed numbers
+come from the module. From the repository root, run it with the built module path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm
+```
+
+The gate runs the same example against its copied module and compares every line with this block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+closestApproach: {"t":3,"miss":4,"speed":1}
+principal2d: {"var_major":4,"var_minor":1,"angle":0}
+normalInterval: 0.682689492137086
+pcFoster: 0.04755089469812954
+encounterDuration (f32): 4
+error: 513 invalid_input r must be finite and greater than 0
+```

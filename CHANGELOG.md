@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private, unpublished WebAssembly module and JavaScript wrapper: 30 functions in f64 and f32, fixture replay, and a gate-checked Node example in `docs/wasm.md`.
+
 - C library `capi/` (static and shared, 17 functions in f64 and f32, stateless status codes and caller-owned error details; generated header `capi/include/ricemath_conjunction.h`; not published).
 
 ## 0.1.0 (not yet published)
