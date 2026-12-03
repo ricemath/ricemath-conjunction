@@ -9,7 +9,7 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | module `wasm/`, 30 function calls, this document | done |
-| 2 | JavaScript wrapper | not written |
+| 2 | JavaScript wrapper | done |
 | 3 | gate step: types check and fixture replay | not written |
 | 4 | document and example | not written |
 
@@ -52,35 +52,108 @@ Function numbers: 0 to 16 follow the export lines of `capi/src/lib.rs`. Numbers 
 functions that have no C export yet; they are in the order of the rows of this chain and call the Rust core
 directly. A later C row adds the missing C exports at the end in the same order.
 
-| No. | Function | Arguments | Result |
-| --- | --- | --- | --- |
-| 0 | `closest_approach` | s1 (6), s2 (6) | t, miss, speed |
-| 1 | `encounter_frame` | s1, s2 | frame (9) |
-| 2 | `rtn_frame` | s | frame (9) |
-| 3 | `cov_rtn_to_inertial` | s, c (6) | cov (6) |
-| 4 | `cov_inertial_to_rtn` | s, c | cov (6) |
-| 5 | `encounter_plane` | s1, s2, c1, c2 | encounter (5) |
-| 6 | `principal_2d` | sxx, sxy, syy | var_major, var_minor, angle |
-| 7 | `mahalanobis_2d` | e (5) | value |
-| 8 | `pc_small_radius` | e, r | value |
-| 9 | `normal_interval` | lo, hi | value |
-| 10 | `normal_centred` | centre, half | value |
-| 11 | `pc_foster` | e, r | value |
-| 12 | `pc_chan` | e, r | value |
-| 13 | `pc_equal_area_square` | e, r | value |
-| 14 | `pc_max_small_radius` | e, r | pc, k |
-| 15 | `apsis_gap` | a1, e1, a2, e2 | value |
-| 16 | `encounter_duration` | miss, speed, d | value |
-| 17 | `pc_orientation_bounds` | e, r | 2 values |
-| 18 | `pc_max_major_axis` | e, r | pc, k |
-| 19 | `pc_max_orientation_scale` | e, r | pc, k |
-| 20 | `pc_small_radius_scaled` | e, r, k | value |
-| 21 | `pc_dilution_scales` | e, r, threshold | 2 values |
-| 22 | `normal_upper_tail` | x | value |
-| 23 | `normal_upper_quantile` | q | value |
-| 24 | `normal_quantile` | p | value |
-| 25 | `ellipsoid_entry_exit` | dr (3), dv (3), axes (3) | 2 values |
-| 26 | `ellipsoid_duration` | dr, dv, axes | value |
-| 27 | `encounter_plane_rtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
-| 28 | `relative_state_rtn` | s1, s2 | state (6) |
-| 29 | `miss_vector_rtn` | s1, s2 | 3 values |
+| No. | Function | JavaScript member | Arguments | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `closest_approach` | `closestApproach` | s1 (6), s2 (6) | t, miss, speed |
+| 1 | `encounter_frame` | `encounterFrame` | s1, s2 | frame (9) |
+| 2 | `rtn_frame` | `rtnFrame` | s | frame (9) |
+| 3 | `cov_rtn_to_inertial` | `covRtnToInertial` | s, c (6) | cov (6) |
+| 4 | `cov_inertial_to_rtn` | `covInertialToRtn` | s, c | cov (6) |
+| 5 | `encounter_plane` | `encounterPlane` | s1, s2, c1, c2 | encounter (5) |
+| 6 | `principal_2d` | `principal2d` | sxx, sxy, syy | var_major, var_minor, angle |
+| 7 | `mahalanobis_2d` | `mahalanobis2d` | e (5) | value |
+| 8 | `pc_small_radius` | `pcSmallRadius` | e, r | value |
+| 9 | `normal_interval` | `normalInterval` | lo, hi | value |
+| 10 | `normal_centred` | `normalCentred` | centre, half | value |
+| 11 | `pc_foster` | `pcFoster` | e, r | value |
+| 12 | `pc_chan` | `pcChan` | e, r | value |
+| 13 | `pc_equal_area_square` | `pcEqualAreaSquare` | e, r | value |
+| 14 | `pc_max_small_radius` | `pcMaxSmallRadius` | e, r | pc, k |
+| 15 | `apsis_gap` | `apsisGap` | a1, e1, a2, e2 | value |
+| 16 | `encounter_duration` | `encounterDuration` | miss, speed, d | value |
+| 17 | `pc_orientation_bounds` | `pcOrientationBounds` | e, r | 2 values |
+| 18 | `pc_max_major_axis` | `pcMaxMajorAxis` | e, r | pc, k |
+| 19 | `pc_max_orientation_scale` | `pcMaxOrientationScale` | e, r | pc, k |
+| 20 | `pc_small_radius_scaled` | `pcSmallRadiusScaled` | e, r, k | value |
+| 21 | `pc_dilution_scales` | `pcDilutionScales` | e, r, threshold | 2 values |
+| 22 | `normal_upper_tail` | `normalUpperTail` | x | value |
+| 23 | `normal_upper_quantile` | `normalUpperQuantile` | q | value |
+| 24 | `normal_quantile` | `normalQuantile` | p | value |
+| 25 | `ellipsoid_entry_exit` | `ellipsoidEntryExit` | dr (3), dv (3), axes (3) | 2 values |
+| 26 | `ellipsoid_duration` | `ellipsoidDuration` | dr, dv, axes | value |
+| 27 | `encounter_plane_rtn` | `encounterPlaneRtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
+| 28 | `relative_state_rtn` | `relativeStateRtn` | s1, s2 | state (6) |
+| 29 | `miss_vector_rtn` | `missVectorRtn` | s1, s2 | 3 values |
+
+## JavaScript wrapper
+
+The files are `wasm/js/conjunction.js` (ES module, JSDoc types, no import), `wasm/js/conjunction.d.ts`
+(hand-written declarations) and `wasm/js/package.json` (`@ricemath/conjunction`, private). The wrapper
+computes nothing: every number comes from the module.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `STATUS` | frozen object: the C kinds (`OK` 0 to `UNKNOWN_ERROR` 6) and `BAD_CALL: 100` |
+| `ConjunctionError` | error class with `status` (full code), `code` (status name), `input` (the `field` of the detail struct) and `reason` |
+| `load(source)` | `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives a promise of an object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
+
+A function number is found by its name in `functionNames`; the wrapper has no table of numbers. `f64` and
+`f32` each have `call(name, args)` and one camelCase member per function. `call` takes a name and a
+list of arguments (numbers, lists or records), gives the list of result values, and throws
+`ConjunctionError` for a status other than 0. An unknown name throws status 100 and calls nothing. Views of
+the memory are made again after each export call, because the memory can grow.
+
+A member takes the arguments of the table of function numbers above, in order. A `State` is `{ r, v }`
+(3-vectors), a `Cov3` is `{ xx, xy, xz, yy, yz, zz }`, an `Encounter` is `{ xm, zm, sxx, sxz, szz }`. A
+member gives a number, a list, or a frozen object with the field names of the Rust struct (`closestApproach`
+gives `{ t, miss, speed }`; a frame gives `{ x, y, z }`). The member name is the function name in camelCase
+(`pc_foster` is `pcFoster`, `principal_2d` is `principal2d`); the member, function name, argument names and result kind are listed in one table in the source.
+`Functions` in the declarations lists these 30 members and `call`, exactly the keys of either precision.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, ConjunctionError } from './wasm/js/conjunction.js';
+
+const m = await load(readFileSync('ricemath_conjunction_wasm.wasm'));
+console.log(m.f64.normalQuantile(0.975));
+try {
+  m.f64.pcFoster({ xm: 1, zm: 1, sxx: 1, sxz: 0, szz: 1 }, -1);
+} catch (e) {
+  if (e instanceof ConjunctionError) console.log(e.status, e.code, e.input);
+}
+```
+
+### Wrapper checks
+
+From the repository root, build with the command above, then run these Node 22 checks. They compare
+wrapper results with raw module calls and check errors and declaration parity; no package install is needed.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, STATUS, ConjunctionError } from './wasm/js/conjunction.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm'));
+for (const api of [m.f64, m.f32]) {
+  assert.equal(api.normalInterval(-1, 1), api.call('normal_interval', [-1, 1])[0]);
+  const p = api.principal2d(4, 0, 1);
+  assert.deepEqual(Object.values(p), api.call('principal_2d', [4, 0, 1]));
+  assert.ok(Object.isFrozen(p));
+  assert.throws(() => api.normalQuantile(-1), e => e instanceof ConjunctionError &&
+    e.status === 257 && e.code === 'invalid_input' && e.input === 'p' && !!e.reason);
+  assert.throws(() => api.call('unknown', []), e => e instanceof ConjunctionError &&
+    e.status === STATUS.BAD_CALL);
+  m.exports.memory.grow(1);
+  assert.equal(api.normalUpperTail(1), api.call('normal_upper_tail', [1])[0]);
+}
+const declarations = readFileSync('wasm/js/conjunction.d.ts', 'utf8');
+const body = declarations.match(/export interface Functions \{([^}]+)\}/s)[1];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+console.log(m.f64.normalInterval(-1, 1), m.f64.principal2d(4, 0, 1));
+console.log('PASS: calls, errors, declaration parity, both precisions, memory growth');
+JS
+nice -n 10 tools/gate.sh
+```
