@@ -2,3 +2,5 @@ Continue the retained WebAssembly implementation and resolve the review's Clippy
 Read the repository plan and rules before editing; preserve existing ABI and acceptance tests.
 Split the oversized test into focused helpers or tests without lint exceptions.
 Run the WebAssembly tests and the declared project gate, and record their outcomes.
+Reproduced Clippy's cases() failure (143/80 lines); split its unchanged cases into geometry, probability, and normal/screen helpers. Focused tests and Clippy are running next.
+All seven focused unit tests passed (0.00 s), and focused Clippy passed without exceptions. The release wasm build passed; Node confirmed imports [] and module size 237391 bytes. The full gate is running.
