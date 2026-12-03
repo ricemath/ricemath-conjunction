@@ -1,4 +1,5 @@
-"""Types of the public names."""
+# Copyright (c) 2026 Kevin J. Rice
+# Types of the public names.
 
 from dataclasses import dataclass
 from enum import IntEnum

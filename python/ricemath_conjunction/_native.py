@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Load the C library and describe its structs and prototypes with ctypes."""
 
 import ctypes
@@ -107,7 +108,7 @@ def load() -> ctypes.CDLL:
     default = _library_path()
     path = Path(given) if given else default
     if not path.is_file():
-        message = f"C library not found: set {ENV} to its path, or build it at {default}"
+        message = f"C library not found: {ENV}={given!r}; default: {default}"
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     for name, inputs, result in PROTOTYPES:
