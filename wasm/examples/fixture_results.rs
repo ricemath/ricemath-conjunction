@@ -5,7 +5,11 @@ use std::io::{self, Write};
 type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 
 fn bits(values: &[f64]) -> String {
-    values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(" ")
+    values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn emit<T: Num>(
@@ -16,17 +20,27 @@ fn emit<T: Num>(
     expected: &str,
     precision: &str,
 ) -> Result<()> {
-    let function = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes())
+    let function = FUNCTION_NAMES
+        .iter()
+        .position(|n| n.to_bytes() == name.as_bytes())
         .ok_or_else(|| format!("unknown fixture function {name}"))?;
-    let args = input.split_whitespace().map(str::parse::<f64>).collect::<core::result::Result<Vec<_>, _>>()?;
+    let args = input
+        .split_whitespace()
+        .map(str::parse::<f64>)
+        .collect::<core::result::Result<Vec<_>, _>>()?;
     let mut values = Vec::new();
     let (status, field, actual) = match call::<T>(u32::try_from(function)?, &args, &mut values) {
         Ok(()) => (0, String::new(), "-".to_owned()),
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}").into()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
-            let field = String::from_utf8(d.field.iter().take_while(|&&c| c != 0)
-                .map(|c| u8::from_ne_bytes(c.to_ne_bytes())).collect())?;
+            let field = String::from_utf8(
+                d.field
+                    .iter()
+                    .take_while(|&&c| c != 0)
+                    .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
+                    .collect(),
+            )?;
             let actual = match d.code % 256 {
                 1 => format!("InvalidInput:{field}"),
                 2 => "NoValue".to_owned(),
@@ -40,11 +54,21 @@ fn emit<T: Num>(
         return Err(format!("{case}: expected {expected}, got {actual}").into());
     }
     let field = if field.is_empty() { "-" } else { &field };
-    writeln!(out, "R\t{precision}\t{function}\t{case}\t{}\t{}\t{status}\t{field}", bits(&args), bits(&values))?;
+    writeln!(
+        out,
+        "R\t{precision}\t{function}\t{case}\t{}\t{}\t{status}\t{field}",
+        bits(&args),
+        bits(&values)
+    )?;
     Ok(())
 }
 
-fn replay<T: Num>(out: &mut impl Write, source: &str, text: &str, precision: &str) -> Result<usize> {
+fn replay<T: Num>(
+    out: &mut impl Write,
+    source: &str,
+    text: &str,
+    precision: &str,
+) -> Result<usize> {
     let mut count = 0;
     for (line_number, line) in text.lines().enumerate() {
         if line.is_empty() || line.starts_with('#') || line.starts_with("function\t") {
@@ -56,20 +80,35 @@ fn replay<T: Num>(out: &mut impl Write, source: &str, text: &str, precision: &st
             for (i, cell) in cases.iter().enumerate() {
                 let mut parts = cell.split('|');
                 let input = parts.next().ok_or("missing arguments")?;
-                let errors = parts.map(|p| p.split_whitespace().next().ok_or("missing error"))
+                let errors = parts
+                    .map(|p| p.split_whitespace().next().ok_or("missing error"))
                     .collect::<core::result::Result<Vec<_>, _>>()?;
                 let expected = *errors.first().ok_or("missing results")?;
                 if !errors.iter().all(|e| *e == expected) {
                     return Err("inconsistent ellipsoid errors".into());
                 }
-                emit::<T>(out, name, &format!("{source}:{}:{i}", line_number + 1), input, expected, precision)?;
+                emit::<T>(
+                    out,
+                    name,
+                    &format!("{source}:{}:{i}", line_number + 1),
+                    input,
+                    expected,
+                    precision,
+                )?;
                 count += 1;
             }
         } else {
             let [name, variant, input, error, _, _, _, _] = columns.as_slice() else {
                 return Err(format!("{source}: malformed fixture row").into());
             };
-            emit::<T>(out, name, &format!("{source}:{}:{variant}", line_number + 1), input, error, precision)?;
+            emit::<T>(
+                out,
+                name,
+                &format!("{source}:{}:{variant}", line_number + 1),
+                input,
+                error,
+                precision,
+            )?;
             count += 1;
         }
     }
