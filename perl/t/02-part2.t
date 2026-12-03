@@ -5,6 +5,39 @@ use Test2::V0;
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
 
+# Given a missing override, When loading, Then both search places are named.
+{
+    local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
+    my $error = dies { Math::RiceMath::Conjunction::FFI::library() };
+    isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
+    like( "$error", qr/\Q$ENV{RICEMATH_CONJUNCTION_LIB}\E/xms,          'override in message' );
+    like( "$error", qr{target/release/libricemath_conjunction_capi}xms, 'default in message' );
+}
+
+# Given numeric validity bits, When constructing an error, Then only marked numbers survive.
+for my $bit ( 0, 1, 2, 4, 8, 16, 31 ) {
+    my $detail = Math::RiceMath::Conjunction::FFI::Detail->new(
+        code           => 513,
+        set            => $bit,
+        expected       => 7,
+        found          => 8,
+        index          => 9,
+        expected_value => 0.5,
+        found_value    => 0.25,
+        field          => 'r',
+        reason         => 'invalid'
+    );
+    my $error = dies { Math::RiceMath::Conjunction::Error->from_detail($detail) };
+    is( [   $error->expected,       $error->found, $error->index,
+            $error->expected_value, $error->found_value
+        ],
+        [   map { $bit & $_->[0] ? $_->[1] : undef }
+                ( [ 1, 7 ], [ 2, 8 ], [ 4, 9 ], [ 8, 0.5 ], [ 16, 0.25 ] )
+        ],
+        'numeric validity bits'
+    );
+}
+
 # Given the gate's Rust-core run, When Perl replays it, Then every result has identical bits.
 # References come from one native Rust fixture_results run, never typed fixture values.
 my @names = qw(closest_approach encounter_frame rtn_frame cov_rtn_to_inertial
