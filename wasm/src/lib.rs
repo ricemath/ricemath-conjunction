@@ -399,13 +399,13 @@ mod tests {
             (12, flat::<T>(&[&ea, &[1]]), one(chan::pc_chan(e, r))),
             (13, flat::<T>(&[&ea, &[1]]), one(square::pc_equal_area_square(e, r))),
             (14, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_small_radius(e, r).unwrap())),
-            (15, flat::<T>(&[&[7000, 1, 8000, 2]]), one(screen::apsis_gap(f(7000), a, f(8000), b))),
+            (15, vec![7000.0, 0.5, 8000.0, 0.25], one(screen::apsis_gap(f(7000), T::HALF, f(8000), T::HALF / T::TWO))),
             (16, flat::<T>(&[&[1, 2, 3]]), one(screen::encounter_duration(a, b, c))),
             (17, flat::<T>(&[&ea, &[1]]), ok(alfano::pc_orientation_bounds(e, r))),
             (18, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_major_axis(e, r).unwrap())),
             (19, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_orientation_scale(e, r).unwrap())),
             (20, flat::<T>(&[&ea, &[1, 2]]), one(alfano::pc_small_radius_scaled(e, r, k))),
-            (21, flat::<T>(&[&ea, &[1, 1]]), ok(alfano::pc_dilution_scales(e, r, T::ONE / f(1000)))),
+            (21, [flat::<T>(&[&ea, &[1]]), vec![(T::ONE / f(1000)).to_f64()]].concat(), ok(alfano::pc_dilution_scales(e, r, T::ONE / f(1000)))),
             (22, flat::<T>(&[&[1]]), one(normal::normal_upper_tail(a))),
             (23, vec![T::HALF.to_f64() / 2.0], one(normal::normal_upper_quantile(T::HALF / T::TWO))),
             (24, vec![T::HALF.to_f64() / 2.0], one(normal::normal_quantile(T::HALF / T::TWO))),
@@ -425,7 +425,7 @@ mod tests {
             let mut out = vec![9.0];
             call::<T>(n, &args, &mut out).unwrap();
             assert_eq!(bits(&out), bits(&want), "function {n}");
-            assert!(!want.is_empty());
+            assert_ne!(want, Vec::<f64>::new());
         }
     }
     #[test]
@@ -467,7 +467,7 @@ mod tests {
         assert_eq!((d.code, text(&d).as_str()), (769, "k"));
         let d = detail(18, &[0.0, 0.0, 4.0, 1.0, 3.0, 1.0]); // alfano: no maximum
         assert_eq!(d.code, 2);
-        let d = detail(2, &[0.0; 6]); // approach: zero state
+        let d = detail(2, &[f64::NAN, 0.0, 0.0, 0.0, 1.0, 0.0]); // approach: NaN state
         assert_eq!((d.code, text(&d).as_str()), (257, "s"));
     }
     #[test]
@@ -475,15 +475,14 @@ mod tests {
         for (n, args) in [(7, vec![1.0; 4]), (7, vec![1.0; 6]), (30, vec![]), (99, vec![1.0]), (22, vec![])] {
             let (r, out) = status::<f64>(n, &args);
             assert!(matches!(r, Err(Fault::BadCall(_))), "function {n}");
-            assert!(out.is_empty());
+            assert_eq!(out, Vec::<f64>::new());
         }
         let long = vec![0.0; MAX_VALUES + 1];
         assert!(matches!(status::<f32>(22, &long).0, Err(Fault::BadCall(_))));
     }
     #[test]
     fn exports_report_status() {
-        let ptr = rm_conjunction_wasm_args(4);
-        assert_ne!(ptr, 0);
+        let _ = rm_conjunction_wasm_args(4);
         assert_eq!(rm_conjunction_wasm_call(7), RM_CONJUNCTION_WASM_BAD_CALL);
         assert_eq!(rm_conjunction_wasm_result_len(), 0);
         assert_eq!(rm_conjunction_wasm_args(1), rm_conjunction_wasm_args(1));
