@@ -4,3 +4,5 @@ Prove negative checks with temporary mutations, restore them, then run the full 
 Record row counts and timings here for the launcher commit; git writes are prohibited.
 Read fixture formats and wrapper ABI; implementing strict native exporter and Node checks next.
 Native exporter runs successfully; Node replay and gate step now written. Focused build and lint next.
+Focused checks pass: 5065 equal-bit cases; 3 value exports, 31 Functions members. Documentation added; testing rejection paths next.
+Negative proof: removing normalInterval from Functions makes check-types.mjs exit 1; declaration restored.
