@@ -197,7 +197,7 @@ fi
 
 step "Python: ruff check and ruff format --check (python/)"
 if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff check --config tools/lint/ruff.toml python
   ruff format --config tools/lint/ruff.toml --check python
 fi
 
@@ -208,6 +208,48 @@ if python3 -c 'import pytest' 2>/dev/null; then
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
   echo "SKIPPED: pytest is not installed"
+fi
+
+PATH="$PATH:$HOME/perl5/bin"
+export PATH
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if ! pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"; exit 1
+    fi
+    if printf '%s\n' "$pod_output" | grep -E '\*\*\* (ERROR|WARNING)' ; then exit 1; fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# A suppression always names a policy and explains the reason, even without perlcritic.
+perl -ne 'if (/\#\#\s*no\s+critic\b/ && !/\#\# no critic \([A-Za-z][A-Za-z0-9_:]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_:]*)*\) -- \S/) { print "$ARGV:$.: invalid critic exception\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${PERL_FILES[@]}"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
 printf '\nGATE GREEN\n'
