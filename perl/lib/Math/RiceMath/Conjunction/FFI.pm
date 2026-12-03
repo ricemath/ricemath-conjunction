@@ -40,6 +40,60 @@ use Math::RiceMath::Conjunction::Error;
     use FFI::Platypus::Record;
     record_layout_1( float => 'lo', float => 'hi' );
 
+    package Math::RiceMath::Conjunction::FFI::State;          ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( 'double[3]' => 'r', 'double[3]' => 'v' );
+
+    package Math::RiceMath::Conjunction::FFI::State32;        ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( 'float[3]' => 'r', 'float[3]' => 'v' );
+
+    package Math::RiceMath::Conjunction::FFI::Cov3;           ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1(
+        double => 'xx',
+        double => 'xy',
+        double => 'xz',
+        double => 'yy',
+        double => 'yz',
+        double => 'zz'
+    );
+
+    package Math::RiceMath::Conjunction::FFI::Cov332;         ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1(
+        float => 'xx',
+        float => 'xy',
+        float => 'xz',
+        float => 'yy',
+        float => 'yz',
+        float => 'zz'
+    );
+
+    package Math::RiceMath::Conjunction::FFI::Approach;       ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( double => 't', double => 'miss', double => 'speed' );
+
+    package Math::RiceMath::Conjunction::FFI::Approach32;     ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( float => 't', float => 'miss', float => 'speed' );
+
+    package Math::RiceMath::Conjunction::FFI::Frame;          ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( 'double[3]' => 'x', 'double[3]' => 'y', 'double[3]' => 'z' );
+
+    package Math::RiceMath::Conjunction::FFI::Frame32;        ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( 'float[3]' => 'x', 'float[3]' => 'y', 'float[3]' => 'z' );
+
+    package Math::RiceMath::Conjunction::FFI::Vec3;           ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( double => 'x', double => 'y', double => 'z' );
+
+    package Math::RiceMath::Conjunction::FFI::Vec332;         ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1( float => 'x', float => 'y', float => 'z' );
+
     package Math::RiceMath::Conjunction::FFI::Detail;         ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
     use FFI::Platypus::Record;
     record_layout_1(
@@ -76,36 +130,61 @@ sub library {
     return $ffi;
 }
 
+my %fields = (
+    Encounter => [qw(xm zm sxx sxz szz)],
+    Principal => [qw(var_major var_minor angle)],
+    Maximum   => [qw(pc k)],
+    Pair      => [qw(lo hi)],
+    State     => [qw(r v)],
+    Cov3      => [qw(xx xy xz yy yz zz)],
+    Approach  => [qw(t miss speed)],
+    Frame     => [qw(x y z)],
+    Vec3      => [qw(x y z)],
+);
+my %input_type = ( e => 'Encounter', map { $_ => 'State' } qw(s s1 s2) );
+$input_type{$_} = 'Cov3' for qw(c c1 c2 c1_rtn c2_rtn);
+$input_type{$_} = 'Vec3' for qw(dr dv axes);
+
+sub input_record {
+    my ( $class, $value, $type ) = @_;
+    return $class->new( %{$value} )         if $type ne 'Vec3';
+    croak 'A vector expects three elements' if ref $value ne 'ARRAY' || @{$value} != 3;
+    my %vector;
+    @vector{qw(x y z)} = @{$value};
+    return $class->new(%vector);
+}
+
 sub wrapper {
     my ( $name, $c_name, $args, $result, $narrow ) = @_;
     my $scalar       = $narrow ? 'float' : 'double';
     my $suffix       = $narrow ? '32'    : q{};
     my $prefix       = __PACKAGE__ . '::';
-    my $encounter    = $prefix . 'Encounter' . $suffix;
+    my @types        = map { $input_type{$_} } @{$args};
+    my @classes      = map { $_ ? $prefix . $_ . $suffix : undef } @types;
     my $result_class = $result ? $prefix . $result . $suffix : undef;
     my $function;
     return sub {
         croak "$name expects " . scalar @{$args} . ' arguments' if @_ != @{$args};
         $function //= library()->function(
             $c_name,
-            [   ( map { $_ eq 'e' ? "record($encounter)*" : $scalar } @{$args} ),
+            [   ( map { $_ ? "record($_)*" : $scalar } @classes ),
                 $result_class ? "record($result_class)*" : "$scalar*",
                 "record(${prefix}Detail)*"
             ],
             'sint32'
         );
         my @values = @_;
-        $values[0] = $encounter->new( %{ $values[0] } ) if $args->[0] eq 'e';
+        for my $i ( 0 .. $#values ) {
+            $values[$i] = input_record( $classes[$i], $values[$i], $types[$i] ) if $classes[$i];
+        }
         my $detail = Math::RiceMath::Conjunction::FFI::Detail->new;
         my $out    = $result_class ? $result_class->new : 0;
         my $status = $function->call( @values, $result_class ? $out : \$out, $detail );
         Math::RiceMath::Conjunction::Error->from_detail($detail) if $status;
         return $out                                              if !$result_class;
-        my @fields
-            = $result eq 'Principal' ? qw(var_major var_minor angle)
-            : $result eq 'Maximum'   ? qw(pc k)
-            :                          qw(lo hi);
-        return { map { $_ => $out->$_() } @fields };
+        my @keys = @{ $fields{$result} };
+        return [ map { $out->$_() } @keys ] if $result eq 'Vec3';
+        return { map { $_ => $out->$_() } @keys };
     };
 }
 1;

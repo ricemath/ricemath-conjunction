@@ -4,3 +4,4 @@ Write failing tests first, then add wrappers and POD within the authorized paths
 Run focused Perl checks and the project gate; record any concrete blockers here.
 - 2026-12-03T15:17:23Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-5be8b9a7a2834abaaf136f1314fefa5c.md.
 All required C exports already exist; added part 3 tests first using native Rust replay, API coverage and module errors. The base fails on the missing wrappers as expected.
+Added all table entries, POD and record marshaling for both precisions. Updated existing export/name assertions so part 2 retains its own replay coverage while part 3 covers the additions.

@@ -22,6 +22,23 @@ my @functions = (
     [ normal_upper_tail     => 'rm_conjunction_normal_upper_tail',     [qw(x)] ],
     [ normal_upper_quantile => 'rm_conjunction_normal_upper_quantile', [qw(q)] ],
     [ normal_quantile       => 'rm_conjunction_normal_quantile',       [qw(p)] ],
+    [ pc_foster             => 'rm_conjunction_pc_foster',             [qw(e r)] ],
+    [ apsis_gap             => 'rm_conjunction_apsis_gap',             [qw(a1 e1 a2 e2)] ],
+    [ encounter_duration    => 'rm_conjunction_encounter_duration',    [qw(miss speed d)] ],
+    [ ellipsoid_entry_exit  => 'rm_conjunction_ellipsoid_entry_exit',  [qw(dr dv axes)], 'Pair' ],
+    [ ellipsoid_duration    => 'rm_conjunction_ellipsoid_duration',    [qw(dr dv axes)] ],
+    [ pc_equal_area_square  => 'rm_conjunction_pc_equal_area_square',  [qw(e r)] ],
+    [ closest_approach      => 'rm_conjunction_closest_approach',      [qw(s1 s2)], 'Approach' ],
+    [ encounter_frame       => 'rm_conjunction_encounter_frame',       [qw(s1 s2)], 'Frame' ],
+    [ rtn_frame             => 'rm_conjunction_rtn_frame',             [qw(s)],     'Frame' ],
+    [ cov_rtn_to_inertial   => 'rm_conjunction_cov_rtn_to_inertial',   [qw(s c)],   'Cov3' ],
+    [ cov_inertial_to_rtn   => 'rm_conjunction_cov_inertial_to_rtn',   [qw(s c)],   'Cov3' ],
+    [   encounter_plane_rtn => 'rm_conjunction_encounter_plane_rtn',
+        [qw(s1 s2 c1_rtn c2_rtn)], 'Encounter'
+    ],
+    [ relative_state_rtn => 'rm_conjunction_relative_state_rtn', [qw(s1 s2)],       'State' ],
+    [ miss_vector_rtn    => 'rm_conjunction_miss_vector_rtn',    [qw(s1 s2)],       'Vec3' ],
+    [ encounter_plane    => 'rm_conjunction_encounter_plane',    [qw(s1 s2 c1 c2)], 'Encounter' ],
 );
 
 for my $row (@functions) {
@@ -50,7 +67,9 @@ Math::RiceMath::Conjunction - Spacecraft conjunction geometry and collision prob
 
 No functions are exported by default. Encounter inputs are hash references with
 xm, zm, sxx, sxz and szz; use consistent length units and squared covariance units.
-Results are numbers or hash references. The _f32 twins compute in single precision.
+States are hashes with r and v three-element array references. Covariances are
+hashes with xx, xy, xz, yy, yz and zz. Vectors dr, dv and axes are three-element
+array references; axes must be positive. Results are numbers, hashes or arrays. The _f32 twins compute in single precision.
 
 =head1 FUNCTIONS
 
@@ -83,6 +102,36 @@ C<normal_upper_tail(x) / normal_upper_tail_f32(x)>: Returns standard normal uppe
 C<normal_upper_quantile(q) / normal_upper_quantile_f32(q)>: Returns the upper-tail quantile for 0 < q < 1.
 
 C<normal_quantile(p) / normal_quantile_f32(p)>: Returns the cumulative quantile for 0 < p < 1.
+
+C<pc_foster(e, r) / pc_foster_f32(e, r)>: Returns the Foster disk collision probability for positive radius r.
+
+C<apsis_gap(a1, e1, a2, e2) / apsis_gap_f32(a1, e1, a2, e2)>: Returns the signed radial gap of two elliptic orbits.
+
+C<encounter_duration(miss, speed, d) / encounter_duration_f32(miss, speed, d)>: Returns time inside a screening sphere of radius d.
+
+C<ellipsoid_entry_exit(dr, dv, axes) / ellipsoid_entry_exit_f32(dr, dv, axes)>: Returns lo and hi entry and exit times for an intersecting ellipsoid.
+
+C<ellipsoid_duration(dr, dv, axes) / ellipsoid_duration_f32(dr, dv, axes)>: Returns time inside an ellipsoid, zero for a miss or tangency.
+
+C<pc_equal_area_square(e, r) / pc_equal_area_square_f32(e, r)>: Returns the equal-area square collision probability for positive radius r.
+
+C<closest_approach(s1, s2) / closest_approach_f32(s1, s2)>: Returns t, miss and speed at linear closest approach.
+
+C<encounter_frame(s1, s2) / encounter_frame_f32(s1, s2)>: Returns encounter axes x, y and z as three-element array references.
+
+C<rtn_frame(s) / rtn_frame_f32(s)>: Returns radial, transverse and normal axes x, y and z.
+
+C<cov_rtn_to_inertial(s, c) / cov_rtn_to_inertial_f32(s, c)>: Returns covariance xx, xy, xz, yy, yz and zz in inertial axes.
+
+C<cov_inertial_to_rtn(s, c) / cov_inertial_to_rtn_f32(s, c)>: Returns covariance xx, xy, xz, yy, yz and zz on RTN axes.
+
+C<encounter_plane_rtn(s1, s2, c1_rtn, c2_rtn) / encounter_plane_rtn_f32(s1, s2, c1_rtn, c2_rtn)>: Returns the encounter from covariances on each object's RTN axes.
+
+C<relative_state_rtn(s1, s2) / relative_state_rtn_f32(s1, s2)>: Returns relative position r and velocity v on the first state's RTN axes.
+
+C<miss_vector_rtn(s1, s2) / miss_vector_rtn_f32(s1, s2)>: Returns the miss vector on the first state's RTN axes as an array reference.
+
+C<encounter_plane(s1, s2, c1, c2) / encounter_plane_f32(s1, s2, c1, c2)>: Returns xm, zm, sxx, sxz and szz from inertial states and covariances.
 
 =head1 ERRORS
 
