@@ -10,7 +10,7 @@ use Math::RiceMath::Conjunction ();
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "Cannot open $path: $!";
-    my $text = do { local $/; <$fh> };
+    my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "Cannot close $path: $!";
     return $text;
 }
@@ -26,14 +26,13 @@ my ($shown_script) = $doc =~ /```perl \n (.*?) ^```/xmsg;
 
 # Given the example, When reading the Perl block, Then it equals the complete script.
 is( $shown_script, read_text($script), 'document Perl block equals example.pl' );
-my ($expected)
-    = $doc
-    =~ /<!-- [ ]expected[ ]output[ ]of[ ]perl\/examples\/example\.pl[ ]--> \s* ```text \n (.*?) ^```/xmsg;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ /\Q$marker\E \s* ```text \n (.*?) ^```/xmsg;
 ok( defined $expected, 'marked expected output block exists' )
     or bail_out('Missing expected output block');
 open my $child, '-|', $^X, '-I', File::Spec->catdir( $Bin, '..', 'lib' ), $script
     or croak "Cannot run example: $!";
-my $actual = do { local $/; <$child> };
+my $actual = do { local $/ = undef; <$child> };
 my $closed = close $child;
 is( $?, 0, 'example exits successfully' );
 ok( $closed, 'example pipe closes successfully' );

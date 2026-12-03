@@ -23,3 +23,5 @@ my $error   = $@;
 croak 'Expected InvalidInput for zero radius'
     if $success || !ref $error || !$error->isa('Math::RiceMath::Conjunction::Error::InvalidInput');
 printf "error: %d %s %d %s\n", $error->status, $error->kind_name, $error->position, $error->field;
+
+1;
