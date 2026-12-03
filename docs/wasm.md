@@ -10,7 +10,7 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 | --- | --- | --- |
 | 1 | module `wasm/`, 30 function calls, this document | done |
 | 2 | JavaScript wrapper | done |
-| 3 | gate step: types check and fixture replay | not written |
+| 3 | gate step: types check and fixture replay | done |
 | 4 | document and example | not written |
 
 ## Module ABI
@@ -157,3 +157,41 @@ console.log('PASS: calls, errors, declaration parity, both precisions, memory gr
 JS
 nice -n 10 tools/gate.sh
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. When Node or the Rust target `wasm32-unknown-unknown` is missing,
+the WebAssembly step prints `SKIPPED:`. Otherwise it builds the release module, copies it to
+`target/wasm/`, checks declaration names, and replays the native fixture results under Node.
+No package install or network access is needed.
+
+`wasm/examples/fixture_results.rs` includes all fourteen fixture files: `values`, `ellipsoid`,
+`encounter_rtn`, `pc_dilution`, `pc_shape`, `quantile`, and `rtn`, each in f64 and f32.
+It calls the native module dispatcher for every tabular row and every packed ellipsoid case.
+It checks success or the fixture error kind and input name; a bad call fails the process.
+There are currently 5,065 calls. Each call emits one tab-separated record:
+
+```text
+R<TAB>precision<TAB>function number<TAB>case<TAB>argument bits<TAB>result bits<TAB>status<TAB>field
+END count
+```
+
+Arguments and results are space-separated, sixteen-digit hexadecimal f64 bit patterns. The f32
+results are represented exactly as f64, as in the module ABI. An empty result list is an empty cell;
+an empty error field is `-`. The case identifies the source file, line, and variant or packed cell.
+The final `END` record counts calls, including error cases and repeated calls for result components.
+This text format also supports other language binding replays.
+
+`wasm/tests/replay.mjs` requires an empty module import list, loads it through `load`, and calls each
+record through the precision's `call`. It compares full status codes, detail fields, and every result
+bit, including NaN bits and signed zero. It rejects malformed records, duplicate cases, count
+mismatches, and missing function numbers in either precision. It prints at most twenty differences
+before failing. It also compares `normalInterval`, `principal2d`, and `pcMaxSmallRadius` with `call`
+in both precisions. Success prints `wasm replay: 5065 fixture rows with equal bits`.
+
+`wasm/tests/check-types.mjs` checks the JavaScript source value exports against the imported module
+and the declaration value exports in both directions. It rejects default exports and export lists,
+compares `Functions` members with both precision objects, and requires a private package without
+dependencies. Success prints `types check:` with the export and member counts.
+Both scripts accept the wasm path as their first argument; replay accepts the native TSV path second.
+The defaults are `target/wasm/ricemath_conjunction_wasm.wasm` and `target/wasm/fixture_results.tsv`.

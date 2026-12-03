@@ -166,4 +166,18 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! have node; then
+  echo "SKIPPED: WebAssembly types check and fixture replay require node"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly checks"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm target/wasm/
+  node wasm/tests/check-types.mjs
+  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs
+fi
+
 printf '\nGATE GREEN\n'
