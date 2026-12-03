@@ -46,11 +46,15 @@ The unchanged project gate completed successfully with `GATE GREEN`; writable
 static-analysis caches were supplied under `target/` through environment variables.
 
 Additional survivors generated from the current head, outside the historical set
-of 15, are listed separately below; they are not counted as equivalent.
+of 15, are listed separately below; they do not change the first-line counts.
 
 | Location | Mutation | Observable code fact / remaining work |
 |---|---|---|
-| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `==` | This changes the initial-guess branch from the near-midpoint region to equality with one quarter; bit-level convergence coverage remains to be established. |
-| `src/normal.rs:218`, `normal_upper_quantile` | `/` to `*` | The initial-guess threshold becomes four, so every valid tail uses the square-root starter; equivalence has not been established. |
-| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `>=` | The changed starter is used only at a tail probability of one quarter; a rounded-result boundary check remains to be established. |
-| `src/normal.rs:227`, `normal_upper_quantile` | `>` to `==` | This selects the erf residual only at a tail probability of one quarter instead of throughout the near-midpoint region; equivalence has not been established. |
+| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `==` | This changes the initial-guess branch from the near-midpoint region to equality with one quarter; `upper_quantile_preserves_near_midpoint_thresholds` checks the independent erfc inverse identity. |
+| `src/normal.rs:218`, `normal_upper_quantile` | `/` to `*` | The initial-guess threshold becomes four, so every valid tail uses the square-root starter; `upper_quantile_preserves_near_midpoint_thresholds` checks the independent erfc inverse identity. |
+| `src/normal.rs:218`, `normal_upper_quantile` | `>` to `>=` | The changed starter is used only at a tail probability of one quarter; all four affected cases (q = 1/4 or 3/4 in f32 or f64) were enumerated and retain identical result bits, establishing equivalence. |
+| `src/normal.rs:227`, `normal_upper_quantile` | `>` to `==` | This selects the erf residual only at a tail probability of one quarter instead of throughout the near-midpoint region; `upper_quantile_preserves_near_midpoint_thresholds` distinguishes its changed rounded result. |
+
+| `src/normal.rs:227`, `normal_upper_quantile` | `>` to `>=` | `upper_quantile_quarter_tail_rounds_to_the_nearest_f32` checks the quarter-tail result against independent erfc bisection. |
+| `src/normal.rs:227`, `normal_upper_quantile` | `/` to `*` | `upper_quantile_preserves_near_midpoint_thresholds` distinguishes the changed residual path. |
+| `src/normal.rs:237`, `normal_upper_quantile` | `>` to `>=` | Equivalent: q = 1/2 returns zero before entering the loop, so the changed return-sign boundary is unreachable. |

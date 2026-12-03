@@ -188,14 +188,14 @@ fn upper_quantile_preserves_near_midpoint_thresholds() {
 fn upper_quantile_quarter_tail_rounds_to_the_nearest_f32() {
     let (mut low, mut high) = (0.0_f64, 1.0_f64);
     for _ in 0..64 {
-        let middle = (low + high) * 0.5;
+        let middle = f64::midpoint(low, high);
         if libm::erfc(middle * core::f64::consts::FRAC_1_SQRT_2) * 0.5 > 0.25 {
             low = middle;
         } else {
             high = middle;
         }
     }
-    let expected: f32 = ((low + high) * 0.5).to_string().parse().unwrap();
+    let expected: f32 = (f64::midpoint(low, high)).to_string().parse().unwrap();
     for (q, want) in [(0.25_f32, expected), (0.75, -expected)] {
         let actual = ricemath_conjunction::normal::normal_upper_quantile(q).unwrap();
         assert_eq!(actual.to_bits(), want.to_bits());
