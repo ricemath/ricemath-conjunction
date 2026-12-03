@@ -51,12 +51,10 @@ Math::RiceMath::Conjunction::Error - Caller-owned C error details
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors return C status, kind, kind_name,
-field, reason, and zero-based position (undef without a position). The expected,
-found, index, expected_value and found_value accessors return undef unless the
-C detail validity bit is set. C kinds map to InvalidInput, NoValue,
-NoConvergence, NullPointer, Panic and UnknownError subclasses. LibraryNotFound
-reports library search paths. C<throw> throws an object from named fields.
+Errors stringify to their message. Accessors expose status, kind, kind_name, field,
+reason, position and numeric details (undef unless their C validity bit is set).
+C kinds map to InvalidInput, NoValue, NoConvergence, NullPointer, Panic and UnknownError.
+LibraryNotFound reports search paths; C<throw> throws an object from named fields.
 
 MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
