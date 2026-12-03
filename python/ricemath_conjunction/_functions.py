@@ -4,12 +4,8 @@
 import ctypes
 import dataclasses
 import inspect
-from collections.abc import Callable
-from typing import TYPE_CHECKING, cast
-
-if TYPE_CHECKING:
-    from collections.abc import Iterable
-    from typing import SupportsFloat
+import typing
+from collections import abc
 
 from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
@@ -30,18 +26,18 @@ _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 
 def _to_c(kind: str, value: object, *, f32: bool) -> object:
     if kind == "value":
-        return float(cast("SupportsFloat", value))
+        return float(typing.cast("typing.SupportsFloat", value))
     items = (
         dataclasses.astuple(value)
         if dataclasses.is_dataclass(value) and not isinstance(value, type)
-        else tuple(cast("Iterable[float]", value))
+        else tuple(typing.cast("abc.Iterable[float]", value))
     )
     return ctypes.byref(CTYPES[kind, f32](*items))
 
 
 def _from_c(kind: str, out: object) -> object:
     if kind == "value":
-        return float(cast("ctypes.c_double | ctypes.c_float", out).value)
+        return float(typing.cast("ctypes.c_double | ctypes.c_float", out).value)
     values = [
         tuple(float(x) for x in getattr(out, n)) if k else float(getattr(out, n))
         for n, k in STRUCTS[kind]
@@ -49,7 +45,7 @@ def _from_c(kind: str, out: object) -> object:
     return RESULTS[kind](*values)
 
 
-def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., object]:
+def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[..., object]:
     inputs, result = _SPECS[name]
     full = f"{name}_f32" if f32 else name
     function = getattr(LIB, f"rm_conjunction_{full}")
@@ -83,7 +79,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
     return call
 
 
-def _pair(name: str, *params: str) -> tuple[Callable[..., object], Callable[..., object]]:
+def _pair(name: str, *params: str) -> tuple[abc.Callable[..., object], abc.Callable[..., object]]:
     return _make(name, params, f32=False), _make(name, params, f32=True)
 
 
