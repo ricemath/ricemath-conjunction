@@ -8,3 +8,6 @@ Focused Node checks passed: 31 declaration members, f64/f32 results, errors, fro
 Gate reached Go staticcheck, then failed writing its read-only cache; rerunning with temporary cache environment.
 All 30 named members matched raw result lists in both precisions; instrumented export growth and unknown-name no-call checks also passed. Gate rerun still in progress.
 Final diff whitespace check passed; wrapper plus declarations and package total 298 lines. Go lint is still running with writable temporary caches.
+Go lint passed with 0 issues; gate now running race tests. Public exports and private ES module package metadata passed.
+Build: cargo build --offline --locked --release -j 2 --target wasm32-unknown-unknown -p ricemath-conjunction-wasm exited 0.
+Node output: core values: 0.682689492137086 {var_major:4,var_minor:1,angle:0}. All 30 named members matched raw core result lists in f64 and f32.
