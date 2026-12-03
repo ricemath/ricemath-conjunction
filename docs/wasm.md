@@ -246,3 +246,25 @@ compares `Functions` members with both precision objects, and requires a private
 dependencies. Success prints `types check:` with the export and member counts.
 Both scripts accept the wasm path as their first argument; replay accepts the native TSV path second.
 The defaults are `target/wasm/ricemath_conjunction_wasm.wasm` and `target/wasm/fixture_results.tsv`.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) prints five members from different modules, including
+an f32 call, then an invalid-radius error with its status, code, input, and reason. All printed numbers
+come from the module. From the repository root, run it with the built module path:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm
+```
+
+The gate runs the same example against its copied module and compares every line with this block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+closestApproach: {"t":3,"miss":4,"speed":1}
+principal2d: {"var_major":4,"var_minor":1,"angle":0}
+normalInterval: 0.682689492137086
+pcFoster: 0.04755089469812954
+encounterDuration (f32): 4
+error: 513 invalid_input r must be finite and greater than 0
+```
