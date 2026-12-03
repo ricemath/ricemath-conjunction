@@ -1,0 +1,188 @@
+// JavaScript wrapper of the conjunction WebAssembly module. It computes nothing: every number comes
+// from the module. ES module for Node 22 and browsers; no import, no network.
+
+/** Status kinds of the C library, and the code of a wrong call of the module. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  NO_VALUE: 2,
+  NO_CONVERGENCE: 3,
+  NULL_POINTER: 4,
+  PANIC: 5,
+  UNKNOWN_ERROR: 6,
+  BAD_CALL: 100,
+});
+
+/** The error of a call that gives a status other than 0. */
+export class ConjunctionError extends Error {
+  /**
+   * @param {number} status full status code
+   * @param {string} code status name
+   * @param {string} input name of the input in the detail struct, or empty
+   * @param {string} reason reason text
+   */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}: ${reason}`);
+    this.name = 'ConjunctionError';
+    /** @type {number} */
+    this.status = status;
+    /** @type {string} */
+    this.code = code;
+    /** @type {string} */
+    this.input = input;
+    /** @type {string} */
+    this.reason = reason;
+  }
+}
+
+// Field order of a record argument and of a result struct (the order of the Rust struct).
+const FIELDS = {
+  state: ['r', 'v'],
+  cov: ['xx', 'xy', 'xz', 'yy', 'yz', 'zz'],
+  enc: ['xm', 'zm', 'sxx', 'sxz', 'szz'],
+  approach: ['t', 'miss', 'speed'],
+  principal: ['var_major', 'var_minor', 'angle'],
+  pcmax: ['pc', 'k'],
+  frame: ['x', 'y', 'z'],
+};
+// Fields that hold a 3-vector instead of one number.
+const VECTOR = new Set(['state', 'frame']);
+
+// One row per function: function name, argument names, result kind. 'value' is a number and 'list'
+// an array; any other kind is a frozen object. A number is found by the name in `functionNames`.
+const TABLE = [
+  ['closest_approach', ['s1', 's2'], 'approach'],
+  ['encounter_frame', ['s1', 's2'], 'frame'],
+  ['rtn_frame', ['s'], 'frame'],
+  ['cov_rtn_to_inertial', ['s', 'c'], 'cov'],
+  ['cov_inertial_to_rtn', ['s', 'c'], 'cov'],
+  ['encounter_plane', ['s1', 's2', 'c1', 'c2'], 'enc'],
+  ['principal_2d', ['sxx', 'sxy', 'syy'], 'principal'],
+  ['mahalanobis_2d', ['e'], 'value'],
+  ['pc_small_radius', ['e', 'r'], 'value'],
+  ['normal_interval', ['lo', 'hi'], 'value'],
+  ['normal_centred', ['centre', 'half'], 'value'],
+  ['pc_foster', ['e', 'r'], 'value'],
+  ['pc_chan', ['e', 'r'], 'value'],
+  ['pc_equal_area_square', ['e', 'r'], 'value'],
+  ['pc_max_small_radius', ['e', 'r'], 'pcmax'],
+  ['apsis_gap', ['a1', 'e1', 'a2', 'e2'], 'value'],
+  ['encounter_duration', ['miss', 'speed', 'd'], 'value'],
+  ['pc_orientation_bounds', ['e', 'r'], 'list'],
+  ['pc_max_major_axis', ['e', 'r'], 'pcmax'],
+  ['pc_max_orientation_scale', ['e', 'r'], 'pcmax'],
+  ['pc_small_radius_scaled', ['e', 'r', 'k'], 'value'],
+  ['pc_dilution_scales', ['e', 'r', 'threshold'], 'list'],
+  ['normal_upper_tail', ['x'], 'value'],
+  ['normal_upper_quantile', ['q'], 'value'],
+  ['normal_quantile', ['p'], 'value'],
+  ['ellipsoid_entry_exit', ['dr', 'dv', 'axes'], 'list'],
+  ['ellipsoid_duration', ['dr', 'dv', 'axes'], 'value'],
+  ['encounter_plane_rtn', ['s1', 's2', 'c1_rtn', 'c2_rtn'], 'enc'],
+  ['relative_state_rtn', ['s1', 's2'], 'state'],
+  ['miss_vector_rtn', ['s1', 's2'], 'list'],
+];
+
+/** @param {string} name */
+const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/**
+ * Flatten one argument: a number, a list (nested lists allowed) or a record object.
+ * @param {any} x
+ * @param {number[]} out
+ */
+function flatten(x, out) {
+  if (typeof x === 'number') {
+    out.push(x);
+  } else if (Array.isArray(x) || ArrayBuffer.isView(x)) {
+    for (const y of x) flatten(y, out);
+  } else if (x !== null && typeof x === 'object') {
+    const keys = Object.keys(x);
+    const kind = Object.keys(FIELDS).find((k) => FIELDS[k].every((f) => keys.includes(f)));
+    if (kind === undefined) throw new TypeError('unknown record argument');
+    for (const f of FIELDS[kind]) flatten(x[f], out);
+  } else {
+    throw new TypeError('argument must be a number, a list or a record');
+  }
+}
+
+/**
+ * @param {string} kind
+ * @param {number[]} v
+ */
+function shape(kind, v) {
+  if (kind === 'value') return v[0];
+  if (kind === 'list') return Object.freeze(v);
+  const out = {};
+  const n = VECTOR.has(kind) ? 3 : 1;
+  FIELDS[kind].forEach((f, i) => {
+    out[f] = n === 1 ? v[i] : Object.freeze(v.slice(i * n, i * n + n));
+  });
+  return Object.freeze(out);
+}
+
+/**
+ * Load the module and give the functions of both precisions.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const x = /** @type {any} */ (instance.exports);
+  // The memory can grow in a call: make a new view each time.
+  const bytes = (ptr, len) => new Uint8Array(x.memory.buffer, ptr, len);
+  const decode = (b) => {
+    const end = b.indexOf(0);
+    return new TextDecoder().decode(end < 0 ? b : b.subarray(0, end));
+  };
+  const text = (ptr) => decode(bytes(ptr));
+  const count = x.rm_conjunction_wasm_function_count();
+  const functionNames = Object.freeze(
+    Array.from({ length: count }, (_, i) => text(x.rm_conjunction_wasm_function_name(i))),
+  );
+  const version = text(x.rm_conjunction_wasm_version());
+
+  // The detail struct has the layout of the C library: `field` at 48 (32 bytes), `reason` at 80 (128).
+  const fail = (status) => {
+    const at = x.rm_conjunction_wasm_error_ptr();
+    const name = text(x.rm_conjunction_wasm_status_name(status));
+    return new ConjunctionError(status, name, decode(bytes(at + 48, 32)), decode(bytes(at + 80, 128)));
+  };
+
+  const precision = (entry) => {
+    const call = (name, args) => {
+      const n = functionNames.indexOf(name);
+      if (n < 0) {
+        // No call of the module: the error has the code of a wrong call.
+        throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
+      }
+      const flat = [];
+      flatten(args, flat);
+      const ptr = x.rm_conjunction_wasm_args(flat.length);
+      if (ptr === 0) throw fail(STATUS.BAD_CALL);
+      new Float64Array(x.memory.buffer, ptr, flat.length).set(flat);
+      const status = x[entry](n);
+      if (status !== 0) throw fail(status);
+      const len = x.rm_conjunction_wasm_result_len();
+      return Array.from(new Float64Array(x.memory.buffer, x.rm_conjunction_wasm_result_ptr(), len));
+    };
+    const api = { call };
+    for (const [fname, names, kind] of TABLE) {
+      api[camel(fname)] = (...values) => {
+        if (values.length !== names.length) {
+          throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+        }
+        return shape(kind, call(fname, values));
+      };
+    }
+    return Object.freeze(api);
+  };
+
+  return Object.freeze({
+    version,
+    exports: x,
+    functionNames,
+    f64: precision('rm_conjunction_wasm_call'),
+    f32: precision('rm_conjunction_wasm_call_f32'),
+  });
+}
