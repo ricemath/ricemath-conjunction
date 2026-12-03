@@ -1,0 +1,79 @@
+// Given native fixture records, every wasm call must return the same status, field and bits.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, ConjunctionError } from '../js/conjunction.js';
+const module = await WebAssembly.compile(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_conjunction_wasm.wasm'));
+assert.deepEqual(WebAssembly.Module.imports(module), [], 'module must have no imports');
+const m = await load(module);
+const view = new DataView(new ArrayBuffer(8));
+const decode = text => text === '' ? [] : text.split(' ').map(hex => {
+  assert.match(hex, /^[0-9a-f]{16}$/);
+  view.setBigUint64(0, BigInt(`0x${hex}`), true);
+  return view.getFloat64(0, true);
+});
+const bits = values => values.map(value => {
+  view.setFloat64(0, value, true);
+  return view.getBigUint64(0, true).toString(16).padStart(16, '0');
+}).join(' ');
+const seen = new Set();
+const cases = new Set();
+let count = 0;
+let end;
+let differences = 0;
+const difference = message => {
+  if (differences++ < 20) console.error(message);
+};
+const text = readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.tsv', 'utf8');
+for (const line of text.trimEnd().split('\n')) {
+  if (line.startsWith('END ')) {
+    assert.equal(end, undefined, 'duplicate END');
+    assert.match(line, /^END [0-9]+$/);
+    end = Number(line.slice(4));
+    continue;
+  }
+  assert.equal(end, undefined, 'record after END');
+  const cells = line.split('\t');
+  assert.equal(cells.length, 8, 'malformed record');
+  const [tag, precision, number, name, argumentsBits, expected, status, field] = cells;
+  assert.equal(tag, 'R');
+  assert.ok(precision === 'f64' || precision === 'f32');
+  assert.match(number, /^(0|[1-9][0-9]*)$/);
+  assert.ok(Number(number) < m.functionNames.length, 'unknown function number');
+  assert.match(status, /^(0|[1-9][0-9]*)$/);
+  assert.notEqual(Number(status), 100, 'BadCall is not a fixture result');
+  const key = `${precision}:${name}`;
+  assert.ok(!cases.has(key), `duplicate case ${key}`);
+  cases.add(key);
+  decode(expected);
+  const args = decode(argumentsBits);
+  let actual = [];
+  let actualStatus = 0;
+  let actualField = '-';
+  try {
+    actual = m[precision].call(m.functionNames[Number(number)], args);
+  } catch (error) {
+    if (!(error instanceof ConjunctionError)) throw error;
+    actualStatus = error.status;
+    actualField = error.input || '-';
+  }
+  if (actualStatus !== Number(status) || actualField !== field || bits(actual) !== expected) {
+    difference(`${key}: expected ${status}/${field}/${expected}; got ${actualStatus}/${actualField}/${bits(actual)}`);
+  }
+  seen.add(`${precision}:${number}`);
+  count++;
+}
+if (count !== end) difference(`END count: expected ${end}, got ${count}`);
+for (const precision of ['f64', 'f32']) {
+  for (let n = 0; n < m.functionNames.length; n++) {
+    if (!seen.has(`${precision}:${n}`)) difference(`missing ${precision} function ${n}`);
+  }
+}
+if (differences) throw new Error(`${differences} replay differences`);
+// Named members exercise scalar, struct and record argument/result handling in both precisions.
+for (const api of [m.f64, m.f32]) {
+  assert.equal(bits([api.normalInterval(-1, 1)]), bits(api.call('normal_interval', [-1, 1])));
+  assert.equal(bits(Object.values(api.principal2d(4, 0, 1))), bits(api.call('principal_2d', [4, 0, 1])));
+  const e = { xm: 1, zm: 2, sxx: 4, sxz: 0, szz: 3 };
+  assert.equal(bits(Object.values(api.pcMaxSmallRadius(e, 0.01))), bits(api.call('pc_max_small_radius', [e, 0.01])));
+}
+console.log(`wasm replay: ${count} fixture rows with equal bits`);
