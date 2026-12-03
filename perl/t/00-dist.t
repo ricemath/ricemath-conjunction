@@ -3,7 +3,13 @@ package main;
 use strict;
 use warnings;
 
-use Test2::V0;
+BEGIN {
+    if ( !eval { require Test2::V0; 1 } ) {
+        print "1..0 # SKIP Test2::V0 is not installed\n";
+        exit 0;
+    }
+    Test2::V0->import();
+}
 use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
