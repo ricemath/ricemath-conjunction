@@ -17,8 +17,8 @@ fn chan_large_disks_agree_with_disk_quadrature() {
     };
     for r in [2.0 - 4.0 * f64::EPSILON, 2.0, 2.0 + 4.0 * f64::EPSILON, 3.0, 4.0] {
         let chan = pc_chan(e, r).unwrap();
-        let disk = pc_foster(e, r, Default::default()).unwrap();
-        assert!((chan - disk.pc).abs() <= 64.0 * f64::EPSILON, "r={r}: {chan} {disk:?}");
+        let disk = pc_foster(e, r).unwrap();
+        assert!((chan - disk).abs() <= 64.0 * f64::EPSILON, "r={r}: {chan} {disk:?}");
     }
 }
 
