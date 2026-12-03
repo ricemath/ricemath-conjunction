@@ -9,7 +9,7 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | module `wasm/`, 30 function calls, this document | done |
-| 2 | JavaScript wrapper | not written |
+| 2 | JavaScript wrapper | done |
 | 3 | gate step: types check and fixture replay | not written |
 | 4 | document and example | not written |
 
@@ -84,3 +84,42 @@ directly. A later C row adds the missing C exports at the end in the same order.
 | 27 | `encounter_plane_rtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
 | 28 | `relative_state_rtn` | s1, s2 | state (6) |
 | 29 | `miss_vector_rtn` | s1, s2 | 3 values |
+
+## JavaScript wrapper
+
+The files are `wasm/js/conjunction.js` (ES module, JSDoc types, no import), `wasm/js/conjunction.d.ts`
+(hand-written declarations) and `wasm/js/package.json` (`@ricemath/conjunction`, private). The wrapper
+computes nothing: every number comes from the module.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `STATUS` | frozen object: the C kinds (`OK` 0 to `UNKNOWN_ERROR` 6) and `BAD_CALL: 100` |
+| `ConjunctionError` | error class with `status` (full code), `code` (status name), `input` (the `field` of the detail struct) and `reason` |
+| `load(source)` | `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives a promise of an object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
+
+A function number is found by its name in `functionNames`; the wrapper has no table of numbers. `f64` and
+`f32` each have `call(name, args)` and one camelCase member per function. `call` takes a name and a
+list of arguments (numbers, lists or records), gives the list of result values, and throws
+`ConjunctionError` for a status other than 0. An unknown name throws status 100 and calls nothing. Views of
+the memory are made again after each export call, because the memory can grow.
+
+A member takes the arguments of the table of function numbers above, in order. A `State` is `{ r, v }`
+(3-vectors), a `Cov3` is `{ xx, xy, xz, yy, yz, zz }`, an `Encounter` is `{ xm, zm, sxx, sxz, szz }`. A
+member gives a number, a list, or a frozen object with the field names of the Rust struct (`closestApproach`
+gives `{ t, miss, speed }`; a frame gives `{ x, y, z }`). The member name is the function name in camelCase
+(`pc_foster` is `pcFoster`, `principal_2d` is `principal2d`); all rows come from one table in the source.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, ConjunctionError } from './wasm/js/conjunction.js';
+
+const m = await load(readFileSync('ricemath_conjunction_wasm.wasm'));
+console.log(m.f64.normalQuantile(0.975));
+try {
+  m.f64.pcFoster({ xm: 1, zm: 1, sxx: 1, sxz: 0, szz: 1 }, -1);
+} catch (e) {
+  if (e instanceof ConjunctionError) console.log(e.status, e.code, e.input);
+}
+```
