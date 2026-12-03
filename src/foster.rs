@@ -113,6 +113,9 @@ impl<T: Float> ChordSeries<T> {
     }
 
     fn mass(&self, half: T) -> T {
+        if half == T::ZERO {
+            return T::ZERO;
+        }
         let mut factor = half * T::HALF;
         let mut sum = T::ONE;
         for (&coefficient, n) in self.even.iter().zip((1_u16..60).step_by(2)) {
@@ -321,6 +324,7 @@ mod tests {
         }
         check::<f32>();
         check::<f64>();
+        assert_eq!(ChordSeries::new(f64::MAX).mass(0.0).to_bits(), 0);
     }
 
     fn close(a: f64, b: f64, rel: f64) -> bool {
