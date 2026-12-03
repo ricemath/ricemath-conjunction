@@ -125,3 +125,25 @@ fn lower_gamma<T: Float>(shape: T, y: T, log_y: T) -> Result<T, Error> {
         reason: "the Chan lower incomplete gamma series",
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::lower_gamma;
+    use crate::float::Float;
+
+    /// Given adjacent integer gamma shapes, when their masses are compared,
+    /// then the gamma recurrence adds exactly the independently formed Poisson mass.
+    #[test]
+    fn lower_gamma_integer_shape_recurrence() {
+        let y = 63.9375_f64;
+        // P(a, y) - P(a + 1, y) = Pr(Poisson(y) = a).
+        // Form the Poisson mass by products, independently of the logarithmic gamma series.
+        let mut poisson = Float::exp(-y);
+        for k in 1..=132_u16 {
+            poisson = poisson * y / f64::from(k);
+        }
+        let next = lower_gamma(133.0, y, Float::ln(y)).unwrap();
+        let current = lower_gamma(132.0, y, Float::ln(y)).unwrap();
+        assert_eq!(current.to_bits(), (next + poisson).to_bits());
+    }
+}
