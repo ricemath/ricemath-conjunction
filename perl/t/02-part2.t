@@ -39,6 +39,7 @@ sub check_numeric_flags {
         );
     }
 
+    return;
 }
 check_numeric_flags();
 
@@ -80,7 +81,9 @@ while ( my $line = shift @lines ) {
     my $error = $@;
     if ($status) {
         ok( !$ok, "$sub $case rejects invalid input" );
-        isa_ok( $error, 'Math::RiceMath::Conjunction::Error' );
+        my @classes
+            = qw(UnknownError InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+        isa_ok( $error, 'Math::RiceMath::Conjunction::Error::' . $classes[ $status % 256 ] );
         is( $error->status, $status,                      'full C status' );
         is( $error->kind,   $status % 256,                'C kind' );
         is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
