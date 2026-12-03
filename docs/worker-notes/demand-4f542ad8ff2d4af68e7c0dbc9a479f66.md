@@ -11,3 +11,4 @@ Both deliberate mutations rejected; restored source and declarations, rebuilt mo
 Replay edge probes reject wrong END, missing function, duplicate case, missing END, and a changed result bit; each finishes below 1 second.
 Gate WebAssembly block tested with absent node and absent target: both print SKIPPED and finish GATE GREEN. Native counts {'f64': 2565, 'f32': 2500}, total 5065; exporter 9.190 s.
 Gate Rust workspace tests pass; no_std tests now running. Skip branches pass in injected dependency probes.
+no_std Rust tests and rustdoc checks pass; C checks pass so far. Full gate continues through Go checks.
