@@ -15,10 +15,19 @@ fn chan_large_disks_agree_with_disk_quadrature() {
         sxz: 0.0,
         szz: 1.0,
     };
-    for r in [2.0 - 4.0 * f64::EPSILON, 2.0, 2.0 + 4.0 * f64::EPSILON, 3.0, 4.0] {
+    for r in [
+        2.0 - 4.0 * f64::EPSILON,
+        2.0,
+        2.0 + 4.0 * f64::EPSILON,
+        3.0,
+        4.0,
+    ] {
         let chan = pc_chan(e, r).unwrap();
         let disk = pc_foster(e, r).unwrap();
-        assert!((chan - disk).abs() <= 64.0 * f64::EPSILON, "r={r}: {chan} {disk:?}");
+        assert!(
+            (chan - disk).abs() <= 64.0 * f64::EPSILON,
+            "r={r}: {chan} {disk:?}"
+        );
     }
 }
 
@@ -26,16 +35,39 @@ fn chan_large_disks_agree_with_disk_quadrature() {
 /// checked for either object, then it is accepted; a larger xz is rejected by name.
 #[test]
 fn encounter_xz_minor_boundary_is_checked_for_both_objects() {
-    let s1 = State { r: [0.0_f64; 3], v: [0.0; 3] };
-    let s2 = State { r: [0.0, 1.0, 0.0], v: [1.0, 0.0, 0.0] };
-    let boundary = Cov3 { xx: 4.0, xy: 0.0, xz: 4.0, yy: 1.0, yz: 0.0, zz: 4.0 };
-    let zero = Cov3 { xx: 0.0, xy: 0.0, xz: 0.0, yy: 0.0, yz: 0.0, zz: 0.0 };
+    let s1 = State {
+        r: [0.0_f64; 3],
+        v: [0.0; 3],
+    };
+    let s2 = State {
+        r: [0.0, 1.0, 0.0],
+        v: [1.0, 0.0, 0.0],
+    };
+    let boundary = Cov3 {
+        xx: 4.0,
+        xy: 0.0,
+        xz: 4.0,
+        yy: 1.0,
+        yz: 0.0,
+        zz: 4.0,
+    };
+    let zero = Cov3 {
+        xx: 0.0,
+        xy: 0.0,
+        xz: 0.0,
+        yy: 0.0,
+        yz: 0.0,
+        zz: 0.0,
+    };
     for (c1, c2) in [(boundary, zero), (zero, boundary)] {
         let plane = encounter_plane(s1, s2, c1, c2).unwrap();
         assert_eq!(plane.sxx.to_bits(), 1.0_f64.to_bits());
         assert_eq!(plane.szz.to_bits(), 4.0_f64.to_bits());
     }
-    let invalid = Cov3 { xz: 5.0, ..boundary };
+    let invalid = Cov3 {
+        xz: 5.0,
+        ..boundary
+    };
     for (c1, c2, name) in [(invalid, zero, "c1"), (zero, invalid, "c2")] {
         assert!(matches!(encounter_plane(s1, s2, c1, c2),
             Err(Error::InvalidInput { name: actual, .. }) if actual == name));
@@ -47,6 +79,67 @@ fn encounter_xz_minor_boundary_is_checked_for_both_objects() {
 #[test]
 fn contained_circular_shell_has_negative_zero_gap() {
     for (a1, e1, a2, e2) in [(2.0_f64, 0.0, 2.0, 0.5), (2.0, 0.5, 2.0, 0.0)] {
-        assert_eq!(apsis_gap(a1, e1, a2, e2).unwrap().to_bits(), (-0.0_f64).to_bits());
+        assert_eq!(
+            apsis_gap(a1, e1, a2, e2).unwrap().to_bits(),
+            (-0.0_f64).to_bits()
+        );
     }
+}
+
+/// Given an almost central miss, when y is exactly 2, then rounding preserves
+/// the central closed form and the mixture converges within its iteration cap.
+#[test]
+fn chan_gamma_switch_preserves_the_rounded_central_limit() {
+    let e = Encounter {
+        xm: 1.0_f64 / 1_073_741_824.0,
+        zm: 0.0,
+        sxx: 1.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    let expected = -libm::expm1(-2.0);
+    assert_eq!(pc_chan(e, 2.0).unwrap().to_bits(), expected.to_bits());
+}
+
+/// Given a miss whose twice-Poisson-mean exceeds the iteration cap, when the
+/// zero-probability tail is summed, then the documented convergence error remains visible.
+#[test]
+fn chan_iteration_cap_precedes_a_late_stop_boundary() {
+    let e = Encounter {
+        xm: 1100.0_f64,
+        zm: 0.0,
+        sxx: 1.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    assert!(matches!(
+        pc_chan(e, 1.0),
+        Err(Error::NoConvergence {
+            reason: "the Chan Poisson mixture"
+        })
+    ));
+}
+
+/// Given the existing reference row with a large covariance, when Chan returns,
+/// then its rounded probability agrees with the stored independent oracle.
+#[test]
+fn chan_small_probability_matches_rounded_fixture() {
+    let row = include_str!("fixtures/values.tsv")
+        .lines()
+        .find(|line| line.starts_with("pc_chan\t-\t150.0 -20.0 "))
+        .unwrap();
+    let fields: Vec<_> = row.split(t).collect();
+    let args: Vec<f64> = fields[2]
+        .split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect();
+    let e = Encounter {
+        xm: args[0],
+        zm: args[1],
+        sxx: args[2],
+        sxz: args[3],
+        szz: args[4],
+    };
+    let oracle: f64 = fields[4].parse().unwrap();
+    assert_eq!(pc_chan(e, args[5]).unwrap().to_bits(), oracle.to_bits());
 }
