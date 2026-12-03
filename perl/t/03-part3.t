@@ -110,43 +110,51 @@ for my $name (@part3) {
 }
 
 # Given invalid inputs in each module, When called, Then the class and all C details survive.
-my $e = { xm => 1, zm => 0, sxx => 1, sxz => 0, szz => 1 };
-my $s = { r  => [ 1, 0, 0 ], v => [ 0, 1, 0 ] };
-for my $case (
-    [ pc_foster => [ $e, 0 ], 'InvalidInput', 513, 'r', 'must be finite and greater than 0' ],
-    [   pc_equal_area_square => [ $e, 0 ],
-        'InvalidInput', 513, 'r', 'must be finite and greater than 0'
-    ],
-    [ apsis_gap => [ 0, 0, 1, 0 ], 'InvalidInput', 257, 'a1', 'must be finite and greater than 0' ],
-    [ closest_approach => [ $s, $s ],         'NoValue', 2, q{}, 'the relative velocity is zero' ],
-    [ encounter_plane  => [ $s, $s, {}, {} ], 'NoValue', 2, q{}, 'the relative velocity is zero' ]
-    )
-{
-    my ( $name, $args, $class, $status, $field, $reason ) = @{$case};
-    for my $suffix ( q{}, '_f32' ) {
-        my $call = Math::RiceMath::Conjunction->can( $name . $suffix );
-        next if !$call;
-        my $error = dies { $call->( @{$args} ) };
-        isa_ok( $error, 'Math::RiceMath::Conjunction::Error::' . $class );
-        is( [ $error->kind, $error->kind_name, $error->position ],
-            [   $status % 256,
-                $class eq 'InvalidInput' ? 'invalid_input'          : 'no_value',
-                $status > 255            ? int( $status / 256 ) - 1 : undef
-            ],
-            'C kind and position'
-        );
-        is( [ $error->status, $error->field, $error->reason ],
-            [ $status,        $field,        $reason ],
-            'C details'
-        );
-        is( [   $error->expected,       $error->found, $error->index,
-                $error->expected_value, $error->found_value
-            ],
-            [ (undef) x 5 ],
-            'unset numbers'
-        );
+sub check_module_errors {
+    my $e = { xm => 1, zm => 0, sxx => 1, sxz => 0, szz => 1 };
+    my $s = { r  => [ 1, 0, 0 ], v => [ 0, 1, 0 ] };
+    for my $case (
+        [ pc_foster => [ $e, 0 ], 'InvalidInput', 513, 'r', 'must be finite and greater than 0' ],
+        [   pc_equal_area_square => [ $e, 0 ],
+            'InvalidInput', 513, 'r', 'must be finite and greater than 0'
+        ],
+        [   apsis_gap => [ 0, 0, 1, 0 ],
+            'InvalidInput', 257, 'a1', 'must be finite and greater than 0'
+        ],
+        [ closest_approach => [ $s, $s ], 'NoValue', 2, q{}, 'the relative velocity is zero' ],
+        [   encounter_plane => [ $s, $s, {}, {} ],
+            'NoValue', 2, q{}, 'the relative velocity is zero'
+        ]
+        )
+    {
+        my ( $name, $args, $class, $status, $field, $reason ) = @{$case};
+        for my $suffix ( q{}, '_f32' ) {
+            my $call = Math::RiceMath::Conjunction->can( $name . $suffix );
+            next if !$call;
+            my $error = dies { $call->( @{$args} ) };
+            isa_ok( $error, 'Math::RiceMath::Conjunction::Error::' . $class );
+            is( [ $error->kind, $error->kind_name, $error->position ],
+                [   $status % 256,
+                    $class eq 'InvalidInput' ? 'invalid_input'          : 'no_value',
+                    $status > 255            ? int( $status / 256 ) - 1 : undef
+                ],
+                'C kind and position'
+            );
+            is( [ $error->status, $error->field, $error->reason ],
+                [ $status,        $field,        $reason ],
+                'C details'
+            );
+            is( [   $error->expected,       $error->found, $error->index,
+                    $error->expected_value, $error->found_value
+                ],
+                [ (undef) x 5 ],
+                'unset numbers'
+            );
+        }
     }
+    return;
 }
+check_module_errors();
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/Conjunction.pm' or croak "Cannot open POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
