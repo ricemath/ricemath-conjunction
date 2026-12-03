@@ -16,3 +16,4 @@ no_std Rust tests and rustdoc checks pass; C checks pass so far. Full gate conti
 ['node', 'wasm/tests/check-types.mjs']: 0.089 s; types check: 3 value exports, 31 Functions members
 ['node', 'wasm/tests/replay.mjs']: 0.258 s; wasm replay: 5065 fixture rows with equal bits
 Full gate reached Go staticcheck but failed on its default read-only cache. Rerunning unchanged gate with writable process-only cache environment under target/.
+Gate still running, 40.0 s elapsed with writable caches.
