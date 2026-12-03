@@ -352,8 +352,20 @@ mod tests {
     #[test]
     fn rotated_frame_matches_principal_frame() {
         let q = core::f64::consts::FRAC_1_SQRT_2;
-        let rotated = Encounter { xm: 1.0_f64, zm: 2.0, sxx: 1.0, sxz: 0.5, szz: 1.0 };
-        let axes = Encounter { xm: 3.0 * q, zm: q, sxx: 1.5, sxz: 0.0, szz: 0.5 };
+        let rotated = Encounter {
+            xm: 1.0_f64,
+            zm: 2.0,
+            sxx: 1.0,
+            sxz: 0.5,
+            szz: 1.0,
+        };
+        let axes = Encounter {
+            xm: 3.0 * q,
+            zm: q,
+            sxx: 1.5,
+            sxz: 0.0,
+            szz: 0.5,
+        };
         let a = pc_foster(rotated, 1.5).unwrap();
         let b = pc_foster(axes, 1.5).unwrap();
         assert!(close(a, b, 1e-10), "{a} vs {b}");
