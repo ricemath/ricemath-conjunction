@@ -1,4 +1,4 @@
-package Math::RiceMath::Conjunction::Test::Dist;
+package main;
 
 use strict;
 use warnings;
