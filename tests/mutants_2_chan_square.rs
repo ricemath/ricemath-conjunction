@@ -128,7 +128,7 @@ fn chan_small_probability_matches_rounded_fixture() {
         .lines()
         .find(|line| line.starts_with("pc_chan\t-\t150.0 -20.0 "))
         .unwrap();
-    let fields: Vec<_> = row.split(t).collect();
+    let fields: Vec<_> = row.split(char::from(9)).collect();
     let args: Vec<f64> = fields[2]
         .split_whitespace()
         .map(|s| s.parse().unwrap())
