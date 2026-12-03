@@ -8,3 +8,4 @@ Focused checks pass: 5065 equal-bit cases; 3 value exports, 31 Functions members
 Negative proof: removing normalInterval from Functions makes check-types.mjs exit 1; declaration restored.
 First swap probe failed to compile because replacement matched two functions; narrowed to dispatcher. Swapping normal_interval arguments only on wasm32 then makes replay exit 1; source restored.
 Both deliberate mutations rejected; restored source and declarations, rebuilt module, and both scripts pass. Full gate started.
+Replay edge probes reject wrong END, missing function, duplicate case, missing END, and a changed result bit; each finishes below 1 second.
