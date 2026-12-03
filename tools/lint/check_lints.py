@@ -277,7 +277,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     if not files:
         return len(listed)
     run = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "tools"],
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "tools", "tests"],
         cwd=root,
         capture_output=True,
         text=True,
