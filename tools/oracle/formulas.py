@@ -277,22 +277,25 @@ def x_mahalanobis_2d(xm: float, zm: float, sxx: float, sxz: float, szz: float) -
     return math.sqrt(float(m @ np.linalg.solve(np.array([[sxx, sxz], [sxz, szz]]), m)))
 
 
-def o_pc_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def o_pc_small_radius(*a: mpf) -> mpf:
     """r^2 / (2 sqrt(det C)) exp(-m^T C^-1 m / 2)."""
+    xm, zm, sxx, sxz, szz, r = a
     det = sxx * szz - sxz * sxz
     return r * r / (2 * mp.sqrt(det)) * mp.exp(-mahalanobis_sq(xm, zm, sxx, sxz, szz) / 2)
 
 
-def s_pc_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def s_pc_small_radius(*a: mpf) -> mpf:
     """Pi r^2 times the density at the origin, on the principal axes of mpmath.eigsy."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, v = eigen(sxx, sxz, szz)
     p = xm * v[0] + zm * v[1]
     q = -xm * v[1] + zm * v[0]
     return mp.pi * r * r * mp.npdf(p, 0, mp.sqrt(l1)) * mp.npdf(q, 0, mp.sqrt(l2))
 
 
-def x_pc_small_radius(xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float) -> float:
+def x_pc_small_radius(*a: float) -> float:
     """Numpy float64 of the closed form."""
+    xm, zm, sxx, sxz, szz, r = a
     det = sxx * szz - sxz * sxz
     m = np.array([xm, zm])
     v = float(m @ np.linalg.solve(np.array([[sxx, sxz], [sxz, szz]]), m))
@@ -408,12 +411,13 @@ def x_encounter_plane(*a: float) -> dict | None:
 # Section: probability of collision (rows FOSTER-PC, CHAN-PC, ALFANO-MAX-PC, EQUAL-AREA-SQUARE-PC).
 
 
-def o_pc_foster(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def o_pc_foster(*a: mpf) -> mpf:
     """Return the disk integral on the principal axes.
 
     A 1-D quadrature in t (p = r sin t) of the density of p times the closed normal mass of the
     chord.
     """
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, angle = principal(sxx, sxz, szz)
     s1, s2 = mp.sqrt(l1), mp.sqrt(l2)
     xp, zp = rotate(xm, zm, angle)
@@ -433,8 +437,9 @@ def o_pc_foster(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
     return scaled_quad(f, pts)
 
 
-def s_pc_foster(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def s_pc_foster(*a: mpf) -> mpf:
     """Return the disk integral on the input axes: the conditional normal of z given x."""
+    xm, zm, sxx, sxz, szz, r = a
     sx = mp.sqrt(sxx)
     b = sxz / sxx
     sc = mp.sqrt((sxx * szz - sxz * sxz) / sxx)
@@ -453,8 +458,9 @@ def s_pc_foster(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
     return scaled_quad(f, pts)
 
 
-def x_pc_foster(xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float) -> float:
+def x_pc_foster(*a: float) -> float:
     """scipy.integrate.quad of the conditional form in float64."""
+    xm, zm, sxx, sxz, szz, r = a
     sx = math.sqrt(sxx)
     b = sxz / sxx
     sc = math.sqrt((sxx * szz - sxz * sxz) / sxx)
@@ -468,8 +474,9 @@ def x_pc_foster(xm: float, zm: float, sxx: float, sxz: float, szz: float, r: flo
     return float(integrate.quad(f, -r, r, limit=200)[0])
 
 
-def o_pc_chan(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def o_pc_chan(*a: mpf) -> mpf:
     """sum_m Poisson(m; v/2) P(m + 1, u/2), u = r^2 / sqrt(det C), v = m^T C^-1 m."""
+    xm, zm, sxx, sxz, szz, r = a
     u = r * r / mp.sqrt(sxx * szz - sxz * sxz)
     v = mahalanobis_sq(xm, zm, sxx, sxz, szz)
     if v == 0:
@@ -485,11 +492,12 @@ def o_pc_chan(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
         m += 1
 
 
-def s_pc_chan(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def s_pc_chan(*a: mpf) -> mpf:
     """Return the Rice distribution function.
 
     The integral over rho in [0, sqrt(u)] of rho exp(-(rho^2 + v)/2) I0(rho sqrt(v)).
     """
+    xm, zm, sxx, sxz, szz, r = a
     u = r * r / mp.sqrt(sxx * szz - sxz * sxz)
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
@@ -505,8 +513,9 @@ def s_pc_chan(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
     return scaled_quad(lambda t: t * mp.exp(-(t * t + v) / 2) * mp.besseli(0, t * sv), pts)
 
 
-def x_pc_chan(xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float) -> float:
+def x_pc_chan(*a: float) -> float:
     """scipy.stats.ncx2.cdf(u, 2, v) (chi2 when v = 0)."""
+    xm, zm, sxx, sxz, szz, r = a
     u = r * r / math.sqrt(sxx * szz - sxz * sxz)
     m = np.array([xm, zm])
     v = float(m @ np.linalg.solve(np.array([[sxx, sxz], [sxz, szz]]), m))
@@ -515,8 +524,9 @@ def x_pc_chan(xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float
     return float(stats.ncx2.cdf(u, 2, v))
 
 
-def o_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> dict:
+def o_pc_max_small_radius(*a: mpf) -> dict:
     """Return the maximum over k > 0 of the small-radius Pc of the covariance k^2 C."""
+    xm, zm, sxx, sxz, szz, r = a
     v = mahalanobis_sq(xm, zm, sxx, sxz, szz)
     if v == 0:
         raise NoValueError
@@ -524,8 +534,9 @@ def o_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf
     return {"pc": r * r / (mp.e * v * mp.sqrt(det)), "k": mp.sqrt(v / 2)}
 
 
-def s_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> dict:
+def s_pc_max_small_radius(*a: mpf) -> dict:
     """Root of the derivative of ln Pc(k) in s = ln k by mpmath.findroot, then Pc there."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
     q = -xm * vec[1] + zm * vec[0]
@@ -538,53 +549,55 @@ def s_pc_max_small_radius(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf
     return {"pc": pc, "k": k}
 
 
-def x_pc_max_small_radius(
-    xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float
-) -> dict:
+def x_pc_max_small_radius(*a: float) -> dict:
     """Numpy float64 of the closed form."""
+    xm, zm, sxx, sxz, szz, r = a
     m = np.array([xm, zm])
     v = float(m @ np.linalg.solve(np.array([[sxx, sxz], [sxz, szz]]), m))
     det = sxx * szz - sxz * sxz
     return {"pc": r * r / (math.e * v * math.sqrt(det)), "k": math.sqrt(v / 2)}
 
 
-def o_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def o_pc_equal_area_square(*a: mpf) -> mpf:
     """Return the square of side r sqrt(pi) on the principal axes: two normal masses."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, angle = principal(sxx, sxz, szz)
     s1, s2 = mp.sqrt(l1), mp.sqrt(l2)
     xp, zp = rotate(xm, zm, angle)
-    a = r * mp.sqrt(mp.pi) / 2
-    return normal_mass((-a - xp) / s1, (a - xp) / s1) * normal_mass((-a - zp) / s2, (a - zp) / s2)
+    half = r * mp.sqrt(mp.pi) / 2
+    return normal_mass((-half - xp) / s1, (half - xp) / s1) * normal_mass(
+        (-half - zp) / s2, (half - zp) / s2
+    )
 
 
-def s_pc_equal_area_square(xm: mpf, zm: mpf, sxx: mpf, sxz: mpf, szz: mpf, r: mpf) -> mpf:
+def s_pc_equal_area_square(*a: mpf) -> mpf:
     """Two quadratures of the normal density on the axes of mpmath.eigsy."""
+    xm, zm, sxx, sxz, szz, r = a
     l1, l2, vec = eigen(sxx, sxz, szz)
     p = xm * vec[0] + zm * vec[1]
     q = -xm * vec[1] + zm * vec[0]
-    a = r * mp.sqrt(mp.pi) / 2
+    half = r * mp.sqrt(mp.pi) / 2
 
     def mass(c: mpf, s: mpf) -> mpf:
-        lo, hi = -a, a
+        lo, hi = -half, half
         mid = min(max(c, lo), hi)
         return scaled_quad(lambda t: mp.npdf(t, c, s), [lo, mid, hi])
 
     return mass(p, mp.sqrt(l1)) * mass(q, mp.sqrt(l2))
 
 
-def x_pc_equal_area_square(
-    xm: float, zm: float, sxx: float, sxz: float, szz: float, r: float
-) -> float:
+def x_pc_equal_area_square(*a: float) -> float:
     """Return the textbook erf form in float64 on the axes of numpy.linalg.eigh."""
+    xm, zm, sxx, sxz, szz, r = a
     e, q = np.linalg.eigh(np.array([[sxx, sxz], [sxz, szz]]))
     v = q[:, 1]
     p = xm * v[0] + zm * v[1]
     w = -xm * v[1] + zm * v[0]
-    a = r * math.sqrt(math.pi) / 2
+    half = r * math.sqrt(math.pi) / 2
     s1, s2 = math.sqrt(e[1]), math.sqrt(e[0])
     r2 = math.sqrt(2)
-    fx = special.erf((a - p) / (s1 * r2)) - special.erf((-a - p) / (s1 * r2))
-    fz = special.erf((a - w) / (s2 * r2)) - special.erf((-a - w) / (s2 * r2))
+    fx = special.erf((half - p) / (s1 * r2)) - special.erf((-half - p) / (s1 * r2))
+    fz = special.erf((half - w) / (s2 * r2)) - special.erf((-half - w) / (s2 * r2))
     return float(fx * fz / 4)
 
 
