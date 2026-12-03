@@ -237,6 +237,26 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
 mod tests {
     use super::*;
 
+    /// Given fixed chord centres, cached series preserve the normal mass bits
+    /// for zero width, both precisions, tails and the short-series boundaries.
+    #[test]
+    fn cached_chord_series_preserves_normal_mass_bits() {
+        fn check<T: Float>() {
+            for centre in [T::ZERO, T::HALF, -T::ONE, T::TWO, T::from(8)] {
+                let series = ChordSeries::new(centre);
+                for denominator in [8_u16, 16, 100, 10_000] {
+                    let half = T::ONE / T::from(denominator);
+                    let actual = series.mass(half).to_f64().to_bits();
+                    let expected = normal_centred(centre, half).unwrap().to_f64().to_bits();
+                    assert_eq!(actual, expected, "centre={centre}, half={half}");
+                }
+                assert_eq!(series.mass(T::ZERO).to_f64().to_bits(), 0);
+            }
+        }
+        check::<f32>();
+        check::<f64>();
+    }
+
     fn close(a: f64, b: f64, rel: f64) -> bool {
         libm::fabs(a - b) <= rel * libm::fabs(b)
     }
