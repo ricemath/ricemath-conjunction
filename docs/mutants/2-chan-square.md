@@ -34,3 +34,10 @@ independent erf difference on an interval where that difference is well conditio
 
 Validation: cargo-mutants 27.1.0, targeted rerun of all 15 reported mutations:
 12 caught, 3 missed (exactly the equivalent entries above), no timeouts.
+
+Existing correctness finding (not changed in this tests-only row):
+`src/normal.rs:44` stops on a zero coefficient at
+`normal_centred(1.0_f64, 0.125)`, although subsequent even coefficients are nonzero.
+An independent erf difference gives a mass about 4.06 parts per million lower.
+This finding is separate from the regression input, where the original threshold
+correctly continues and the mutation stops prematurely.
