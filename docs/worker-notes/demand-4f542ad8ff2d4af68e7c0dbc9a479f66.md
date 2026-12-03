@@ -12,3 +12,7 @@ Replay edge probes reject wrong END, missing function, duplicate case, missing E
 Gate WebAssembly block tested with absent node and absent target: both print SKIPPED and finish GATE GREEN. Native counts {'f64': 2565, 'f32': 2500}, total 5065; exporter 9.190 s.
 Gate Rust workspace tests pass; no_std tests now running. Skip branches pass in injected dependency probes.
 no_std Rust tests and rustdoc checks pass; C checks pass so far. Full gate continues through Go checks.
+['target/debug/examples/fixture_results']: 0.172 s; END 5065
+['node', 'wasm/tests/check-types.mjs']: 0.089 s; types check: 3 value exports, 31 Functions members
+['node', 'wasm/tests/replay.mjs']: 0.258 s; wasm replay: 5065 fixture rows with equal bits
+Full gate reached Go staticcheck but failed on its default read-only cache. Rerunning unchanged gate with writable process-only cache environment under target/.
