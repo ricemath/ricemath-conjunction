@@ -5,8 +5,11 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 __all__ = [
+    "Approach",
     "ConjunctionError",
+    "Cov3",
     "Encounter",
+    "Frame",
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
@@ -17,10 +20,34 @@ __all__ = [
     "PanicError",
     "PcMax",
     "Principal2",
+    "State",
     "UnknownError",
+    "Vec3",
     "__version__",
+    "apsis_gap",
+    "apsis_gap_f32",
+    "closest_approach",
+    "closest_approach_f32",
+    "cov_inertial_to_rtn",
+    "cov_inertial_to_rtn_f32",
+    "cov_rtn_to_inertial",
+    "cov_rtn_to_inertial_f32",
+    "ellipsoid_duration",
+    "ellipsoid_duration_f32",
+    "ellipsoid_entry_exit",
+    "ellipsoid_entry_exit_f32",
+    "encounter_duration",
+    "encounter_duration_f32",
+    "encounter_frame",
+    "encounter_frame_f32",
+    "encounter_plane",
+    "encounter_plane_f32",
+    "encounter_plane_rtn",
+    "encounter_plane_rtn_f32",
     "mahalanobis_2d",
     "mahalanobis_2d_f32",
+    "miss_vector_rtn",
+    "miss_vector_rtn_f32",
     "normal_centred",
     "normal_centred_f32",
     "normal_interval",
@@ -35,6 +62,10 @@ __all__ = [
     "pc_chan_f32",
     "pc_dilution_scales",
     "pc_dilution_scales_f32",
+    "pc_equal_area_square",
+    "pc_equal_area_square_f32",
+    "pc_foster",
+    "pc_foster_f32",
     "pc_max_major_axis",
     "pc_max_major_axis_f32",
     "pc_max_orientation_scale",
@@ -49,8 +80,38 @@ __all__ = [
     "pc_small_radius_scaled_f32",
     "principal_2d",
     "principal_2d_f32",
+    "relative_state_rtn",
+    "relative_state_rtn_f32",
+    "rtn_frame",
+    "rtn_frame_f32",
 ]
 __version__: str
+
+@dataclass(frozen=True)
+class State:
+    r: tuple[float, ...]
+    v: tuple[float, ...]
+
+@dataclass(frozen=True)
+class Cov3:
+    xx: float
+    xy: float
+    xz: float
+    yy: float
+    yz: float
+    zz: float
+
+@dataclass(frozen=True)
+class Approach:
+    t: float
+    miss: float
+    speed: float
+
+@dataclass(frozen=True)
+class Frame:
+    x: tuple[float, ...]
+    y: tuple[float, ...]
+    z: tuple[float, ...]
 
 @dataclass(frozen=True)
 class Encounter:
@@ -75,6 +136,12 @@ class PcMax:
 class Pair:
     lo: float
     hi: float
+
+@dataclass(frozen=True)
+class Vec3:
+    x: float
+    y: float
+    z: float
 
 class Kind(IntEnum):
     INVALID_INPUT = 1
@@ -136,3 +203,33 @@ def normal_upper_quantile(q: float) -> float: ...
 def normal_upper_quantile_f32(q: float) -> float: ...
 def normal_quantile(p: float) -> float: ...
 def normal_quantile_f32(p: float) -> float: ...
+def pc_foster(e: Encounter, r: float) -> float: ...
+def pc_foster_f32(e: Encounter, r: float) -> float: ...
+def pc_equal_area_square(e: Encounter, r: float) -> float: ...
+def pc_equal_area_square_f32(e: Encounter, r: float) -> float: ...
+def apsis_gap(a1: float, e1: float, a2: float, e2: float) -> float: ...
+def apsis_gap_f32(a1: float, e1: float, a2: float, e2: float) -> float: ...
+def encounter_duration(miss: float, speed: float, d: float) -> float: ...
+def encounter_duration_f32(miss: float, speed: float, d: float) -> float: ...
+def ellipsoid_entry_exit(dr: Vec3, dv: Vec3, axes: Vec3) -> Pair: ...
+def ellipsoid_entry_exit_f32(dr: Vec3, dv: Vec3, axes: Vec3) -> Pair: ...
+def ellipsoid_duration(dr: Vec3, dv: Vec3, axes: Vec3) -> float: ...
+def ellipsoid_duration_f32(dr: Vec3, dv: Vec3, axes: Vec3) -> float: ...
+def closest_approach(s1: State, s2: State) -> Approach: ...
+def closest_approach_f32(s1: State, s2: State) -> Approach: ...
+def encounter_frame(s1: State, s2: State) -> Frame: ...
+def encounter_frame_f32(s1: State, s2: State) -> Frame: ...
+def rtn_frame(s: State) -> Frame: ...
+def rtn_frame_f32(s: State) -> Frame: ...
+def cov_rtn_to_inertial(s: State, c: Cov3) -> Cov3: ...
+def cov_rtn_to_inertial_f32(s: State, c: Cov3) -> Cov3: ...
+def cov_inertial_to_rtn(s: State, c: Cov3) -> Cov3: ...
+def cov_inertial_to_rtn_f32(s: State, c: Cov3) -> Cov3: ...
+def encounter_plane_rtn(s1: State, s2: State, c1_rtn: Cov3, c2_rtn: Cov3) -> Encounter: ...
+def encounter_plane_rtn_f32(s1: State, s2: State, c1_rtn: Cov3, c2_rtn: Cov3) -> Encounter: ...
+def relative_state_rtn(s1: State, s2: State) -> State: ...
+def relative_state_rtn_f32(s1: State, s2: State) -> State: ...
+def miss_vector_rtn(s1: State, s2: State) -> Vec3: ...
+def miss_vector_rtn_f32(s1: State, s2: State) -> Vec3: ...
+def encounter_plane(s1: State, s2: State, c1: Cov3, c2: Cov3) -> Encounter: ...
+def encounter_plane_f32(s1: State, s2: State, c1: Cov3, c2: Cov3) -> Encounter: ...
