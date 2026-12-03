@@ -1,0 +1,86 @@
+# WebAssembly module and JavaScript wrapper
+
+The crate `wasm/` (`ricemath-conjunction-wasm`, not published) builds a WebAssembly module with a plain
+C ABI. It has no import and no wasm-bindgen. It calls the core crate directly and uses the error codes and
+the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L and times use t.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | module `wasm/`, 30 function calls, this document | done |
+| 2 | JavaScript wrapper | not written |
+| 3 | gate step: types check and fixture replay | not written |
+| 4 | document and example | not written |
+
+## Module ABI
+
+Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm`.
+All addresses are `u32` offsets in the module memory. All values of the lists are `f64` (8 bytes).
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `rm_conjunction_wasm_args(count) -> u32` | make room for `count` values, set them to 0, return the address (0 if `count` is above 16777216) |
+| `rm_conjunction_wasm_call(function) -> i32` | call function number `function` in f64; return the status |
+| `rm_conjunction_wasm_call_f32(function) -> i32` | the same, each argument rounded to f32 first (to nearest, ties to even); the result values are exact f32 values in f64 |
+| `rm_conjunction_wasm_result_ptr() -> u32` | address of the result list of the last call |
+| `rm_conjunction_wasm_result_len() -> u32` | number of result values (0 after a failure) |
+| `rm_conjunction_wasm_error_ptr() -> u32` | address of the detail struct of the last call |
+| `rm_conjunction_wasm_function_count() -> u32` | number of functions (30) |
+| `rm_conjunction_wasm_function_name(function) -> u32` | address of the NUL-terminated name, 0 for an unknown number |
+| `rm_conjunction_wasm_status_name(status) -> u32` | address of the NUL-terminated status name |
+| `rm_conjunction_wasm_version() -> u32` | address of the NUL-terminated crate version |
+
+Call order: `args(count)`, write the `count` values at the returned address, `call(function)`, then read
+`result_len` values at `result_ptr`. A later `args` call or a later call can move the lists: read the
+addresses again after each call. The state is per thread; the module is not re-entrant.
+
+Record layout: the argument list is the arguments of the Rust function in order, flat. A `State` is 6
+values (`r` x y z, `v` x y z), a `Cov3` is 6 (`xx xy xz yy yz zz`), an `Encounter` is 5
+(`xm zm sxx sxz szz`), a 3-vector is 3 values. There is no slice argument. A result struct gives its
+fields in field order; a `Frame` gives `x`, `y`, `z` (9 values); `State` gives `r` then `v`.
+
+Status codes: 0 is success. A core error gives the C code of the C library (kind 1 invalid input, 2 no
+value, 3 no convergence, plus 256 times the position of the named input; see `docs/c-api.md`). 100
+(`bad_call`, `RM_CONJUNCTION_WASM_BAD_CALL`) is a wrong argument count, an unknown function number or a list
+above 16777216 values; the result list is then empty. The detail struct has the layout of
+`RmConjunctionErrorDetail` (208 bytes).
+
+Function numbers: 0 to 16 follow the export lines of `capi/src/lib.rs`. Numbers 17 to 29 are core
+functions that have no C export yet; they are in the order of the rows of this chain and call the Rust core
+directly. A later C row adds the missing C exports at the end in the same order.
+
+| No. | Function | Arguments | Result |
+| --- | --- | --- | --- |
+| 0 | `closest_approach` | s1 (6), s2 (6) | t, miss, speed |
+| 1 | `encounter_frame` | s1, s2 | frame (9) |
+| 2 | `rtn_frame` | s | frame (9) |
+| 3 | `cov_rtn_to_inertial` | s, c (6) | cov (6) |
+| 4 | `cov_inertial_to_rtn` | s, c | cov (6) |
+| 5 | `encounter_plane` | s1, s2, c1, c2 | encounter (5) |
+| 6 | `principal_2d` | sxx, sxy, syy | var_major, var_minor, angle |
+| 7 | `mahalanobis_2d` | e (5) | value |
+| 8 | `pc_small_radius` | e, r | value |
+| 9 | `normal_interval` | lo, hi | value |
+| 10 | `normal_centred` | centre, half | value |
+| 11 | `pc_foster` | e, r | value |
+| 12 | `pc_chan` | e, r | value |
+| 13 | `pc_equal_area_square` | e, r | value |
+| 14 | `pc_max_small_radius` | e, r | pc, k |
+| 15 | `apsis_gap` | a1, e1, a2, e2 | value |
+| 16 | `encounter_duration` | miss, speed, d | value |
+| 17 | `pc_orientation_bounds` | e, r | 2 values |
+| 18 | `pc_max_major_axis` | e, r | pc, k |
+| 19 | `pc_max_orientation_scale` | e, r | pc, k |
+| 20 | `pc_small_radius_scaled` | e, r, k | value |
+| 21 | `pc_dilution_scales` | e, r, threshold | 2 values |
+| 22 | `normal_upper_tail` | x | value |
+| 23 | `normal_upper_quantile` | q | value |
+| 24 | `normal_quantile` | p | value |
+| 25 | `ellipsoid_entry_exit` | dr (3), dv (3), axes (3) | 2 values |
+| 26 | `ellipsoid_duration` | dr, dv, axes | value |
+| 27 | `encounter_plane_rtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
+| 28 | `relative_state_rtn` | s1, s2 | state (6) |
+| 29 | `miss_vector_rtn` | s1, s2 | 3 values |
