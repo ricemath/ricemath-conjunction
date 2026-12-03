@@ -9,3 +9,5 @@ Negative proof: removing normalInterval from Functions makes check-types.mjs exi
 First swap probe failed to compile because replacement matched two functions; narrowed to dispatcher. Swapping normal_interval arguments only on wasm32 then makes replay exit 1; source restored.
 Both deliberate mutations rejected; restored source and declarations, rebuilt module, and both scripts pass. Full gate started.
 Replay edge probes reject wrong END, missing function, duplicate case, missing END, and a changed result bit; each finishes below 1 second.
+Gate WebAssembly block tested with absent node and absent target: both print SKIPPED and finish GATE GREEN. Native counts {'f64': 2565, 'f32': 2500}, total 5065; exporter 9.190 s.
+Gate Rust workspace tests pass; no_std tests now running. Skip branches pass in injected dependency probes.
