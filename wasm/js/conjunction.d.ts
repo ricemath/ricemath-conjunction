@@ -35,6 +35,8 @@ export type CovResult = Readonly<Cov3>;
 export type EncounterResult = Readonly<Encounter>;
 
 export interface Functions {
+  /** Call by module name with flat or nested arguments; return raw result values. */
+  call(name: string, args: ArrayLike<unknown>): number[];
   closestApproach(s1: State, s2: State): Approach;
   encounterFrame(s1: State, s2: State): Frame;
   rtnFrame(s: State): Frame;
@@ -67,10 +69,7 @@ export interface Functions {
   missVectorRtn(s1: State, s2: State): readonly number[];
 }
 
-export interface Precision extends Functions {
-  /** Call a function by its name with a flat or nested list of numbers; give the result values. */
-  call(name: string, args: ArrayLike<unknown>): number[];
-}
+export type Precision = Functions;
 
 export interface Module {
   readonly version: string;
