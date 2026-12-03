@@ -86,6 +86,7 @@ static void valid_scalars_f64(void)
     const rm_conjunction_encounter f = {0.5, 0, 1, 0, 1};
     rm_conjunction_principal2 principal = {0, 0, 0};
     rm_conjunction_pc_max maximum = {0, 0};
+    rm_conjunction_pair pair = {0, 0};
     double value = 0;
     CHECK(rm_conjunction_principal_2d(4, 1, 2, &principal, NULL) == 0);
     CHECK(isfinite(principal.var_major) && isfinite(principal.var_minor) && isfinite(principal.angle));
@@ -253,6 +254,7 @@ static void valid_scalars_f32(void)
     const rm_conjunction_encounter_f32 f = {0.5f, 0, 1, 0, 1};
     rm_conjunction_principal2_f32 principal = {0, 0, 0};
     rm_conjunction_pc_max_f32 maximum = {0, 0};
+    rm_conjunction_pair_f32 pair = {0, 0};
     float value = 0;
     CHECK(rm_conjunction_principal_2d_f32(4, 1, 2, &principal, NULL) == 0);
     CHECK(isfinite(principal.var_major) && isfinite(principal.var_minor) && isfinite(principal.angle));
