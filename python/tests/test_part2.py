@@ -194,7 +194,7 @@ ERRORS = [
     ("pc_foster", (rc.Encounter(1.0, 0.0, 1.0, 0.0, 1.0), -1.0), rc.InvalidInputError),
     ("apsis_gap", (7000.0, -0.5, 7100.0, 0.02), rc.InvalidInputError),
     ("pc_equal_area_square", (E1, -0.3), rc.InvalidInputError),
-    ("rtn_frame", (rc.State((0.0, 0.0, 0.0), (0.0, 7.5, 0.0)),), rc.InvalidInputError),
+    ("rtn_frame", (rc.State((0.0, 0.0, 0.0), (0.0, 7.5, 0.0)),), rc.NoValueError),
     ("encounter_plane", (S1, S2, rc.Cov3(-1.0, 0.0, 0.0, 1.0, 0.0, 1.0), C2), rc.InvalidInputError),
 ]
 
