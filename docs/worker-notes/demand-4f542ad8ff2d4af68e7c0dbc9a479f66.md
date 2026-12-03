@@ -6,3 +6,5 @@ Read fixture formats and wrapper ABI; implementing strict native exporter and No
 Native exporter runs successfully; Node replay and gate step now written. Focused build and lint next.
 Focused checks pass: 5065 equal-bit cases; 3 value exports, 31 Functions members. Documentation added; testing rejection paths next.
 Negative proof: removing normalInterval from Functions makes check-types.mjs exit 1; declaration restored.
+First swap probe failed to compile because replacement matched two functions; narrowed to dispatcher. Swapping normal_interval arguments only on wasm32 then makes replay exit 1; source restored.
+Both deliberate mutations rejected; restored source and declarations, rebuilt module, and both scripts pass. Full gate started.
