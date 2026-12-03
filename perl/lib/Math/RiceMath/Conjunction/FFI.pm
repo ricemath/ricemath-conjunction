@@ -119,8 +119,6 @@ Math::RiceMath::Conjunction::FFI - Internal C library loader and records
 Uses RICEMATH_CONJUNCTION_LIB when set, otherwise the repository release library.
 Records follow the C header. Each call owns its output and error detail.
 
-=head1 LICENSE
-
 MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
 =cut

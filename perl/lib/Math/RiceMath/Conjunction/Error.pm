@@ -58,8 +58,6 @@ C detail validity bit is set. C kinds map to InvalidInput, NoValue,
 NoConvergence, NullPointer, Panic and UnknownError subclasses. LibraryNotFound
 reports library search paths. C<throw> throws an object from named fields.
 
-=head1 LICENSE
-
 MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
 =cut
