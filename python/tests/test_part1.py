@@ -10,17 +10,20 @@ import os
 import struct
 import subprocess
 import sys
-import unittest
 from pathlib import Path
 
 import pytest
 import ricemath_conjunction as rc
 from ricemath_conjunction import _native
 
-CHECK = unittest.TestCase()
 MIN_VALID = 2
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTIONS = tuple(name for name in rc.__all__ if inspect.isfunction(getattr(rc, name)))
+
+
+def _require(condition: object, message: str = "contract mismatch") -> None:
+    if not condition:
+        raise AssertionError(message)
 
 
 def _decode(bits: str) -> list[float]:
@@ -50,21 +53,21 @@ def test_rust_bits(name: str) -> None:
         if int(status):
             with pytest.raises(rc.ConjunctionError) as caught:
                 getattr(rc, name)(*args)
-            CHECK.assertTrue(caught.value.status == int(status), case)
-            CHECK.assertTrue(caught.value.name == ("" if field == "-" else field), case)
+            _require(caught.value.status == int(status), case)
+            _require(caught.value.name == ("" if field == "-" else field), case)
             continue
         result = getattr(rc, name)(*args)
         actual = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
         # Hex bits come from one Rust core run, never from the binding under test.
         # Rust widens f32 to f64 for the TSV; compare f32 via struct.pack("<f", v).
         fmt = "<f" if f32 else "<d"
-        CHECK.assertTrue(
+        _require(
             [struct.pack(fmt, v) for v in actual]
             == [struct.pack(fmt, v) for v in _decode(expected)],
             case,
         )
         valid.add(inputs)
-    CHECK.assertTrue(len(valid) >= MIN_VALID, name)
+    _require(len(valid) >= MIN_VALID, name)
 
 
 @pytest.mark.parametrize("f32", [False, True])
@@ -96,18 +99,19 @@ def test_error_details(name: str, args: tuple, error: type, *, f32: bool) -> Non
     with pytest.raises(error) as caught:
         getattr(rc, full)(*args)
     failure = caught.value
-    CHECK.assertTrue(failure.status == status)
-    CHECK.assertTrue(failure.kind == _native.LIB.rm_conjunction_error_kind(status))
-    CHECK.assertTrue(
-        failure.kind_name == _native.LIB.rm_conjunction_error_kind_name(status).decode()
+    _require(failure.status == status)
+    _require(failure.kind == _native.LIB.rm_conjunction_error_kind(status))
+    _require(
+        failure.kind_name == _native.LIB.rm_conjunction_error_kind_name(status).decode(),
     )
-    CHECK.assertTrue(failure.name == detail.field.decode())
-    CHECK.assertTrue(failure.reason == detail.reason.decode())
-    CHECK.assertTrue(failure.reason)
-    CHECK.assertTrue(failure.position == ((status >> 8) - 1 if status >> 8 else None))
+    _require(failure.name == detail.field.decode())
+    _require(failure.reason == detail.reason.decode())
+    _require(failure.reason)
+    _require(failure.position == ((status >> 8) - 1 if status >> 8 else None))
     for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
-        CHECK.assertTrue(
-            getattr(failure, field) == (getattr(detail, field) if detail.set & (1 << bit) else None)
+        _require(
+            getattr(failure, field)
+            == (getattr(detail, field) if detail.set & (1 << bit) else None),
         )
 
 
@@ -118,17 +122,17 @@ def test_public_stubs() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
     }
     names.update({node.target.id: node for node in tree.body if isinstance(node, ast.AnnAssign)})
-    CHECK.assertTrue(set(rc.__all__) <= names.keys())
+    _require(set(rc.__all__) <= names.keys())
     for name in FUNCTIONS:
-        CHECK.assertTrue(
+        _require(
             list(inspect.signature(getattr(rc, name)).parameters)
-            == [arg.arg for arg in names[name].args.args]
+            == [arg.arg for arg in names[name].args.args],
         )
 
 
 def test_version() -> None:
     """Given Cargo metadata, when importing, then the C version agrees."""
-    CHECK.assertTrue(f'version = "{rc.__version__}"' in (ROOT / "Cargo.toml").read_text())
+    _require(f'version = "{rc.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -142,7 +146,7 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    CHECK.assertTrue(result.returncode != 0)
-    CHECK.assertTrue("LibraryNotFoundError" in result.stderr)
-    CHECK.assertTrue(str(missing) in result.stderr)
-    CHECK.assertTrue(str(ROOT / "target" / "release") in result.stderr)
+    _require(result.returncode != 0)
+    _require("LibraryNotFoundError" in result.stderr)
+    _require(str(missing) in result.stderr)
+    _require(str(ROOT / "target" / "release") in result.stderr)
