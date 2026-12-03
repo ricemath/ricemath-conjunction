@@ -106,14 +106,14 @@ sub load_records {
 }
 
 sub call_arguments {
-    my ($record) = @_;
-    my $entry = $functions{ $record->{function} };
-    my @values = @{ $record->{arguments} };
+    my ($row) = @_;
+    my $entry = $functions{ $row->{function} };
+    my @values = @{ $row->{arguments} };
     my %sizes = ( value => 1, state => 6, cov3 => 6, encounter => 5, vec3 => 3 );
     my @arguments;
     for my $kind ( @{ $entry->{kinds} } ) {
         my $size = $sizes{$kind};
-        croak "Too few arguments: $record->{case}" if @values < $size;
+        croak "Too few arguments: $row->{case}" if @values < $size;
         my @taken = splice @values, 0, $size;
         my $value;
         if ( $kind eq 'value' ) {
@@ -133,7 +133,7 @@ sub call_arguments {
         }
         push @arguments, $value;
     }
-    croak "Unused arguments: $record->{case}" if @values;
+    croak "Unused arguments: $row->{case}" if @values;
     for my $position ( @{ $entry->{integers} } ) {
         $arguments[$position] = int $arguments[$position];
     }
@@ -155,12 +155,12 @@ sub flatten {
 }
 
 sub compare_call {
-    my ($record) = @_;
-    my $entry = $functions{ $record->{function} };
-    my $call = $entry->{ $record->{precision} };
-    croak "Missing public sub: $record->{function} $record->{precision}" if !$call;
+    my ($row) = @_;
+    my $entry = $functions{ $row->{function} };
+    my $call = $entry->{ $row->{precision} };
+    croak "Missing public sub: $row->{function} $row->{precision}" if !$call;
     my ( $status, $field, $bits ) = ( 0, '-', q{} );
-    my @arguments = call_arguments($record);
+    my @arguments = call_arguments($row);
     my $ok = eval {
         # Even f32 results must be exact widened f64 words, just like the Rust emitter.
         $bits = join q{ }, map { value_bits( $_, 'f64' ) } flatten( $call->(@arguments) );
@@ -168,13 +168,13 @@ sub compare_call {
     };
     if ( !$ok ) {
         my $error = $@;
-        die $error if !blessed($error) || !$error->isa('Math::RiceMath::Conjunction::Error');
+        croak $error if !blessed($error) || !$error->isa('Math::RiceMath::Conjunction::Error');
         $status = $error->status;
         $field = $error->field || '-';
     }
-    return if $status == $record->{status} && $field eq $record->{field} && $bits eq $record->{expected};
-    return "$record->{precision}:$record->{function}:$record->{case}: "
-        . "expected $record->{status}/$record->{field}/$record->{expected}; got $status/$field/$bits";
+    return if $status == $row->{status} && $field eq $row->{field} && $bits eq $row->{expected};
+    return "$row->{precision}:$row->{function}:$row->{case}: "
+        . "expected $row->{status}/$row->{field}/$row->{expected}; got $status/$field/$bits";
 }
 
 1;
