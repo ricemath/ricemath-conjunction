@@ -7,12 +7,11 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_conjunction::{
-    Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach,
-    chan, encounter, foster, gauss2, normal, screen, square,
+    Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
+    encounter, foster, gauss2, normal, screen, square,
 };
 use ricemath_conjunction_capi::{
-    RmConjunctionErrorDetail, fault_of, rm_conjunction_error_kind_name,
-    rm_conjunction_version,
+    RmConjunctionErrorDetail, fault_of, rm_conjunction_error_kind_name, rm_conjunction_version,
 };
 
 /// The status of a call with a wrong argument count, an unknown number or a list that is too long.
@@ -23,14 +22,36 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// `capi/` exports in their source order; numbers 17 to 29 are the core functions that have no
 /// C export yet, in the order of the rows of the chain.
 pub const FUNCTION_NAMES: [&CStr; 30] = [
-    c"closest_approach", c"encounter_frame", c"rtn_frame", c"cov_rtn_to_inertial",
-    c"cov_inertial_to_rtn", c"encounter_plane", c"principal_2d", c"mahalanobis_2d",
-    c"pc_small_radius", c"normal_interval", c"normal_centred", c"pc_foster", c"pc_chan",
-    c"pc_equal_area_square", c"pc_max_small_radius", c"apsis_gap", c"encounter_duration",
-    c"pc_orientation_bounds", c"pc_max_major_axis", c"pc_max_orientation_scale",
-    c"pc_small_radius_scaled", c"pc_dilution_scales", c"normal_upper_tail",
-    c"normal_upper_quantile", c"normal_quantile", c"ellipsoid_entry_exit", c"ellipsoid_duration",
-    c"encounter_plane_rtn", c"relative_state_rtn", c"miss_vector_rtn",
+    c"closest_approach",
+    c"encounter_frame",
+    c"rtn_frame",
+    c"cov_rtn_to_inertial",
+    c"cov_inertial_to_rtn",
+    c"encounter_plane",
+    c"principal_2d",
+    c"mahalanobis_2d",
+    c"pc_small_radius",
+    c"normal_interval",
+    c"normal_centred",
+    c"pc_foster",
+    c"pc_chan",
+    c"pc_equal_area_square",
+    c"pc_max_small_radius",
+    c"apsis_gap",
+    c"encounter_duration",
+    c"pc_orientation_bounds",
+    c"pc_max_major_axis",
+    c"pc_max_orientation_scale",
+    c"pc_small_radius_scaled",
+    c"pc_dilution_scales",
+    c"normal_upper_tail",
+    c"normal_upper_quantile",
+    c"normal_quantile",
+    c"ellipsoid_entry_exit",
+    c"ellipsoid_duration",
+    c"encounter_plane_rtn",
+    c"relative_state_rtn",
+    c"miss_vector_rtn",
 ];
 const E: &[&str] = &["e", "r", "out"];
 const SS: &[&str] = &["s1", "s2", "out"];
@@ -39,11 +60,36 @@ const SC: &[&str] = &["s", "c", "out"];
 const V: &[&str] = &["dr", "dv", "axes", "out"];
 // The names of the inputs of each function, for the position in an error code.
 const PARAMS: [&[&str]; 30] = [
-    SS, SS, S, SC, SC, &["s1", "s2", "c1", "c2", "out"], &["sxx", "sxy", "syy", "out"],
-    &["e", "out"], E, &["lo", "hi", "out"], &["centre", "half", "out"], E, E, E, E,
-    &["a1", "e1", "a2", "e2", "out"], &["miss", "speed", "d", "out"], E, E, E,
-    &["e", "r", "k", "out"], &["e", "r", "threshold", "out"], &["x", "out"], &["q", "out"],
-    &["p", "out"], V, V, &["s1", "s2", "c1_rtn", "c2_rtn", "out"], SS, SS,
+    SS,
+    SS,
+    S,
+    SC,
+    SC,
+    &["s1", "s2", "c1", "c2", "out"],
+    &["sxx", "sxy", "syy", "out"],
+    &["e", "out"],
+    E,
+    &["lo", "hi", "out"],
+    &["centre", "half", "out"],
+    E,
+    E,
+    E,
+    E,
+    &["a1", "e1", "a2", "e2", "out"],
+    &["miss", "speed", "d", "out"],
+    E,
+    E,
+    E,
+    &["e", "r", "k", "out"],
+    &["e", "r", "threshold", "out"],
+    &["x", "out"],
+    &["q", "out"],
+    &["p", "out"],
+    V,
+    V,
+    &["s1", "s2", "c1_rtn", "c2_rtn", "out"],
+    SS,
+    SS,
 ];
 
 /// A failure of one call.
@@ -89,12 +135,20 @@ impl Num for f32 {
         }
         let q = u32::try_from(q).unwrap_or(0);
         let top = u32::try_from(e + 127).unwrap_or(0);
-        f32::from_bits(sign | if e >= -126 { (top << 23) + q - (1 << 23) } else { q })
+        f32::from_bits(
+            sign | if e >= -126 {
+                (top << 23) + q - (1 << 23)
+            } else {
+                q
+            },
+        )
     }
 }
 
 fn take<const N: usize, T: Copy>(r: &mut &[T]) -> Result<[T; N], Fault> {
-    let (head, tail) = r.split_first_chunk::<N>().ok_or(Fault::BadCall("too few values"))?;
+    let (head, tail) = r
+        .split_first_chunk::<N>()
+        .ok_or(Fault::BadCall("too few values"))?;
     *r = tail;
     Ok(*head)
 }
@@ -105,13 +159,29 @@ fn a_v3<T: Copy>(r: &mut &[T]) -> Result<[T; 3], Fault> {
     take(r)
 }
 fn a_enc<T: Copy>(r: &mut &[T]) -> Result<Encounter<T>, Fault> {
-    take(r).map(|[xm, zm, sxx, sxz, szz]| Encounter { xm, zm, sxx, sxz, szz })
+    take(r).map(|[xm, zm, sxx, sxz, szz]| Encounter {
+        xm,
+        zm,
+        sxx,
+        sxz,
+        szz,
+    })
 }
 fn a_st<T: Copy>(r: &mut &[T]) -> Result<State<T>, Fault> {
-    take(r).map(|[a, b, c, d, e, f]| State { r: [a, b, c], v: [d, e, f] })
+    take(r).map(|[a, b, c, d, e, f]| State {
+        r: [a, b, c],
+        v: [d, e, f],
+    })
 }
 fn a_cov<T: Copy>(r: &mut &[T]) -> Result<Cov3<T>, Fault> {
-    take(r).map(|[xx, xy, xz, yy, yz, zz]| Cov3 { xx, xy, xz, yy, yz, zz })
+    take(r).map(|[xx, xy, xz, yy, yz, zz]| Cov3 {
+        xx,
+        xy,
+        xz,
+        yy,
+        yz,
+        zz,
+    })
 }
 fn w<T: Float>(v: &[T]) -> Vec<f64> {
     v.iter().map(|x| x.to_f64()).collect()
@@ -211,7 +281,9 @@ pub fn call<T: Num>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(
     }
     let list: Vec<T> = args.iter().map(|&x| T::narrow(x)).collect();
     let index = usize::try_from(function).unwrap_or(usize::MAX);
-    let params = PARAMS.get(index).ok_or(Fault::BadCall("unknown function number"))?;
+    let params = PARAMS
+        .get(index)
+        .ok_or(Fault::BadCall("unknown function number"))?;
     *out = call_first(function, &mut list.as_slice(), params)?;
     Ok(())
 }
@@ -345,13 +417,27 @@ mod tests {
         T::from(n)
     }
     fn sv<T: Num>(a: [u16; 6]) -> State<T> {
-        State { r: [f(a[0]), f(a[1]), f(a[2])], v: [f(a[3]), f(a[4]), f(a[5])] }
+        State {
+            r: [f(a[0]), f(a[1]), f(a[2])],
+            v: [f(a[3]), f(a[4]), f(a[5])],
+        }
     }
     fn cv<T: Num>(a: [u16; 6]) -> Cov3<T> {
-        Cov3 { xx: f(a[0]), xy: f(a[1]), xz: f(a[2]), yy: f(a[3]), yz: f(a[4]), zz: f(a[5]) }
+        Cov3 {
+            xx: f(a[0]),
+            xy: f(a[1]),
+            xz: f(a[2]),
+            yy: f(a[3]),
+            yz: f(a[4]),
+            zz: f(a[5]),
+        }
     }
     fn flat<T: Num>(parts: &[&[u16]]) -> Vec<f64> {
-        parts.concat().into_iter().map(|n| f::<T>(n).to_f64()).collect()
+        parts
+            .concat()
+            .into_iter()
+            .map(|n| f::<T>(n).to_f64())
+            .collect()
     }
     fn ok<T: Float, const N: usize>(r: Result<[T; N], Error>) -> Vec<f64> {
         w(&r.unwrap())
@@ -367,7 +453,13 @@ mod tests {
     fn cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
         let (s1, s2) = ([7000, 0, 0, 0, 8, 0], [7000, 10, 5, 1, 8, 2]);
         let (c1, c2, ea) = ([4, 1, 0, 3, 0, 2], [5, 0, 1, 4, 0, 3], [3, 1, 4, 1, 3]);
-        let e = Encounter { xm: f(3), zm: f(1), sxx: f(4), sxz: f(1), szz: f(3) };
+        let e = Encounter {
+            xm: f(3),
+            zm: f(1),
+            sxx: f(4),
+            sxz: f(1),
+            szz: f(3),
+        };
         let (r, k) = (T::ONE, T::TWO);
         let (a, b, c) = (f::<T>(1), f::<T>(2), f::<T>(3));
         let (x, y, z) = ([a, b, c], [c, b, a], [f::<T>(5), f::<T>(6), f::<T>(7)]);
@@ -381,39 +473,124 @@ mod tests {
         let ap = approach::closest_approach(t1, t2).unwrap();
         let rows: Vec<(u32, Vec<f64>, Vec<f64>)> = vec![
             (0, hs.clone(), w(&[ap.t, ap.miss, ap.speed])),
-            (1, hs.clone(), frame(approach::encounter_frame(t1, t2).unwrap())),
+            (
+                1,
+                hs.clone(),
+                frame(approach::encounter_frame(t1, t2).unwrap()),
+            ),
             (2, se.clone(), frame(approach::rtn_frame(t1).unwrap())),
-            (3, sc.clone(), cov(approach::cov_rtn_to_inertial(t1, cv(c1)).unwrap())),
-            (4, sc, cov(approach::cov_inertial_to_rtn(t1, cv(c1)).unwrap())),
-            (5, [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
-                enc(encounter::encounter_plane(t1, t2, cv(c1), cv(c2)).unwrap())),
+            (
+                3,
+                sc.clone(),
+                cov(approach::cov_rtn_to_inertial(t1, cv(c1)).unwrap()),
+            ),
+            (
+                4,
+                sc,
+                cov(approach::cov_inertial_to_rtn(t1, cv(c1)).unwrap()),
+            ),
+            (
+                5,
+                [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
+                enc(encounter::encounter_plane(t1, t2, cv(c1), cv(c2)).unwrap()),
+            ),
             (6, flat::<T>(&[&[4, 1, 3]]), {
                 let p = gauss2::principal_2d(f::<T>(4), a, c).unwrap();
                 w(&[p.var_major, p.var_minor, p.angle])
             }),
             (7, flat::<T>(&[&ea]), one(gauss2::mahalanobis_2d(e))),
-            (8, flat::<T>(&[&ea, &[1]]), one(gauss2::pc_small_radius(e, r))),
+            (
+                8,
+                flat::<T>(&[&ea, &[1]]),
+                one(gauss2::pc_small_radius(e, r)),
+            ),
             (9, flat::<T>(&[&[1, 2]]), one(normal::normal_interval(a, b))),
             (10, flat::<T>(&[&[1, 2]]), one(normal::normal_centred(a, b))),
             (11, flat::<T>(&[&ea, &[1]]), one(foster::pc_foster(e, r))),
             (12, flat::<T>(&[&ea, &[1]]), one(chan::pc_chan(e, r))),
-            (13, flat::<T>(&[&ea, &[1]]), one(square::pc_equal_area_square(e, r))),
-            (14, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_small_radius(e, r).unwrap())),
-            (15, vec![7000.0, 0.5, 8000.0, 0.25], one(screen::apsis_gap(f(7000), T::HALF, f(8000), T::HALF / T::TWO))),
-            (16, flat::<T>(&[&[1, 2, 3]]), one(screen::encounter_duration(a, b, c))),
-            (17, flat::<T>(&[&ea, &[1]]), ok(alfano::pc_orientation_bounds(e, r))),
-            (18, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_major_axis(e, r).unwrap())),
-            (19, flat::<T>(&[&ea, &[1]]), pc(alfano::pc_max_orientation_scale(e, r).unwrap())),
-            (20, flat::<T>(&[&ea, &[1, 2]]), one(alfano::pc_small_radius_scaled(e, r, k))),
-            (21, [flat::<T>(&[&ea, &[1]]), vec![(T::ONE / f(1000)).to_f64()]].concat(), ok(alfano::pc_dilution_scales(e, r, T::ONE / f(1000)))),
+            (
+                13,
+                flat::<T>(&[&ea, &[1]]),
+                one(square::pc_equal_area_square(e, r)),
+            ),
+            (
+                14,
+                flat::<T>(&[&ea, &[1]]),
+                pc(alfano::pc_max_small_radius(e, r).unwrap()),
+            ),
+            (
+                15,
+                vec![7000.0, 0.5, 8000.0, 0.25],
+                one(screen::apsis_gap(
+                    f(7000),
+                    T::HALF,
+                    f(8000),
+                    T::HALF / T::TWO,
+                )),
+            ),
+            (
+                16,
+                flat::<T>(&[&[1, 2, 3]]),
+                one(screen::encounter_duration(a, b, c)),
+            ),
+            (
+                17,
+                flat::<T>(&[&ea, &[1]]),
+                ok(alfano::pc_orientation_bounds(e, r)),
+            ),
+            (
+                18,
+                flat::<T>(&[&ea, &[1]]),
+                pc(alfano::pc_max_major_axis(e, r).unwrap()),
+            ),
+            (
+                19,
+                flat::<T>(&[&ea, &[1]]),
+                pc(alfano::pc_max_orientation_scale(e, r).unwrap()),
+            ),
+            (
+                20,
+                flat::<T>(&[&ea, &[1, 2]]),
+                one(alfano::pc_small_radius_scaled(e, r, k)),
+            ),
+            (
+                21,
+                [flat::<T>(&[&ea, &[1]]), vec![(T::ONE / f(1000)).to_f64()]].concat(),
+                ok(alfano::pc_dilution_scales(e, r, T::ONE / f(1000))),
+            ),
             (22, flat::<T>(&[&[1]]), one(normal::normal_upper_tail(a))),
-            (23, vec![T::HALF.to_f64() / 2.0], one(normal::normal_upper_quantile(T::HALF / T::TWO))),
-            (24, vec![T::HALF.to_f64() / 2.0], one(normal::normal_quantile(T::HALF / T::TWO))),
-            (25, flat::<T>(&[&[1, 2, 3, 3, 2, 1, 5, 6, 7]]), ok(screen::ellipsoid_entry_exit(x, y, z))),
-            (26, flat::<T>(&[&[1, 2, 3, 3, 2, 1, 5, 6, 7]]), one(screen::ellipsoid_duration(x, y, z))),
-            (27, [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
-                enc(approach::encounter_plane_rtn(t1, t2, cv(c1), cv(c2)).unwrap())),
-            (28, hs.clone(), w(&[approach::relative_state_rtn(t1, t2).unwrap()].map(|s| [s.r, s.v].concat()).concat())),
+            (
+                23,
+                vec![T::HALF.to_f64() / 2.0],
+                one(normal::normal_upper_quantile(T::HALF / T::TWO)),
+            ),
+            (
+                24,
+                vec![T::HALF.to_f64() / 2.0],
+                one(normal::normal_quantile(T::HALF / T::TWO)),
+            ),
+            (
+                25,
+                flat::<T>(&[&[1, 2, 3, 3, 2, 1, 5, 6, 7]]),
+                ok(screen::ellipsoid_entry_exit(x, y, z)),
+            ),
+            (
+                26,
+                flat::<T>(&[&[1, 2, 3, 3, 2, 1, 5, 6, 7]]),
+                one(screen::ellipsoid_duration(x, y, z)),
+            ),
+            (
+                27,
+                [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
+                enc(approach::encounter_plane_rtn(t1, t2, cv(c1), cv(c2)).unwrap()),
+            ),
+            (
+                28,
+                hs.clone(),
+                w(&[approach::relative_state_rtn(t1, t2).unwrap()]
+                    .map(|s| [s.r, s.v].concat())
+                    .concat()),
+            ),
             (29, hs, ok(approach::miss_vector_rtn(t1, t2))),
         ];
         rows
@@ -438,8 +615,21 @@ mod tests {
     }
     #[test]
     fn narrow_matches_hardware_rounding() {
-        for x in [0.1, -0.1, 1e-40, 1e-46, 3.4e38, 3.5e38, 16_777_217.0, 1.0 + 2.0_f64.powi(-24)] {
-            assert_eq!(<f32 as Num>::narrow(x).to_bits(), narrow_ref(x).to_bits(), "{x}");
+        for x in [
+            0.1,
+            -0.1,
+            1e-40,
+            1e-46,
+            3.4e38,
+            3.5e38,
+            16_777_217.0,
+            1.0 + 2.0_f64.powi(-24),
+        ] {
+            assert_eq!(
+                <f32 as Num>::narrow(x).to_bits(),
+                narrow_ref(x).to_bits(),
+                "{x}"
+            );
         }
     }
     fn narrow_ref(x: f64) -> f32 {
@@ -457,7 +647,11 @@ mod tests {
             other => panic!("{other:?}"),
         };
         let text = |d: &RmConjunctionErrorDetail| {
-            d.field.iter().take_while(|c| **c != 0).map(|c| char::from(c.to_ne_bytes()[0])).collect::<String>()
+            d.field
+                .iter()
+                .take_while(|c| **c != 0)
+                .map(|c| char::from(c.to_ne_bytes()[0]))
+                .collect::<String>()
         };
         let d = detail(8, &[3.0, 1.0, 4.0, 1.0, 3.0, 0.0]); // gauss2: r = 0
         assert_eq!((d.code, text(&d).as_str()), (513, "r"));
@@ -472,7 +666,13 @@ mod tests {
     }
     #[test]
     fn wrong_calls_give_bad_call_and_empty_result() {
-        for (n, args) in [(7, vec![1.0; 4]), (7, vec![1.0; 6]), (30, vec![]), (99, vec![1.0]), (22, vec![])] {
+        for (n, args) in [
+            (7, vec![1.0; 4]),
+            (7, vec![1.0; 6]),
+            (30, vec![]),
+            (99, vec![1.0]),
+            (22, vec![]),
+        ] {
             let (r, out) = status::<f64>(n, &args);
             assert!(matches!(r, Err(Fault::BadCall(_))), "function {n}");
             assert_eq!(out, Vec::<f64>::new());
