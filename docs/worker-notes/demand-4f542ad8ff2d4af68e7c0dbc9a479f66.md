@@ -19,3 +19,5 @@ Full gate reached Go staticcheck but failed on its default read-only cache. Reru
 Gate still running, 40.0 s elapsed with writable caches.
 Gate still running, 80.0 s elapsed with writable caches.
 Gate still running, 120.1 s elapsed with writable caches.
+Full gate exit 0, 141.583 seconds; last line: GATE GREEN.
+COMPLETE: gate exits 0 with last line GATE GREEN (141.583 s). Replay: 5065 cases (2565 f64, 2500 f32), all 30 functions per precision; 3 value exports and 31 Functions members. Both requested negative probes fail and are restored. Launcher commit evidence: exporter 0.172 s, types 0.089 s, replay 0.258 s; no git writes performed.
