@@ -11,3 +11,5 @@ Reviewed scope against the actual starting merge: the Python replay file predate
 The expanded error checks pushed the test main block over the complexity lint limit; extracted them into a named helper. No suppressions or changes to lint configuration are needed.
 Full Rust/C/doc tests passed in the gate; no_std checks are running. Current changes remain below 400 added lines, confined to Perl plus the launcher-required worker notes.
 New test file passes perlcritic after extraction; the full gate is still building/running no_std targets. No additional implementation changes are needed.
+Gate passed no_std host tests, microcontroller builds, generated-header/symbol checks, 412 C smoke checks and C examples; it is now running the Go checks.
+Gate stopped because staticcheck tried to write its cache outside the writable checkout. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache.
