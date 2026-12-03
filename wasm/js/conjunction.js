@@ -48,43 +48,40 @@ const FIELDS = {
 // Fields that hold a 3-vector instead of one number.
 const VECTOR = new Set(['state', 'frame']);
 
-// One row per function: function name, argument names, result kind. 'value' is a number and 'list'
+// One row per function: member, function name, argument names, result kind. 'value' is a number and 'list'
 // an array; any other kind is a frozen object. A number is found by the name in `functionNames`.
 const TABLE = [
-  ['closest_approach', ['s1', 's2'], 'approach'],
-  ['encounter_frame', ['s1', 's2'], 'frame'],
-  ['rtn_frame', ['s'], 'frame'],
-  ['cov_rtn_to_inertial', ['s', 'c'], 'cov'],
-  ['cov_inertial_to_rtn', ['s', 'c'], 'cov'],
-  ['encounter_plane', ['s1', 's2', 'c1', 'c2'], 'enc'],
-  ['principal_2d', ['sxx', 'sxy', 'syy'], 'principal'],
-  ['mahalanobis_2d', ['e'], 'value'],
-  ['pc_small_radius', ['e', 'r'], 'value'],
-  ['normal_interval', ['lo', 'hi'], 'value'],
-  ['normal_centred', ['centre', 'half'], 'value'],
-  ['pc_foster', ['e', 'r'], 'value'],
-  ['pc_chan', ['e', 'r'], 'value'],
-  ['pc_equal_area_square', ['e', 'r'], 'value'],
-  ['pc_max_small_radius', ['e', 'r'], 'pcmax'],
-  ['apsis_gap', ['a1', 'e1', 'a2', 'e2'], 'value'],
-  ['encounter_duration', ['miss', 'speed', 'd'], 'value'],
-  ['pc_orientation_bounds', ['e', 'r'], 'list'],
-  ['pc_max_major_axis', ['e', 'r'], 'pcmax'],
-  ['pc_max_orientation_scale', ['e', 'r'], 'pcmax'],
-  ['pc_small_radius_scaled', ['e', 'r', 'k'], 'value'],
-  ['pc_dilution_scales', ['e', 'r', 'threshold'], 'list'],
-  ['normal_upper_tail', ['x'], 'value'],
-  ['normal_upper_quantile', ['q'], 'value'],
-  ['normal_quantile', ['p'], 'value'],
-  ['ellipsoid_entry_exit', ['dr', 'dv', 'axes'], 'list'],
-  ['ellipsoid_duration', ['dr', 'dv', 'axes'], 'value'],
-  ['encounter_plane_rtn', ['s1', 's2', 'c1_rtn', 'c2_rtn'], 'enc'],
-  ['relative_state_rtn', ['s1', 's2'], 'state'],
-  ['miss_vector_rtn', ['s1', 's2'], 'list'],
+  ['closestApproach', 'closest_approach', ['s1', 's2'], 'approach'],
+  ['encounterFrame', 'encounter_frame', ['s1', 's2'], 'frame'],
+  ['rtnFrame', 'rtn_frame', ['s'], 'frame'],
+  ['covRtnToInertial', 'cov_rtn_to_inertial', ['s', 'c'], 'cov'],
+  ['covInertialToRtn', 'cov_inertial_to_rtn', ['s', 'c'], 'cov'],
+  ['encounterPlane', 'encounter_plane', ['s1', 's2', 'c1', 'c2'], 'enc'],
+  ['principal2d', 'principal_2d', ['sxx', 'sxy', 'syy'], 'principal'],
+  ['mahalanobis2d', 'mahalanobis_2d', ['e'], 'value'],
+  ['pcSmallRadius', 'pc_small_radius', ['e', 'r'], 'value'],
+  ['normalInterval', 'normal_interval', ['lo', 'hi'], 'value'],
+  ['normalCentred', 'normal_centred', ['centre', 'half'], 'value'],
+  ['pcFoster', 'pc_foster', ['e', 'r'], 'value'],
+  ['pcChan', 'pc_chan', ['e', 'r'], 'value'],
+  ['pcEqualAreaSquare', 'pc_equal_area_square', ['e', 'r'], 'value'],
+  ['pcMaxSmallRadius', 'pc_max_small_radius', ['e', 'r'], 'pcmax'],
+  ['apsisGap', 'apsis_gap', ['a1', 'e1', 'a2', 'e2'], 'value'],
+  ['encounterDuration', 'encounter_duration', ['miss', 'speed', 'd'], 'value'],
+  ['pcOrientationBounds', 'pc_orientation_bounds', ['e', 'r'], 'list'],
+  ['pcMaxMajorAxis', 'pc_max_major_axis', ['e', 'r'], 'pcmax'],
+  ['pcMaxOrientationScale', 'pc_max_orientation_scale', ['e', 'r'], 'pcmax'],
+  ['pcSmallRadiusScaled', 'pc_small_radius_scaled', ['e', 'r', 'k'], 'value'],
+  ['pcDilutionScales', 'pc_dilution_scales', ['e', 'r', 'threshold'], 'list'],
+  ['normalUpperTail', 'normal_upper_tail', ['x'], 'value'],
+  ['normalUpperQuantile', 'normal_upper_quantile', ['q'], 'value'],
+  ['normalQuantile', 'normal_quantile', ['p'], 'value'],
+  ['ellipsoidEntryExit', 'ellipsoid_entry_exit', ['dr', 'dv', 'axes'], 'list'],
+  ['ellipsoidDuration', 'ellipsoid_duration', ['dr', 'dv', 'axes'], 'value'],
+  ['encounterPlaneRtn', 'encounter_plane_rtn', ['s1', 's2', 'c1_rtn', 'c2_rtn'], 'enc'],
+  ['relativeStateRtn', 'relative_state_rtn', ['s1', 's2'], 'state'],
+  ['missVectorRtn', 'miss_vector_rtn', ['s1', 's2'], 'list'],
 ];
-
-/** @param {string} name */
-const camel = (name) => name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 /**
  * Flatten one argument: a number, a list (nested lists allowed) or a record object.
@@ -159,16 +156,19 @@ export async function load(source) {
       const flat = [];
       flatten(args, flat);
       const ptr = x.rm_conjunction_wasm_args(flat.length);
-      if (ptr === 0) throw fail(STATUS.BAD_CALL);
+      if (ptr === 0) {
+        throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'argument list too long');
+      }
       new Float64Array(x.memory.buffer, ptr, flat.length).set(flat);
       const status = x[entry](n);
       if (status !== 0) throw fail(status);
       const len = x.rm_conjunction_wasm_result_len();
-      return Array.from(new Float64Array(x.memory.buffer, x.rm_conjunction_wasm_result_ptr(), len));
+      const resultPtr = x.rm_conjunction_wasm_result_ptr();
+      return Array.from(new Float64Array(x.memory.buffer, resultPtr, len));
     };
     const api = { call };
-    for (const [fname, names, kind] of TABLE) {
-      api[camel(fname)] = (...values) => {
+    for (const [member, fname, names, kind] of TABLE) {
+      api[member] = (...values) => {
         if (values.length !== names.length) {
           throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
         }
