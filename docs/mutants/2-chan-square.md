@@ -31,3 +31,6 @@ regression is in the test module of `src/chan.rs`.
 The normal stopping-rule mutant is not equivalent: near a vanishing coefficient,
 its looser threshold can skip a subsequent nonzero term. The regression uses an
 independent erf difference on an interval where that difference is well conditioned.
+
+Validation: cargo-mutants 27.1.0, targeted rerun of all 15 reported mutations:
+12 caught, 3 missed (exactly the equivalent entries above), no timeouts.
