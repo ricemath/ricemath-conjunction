@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp qw(croak);
+use Cwd  qw(abs_path);
 use File::Spec;
 use FindBin                     qw($Bin);
 use Math::RiceMath::Conjunction ();
@@ -30,7 +31,7 @@ my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $doc =~ /\Q$marker\E \s* ```text \n (.*?) ^```/xmsg;
 ok( defined $expected, 'marked expected output block exists' )
     or bail_out('Missing expected output block');
-open my $child, '-|', $^X, '-I', File::Spec->catdir( $Bin, '..', 'lib' ), $script
+open my $child, '-|', $^X, '-I', abs_path( File::Spec->catdir( $Bin, '..', 'lib' ) ), $script
     or croak "Cannot run example: $!";
 my $actual = do { local $/ = undef; <$child> };
 my $closed = close $child;
