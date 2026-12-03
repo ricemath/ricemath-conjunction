@@ -11,3 +11,5 @@ Final diff whitespace check passed; wrapper plus declarations and package total 
 Go lint passed with 0 issues; gate now running race tests. Public exports and private ES module package metadata passed.
 Build: cargo build --offline --locked --release -j 2 --target wasm32-unknown-unknown -p ricemath-conjunction-wasm exited 0.
 Node output: core values: 0.682689492137086 {var_major:4,var_minor:1,angle:0}. All 30 named members matched raw core result lists in f64 and f32.
+Go race test completed successfully (1.847s); waiting for remaining gate benchmark and cross-build steps.
+Go race tests and benchmarks passed; only final cross-build checks remain.
