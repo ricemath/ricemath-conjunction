@@ -85,6 +85,11 @@ column gives the type pointed to by `out`.
 | `normal_upper_tail` | `x` | scalar probability | dimensionless |
 | `normal_upper_quantile` | `q` | scalar quantile | dimensionless |
 | `normal_quantile` | `p` | scalar quantile | dimensionless |
+| `ellipsoid_entry_exit` | `dr` (`L`), `dv` (`L/t`), `axes` (`L`) (vec3) | pair, entry then exit | `t` |
+| `ellipsoid_duration` | `dr` (`L`), `dv` (`L/t`), `axes` (`L`) (vec3) | scalar duration | `t` |
+| `encounter_plane_rtn` | `s1, s2` (state), `c1_rtn, c2_rtn` (cov3 in RTN axes) | encounter | offsets `L`, covariance `L²` |
+| `relative_state_rtn` | `s1, s2` (state) | state on RTN axes of `s1` | `L`, `L/t` |
+| `miss_vector_rtn` | `s1, s2` (state) | vec3 on RTN axes of `s1` | `L` |
 
 Eccentricities `e1, e2` are dimensionless. The Mahalanobis result is the distance,
 not its square. Chan and the equal-area square retain the Rust model approximations.
@@ -103,6 +108,7 @@ order, with C layout. The error detail struct is shared by both precisions.
 | `rm_conjunction_principal2` | `double var_major, var_minor, angle` | principal variances and major-axis angle |
 | `rm_conjunction_pc_max` | `double pc, k` | maximum small-radius Pc and standard-deviation scale |
 | `rm_conjunction_pair` | `double lo, hi` | ordered pair of values |
+| `rm_conjunction_vec3` | `double x, y, z` | vector of three values |
 
 `encounter_frame` puts `y` along relative velocity, `z` along the cross product
 of relative position with `y`, and `x` along the miss vector. The Rust core defines

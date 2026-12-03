@@ -30,6 +30,26 @@ def _decode(bits: str) -> list[float]:
     return [struct.unpack(">d", bytes.fromhex(word))[0] for word in bits.split()]
 
 
+def _arguments(kinds: tuple[str, ...], values: list[float]) -> list[object]:
+    """Cut the flat input values into one argument for each input kind."""
+    args: list[object] = []
+    for kind in kinds:
+        if kind == "value":
+            args.append(values.pop(0))
+            continue
+        count = sum(1 if length is None else length for _, length in _native.STRUCTS[kind])
+        taken, values = values[:count], values[count:]
+        if kind == "state":
+            args.append(rc.State(tuple(taken[:3]), tuple(taken[3:])))
+        else:
+            args.append(getattr(rc, _native_class(kind))(*taken))
+    return args
+
+
+def _native_class(kind: str) -> str:
+    return "".join(part.capitalize() for part in kind.split("_"))
+
+
 @pytest.mark.parametrize("name", FUNCTIONS)
 def test_rust_bits(name: str) -> None:
     """Given Rust results, when each binding runs, then its bits agree exactly."""
@@ -45,11 +65,7 @@ def test_rust_bits(name: str) -> None:
             continue
         _, _, _, case, inputs, expected, status, field = columns
         values = _decode(inputs)
-        args = (
-            [rc.Encounter(*values[:5]), *values[5:]]
-            if base.startswith(("pc_", "mahalanobis"))
-            else values
-        )
+        args = _arguments(_native.PROTOTYPES[function_id][1], values)
         if int(status):
             with pytest.raises(rc.ConjunctionError) as caught:
                 getattr(rc, name)(*args)
@@ -66,7 +82,11 @@ def test_rust_bits(name: str) -> None:
         # Rust widens f32 to f64 for the TSV; compare f32 via struct.pack("<f", v).
         fmt = "<f" if f32 else "<d"
         _require(
-            [struct.pack(fmt, v) for v in actual]
+            [
+                struct.pack(fmt, component)
+                for value in actual
+                for component in (value if isinstance(value, tuple) else (value,))
+            ]
             == [struct.pack(fmt, v) for v in _decode(expected)],
             case,
         )

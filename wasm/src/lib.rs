@@ -709,7 +709,7 @@ mod tests {
     fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = src.lines().filter(|l| l.starts_with("export! {")).collect();
-        assert_eq!(lines.len() + 5, FUNCTION_NAMES.len());
+        assert_eq!(lines.len(), FUNCTION_NAMES.len());
         for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
             let want = format!("rm_conjunction_{},", name.to_str().unwrap());
             assert!(line.contains(&want), "{want}");

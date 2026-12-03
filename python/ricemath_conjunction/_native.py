@@ -19,6 +19,7 @@ STRUCTS = {
     "principal2": tuple((n, None) for n in ("var_major", "var_minor", "angle")),
     "pc_max": (("pc", None), ("k", None)),
     "pair": (("lo", None), ("hi", None)),
+    "vec3": tuple((n, None) for n in ("x", "y", "z")),
 }
 
 # Every C function in the export order of capi/src/lib.rs: "name: inputs -> result".
@@ -52,6 +53,11 @@ PROTOTYPES = tuple(
             "normal_upper_tail: value -> value",
             "normal_upper_quantile: value -> value",
             "normal_quantile: value -> value",
+            "ellipsoid_entry_exit: vec3 vec3 vec3 -> pair",
+            "ellipsoid_duration: vec3 vec3 vec3 -> value",
+            "encounter_plane_rtn: state state cov3 cov3 -> encounter",
+            "relative_state_rtn: state state -> state",
+            "miss_vector_rtn: state state -> vec3",
         )
     )
 )
