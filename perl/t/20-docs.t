@@ -4,7 +4,7 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin                     qw($Bin);
 use Math::RiceMath::Conjunction ();
 
 sub read_text {
@@ -15,16 +15,20 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $Bin, '..', '..' );
+my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
+
 # Given a source checkout, When checking the guide, Then the document must exist.
 ok( -f $doc_path, 'Perl guide exists' ) or bail_out('Missing docs/perl.md');
-my $doc = read_text($doc_path);
-my $script = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
+my $doc            = read_text($doc_path);
+my $script         = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
 my ($shown_script) = $doc =~ /```perl \n (.*?) ^```/xmsg;
+
 # Given the example, When reading the Perl block, Then it equals the complete script.
 is( $shown_script, read_text($script), 'document Perl block equals example.pl' );
-my ($expected) = $doc =~ /<!-- [ ]expected[ ]output[ ]of[ ]perl\/examples\/example\.pl[ ]--> \s* ```text \n (.*?) ^```/xmsg;
+my ($expected)
+    = $doc
+    =~ /<!-- [ ]expected[ ]output[ ]of[ ]perl\/examples\/example\.pl[ ]--> \s* ```text \n (.*?) ^```/xmsg;
 ok( defined $expected, 'marked expected output block exists' )
     or bail_out('Missing expected output block');
 open my $child, '-|', $^X, '-I', File::Spec->catdir( $Bin, '..', 'lib' ), $script
@@ -33,13 +37,15 @@ my $actual = do { local $/; <$child> };
 my $closed = close $child;
 is( $?, 0, 'example exits successfully' );
 ok( $closed, 'example pipe closes successfully' );
-my @actual = split /\n/xms, $actual, -1;
+my @actual   = split /\n/xms, $actual,   -1;
 my @expected = split /\n/xms, $expected, -1;
+
 # Given the marked block, When running the example, Then every output line agrees.
 is( scalar @actual, scalar @expected, 'document output line count' );
 for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'document output line ' . ( $i + 1 ) );
 }
+
 # Given all optional exports, When reading the guide, Then each has an API table entry.
 for my $name (@Math::RiceMath::Conjunction::EXPORT_OK) {
     like( $doc, qr/^ \| [^\n]* `\Q$name\E` [^\n]* \|/xms, "API table documents $name" );
