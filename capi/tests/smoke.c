@@ -86,6 +86,7 @@ static void valid_scalars_f64(void)
     const rm_conjunction_encounter f = {0.5, 0, 1, 0, 1};
     rm_conjunction_principal2 principal = {0, 0, 0};
     rm_conjunction_pc_max maximum = {0, 0};
+    rm_conjunction_pair pair = {0, 0};
     double value = 0;
     CHECK(rm_conjunction_principal_2d(4, 1, 2, &principal, NULL) == 0);
     CHECK(isfinite(principal.var_major) && isfinite(principal.var_minor) && isfinite(principal.angle));
@@ -98,6 +99,14 @@ static void valid_scalars_f64(void)
     CHECK(rm_conjunction_normal_interval(-1, 1, &value, NULL) == 0); RANGE(value, 0, 1);
     CHECK(rm_conjunction_normal_centred(0, 1, &value, NULL) == 0); RANGE(value, 0, 1);
     CHECK(rm_conjunction_pc_max_small_radius(&e, 0.3, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_orientation_bounds(&e, 0.3, &pair, NULL) == 0); CHECK(pair.lo <= pair.hi);
+    CHECK(rm_conjunction_pc_max_major_axis(&e, 0.3, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_max_orientation_scale(&e, 0.3, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_small_radius_scaled(&e, 0.3, 1, &value, NULL) == 0); RANGE(value, 0, 1);
+    CHECK(rm_conjunction_pc_dilution_scales(&e, 0.3, 0.001, &pair, NULL) == 0);
+    CHECK(rm_conjunction_normal_upper_tail(0, &value, NULL) == 0); RANGE(value, 0.49, 0.51);
+    CHECK(rm_conjunction_normal_upper_quantile(0.5, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
+    CHECK(rm_conjunction_normal_quantile(0.5, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
     CHECK(isfinite(maximum.pc) && isfinite(maximum.k));
     CHECK(rm_conjunction_apsis_gap(7000, 0, 7100, 0, &value, NULL) == 0);
     RANGE(value, 100, 100);
@@ -245,6 +254,7 @@ static void valid_scalars_f32(void)
     const rm_conjunction_encounter_f32 f = {0.5f, 0, 1, 0, 1};
     rm_conjunction_principal2_f32 principal = {0, 0, 0};
     rm_conjunction_pc_max_f32 maximum = {0, 0};
+    rm_conjunction_pair_f32 pair = {0, 0};
     float value = 0;
     CHECK(rm_conjunction_principal_2d_f32(4, 1, 2, &principal, NULL) == 0);
     CHECK(isfinite(principal.var_major) && isfinite(principal.var_minor) && isfinite(principal.angle));
@@ -257,6 +267,14 @@ static void valid_scalars_f32(void)
     CHECK(rm_conjunction_normal_interval_f32(-1, 1, &value, NULL) == 0); RANGE(value, 0, 1);
     CHECK(rm_conjunction_normal_centred_f32(0, 1, &value, NULL) == 0); RANGE(value, 0, 1);
     CHECK(rm_conjunction_pc_max_small_radius_f32(&e, 0.3f, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_orientation_bounds_f32(&e, 0.3f, &pair, NULL) == 0); CHECK(pair.lo <= pair.hi);
+    CHECK(rm_conjunction_pc_max_major_axis_f32(&e, 0.3f, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_max_orientation_scale_f32(&e, 0.3f, &maximum, NULL) == 0);
+    CHECK(rm_conjunction_pc_small_radius_scaled_f32(&e, 0.3f, 1.0f, &value, NULL) == 0); RANGE(value, 0, 1);
+    CHECK(rm_conjunction_pc_dilution_scales_f32(&e, 0.3f, 0.001f, &pair, NULL) == 0);
+    CHECK(rm_conjunction_normal_upper_tail_f32(0.0f, &value, NULL) == 0); RANGE(value, 0.49, 0.51);
+    CHECK(rm_conjunction_normal_upper_quantile_f32(0.5f, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
+    CHECK(rm_conjunction_normal_quantile_f32(0.5f, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
     CHECK(isfinite(maximum.pc) && isfinite(maximum.k));
     CHECK(rm_conjunction_apsis_gap_f32(7000, 0, 7100, 0, &value, NULL) == 0);
     RANGE(value, 100, 100);

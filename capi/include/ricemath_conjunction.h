@@ -52,6 +52,8 @@ typedef struct { double var_major; double var_minor; double angle; } rm_conjunct
 typedef struct { float var_major; float var_minor; float angle; } rm_conjunction_principal2_f32;
 typedef struct { double pc; double k; } rm_conjunction_pc_max;
 typedef struct { float pc; float k; } rm_conjunction_pc_max_f32;
+typedef struct { double lo; double hi; } rm_conjunction_pair;
+typedef struct { float lo; float hi; } rm_conjunction_pair_f32;
 
 /* time, length and speed. */
 int32_t rm_conjunction_closest_approach(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_approach *out, rm_conjunction_error_detail *detail);
@@ -104,6 +106,30 @@ int32_t rm_conjunction_apsis_gap_f32(float a1, float e1, float a2, float e2, flo
 /* encounter duration in t. */
 int32_t rm_conjunction_encounter_duration(double miss, double speed, double d, double *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_encounter_duration_f32(float miss, float speed, float d, float *out, rm_conjunction_error_detail *detail);
+/* smallest and largest probability over rotations, dimensionless. */
+int32_t rm_conjunction_pc_orientation_bounds(const rm_conjunction_encounter *e, double r, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_orientation_bounds_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+/* maximum probability and scale with the major axis, dimensionless. */
+int32_t rm_conjunction_pc_max_major_axis(const rm_conjunction_encounter *e, double r, rm_conjunction_pc_max *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_major_axis_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pc_max_f32 *out, rm_conjunction_error_detail *detail);
+/* maximum probability and scale over orientation, dimensionless. */
+int32_t rm_conjunction_pc_max_orientation_scale(const rm_conjunction_encounter *e, double r, rm_conjunction_pc_max *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_orientation_scale_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pc_max_f32 *out, rm_conjunction_error_detail *detail);
+/* scaled small-radius probability, dimensionless. */
+int32_t rm_conjunction_pc_small_radius_scaled(const rm_conjunction_encounter *e, double r, double k, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_small_radius_scaled_f32(const rm_conjunction_encounter_f32 *e, float r, float k, float *out, rm_conjunction_error_detail *detail);
+/* dilution scales at a probability threshold, dimensionless. */
+int32_t rm_conjunction_pc_dilution_scales(const rm_conjunction_encounter *e, double r, double threshold, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_dilution_scales_f32(const rm_conjunction_encounter_f32 *e, float r, float threshold, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+/* normal upper tail probability, dimensionless. */
+int32_t rm_conjunction_normal_upper_tail(double x, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_tail_f32(float x, float *out, rm_conjunction_error_detail *detail);
+/* normal upper quantile, dimensionless. */
+int32_t rm_conjunction_normal_upper_quantile(double q, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_quantile_f32(float q, float *out, rm_conjunction_error_detail *detail);
+/* normal quantile, dimensionless. */
+int32_t rm_conjunction_normal_quantile(double p, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_quantile_f32(float p, float *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_error_kind(int32_t code);
 const char * rm_conjunction_error_kind_name(int32_t code);
 const char * rm_conjunction_version(void);

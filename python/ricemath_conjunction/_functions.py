@@ -1,0 +1,104 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The public functions, built from one table through one factory."""
+
+import ctypes
+import dataclasses
+import inspect
+import typing
+from collections import abc
+
+from ._errors import check
+from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
+
+
+def _dataclass(kind: str) -> type:
+    name = "".join(part.capitalize() for part in kind.split("_"))
+    fields = [(n, float if k is None else tuple[float, ...]) for n, k in STRUCTS[kind]]
+    cls = dataclasses.make_dataclass(name, fields, frozen=True)
+    cls.__module__ = __package__ or "ricemath_conjunction"
+    return cls
+
+
+RESULTS = {kind: _dataclass(kind) for kind in STRUCTS}
+State, Cov3, Approach, Frame, Encounter, Principal2, PcMax, Pair = RESULTS.values()
+_SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
+
+
+def _to_c(kind: str, value: object, *, f32: bool) -> object:
+    if kind == "value":
+        return float(typing.cast("typing.SupportsFloat", value))
+    items = (
+        dataclasses.astuple(value)
+        if dataclasses.is_dataclass(value) and not isinstance(value, type)
+        else tuple(typing.cast("abc.Iterable[float]", value))
+    )
+    return ctypes.byref(CTYPES[kind, f32](*items))
+
+
+def _from_c(kind: str, out: object) -> object:
+    if kind == "value":
+        return float(typing.cast("ctypes.c_double | ctypes.c_float", out).value)
+    values = [
+        tuple(float(x) for x in getattr(out, n)) if k else float(getattr(out, n))
+        for n, k in STRUCTS[kind]
+    ]
+    return RESULTS[kind](*values)
+
+
+def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[..., object]:
+    inputs, result = _SPECS[name]
+    full = f"{name}_f32" if f32 else name
+    function = getattr(LIB, f"rm_conjunction_{full}")
+    annotations = {
+        p: float if k == "value" else RESULTS[k] for p, k in zip(params, inputs, strict=True)
+    }
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=a)
+            for p, a in annotations.items()
+        ],
+        return_annotation=float if result == "value" else RESULTS[result],
+    )
+
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        cargs = [
+            _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
+        ]
+        out, detail = CTYPES[result, f32](), Detail()
+        check(function(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
+        return _from_c(result, out)
+
+    call.__name__ = call.__qualname__ = full
+    call.__doc__ = (
+        f"Call rm_conjunction_{full}({', '.join(params)}) and return its result.\n\n"
+        "Raises ConjunctionError (a subclass by kind) when the C status is not 0."
+    )
+    call.__signature__ = signature  # type: ignore[attr-defined]
+    call.__annotations__ = annotations | {"return": signature.return_annotation}
+    return call
+
+
+def _pair(name: str, *params: str) -> tuple[abc.Callable[..., object], abc.Callable[..., object]]:
+    return _make(name, params, f32=False), _make(name, params, f32=True)
+
+
+principal_2d, principal_2d_f32 = _pair("principal_2d", "sxx", "sxy", "syy")
+mahalanobis_2d, mahalanobis_2d_f32 = _pair("mahalanobis_2d", "e")
+pc_small_radius, pc_small_radius_f32 = _pair("pc_small_radius", "e", "r")
+pc_max_small_radius, pc_max_small_radius_f32 = _pair("pc_max_small_radius", "e", "r")
+pc_orientation_bounds, pc_orientation_bounds_f32 = _pair("pc_orientation_bounds", "e", "r")
+pc_max_major_axis, pc_max_major_axis_f32 = _pair("pc_max_major_axis", "e", "r")
+pc_max_orientation_scale, pc_max_orientation_scale_f32 = _pair(
+    "pc_max_orientation_scale",
+    "e",
+    "r",
+)
+pc_small_radius_scaled, pc_small_radius_scaled_f32 = _pair("pc_small_radius_scaled", "e", "r", "k")
+pc_dilution_scales, pc_dilution_scales_f32 = _pair("pc_dilution_scales", "e", "r", "threshold")
+pc_chan, pc_chan_f32 = _pair("pc_chan", "e", "r")
+normal_interval, normal_interval_f32 = _pair("normal_interval", "lo", "hi")
+normal_centred, normal_centred_f32 = _pair("normal_centred", "centre", "half")
+normal_upper_tail, normal_upper_tail_f32 = _pair("normal_upper_tail", "x")
+normal_upper_quantile, normal_upper_quantile_f32 = _pair("normal_upper_quantile", "q")
+normal_quantile, normal_quantile_f32 = _pair("normal_quantile", "p")
