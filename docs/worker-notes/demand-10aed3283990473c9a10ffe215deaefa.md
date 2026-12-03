@@ -8,3 +8,4 @@ The full gate passed workspace Clippy, lint standard checks, C lint, JavaScript/
 Workspace tests and the validation report comparison passed. The gate is checking no_std builds and remaining language checks; the change remains limited to test helper organization.
 The gate passed no_std checks, documentation, C symbol/smoke/example checks, and Go build/vet/format checks; Go static analysis and tests remain in progress.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME in /tmp to permit tool cache writes.
+The gate rerun again passed Rust/C checks and reached Go static analysis with the writable cache; waiting for the remaining checks.
