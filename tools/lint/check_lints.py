@@ -27,10 +27,10 @@ Each fault prints `check_lints: <path>: <fault>` and the exit status is 1. Else 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -252,6 +252,25 @@ def compare_baseline(root: Path, counts: dict[str, int], fault: list[str]) -> in
     return total
 
 
+async def run_ruff(ruff: str, root: Path) -> tuple[str, str]:
+    """Run ruff on tools and tests with the lint standard; return its stdout and stderr."""
+    proc = await asyncio.create_subprocess_exec(
+        ruff,
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        "tools",
+        "tests",
+        cwd=root,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await proc.communicate()
+    return out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
 def check_ruff(root: Path, fault: list[str]) -> int:
     """Rule R5; returns the number of listed (file, code) pairs."""
     rel = "tools/lint/ruff-baseline.toml"
@@ -276,20 +295,14 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     ]
     if not files:
         return len(listed)
-    run = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "tools", "tests"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    out, err = asyncio.run(run_ruff(ruff, root))
     try:
         found = {
             (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"])
-            for item in json.loads(run.stdout)
+            for item in json.loads(out)
         }
     except (ValueError, KeyError, TypeError):
-        fault.append(f"check_lints: {rel}: ruff gave no JSON: {run.stderr.strip()}")
+        fault.append(f"check_lints: {rel}: ruff gave no JSON: {err.strip()}")
         return len(listed)
     if found != listed:
         extra = sorted(found - listed)
