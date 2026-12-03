@@ -27,7 +27,7 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = output_block(ROOT / "docs/python.md", "python/examples/example.py")
     assert expected == output_block(ROOT / "docs/c-api.md", "capi/examples/example.c")
     result = subprocess.run(  # The checked-in example runs with the current interpreter.
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        args=[sys.executable, str(ROOT / "python/examples/example.py")],
         check=True,
         capture_output=True,
         text=True,
