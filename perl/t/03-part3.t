@@ -128,6 +128,9 @@ for my $case (
         next if !$call;
         my $error = dies { $call->( @{$args} ) };
         isa_ok( $error, 'Math::RiceMath::Conjunction::Error::' . $class );
+        is( [ $error->kind, $error->kind_name, $error->position ],
+            [ $status % 256, $class eq 'InvalidInput' ? 'invalid_input' : 'no_value',
+              $status > 255 ? int($status / 256) - 1 : undef ], 'C kind and position' );
         is( [ $error->status, $error->field, $error->reason ],
             [ $status,        $field,        $reason ],
             'C details'
