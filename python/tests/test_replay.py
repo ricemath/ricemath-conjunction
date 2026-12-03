@@ -84,10 +84,12 @@ def load_records() -> tuple[list[Record], int]:
         cells = line.split("\t")
         assert len(cells) == 8, f"malformed record: {line}"
         tag, precision, number, case, arguments, expected, status, field = cells
-        assert tag == "R" and precision in {"f64", "f32"}, line
+        assert tag == "R", line
+        assert precision in {"f64", "f32"}, line
         assert re.fullmatch(r"0|[1-9][0-9]*", number), line
         assert int(number) < len(names), f"no table entry for function {number}"
-        assert re.fullmatch(r"0|[1-9][0-9]*", status) and int(status) != 100, line
+        assert re.fullmatch(r"0|[1-9][0-9]*", status), line
+        assert int(status) != 100, line
         assert (precision, case) not in cases, f"duplicate case: {precision}:{case}"
         cases.add((precision, case))
         decode_bits(expected)
@@ -194,7 +196,8 @@ def test_results_variable_required() -> None:
         try:
             load_records()
         except AssertionError as error:
-            assert "RICEMATH_CONJUNCTION_RESULTS" in str(error)
+            diagnostic = str(error)
         else:
             message = "missing RICEMATH_CONJUNCTION_RESULTS did not fail"
             raise AssertionError(message)
+        assert "RICEMATH_CONJUNCTION_RESULTS" in diagnostic
