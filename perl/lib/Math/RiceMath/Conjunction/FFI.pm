@@ -55,11 +55,11 @@ use Math::RiceMath::Conjunction::Error;
     );
 }
 my $ffi;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 6;
 
 sub library {
     return $ffi if $ffi;
-    my $root = File::Spec->rel2abs(__FILE__);
-    $root = dirname($root) for 1 .. 6;
     my $default = File::Spec->catfile( $root, 'target', 'release',
         'libricemath_conjunction_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
     my $override = $ENV{RICEMATH_CONJUNCTION_LIB};
@@ -77,7 +77,7 @@ sub library {
 }
 
 sub wrapper {
-    my ( $name, $args, $result, $narrow ) = @_;
+    my ( $name, $c_name, $args, $result, $narrow ) = @_;
     my $scalar       = $narrow ? 'float' : 'double';
     my $suffix       = $narrow ? '32'    : q{};
     my $prefix       = __PACKAGE__ . '::';
@@ -87,7 +87,7 @@ sub wrapper {
     return sub {
         croak "$name expects " . scalar @{$args} . ' arguments' if @_ != @{$args};
         $function //= library()->function(
-            'rm_conjunction_' . $name,
+            $c_name,
             [   ( map { $_ eq 'e' ? "record($encounter)*" : $scalar } @{$args} ),
                 $result_class ? "record($result_class)*" : "$scalar*",
                 "record(${prefix}Detail)*"
