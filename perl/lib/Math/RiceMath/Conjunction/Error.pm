@@ -39,29 +39,10 @@ sub from_detail {
     my $subclass = $classes[$kind] // 'UnknownError';
     return "$class\::$subclass"->throw(%fields);
 }
-{
-
-    package Math::RiceMath::Conjunction::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::NoConvergence;    ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::NullPointer;      ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::Panic;            ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::UnknownError;     ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
-
-    package Math::RiceMath::Conjunction::Error::LibraryNotFound;    ## no critic (Modules::ProhibitMultiplePackages) -- Error subclasses share their base implementation.
-    use parent -norequire, 'Math::RiceMath::Conjunction::Error';
+for my $subclass ( @classes, 'LibraryNotFound' ) {
+    *{ qualify_to_ref( __PACKAGE__ . '::' . $subclass . '::ISA' ) } = [__PACKAGE__];
 }
+
 1;
 __END__
 =head1 NAME

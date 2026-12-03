@@ -82,10 +82,7 @@ for my $case (
     my $error = dies { $call->( @{$args} ) };
     isa_ok( $error, 'Math::RiceMath::Conjunction::Error::InvalidInput' );
     is( [ $error->kind_name, $error->field, $error->position, $error->reason ],
-        [   'invalid_input',
-            $field,
-            $position,
-            $field eq 'half'
+        [     'invalid_input', $field, $position, $field ne 'r'
             ? 'must be finite and at least 0'
             : 'must be finite and greater than 0'
         ],
