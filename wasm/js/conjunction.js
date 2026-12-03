@@ -36,6 +36,7 @@ export class ConjunctionError extends Error {
 }
 
 // Field order of a record argument and of a result struct (the order of the Rust struct).
+/** @type {Record<string, string[]>} */
 const FIELDS = {
   state: ['r', 'v'],
   cov: ['xx', 'xy', 'xz', 'yy', 'yz', 'zz'],
@@ -50,6 +51,7 @@ const VECTOR = new Set(['state', 'frame']);
 
 // One row per function: member, function name, argument names, result kind. 'value' is a number and 'list'
 // an array; any other kind is a frozen object. A number is found by the name in `functionNames`.
+/** @type {Array<[string, string, string[], string]>} */
 const TABLE = [
   ['closestApproach', 'closest_approach', ['s1', 's2'], 'approach'],
   ['encounterFrame', 'encounter_frame', ['s1', 's2'], 'frame'],
@@ -92,7 +94,8 @@ function flatten(x, out) {
   if (typeof x === 'number') {
     out.push(x);
   } else if (Array.isArray(x) || ArrayBuffer.isView(x)) {
-    for (const y of x) flatten(y, out);
+    if (x instanceof DataView) throw new TypeError('argument must contain numbers');
+    for (const y of /** @type {Iterable<unknown>} */ (x)) flatten(y, out);
   } else if (x !== null && typeof x === 'object') {
     const keys = Object.keys(x);
     const kind = Object.keys(FIELDS).find((k) => FIELDS[k].every((f) => keys.includes(f)));
@@ -110,6 +113,7 @@ function flatten(x, out) {
 function shape(kind, v) {
   if (kind === 'value') return v[0];
   if (kind === 'list') return Object.freeze(v);
+  /** @type {Record<string, number | readonly number[]>} */
   const out = {};
   const n = VECTOR.has(kind) ? 3 : 1;
   FIELDS[kind].forEach((f, i) => {
@@ -127,11 +131,14 @@ export async function load(source) {
   const instance = await WebAssembly.instantiate(module, {});
   const x = /** @type {any} */ (instance.exports);
   // The memory can grow in a call: make a new view each time.
+  /** @param {number} ptr @param {number} [len] */
   const bytes = (ptr, len) => new Uint8Array(x.memory.buffer, ptr, len);
+  /** @param {Uint8Array} b */
   const decode = (b) => {
     const end = b.indexOf(0);
     return new TextDecoder().decode(end < 0 ? b : b.subarray(0, end));
   };
+  /** @param {number} ptr */
   const text = (ptr) => decode(bytes(ptr));
   const count = x.rm_conjunction_wasm_function_count();
   const functionNames = Object.freeze(
@@ -140,21 +147,25 @@ export async function load(source) {
   const version = text(x.rm_conjunction_wasm_version());
 
   // The detail struct has the layout of the C library: `field` at 48 (32 bytes), `reason` at 80 (128).
+  /** @param {number} status */
   const fail = (status) => {
     const at = x.rm_conjunction_wasm_error_ptr();
     const name = text(x.rm_conjunction_wasm_status_name(status));
     return new ConjunctionError(status, name, decode(bytes(at + 48, 32)), decode(bytes(at + 80, 128)));
   };
 
+  /** @param {string} entry */
   const precision = (entry) => {
+    /** @param {string} name @param {ArrayLike<unknown>} args */
     const call = (name, args) => {
       const n = functionNames.indexOf(name);
       if (n < 0) {
         // No call of the module: the error has the code of a wrong call.
         throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
       }
+      /** @type {number[]} */
       const flat = [];
-      flatten(args, flat);
+      flatten(Array.from(args), flat);
       const ptr = x.rm_conjunction_wasm_args(flat.length);
       if (ptr === 0) {
         throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'argument list too long');
@@ -166,6 +177,7 @@ export async function load(source) {
       const resultPtr = x.rm_conjunction_wasm_result_ptr();
       return Array.from(new Float64Array(x.memory.buffer, resultPtr, len));
     };
+    /** @type {Record<string, (...args: any[]) => any>} */
     const api = { call };
     for (const [member, fname, names, kind] of TABLE) {
       api[member] = (...values) => {

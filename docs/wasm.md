@@ -109,7 +109,8 @@ A member takes the arguments of the table of function numbers above, in order. A
 (3-vectors), a `Cov3` is `{ xx, xy, xz, yy, yz, zz }`, an `Encounter` is `{ xm, zm, sxx, sxz, szz }`. A
 member gives a number, a list, or a frozen object with the field names of the Rust struct (`closestApproach`
 gives `{ t, miss, speed }`; a frame gives `{ x, y, z }`). The member name is the function name in camelCase
-(`pc_foster` is `pcFoster`, `principal_2d` is `principal2d`); all rows come from one table in the source.
+(`pc_foster` is `pcFoster`, `principal_2d` is `principal2d`); the member, function name, argument names and result kind are listed in one table in the source.
+`Functions` in the declarations lists these 30 members and `call`, exactly the keys of either precision.
 
 ```js
 import { readFileSync } from 'node:fs';
@@ -122,4 +123,37 @@ try {
 } catch (e) {
   if (e instanceof ConjunctionError) console.log(e.status, e.code, e.input);
 }
+```
+
+### Wrapper checks
+
+From the repository root, build with the command above, then run these Node 22 checks. They compare
+wrapper results with raw module calls and check errors and declaration parity; no package install is needed.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, STATUS, ConjunctionError } from './wasm/js/conjunction.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm'));
+for (const api of [m.f64, m.f32]) {
+  assert.equal(api.normalInterval(-1, 1), api.call('normal_interval', [-1, 1])[0]);
+  const p = api.principal2d(4, 0, 1);
+  assert.deepEqual(Object.values(p), api.call('principal_2d', [4, 0, 1]));
+  assert.ok(Object.isFrozen(p));
+  assert.throws(() => api.normalQuantile(-1), e => e instanceof ConjunctionError &&
+    e.status === 257 && e.code === 'invalid_input' && e.input === 'p' && !!e.reason);
+  assert.throws(() => api.call('unknown', []), e => e instanceof ConjunctionError &&
+    e.status === STATUS.BAD_CALL);
+  m.exports.memory.grow(1);
+  assert.equal(api.normalUpperTail(1), api.call('normal_upper_tail', [1])[0]);
+}
+const declarations = readFileSync('wasm/js/conjunction.d.ts', 'utf8');
+const body = declarations.match(/export interface Functions \{([^}]+)\}/s)[1];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+console.log(m.f64.normalInterval(-1, 1), m.f64.principal2d(4, 0, 1));
+console.log('PASS: calls, errors, declaration parity, both precisions, memory growth');
+JS
+nice -n 10 tools/gate.sh
 ```
