@@ -7,3 +7,4 @@ All required C exports already exist; added part 3 tests first using native Rust
 Added all table entries, POD and record marshaling for both precisions. Updated existing export/name assertions so part 2 retains its own replay coverage while part 3 covers the additions.
 The first implemented replay ran before native results finished generating; rerunning after generation. Fixed new-test naming and filehandle lint issues without adding lint exceptions.
 Focused Perl suite passes all 8,898 assertions in about three seconds; new code also passes perlcritic. Started the full configured gate with CPU limits.
+Reviewed scope against the actual starting merge: the Python replay file predates this task. Added explicit kind-name and argument-position checks to the module error assertions; gate continues through repository checks.
