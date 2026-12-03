@@ -5,3 +5,4 @@ Will run the project gate and leave changes on disk for the launcher.
 Added the comparison step first; the initial isolated harness lacked gate helpers, corrected before the failure check. The local target is installed; next add and run the example.
 The isolated example step failed for the missing example before implementation. Added the 18-line example, guide sections, and the three requested release-document additions; building wasm next.
 Focused checks pass: Node syntax, shell syntax, and exact output comparison. Changed documented closestApproach t from 3 to 2: the actual gate step returned 1 with a diff. Restored the document and reran successfully. Commit-message evidence: changed-number negative check passed.
+Full gate is running; lint checks passed and Rust tests are compiling. Compared changes against starting base: only the six task files plus the required worker notes; README, CHANGELOG, and PLAN contain only requested additions.
