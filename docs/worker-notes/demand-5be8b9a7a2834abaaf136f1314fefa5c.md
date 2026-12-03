@@ -15,3 +15,4 @@ Gate passed no_std host tests, microcontroller builds, generated-header/symbol c
 Gate stopped because staticcheck tried to write its cache outside the writable checkout. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache.
 Final source review is clean: 15 added functions and twins, POD for all exports, native bit replay and complete error-detail checks. Waiting for the cache-adjusted full gate.
 The rerun reached Go static analysis with writable cache settings; earlier gate stages remain green. Awaiting remaining language checks and Perl gate verification.
+Go static analysis reports zero issues; Go race tests and benchmarks passed. Gate is cross-building Go targets before the remaining bindings checks.
