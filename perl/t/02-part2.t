@@ -50,6 +50,11 @@ my @names = qw(closest_approach encounter_frame rtn_frame cov_rtn_to_inertial
     normal_interval normal_centred pc_foster pc_chan pc_equal_area_square pc_max_small_radius
     apsis_gap encounter_duration pc_orientation_bounds pc_max_major_axis pc_max_orientation_scale
     pc_small_radius_scaled pc_dilution_scales normal_upper_tail normal_upper_quantile normal_quantile);
+my %part2 = map { $_ => 1 } qw(principal_2d mahalanobis_2d pc_small_radius
+    pc_max_small_radius pc_orientation_bounds pc_max_major_axis pc_max_orientation_scale
+    pc_small_radius_scaled pc_dilution_scales pc_chan normal_interval normal_centred
+    normal_upper_tail normal_upper_quantile normal_quantile);
+@names = map { $part2{$_} ? $_ : q{} } @names;
 my %fields = (
     principal_2d => [qw(var_major var_minor angle)],
     map { $_ => [qw(pc k)] } qw(pc_max_small_radius pc_max_major_axis pc_max_orientation_scale)
@@ -103,8 +108,10 @@ open my $pod_fh, '<', 'perl/lib/Math/RiceMath/Conjunction.pm' or croak "Cannot o
 my $pod = do { local $/ = undef; <$pod_fh> };
 $pod =~ s/\A.*?__END__//xms;
 close $pod_fh or croak "Cannot close POD: $!";
-is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 30, 'all thirty names exported' );
-for my $name (@Math::RiceMath::Conjunction::EXPORT_OK) {
+is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 60, 'all sixty names exported' );
+for my $name ( grep { my $base = $_; $base =~ s/_f32\z//xms; $part2{$base} }
+    @Math::RiceMath::Conjunction::EXPORT_OK )
+{
     cmp_ok( scalar keys %{ $seen{$name} // {} }, '>=', 2, "$name has two distinct valid inputs" );
     like( $pod, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
