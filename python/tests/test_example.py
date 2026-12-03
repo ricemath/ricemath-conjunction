@@ -27,7 +27,8 @@ def test_example_matches_python_and_c_documents() -> None:
     expected = output_block(ROOT / "docs/python.md", "python/examples/example.py")
     assert expected == output_block(ROOT / "docs/c-api.md", "capi/examples/example.c")
     result = subprocess.run(  # The checked-in example runs with the current interpreter.
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
@@ -43,9 +44,10 @@ def test_document_sections_and_api_table() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in text
     api = text.split("## API\n", 1)[1].split("\n## ", 1)[0]
+    table = api.split("| Python names |", 1)[1].split("\n\n", 1)[0]
     names = {
         name
-        for line in api.splitlines()
+        for line in table.splitlines()
         if line.startswith("|")
         for name in re.findall(r"`([^`]+)`", line.split("|")[1])
     }
