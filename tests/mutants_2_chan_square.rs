@@ -1,0 +1,52 @@
+//! Regression tests for observable effects of the second conjunction mutation group.
+
+use ricemath_conjunction::{
+    Cov3, Encounter, Error, State, apsis_gap, encounter_plane, pc_chan, pc_foster,
+};
+
+/// Given isotropic covariance, when both disk methods run across the gamma switch,
+/// then Chan agrees with independent disk quadrature, including at y = 2.
+#[test]
+fn chan_large_disks_agree_with_disk_quadrature() {
+    let e = Encounter {
+        xm: 1.0_f64,
+        zm: 0.0,
+        sxx: 1.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    for r in [2.0 - 4.0 * f64::EPSILON, 2.0, 2.0 + 4.0 * f64::EPSILON, 3.0, 4.0] {
+        let chan = pc_chan(e, r).unwrap();
+        let disk = pc_foster(e, r, Default::default()).unwrap();
+        assert!((chan - disk.pc).abs() <= 64.0 * f64::EPSILON, "r={r}: {chan} {disk:?}");
+    }
+}
+
+/// Given a covariance with xz exactly on its principal-minor boundary, when it is
+/// checked for either object, then it is accepted; a larger xz is rejected by name.
+#[test]
+fn encounter_xz_minor_boundary_is_checked_for_both_objects() {
+    let s1 = State { r: [0.0_f64; 3], v: [0.0; 3] };
+    let s2 = State { r: [0.0, 1.0, 0.0], v: [1.0, 0.0, 0.0] };
+    let boundary = Cov3 { xx: 4.0, xy: 0.0, xz: 4.0, yy: 1.0, yz: 0.0, zz: 4.0 };
+    let zero = Cov3 { xx: 0.0, xy: 0.0, xz: 0.0, yy: 0.0, yz: 0.0, zz: 0.0 };
+    for (c1, c2) in [(boundary, zero), (zero, boundary)] {
+        let plane = encounter_plane(s1, s2, c1, c2).unwrap();
+        assert_eq!(plane.sxx.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(plane.szz.to_bits(), 4.0_f64.to_bits());
+    }
+    let invalid = Cov3 { xz: 5.0, ..boundary };
+    for (c1, c2, name) in [(invalid, zero, "c1"), (zero, invalid, "c2")] {
+        assert!(matches!(encounter_plane(s1, s2, c1, c2),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+    }
+}
+
+/// Given a circular inner shell contained in an eccentric shell, when their gap
+/// is computed in either order, then its width is exactly zero, including its sign.
+#[test]
+fn contained_circular_shell_has_negative_zero_gap() {
+    for (a1, e1, a2, e2) in [(2.0_f64, 0.0, 2.0, 0.5), (2.0, 0.5, 2.0, 0.0)] {
+        assert_eq!(apsis_gap(a1, e1, a2, e2).unwrap().to_bits(), (-0.0_f64).to_bits());
+    }
+}
