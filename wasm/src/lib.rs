@@ -450,28 +450,17 @@ mod tests {
     }
 
     // Each function: the argument data and the result of the core called directly.
-    fn cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+    fn geometry_cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
         let (s1, s2) = ([7000, 0, 0, 0, 8, 0], [7000, 10, 5, 1, 8, 2]);
-        let (c1, c2, ea) = ([4, 1, 0, 3, 0, 2], [5, 0, 1, 4, 0, 3], [3, 1, 4, 1, 3]);
-        let e = Encounter {
-            xm: f(3),
-            zm: f(1),
-            sxx: f(4),
-            sxz: f(1),
-            szz: f(3),
-        };
-        let (r, k) = (T::ONE, T::TWO);
-        let (a, b, c) = (f::<T>(1), f::<T>(2), f::<T>(3));
-        let (x, y, z) = ([a, b, c], [c, b, a], [f::<T>(5), f::<T>(6), f::<T>(7)]);
+        let (c1, c2) = ([4, 1, 0, 3, 0, 2], [5, 0, 1, 4, 0, 3]);
         let (t1, t2) = (sv::<T>(s1), sv::<T>(s2));
         let frame = |g: Frame<T>| w(&[g.x, g.y, g.z].concat());
         let enc = |g: Encounter<T>| w(&[g.xm, g.zm, g.sxx, g.sxz, g.szz]);
         let cov = |g: Cov3<T>| w(&[g.xx, g.xy, g.xz, g.yy, g.yz, g.zz]);
-        let pc = |g: PcMax<T>| w(&[g.pc, g.k]);
         let (se, hs) = (flat::<T>(&[&s1]), flat::<T>(&[&s1, &s2]));
         let sc = [se.clone(), flat::<T>(&[&c1])].concat();
         let ap = approach::closest_approach(t1, t2).unwrap();
-        let rows: Vec<(u32, Vec<f64>, Vec<f64>)> = vec![
+        vec![
             (0, hs.clone(), w(&[ap.t, ap.miss, ap.speed])),
             (
                 1,
@@ -494,6 +483,34 @@ mod tests {
                 [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
                 enc(encounter::encounter_plane(t1, t2, cv(c1), cv(c2)).unwrap()),
             ),
+            (
+                27,
+                [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
+                enc(approach::encounter_plane_rtn(t1, t2, cv(c1), cv(c2)).unwrap()),
+            ),
+            (
+                28,
+                hs.clone(),
+                w(&[approach::relative_state_rtn(t1, t2).unwrap()]
+                    .map(|s| [s.r, s.v].concat())
+                    .concat()),
+            ),
+            (29, hs, ok(approach::miss_vector_rtn(t1, t2))),
+        ]
+    }
+    fn probability_cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let ea = [3, 1, 4, 1, 3];
+        let e = Encounter {
+            xm: f(3),
+            zm: f(1),
+            sxx: f(4),
+            sxz: f(1),
+            szz: f(3),
+        };
+        let (r, k) = (T::ONE, T::TWO);
+        let (a, c) = (f::<T>(1), f::<T>(3));
+        let pc = |g: PcMax<T>| w(&[g.pc, g.k]);
+        vec![
             (6, flat::<T>(&[&[4, 1, 3]]), {
                 let p = gauss2::principal_2d(f::<T>(4), a, c).unwrap();
                 w(&[p.var_major, p.var_minor, p.angle])
@@ -504,8 +521,6 @@ mod tests {
                 flat::<T>(&[&ea, &[1]]),
                 one(gauss2::pc_small_radius(e, r)),
             ),
-            (9, flat::<T>(&[&[1, 2]]), one(normal::normal_interval(a, b))),
-            (10, flat::<T>(&[&[1, 2]]), one(normal::normal_centred(a, b))),
             (11, flat::<T>(&[&ea, &[1]]), one(foster::pc_foster(e, r))),
             (12, flat::<T>(&[&ea, &[1]]), one(chan::pc_chan(e, r))),
             (
@@ -517,21 +532,6 @@ mod tests {
                 14,
                 flat::<T>(&[&ea, &[1]]),
                 pc(alfano::pc_max_small_radius(e, r).unwrap()),
-            ),
-            (
-                15,
-                vec![7000.0, 0.5, 8000.0, 0.25],
-                one(screen::apsis_gap(
-                    f(7000),
-                    T::HALF,
-                    f(8000),
-                    T::HALF / T::TWO,
-                )),
-            ),
-            (
-                16,
-                flat::<T>(&[&[1, 2, 3]]),
-                one(screen::encounter_duration(a, b, c)),
             ),
             (
                 17,
@@ -558,6 +558,29 @@ mod tests {
                 [flat::<T>(&[&ea, &[1]]), vec![(T::ONE / f(1000)).to_f64()]].concat(),
                 ok(alfano::pc_dilution_scales(e, r, T::ONE / f(1000))),
             ),
+        ]
+    }
+    fn normal_screen_cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let (a, b, c) = (f::<T>(1), f::<T>(2), f::<T>(3));
+        let (x, y, z) = ([a, b, c], [c, b, a], [f::<T>(5), f::<T>(6), f::<T>(7)]);
+        vec![
+            (9, flat::<T>(&[&[1, 2]]), one(normal::normal_interval(a, b))),
+            (10, flat::<T>(&[&[1, 2]]), one(normal::normal_centred(a, b))),
+            (
+                15,
+                vec![7000.0, 0.5, 8000.0, 0.25],
+                one(screen::apsis_gap(
+                    f(7000),
+                    T::HALF,
+                    f(8000),
+                    T::HALF / T::TWO,
+                )),
+            ),
+            (
+                16,
+                flat::<T>(&[&[1, 2, 3]]),
+                one(screen::encounter_duration(a, b, c)),
+            ),
             (22, flat::<T>(&[&[1]]), one(normal::normal_upper_tail(a))),
             (
                 23,
@@ -579,24 +602,15 @@ mod tests {
                 flat::<T>(&[&[1, 2, 3, 3, 2, 1, 5, 6, 7]]),
                 one(screen::ellipsoid_duration(x, y, z)),
             ),
-            (
-                27,
-                [hs.clone(), flat::<T>(&[&c1, &c2])].concat(),
-                enc(approach::encounter_plane_rtn(t1, t2, cv(c1), cv(c2)).unwrap()),
-            ),
-            (
-                28,
-                hs.clone(),
-                w(&[approach::relative_state_rtn(t1, t2).unwrap()]
-                    .map(|s| [s.r, s.v].concat())
-                    .concat()),
-            ),
-            (29, hs, ok(approach::miss_vector_rtn(t1, t2))),
-        ];
-        rows
+        ]
     }
     fn all_match<T: Num>() {
-        let table = cases::<T>();
+        let table = [
+            geometry_cases::<T>(),
+            probability_cases::<T>(),
+            normal_screen_cases::<T>(),
+        ]
+        .concat();
         assert_eq!(table.len(), FUNCTION_NAMES.len());
         for (n, args, want) in table {
             let mut out = vec![9.0];
