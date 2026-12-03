@@ -82,7 +82,11 @@ def test_rust_bits(name: str) -> None:
         # Rust widens f32 to f64 for the TSV; compare f32 via struct.pack("<f", v).
         fmt = "<f" if f32 else "<d"
         _require(
-            [struct.pack(fmt, v) for v in actual]
+            [
+                struct.pack(fmt, component)
+                for value in actual
+                for component in (value if isinstance(value, tuple) else (value,))
+            ]
             == [struct.pack(fmt, v) for v in _decode(expected)],
             case,
         )
