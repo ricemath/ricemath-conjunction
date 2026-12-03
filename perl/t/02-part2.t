@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
 
 # Given the gate's Rust-core run, When Perl replays it, Then every result has identical bits.
@@ -12,67 +12,87 @@ my @names = qw(closest_approach encounter_frame rtn_frame cov_rtn_to_inertial
     normal_interval normal_centred pc_foster pc_chan pc_equal_area_square pc_max_small_radius
     apsis_gap encounter_duration pc_orientation_bounds pc_max_major_axis pc_max_orientation_scale
     pc_small_radius_scaled pc_dilution_scales normal_upper_tail normal_upper_quantile normal_quantile);
-my %fields = ( principal_2d => [qw(var_major var_minor angle)],
-    map { $_ => [qw(pc k)] } qw(pc_max_small_radius pc_max_major_axis pc_max_orientation_scale) );
+my %fields = (
+    principal_2d => [qw(var_major var_minor angle)],
+    map { $_ => [qw(pc k)] } qw(pc_max_small_radius pc_max_major_axis pc_max_orientation_scale)
+);
 $fields{$_} = [qw(lo hi)] for qw(pc_orientation_bounds pc_dilution_scales);
 my $path = $ENV{RICEMATH_CONJUNCTION_RESULTS} // 'target/perl/fixture_results.tsv';
 open my $fh, '<', $path or croak "Cannot open Rust results: $!";
+my @lines = <$fh>;
+close $fh or croak "Cannot close Rust results: $!";
 my %seen;
-while (my $line = <$fh>) {
+
+while ( my $line = shift @lines ) {
     next if $line !~ /\AR\t/xms;
     chomp $line;
-    my (undef, $precision, $id, $case, $input, $output, $status, $field) = split /\t/xms, $line;
+    my ( undef, $precision, $id, $case, $input, $output, $status, $field ) = split /\t/xms, $line;
     my $name = $names[$id] // q{};
-    my $sub = $name . ($precision eq 'f32' ? '_f32' : q{});
+    my $sub  = $name . ( $precision eq 'f32' ? '_f32' : q{} );
     my $call = Math::RiceMath::Conjunction->can($sub);
     next if !$call;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split / /xms, $input;
-    if ($name =~ /\A(?:pc_|mahalanobis)/xms) {
+    my @args = map { unpack 'd>', pack 'H*', $_ } split /\s+/xms, $input;
+
+    if ( $name =~ /\A(?:pc_|mahalanobis)/xms ) {
         my %e;
         @e{qw(xm zm sxx sxz szz)} = splice @args, 0, 5;
         unshift @args, \%e;
     }
     my $value;
-    my $ok = eval { $value = $call->(@args); 1 };
+    my $ok    = eval { $value = $call->(@args); 1 };
     my $error = $@;
     if ($status) {
-        ok(!$ok, "$sub $case rejects invalid input");
-        isa_ok($error, 'Math::RiceMath::Conjunction::Error');
-        is($error->status, $status, 'full C status');
-        is($error->kind, $status % 256, 'C kind');
-        is($error->field, $field eq '-' ? q{} : $field, 'core field');
+        ok( !$ok, "$sub $case rejects invalid input" );
+        isa_ok( $error, 'Math::RiceMath::Conjunction::Error' );
+        is( $error->status, $status,                      'full C status' );
+        is( $error->kind,   $status % 256,                'C kind' );
+        is( $error->field,  $field eq '-' ? q{} : $field, 'core field' );
         next;
     }
-    ok($ok, "$sub $case succeeds") or diag "$error";
-    my @values = ref $value ? @{$value}{@{$fields{$name}}} : ($value);
-    my @expected = map { unpack 'd>', pack 'H*', $_ } split / /xms, $output;
-    my $format = $precision eq 'f32' ? 'f' : 'd';
-    is([map { unpack 'H*', pack $format, $_ } @values],
-       [map { unpack 'H*', pack $format, $_ } @expected], "$sub Rust bits");
+    ok( $ok, "$sub $case succeeds" ) or diag "$error";
+    my @values   = ref $value ? @{$value}{ @{ $fields{$name} } } : ($value);
+    my @expected = map { unpack 'd>', pack 'H*', $_ } split /\s+/xms, $output;
+    my $format   = $precision eq 'f32' ? 'f' : 'd';
+    is( [ map { unpack 'H*', pack $format, $_ } @values ],
+        [ map { unpack 'H*', pack $format, $_ } @expected ],
+        "$sub Rust bits"
+    );
     $seen{$sub}{$input} = 1;
 }
-close $fh or croak "Cannot close Rust results: $!";
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/Conjunction.pm' or croak "Cannot open POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
+$pod =~ s/\A.*?__END__//xms;
 close $pod_fh or croak "Cannot close POD: $!";
-is(scalar @Math::RiceMath::Conjunction::EXPORT_OK, 30, 'all thirty names exported');
+is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 30, 'all thirty names exported' );
 for my $name (@Math::RiceMath::Conjunction::EXPORT_OK) {
-    cmp_ok(scalar keys %{$seen{$name} // {}}, '>=', 2, "$name has two distinct valid inputs");
-    like($pod, qr/\b\Q$name\E\b/xms, "$name has POD");
+    cmp_ok( scalar keys %{ $seen{$name} // {} }, '>=', 2, "$name has two distinct valid inputs" );
+    like( $pod, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
+
 # Given one error per module, When called, Then its class and C detail survive.
-for my $case ([principal_2d => [-1,0,1], 'sxx', 0],
-    [pc_max_small_radius => [{xm=>1,zm=>0,sxx=>1,sxz=>0,szz=>1},0], 'r', 1],
-    [pc_chan => [{xm=>1,zm=>0,sxx=>1,sxz=>0,szz=>1},0], 'r', 1],
-    [normal_centred => [0,-1], 'half', 1]) {
-    my ($name, $args, $field, $position) = @{$case};
-    my $call = Math::RiceMath::Conjunction->can($name);
-    my $error = dies { $call->(@{$args}) };
-    isa_ok($error, 'Math::RiceMath::Conjunction::Error::InvalidInput');
-    is([$error->kind_name, $error->field, $error->position, $error->reason],
-       ['invalid_input', $field, $position, $field eq 'half' ? 'must be finite and at least 0' : 'must be finite and greater than 0'], 'C detail fields');
-    like("$error", qr/\Q$field\E/xms, 'message names field');
-    ok(!defined $error->expected, 'unset numeric field absent');
+for my $case (
+    [ principal_2d        => [ -1, 0, 1 ], 'sxx', 0 ],
+    [ pc_max_small_radius => [ { xm => 1, zm => 0, sxx => 1, sxz => 0, szz => 1 }, 0 ], 'r', 1 ],
+    [ pc_chan             => [ { xm => 1, zm => 0, sxx => 1, sxz => 0, szz => 1 }, 0 ], 'r', 1 ],
+    [ normal_centred      => [ 0, -1 ], 'half', 1 ]
+    )
+{
+    my ( $name, $args, $field, $position ) = @{$case};
+    my $call  = Math::RiceMath::Conjunction->can($name);
+    my $error = dies { $call->( @{$args} ) };
+    isa_ok( $error, 'Math::RiceMath::Conjunction::Error::InvalidInput' );
+    is( [ $error->kind_name, $error->field, $error->position, $error->reason ],
+        [   'invalid_input',
+            $field,
+            $position,
+            $field eq 'half'
+            ? 'must be finite and at least 0'
+            : 'must be finite and greater than 0'
+        ],
+        'C detail fields'
+    );
+    like( "$error", qr/\Q$field\E/xms, 'message names field' );
+    ok( !defined $error->expected, 'unset numeric field absent' );
 }
 done_testing;
 1;

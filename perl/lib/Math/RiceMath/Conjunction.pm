@@ -7,28 +7,29 @@ use Math::RiceMath::Conjunction::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    [principal_2d => [qw(sxx sxy syy)], 'Principal'],
-    [mahalanobis_2d => [qw(e)]],
-    [pc_small_radius => [qw(e r)]],
-    [pc_max_small_radius => [qw(e r)], 'Maximum'],
-    [pc_orientation_bounds => [qw(e r)], 'Pair'],
-    [pc_max_major_axis => [qw(e r)], 'Maximum'],
-    [pc_max_orientation_scale => [qw(e r)], 'Maximum'],
-    [pc_small_radius_scaled => [qw(e r k)]],
-    [pc_dilution_scales => [qw(e r threshold)], 'Pair'],
-    [pc_chan => [qw(e r)]],
-    [normal_interval => [qw(lo hi)]],
-    [normal_centred => [qw(centre half)]],
-    [normal_upper_tail => [qw(x)]],
-    [normal_upper_quantile => [qw(q)]],
-    [normal_quantile => [qw(p)]],
+    [ principal_2d             => [qw(sxx sxy syy)], 'Principal' ],
+    [ mahalanobis_2d           => [qw(e)] ],
+    [ pc_small_radius          => [qw(e r)] ],
+    [ pc_max_small_radius      => [qw(e r)], 'Maximum' ],
+    [ pc_orientation_bounds    => [qw(e r)], 'Pair' ],
+    [ pc_max_major_axis        => [qw(e r)], 'Maximum' ],
+    [ pc_max_orientation_scale => [qw(e r)], 'Maximum' ],
+    [ pc_small_radius_scaled   => [qw(e r k)] ],
+    [ pc_dilution_scales       => [qw(e r threshold)], 'Pair' ],
+    [ pc_chan                  => [qw(e r)] ],
+    [ normal_interval          => [qw(lo hi)] ],
+    [ normal_centred           => [qw(centre half)] ],
+    [ normal_upper_tail        => [qw(x)] ],
+    [ normal_upper_quantile    => [qw(q)] ],
+    [ normal_quantile          => [qw(p)] ],
 );
+
 for my $row (@functions) {
-    my ($name, $args, $result) = @{$row};
-    for my $narrow (0, 1) {
-        my $public = $name . ($narrow ? '_f32' : q{});
-        *{qualify_to_ref($public, __PACKAGE__)} =
-            Math::RiceMath::Conjunction::FFI::wrapper($public, $args, $result, $narrow);
+    my ( $name, $args, $result ) = @{$row};
+    for my $narrow ( 0, 1 ) {
+        my $public = $name . ( $narrow ? '_f32' : q{} );
+        *{ qualify_to_ref( $public, __PACKAGE__ ) }
+            = Math::RiceMath::Conjunction::FFI::wrapper( $public, $args, $result, $narrow );
         push @EXPORT_OK, $public;
     }
 }
