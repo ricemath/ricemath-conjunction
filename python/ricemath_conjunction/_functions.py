@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+    from typing import SupportsFloat
 
 from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
@@ -29,18 +30,18 @@ _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 
 def _to_c(kind: str, value: object, *, f32: bool) -> object:
     if kind == "value":
-        return float(cast("float", value))
+        return float(cast("SupportsFloat", value))
     items = (
         dataclasses.astuple(value)
         if dataclasses.is_dataclass(value) and not isinstance(value, type)
-        else tuple(cast("Iterable[object]", value))
+        else tuple(cast("Iterable[float]", value))
     )
     return ctypes.byref(CTYPES[kind, f32](*items))
 
 
 def _from_c(kind: str, out: object) -> object:
     if kind == "value":
-        return float(getattr(out, "value"))
+        return float(cast("ctypes.c_double | ctypes.c_float", out).value)
     values = [
         tuple(float(x) for x in getattr(out, n)) if k else float(getattr(out, n))
         for n, k in STRUCTS[kind]
@@ -78,7 +79,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., obj
         "Raises ConjunctionError (a subclass by kind) when the C status is not 0."
     )
     call.__signature__ = signature  # type: ignore[attr-defined]
-    call.__annotations__ = {**annotations, "return": signature.return_annotation}
+    call.__annotations__ = annotations | {"return": signature.return_annotation}
     return call
 
 
