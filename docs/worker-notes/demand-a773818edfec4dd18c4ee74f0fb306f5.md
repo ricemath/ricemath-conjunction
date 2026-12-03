@@ -6,3 +6,4 @@ Inspected merged wrapper; checking existing gate before fixes.
 Declaration parity test failed: Functions omitted call; fixed interface, explicit member table, and result view order.
 Focused Node checks passed: 31 declaration members, f64/f32 results, errors, frozen structs, memory growth, and all source forms; added repeatable checks to docs.
 Gate reached Go staticcheck, then failed writing its read-only cache; rerunning with temporary cache environment.
+All 30 named members matched raw result lists in both precisions; instrumented export growth and unknown-name no-call checks also passed. Gate rerun still in progress.
