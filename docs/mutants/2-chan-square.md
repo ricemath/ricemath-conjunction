@@ -64,10 +64,17 @@ quantile rerun checked 10 generated mutations: 7 caught, 1 equivalent survivor,
 2 unviable; the return-sign equivalent is established by the earlier midpoint return.
 
 The contained eccentric-shell test checks both argument orders; the second-branch
-mutation at `src/screen.rs:90` is the historical screening site (its line moved).
+mutation at `src/screen.rs:90` was verified separately after the broader sweep identified it.
 
 Full-selection validation was resource limited: the initial run established 167
 caught/unviable results; its final-test rerun checked 366 of 410 remaining
 mutations before the session limit, with 3 timeouts in other generated Chan
 mutations. All observed survivors are accounted for above; the complete full-selection
 rerun remains pending. Focused checks establish the reported-site results.
+
+The focused second-branch cargo-mutants run could not build its unmutated copy:
+the linker terminated with a bus error. Its arithmetic mutation was also checked
+in memory on valid inputs: the exact gap is -5, whereas division by two gives -1.25.
+
+The last gate retry also supplies TMPDIR/GOTMPDIR under `target/` because the
+default temporary filesystem filled during the broad mutation run.
