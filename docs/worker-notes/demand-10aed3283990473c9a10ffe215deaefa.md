@@ -10,3 +10,5 @@ The gate passed no_std checks, documentation, C symbol/smoke/example checks, and
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME in /tmp to permit tool cache writes.
 The gate rerun again passed Rust/C checks and reached Go static analysis with the writable cache; waiting for the remaining checks.
 Writable-cache rerun passed Go static analysis (0 issues), race tests, and benchmarks. The gate is performing Go cross builds next.
+Go cross builds are still running with no reported errors; all earlier gate stages passed.
+Complete: the unchanged gate exited 0 and ended GATE GREEN with XDG_CACHE_HOME=/tmp/conj-wasm-cache. Seven focused tests and Clippy passed; wasm release imports are [] and size is 237391 bytes. Only the oversized test helper was refactored; ABI and core behavior are preserved.
