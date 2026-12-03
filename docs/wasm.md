@@ -52,38 +52,38 @@ Function numbers: 0 to 16 follow the export lines of `capi/src/lib.rs`. Numbers 
 functions that have no C export yet; they are in the order of the rows of this chain and call the Rust core
 directly. A later C row adds the missing C exports at the end in the same order.
 
-| No. | Function | Arguments | Result |
-| --- | --- | --- | --- |
-| 0 | `closest_approach` | s1 (6), s2 (6) | t, miss, speed |
-| 1 | `encounter_frame` | s1, s2 | frame (9) |
-| 2 | `rtn_frame` | s | frame (9) |
-| 3 | `cov_rtn_to_inertial` | s, c (6) | cov (6) |
-| 4 | `cov_inertial_to_rtn` | s, c | cov (6) |
-| 5 | `encounter_plane` | s1, s2, c1, c2 | encounter (5) |
-| 6 | `principal_2d` | sxx, sxy, syy | var_major, var_minor, angle |
-| 7 | `mahalanobis_2d` | e (5) | value |
-| 8 | `pc_small_radius` | e, r | value |
-| 9 | `normal_interval` | lo, hi | value |
-| 10 | `normal_centred` | centre, half | value |
-| 11 | `pc_foster` | e, r | value |
-| 12 | `pc_chan` | e, r | value |
-| 13 | `pc_equal_area_square` | e, r | value |
-| 14 | `pc_max_small_radius` | e, r | pc, k |
-| 15 | `apsis_gap` | a1, e1, a2, e2 | value |
-| 16 | `encounter_duration` | miss, speed, d | value |
-| 17 | `pc_orientation_bounds` | e, r | 2 values |
-| 18 | `pc_max_major_axis` | e, r | pc, k |
-| 19 | `pc_max_orientation_scale` | e, r | pc, k |
-| 20 | `pc_small_radius_scaled` | e, r, k | value |
-| 21 | `pc_dilution_scales` | e, r, threshold | 2 values |
-| 22 | `normal_upper_tail` | x | value |
-| 23 | `normal_upper_quantile` | q | value |
-| 24 | `normal_quantile` | p | value |
-| 25 | `ellipsoid_entry_exit` | dr (3), dv (3), axes (3) | 2 values |
-| 26 | `ellipsoid_duration` | dr, dv, axes | value |
-| 27 | `encounter_plane_rtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
-| 28 | `relative_state_rtn` | s1, s2 | state (6) |
-| 29 | `miss_vector_rtn` | s1, s2 | 3 values |
+| No. | Function | JavaScript member | Arguments | Result |
+| --- | --- | --- | --- | --- |
+| 0 | `closest_approach` | `closestApproach` | s1 (6), s2 (6) | t, miss, speed |
+| 1 | `encounter_frame` | `encounterFrame` | s1, s2 | frame (9) |
+| 2 | `rtn_frame` | `rtnFrame` | s | frame (9) |
+| 3 | `cov_rtn_to_inertial` | `covRtnToInertial` | s, c (6) | cov (6) |
+| 4 | `cov_inertial_to_rtn` | `covInertialToRtn` | s, c | cov (6) |
+| 5 | `encounter_plane` | `encounterPlane` | s1, s2, c1, c2 | encounter (5) |
+| 6 | `principal_2d` | `principal2d` | sxx, sxy, syy | var_major, var_minor, angle |
+| 7 | `mahalanobis_2d` | `mahalanobis2d` | e (5) | value |
+| 8 | `pc_small_radius` | `pcSmallRadius` | e, r | value |
+| 9 | `normal_interval` | `normalInterval` | lo, hi | value |
+| 10 | `normal_centred` | `normalCentred` | centre, half | value |
+| 11 | `pc_foster` | `pcFoster` | e, r | value |
+| 12 | `pc_chan` | `pcChan` | e, r | value |
+| 13 | `pc_equal_area_square` | `pcEqualAreaSquare` | e, r | value |
+| 14 | `pc_max_small_radius` | `pcMaxSmallRadius` | e, r | pc, k |
+| 15 | `apsis_gap` | `apsisGap` | a1, e1, a2, e2 | value |
+| 16 | `encounter_duration` | `encounterDuration` | miss, speed, d | value |
+| 17 | `pc_orientation_bounds` | `pcOrientationBounds` | e, r | 2 values |
+| 18 | `pc_max_major_axis` | `pcMaxMajorAxis` | e, r | pc, k |
+| 19 | `pc_max_orientation_scale` | `pcMaxOrientationScale` | e, r | pc, k |
+| 20 | `pc_small_radius_scaled` | `pcSmallRadiusScaled` | e, r, k | value |
+| 21 | `pc_dilution_scales` | `pcDilutionScales` | e, r, threshold | 2 values |
+| 22 | `normal_upper_tail` | `normalUpperTail` | x | value |
+| 23 | `normal_upper_quantile` | `normalUpperQuantile` | q | value |
+| 24 | `normal_quantile` | `normalQuantile` | p | value |
+| 25 | `ellipsoid_entry_exit` | `ellipsoidEntryExit` | dr (3), dv (3), axes (3) | 2 values |
+| 26 | `ellipsoid_duration` | `ellipsoidDuration` | dr, dv, axes | value |
+| 27 | `encounter_plane_rtn` | `encounterPlaneRtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
+| 28 | `relative_state_rtn` | `relativeStateRtn` | s1, s2 | state (6) |
+| 29 | `miss_vector_rtn` | `missVectorRtn` | s1, s2 | 3 values |
 
 ## JavaScript wrapper
 
