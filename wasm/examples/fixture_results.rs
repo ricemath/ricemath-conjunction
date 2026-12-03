@@ -1,0 +1,95 @@
+//! Emit native results for every fixture case for language binding replay.
+use ricemath_conjunction_wasm::{FUNCTION_NAMES, Fault, Num, call};
+use std::io::{self, Write};
+
+type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
+
+fn bits(values: &[f64]) -> String {
+    values.iter().map(|v| format!("{:016x}", v.to_bits())).collect::<Vec<_>>().join(" ")
+}
+
+fn emit<T: Num>(
+    out: &mut impl Write,
+    name: &str,
+    case: &str,
+    input: &str,
+    expected: &str,
+    precision: &str,
+) -> Result<()> {
+    let function = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes())
+        .ok_or_else(|| format!("unknown fixture function {name}"))?;
+    let args = input.split_whitespace().map(str::parse::<f64>).collect::<core::result::Result<Vec<_>, _>>()?;
+    let mut values = Vec::new();
+    let (status, field, actual) = match call::<T>(u32::try_from(function)?, &args, &mut values) {
+        Ok(()) => (0, String::new(), "-".to_owned()),
+        Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}").into()),
+        Err(Fault::Core(fault)) => {
+            let d = fault.detail();
+            let field = String::from_utf8(d.field.iter().take_while(|&&c| c != 0)
+                .map(|c| u8::from_ne_bytes(c.to_ne_bytes())).collect())?;
+            let actual = match d.code % 256 {
+                1 => format!("InvalidInput:{field}"),
+                2 => "NoValue".to_owned(),
+                3 => "NoConvergence".to_owned(),
+                _ => return Err(format!("{case}: unexpected status {}", d.code).into()),
+            };
+            (d.code, field, actual)
+        }
+    };
+    if actual != expected {
+        return Err(format!("{case}: expected {expected}, got {actual}").into());
+    }
+    let field = if field.is_empty() { "-" } else { &field };
+    writeln!(out, "R\t{precision}\t{function}\t{case}\t{}\t{}\t{status}\t{field}", bits(&args), bits(&values))?;
+    Ok(())
+}
+
+fn replay<T: Num>(out: &mut impl Write, source: &str, text: &str, precision: &str) -> Result<usize> {
+    let mut count = 0;
+    for (line_number, line) in text.lines().enumerate() {
+        if line.is_empty() || line.starts_with('#') || line.starts_with("function\t") {
+            continue;
+        }
+        let columns: Vec<_> = line.split('\t').collect();
+        if source.contains("ellipsoid") {
+            let (name, cases) = columns.split_first().ok_or("empty ellipsoid row")?;
+            for (i, cell) in cases.iter().enumerate() {
+                let mut parts = cell.split('|');
+                let input = parts.next().ok_or("missing arguments")?;
+                let errors = parts.map(|p| p.split_whitespace().next().ok_or("missing error"))
+                    .collect::<core::result::Result<Vec<_>, _>>()?;
+                let expected = *errors.first().ok_or("missing results")?;
+                if !errors.iter().all(|e| *e == expected) {
+                    return Err("inconsistent ellipsoid errors".into());
+                }
+                emit::<T>(out, name, &format!("{source}:{}:{i}", line_number + 1), input, expected, precision)?;
+                count += 1;
+            }
+        } else {
+            let [name, variant, input, error, _, _, _, _] = columns.as_slice() else {
+                return Err(format!("{source}: malformed fixture row").into());
+            };
+            emit::<T>(out, name, &format!("{source}:{}:{variant}", line_number + 1), input, error, precision)?;
+            count += 1;
+        }
+    }
+    Ok(count)
+}
+
+fn main() -> Result<()> {
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    let mut count = 0;
+    macro_rules! fixtures {
+        ($($folder:literal, $file:literal);+ $(;)?) => { $(
+            count += replay::<f64>(&mut out, concat!($file, ".tsv"),
+                include_str!(concat!("../../tests/", $folder, "/", $file, ".tsv")), "f64")?;
+            count += replay::<f32>(&mut out, concat!($file, "_f32.tsv"),
+                include_str!(concat!("../../tests/", $folder, "/", $file, "_f32.tsv")), "f32")?;
+        )+ };
+    }
+    fixtures!("fixtures", "values"; "data", "ellipsoid"; "data", "encounter_rtn";
+        "data", "pc_dilution"; "data", "pc_shape"; "data", "quantile"; "data", "rtn");
+    writeln!(out, "END {count}")?;
+    out.flush()?;
+    Ok(())
+}
