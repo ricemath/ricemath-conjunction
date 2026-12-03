@@ -9,6 +9,7 @@ closed limiting probabilities, covariance boundaries, and a gamma/Poisson recurr
 | `src/gauss2.rs:79`, `principal_2d` | `var_major > 0` to `>= 0` | The extra branch occurs only for zero major variance, where the zero determinant divided by zero is NaN and `Float::max(NaN, ZERO)` returns the same positive zero as the original else branch. |
 | `src/square.rs:94`, `pc_equal_area_square` | Delete the minus on `xp` | `normal_centred` is even in its centre: the series uses only even Hermite terms and the reflected erfc/erf paths subtract the same two values in the same order. |
 | `src/square.rs:95`, `pc_equal_area_square` | Delete the minus on `zp` | The same evenness of `normal_centred` preserves the minor-axis factor, including zero, underflow, and validation errors. |
+
 | Killed location | Mutation | Regression test |
 |---|---|---|
 | `src/chan.rs:91` | `<` to `<=` | `chan_gamma_switch_preserves_the_rounded_central_limit` |
@@ -47,7 +48,7 @@ static-analysis caches were supplied under `target/` through environment variabl
 Additional survivors generated from the current head, outside the historical set
 of 15, are listed separately below; they do not change the first-line counts.
 
-| Location | Mutation | Observable code fact / remaining work |
+| Location | Mutation | Code fact or regression |
 |---|---|---|
 | `src/normal.rs:218`, `normal_upper_quantile` | `>` to `==` | This changes the initial-guess branch from the near-midpoint region to equality with one quarter; `upper_quantile_preserves_near_midpoint_thresholds` checks the independent erfc inverse identity. |
 | `src/normal.rs:218`, `normal_upper_quantile` | `/` to `*` | The initial-guess threshold becomes four, so every valid tail uses the square-root starter; `upper_quantile_preserves_near_midpoint_thresholds` checks the independent erfc inverse identity. |
@@ -56,3 +57,8 @@ of 15, are listed separately below; they do not change the first-line counts.
 | `src/normal.rs:227`, `normal_upper_quantile` | `>` to `>=` | `upper_quantile_quarter_tail_rounds_to_the_nearest_f32` checks the quarter-tail result against independent erfc bisection. |
 | `src/normal.rs:227`, `normal_upper_quantile` | `/` to `*` | `upper_quantile_preserves_near_midpoint_thresholds` distinguishes the changed residual path. |
 | `src/normal.rs:237`, `normal_upper_quantile` | `>` to `>=` | Equivalent: q = 1/2 returns zero before entering the loop, so the changed return-sign boundary is unreachable. |
+
+The seven additional survivors comprise five killed by the two quantile tests
+and two equivalents (the starter and return-sign boundaries). The focused
+quantile rerun checked 10 generated mutations: 7 caught, 1 equivalent survivor,
+2 unviable; the return-sign equivalent is established by the earlier midpoint return.
