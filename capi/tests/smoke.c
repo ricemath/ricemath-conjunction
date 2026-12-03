@@ -270,9 +270,9 @@ static void valid_scalars_f32(void)
     CHECK(rm_conjunction_pc_orientation_bounds_f32(&e, 0.3f, &pair, NULL) == 0); CHECK(pair.lo <= pair.hi);
     CHECK(rm_conjunction_pc_max_major_axis_f32(&e, 0.3f, &maximum, NULL) == 0);
     CHECK(rm_conjunction_pc_max_orientation_scale_f32(&e, 0.3f, &maximum, NULL) == 0);
-    CHECK(rm_conjunction_pc_small_radius_scaled_f32(&e, 0.3f, 1f, &value, NULL) == 0); RANGE(value, 0, 1);
+    CHECK(rm_conjunction_pc_small_radius_scaled_f32(&e, 0.3f, 1.0f, &value, NULL) == 0); RANGE(value, 0, 1);
     CHECK(rm_conjunction_pc_dilution_scales_f32(&e, 0.3f, 0.001f, &pair, NULL) == 0);
-    CHECK(rm_conjunction_normal_upper_tail_f32(0f, &value, NULL) == 0); RANGE(value, 0.49, 0.51);
+    CHECK(rm_conjunction_normal_upper_tail_f32(0.0f, &value, NULL) == 0); RANGE(value, 0.49, 0.51);
     CHECK(rm_conjunction_normal_upper_quantile_f32(0.5f, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
     CHECK(rm_conjunction_normal_quantile_f32(0.5f, &value, NULL) == 0); RANGE(value, -0.01, 0.01);
     CHECK(isfinite(maximum.pc) && isfinite(maximum.k));

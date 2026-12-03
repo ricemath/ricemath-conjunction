@@ -1,10 +1,10 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, built from one table through one factory."""
 
 import ctypes
 import dataclasses
 import inspect
 from collections.abc import Callable
-from typing import Any
 
 from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
@@ -23,14 +23,14 @@ State, Cov3, Approach, Frame, Encounter, Principal2, PcMax, Pair = RESULTS.value
 _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 
 
-def _to_c(kind: str, value: Any, f32: bool) -> Any:
+def _to_c(kind: str, value: object, *, f32: bool) -> object:
     if kind == "value":
         return float(value)
     items = dataclasses.astuple(value) if dataclasses.is_dataclass(value) else tuple(value)
     return ctypes.byref(CTYPES[kind, f32](*items))
 
 
-def _from_c(kind: str, out: Any) -> Any:
+def _from_c(kind: str, out: object) -> object:
     if kind == "value":
         return float(out.value)
     values = [
@@ -40,7 +40,7 @@ def _from_c(kind: str, out: Any) -> Any:
     return RESULTS[kind](*values)
 
 
-def _make(name: str, params: tuple[str, ...], f32: bool) -> Callable[..., Any]:
+def _make(name: str, params: tuple[str, ...], *, f32: bool) -> Callable[..., object]:
     inputs, result = _SPECS[name]
     full = f"{name}_f32" if f32 else name
     function = getattr(LIB, f"rm_conjunction_{full}")
@@ -48,14 +48,18 @@ def _make(name: str, params: tuple[str, ...], f32: bool) -> Callable[..., Any]:
         p: float if k == "value" else RESULTS[k] for p, k in zip(params, inputs, strict=True)
     }
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=a)
-         for p, a in annotations.items()],
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=a)
+            for p, a in annotations.items()
+        ],
         return_annotation=float if result == "value" else RESULTS[result],
     )
 
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        cargs = [_to_c(k, v, f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)]
+        cargs = [
+            _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
+        ]
         out, detail = CTYPES[result, f32](), Detail()
         check(function(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
         return _from_c(result, out)
@@ -70,7 +74,7 @@ def _make(name: str, params: tuple[str, ...], f32: bool) -> Callable[..., Any]:
     return call
 
 
-def _pair(name: str, *params: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+def _pair(name: str, *params: str) -> tuple[Callable[..., object], Callable[..., object]]:
     return _make(name, params, f32=False), _make(name, params, f32=True)
 
 
@@ -81,7 +85,9 @@ pc_max_small_radius, pc_max_small_radius_f32 = _pair("pc_max_small_radius", "e",
 pc_orientation_bounds, pc_orientation_bounds_f32 = _pair("pc_orientation_bounds", "e", "r")
 pc_max_major_axis, pc_max_major_axis_f32 = _pair("pc_max_major_axis", "e", "r")
 pc_max_orientation_scale, pc_max_orientation_scale_f32 = _pair(
-    "pc_max_orientation_scale", "e", "r"
+    "pc_max_orientation_scale",
+    "e",
+    "r",
 )
 pc_small_radius_scaled, pc_small_radius_scaled_f32 = _pair("pc_small_radius_scaled", "e", "r", "k")
 pc_dilution_scales, pc_dilution_scales_f32 = _pair("pc_dilution_scales", "e", "r", "threshold")

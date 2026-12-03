@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes for the status codes of the C library."""
 
 import enum
@@ -35,7 +36,7 @@ class ConjunctionError(Exception):
         self.kind_name = LIB.rm_conjunction_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, field in _NUMBERS:
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")

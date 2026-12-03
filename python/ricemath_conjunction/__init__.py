@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Conjunction geometry and collision probability: ctypes over the C library."""
 
 from ._errors import (
