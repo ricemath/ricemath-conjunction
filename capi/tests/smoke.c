@@ -378,7 +378,9 @@ static void rtn_and_ellipsoid_exports(void)
     const rm_conjunction_state s1 = {{7000, 0, 0}, {0, 7.5, 0}};
     const rm_conjunction_state s2 = {{7010, 3, 0}, {-2, 7.5, 0}};
     const rm_conjunction_cov3 identity = {1, 0, 0, 1, 0, 1};
-    const rm_conjunction_vec3 dr = {10, 0, 0}, dv = {-1, 0, 0}, axes = {2, 2, 2};
+    const rm_conjunction_vec3 dr = {10, 0, 0};
+    const rm_conjunction_vec3 dv = {-1, 0, 0};
+    const rm_conjunction_vec3 axes = {2, 2, 2};
     rm_conjunction_state rel = {{0, 0, 0}, {0, 0, 0}};
     rm_conjunction_encounter plane = {0, 0, 0, 0, 0};
     rm_conjunction_vec3 miss = {0, 0, 0};
@@ -399,7 +401,9 @@ static void rtn_and_ellipsoid_exports_f32(void)
     const rm_conjunction_state_f32 s1 = {{7000, 0, 0}, {0, 7.5f, 0}};
     const rm_conjunction_state_f32 s2 = {{7010, 3, 0}, {-2, 7.5f, 0}};
     const rm_conjunction_cov3_f32 identity = {1, 0, 0, 1, 0, 1};
-    const rm_conjunction_vec3_f32 dr = {10, 0, 0}, dv = {-1, 0, 0}, axes = {2, 2, 2};
+    const rm_conjunction_vec3_f32 dr = {10, 0, 0};
+    const rm_conjunction_vec3_f32 dv = {-1, 0, 0};
+    const rm_conjunction_vec3_f32 axes = {2, 2, 2};
     rm_conjunction_state_f32 rel = {{0, 0, 0}, {0, 0, 0}};
     rm_conjunction_encounter_f32 plane = {0, 0, 0, 0, 0};
     rm_conjunction_vec3_f32 miss = {0, 0, 0};
