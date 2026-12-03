@@ -143,3 +143,17 @@ fn chan_small_probability_matches_rounded_fixture() {
     let oracle: f64 = fields[4].parse().unwrap();
     assert_eq!(pc_chan(e, args[5]).unwrap().to_bits(), oracle.to_bits());
 }
+
+/// Given a disk more than ten deviations beyond the miss, when the mixture
+/// converges, then the probability rounds to one rather than its predecessor.
+#[test]
+fn chan_saturated_disk_rounds_to_one() {
+    let e = Encounter {
+        xm: 5.21875_f64,
+        zm: 0.0,
+        sxx: 1.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    assert_eq!(pc_chan(e, 16.0).unwrap().to_bits(), 1.0_f64.to_bits());
+}
