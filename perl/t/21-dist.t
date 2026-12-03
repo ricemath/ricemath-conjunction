@@ -43,7 +43,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
     my $output = gensym;
     my $pid    = open3( my $input, $output, $output, @{$command} );
     close $input or croak "Cannot close command input: $!";
-    my $text = do { local $/; <$output> };
+    my $text = do { local $/ = undef; <$output> };
     close $output or croak "Cannot close command output: $!";
     waitpid $pid, 0;
     my $status = $?;
