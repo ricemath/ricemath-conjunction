@@ -373,6 +373,51 @@ static void details_f32(void)
     CHECK(rm_conjunction_pc_chan_f32(&f, 0.3f, &value, &detail) == 0);     CHECK(same_bytes(&detail, &zero, sizeof(detail)));
 }
 
+static void rtn_and_ellipsoid_exports(void)
+{
+    const rm_conjunction_state s1 = {{7000, 0, 0}, {0, 7.5, 0}};
+    const rm_conjunction_state s2 = {{7010, 3, 0}, {-2, 7.5, 0}};
+    const rm_conjunction_cov3 identity = {1, 0, 0, 1, 0, 1};
+    const rm_conjunction_vec3 dr = {10, 0, 0};
+    const rm_conjunction_vec3 dv = {-1, 0, 0};
+    const rm_conjunction_vec3 axes = {2, 2, 2};
+    rm_conjunction_state rel = {{0, 0, 0}, {0, 0, 0}};
+    rm_conjunction_encounter plane = {0, 0, 0, 0, 0};
+    rm_conjunction_vec3 miss = {0, 0, 0};
+    rm_conjunction_pair pair = {0, 0};
+    double value = 0;
+    CHECK(sizeof(rm_conjunction_vec3) == 24);
+    CHECK(rm_conjunction_ellipsoid_entry_exit(&dr, &dv, &axes, &pair, NULL) == 0); RANGE(pair.lo, 7.9, 8.1); RANGE(pair.hi, 11.9, 12.1);
+    CHECK(rm_conjunction_ellipsoid_duration(&dr, &dv, &axes, &value, NULL) == 0); RANGE(value, 3.9, 4.1);
+    CHECK(rm_conjunction_encounter_plane_rtn(&s1, &s2, &identity, &identity, &plane, NULL) == 0);
+    CHECK(isfinite(plane.xm) && isfinite(plane.zm) && isfinite(plane.sxx));
+    CHECK(rm_conjunction_relative_state_rtn(&s1, &s2, &rel, NULL) == 0); RANGE(rel.r[0], 10, 10); RANGE(rel.v[0], -2, -2);
+    CHECK(rm_conjunction_miss_vector_rtn(&s1, &s2, &miss, NULL) == 0); CHECK(isfinite(miss.x) && isfinite(miss.y) && isfinite(miss.z));
+    CHECK(rm_conjunction_miss_vector_rtn(NULL, &s2, &miss, NULL) == 4 + 256);
+}
+
+static void rtn_and_ellipsoid_exports_f32(void)
+{
+    const rm_conjunction_state_f32 s1 = {{7000, 0, 0}, {0, 7.5f, 0}};
+    const rm_conjunction_state_f32 s2 = {{7010, 3, 0}, {-2, 7.5f, 0}};
+    const rm_conjunction_cov3_f32 identity = {1, 0, 0, 1, 0, 1};
+    const rm_conjunction_vec3_f32 dr = {10, 0, 0};
+    const rm_conjunction_vec3_f32 dv = {-1, 0, 0};
+    const rm_conjunction_vec3_f32 axes = {2, 2, 2};
+    rm_conjunction_state_f32 rel = {{0, 0, 0}, {0, 0, 0}};
+    rm_conjunction_encounter_f32 plane = {0, 0, 0, 0, 0};
+    rm_conjunction_vec3_f32 miss = {0, 0, 0};
+    rm_conjunction_pair_f32 pair = {0, 0};
+    float value = 0;
+    CHECK(sizeof(rm_conjunction_vec3_f32) == 12);
+    CHECK(rm_conjunction_ellipsoid_entry_exit_f32(&dr, &dv, &axes, &pair, NULL) == 0); RANGE(pair.lo, 7.9, 8.1); RANGE(pair.hi, 11.9, 12.1);
+    CHECK(rm_conjunction_ellipsoid_duration_f32(&dr, &dv, &axes, &value, NULL) == 0); RANGE(value, 3.9, 4.1);
+    CHECK(rm_conjunction_encounter_plane_rtn_f32(&s1, &s2, &identity, &identity, &plane, NULL) == 0);
+    CHECK(isfinite(plane.xm) && isfinite(plane.zm) && isfinite(plane.sxx));
+    CHECK(rm_conjunction_relative_state_rtn_f32(&s1, &s2, &rel, NULL) == 0); RANGE(rel.r[0], 10, 10); RANGE(rel.v[0], -2, -2);
+    CHECK(rm_conjunction_miss_vector_rtn_f32(&s1, &s2, &miss, NULL) == 0); CHECK(isfinite(miss.x) && isfinite(miss.y) && isfinite(miss.z));
+}
+
 static void fixed_exports(void)
 {
     CHECK(sizeof(rm_conjunction_error_detail) == 208); CHECK(offsetof(rm_conjunction_error_detail, code) == 0);
@@ -396,6 +441,7 @@ static void fixed_exports(void)
 int main(void)
 {
     fixed_exports();
+    rtn_and_ellipsoid_exports(); rtn_and_ellipsoid_exports_f32();
     layouts_f64(); valid_geometry_f64(); valid_scalars_f64();
     errors_geometry_f64(); errors_scalars_f64(); details_f64();
     layouts_f32(); valid_geometry_f32(); valid_scalars_f32();

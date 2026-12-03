@@ -54,6 +54,8 @@ typedef struct { double pc; double k; } rm_conjunction_pc_max;
 typedef struct { float pc; float k; } rm_conjunction_pc_max_f32;
 typedef struct { double lo; double hi; } rm_conjunction_pair;
 typedef struct { float lo; float hi; } rm_conjunction_pair_f32;
+typedef struct { double x; double y; double z; } rm_conjunction_vec3;
+typedef struct { float x; float y; float z; } rm_conjunction_vec3_f32;
 
 /* time, length and speed. */
 int32_t rm_conjunction_closest_approach(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_approach *out, rm_conjunction_error_detail *detail);
@@ -130,6 +132,21 @@ int32_t rm_conjunction_normal_upper_quantile_f32(float q, float *out, rm_conjunc
 /* normal quantile, dimensionless. */
 int32_t rm_conjunction_normal_quantile(double p, double *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_normal_quantile_f32(float p, float *out, rm_conjunction_error_detail *detail);
+/* entry and exit times in t. */
+int32_t rm_conjunction_ellipsoid_entry_exit(const rm_conjunction_vec3 *dr, const rm_conjunction_vec3 *dv, const rm_conjunction_vec3 *axes, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_ellipsoid_entry_exit_f32(const rm_conjunction_vec3_f32 *dr, const rm_conjunction_vec3_f32 *dv, const rm_conjunction_vec3_f32 *axes, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+/* duration inside the ellipsoid in t. */
+int32_t rm_conjunction_ellipsoid_duration(const rm_conjunction_vec3 *dr, const rm_conjunction_vec3 *dv, const rm_conjunction_vec3 *axes, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_ellipsoid_duration_f32(const rm_conjunction_vec3_f32 *dr, const rm_conjunction_vec3_f32 *dv, const rm_conjunction_vec3_f32 *axes, float *out, rm_conjunction_error_detail *detail);
+/* encounter plane offsets and covariance from RTN covariances in L and L^2. */
+int32_t rm_conjunction_encounter_plane_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, const rm_conjunction_cov3 *c1_rtn, const rm_conjunction_cov3 *c2_rtn, rm_conjunction_encounter *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_plane_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, const rm_conjunction_cov3_f32 *c1_rtn, const rm_conjunction_cov3_f32 *c2_rtn, rm_conjunction_encounter_f32 *out, rm_conjunction_error_detail *detail);
+/* relative state on RTN axes in L and L/t. */
+int32_t rm_conjunction_relative_state_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_state *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_relative_state_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_state_f32 *out, rm_conjunction_error_detail *detail);
+/* miss vector on RTN axes in L. */
+int32_t rm_conjunction_miss_vector_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_vec3 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_miss_vector_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_vec3_f32 *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_error_kind(int32_t code);
 const char * rm_conjunction_error_kind_name(int32_t code);
 const char * rm_conjunction_version(void);
