@@ -126,7 +126,9 @@ def call_arguments(record: Record) -> tuple[object, ...]:
             arguments.append(constructor(*taken))
     assert not values, f"unused arguments: {record.case}"
     for position in integers:
-        arguments[position] = int(arguments[position])
+        value = arguments[position]
+        assert isinstance(value, float), f"non-scalar integer argument: {record.case}"
+        arguments[position] = int(value)
     return tuple(arguments)
 
 
