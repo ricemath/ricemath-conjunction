@@ -6,6 +6,7 @@ use ricemath_conjunction::{
     Cov3, Encounter, Float, Frame, State, encounter_frame, encounter_plane, normal_centred,
     pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, pc_small_radius, principal_2d,
 };
+use std::sync::{Mutex, PoisonError};
 use std::time::Instant;
 
 // The Cholesky coordinates give d^2 = a^2 + b^2 <= 5. Variance ratios reach
@@ -334,15 +335,20 @@ fn quantile_round_trips<T: Float>() {
     }
 }
 
+// Serialize the timed workloads so concurrent checks do not consume each
+// other's wall-clock budget, especially under emulation. Wait before timing.
+fn timed(check: impl FnOnce()) {
+    static LOCK: Mutex<()> = Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    let start = Instant::now();
+    check();
+    assert!(start.elapsed() < Duration::from_secs(5));
+}
+
 macro_rules! checks {
     ($module:ident, $float:ty) => {
         mod $module {
             use super::*;
-            fn timed(check: impl FnOnce()) {
-                let start = Instant::now();
-                check();
-                assert!(start.elapsed() < Duration::from_secs(5));
-            }
             #[test]
             fn chan_and_foster() {
                 timed(isotropic_agreement::<$float>);

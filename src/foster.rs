@@ -83,6 +83,54 @@ fn quadrature<T: Float>() -> Result<[(T, T); 10], Error> {
     Ok(rule)
 }
 
+/// Centre-dependent factors of the short-interval normal-mass series.
+/// A disk has one chord centre but many widths. Keep the recurrence and
+/// exponential outside the quadrature loop, preserving the normal series'
+/// multiplication, division, summation and stopping order at each width.
+struct ChordSeries<T> {
+    even: [T; 30],
+    exponential: T,
+}
+
+impl<T: Float> ChordSeries<T> {
+    fn new(centre: T) -> Self {
+        let mut even = [T::ZERO; 30];
+        let mut slots = even.iter_mut();
+        let (mut previous, mut current) = (T::ONE, centre);
+        for n in 1_u16..60 {
+            let next = centre * current - T::from(n) * previous;
+            (previous, current) = (current, next);
+            if n % 2 == 1 {
+                if let Some(slot) = slots.next() {
+                    *slot = current;
+                }
+            }
+        }
+        Self {
+            even,
+            exponential: (-(centre * centre) * T::HALF).exp(),
+        }
+    }
+
+    fn mass(&self, half: T) -> T {
+        if half == T::ZERO {
+            return T::ZERO;
+        }
+        let mut factor = half * T::HALF;
+        let mut sum = T::ONE;
+        for (&coefficient, n) in self.even.iter().zip((1_u16..60).step_by(2)) {
+            factor = factor * half / T::from(n + 2);
+            let term = coefficient * factor;
+            sum = sum + term;
+            if term.abs() <= T::EPSILON * sum.abs() {
+                break;
+            }
+            factor = factor * half / T::from(n + 3);
+        }
+        half * T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * self.exponential * sum
+    }
+}
+
 /// The integrand on the principal axes; `centre` is the standardized chord centre.
 struct Disk<T> {
     radius: T,
@@ -91,13 +139,26 @@ struct Disk<T> {
     s1: T,
     s2: T,
     centre: T,
+    chord_series: Option<ChordSeries<T>>,
 }
 
 impl<T: Float> Disk<T> {
     fn integrand(&self, t: T) -> Result<T, Error> {
         let h = self.radius * t.cos();
         let d = (self.radius * t.sin() - self.xp) / self.s1;
-        let chord = normal_centred(self.centre, h / self.s2)?;
+        let half = h / self.s2;
+        let chord = if let Some(series) = &self.chord_series {
+            // Use the same branch conditions as normal_centred, including
+            // boundary rounding and negative widths near a disk endpoint.
+            if half >= T::ZERO && half * T::from(8) <= T::ONE && self.centre.abs() * half <= T::ONE
+            {
+                value(series.mass(half))?
+            } else {
+                normal_centred(self.centre, half)?
+            }
+        } else {
+            normal_centred(self.centre, half)?
+        };
         let density = (-(d * d) * T::HALF).exp() * T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * T::HALF;
         value((h / self.s1) * density * chord)
     }
@@ -212,13 +273,21 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     let (c, s) = (p.angle.cos(), p.angle.sin());
     let xp = value(e.xm * c + e.zm * s)?;
     let zp = value(-e.xm * s + e.zm * c)?;
+    let centre = value(-zp / s2)?;
+    let max_half = r / s2;
+    let chord_series = if max_half * T::from(8) <= T::ONE && centre.abs() * max_half <= T::ONE {
+        Some(ChordSeries::new(centre))
+    } else {
+        None
+    };
     let disk = Disk {
         radius: r,
         xp,
         zp,
         s1,
         s2,
-        centre: value(-zp / s2)?,
+        centre,
+        chord_series,
     };
     let rule = quadrature()?;
     let points = disk.break_points();
@@ -237,6 +306,27 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
 mod tests {
     use super::*;
 
+    /// Given fixed chord centres, cached series preserve the normal mass bits
+    /// for zero width, both precisions, tails and the short-series boundaries.
+    #[test]
+    fn cached_chord_series_preserves_normal_mass_bits() {
+        fn check<T: Float>() {
+            for centre in [T::ZERO, T::HALF, -T::ONE, T::TWO, T::from(8)] {
+                let series = ChordSeries::new(centre);
+                for denominator in [8_u16, 16, 100, 10_000] {
+                    let half = T::ONE / T::from(denominator);
+                    let actual = series.mass(half).to_f64().to_bits();
+                    let expected = normal_centred(centre, half).unwrap().to_f64().to_bits();
+                    assert_eq!(actual, expected, "centre={centre}, half={half}");
+                }
+                assert_eq!(series.mass(T::ZERO).to_f64().to_bits(), 0);
+            }
+        }
+        check::<f32>();
+        check::<f64>();
+        assert_eq!(ChordSeries::new(f64::MAX).mass(0.0).to_bits(), 0);
+    }
+
     fn close(a: f64, b: f64, rel: f64) -> bool {
         libm::fabs(a - b) <= rel * libm::fabs(b)
     }
@@ -249,6 +339,7 @@ mod tests {
             s1,
             s2,
             centre: -zp / s2,
+            chord_series: None,
         }
     }
 
