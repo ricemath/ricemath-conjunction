@@ -41,3 +41,6 @@ Existing correctness finding (not changed in this tests-only row):
 An independent erf difference gives a mass about 4.06 parts per million lower.
 This finding is separate from the regression input, where the original threshold
 correctly continues and the mutation stops prematurely.
+
+The unchanged project gate completed successfully with `GATE GREEN`; writable
+static-analysis caches were supplied under `target/` through environment variables.
