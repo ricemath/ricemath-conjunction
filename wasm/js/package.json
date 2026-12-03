@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/conjunction",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript wrapper of the conjunction WebAssembly module",
+  "main": "conjunction.js",
+  "types": "conjunction.d.ts",
+  "exports": {
+    ".": {
+      "types": "./conjunction.d.ts",
+      "default": "./conjunction.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
