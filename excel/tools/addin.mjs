@@ -80,9 +80,7 @@ function xmlCheck(xml) {
         fail("invalid XML text");
       continue;
     }
-    const tag = /^<(\/?)([A-Za-z_][\w:.-]*)((?:\s+[A-Za-z_][\w:.-]*="[^"<>]*")*\s*)(\/?)>$/.exec(
-      token,
-    );
+    const tag = /^<(\/?)([a-z_][\w:.-]*)((?:\s+[a-z_][\w:.-]*="[^"<>]*")*\s*)(\/?)>$/i.exec(token);
     if (!tag) fail("invalid XML tag");
     const [, close, name, attrs, self] = tag;
     const names = [...attrs.matchAll(/([\w:.-]+)=/g)].map((m) => m[1]);
