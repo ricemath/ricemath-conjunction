@@ -337,7 +337,8 @@ XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 xll_ready() {
-  if ! command -v "$XLL_CC" >/dev/null 2>&1; then echo "SKIPPED: $XLL_CC is not installed; $1"; return 1; fi
+  # `have` lets the Excel slice, which stubs have(), skip these steps before $J.
+  if ! command -v "$XLL_CC" >/dev/null 2>&1 || ! have "$XLL_CC"; then echo "SKIPPED: $XLL_CC is not installed; $1"; return 1; fi
   if ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then echo "SKIPPED: rust target $XLL_TARGET is not installed; $1"; return 1; fi
 }
 XLL_SECONDS=$SECONDS
@@ -370,7 +371,11 @@ XLL_SECONDS=$SECONDS
 step "XLL: UDF harness under wine"
 if xll_ready "UDF harness" && have wine; then
   cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_conjunction.xll target/xll/fixture_results.tsv tests/fixtures
+  mkdir -p target/xll/wine
+  XLL_HOST_CC=gcc
+  command -v gcc >/dev/null 2>&1 || XLL_HOST_CC=cc
+  "$XLL_HOST_CC" -shared -fPIC -o target/xll/wine_redir.so excel-xll/tests/wine_redir.c -ldl
+  LD_PRELOAD="$PWD/target/xll/wine_redir.so" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_conjunction.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 printf 'XLL wine harness: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 
