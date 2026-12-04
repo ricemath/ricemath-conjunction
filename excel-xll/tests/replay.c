@@ -124,7 +124,7 @@ static unsigned replay(XllModule dll, const char *path) {
     unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[30] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
-        if (sscanf(line,"END %u",&end) == 1) { errors += (unsigned)ended; ended = 1; continue; }
+        if (strncmp(line,"END ",4) == 0) { end = (unsigned)strtoul(line+4,NULL,10); errors += (unsigned)ended; ended = 1; continue; }
         char *fields[8] = {0}; XllSize columns = split_record(line,fields);
         unsigned different = 1;
         if (!ended && columns == 8 && strcmp(fields[0],"R") == 0) {
