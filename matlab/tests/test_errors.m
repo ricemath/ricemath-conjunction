@@ -18,8 +18,8 @@ function test_errors()
             assert(strcmp(fault.identifier, ['ricemath:conjunction:' err.kind_name]));
             assert(strcmp(fault.message, err.message));
         end
-        [result, err] = ricemath.conjunction.pc_max_small_radius( ...
-            cast([0; 0; 1; 0; 1], precision{1}), zero + 1);
+        encounter = cast([0; 0; 1; 0; 1], precision{1});
+        [result, err] = ricemath.conjunction.pc_max_small_radius(encounter, zero + 1);
         assert(isempty(result) && err.status == 2 && isempty(err.field));
         assert(strcmp(err.message, 'no value: zero miss distance has no maximum'));
         [result, err] = ricemath.conjunction.normal_centred(zero, zero + 1);
