@@ -88,11 +88,11 @@ static void input_checks(XllModule dll) {
     rm_conjunction_state state = {{1,0,0},{0,1,0}}; rm_conjunction_frame frame = {0};
     check(rm_conjunction_rtn_frame(&state,&frame,NULL) == 0);
     double expected[9] = {0}; memcpy(expected,&frame,sizeof frame);
-    double values[] = {1,0,0,0,1,0}; XLOPER12 cells[6] = {0}; XLOPER12 input = operand(values,6,cells);
+    const double values[] = {1,0,0,0,1,0}; XLOPER12 cells[6] = {0}; XLOPER12 input = operand(values,6,cells);
     input.val.array.rows = 2; input.val.array.columns = 3; same(rtn(&input),expected,9);
     input.val.array.rows = 6; input.val.array.columns = 1; same(rtn(&input),expected,9);
-    cells[0].xltype = xltypeErr; num_error(rtn(&input)); cells[0].xltype = xltypeNum;
     input.val.array.rows = 5; num_error(rtn(&input)); input.val.array.rows = 6;
+    cells[0].xltype = xltypeErr; num_error(rtn(&input));
     input.val.array.lparray = NULL; num_error(rtn(&input));
     const XLOPER12 *error = rtn(NULL); check(error != NULL && error->xltype == xltypeErr && error->val.err == xlerrValue);
 }
