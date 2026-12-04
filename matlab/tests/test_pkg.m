@@ -8,9 +8,10 @@ function test_pkg(work)
         cleanup = onCleanup(@() rmdir(work, 's'));
         command = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
                           fullfile(root, 'matlab', 'tests'), work);
-        [status, output] = system(['octave --no-gui --norc --quiet --eval ' ...
-                                   shell_quote(command)]);
-        assert(status == 0, output);
+        % Given a child error, the package test must not report a false pass.
+        expect_failure(@() run_octave('error(''test_pkg:expected'', ''Expected failure'');'), ...
+                       'test_pkg:child');
+        run_octave(command);
         return
     end
     % A child interpreter isolates pkg registries without restoring home files.
@@ -74,6 +75,12 @@ function expect_failure(action, identifier)
     catch fault
         assert(strcmp(fault.identifier, identifier));
     end
+end
+
+function run_octave(command)
+    % RUN_OCTAVE Return child failures to the test runner.
+    [status, output] = system(['octave --no-gui --norc --quiet --eval ' ...
+                               shell_quote(command)]);
 end
 
 function quoted = shell_quote(text)
