@@ -9,3 +9,5 @@ Focused Node tests now pass (runtime integration awaits the gate-built wasm); ch
 Formatting is clean and the implementation remains within 400 lines. The gate has passed lint checks and is running the existing Rust suite; no out-of-scope source changes are needed.
 The Rust workspace tests passed; the gate is continuing through no_std and language bindings. No additional implementation gaps have appeared.
 Waiting for the CPU-limited full gate; focused tests and formatting are already clean, with all 30 registration ids verified against metadata.
+No_std host and microcontroller checks and C-library validation passed; the gate is checking Go and the remaining bindings before Excel.
+The full gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target, without changing source or gate configuration.
