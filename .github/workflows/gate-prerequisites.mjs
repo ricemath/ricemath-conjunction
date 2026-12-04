@@ -257,6 +257,36 @@ test('CI runs setup, prerequisites and the gate on pushes and pull requests', ()
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /rustup override set 1\.100\.1/);
   assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]+node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]+nice -n 10 tools\/gate\.sh/);
   assert.equal(workflowCheck(workflow).status, 0);
+});
+
+test('CI setup installs gate prerequisites and fetches locked dependencies', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const result = sandbox((dir) => {
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/gate-setup.sh'), setup);
+    for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+      stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
+    }
+    return spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
+      cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /apt-get install -y binutils build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64/);
+  assert.match(result.stdout, /target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/);
+  assert.match(result.stdout, /typescript@5\.9\.3/);
+  assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
+  for (const tool of ['mvdan.cc/gofumpt@v0.8.0', 'golang.org/x/tools/cmd/goimports@v0.31.0',
+    'honnef.co/go/tools/cmd/staticcheck@v0.8.2', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0']) {
+    assert.ok(result.stdout.includes(`install ${tool}`), tool);
+  }
+  for (const tool of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
+    assert.ok(result.stdout.includes(tool), tool);
+  }
+  assert.match(result.stdout, /cargo\nfetch --locked\ncargo\nfetch --locked --manifest-path capi\/Cargo.toml/);
 });
