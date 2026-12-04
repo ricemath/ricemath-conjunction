@@ -39,13 +39,13 @@ static mxArray *evaluate(const Binding *binding, const mxArray *args[])
     const bool single = mxIsSingle(args[0]);
     const size_t count = mxGetNumberOfElements(args[0]);
     mxArray *fields[9] = {NULL};
-    mxArray *result = binding->structured ? mxCreateStructMatrix(1, 1, 0, NULL) : NULL;
+    const char *names[9];
+    (void)memcpy(names, binding->names, sizeof(names));
+    mxArray *result = binding->structured ?
+        mxCreateStructMatrix(1, 1, binding->fields, names) : NULL;
     for (int field = 0; field < binding->fields; ++field) {
         fields[field] = new_field(args[0], binding->lengths[field]);
-        if (binding->structured) {
-            const int number = mxAddField(result, binding->names[field]);
-            mxSetFieldByNumber(result, 0, number, fields[field]);
-        }
+        if (binding->structured) { mxSetFieldByNumber(result, 0, field, fields[field]); }
     }
     for (size_t item = 0; item < count; ++item) {
         double input[32] = {0};

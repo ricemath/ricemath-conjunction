@@ -68,14 +68,12 @@ def generate() -> tuple[dict[str, str], list[str]]:
         field_names = ", ".join(f'"{field}"' for field, _ in fields)
         lengths = ", ".join(length or "1" for _, length in fields)
         rows.append(f'    {{"{name}", {sum(counts)}, call_{name}, call_{name}_f32, '
-            f"{{{field_names}}}, {{{lengths}}}, "
-            f"{len(fields)}, {int(output in structs)}}},")
+            f"{{{field_names}}}, {{{lengths}}}, {len(fields)}, {int(output in structs)}}},")
         names.append(name)
         usage = ", ".join(p.replace("*", "").rsplit(" ", 1)[1] for p in inputs)
         files[f"+ricemath/+conjunction/{name}.m"] = (
             f"function result = {name}(varargin)\n% {name.upper()} {description.strip()}\n"
-            f"%   result = ricemath.conjunction.{name}({usage})\n"
-            + "\n".join(help_inputs)
+            f"%   result = ricemath.conjunction.{name}({usage})\n" + "\n".join(help_inputs)
             + "\n%   Units: lengths L, times t, velocity L/t, covariance L^2; angles radians.\n"
             "%   Output: real array or struct with C field names; single inputs give single.\n"
             "%   Errors: ricemath:conjunction:<C kind name>; bad shapes are invalid_input.\n"

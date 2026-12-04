@@ -45,17 +45,15 @@ function test_part1()
         end
     end
 end
+
 function values = from_bits(text)
     % FROM_BITS Decode native hexadecimal double words without rounding.
     % Copyright (c) 2026 Kevin J. Rice
-    words = strsplit(text);
-    bits = zeros(1, numel(words), 'uint64');
-    for index = 1:numel(words)
-        word = words{index};
-        bits(index) = bitor(bitshift(uint64(hex2dec(word(1:8))), 32), ...
-                            uint64(hex2dec(word(9:16))));
-    end
-    values = typecast(bits, 'double');
+    words = char(strsplit(text));
+    bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
+                 uint64(hex2dec(words(:, 9:16))));
+    values = typecast(bits, 'double')';
 end
+
 %!test
 %! test_part1();
