@@ -106,7 +106,7 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -116,81 +116,81 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-  sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h | LC_ALL=C sort > target/capi/header-symbols.txt
-  nm -D --defined-only target/release/libricemath_conjunction_capi.so | awk '$3 ~ /^rm_conjunction_/ { print $3 }' | LC_ALL=C sort > target/capi/library-symbols.txt
-  diff -u target/capi/header-symbols.txt target/capi/library-symbols.txt
+sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h | LC_ALL=C sort > target/capi/header-symbols.txt
+nm -D --defined-only target/release/libricemath_conjunction_capi.so | awk '$3 ~ /^rm_conjunction_/ { print $3 }' | LC_ALL=C sort > target/capi/library-symbols.txt
+diff -u target/capi/header-symbols.txt target/capi/library-symbols.txt
 
 step "C library: C99 smoke test"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
-  cargo rustc --offline --locked $J --release -p ricemath-conjunction-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+cargo rustc --offline --locked $J --release -p ricemath-conjunction-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_conjunction_capi -o target/capi/example-shared
-  awk '/^<!-- expected output of capi\/examples\/example.c -->$/ { marker = 1; next }
-       marker && /^```text$/ { block = 1; next }
-       block && /^```$/ { exit }
-       block { print }' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_conjunction_capi -o target/capi/example-shared
+awk '/^<!-- expected output of capi\/examples\/example.c -->$/ { marker = 1; next }
+     marker && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go && go build ./... && go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-  for tool in gofumpt goimports; do
-      out=$("$tool" -l go)
-      if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-  done
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 
 step "Go: staticcheck and golangci-lint"
-  (cd go && staticcheck ./...)
-  (cd go && golangci-lint run ./...)
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
-  done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+done
+(cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm target/wasm/
-  node wasm/tests/check-types.mjs
-  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node wasm/tests/replay.mjs
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_conjunction_wasm.wasm target/wasm/
+node wasm/tests/check-types.mjs
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-  node wasm/js/example.mjs target/wasm/ricemath_conjunction_wasm.wasm > target/wasm/example.actual
-  awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
-       marker && /^```text$/ { block = 1; next }
-       block && /^```$/ { exit }
-       block { print }' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.actual
+node wasm/js/example.mjs target/wasm/ricemath_conjunction_wasm.wasm > target/wasm/example.actual
+awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
+     marker && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
-  ruff check --config tools/lint/ruff.toml python
-  ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library)"
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
@@ -206,20 +206,20 @@ for f in "${PERL_FILES[@]}"; do
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-# A suppression always names a policy and explains the reason, even without perlcritic.
+# A suppression always names a policy and explains the reason.
 perl -ne 'if (/\#\#\s*no\s+critic\b/ && !/\#\# no critic \([A-Za-z][A-Za-z0-9_:]*(?:\s*,\s*[A-Za-z][A-Za-z0-9_:]*)*\) -- \S/) { print "$ARGV:$.: invalid critic exception\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${PERL_FILES[@]}"
-  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
 
 step "Perl: perltidy -st shows no change"
-  for f in "${PERL_FILES[@]}"; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
+for f in "${PERL_FILES[@]}"; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 
 step "Perl: tests under prove"
-  cargo build --offline --locked $J --release -p ricemath-conjunction-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "MATLAB: generated files match the C header"
 SECONDS=0
@@ -230,23 +230,23 @@ SECONDS=0
 shopt -s globstar nullglob; MATLAB_FILES=(matlab/**/*.m)
 perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style -- \S/) || (/pragma\s+Justify/ && !/Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);/)) { print "$ARGV:$.: missing justification\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${MATLAB_FILES[@]}"
 for tool in mh_style mh_lint mh_metric; do
-    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci --single matlab/; else "$tool" --single matlab/; fi
+  if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci --single matlab/; else "$tool" --single matlab/; fi
 done
 printf 'MATLAB miss_hit: %s seconds\n' "$SECONDS"
 step "MATLAB: MEX gateway C lint"
 SECONDS=0
-  MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
-  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
+MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c
 printf 'MATLAB C lint: %s seconds\n' "$SECONDS"
 step "MATLAB: mkoctfile --mex build and Octave tests"
 SECONDS=0
-  cargo build --offline --locked $J --release -p ricemath-conjunction-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_conjunction_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_CONJUNCTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_conjunction_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_CONJUNCTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB build/tests: %s seconds\n' "$SECONDS"
 
 EXCEL_SECONDS=$SECONDS
@@ -256,16 +256,16 @@ if [ -f excel/tools/addin.mjs ]; then
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 
 step "Excel: tsc --strict --noEmit"
-  tsc -p excel/tsconfig.json --noEmit
-  [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is missing"
-    tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is missing"
+tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 mapfile -d '' -t EXCEL_FILES < <(find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -print0)
 perl -ne 'if (/eslint-disable/ && !m{// eslint-disable-next-line [a-zA-Z0-9_/\@-]+(?:,\s*[a-zA-Z0-9_/\@-]+)* -- \S}) { print "$ARGV:$.: invalid eslint exception\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${EXCEL_FILES[@]}"
 require_tool eslint
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is missing"
-    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 require_tool prettier
 prettier --config excel/package.json --check excel
 
@@ -275,7 +275,7 @@ if [ -f excel/manifest.xml ]; then
 else echo "SKIPPED: excel/manifest.xml is not present"; fi
 
 step "Excel: custom functions under Node over the wasm module"
-  RICEMATH_CONJUNCTION_WASM="$PWD/target/wasm/ricemath_conjunction_wasm.wasm" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+RICEMATH_CONJUNCTION_WASM="$PWD/target/wasm/ricemath_conjunction_wasm.wasm" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
@@ -288,31 +288,31 @@ XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 XLL_SECONDS=$SECONDS
 step "XLL: capi static library (windows-gnu)"
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-conjunction-capi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-conjunction-capi
 printf 'XLL static library: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: cross build with -Werror"
-  mkdir -p target/xll
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_conjunction_capi.a"
-  XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-conjunction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
-  NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
-  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_conjunction.xll
-  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+mkdir -p target/xll
+XLL_LIB="target/$XLL_TARGET/release/libricemath_conjunction_capi.a"
+XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-conjunction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_conjunction.xll
+"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 printf 'XLL cross build: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: clang-tidy and cppcheck"
-  XLL_MINGW=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW" -Icapi/include -Iexcel-xll/src
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+XLL_MINGW=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW" -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 printf 'XLL C lint: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: UDF harness under wine"
-  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/xll/fixture_results.tsv
-  mkdir -p target/xll/wine
-  XLL_HOST_CC=gcc
-  "$XLL_HOST_CC" -shared -fPIC -o target/xll/wine_redir.so excel-xll/tests/wine_redir.c -ldl
-  LD_PRELOAD="$PWD/target/xll/wine_redir.so" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_conjunction.xll target/xll/fixture_results.tsv tests/fixtures
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/wine
+XLL_HOST_CC=gcc
+"$XLL_HOST_CC" -shared -fPIC -o target/xll/wine_redir.so excel-xll/tests/wine_redir.c -ldl
+LD_PRELOAD="$PWD/target/xll/wine_redir.so" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_conjunction.xll target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL wine harness: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 
 printf '\nGATE GREEN\n'
