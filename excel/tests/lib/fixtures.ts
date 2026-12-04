@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function numbers(bits: string): number[] {
   if (!bits.trim() || bits === "-") return [];
   return bits.split(" ").map((hex): number => {
@@ -9,7 +8,6 @@ export function numbers(bits: string): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function results(): string[][] {
   const file = process.env.RICEMATH_CONJUNCTION_RESULTS;
   assert.ok(file, "RICEMATH_CONJUNCTION_RESULTS must name native fixture results");
@@ -18,18 +16,11 @@ export function results(): string[][] {
     .map((line) => line.split("\t"));
   return rows.filter(([tag, precision]) => tag === "R" && precision === "f64");
 }
-
 export function fixtures(): Map<string, { name: string; args: number[] }> {
   const cases = new Map<string, { name: string; args: number[] }>();
-  for (const stem of [
-    "values",
-    "ellipsoid",
-    "encounter_rtn",
-    "pc_dilution",
-    "pc_shape",
-    "quantile",
-    "rtn",
-  ]) {
+  for (const stem of "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn".split(
+    " ",
+  )) {
     const folder = stem === "values" ? "fixtures" : "data";
     const text = readFileSync(
       new URL(`../../../tests/${folder}/${stem}.tsv`, import.meta.url),
@@ -43,7 +34,10 @@ export function fixtures(): Map<string, { name: string; args: number[] }> {
         const args = (cell.split("|")[0] ?? "")
           .split(/\s+/)
           .map((v) => Number(v.replace(/^(-?)inf$/, "$1Infinity")));
-        cases.set(`${stem}.tsv:${index + 1}:${stem === "ellipsoid" ? i : variant}`, { name, args });
+        cases.set(
+          `${stem}.tsv:${String(index + 1)}:${stem === "ellipsoid" ? String(i) : variant}`,
+          { name, args },
+        );
       });
     });
   }

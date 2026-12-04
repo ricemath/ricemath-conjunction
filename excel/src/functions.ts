@@ -54,11 +54,9 @@ export function pc_max_small_radius(e: Encounter, r: number): number[][] {
 function row(value: Record<string, number | readonly number[]>): number[][] {
   return [Object.values(value).flatMap((v) => (typeof v === "number" ? v : [...v]))];
 }
-
 function column(values: readonly number[]): number[][] {
   return values.map((v) => [v]);
 }
-
 /** Bound small-radius probability over covariance rotations.
  * @customfunction PC_ORIENTATION_BOUNDS
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -68,7 +66,6 @@ function column(values: readonly number[]): number[][] {
 export function pc_orientation_bounds(e: Encounter, r: number): number[][] {
   return call(() => column(engine().f64.pcOrientationBounds(e, r)));
 }
-
 /** Maximize small-radius probability over the major standard deviation.
  * @customfunction PC_MAX_MAJOR_AXIS
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -78,7 +75,6 @@ export function pc_orientation_bounds(e: Encounter, r: number): number[][] {
 export function pc_max_major_axis(e: Encounter, r: number): number[][] {
   return call(() => row(engine().f64.pcMaxMajorAxis(e, r)));
 }
-
 /** Maximize small-radius probability over covariance rotation and scale.
  * @customfunction PC_MAX_ORIENTATION_SCALE
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -88,7 +84,6 @@ export function pc_max_major_axis(e: Encounter, r: number): number[][] {
 export function pc_max_orientation_scale(e: Encounter, r: number): number[][] {
   return call(() => row(engine().f64.pcMaxOrientationScale(e, r)));
 }
-
 /** Approximate collision probability at covariance k^2 C.
  * @customfunction PC_SMALL_RADIUS_SCALED
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -99,7 +94,6 @@ export function pc_max_orientation_scale(e: Encounter, r: number): number[][] {
 export function pc_small_radius_scaled(e: Encounter, r: number, k: number): number {
   return call(() => engine().f64.pcSmallRadiusScaled(e, r, k));
 }
-
 /** Find covariance scales where small-radius probability equals the threshold.
  * @customfunction PC_DILUTION_SCALES
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -110,7 +104,6 @@ export function pc_small_radius_scaled(e: Encounter, r: number, k: number): numb
 export function pc_dilution_scales(e: Encounter, r: number, threshold: number): number[][] {
   return call(() => column(engine().f64.pcDilutionScales(e, r, threshold)));
 }
-
 /** Estimate collision probability with the equal-area isotropic Chan series.
  * @customfunction PC_CHAN
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -120,7 +113,6 @@ export function pc_dilution_scales(e: Encounter, r: number, threshold: number): 
 export function pc_chan(e: Encounter, r: number): number {
   return call(() => engine().f64.pcChan(e, r));
 }
-
 /** Return standard-normal probability between two bounds.
  * @customfunction NORMAL_INTERVAL
  * @param lo Lower standard-normal bound; dimensionless, not NaN; infinity allowed.
@@ -130,7 +122,6 @@ export function pc_chan(e: Encounter, r: number): number {
 export function normal_interval(lo: number, hi: number): number {
   return call(() => engine().f64.normalInterval(lo, hi));
 }
-
 /** Return standard-normal probability within a half width of the centre.
  * @customfunction NORMAL_CENTRED
  * @param centre Standard-normal centre; dimensionless and finite.
@@ -140,7 +131,6 @@ export function normal_interval(lo: number, hi: number): number {
 export function normal_centred(centre: number, half: number): number {
   return call(() => engine().f64.normalCentred(centre, half));
 }
-
 /** Return standard-normal probability above a threshold.
  * @customfunction NORMAL_UPPER_TAIL
  * @param x Standard-normal threshold; dimensionless, not NaN; infinity allowed.
@@ -149,7 +139,6 @@ export function normal_centred(centre: number, half: number): number {
 export function normal_upper_tail(x: number): number {
   return call(() => engine().f64.normalUpperTail(x));
 }
-
 /** Invert a standard-normal upper-tail probability.
  * @customfunction NORMAL_UPPER_QUANTILE
  * @param q Upper-tail probability; dimensionless, 0 < q < 1.
@@ -158,7 +147,6 @@ export function normal_upper_tail(x: number): number {
 export function normal_upper_quantile(q: number): number {
   return call(() => engine().f64.normalUpperQuantile(q));
 }
-
 /** Invert a standard-normal cumulative probability.
  * @customfunction NORMAL_QUANTILE
  * @param p Cumulative probability; dimensionless, 0 < p < 1.
@@ -167,7 +155,6 @@ export function normal_upper_quantile(q: number): number {
 export function normal_quantile(p: number): number {
   return call(() => engine().f64.normalQuantile(p));
 }
-
 /** Integrate collision probability over the hard-body disk.
  * @customfunction PC_FOSTER
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -177,7 +164,6 @@ export function normal_quantile(p: number): number {
 export function pc_foster(e: Encounter, r: number): number {
   return call(() => engine().f64.pcFoster(e, r));
 }
-
 /** Return the radial gap between two elliptic orbit shells.
  * @customfunction APSIS_GAP
  * @param a1 First semi-major axis in L; finite and positive.
@@ -189,7 +175,6 @@ export function pc_foster(e: Encounter, r: number): number {
 export function apsis_gap(a1: number, e1: number, a2: number, e2: number): number {
   return call(() => engine().f64.apsisGap(a1, e1, a2, e2));
 }
-
 /** Return time inside a screening sphere along a straight relative path.
  * @customfunction ENCOUNTER_DURATION
  * @param miss Miss distance in L; finite and nonnegative.
@@ -200,7 +185,6 @@ export function apsis_gap(a1: number, e1: number, a2: number, e2: number): numbe
 export function encounter_duration(miss: number, speed: number, d: number): number {
   return call(() => engine().f64.encounterDuration(miss, speed, d));
 }
-
 /** Return ordered entry and exit times for a screening ellipsoid.
  * @customfunction ELLIPSOID_ENTRY_EXIT
  * @param dr Relative position x, y, z in L; finite.
@@ -211,7 +195,6 @@ export function encounter_duration(miss: number, speed: number, d: number): numb
 export function ellipsoid_entry_exit(dr: Vec3, dv: Vec3, axes: Vec3): number[][] {
   return call(() => column(engine().f64.ellipsoidEntryExit(dr, dv, axes)));
 }
-
 /** Return time inside a screening ellipsoid along a straight relative path.
  * @customfunction ELLIPSOID_DURATION
  * @param dr Relative position x, y, z in L; finite.
@@ -222,7 +205,6 @@ export function ellipsoid_entry_exit(dr: Vec3, dv: Vec3, axes: Vec3): number[][]
 export function ellipsoid_duration(dr: Vec3, dv: Vec3, axes: Vec3): number {
   return call(() => engine().f64.ellipsoidDuration(dr, dv, axes));
 }
-
 /** Estimate collision probability with a square of area pi r^2.
  * @customfunction PC_EQUAL_AREA_SQUARE
  * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.
@@ -232,7 +214,6 @@ export function ellipsoid_duration(dr: Vec3, dv: Vec3, axes: Vec3): number {
 export function pc_equal_area_square(e: Encounter, r: number): number {
   return call(() => engine().f64.pcEqualAreaSquare(e, r));
 }
-
 /** Return closest approach for linear relative motion with distinct velocities.
  * @customfunction CLOSEST_APPROACH
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -242,7 +223,6 @@ export function pc_equal_area_square(e: Encounter, r: number): number {
 export function closest_approach(s1: State, s2: State): number[][] {
   return call(() => row(engine().f64.closestApproach(s1, s2)));
 }
-
 /** Return encounter axes for states with distinct velocities; zero miss allowed.
  * @customfunction ENCOUNTER_FRAME
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -252,7 +232,6 @@ export function closest_approach(s1: State, s2: State): number[][] {
 export function encounter_frame(s1: State, s2: State): number[][] {
   return call(() => row(engine().f64.encounterFrame(s1, s2)));
 }
-
 /** Return RTN axes; position and angular momentum must be nonzero.
  * @customfunction RTN_FRAME
  * @param s State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -261,7 +240,6 @@ export function encounter_frame(s1: State, s2: State): number[][] {
 export function rtn_frame(s: State): number[][] {
   return call(() => row(engine().f64.rtnFrame(s)));
 }
-
 /** Rotate an RTN covariance into inertial axes; RTN frame must exist.
  * @customfunction COV_RTN_TO_INERTIAL
  * @param s State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -271,7 +249,6 @@ export function rtn_frame(s: State): number[][] {
 export function cov_rtn_to_inertial(s: State, c: Cov3): number[][] {
   return call(() => row(engine().f64.covRtnToInertial(s, c)));
 }
-
 /** Rotate an inertial covariance into RTN axes; RTN frame must exist.
  * @customfunction COV_INERTIAL_TO_RTN
  * @param s State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -281,7 +258,6 @@ export function cov_rtn_to_inertial(s: State, c: Cov3): number[][] {
 export function cov_inertial_to_rtn(s: State, c: Cov3): number[][] {
   return call(() => row(engine().f64.covInertialToRtn(s, c)));
 }
-
 /** Project independent RTN covariances; RTN frames and distinct velocities required.
  * @customfunction ENCOUNTER_PLANE_RTN
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -293,7 +269,6 @@ export function cov_inertial_to_rtn(s: State, c: Cov3): number[][] {
 export function encounter_plane_rtn(s1: State, s2: State, c1_rtn: Cov3, c2_rtn: Cov3): number[][] {
   return call(() => row(engine().f64.encounterPlaneRtn(s1, s2, c1_rtn, c2_rtn)));
 }
-
 /** Project relative state onto object 1 RTN axes; its RTN frame must exist.
  * @customfunction RELATIVE_STATE_RTN
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -303,7 +278,6 @@ export function encounter_plane_rtn(s1: State, s2: State, c1_rtn: Cov3, c2_rtn: 
 export function relative_state_rtn(s1: State, s2: State): number[][] {
   return call(() => row(engine().f64.relativeStateRtn(s1, s2)));
 }
-
 /** Project closest-approach miss onto object 1 RTN axes; distinct velocities required.
  * @customfunction MISS_VECTOR_RTN
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
@@ -313,7 +287,6 @@ export function relative_state_rtn(s1: State, s2: State): number[][] {
 export function miss_vector_rtn(s1: State, s2: State): number[][] {
   return call(() => column(engine().f64.missVectorRtn(s1, s2)));
 }
-
 /** Project independent inertial covariances for states with distinct velocities.
  * @customfunction ENCOUNTER_PLANE
  * @param s1 State: r in L, v in L/t; finite, same epoch and inertial axes.
