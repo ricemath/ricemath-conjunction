@@ -51,7 +51,11 @@ exit 73`);
     }
     if (missingTool !== 'rustup') {
       stub(dir, 'rustup', rustupFails ? 'exit 9' :
-        `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`);
+        `if [[ -n "\${RUSTUP_TOOLCHAIN:-}" ]]; then
+  printf 'ambient toolchain pin still set\\n' >&2
+  exit 9
+fi
+printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`);
     }
     if (missingModule) {
       const tool = missingModule === 'pytest' ? 'python3' : 'perl';
@@ -59,7 +63,12 @@ exit 73`);
     }
     return spawnSync('/bin/bash', ['tools/gate.sh'], {
       cwd: dir,
-      env: { HOME: dir, PATH: join(dir, 'bin'), RICEMATH_JS_TOOLS: join(dir, 'js-tools') },
+      env: {
+        HOME: dir,
+        PATH: join(dir, 'bin'),
+        RICEMATH_JS_TOOLS: join(dir, 'js-tools'),
+        RUSTUP_TOOLCHAIN: 'pinned',
+      },
       encoding: 'utf8',
       timeout: 3000,
     });
