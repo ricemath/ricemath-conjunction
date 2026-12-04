@@ -6,7 +6,7 @@ function test_part1()
     assert(status == 0);
     assert(isequal(sort(names(:)), sort(strsplit(strtrim(listed))')));
     for index = 1:numel(names)
-        assert(exist(['ricemath.conjunction.' names{index}], 'file') == 2);
+        assert(~isempty(which(['ricemath.conjunction.' names{index}])));
     end
     manifest = fileread('Cargo.toml');
     version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
