@@ -18,9 +18,8 @@ export function results(): string[][] {
 }
 export function fixtures(): Map<string, { name: string; args: number[] }> {
   const cases = new Map<string, { name: string; args: number[] }>();
-  for (const stem of "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn".split(
-    " ",
-  )) {
+  const stems = "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn";
+  for (const stem of stems.split(" ")) {
     const folder = stem === "values" ? "fixtures" : "data";
     const text = readFileSync(
       new URL(`../../../tests/${folder}/${stem}.tsv`, import.meta.url),
