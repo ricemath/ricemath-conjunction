@@ -15,3 +15,4 @@ The gate rerun uses a writable tool cache; all task source and tests are complet
 The writable cache resolved staticcheck; Go lint passed. Continuing the same gate run through binding tests and Excel.
 Go race tests and benchmarks passed; cross builds are running. The implementation and focused regressions remain complete.
 Still waiting for the gate cross-platform builds after the cache relocation; no source or test failure has occurred.
+Go cross builds passed; the gate is building WebAssembly for native-bit replay and Excel integration.
