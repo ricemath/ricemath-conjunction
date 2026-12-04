@@ -212,7 +212,7 @@ function releaseCheck(change = () => {}) {
     };
     change(files);
     writeFileSync(join(dir, 'CITATION.cff'), files.citation);
-    writeFileSync(join(dir, '.zenodo.json'), JSON.stringify(files.zenodo));
+    writeFileSync(join(dir, '.zenodo.json'), files.zenodoText ?? JSON.stringify(files.zenodo));
     return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
       cwd: dir, encoding: 'utf8', timeout: 3000,
     });
@@ -247,6 +247,25 @@ test('CITATION.cff accepts explicitly empty owner fields', () => {
     files.citation += 'orcid: ""\ndoi: ""\ndate-released: ""\n';
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('CITATION.cff rejects a filled author orcid', () => {
+  const result = releaseCheck((files) => {
+    files.citation = files.citation.replace('authors:\n', 'authors:\n  - orcid: "filled"\n');
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+for (const field of ['cff-version', 'title', 'license']) {
+  test(`CITATION.cff requires ${field}`, () => {
+    const result = releaseCheck((files) => {
+      files.citation = files.citation.split('\n').filter((line) => !line.startsWith(`${field}:`)).join('\n');
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+test('.zenodo.json must parse as JSON', () => {
+  const result = releaseCheck((files) => { files.zenodoText = '{'; });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
 });
 
 test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
