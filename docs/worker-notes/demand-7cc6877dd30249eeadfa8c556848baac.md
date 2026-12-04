@@ -7,3 +7,4 @@ New tests failed as expected before implementation; metadata, pinned CI workflow
 Setup includes the JavaScript lint/type packages required later in the gate, beyond the initial prerequisite block; running the full gate next.
 Full gate passed release checks and reached compilation. Pinned local JavaScript package versions and added local TypeScript for the Excel ESLint configuration.
 Added a CI Rust directory override so the repository stable toolchain file cannot override the requested 1.100.1 compiler; setup commands get a stubbed regression test.
+All 59 focused Node tests pass, including the setup command regression. Full gate passed Rust tests, no_std host checks, docs, embedded compilation, and C smoke tests; continuing through language bindings.
