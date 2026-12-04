@@ -3,15 +3,16 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 static _Thread_local XLOPER12 result, cells[3];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     ExcelCallback callback = NULL;
     _Static_assert(sizeof callback == sizeof proc, "function pointer size");
     memcpy((void *)&callback, (const void *)&proc, sizeof callback);
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
 static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
     if (status != 0) {
         int32_t kind = status & 255;
@@ -43,29 +44,30 @@ static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) {
     *e = (rm_conjunction_encounter){numbers[0], numbers[1], numbers[2], numbers[3], numbers[4]}; return status;
 }
 #define PRINCIPAL(name) \
-XLL_EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c); \
-XLOPER12 *WINAPI xll_##name(double a, double b, double c) { \
+XLL_EXPORT XLOPER12 *xll_##name(double a, double b, double c); \
+XLOPER12 *xll_##name(double a, double b, double c) { \
     rm_conjunction_principal2 p = {0}; int32_t s = rm_conjunction_##name(a,b,c,&p,NULL); \
     const double v[] = {p.var_major,p.var_minor,p.angle}; return finish(s,v,3); }
 #define DISTANCE(name) \
-XLL_EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input); \
-XLOPER12 *WINAPI xll_##name(XLOPER12 *input) { \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input); \
+XLOPER12 *xll_##name(XLOPER12 *input) { \
     rm_conjunction_encounter e = {0}; double v = 0; int32_t s = encounter(input,&e); \
     if (s == 0) { s = rm_conjunction_##name(&e,&v,NULL); } return finish(s,&v,1); }
 #define SMALL(name) \
-XLL_EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double r); \
-XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double r) { \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input, double r); \
+XLOPER12 *xll_##name(XLOPER12 *input, double r) { \
     rm_conjunction_encounter e = {0}; double v = 0; int32_t s = encounter(input,&e); \
     if (s == 0) { s = rm_conjunction_##name(&e,r,&v,NULL); } return finish(s,&v,1); }
 #define MAXIMUM(name) \
-XLL_EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double r); \
-XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double r) { \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input, double r); \
+XLOPER12 *xll_##name(XLOPER12 *input, double r) { \
     rm_conjunction_encounter e = {0}; rm_conjunction_pc_max p = {0}; int32_t s = encounter(input,&e); \
     if (s == 0) { s = rm_conjunction_##name(&e,r,&p,NULL); } const double v[] = {p.pc,p.k}; return finish(s,v,2); }
 #define UDF(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 text(const char *s, XCHAR *buffer) {
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     size_t n = strlen(s); if (n > 255) { n = 255; }
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
@@ -79,7 +81,7 @@ static const struct { const char *proc, *type, *name, *args, *help; } registrati
 #include "udf_list.h"
 #undef UDF
 };
-int WINAPI xlAutoOpen(void) {
+int xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
@@ -96,8 +98,8 @@ int WINAPI xlAutoOpen(void) {
     }
     XLOPER12 *release[] = {&module}; (void)excel12v(xlFree, NULL, 1, release); return ok;
 }
-int WINAPI xlAutoClose(void) { return 1; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
+int xlAutoClose(void) { return 1; }
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && ((action->xltype == xltypeInt && action->val.w == 1) ||
         (action->xltype == xltypeNum && action->val.num == 1))) { result = text("ricemath conjunction", name); return &result; }
