@@ -81,6 +81,7 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate builds the harness as one translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate links the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate links the harness as one translation unit.
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
@@ -130,6 +131,7 @@ int main(int argc, char **argv) {
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
     input_checks(dll);
+    failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
     (void)printf("XLL: 30 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
