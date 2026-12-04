@@ -123,6 +123,7 @@ See [docs/wasm.md](docs/wasm.md) for build instructions, Node usage, and an exam
 
 A pure Go port of every function is in `go/` (package `conjunction`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+- [Excel add-in](docs/excel.md)
 ## Python
 
 The `ricemath_conjunction` package uses standard-library ctypes over the C library.
