@@ -162,6 +162,9 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The isolated Wine prefix is `target/xll/wine`. The DLL overrides disable
 `mscoree` and `mshtml`; the tests need neither .NET nor an HTML engine.
+When `/run/user/<id>/wine` cannot be created, the gate loads
+`excel-xll/tests/wine_redir.c` and maps that server directory to
+`/tmp/ricemath-xll-wine` (a short socket path owned by the user).
 
 ## Example
 
