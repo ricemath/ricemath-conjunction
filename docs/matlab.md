@@ -127,6 +127,7 @@ Run `tools/gate.sh` from the repository root:
 
 Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>` at smallest scope. `test_docs.m` checks the script, `evalc` output (first differing line) and every `--list` function.
 `test_pkg.m` builds/installs, calls double/single functions from an isolated temporary prefix, uninstalls and cleans up with `onCleanup`.
+A child Octave failure fails the test with its exit status and captured stdout/stderr; a regression checks this before installation.
 
 ## Example
 
