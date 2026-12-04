@@ -1,0 +1,4 @@
+Implement the Excel metadata generator, manifest validation, runtime registration, and build within the named Excel files.
+Read PLAN.md and provenance first, then inspect the existing wrapper and gate contracts.
+Write focused Node regression tests before implementation and verify the full project gate.
+Keep generated metadata reproducible and preserve the assigned checkout and branch.
