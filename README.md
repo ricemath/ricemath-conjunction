@@ -130,6 +130,8 @@ It is not published and has no wheel. See [docs/python.md](docs/python.md) for s
 thread safety, and a checked example.
 The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 
+- [Excel XLL](docs/excel-xll.md)
+
 ## Citations and licence
 
 The [specifications](spec/) and [provenance record](PROVENANCE.md) cite the following sources.
