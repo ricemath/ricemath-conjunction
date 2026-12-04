@@ -71,8 +71,7 @@ def generate() -> tuple[dict[str, str], list[str]]:
             counts.append(sum(int(n or 1) for _, n in members))
             layout = ", ".join(f"{f}[{n}]" if n else f for f, n in members)
             help_inputs.append(f"%   {arg}: real array; packed leading rows [{layout}].")
-        for suffix in ("", "_f32"):
-            adapters.append(adapter(name, inputs, output, structs, suffix=suffix))
+        adapters.extend(adapter(name, inputs, output, structs, suffix=s) for s in ("", "_f32"))
         field_names = ", ".join(f'"{field}"' for field, _ in fields)
         lengths = ", ".join(length or "1" for _, length in fields)
         rows.append(

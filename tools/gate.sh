@@ -252,4 +252,38 @@ else
   RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+SECONDS=0
+python3 -I tools/matlab/gen_mex.py --check
+printf 'MATLAB generation: %s seconds\n' "$SECONDS"
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+SECONDS=0
+mapfile -d '' -t MATLAB_FILES < <(find matlab -name '*.m' -print0)
+perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style -- \S/) || (/pragma\s+Justify/ && !/Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);/)) { print "$ARGV:$.: missing justification\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${MATLAB_FILES[@]}"
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+printf 'MATLAB miss_hit: %s seconds\n' "$SECONDS"
+step "MATLAB: MEX gateway C lint"
+SECONDS=0
+if have mkoctfile; then
+  MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  if have gcc; then gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_INC[@]}"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$(mkoctfile -p OCTINCLUDEDIR)" matlab/src/mex_core.c; fi
+fi
+printf 'MATLAB C lint: %s seconds\n' "$SECONDS"
+step "MATLAB: mkoctfile --mex build and Octave tests"
+SECONDS=0
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_conjunction_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_CONJUNCTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+printf 'MATLAB build/tests: %s seconds\n' "$SECONDS"
+
 printf '\nGATE GREEN\n'
