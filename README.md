@@ -118,13 +118,12 @@ See [the C API guide](docs/c-api.md) for build, link and call examples.
 
 ## JavaScript and WebAssembly
 
-- [Excel add-in](docs/excel.md)
-
 The private, unpublished WebAssembly module exposes 30 functions in f64 and f32 through a JavaScript wrapper.
 See [docs/wasm.md](docs/wasm.md) for build instructions, Node usage, and an example checked by the gate.
 
 A pure Go port of every function is in `go/` (package `conjunction`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+- [Excel add-in](docs/excel.md)
 ## Python
 
 The `ricemath_conjunction` package uses standard-library ctypes over the C library.
