@@ -5,3 +5,5 @@ Run focused Node tests and the declared gate; report any environment limits.
 Confirmed missing release files, existing prerequisite regression harness, and MISS_HIT 0.9.44; adding failing release validation tests first.
 New tests failed as expected before implementation; metadata, pinned CI workflow, setup script, and release gate validation now pass all 58 Node tests.
 Setup includes the JavaScript lint/type packages required later in the gate, beyond the initial prerequisite block; running the full gate next.
+Full gate passed release checks and reached compilation. Pinned local JavaScript package versions and added local TypeScript for the Excel ESLint configuration.
+Added a CI Rust directory override so the repository stable toolchain file cannot override the requested 1.100.1 compiler; setup commands get a stubbed regression test.

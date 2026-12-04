@@ -18,6 +18,6 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-package-lock --no-save \
-  eslint@9 typescript-eslint@8 prettier@3 @types/node@22
+  eslint@9.39.5 typescript-eslint@8.74.0 prettier@3.10.1 @types/node@22.20.7 typescript@5.9.3
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
