@@ -12,3 +12,4 @@ Added malformed JSON, required CFF fields, and nested author ORCID cases; all 64
 Full gate stopped because Staticcheck attempted to write its read-only user cache. Retrying with XDG_CACHE_HOME inside target/; no gate behavior changes.
 Verified the diff adds only .zenodo.json at the repository root, preserves CITATION.cff, and leaves the validation report under docs/. With the writable cache, Go lint passes with zero issues; race tests are running.
 Go race tests and benchmarks passed. Cross-platform Go builds are running; all task code and regression tests are written, with no pending implementation changes.
+Cross-platform Go builds remain in progress without new output or errors; waiting for the remaining gate checks.
