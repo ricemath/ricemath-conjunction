@@ -68,3 +68,58 @@ await test("registration map covers precisely the metadata", (): void => {
   const registered = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]).sort();
   assert.deepEqual(registered, ids);
 });
+// Given build inputs, when built, then sources, imports and resources retain their layout.
+await test("build writes the runtime layout and rejects missing resources", (): void => {
+  const dir = sandbox();
+  cpSync(path.join(root, "wasm/js"), path.join(dir, "wasm/js"), { recursive: true });
+  const wasm = path.join(root, "target/wasm/ricemath_conjunction_wasm.wasm");
+  if (process.env.RICEMATH_CONJUNCTION_WASM) {
+    mkdirSync(path.join(dir, "target/wasm"), { recursive: true });
+    cpSync(wasm, path.join(dir, "target/wasm/ricemath_conjunction_wasm.wasm"));
+  }
+  const result = run(dir, "build", "dist");
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/conjunction.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(path.join(dir, "dist", file)).length);
+  }
+  edit(dir, "manifest.xml", "functions.html", "absent.html");
+  assert.notEqual(run(dir, "build", "broken").status, 0);
+});
+// Given Office and wasm, when ready, then all ids and native Excel errors are registered.
+await test(
+  "Office readiness loads wasm and installs associations and errors",
+  { skip: !process.env.RICEMATH_CONJUNCTION_WASM },
+  (): void => {
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--experimental-strip-types",
+        "--input-type=module",
+        "-e",
+        `
+    import assert from 'node:assert/strict';
+    import { readFile } from 'node:fs/promises';
+    const ids = new Map(); let ready;
+    globalThis.Office = { onReady: fn => { ready = fn(); } };
+    globalThis.CustomFunctions = { associate: (id, fn) => ids.set(id, fn),
+      Error: class extends Error {}, ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' } };
+    globalThis.fetch = async () => new Response(await readFile(process.env.RICEMATH_CONJUNCTION_WASM));
+    await import('./excel/src/register.ts'); await ready;
+    assert.equal(ids.size, 30);
+    assert.throws(() => ids.get('PRINCIPAL_2D')(-1, 0, 1), /sxx/);
+    assert.deepEqual(ids.get('PRINCIPAL_2D')(2, 0, 1), [[2, 1, 0]]);
+  `,
+      ],
+      { cwd: root, encoding: "utf8", timeout: 10000 },
+    );
+    assert.equal(result.status, 0, String(result.stderr));
+  },
+);

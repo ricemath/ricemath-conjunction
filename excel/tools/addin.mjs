@@ -23,7 +23,7 @@ function metadata() {
     for (const match of source.matchAll(
       /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*(number(?:\[\]\[\])?)/g,
     )) {
-      const [, doc, name, args, result] = match;
+      const [, doc, , args, result] = match;
       const lines = doc.split("\n").map((s) => s.trim().replace(/^\*\s?/, ""));
       const id = lines.find((s) => s.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;
@@ -88,7 +88,9 @@ function xmlCheck(xml) {
   const stack = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^<\?xml[^?]*\?>\s*/, "");
-  for (const token of clean.match(/<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = clean.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== clean) fail("invalid XML token");
+  for (const token of tokens) {
     if (!token.startsWith("<")) {
       if ((!stack.length && token.trim()) || /&(?!amp;|lt;|gt;|quot;|apos;)/.test(token))
         fail("invalid XML text");
@@ -126,10 +128,7 @@ function checkManifest() {
     !/<bt:String id="Functions.Namespace" DefaultValue="CONJUNCTION"\s*\/>/.test(xml)
   )
     fail("manifest namespace must be CONJUNCTION");
-  const urls = [
-    ...xml.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"/g),
-    ...xml.matchAll(/<SourceLocation[^>]*DefaultValue="(https:[^"]+)"/g),
-  ];
+  const urls = [...xml.matchAll(/DefaultValue="([^" ]+:\/\/[^"]+)"/g)];
   for (const [, url] of urls) {
     const parsed = new URL(url);
     const file = parsed.pathname.slice(1);
