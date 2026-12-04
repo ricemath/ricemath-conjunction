@@ -14,3 +14,5 @@ Writable-cache gate rerun passed Go lint, race tests and benchmarks; cross-platf
 Gate passed Go cross builds, wasm fixture replay and Python tests, then failed in the existing Perl check with a corrupted/truncated script pathname. Investigating command execution rather than changing protected gate files.
 The launcher PATH supplies a find shim that truncates the NUL-delimited Perl file list. Rerunning the exact gate with /usr/bin ahead of that shim and writable caches; the gate file remains unchanged.
 With system find selected, Perl checks and all 9,074 Perl assertions pass. Gate also passed MATLAB generation, all miss_hit tools and gateway C lint; documentation test passes in the gate.
+All MATLAB tests pass in 15 seconds, including 5,065 fixture rows with equal bits and the temporary package install. Gate then hit an existing Excel harness error: its extracted shell fragment has unbound J. Investigating an environment-only workaround.
+The existing Excel test slices the gate after its J assignment, so its child shell lacks that variable. Testing export of the unchanged -j 2 value before the final gate run; no protected-path edits.
