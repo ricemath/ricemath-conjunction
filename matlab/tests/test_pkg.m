@@ -1,15 +1,21 @@
-function test_pkg()
+function test_pkg(work)
     % TEST_PKG Given a binary archive, install and call it outside the checkout.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    previous_path = path();
-    [prefix, arch] = pkg('prefix');
-    local_list = pkg('local_list');
-    global_list = pkg('global_list');
-    work = tempname();
-    mkdir(work);
-    restore = onCleanup(@() restore_package(work, previous_path, prefix, arch, ...
-                                            local_list, global_list));
+    if nargin == 0
+        work = tempname();
+        mkdir(work);
+        cleanup = onCleanup(@() rmdir(work, 's'));
+        command = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
+                          fullfile(root, 'matlab', 'tests'), work);
+        [status, output] = system(['octave --no-gui --norc --quiet --eval ' ...
+                                   shell_quote(command)]);
+        assert(status == 0, output);
+        return
+    end
+    % A child interpreter isolates pkg registries without restoring home files.
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+            fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_conjunction_mex');
     archive = build_pkg(fullfile(work, 'archive'), mex_file);
@@ -51,16 +57,9 @@ function test_pkg()
     assert(isempty(pkg('list', 'ricemath-conjunction')));
 end
 
-function restore_package(work, previous_path, prefix, arch, local_list, global_list)
-    % RESTORE_PACKAGE Restore registries and search paths even after a failed test.
-    clear ricemath_conjunction_mex;
-    pkg('local_list', local_list);
-    pkg('global_list', global_list);
-    pkg('prefix', prefix, arch);
-    path(previous_path);
-    if isfolder(work)
-        rmdir(work, 's');
-    end
+function quoted = shell_quote(text)
+    % SHELL_QUOTE Preserve literal POSIX command text in the child process.
+    quoted = ['''''' strrep(text, '''''', ''''"''"'''') ''''''];
 end
 
 %!test
