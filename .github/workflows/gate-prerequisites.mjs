@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+const tools = [
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
+  'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'x86_64-w64-mingw32-gcc',
+];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function sandbox(run) {
+  const dir = mkdtempSync(join(tmpdir(), 'conjunction-gate-'));
+  try {
+    mkdirSync(join(dir, 'bin'));
+    mkdirSync(join(dir, 'tools'));
+    copyFileSync(join(root, 'tools/gate.sh'), join(dir, 'tools/gate.sh'));
+    return run(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function stub(dir, name, body = 'exit 0') {
+  const path = join(dir, 'bin', name);
+  writeFileSync(path, `#!/bin/bash\n${body}\n`);
+  chmodSync(path, 0o755);
+}
+
+function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent } = {}) {
+  return sandbox((dir) => {
+    for (const tool of tools) {
+      if (tool !== missingTool) stub(dir, tool);
+    }
+    stub(dir, 'dirname', 'printf "%s\\n" "${1%/*}"');
+    if (missingTool !== 'cargo') {
+      stub(dir, 'cargo', `if [[ "$2" == --version ]]; then
+  [[ "$1" != '${missingComponent}' ]] || exit 1
+  exit 0
+fi
+printf 'unexpected cargo invocation\\n' >&2
+exit 73`);
+    }
+    if (missingTool !== 'rustup') {
+      stub(dir, 'rustup', rustupFails ? 'exit 9' :
+        `if [[ -n "\${RUSTUP_TOOLCHAIN:-}" ]]; then
+  printf 'ambient toolchain pin still set\\n' >&2
+  exit 9
+fi
+printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`);
+    }
+    if (missingModule) {
+      const tool = missingModule === 'pytest' ? 'python3' : 'perl';
+      stub(dir, tool, `[[ "$*" != *'${missingModule}'* ]]`);
+    }
+    return spawnSync('/bin/bash', ['tools/gate.sh'], {
+      cwd: dir,
+      env: {
+        HOME: dir,
+        PATH: join(dir, 'bin'),
+        RICEMATH_JS_TOOLS: join(dir, 'js-tools'),
+        RUSTUP_TOOLCHAIN: 'pinned',
+      },
+      encoding: 'utf8',
+      timeout: 3000,
+    });
+  });
+}
+
+function assertFailure(result, message, beforeCargo = false) {
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  if (beforeCargo) assert.doesNotMatch(result.stdout + result.stderr, /== cargo/);
+}
+
+test('complete prerequisites reach the first build command', () => {
+  const result = runGate();
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before cargo`, () => {
+    assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`, true);
+  });
+}
+for (const target of targets) {
+  test(`missing Rust target ${target}`, () => {
+    assertFailure(runGate({ missingTarget: target }),
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('rustup failure has a distinct diagnostic', () => {
+  assertFailure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+});
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+  test(`missing module ${module}`, () => {
+    assertFailure(runGate({ missingModule: module }),
+      `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+  });
+}
+for (const component of ['fmt', 'clippy']) {
+  test(`missing Rust component ${component}`, () => {
+    assertFailure(runGate({ missingComponent: component }),
+      `required Rust component ${component === 'fmt' ? 'rustfmt' : 'clippy'} is missing`);
+  });
+}
+
+function workflowCheck(contents) {
+  const marker = 'step "workflow actions are pinned by full commit hash"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'workflow action check is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'workflow action check has a following step');
+  const block = gate.slice(start + marker.length, end);
+  return sandbox((dir) => {
+    if (contents !== undefined) {
+      mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+      writeFileSync(join(dir, '.github/workflows/check.yml'), contents);
+    }
+    return spawnSync('/bin/bash', ['-euc', `fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${block}`], {
+      cwd: dir, encoding: 'utf8', timeout: 3000,
+    });
+  });
+}
+test('workflow check accepts no workflow folder', () => {
+  assert.equal(workflowCheck().status, 0);
+});
+test('workflow check accepts full hashes with tags, including action subpaths', () => {
+  assert.equal(workflowCheck(`steps:\n  - uses: owner/repo/path@${'a'.repeat(40)} # v4\n`).status, 0);
+});
+for (const reference of ['owner/repo@v4', `owner/repo@${'a'.repeat(39)} # v4`, `owner/repo@${'a'.repeat(40)}`]) {
+  test(`workflow check rejects ${reference}`, () => {
+    const result = workflowCheck(`steps:\n  - uses: ${reference}\n`);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
+}
+
+test('skip paths only guard repository files', () => {
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
+  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+  }
+});
+
+test('Go lint waits for concurrent runners and limits CPU use', () => {
+  const marker = 'step "Go: staticcheck and golangci-lint"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'Go lint step is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'Go lint step has a following step');
+  const result = sandbox((dir) => {
+    mkdirSync(join(dir, 'go'));
+    stub(dir, 'staticcheck');
+    stub(dir, 'golangci-lint', `if [[ "$*" != 'run --allow-serial-runners -j 2 ./...' ]]; then
+  printf 'parallel golangci-lint is running\\n' >&2
+  exit 3
+fi`);
+    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') }, encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('XLL links the GCC runtime without requiring an extra DLL', () => {
+  const marker = 'step "XLL: cross build with -Werror"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'XLL cross-build step is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'XLL cross-build step has a following step');
+  const result = sandbox((dir) => {
+    stub(dir, 'cargo', "printf 'native-static-libs: -lkernel32\\n' >&2");
+    stub(dir, 'xll-cc', `if [[ " $* " == *' -shared '* && " $* " != *' -static-libgcc '* ]]; then
+  printf 'XLL requires an extra GCC runtime DLL\\n' >&2
+  exit 1
+fi`);
+    return spawnSync('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc; XLL_SECONDS=0
+${gate.slice(start + marker.length, end)}`], {
+      cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
