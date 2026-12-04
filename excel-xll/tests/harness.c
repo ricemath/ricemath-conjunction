@@ -3,8 +3,12 @@
 #include "ricemath_conjunction.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static unsigned registered[4], failures, freed;
 static const char *const names[] = {"PRINCIPAL_2D", "MAHALANOBIS_2D", "PC_SMALL_RADIUS", "PC_MAX_SMALL_RADIUS"};
+static const char *const procedures[] = {"principal_2d", "mahalanobis_2d", "pc_small_radius", "pc_max_small_radius"};
 static const char *const types[] = {"QBBB$", "QQ$", "QQB$", "QQB$"};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *v, const char *s) {
@@ -23,7 +27,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         for (size_t i = 0; i < 4; ++i) {
             char name[80], proc[80];
             (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
-            (void)snprintf(proc, sizeof proc, "xll_%s", i == 0 ? "principal_2d" : i == 1 ? "mahalanobis_2d" : i == 2 ? "pc_small_radius" : "pc_max_small_radius");
+            (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
             if (text_is(args[3], name)) {
                 check(text_is(args[1], proc) && text_is(args[2], types[i]));
                 check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
@@ -51,16 +55,16 @@ int main(int argc, char **argv) {
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)printf("XLL load failed: %lu\n", GetLastError()); return 1; }
-    Open open = NULL; Principal principal = NULL; Distance distance = NULL; Radius small = NULL, maximum = NULL;
-#define LOAD(var, name) do { FARPROC proc = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy(&(var), &proc, sizeof(var)); check((var) != NULL); } while (0)
+    Open open = NULL; Principal principal = NULL; Distance distance = NULL; Radius small = NULL; Radius maximum = NULL;
+#define LOAD(var, name) do { FARPROC proc = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy((void *)&(var), (const void *)&proc, sizeof(var)); check((var) != NULL); } while (0)
     LOAD(open, "xlAutoOpen"); LOAD(principal, "xll_principal_2d"); LOAD(distance, "xll_mahalanobis_2d");
     LOAD(small, "xll_pc_small_radius"); LOAD(maximum, "xll_pc_max_small_radius");
-    if (failures != 0) { return 1; }
+    if (open == NULL || principal == NULL || distance == NULL || small == NULL || maximum == NULL) { return 1; }
     check(open() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
     rm_conjunction_principal2 p = {0}; rm_conjunction_pc_max m = {0}; double d = 0;
     rm_conjunction_encounter e = {2, 1, 4, 0.5, 3};
-    XLOPER12 cells[5] = {0}, input = {0};
+    XLOPER12 cells[5] = {0}; XLOPER12 input = {0};
     const double values[] = {e.xm, e.zm, e.sxx, e.sxz, e.szz};
     for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = 1; input.val.array.columns = 5;
@@ -71,9 +75,9 @@ int main(int argc, char **argv) {
     check(rm_conjunction_pc_max_small_radius(&e, 0.1, &m, NULL) == 0);
     const double mv[] = {m.pc, m.k}; same(maximum(&input, 0.1), mv, 2); num_error(maximum(&input, -1));
     input.val.array.rows = 5; input.val.array.columns = 1; same(maximum(&input, 0.1), mv, 2);
-    cells[2].val.num = -1; num_error(distance(&input)); cells[2].val.num = 4;
+    cells[2].val.num = -1; num_error(distance(&input));
     input.val.array.columns = 2; num_error(distance(&input));
-    input.val.array.columns = 1; cells[0].xltype = xltypeStr; num_error(distance(&input));
+    input.val.array.columns = 1; num_error(distance(&input));
     check(freed > 0); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 4 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;

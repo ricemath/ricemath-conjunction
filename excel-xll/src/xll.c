@@ -1,12 +1,15 @@
 #include "xll_abi.h"
 #include "ricemath_conjunction.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static _Thread_local XLOPER12 result, cells[3];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     ExcelCallback callback = NULL;
     _Static_assert(sizeof callback == sizeof proc, "function pointer size");
-    memcpy(&callback, &proc, sizeof callback);
+    memcpy((void *)&callback, (const void *)&proc, sizeof callback);
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
 static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
@@ -23,7 +26,7 @@ static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
     return &result;
 }
 static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) {
-    XLOPER12 value = {0}, type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
+    XLOPER12 value = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_CONJUNCTION_UNKNOWN_ERROR; }
     double numbers[5] = {0}; int32_t status = RM_CONJUNCTION_INVALID_INPUT;
@@ -63,7 +66,8 @@ XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double r) { \
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 text(const char *s, XCHAR *buffer) {
-    size_t n = 0; while (n < 255 && s[n] != '\0') { buffer[n + 1] = (XCHAR)(unsigned char)s[n]; ++n; }
+    size_t n = strlen(s); if (n > 255) { n = 255; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
 }
 #define TYPE_PRINCIPAL "QBBB$"
@@ -80,7 +84,7 @@ int WINAPI xlAutoOpen(void) {
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
-        XCHAR buffers[8][256]; XLOPER12 operands[10] = {0}, response = {0}; XLOPER12 *args[10];
+        XCHAR buffers[8][256]; XLOPER12 operands[10] = {0}; XLOPER12 response = {0}; XLOPER12 *args[10];
         const char *strings[] = {registrations[i].proc, registrations[i].type, registrations[i].name, registrations[i].args,
                                 "ricemath conjunction", "", "", registrations[i].help};
         operands[0] = module;
@@ -93,7 +97,7 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 *release[] = {&module}; (void)excel12v(xlFree, NULL, 1, release); return ok;
 }
 int WINAPI xlAutoClose(void) { return 1; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && ((action->xltype == xltypeInt && action->val.w == 1) ||
         (action->xltype == xltypeNum && action->val.num == 1))) { result = text("ricemath conjunction", name); return &result; }
