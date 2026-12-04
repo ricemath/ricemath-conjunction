@@ -344,7 +344,7 @@ XLL_LIB="target/$XLL_TARGET/release/libricemath_conjunction_capi.a"
 XLL_NATIVE_OUTPUT=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-conjunction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
 NATIVE=$(printf '%s\n' "$XLL_NATIVE_OUTPUT" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_conjunction.xll
+"$XLL_CC" $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_conjunction.xll
 "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 printf 'XLL cross build: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
