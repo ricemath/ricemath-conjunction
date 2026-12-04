@@ -1,24 +1,23 @@
 #include "xll_abi.h"
 #include "ricemath_conjunction.h"
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 static _Thread_local XLOPER12 result, cells[3];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
-    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
+    XllProc proc = xll_symbol(xll_host(), "MdCallBack12");
     ExcelCallback callback = NULL;
     _Static_assert(sizeof callback == sizeof proc, "function pointer size");
     memcpy((void *)&callback, (const void *)&proc, sizeof callback);
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
-static XLOPER12 *finish(int32_t status, const double *values, size_t count) { // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
+static XLOPER12 *finish(int32_t status, const double *values, XllSize count) {
     if (status != 0) {
         int32_t kind = status & 255;
         result.xltype = xltypeErr;
         result.val.err = kind == RM_CONJUNCTION_INVALID_INPUT || kind == RM_CONJUNCTION_NO_VALUE ? xlerrNum : xlerrValue;
     } else if (count == 1) { result.xltype = xltypeNum; result.val.num = values[0]; }
     else {
-        for (size_t i = 0; i < count && i < 3; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+        for (XllSize i = 0; i < count && i < 3; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
         result.xltype = xltypeMulti; result.val.array.lparray = cells;
         result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
     }
@@ -32,7 +31,7 @@ static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) {
     if ((value.xltype & 0xfffU) == xltypeMulti && value.val.array.lparray != NULL &&
         ((value.val.array.rows == 1 && value.val.array.columns == 5) || (value.val.array.rows == 5 && value.val.array.columns == 1))) {
         status = 0;
-        for (size_t i = 0; i < 5; ++i) {
+        for (XllSize i = 0; i < 5; ++i) {
             const XLOPER12 *cell = &value.val.array.lparray[i];
             if (cell->xltype != xltypeNum) { status = RM_CONJUNCTION_INVALID_INPUT; break; }
             numbers[i] = cell->val.num;
@@ -65,8 +64,8 @@ XLOPER12 *xll_##name(XLOPER12 *input, double r) { \
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 text(const char *s, XCHAR *buffer) {
-    size_t n = strlen(s); if (n > 255) { n = 255; } // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
+    XllSize n = strlen(s); if (n > 255) { n = 255; }
+    for (XllSize i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
 }
 #define TYPE_PRINCIPAL "QBBB$"
@@ -82,15 +81,15 @@ int xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-    for (size_t i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
+    for (XllSize i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
         XCHAR buffers[8][256]; XLOPER12 operands[10] = {0}; XLOPER12 response = {0}; XLOPER12 *args[10];
         const char *strings[] = {registrations[i].proc, registrations[i].type, registrations[i].name, registrations[i].args,
                                 "ricemath conjunction", "", "", registrations[i].help};
         operands[0] = module;
-        for (size_t j = 0; j < 4; ++j) { operands[j + 1] = text(strings[j], buffers[j]); }
+        for (XllSize j = 0; j < 4; ++j) { operands[j + 1] = text(strings[j], buffers[j]); }
         operands[5].xltype = xltypeNum; operands[5].val.num = 1;
-        for (size_t j = 4; j < 8; ++j) { operands[j + 2] = text(strings[j], buffers[j]); }
-        for (size_t j = 0; j < 10; ++j) { args[j] = &operands[j]; }
+        for (XllSize j = 4; j < 8; ++j) { operands[j + 2] = text(strings[j], buffers[j]); }
+        for (XllSize j = 0; j < 10; ++j) { args[j] = &operands[j]; }
         if (excel12v(xlfRegister, &response, 10, args) != xlretSuccess || response.xltype != xltypeNum) { ok = 0; }
     }
     XLOPER12 *release[] = {&module}; (void)excel12v(xlFree, NULL, 1, release); return ok;
