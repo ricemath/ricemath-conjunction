@@ -132,6 +132,7 @@ thread safety, and a checked example.
 The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
 
+- MATLAB/Octave functions use a MEX gateway over the C library; see [docs/matlab.md](docs/matlab.md).
 ## Citations and licence
 
 The [specifications](spec/) and [provenance record](PROVENANCE.md) cite the following sources.

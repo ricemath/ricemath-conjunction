@@ -109,6 +109,7 @@ await test("Excel gate skips missing tools without changing package files", asyn
     [
       "-c",
       `set -euo pipefail
+J=""
 step() { :; }
 have() { echo "SKIPPED: $1 is not installed"; return 1; }
 ${excelSteps}`,
