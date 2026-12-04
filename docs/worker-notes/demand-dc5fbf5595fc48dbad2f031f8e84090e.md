@@ -4,3 +4,4 @@ Write focused Node regression tests before implementation and verify the full pr
 Keep generated metadata reproducible and preserve the assigned checkout and branch.
 Reviewed the merged implementation and existing tests; checking generator and manifest edge cases before making targeted changes.
 Added failing manifest regressions for malformed XML text/names and duplicate resource ids; tightening the existing validator and preserving the 400-line limit.
+The regressions exposed invalid XML acceptance; the validator now rejects it. Corrected the duplicate-id mutation to target the resource declaration rather than a resid substring. Full gate is running.
