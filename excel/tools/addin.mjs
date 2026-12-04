@@ -121,7 +121,7 @@ function checkManifest() {
     const source = file.endsWith("register.js") ? file.replace(/\.js$/, ".ts") : file;
     if (!fs.existsSync(path.join(root, source))) fail(`missing manifest resource: ${source}`);
   }
-  const ids = [...xml.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  const ids = [...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   for (const [, id] of xml.matchAll(/resid="([^"]+)"/g))
     if (!ids.includes(id)) fail(`missing manifest resource id: ${id}`);
 }

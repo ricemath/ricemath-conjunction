@@ -53,6 +53,7 @@ await test("manifest validates namespace, resources, version and XML", (): void 
   for (const [from, to] of [
     ['DefaultValue="CONJUNCTION"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
+    ['id="Functions.Page"', 'id="Missing.Page"'],
     ["0.1.0.0", "0.2.0.0"],
     ["</ProviderName>", "</Wrong>"],
   ]) {
