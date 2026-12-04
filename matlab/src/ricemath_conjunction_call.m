@@ -29,17 +29,21 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
     if any(cellfun(@(value) isa(value, 'single'), parts))
         precision = 'single';
     end
-    shape = zeros(size(parts{1}), precision);
-    try
-        for index = 2:numel(parts)
-            shape = bsxfun(@plus, shape, zeros(size(parts{index}), precision));
+    if all(cellfun(@isscalar, parts))
+        parts = cellfun(@(value) cast(value, precision), parts, 'UniformOutput', false);
+    else
+        shape = zeros(size(parts{1}), precision);
+        try
+            for index = 2:numel(parts)
+                shape = bsxfun(@plus, shape, zeros(size(parts{index}), precision));
+            end
+            for index = 1:numel(parts)
+                parts{index} = bsxfun(@times, cast(parts{index}, precision), ...
+                                      ones(size(shape), precision));
+            end
+        catch fault
+            error('ricemath:conjunction:invalid_input', '%s', fault.message);
         end
-        for index = 1:numel(parts)
-            parts{index} = bsxfun(@times, cast(parts{index}, precision), ...
-                                  ones(size(shape), precision));
-        end
-    catch fault
-        error('ricemath:conjunction:invalid_input', '%s', fault.message);
     end
     [result, err] = ricemath_conjunction_mex(name, parts{:});
     err = check_error(err, nargout);
