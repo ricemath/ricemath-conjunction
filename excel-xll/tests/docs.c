@@ -76,7 +76,8 @@ static unsigned docs_check(XllModule dll) {
     if (!docs_example(dll, lines)) { (void)printf("XLL example calls failed\n"); return 1; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)printf("docs/excel-xll.md: cannot open document\n"); return 1; }
-    int ok = docs_names(file); rewind(file);
+    int ok = docs_names(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { ok = 0; }
     if (ok) { ok = docs_output(file, lines); }
     if (fclose(file) != 0) { ok = 0; }
     return ok ? 0U : 1U;
