@@ -262,7 +262,7 @@ shopt -s globstar nullglob; MATLAB_FILES=(matlab/**/*.m)
 perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style -- \S/) || (/pragma\s+Justify/ && !/Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);/)) { print "$ARGV:$.: missing justification\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${MATLAB_FILES[@]}"
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
-    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+    if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci --single matlab/; else "$tool" --single matlab/; fi
   fi
 done
 printf 'MATLAB miss_hit: %s seconds\n' "$SECONDS"
