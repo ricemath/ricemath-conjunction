@@ -15,3 +15,4 @@ Go race tests and benchmarks passed. Cross-platform Go builds are running; all t
 Cross-platform Go builds remain in progress without new output or errors; waiting for the remaining gate checks.
 Gate passed Go cross builds, WebAssembly fixture replay, and all 147 Python tests, then failed in Perl checks because the file list contained a truncated filename. Investigating command resolution without changing gate steps.
 Found a launcher-provided find shim ahead of /usr/bin/find. Its compressed output corrupts the NUL-separated Perl file list. Retrying the unchanged gate with an exported find function that calls /usr/bin/find and the writable cache.
+With /usr/bin/find, Perl syntax, lint, formatting, and all 9,074 tests pass. MATLAB lint and MEX compilation pass; Octave tests are running.
