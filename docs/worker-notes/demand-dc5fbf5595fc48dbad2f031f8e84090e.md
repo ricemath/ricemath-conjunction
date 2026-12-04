@@ -6,3 +6,4 @@ Reviewed the merged implementation and existing tests; checking generator and ma
 Added failing manifest regressions for malformed XML text/names and duplicate resource ids; tightening the existing validator and preserving the 400-line limit.
 The regressions exposed invalid XML acceptance; the validator now rejects it. Corrected the duplicate-id mutation to target the resource declaration rather than a resid substring. Full gate is running.
 Focused Node tests now pass (runtime integration awaits the gate-built wasm); checking formatting and the full gate with all existing importers.
+Formatting is clean and the implementation remains within 400 lines. The gate has passed lint checks and is running the existing Rust suite; no out-of-scope source changes are needed.
