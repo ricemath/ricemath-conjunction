@@ -11,29 +11,25 @@ PREFIX = "rm_conjunction_"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
-def adapter(
-    name: str,
-    inputs: list[str],
-    output: str,
-    structs: dict[str, list[tuple[str, str]]],
-    fields: list[tuple[str, str]],
-    suffix: str,
-    scalar: str,
-) -> str:
+def adapter(name: str, inputs: list[str], output: str,
+            structs: dict[str, list[tuple[str, str]]], *, suffix: str) -> str:
     """Build one precision-specific adapter without layout casts."""
+    scalar = "float" if suffix else "double"
+    cast = "(float)" if suffix else ""
+    fields = structs.get(output, [("value", "")])
     statements, arguments, offset = [], [], 0
     for index, param in enumerate(inputs):
         kind = param.replace("const ", "").replace("*", "").rsplit(" ", 1)[0]
         if kind in structs:
             values = []
             for _, length in structs[kind]:
-                parts = [f"({scalar})a[{offset + j}]" for j in range(int(length or 1))]
+                parts = [f"{cast}a[{offset + j}]" for j in range(int(length or 1))]
                 offset += len(parts)
                 values.append("{" + ", ".join(parts) + "}" if length else parts[0])
             statements.append(f"    {kind}{suffix} v{index} = {{" + ", ".join(values) + "};")
             arguments.append(f"&v{index}")
         else:
-            arguments.append(f"({scalar})a[{offset}]")
+            arguments.append(f"{cast}a[{offset}]")
             offset += 1
     result_type = output + suffix if output in structs else scalar
     statements.append(f"    {result_type} out = {{0}};")
@@ -44,7 +40,7 @@ def adapter(
         for index in range(int(length or 1)):
             value = f"out.{field}" if output in structs else "out"
             value += f"[{index}]" if length else ""
-            statements.append(f"    b[{offset}] = (double){value};")
+            statements.append(f"    b[{offset}] = {'(double)' if suffix else ''}{value};")
             offset += 1
     return (
         f"static int32_t call_{name}{suffix}(const double *a, double *b, "
@@ -75,14 +71,14 @@ def generate() -> tuple[dict[str, str], list[str]]:
             counts.append(sum(int(n or 1) for _, n in members))
             layout = ", ".join(f"{f}[{n}]" if n else f for f, n in members)
             help_inputs.append(f"%   {arg}: real array; packed leading rows [{layout}].")
-        for suffix, scalar in [("", "double"), ("_f32", "float")]:
-            adapters.append(adapter(name, inputs, output, structs, fields, suffix, scalar))
+        for suffix in ("", "_f32"):
+            adapters.append(adapter(name, inputs, output, structs, suffix=suffix))
         field_names = ", ".join(f'"{field}"' for field, _ in fields)
         lengths = ", ".join(length or "1" for _, length in fields)
         rows.append(
-            f'    {{"{name}", {sum(counts)}, {len(fields)}, '
+            f'    {{"{name}", {sum(counts)}, call_{name}, call_{name}_f32, '
             f"{{{field_names}}}, {{{lengths}}}, "
-            f"call_{name}, call_{name}_f32, {int(output in structs)}}},"
+            f"{len(fields)}, {int(output in structs)}}},"
         )
         names.append(name)
         usage = ", ".join(p.replace("*", "").rsplit(" ", 1)[1] for p in inputs)

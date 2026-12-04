@@ -9,7 +9,7 @@ function result = ricemath_conjunction_call(name, counts, varargin)
     for index = 1:numel(counts)
         value = varargin{index};
         if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
-            error('ricemath:conjunction:invalid_input', 'Expected full real single or double arrays');
+            error('ricemath:conjunction:invalid_input', 'Expected full real floating arrays');
         end
         if counts(index) == 1
             parts{end + 1} = value;
