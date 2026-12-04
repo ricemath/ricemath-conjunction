@@ -4,16 +4,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
 static unsigned registered[4], failures, freed;
 static const char *const names[] = {"PRINCIPAL_2D", "MAHALANOBIS_2D", "PC_SMALL_RADIUS", "PC_MAX_SMALL_RADIUS"};
 static const char *const procedures[] = {"principal_2d", "mahalanobis_2d", "pc_small_radius", "pc_max_small_radius"};
 static const char *const types[] = {"QBBB$", "QQ$", "QQB$", "QQB$"};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *v, const char *s) {
-    size_t n = strlen(s); // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
+    XllSize n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || v->val.str[0] != n) { return 0; }
-    for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
+    for (XllSize i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
 }
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
@@ -23,7 +22,7 @@ int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (fn == xlfRegister && count == 10) {
-        for (size_t i = 0; i < 4; ++i) {
+        for (XllSize i = 0; i < 4; ++i) {
             char name[80]; char proc[80];
             (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
             (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
@@ -39,13 +38,13 @@ int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 static int same_bits(double a, double b) {
     uint64_t x = 0; uint64_t y = 0; memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y); return x == y;
 }
-static void same(const XLOPER12 *v, const double *expected, size_t n) {
+static void same(const XLOPER12 *v, const double *expected, XllSize n) {
     check(v != NULL);
     if (v == NULL) { return; }
     if (n == 1) { check(v->xltype == xltypeNum && same_bits(v->val.num, expected[0])); return; }
     check(v->xltype == xltypeMulti && v->val.array.rows == 1 && v->val.array.columns == (int)n);
     if (v->xltype != xltypeMulti || v->val.array.columns != (int)n || v->val.array.lparray == NULL) { return; }
-    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
+    for (XllSize i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 int main(int argc, char **argv) {
@@ -53,22 +52,22 @@ int main(int argc, char **argv) {
     typedef XLOPER12 *(*Principal)(double, double, double);
     typedef XLOPER12 *(*Distance)(XLOPER12 *);
     typedef XLOPER12 *(*Radius)(XLOPER12 *, double);
-    wchar_t path[1024]; // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; } // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    HMODULE dll = LoadLibraryW(path); // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    if (dll == NULL) { (void)printf("XLL load failed: %lu\n", GetLastError()); return 1; } // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
+    XllWide path[1024];
+    if (argc < 2 || xll_path(argv[1], path, 1024) == 0) { return 1; }
+    XllModule dll = xll_library(path);
+    if (dll == NULL) { (void)printf("XLL load failed: %lu\n", xll_last_error()); return 1; }
     Open open = NULL; Principal principal = NULL; Distance distance = NULL; Radius small = NULL; Radius maximum = NULL;
-#define LOAD(var, name) do { FARPROC proc = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy((void *)&(var), (const void *)&proc, sizeof(var)); check((var) != NULL); } while (0) // NOLINT(misc-include-cleaner): Win64 symbols come from the Windows umbrella header.
+#define LOAD(var, name) do { XllProc proc = xll_symbol(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy((void *)&(var), (const void *)&proc, sizeof(var)); check((var) != NULL); } while (0)
     LOAD(open, "xlAutoOpen"); LOAD(principal, "xll_principal_2d"); LOAD(distance, "xll_mahalanobis_2d");
     LOAD(small, "xll_pc_small_radius"); LOAD(maximum, "xll_pc_max_small_radius");
     if (open == NULL || principal == NULL || distance == NULL || small == NULL || maximum == NULL) { return 1; }
     check(open() == 1);
-    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    for (XllSize i = 0; i < 4; ++i) { check(registered[i] == 1); }
     rm_conjunction_principal2 p = {0}; rm_conjunction_pc_max m = {0}; double d = 0;
     rm_conjunction_encounter e = {2, 1, 4, 0.5, 3};
     XLOPER12 cells[5] = {0}; XLOPER12 input = {0};
     const double values[] = {e.xm, e.zm, e.sxx, e.sxz, e.szz};
-    for (size_t i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    for (XllSize i = 0; i < 5; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     input.xltype = xltypeMulti; input.val.array.lparray = cells; input.val.array.rows = 1; input.val.array.columns = 5;
     check(rm_conjunction_principal_2d(4, 0.5, 3, &p, NULL) == 0);
     const double pv[] = {p.var_major, p.var_minor, p.angle}; same(principal(4, 0.5, 3), pv, 3); num_error(principal(-1, 0, 1));
@@ -80,7 +79,7 @@ int main(int argc, char **argv) {
     cells[2].val.num = -1; num_error(distance(&input));
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
-    check(freed > 0); check(FreeLibrary(dll) != 0); // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
+    check(freed > 0); check(xll_unload(dll) != 0);
     (void)printf("XLL: 4 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

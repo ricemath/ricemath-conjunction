@@ -7,6 +7,17 @@
 #if !defined(_WIN64)
 #error This XLL requires 64-bit Windows
 #endif
+/* Keep platform types behind this header's loader interface. */
+typedef size_t XllSize;
+typedef wchar_t XllWide;
+typedef FARPROC XllProc;
+typedef HMODULE XllModule;
+static inline XllProc xll_symbol(XllModule module, const char *name) { return GetProcAddress(module, name); }
+static inline XllModule xll_host(void) { return GetModuleHandleW(NULL); }
+static inline XllModule xll_library(const XllWide *path) { return LoadLibraryW(path); }
+static inline int xll_path(const char *input, XllWide *out, int count) { return MultiByteToWideChar(CP_UTF8, 0, input, -1, out, count); }
+static inline int xll_unload(XllModule module) { return FreeLibrary(module); }
+static inline unsigned long xll_last_error(void) { return GetLastError(); }
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
