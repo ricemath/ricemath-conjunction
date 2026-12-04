@@ -12,3 +12,4 @@ Waiting for the CPU-limited full gate; focused tests and formatting are already 
 No_std host and microcontroller checks and C-library validation passed; the gate is checking Go and the remaining bindings before Excel.
 The full gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target, without changing source or gate configuration.
 The gate rerun uses a writable tool cache; all task source and tests are complete. Awaiting remaining full-project checks.
+The writable cache resolved staticcheck; Go lint passed. Continuing the same gate run through binding tests and Excel.
