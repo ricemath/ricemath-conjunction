@@ -80,7 +80,10 @@ end
 function run_octave(command)
     % RUN_OCTAVE Return child failures to the test runner.
     [status, output] = system(['octave --no-gui --norc --quiet --eval ' ...
-                               shell_quote(command)]);
+                               shell_quote(command) ' 2>&1']);
+    if status ~= 0
+        error('test_pkg:child', 'Octave child failed (status %d): %s', status, output);
+    end
 end
 
 function quoted = shell_quote(text)
