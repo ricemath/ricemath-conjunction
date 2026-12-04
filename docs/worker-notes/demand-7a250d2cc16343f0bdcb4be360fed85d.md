@@ -2,3 +2,4 @@ Implement the Excel metadata generator, manifest, shared runtime registration an
 Read the project rules and existing wrappers first; write Node tests before implementation.
 Validate metadata, manifest resources and registration coverage, then run the project gate.
 Keep generated fixtures and protected infrastructure unchanged; the launcher handles commits.
+The new Node tests failed against the absent tooling as expected; implemented metadata, manifest, runtime and build, now checking diagnostics and tool compatibility.
