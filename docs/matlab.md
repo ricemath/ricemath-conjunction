@@ -130,7 +130,7 @@ and normal-distribution arguments are measured in standard deviations.
 | `rm_conjunction_principal_2d` | `ricemath.conjunction.principal_2d(sxx, sxy, syy)` | struct: `var_major, var_minor, angle` |
 | `rm_conjunction_relative_state_rtn` | `ricemath.conjunction.relative_state_rtn(s1, s2)` | struct: `r, v` (three-component vectors) |
 | `rm_conjunction_rtn_frame` | `ricemath.conjunction.rtn_frame(s)` | struct: `x, y, z` (radial, transverse, normal vectors) |
-| `rm_conjunction_version` | `ricemath_conjunction_mex('version')` | version string |
+| `rm_conjunction_version` | `ricemath.conjunction.version()` | version string |
 
 The C helpers `rm_conjunction_error_kind` and
 `rm_conjunction_error_kind_name` are represented by the returned error details,
