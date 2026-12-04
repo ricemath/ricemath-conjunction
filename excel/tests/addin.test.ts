@@ -77,8 +77,8 @@ await test("registration map covers precisely the metadata", (): void => {
 await test("build writes the runtime layout and rejects missing resources", (): void => {
   const dir = sandbox();
   cpSync(path.join(root, "wasm/js"), path.join(dir, "wasm/js"), { recursive: true });
-  const wasm = path.join(root, "target/wasm/ricemath_conjunction_wasm.wasm");
-  if (process.env.RICEMATH_CONJUNCTION_WASM) {
+  const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
+  if (wasm) {
     mkdirSync(path.join(dir, "target/wasm"), { recursive: true });
     cpSync(wasm, path.join(dir, "target/wasm/ricemath_conjunction_wasm.wasm"));
   }
@@ -95,6 +95,12 @@ await test("build writes the runtime layout and rejects missing resources", (): 
   ]) {
     assert.ok(readFileSync(path.join(dir, "dist", file)).length);
   }
+  if (wasm)
+    assert.deepEqual(
+      readFileSync(path.join(dir, "dist/excel/src/ricemath_conjunction_wasm.wasm")),
+      readFileSync(wasm),
+    );
+  else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
   edit(dir, "manifest.xml", "functions.html", "absent.html");
   assert.notEqual(run(dir, "build", "broken").status, 0);
 });
