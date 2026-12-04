@@ -79,8 +79,9 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
     for (XllSize i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
-/* The gate builds the harness as one translation unit. */
-#include "replay.c"
+/* Explicit unity build: the gate compiles only this translation unit. */
+#define XLL_REPLAY_IMPLEMENTATION "replay.c"
+#include XLL_REPLAY_IMPLEMENTATION
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
