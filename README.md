@@ -118,6 +118,8 @@ See [the C API guide](docs/c-api.md) for build, link and call examples.
 
 ## JavaScript and WebAssembly
 
+- [Excel add-in](docs/excel.md)
+
 The private, unpublished WebAssembly module exposes 30 functions in f64 and f32 through a JavaScript wrapper.
 See [docs/wasm.md](docs/wasm.md) for build instructions, Node usage, and an example checked by the gate.
 
