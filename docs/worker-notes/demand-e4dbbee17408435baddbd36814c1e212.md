@@ -6,3 +6,4 @@ Focused documentation and package tests passed; compacting the guide further to 
 Guide tightened without changing checked example, API table, packaging behavior or tests; starting full gate.
 Combined document and MATLAB/package files now total 396 lines; focused tests passed. Full gate hit a read-only staticcheck cache; rerunning with temporary caches.
 Guide plus MATLAB/package files total 390 lines; final guide keeps all API rows and checked code/output. Gate rerun continues with writable caches.
+Final guide checks pass and README differs from dependency base by exactly one MATLAB bullet. Full gate now stops in unrelated Perl prerequisite checks; identifying the environment failure.
