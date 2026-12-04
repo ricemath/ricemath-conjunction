@@ -86,11 +86,11 @@ XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input,double r,double k); \
 XLOPER12 *xll_##name(XLOPER12 *input,double r,double k) { \
     rm_conjunction_encounter e = {0}; double v = 0; int32_t s = encounter(input,&e); \
     if (s == 0) { s = rm_conjunction_##name(&e,r,k,&v,NULL); } return finish(s,&v,1); }
-#define READ(input,obj,n) if (s == 0) { s = numbers(input,&obj,n); }
+#define READ(input,obj,n) if (s == 0) { s = numbers((input),&(obj),(n)); }
 #define STATES(name,type,count) \
 XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b); \
 XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b) { \
-    rm_conjunction_state s1 = {0}, s2 = {0}; OUTPUT(type,count); int32_t s = 0; READ(a,s1,6); READ(b,s2,6); \
+    rm_conjunction_state s1 = {0}; rm_conjunction_state s2 = {0}; OUTPUT(type,count); int32_t s = 0; READ(a,s1,6); READ(b,s2,6); \
     if (s == 0) { s = rm_conjunction_##name(&s1,&s2,&p,NULL); } RETURN_RECORD(count); }
 #define APPROACH(name) STATES(name,approach,3)
 #define FRAME(name) STATES(name,frame,9)
@@ -109,13 +109,13 @@ XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b) { \
 #define PLANE(name) \
 XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d); \
 XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d) { \
-    rm_conjunction_state s1 = {0}, s2 = {0}; rm_conjunction_cov3 c1 = {0}, c2 = {0}; OUTPUT(encounter,5); int32_t s = 0; \
+    rm_conjunction_state s1 = {0}; rm_conjunction_state s2 = {0}; rm_conjunction_cov3 c1 = {0}; rm_conjunction_cov3 c2 = {0}; OUTPUT(encounter,5); int32_t s = 0; \
     READ(a,s1,6); READ(b,s2,6); READ(c,c1,6); READ(d,c2,6); \
     if (s == 0) { s = rm_conjunction_##name(&s1,&s2,&c1,&c2,&p,NULL); } RETURN_RECORD(5); }
 #define ELLIPSOID(name,type,count) \
 XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c); \
 XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c) { \
-    rm_conjunction_vec3 dr = {0}, dv = {0}, axes = {0}; type p = {0}; double v[count] = {0}; int32_t s = 0; \
+    rm_conjunction_vec3 dr = {0}; rm_conjunction_vec3 dv = {0}; rm_conjunction_vec3 axes = {0}; type p = {0}; double v[count] = {0}; int32_t s = 0; \
     READ(a,dr,3); READ(b,dv,3); READ(c,axes,3); \
     if (s == 0) { s = rm_conjunction_##name(&dr,&dv,&axes,&p,NULL); } RETURN_RECORD(count); }
 #define ENTRY(name) ELLIPSOID(name,rm_conjunction_pair,2)

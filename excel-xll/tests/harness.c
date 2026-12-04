@@ -79,7 +79,7 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
     for (XllSize i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     typedef int (*Open)(void);
     typedef XLOPER12 *(*Principal)(double, double, double);
