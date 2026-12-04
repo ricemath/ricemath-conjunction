@@ -26,8 +26,7 @@ function test_pkg(work)
     assert(status == 0, message);
     expect_failure(@() build_pkg(fullfile(work, 'checkout-link', 'staging'), mex_file), ...
                    'build_pkg:location');
-    rmdir_link = fullfile(work, 'checkout-link');
-    unlink(rmdir_link);
+    unlink(fullfile(work, 'checkout-link'));
     archive = build_pkg(fullfile(work, 'archive'), mex_file);
     assert(isfile(archive));
     unpacked = fullfile(work, 'unpacked');
