@@ -5,3 +5,4 @@ The launcher owns commits; no git write commands will be run.
 Verified checkout path; CodeGraph index is empty. Octave, mkoctfile and miss_hit are available; inspected binding conventions and gate commands, now writing failing tests.
 Both new tests fail before implementation as expected. Added example and external-only package staging; package test now uses a child interpreter because Octave registry restoration tries to create a home file.
 Built the MEX gateway. Initial example execution exposed Octave run() changing directories with relative addpath entries; use absolute paths in guide and evalc(script) in the test. Guide now covers the complete API.
+Package build/install/load/uninstall passed from temporary directories with installed-path assertions. All three miss_hit checks pass; corrected the guide version row caught by API coverage test and added direct/symlink staging rejection cases.

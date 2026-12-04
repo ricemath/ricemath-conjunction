@@ -18,6 +18,15 @@ function test_pkg(work)
             fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_conjunction_mex');
+    % Given a checkout output path, reject it before creating any files.
+    expect_failure(@() build_pkg(fullfile(root, 'matlab', 'pkg', 'staging'), mex_file), ...
+                   'build_pkg:location');
+    [status, message] = symlink(root, fullfile(work, 'checkout-link'));
+    assert(status == 0, message);
+    expect_failure(@() build_pkg(fullfile(work, 'checkout-link', 'staging'), mex_file), ...
+                   'build_pkg:location');
+    rmdir_link = fullfile(work, 'checkout-link');
+    unlink(rmdir_link);
     archive = build_pkg(fullfile(work, 'archive'), mex_file);
     assert(isfile(archive));
     unpacked = fullfile(work, 'unpacked');
@@ -55,6 +64,16 @@ function test_pkg(work)
     pkg('unload', 'ricemath-conjunction');
     pkg('uninstall', '-local', 'ricemath-conjunction');
     assert(isempty(pkg('list', 'ricemath-conjunction')));
+end
+
+function expect_failure(action, identifier)
+    % EXPECT_FAILURE Ensure forbidden staging is rejected with the specific error.
+    try
+        action();
+        error('test:missing', 'Expected staging rejection');
+    catch fault
+        assert(strcmp(fault.identifier, identifier));
+    end
 end
 
 function quoted = shell_quote(text)
