@@ -122,7 +122,10 @@ ${excelSteps}`,
   );
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stderr, /gate: ERROR: required tool eslint is not installed/);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED: (?:tsc|eslint|prettier|node) is not installed|GATE GREEN/);
+  assert.doesNotMatch(
+    result.stdout + result.stderr,
+    /SKIPPED: (?:tsc|eslint|prettier|node) is not installed|GATE GREEN/,
+  );
   assert.deepStrictEqual(await contents(), before);
 });
 
