@@ -11,23 +11,46 @@ const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
 assert.ok(wasm, "RICEMATH_CONJUNCTION_WASM must name the wasm module");
 const module = await load(readFileSync(wasm));
 setEngine(module);
-const bindings = functions as unknown as Record<string, (...args: unknown[]) => number | number[][]>;
-const member = (name: string): string => name.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+const bindings = functions as unknown as Record<
+  string,
+  (...args: unknown[]) => number | number[][]
+>;
+const member = (name: string): string =>
+  name.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
 function argumentsFor(name: string, flat: number[]): unknown[] {
   const fields: Record<string, string[]> = {
-    s: ["r", "v"], c: ["xx", "xy", "xz", "yy", "yz", "zz"],
+    s: ["r", "v"],
+    c: ["xx", "xy", "xz", "yy", "yz", "zz"],
     e: ["xm", "zm", "sxx", "sxz", "szz"],
   };
-  const layout = name.startsWith("pc_") || name === "mahalanobis_2d" ? ["e"]
-    : name.startsWith("ellipsoid_") ? ["v", "v", "v"]
-    : name.startsWith("cov_") ? ["s", "c"]
-    : name.startsWith("encounter_plane") ? ["s", "s", "c", "c"]
-    : ["closest_approach", "encounter_frame", "relative_state_rtn", "miss_vector_rtn"].includes(name) ? ["s", "s"]
-    : name === "rtn_frame" ? ["s"] : [];
+  const layout =
+    name.startsWith("pc_") || name === "mahalanobis_2d"
+      ? ["e"]
+      : name.startsWith("ellipsoid_")
+        ? ["v", "v", "v"]
+        : name.startsWith("cov_")
+          ? ["s", "c"]
+          : name.startsWith("encounter_plane")
+            ? ["s", "s", "c", "c"]
+            : [
+                  "closest_approach",
+                  "encounter_frame",
+                  "relative_state_rtn",
+                  "miss_vector_rtn",
+                ].includes(name)
+              ? ["s", "s"]
+              : name === "rtn_frame"
+                ? ["s"]
+                : [];
   const take = (n: number): number[] => flat.splice(0, n);
-  const args = layout.map((kind): unknown => kind === "v" ? take(3)
-    : Object.fromEntries((fields[kind] ?? []).map((key) => [key, kind === "s" ? take(3) : take(1)[0]])));
+  const args = layout.map((kind): unknown =>
+    kind === "v"
+      ? take(3)
+      : Object.fromEntries(
+          (fields[kind] ?? []).map((key) => [key, kind === "s" ? take(3) : take(1)[0]]),
+        ),
+  );
   return [...args, ...flat];
 }
 
@@ -57,15 +80,28 @@ await test("every f64 fixture result retains native bits or mapped error", (): v
     assert.ok(!seen.has(key), `duplicate ${key}`);
     seen.add(key);
     const bound = bindings[fixture.name];
-    if (!bound) { unbound++; continue; }
+    if (!bound) {
+      unbound++;
+      continue;
+    }
     const invoke = (): number | number[][] => bound(...argumentsFor(fixture.name, [...args]));
     if (Number(status) === 0) {
       const value = invoke();
-      assert.deepStrictEqual(typeof value === "number" ? [value] : value.flat(), numbers(output), key);
+      assert.deepStrictEqual(
+        typeof value === "number" ? [value] : value.flat(),
+        numbers(output),
+        key,
+      );
     } else {
       const code = [1, 2].includes(Number(status) % 256) ? "#NUM!" : "#VALUE!";
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error && error.message.startsWith(code)
-        && (field === "-" || error.message.includes(`${field}:`)), key);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(code) &&
+          (field === "-" || error.message.includes(`${field}:`)),
+        key,
+      );
     }
     replayed++;
   }
