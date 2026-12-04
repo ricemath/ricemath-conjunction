@@ -129,6 +129,7 @@ The `ricemath_conjunction` package uses standard-library ctypes over the C libra
 It is not published and has no wheel. See [docs/python.md](docs/python.md) for setup, the API,
 thread safety, and a checked example.
 The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+- [Excel XLL](docs/excel-xll.md)
 
 ## Citations and licence
 
