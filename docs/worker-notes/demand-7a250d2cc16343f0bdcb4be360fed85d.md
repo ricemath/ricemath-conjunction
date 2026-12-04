@@ -3,3 +3,4 @@ Read the project rules and existing wrappers first; write Node tests before impl
 Validate metadata, manifest resources and registration coverage, then run the project gate.
 Keep generated fixtures and protected infrastructure unchanged; the launcher handles commits.
 The new Node tests failed against the absent tooling as expected; implemented metadata, manifest, runtime and build, now checking diagnostics and tool compatibility.
+Focused metadata, mutation, manifest and registration tests pass; build compiles and correctly reports the absent wasm module. Checking formatting, strict lint and the 400-line limit before the full gate.
