@@ -9,3 +9,4 @@ Package build/install/load/uninstall passed from temporary directories with inst
 Focused documentation/package tests pass, including mutated-output diagnostics and symlink rejection. Full gate is running; current early fixture, spec, rustdoc, formatting, clippy and lint checks have passed.
 Compared with the original base: corrected an extra README blank line so exactly the single requested bullet is added. Rust tests and documentation-link checks passed in the gate; waiting for remaining language checks.
 Full gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged gate with temporary XDG/staticcheck/golangci caches; no project configuration changes.
+Scope and whitespace checks pass: only the seven task files plus required notes changed; MATLAB/package files total 224 of 400 allowed lines. Gate rerun has reached Go lint with writable caches.
