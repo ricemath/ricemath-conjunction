@@ -258,7 +258,7 @@ python3 -I tools/matlab/gen_mex.py --check
 printf 'MATLAB generation: %s seconds\n' "$SECONDS"
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 SECONDS=0
-mapfile -d '' -t MATLAB_FILES < <(find matlab -name '*.m' -print0)
+shopt -s globstar nullglob; MATLAB_FILES=(matlab/**/*.m)
 perl -ne 'if ((/mh:ignore_style/ && !/mh:ignore_style -- \S/) || (/pragma\s+Justify/ && !/Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);/)) { print "$ARGV:$.: missing justification\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${MATLAB_FILES[@]}"
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
