@@ -126,12 +126,8 @@ function values = from_bits(text)
         values = [];
         return
     end
-    words = strsplit(text);
-    assert(all(cellfun(@(word) ~isempty(regexp(word, '^[0-9a-f]{16}$', 'once')), words)));
-    words = char(words);
-    bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
-                 uint64(hex2dec(words(:, 9:16))));
-    values = typecast(bits, 'double')';
+    assert(~isempty(regexp(text, '^[0-9a-f]{16}( [0-9a-f]{16})*$', 'once')));
+    values = hex2num(char(strsplit(text)))';
 end
 
 function text = result_bits(result)
@@ -141,10 +137,7 @@ function text = result_bits(result)
         values = cellfun(@(value) value(:), fields, 'UniformOutput', false);
         result = vertcat(values{:});
     end
-    bits = typecast(double(result(:)), 'uint64');
-    words = [dec2hex(uint32(bitshift(bits, -32)), 8), ...
-             dec2hex(uint32(bitand(bits, uint64(4294967295))), 8)];
-    text = lower(strjoin(cellstr(words), ' '));
+    text = strjoin(cellstr(num2hex(double(result(:)))), ' ');
 end
 
 %!test
