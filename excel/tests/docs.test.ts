@@ -61,9 +61,20 @@ await test("document covers every id, required sections and owner steps", (): vo
   const ids = [...metadata.matchAll(/"id": "([A-Z_0-9]+)"/g)];
   assert.equal(ids.length, 30);
   for (const match of ids) {
-    assert.ok(match[1] && document.includes(`CONJUNCTION.${match[1]}`), `missing ${match[1] ?? "id"}`);
+    assert.ok(
+      match[1] && document.includes(`CONJUNCTION.${match[1]}`),
+      `missing ${match[1] ?? "id"}`,
+    );
   }
-  for (const title of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const title of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
   }
   assert.match(document, /owner steps[\s\S]*not run by the gate/i);
