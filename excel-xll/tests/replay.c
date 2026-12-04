@@ -102,10 +102,22 @@ static unsigned replay_record(XllModule dll, char **fields, unsigned *skipped, u
     if (status == 0) { ++valid[row]; }
     return !result_matches(actual,expected,n,status) || !result_matches(actual,native,n,native_status);
 }
+static unsigned export_coverage(void) {
+    FILE *header = fopen("capi/include/ricemath_conjunction.h","r");
+    if (header == NULL) { (void)printf("Missing C export header\n"); return 1; }
+    unsigned errors = 0; char line[2048], name[96];
+    while (fgets(line,sizeof line,header) != NULL) {
+        if (sscanf(line,"int32_t rm_conjunction_%95[^(](",name) != 1 || strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
+        XllSize row = 0;
+        while (row < sizeof replay_udfs / sizeof replay_udfs[0] && strcmp(name,replay_udfs[row].name) != 0) { ++row; }
+        if (row == sizeof replay_udfs / sizeof replay_udfs[0]) { (void)printf("Missing UDF row: rm_conjunction_%s\n",name); ++errors; }
+    }
+    errors += (unsigned)(ferror(header) != 0); (void)fclose(header); return errors;
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = 0, records = 0, skipped = 0, valid[30] = {0}, f64 = 0;
+    unsigned errors = export_coverage(), records = 0, skipped = 0, valid[30] = {0}, f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (sscanf(line,"END %u",&end) == 1) { errors += (unsigned)ended; ended = 1; continue; }
