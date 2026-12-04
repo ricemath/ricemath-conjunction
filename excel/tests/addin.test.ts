@@ -57,7 +57,7 @@ await test("manifest validates namespace, resources, version and XML", (): void 
     ["</ProviderName>", "</Wrong>"],
     ["ricemath</ProviderName>", "rice]]>math</ProviderName>"],
     ["ProviderName", "1ProviderName"],
-    ['id="Functions.Script"', 'id="Functions.Page"'],
+    ['<bt:Url id="Functions.Script"', '<bt:Url id="Functions.Page"'],
   ]) {
     assert.ok(from !== undefined && to !== undefined);
     const dir = sandbox();
