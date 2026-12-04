@@ -130,7 +130,7 @@ await test("Excel gate rejects lint exceptions without a rule or reason", (): vo
     .split("\n")
     .find((line: string): boolean => line.startsWith("perl -ne "));
   assert.ok(scanner);
-  const command = scanner.replace('"${EXCEL_FILES[@]}"', "/dev/stdin");
+  const script = scanner.slice("perl -ne '".length, scanner.lastIndexOf("'"));
   const marker = "// eslint-" + "disable-next-line";
   for (const comment of [
     marker,
@@ -138,11 +138,14 @@ await test("Excel gate rejects lint exceptions without a rule or reason", (): vo
     `${marker} -- reason`,
     `${marker} some-rule -- `,
   ]) {
-    const result = spawnSync("bash", ["-c", command], { input: `${comment}\n`, encoding: "utf8" });
+    const result = spawnSync("perl", ["-ne", script, "-"], {
+      input: `${comment}\n`,
+      encoding: "utf8",
+    });
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /\/dev\/stdin:1: invalid eslint exception/);
+    assert.match(result.stdout, /-:1: invalid eslint exception/);
   }
-  const valid = spawnSync("bash", ["-c", command], {
+  const valid = spawnSync("perl", ["-ne", script, "-"], {
     input: `${marker} some-rule -- justification\n`,
     encoding: "utf8",
   });
