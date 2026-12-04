@@ -72,12 +72,13 @@ def generate() -> tuple[dict[str, str], list[str]]:
         names.append(name)
         usage = ", ".join(p.replace("*", "").rsplit(" ", 1)[1] for p in inputs)
         files[f"+ricemath/+conjunction/{name}.m"] = (
-            f"function result = {name}(varargin)\n% {name.upper()} {description.strip()}\n"
+            f"function varargout = {name}(varargin)\n% {name.upper()} {description.strip()}\n"
             f"%   result = ricemath.conjunction.{name}({usage})\n" + "\n".join(help_inputs)
             + "\n%   Units: lengths L, times t, velocity L/t, covariance L^2; angles radians.\n"
             "%   Output: real array or struct with C field names; single inputs give single.\n"
+            "%   [result, err] returns C failures as details, or err = [] on success.\n"
             "%   Errors: ricemath:conjunction:<C kind name>; bad shapes are invalid_input.\n"
-            + COPYRIGHT + f"    result = ricemath_conjunction_call('{name}', "
+            + COPYRIGHT + f"    [varargout{{1:max(1, nargout)}}] = ricemath_conjunction_call('{name}', "
             f"[{', '.join(map(str, counts))}], varargin{{:}});\nend\n"
         )
     files["+ricemath/+conjunction/version.m"] = ("function result = version()\n"
