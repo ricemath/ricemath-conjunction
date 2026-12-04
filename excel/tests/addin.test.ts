@@ -29,6 +29,8 @@ await test("metadata is current and complete", (): void => {
   assert.equal(result.status, 0, String(result.stderr));
   const text = readFileSync(path.join(root, "excel/generated/functions.json"), "utf8");
   assert.equal((text.match(/"id":/g) ?? []).length, 30);
+  assert.match(text, /"name": "e",[\s\S]*?"type": "number",\s*"dimensionality": "matrix"/);
+  assert.match(text, /"name": "sxx",[\s\S]*?"type": "number",\s*"dimensionality": "scalar"/);
 });
 // Given changed or incomplete documentation, when checked, then diagnostics identify the function.
 await test("metadata drift and missing descriptions identify PRINCIPAL_2D", (): void => {
@@ -110,11 +112,11 @@ await test(
     const ids = new Map(); let ready;
     globalThis.Office = { onReady: fn => { ready = fn(); } };
     globalThis.CustomFunctions = { associate: (id, fn) => ids.set(id, fn),
-      Error: class extends Error {}, ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' } };
+      Error: class extends Error { constructor(code, message) { super(code + ': ' + message); } }, ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' } };
     globalThis.fetch = async () => new Response(await readFile(process.env.RICEMATH_CONJUNCTION_WASM));
     await import('./excel/src/register.ts'); await ready;
     assert.equal(ids.size, 30);
-    assert.throws(() => ids.get('PRINCIPAL_2D')(-1, 0, 1), /sxx/);
+    assert.throws(() => ids.get('PRINCIPAL_2D')(-1, 0, 1), /NUM:.*sxx/);
     assert.deepEqual(ids.get('PRINCIPAL_2D')(2, 0, 1), [[2, 1, 0]]);
   `,
       ],
