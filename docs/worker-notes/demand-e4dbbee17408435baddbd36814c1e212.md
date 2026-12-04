@@ -18,3 +18,4 @@ All MATLAB tests pass; replay checks 5065 lines without differences, build/tests
 Exporting the gates existing -j 2 value resolves the unrelated Excel subprocess test; all six focused Excel checks pass. Final full gate rerun underway.
 Final gate MATLAB step passes all tests in 23 seconds; 5065 replay lines have zero differences. Remaining Excel and XLL checks are running.
 Wine failed because /run/user/1001 is read-only; rerunning with a temporary XDG_RUNTIME_DIR. No project code changed.
+Wine still requires the protected /run/user/1001/wine path despite temporary runtime configuration; full-gate completion is host-blocked. MATLAB documentation/package tests, lint and replay pass.
