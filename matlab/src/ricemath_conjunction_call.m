@@ -36,7 +36,7 @@ function result = ricemath_conjunction_call(name, counts, varargin)
         end
         for index = 1:numel(parts)
             parts{index} = bsxfun(@times, cast(parts{index}, precision), ...
-                                 ones(size(shape), precision));
+                                  ones(size(shape), precision));
         end
     catch fault
         error('ricemath:conjunction:invalid_input', '%s', fault.message);
