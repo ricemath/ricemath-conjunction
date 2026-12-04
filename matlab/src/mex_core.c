@@ -40,7 +40,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *args[])
     const size_t count = mxGetNumberOfElements(args[0]);
     mxArray *fields[9] = {NULL};
     const char *names[9];
-    (void)memcpy(names, binding->names, sizeof(names));
+    for (int field = 0; field < binding->fields; ++field) { names[field] = binding->names[field]; }
     mxArray *result = binding->structured ?
         mxCreateStructMatrix(1, 1, binding->fields, names) : NULL;
     for (int field = 0; field < binding->fields; ++field) {
