@@ -1,6 +1,5 @@
 /* Included by the harness so the gate builds replay in the same executable. */
 #include <stdlib.h>
-#include <inttypes.h>
 static const char *const fixture_functions[] = {
     "closest_approach", "encounter_frame", "rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn",
     "encounter_plane", "principal_2d", "mahalanobis_2d", "pc_small_radius", "normal_interval",
@@ -10,20 +9,20 @@ static const char *const fixture_functions[] = {
     "normal_upper_quantile", "normal_quantile", "ellipsoid_entry_exit", "ellipsoid_duration",
     "encounter_plane_rtn", "relative_state_rtn", "miss_vector_rtn"
 };
-static XLOPER12 operand(double *values, XllSize count, XLOPER12 *cells) {
+static XLOPER12 operand(const double *values, XllSize count, XLOPER12 *cells) {
     for (XllSize i = 0; i < count; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     XLOPER12 v = {0}; v.xltype = xltypeMulti; v.val.array.lparray = cells;
     v.val.array.rows = 1; v.val.array.columns = (int32_t)count; return v;
 }
 /* The native C call independently verifies the ABI packing as well as fixture bits. */
 #define ADAPT(name, signature, outtype, n, setup, xargs, ...) \
-static XLOPER12 *invoke_##name(XllProc address, double *a, double *native, int32_t *status) { \
+static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native, int32_t *status) { \
     typedef XLOPER12 *(*Call) signature; Call call = NULL; \
-    _Static_assert(sizeof call == sizeof address, "function pointer size"); memcpy(&call,&address,sizeof call); \
+    _Static_assert(sizeof call == sizeof address, "function pointer size"); memcpy((void *)&call,(const void *)&address,sizeof call); \
     outtype out = {0}; setup \
     *status = rm_conjunction_##name(__VA_ARGS__,&out,NULL); memcpy(native,&out,(n)*sizeof(double)); return call xargs; }
-#define ARG(type,obj,offset,count) rm_conjunction_##type obj = {0}; memcpy(&obj,a+(offset),sizeof obj); \
-    XLOPER12 obj##_cells[count] = {0}; XLOPER12 obj##_xl = operand(a+(offset),count,obj##_cells);
+#define ARG(type,obj,offset,count) rm_conjunction_##type obj = {0}; memcpy(&(obj),a+(offset),sizeof(obj)); \
+    static XLOPER12 obj##_cells[count]; static XLOPER12 obj##_xl; obj##_xl = operand(a+(offset),count,obj##_cells);
 #define SIMPLE1(name) ADAPT(name,(double),double,1,;, (a[0]),a[0])
 #define SIMPLE2(name) ADAPT(name,(double,double),double,1,;, (a[0],a[1]),a[0],a[1])
 #define SIMPLE3(name) ADAPT(name,(double,double,double),double,1,;, (a[0],a[1],a[2]),a[0],a[1],a[2])
@@ -57,7 +56,7 @@ static XLOPER12 *invoke_##name(XllProc address, double *a, double *native, int32
 #define UDF(name,id,shape,args,help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,double *,double *,int32_t *); } replay_udfs[] = {
+static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double *,double *,int32_t *); } replay_udfs[] = {
 #define UDF(name,id,shape,args,help) {#name,invoke_##name},
 #include "udf_list.h"
 #undef UDF
@@ -94,18 +93,18 @@ static unsigned replay_record(XllModule dll, char **fields, unsigned *skipped, u
     if (row == sizeof replay_udfs / sizeof replay_udfs[0]) { ++*skipped; return 0; }
     char symbol[96]; (void)snprintf(symbol,sizeof symbol,"xll_%s",fixture_functions[id]);
     XllProc address = xll_symbol(dll,symbol);
-    double args[24] = {0}, expected[9] = {0}, native[9] = {0};
-    XllSize argc = decode(fields[4],args,24), n = decode(fields[5],expected,9);
-    int32_t status = (int32_t)strtol(fields[6],NULL,10), native_status = 0;
+    double args[24] = {0}; double expected[9] = {0}; double native[9] = {0};
+    XllSize argc = decode(fields[4],args,24); XllSize n = decode(fields[5],expected,9);
+    int32_t status = (int32_t)strtol(fields[6],NULL,10); int32_t native_status = 0;
     if (address == NULL || argc > 24 || n > 9) { return 1; }
-    XLOPER12 *actual = replay_udfs[row].invoke(address,args,native,&native_status);
+    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,native,&native_status);
     if (status == 0) { ++valid[row]; }
     return !result_matches(actual,expected,n,status) || !result_matches(actual,native,n,native_status);
 }
 static unsigned export_coverage(void) {
     FILE *header = fopen("capi/include/ricemath_conjunction.h","r");
     if (header == NULL) { (void)printf("Missing C export header\n"); return 1; }
-    unsigned errors = 0; char line[2048], name[96];
+    unsigned errors = 0; char line[2048]; char name[96];
     while (fgets(line,sizeof line,header) != NULL) {
         if (sscanf(line,"int32_t rm_conjunction_%95[^(](",name) != 1 || strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
         XllSize row = 0;
@@ -114,16 +113,19 @@ static unsigned export_coverage(void) {
     }
     errors += (unsigned)(ferror(header) != 0); (void)fclose(header); return errors;
 }
+static XllSize split_record(char *line, char **fields) {
+    line[strcspn(line,"\r\n")] = '\0'; fields[0] = line; XllSize columns = 1;
+    for (char *p = line; *p != '\0'; ++p) { if (*p == '\t' && columns < 8) { *p = '\0'; fields[columns++] = p + 1; } }
+    return columns;
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = export_coverage(), records = 0, skipped = 0, valid[30] = {0}, f64 = 0;
+    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[30] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (sscanf(line,"END %u",&end) == 1) { errors += (unsigned)ended; ended = 1; continue; }
-        line[strcspn(line,"\r\n")] = '\0';
-        char *fields[8] = {line}; XllSize columns = 1;
-        for (char *p = line; *p != '\0'; ++p) { if (*p == '\t' && columns < 8) { *p = '\0'; fields[columns++] = p + 1; } }
+        char *fields[8] = {0}; XllSize columns = split_record(line,fields);
         unsigned different = 1;
         if (!ended && columns == 8 && strcmp(fields[0],"R") == 0) {
             ++records; if (strcmp(fields[1],"f64") == 0) { ++f64; }
