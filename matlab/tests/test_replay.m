@@ -20,7 +20,7 @@ function test_replay(errors_only)
         if strncmp(text, 'END ', 4)
             assert(isempty(ending) && ~isempty(regexp(text, '^END [0-9]+$', 'once')));
             ending = str2double(text(5:end));
-            continue;
+            continue
         end
         assert(isempty(ending), 'Record after END');
         cells = strsplit(text, '\t', 'collapsedelimiters', false);
@@ -35,7 +35,7 @@ function test_replay(errors_only)
         count = count + 1;
         cases{end + 1} = [cells{2} ':' cells{4}];
         if errors_only && (status == 0 || kinds(precision, kind))
-            continue;
+            continue
         end
         kinds(precision, kind) = true;
         checked = checked + 1;
@@ -72,7 +72,7 @@ function check_record(name, number, cells)
     if status == 0
         assert(isempty(err) && isempty(field));
         assert(strcmp(result_bits(result), cells{6}), 'Result bits differ');
-        return;
+        return
     end
     assert(isempty(result) && isempty(cells{6}));
     assert(err.status == status && err.code == status && err.set == 0);
@@ -124,7 +124,7 @@ function values = from_bits(text)
     % FROM_BITS Decode 64-bit words exactly; the field sentinel is never a number.
     if isempty(text)
         values = [];
-        return;
+        return
     end
     words = strsplit(text);
     assert(all(cellfun(@(word) ~isempty(regexp(word, '^[0-9a-f]{16}$', 'once')), words)));
