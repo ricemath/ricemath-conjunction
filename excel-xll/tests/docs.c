@@ -1,4 +1,5 @@
 /* Included by the harness; examples call the loaded XLL exports. */
+#include "replay.c"
 static int docs_scalar(char *line, XllSize capacity, const char *label, const XLOPER12 *value) {
     if (value == NULL || value->xltype != xltypeNum) {
         (void)printf("XLL example: %s did not return a number\n", label); return 0;
