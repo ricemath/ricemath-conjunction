@@ -93,7 +93,7 @@ static void input_checks(XllModule dll) {
     input.val.array.rows = 2; input.val.array.columns = 3; same(rtn(&input),expected,9);
     input.val.array.rows = 6; input.val.array.columns = 1; same(rtn(&input),expected,9);
     input.val.array.rows = 5; num_error(rtn(&input)); input.val.array.rows = 6;
-    cells[0].xltype = xltypeErr; num_error(rtn(&input));
+    input.val.array.lparray[0].xltype = xltypeErr; num_error(rtn(&input));
     input.val.array.lparray = NULL; num_error(rtn(&input));
     const XLOPER12 *error = rtn(NULL); check(error != NULL && error->xltype == xltypeErr && error->val.err == xlerrValue);
 }
