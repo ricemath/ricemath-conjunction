@@ -148,11 +148,8 @@ function build(out) {
     fs.copyFileSync(path.join(root, file), path.join(dest, file));
   }
   const wasm = "target/wasm/ricemath_conjunction_wasm.wasm";
-  if (fs.existsSync(path.join(root, wasm)))
-    fs.copyFileSync(
-      path.join(root, wasm),
-      path.join(dest, "excel/src/ricemath_conjunction_wasm.wasm"),
-    );
+  const wasmOutput = path.join(dest, "excel/src/ricemath_conjunction_wasm.wasm");
+  if (fs.existsSync(path.join(root, wasm))) fs.copyFileSync(path.join(root, wasm), wasmOutput);
   else console.log("SKIPPED: wasm module is not built");
 }
 try {
