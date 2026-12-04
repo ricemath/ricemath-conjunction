@@ -63,7 +63,7 @@ static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double
 };
 static XllSize decode(char *text, double *values, XllSize capacity) {
     XllSize n = 0; char *end = text;
-    if (*text == '-' || *text == '\0') { return 0; }
+    if (strcmp(text,"-") == 0 || *text == '\0') { return 0; }
     while (*text != '\0' && n < capacity) {
         uint64_t bits = strtoull(text,&end,16);
         if (end - text != 16 || (*end != ' ' && *end != '\0')) { return capacity + 1; }
