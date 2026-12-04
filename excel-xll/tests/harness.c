@@ -3,8 +3,8 @@
 #include "ricemath_conjunction.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <windows.h>
 static unsigned registered[4], failures, freed;
 static const char *const names[] = {"PRINCIPAL_2D", "MAHALANOBIS_2D", "PC_SMALL_RADIUS", "PC_MAX_SMALL_RADIUS"};
@@ -25,7 +25,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
     if (fn == xlfRegister && count == 10) {
         for (size_t i = 0; i < 4; ++i) {
-            char name[80], proc[80];
+            char name[80]; char proc[80];
             (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
             (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
             if (text_is(args[3], name)) {
@@ -37,13 +37,16 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     ++failures; return 1;
 }
+static int same_bits(double a, double b) {
+    uint64_t x = 0; uint64_t y = 0; memcpy(&x, &a, sizeof x); memcpy(&y, &b, sizeof y); return x == y;
+}
 static void same(const XLOPER12 *v, const double *expected, size_t n) {
     check(v != NULL);
     if (v == NULL) { return; }
-    if (n == 1) { check(v->xltype == xltypeNum && memcmp(&v->val.num, expected, sizeof(double)) == 0); return; }
+    if (n == 1) { check(v->xltype == xltypeNum && same_bits(v->val.num, expected[0])); return; }
     check(v->xltype == xltypeMulti && v->val.array.rows == 1 && v->val.array.columns == (int)n);
     if (v->xltype != xltypeMulti || v->val.array.columns != (int)n || v->val.array.lparray == NULL) { return; }
-    for (size_t i = 0; i < n; ++i) { same(&v->val.array.lparray[i], &expected[i], 1); }
+    for (size_t i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 int main(int argc, char **argv) {
