@@ -10,3 +10,4 @@ Added a CI Rust directory override so the repository stable toolchain file canno
 All 59 focused Node tests pass, including the setup command regression. Full gate passed Rust tests, no_std host checks, docs, embedded compilation, and C smoke tests; continuing through language bindings.
 Added malformed JSON, required CFF fields, and nested author ORCID cases; all 64 Node tests pass.
 Full gate stopped because Staticcheck attempted to write its read-only user cache. Retrying with XDG_CACHE_HOME inside target/; no gate behavior changes.
+Verified the diff adds only .zenodo.json at the repository root, preserves CITATION.cff, and leaves the validation report under docs/. With the writable cache, Go lint passes with zero issues; race tests are running.
