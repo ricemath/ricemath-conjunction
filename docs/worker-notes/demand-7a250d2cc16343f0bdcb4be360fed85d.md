@@ -10,3 +10,5 @@ Formatting and strict lint pass; added checks for scalar/matrix metadata and nat
 The focused suite passes in under ten seconds with Office readiness deferred until wasm exists; generated metadata and manifest validation remain clean. Waiting for the required full gate.
 The full gate has completed compilation of its Rust test targets and is passing the fixture and property suites; no implementation changes are pending.
 Review caught resource-id matching that could include resid attributes; tightened the match and added a missing-id case before the gate reaches Excel.
+The gate passed host no_std tests, documentation, the microcontroller build and 412 C checks. Awaiting wasm, language binding and Excel stages.
+The gate stopped at staticcheck because its default external cache is read-only; rerunning with XDG and golangci caches inside target, without changing project configuration.
