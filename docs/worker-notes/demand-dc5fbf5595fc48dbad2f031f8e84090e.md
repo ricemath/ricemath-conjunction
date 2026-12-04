@@ -13,3 +13,4 @@ No_std host and microcontroller checks and C-library validation passed; the gate
 The full gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME inside target, without changing source or gate configuration.
 The gate rerun uses a writable tool cache; all task source and tests are complete. Awaiting remaining full-project checks.
 The writable cache resolved staticcheck; Go lint passed. Continuing the same gate run through binding tests and Excel.
+Go race tests and benchmarks passed; cross builds are running. The implementation and focused regressions remain complete.
