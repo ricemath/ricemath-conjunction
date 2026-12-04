@@ -2,7 +2,7 @@
 #include "ricemath_conjunction.h"
 #include <string.h>
 #include <stdint.h>
-static _Thread_local XLOPER12 result, cells[3];
+static _Thread_local XLOPER12 result, cells[9];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     XllProc proc = xll_symbol(xll_host(), "MdCallBack12");
     ExcelCallback callback = NULL;
@@ -17,29 +17,31 @@ static XLOPER12 *finish(int32_t status, const double *values, XllSize count) {
         result.val.err = kind == RM_CONJUNCTION_INVALID_INPUT || kind == RM_CONJUNCTION_NO_VALUE ? xlerrNum : xlerrValue;
     } else if (count == 1) { result.xltype = xltypeNum; result.val.num = values[0]; }
     else {
-        for (XllSize i = 0; i < count && i < 3; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+        for (XllSize i = 0; i < count && i < 9; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
         result.xltype = xltypeMulti; result.val.array.lparray = cells;
         result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
     }
     return &result;
 }
-static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) {
+static int32_t numbers(XLOPER12 *input, void *out, XllSize count) {
     XLOPER12 value = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_CONJUNCTION_UNKNOWN_ERROR; }
-    double numbers[5] = {0}; int32_t status = RM_CONJUNCTION_INVALID_INPUT;
+    double values[6] = {0}; int32_t status = RM_CONJUNCTION_INVALID_INPUT;
     if ((value.xltype & 0xfffU) == xltypeMulti && value.val.array.lparray != NULL &&
-        ((value.val.array.rows == 1 && value.val.array.columns == 5) || (value.val.array.rows == 5 && value.val.array.columns == 1))) {
+        value.val.array.rows > 0 && value.val.array.columns > 0 &&
+        (uint64_t)value.val.array.rows * (uint64_t)value.val.array.columns == count) {
         status = 0;
-        for (XllSize i = 0; i < 5; ++i) {
+        for (XllSize i = 0; i < count; ++i) {
             const XLOPER12 *cell = &value.val.array.lparray[i];
             if (cell->xltype != xltypeNum) { status = RM_CONJUNCTION_INVALID_INPUT; break; }
-            numbers[i] = cell->val.num;
+            values[i] = cell->val.num;
         }
     }
     XLOPER12 *release[] = {&value}; (void)excel12v(xlFree, NULL, 1, release);
-    *e = (rm_conjunction_encounter){numbers[0], numbers[1], numbers[2], numbers[3], numbers[4]}; return status;
+    memcpy(out, values, count * sizeof(double)); return status;
 }
+static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) { return numbers(input,e,5); }
 #define PRINCIPAL(name) \
 XLL_EXPORT XLOPER12 *xll_##name(double a, double b, double c); \
 XLOPER12 *xll_##name(double a, double b, double c) { \
@@ -60,6 +62,64 @@ XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input, double r); \
 XLOPER12 *xll_##name(XLOPER12 *input, double r) { \
     rm_conjunction_encounter e = {0}; rm_conjunction_pc_max p = {0}; int32_t s = encounter(input,&e); \
     if (s == 0) { s = rm_conjunction_##name(&e,r,&p,NULL); } const double v[] = {p.pc,p.k}; return finish(s,v,2); }
+/* All records consist solely of contiguous doubles in C declaration order. */
+#define RECORD(type, count) _Static_assert(sizeof(rm_conjunction_##type) == (count) * sizeof(double), "record layout")
+RECORD(state,6); RECORD(cov3,6); RECORD(frame,9); RECORD(vec3,3); RECORD(encounter,5);
+RECORD(pair,2); RECORD(pc_max,2); RECORD(approach,3);
+#define OUTPUT(type, count) rm_conjunction_##type p = {0}; double v[count] = {0}
+#define RETURN_RECORD(count) memcpy(v,&p,sizeof p); return finish(s,v,count)
+#define SCALAR(name, signature, ...) \
+XLL_EXPORT XLOPER12 *xll_##name signature; \
+XLOPER12 *xll_##name signature { double v = 0; int32_t s = rm_conjunction_##name(__VA_ARGS__,&v,NULL); return finish(s,&v,1); }
+#define ONE(name) SCALAR(name,(double a),a)
+#define TWO(name) SCALAR(name,(double a,double b),a,b)
+#define THREE(name) SCALAR(name,(double a,double b,double c),a,b,c)
+#define FOUR(name) SCALAR(name,(double a,double b,double c,double d),a,b,c,d)
+#define ENCOUNTER_RESULT(name,type,count,signature,...) \
+XLL_EXPORT XLOPER12 *xll_##name signature; \
+XLOPER12 *xll_##name signature { rm_conjunction_encounter e = {0}; OUTPUT(type,count); int32_t s = encounter(input,&e); \
+    if (s == 0) { s = rm_conjunction_##name(&e,__VA_ARGS__,&p,NULL); } RETURN_RECORD(count); }
+#define PAIR(name) ENCOUNTER_RESULT(name,pair,2,(XLOPER12 *input,double r),r)
+#define DILUTION(name) ENCOUNTER_RESULT(name,pair,2,(XLOPER12 *input,double r,double k),r,k)
+#define SCALED(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *input,double r,double k); \
+XLOPER12 *xll_##name(XLOPER12 *input,double r,double k) { \
+    rm_conjunction_encounter e = {0}; double v = 0; int32_t s = encounter(input,&e); \
+    if (s == 0) { s = rm_conjunction_##name(&e,r,k,&v,NULL); } return finish(s,&v,1); }
+#define READ(input,obj,n) if (s == 0) { s = numbers((input),&(obj),(n)); }
+#define STATES(name,type,count) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b) { \
+    rm_conjunction_state s1 = {0}; rm_conjunction_state s2 = {0}; OUTPUT(type,count); int32_t s = 0; READ(a,s1,6); READ(b,s2,6); \
+    if (s == 0) { s = rm_conjunction_##name(&s1,&s2,&p,NULL); } RETURN_RECORD(count); }
+#define APPROACH(name) STATES(name,approach,3)
+#define FRAME(name) STATES(name,frame,9)
+#define RELSTATE(name) STATES(name,state,6)
+#define MISS(name) STATES(name,vec3,3)
+#define RTN(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a); \
+XLOPER12 *xll_##name(XLOPER12 *a) { \
+    rm_conjunction_state state = {0}; OUTPUT(frame,9); int32_t s = numbers(a,&state,6); \
+    if (s == 0) { s = rm_conjunction_##name(&state,&p,NULL); } RETURN_RECORD(9); }
+#define COV(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b) { \
+    rm_conjunction_state state = {0}; rm_conjunction_cov3 c = {0}; OUTPUT(cov3,6); int32_t s = 0; READ(a,state,6); READ(b,c,6); \
+    if (s == 0) { s = rm_conjunction_##name(&state,&c,&p,NULL); } RETURN_RECORD(6); }
+#define PLANE(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d) { \
+    rm_conjunction_state s1 = {0}; rm_conjunction_state s2 = {0}; rm_conjunction_cov3 c1 = {0}; rm_conjunction_cov3 c2 = {0}; OUTPUT(encounter,5); int32_t s = 0; \
+    READ(a,s1,6); READ(b,s2,6); READ(c,c1,6); READ(d,c2,6); \
+    if (s == 0) { s = rm_conjunction_##name(&s1,&s2,&c1,&c2,&p,NULL); } RETURN_RECORD(5); }
+#define ELLIPSOID(name,type,count) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c) { \
+    rm_conjunction_vec3 dr = {0}; rm_conjunction_vec3 dv = {0}; rm_conjunction_vec3 axes = {0}; type p = {0}; double v[count] = {0}; int32_t s = 0; \
+    READ(a,dr,3); READ(b,dv,3); READ(c,axes,3); \
+    if (s == 0) { s = rm_conjunction_##name(&dr,&dv,&axes,&p,NULL); } RETURN_RECORD(count); }
+#define ENTRY(name) ELLIPSOID(name,rm_conjunction_pair,2)
+#define DURATION(name) ELLIPSOID(name,double,1)
 #define UDF(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -72,6 +132,22 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
 #define TYPE_DISTANCE "QQ$"
 #define TYPE_SMALL "QQB$"
 #define TYPE_MAXIMUM "QQB$"
+#define TYPE_PAIR "QQB$"
+#define TYPE_DILUTION "QQBB$"
+#define TYPE_SCALED "QQBB$"
+#define TYPE_ONE "QB$"
+#define TYPE_TWO "QBB$"
+#define TYPE_THREE "QBBB$"
+#define TYPE_FOUR "QBBBB$"
+#define TYPE_APPROACH "QQQ$"
+#define TYPE_FRAME "QQQ$"
+#define TYPE_RELSTATE "QQQ$"
+#define TYPE_MISS "QQQ$"
+#define TYPE_RTN "QQ$"
+#define TYPE_COV "QQQ$"
+#define TYPE_PLANE "QQQQQ$"
+#define TYPE_ENTRY "QQQQ$"
+#define TYPE_DURATION "QQQQ$"
 static const struct { const char *proc, *type, *name, *args, *help; } registrations[] = {
 #define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "CONJUNCTION." #id, args, help},
 #include "udf_list.h"
