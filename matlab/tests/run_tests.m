@@ -4,9 +4,8 @@ function failures = run_tests()
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     for index = 1:numel(files)
-        item = files(index);
-        [passed, total] = test(fullfile(item.folder, item.name), 'quiet');
+        [passed, total] = test(fullfile(files(index).folder, files(index).name), 'quiet');
         failures = failures + max(1, total) - passed;
-        fprintf('%s: %d/%d passed\n', item.name, passed, total);
+        fprintf('%s: %d/%d passed\n', files(index).name, passed, total);
     end
 end
