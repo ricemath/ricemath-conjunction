@@ -47,6 +47,7 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
     for (XllSize i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
+#include "replay.c"
 int main(int argc, char **argv) {
     typedef int (*Open)(void);
     typedef XLOPER12 *(*Principal)(double, double, double);
@@ -79,6 +80,7 @@ int main(int argc, char **argv) {
     cells[2].val.num = -1; num_error(distance(&input));
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
+    check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
     (void)printf("XLL: 4 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
