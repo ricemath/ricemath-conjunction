@@ -45,7 +45,6 @@ function test_part1()
         end
     end
 end
-
 function values = from_bits(text)
     % FROM_BITS Decode native hexadecimal double words without rounding.
     % Copyright (c) 2026 Kevin J. Rice
@@ -58,6 +57,5 @@ function values = from_bits(text)
     end
     values = typecast(bits, 'double');
 end
-
 %!test
 %! test_part1();

@@ -16,9 +16,7 @@ typedef struct {
 } Binding;
 #include "ricemath_conjunction_mex_table.h"
 static void invalid(const char *reason)
-{
-    mexErrMsgIdAndTxt("ricemath:conjunction:invalid_input", "%s", reason);
-}
+{ mexErrMsgIdAndTxt("ricemath:conjunction:invalid_input", "%s", reason); }
 static mxArray *new_field(const mxArray *input, mwSize length)
 {
     const mwSize dimensions = mxGetNumberOfDimensions(input);
