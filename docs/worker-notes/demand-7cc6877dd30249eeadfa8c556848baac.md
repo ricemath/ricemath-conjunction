@@ -13,3 +13,5 @@ Full gate stopped because Staticcheck attempted to write its read-only user cach
 Verified the diff adds only .zenodo.json at the repository root, preserves CITATION.cff, and leaves the validation report under docs/. With the writable cache, Go lint passes with zero issues; race tests are running.
 Go race tests and benchmarks passed. Cross-platform Go builds are running; all task code and regression tests are written, with no pending implementation changes.
 Cross-platform Go builds remain in progress without new output or errors; waiting for the remaining gate checks.
+Gate passed Go cross builds, WebAssembly fixture replay, and all 147 Python tests, then failed in Perl checks because the file list contained a truncated filename. Investigating command resolution without changing gate steps.
+Found a launcher-provided find shim ahead of /usr/bin/find. Its compressed output corrupts the NUL-separated Perl file list. Retrying the unchanged gate with an exported find function that calls /usr/bin/find and the writable cache.
