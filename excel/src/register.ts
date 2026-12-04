@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/conjunction.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   PRINCIPAL_2D: functions.principal_2d,
   MAHALANOBIS_2D: functions.mahalanobis_2d,
@@ -41,7 +39,6 @@ export const registrations = {
   MISS_VECTOR_RTN: functions.miss_vector_rtn,
   ENCOUNTER_PLANE: functions.encounter_plane,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_conjunction_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Cannot load conjunction module: ${String(response.status)}`);
