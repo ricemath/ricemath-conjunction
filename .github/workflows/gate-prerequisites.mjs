@@ -74,6 +74,14 @@ function assertFailure(result, message, beforeCargo = false) {
   if (beforeCargo) assert.doesNotMatch(result.stdout + result.stderr, /== cargo/);
 }
 
+test('complete prerequisites reach the first build command', () => {
+  const result = runGate();
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+});
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
     assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`, true);
