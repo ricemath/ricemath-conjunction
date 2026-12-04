@@ -60,6 +60,18 @@ static mxArray *error_detail(const rm_conjunction_error_detail *detail)
     }
     return result;
 }
+static void store_output(const Binding *binding, mxArray *fields[], size_t item,
+                         const double *output)
+{
+    size_t offset = 0;
+    for (int field = 0; field < binding->fields; ++field) {
+        for (mwSize part = 0; part < binding->lengths[field]; ++part) {
+            const size_t at = item * (size_t)binding->lengths[field] + (size_t)part;
+            store(fields[field], at, output[offset]);
+            ++offset;
+        }
+    }
+}
 static mxArray *evaluate(const Binding *binding, const mxArray *args[], mxArray **error)
 {
     const bool single = mxIsSingle(args[0]);
@@ -88,14 +100,7 @@ static mxArray *evaluate(const Binding *binding, const mxArray *args[], mxArray 
             else { mxDestroyArray(fields[0]); }
             return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
-        size_t offset = 0;
-        for (int field = 0; field < binding->fields; ++field) {
-            for (mwSize part = 0; part < binding->lengths[field]; ++part) {
-                const size_t at = item * (size_t)binding->lengths[field] + (size_t)part;
-                store(fields[field], at, output[offset]);
-                ++offset;
-            }
-        }
+        store_output(binding, fields, item, output);
     }
     return binding->structured ? result : fields[0];
 }
@@ -112,6 +117,14 @@ static void validate(const Binding *binding, int nrhs, const mxArray *prhs[])
         }
     }
 }
+static mxArray *function_names(void)
+{
+    mxArray *result = mxCreateCellMatrix(sizeof(bindings) / sizeof(bindings[0]), 1);
+    for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+        mxSetCell(result, (mwIndex)i, mxCreateString(bindings[i].name));
+    }
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
@@ -120,12 +133,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("Command takes no arguments"); }
         if (strcmp(name, "version") == 0) { plhs[0] = mxCreateString(rm_conjunction_version()); }
-        else {
-            plhs[0] = mxCreateCellMatrix(sizeof(bindings) / sizeof(bindings[0]), 1);
-            for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-                mxSetCell(plhs[0], (mwIndex)i, mxCreateString(bindings[i].name));
-            }
-        }
+        else { plhs[0] = function_names(); }
         return;
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
