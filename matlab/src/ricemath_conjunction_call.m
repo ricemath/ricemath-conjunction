@@ -42,13 +42,18 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
         error('ricemath:conjunction:invalid_input', '%s', fault.message);
     end
     [result, err] = ricemath_conjunction_mex(name, parts{:});
+    err = check_error(err, nargout);
+end
+
+function err = check_error(err, outputs)
+    % CHECK_ERROR Describe C failures and throw only for the one-output form.
     if ~isempty(err)
         if strcmp(err.kind_name, 'invalid_input')
             err.message = sprintf('invalid input %s: %s', err.field, err.reason);
         else
             err.message = sprintf('%s: %s', strrep(err.kind_name, '_', ' '), err.reason);
         end
-        if nargout < 2
+        if outputs < 2
             error(['ricemath:conjunction:' err.kind_name], '%s', err.message);
         end
     end
