@@ -44,7 +44,7 @@ function test_pkg(work)
     pkg('prefix', fullfile(work, 'prefix'), fullfile(work, 'arch'));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_conjunction_mex;
     pkg('load', 'ricemath-conjunction');
     callable = which('ricemath.conjunction.normal_centred');
