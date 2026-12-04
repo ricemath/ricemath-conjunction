@@ -9,3 +9,4 @@ Strict lint is being rechecked after adding runtime coverage; metadata and manif
 Formatting and strict lint pass; added checks for scalar/matrix metadata and native error construction. Offline Microsoft documentation review remains unavailable under the provenance and network rules.
 The focused suite passes in under ten seconds with Office readiness deferred until wasm exists; generated metadata and manifest validation remain clean. Waiting for the required full gate.
 The full gate has completed compilation of its Rust test targets and is passing the fixture and property suites; no implementation changes are pending.
+Review caught resource-id matching that could include resid attributes; tightened the match and added a missing-id case before the gate reaches Excel.
