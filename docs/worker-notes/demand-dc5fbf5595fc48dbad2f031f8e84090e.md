@@ -25,3 +25,4 @@ Running Excel Node integration with the built wasm module and checking the Perl 
 - 2026-12-04T06:22:09Z launcher: no commit for 60 s; 862 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-dc5fbf5595fc48dbad2f031f8e84090e.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, excel/src/functions.html, excel/tests/addin.test.ts, excel/tools/addin.mjs, tools/gate.sh.
 All 15 Excel Node tests passed, including Office readiness and wasm replay. The Perl failure came from the environment find wrapper truncating NUL output; rerunning the unchanged gate with system tools first in PATH.
 Final gate rerun uses system find and the writable cache; all Excel integration tests already pass with the real wasm module.
+The final unchanged gate is progressing with both environment workarounds; source validation remains green and all Excel tests passed in seven seconds.
