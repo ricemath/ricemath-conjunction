@@ -176,3 +176,25 @@ fi`);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+test('XLL links the GCC runtime without requiring an extra DLL', () => {
+  const marker = 'step "XLL: cross build with -Werror"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'XLL cross-build step is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'XLL cross-build step has a following step');
+  const result = sandbox((dir) => {
+    stub(dir, 'cargo', "printf 'native-static-libs: -lkernel32\\n' >&2");
+    stub(dir, 'xll-cc', `if [[ " $* " == *' -shared '* && " $* " != *' -static-libgcc '* ]]; then
+  printf 'XLL requires an extra GCC runtime DLL\\n' >&2
+  exit 1
+fi`);
+    return spawnSync('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc
+${gate.slice(start + marker.length, end)}`], {
+      cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
