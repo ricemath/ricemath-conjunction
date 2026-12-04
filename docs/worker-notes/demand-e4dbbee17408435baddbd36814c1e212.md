@@ -7,3 +7,4 @@ Both new tests fail before implementation as expected. Added example and externa
 Built the MEX gateway. Initial example execution exposed Octave run() changing directories with relative addpath entries; use absolute paths in guide and evalc(script) in the test. Guide now covers the complete API.
 Package build/install/load/uninstall passed from temporary directories with installed-path assertions. All three miss_hit checks pass; corrected the guide version row caught by API coverage test and added direct/symlink staging rejection cases.
 Focused documentation/package tests pass, including mutated-output diagnostics and symlink rejection. Full gate is running; current early fixture, spec, rustdoc, formatting, clippy and lint checks have passed.
+Compared with the original base: corrected an extra README blank line so exactly the single requested bullet is added. Rust tests and documentation-link checks passed in the gate; waiting for remaining language checks.
