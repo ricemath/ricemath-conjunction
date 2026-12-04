@@ -120,6 +120,6 @@ await test(
       ],
       { cwd: root, encoding: "utf8", timeout: 10000 },
     );
-    assert.equal(result.status, 0, String(result.stderr));
+    assert.equal(result.status, 0, result.stderr);
   },
 );
