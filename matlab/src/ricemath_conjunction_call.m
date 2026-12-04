@@ -1,4 +1,4 @@
-function result = ricemath_conjunction_call(name, counts, varargin)
+function [result, err] = ricemath_conjunction_call(name, counts, varargin)
     % RICEMATH_CONJUNCTION_CALL Broadcast real arrays and invoke the MEX gateway.
     % Packed inputs have components in the leading dimension, then batch dimensions.
     % Copyright (c) 2026 Kevin J. Rice
@@ -41,5 +41,15 @@ function result = ricemath_conjunction_call(name, counts, varargin)
     catch fault
         error('ricemath:conjunction:invalid_input', '%s', fault.message);
     end
-    result = ricemath_conjunction_mex(name, parts{:});
+    [result, err] = ricemath_conjunction_mex(name, parts{:});
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = sprintf('invalid input %s: %s', err.field, err.reason);
+        else
+            err.message = sprintf('%s: %s', strrep(err.kind_name, '_', ' '), err.reason);
+        end
+        if nargout < 2
+            error(['ricemath:conjunction:' err.kind_name], '%s', err.message);
+        end
+    end
 end
