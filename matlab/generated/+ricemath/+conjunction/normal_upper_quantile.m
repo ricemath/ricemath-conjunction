@@ -1,0 +1,10 @@
+function result = normal_upper_quantile(varargin)
+% NORMAL_UPPER_QUANTILE normal upper quantile, dimensionless.
+%   result = ricemath.conjunction.normal_upper_quantile(q)
+%   q: real array; packed leading rows [q].
+%   Units: lengths L, times t, velocity L/t, covariance L^2; angles radians.
+%   Output: real array or struct with C field names; single inputs give single.
+%   Errors: ricemath:conjunction:<C kind name>; incompatible shapes are invalid_input.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_conjunction_call('normal_upper_quantile', [1], varargin{:});
+end
