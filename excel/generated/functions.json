@@ -1,0 +1,736 @@
+{
+  "functions": [
+    {
+      "id": "PRINCIPAL_2D",
+      "name": "PRINCIPAL_2D",
+      "description": "Return the covariance eigenvalues and major-axis angle.",
+      "parameters": [
+        {
+          "name": "sxx",
+          "description": "Variance in L^2; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sxy",
+          "description": "Covariance in L^2; finite, sxy^2 <= sxx * syy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "syy",
+          "description": "Variance in L^2; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAHALANOBIS_2D",
+      "name": "MAHALANOBIS_2D",
+      "description": "Return the Mahalanobis miss distance in standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PC_SMALL_RADIUS",
+      "name": "PC_SMALL_RADIUS",
+      "description": "Approximate collision probability for a radius small against the standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive, small against the standard deviations.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PC_MAX_SMALL_RADIUS",
+      "name": "PC_MAX_SMALL_RADIUS",
+      "description": "Maximize the small-radius probability over covariance scales k^2 C.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant, nonzero miss.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_ORIENTATION_BOUNDS",
+      "name": "PC_ORIENTATION_BOUNDS",
+      "description": "Bound small-radius probability over covariance rotations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MAX_MAJOR_AXIS",
+      "name": "PC_MAX_MAJOR_AXIS",
+      "description": "Maximize small-radius probability over the major standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MAX_ORIENTATION_SCALE",
+      "name": "PC_MAX_ORIENTATION_SCALE",
+      "description": "Maximize small-radius probability over covariance rotation and scale.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_SMALL_RADIUS_SCALED",
+      "name": "PC_SMALL_RADIUS_SCALED",
+      "description": "Approximate collision probability at covariance k^2 C.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Standard-deviation scale; dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PC_DILUTION_SCALES",
+      "name": "PC_DILUTION_SCALES",
+      "description": "Find covariance scales where small-radius probability equals the threshold.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Probability threshold; dimensionless, finite and positive, at most the maximum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_CHAN",
+      "name": "PC_CHAN",
+      "description": "Estimate collision probability with the equal-area isotropic Chan series.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_INTERVAL",
+      "name": "NORMAL_INTERVAL",
+      "description": "Return standard-normal probability between two bounds.",
+      "parameters": [
+        {
+          "name": "lo",
+          "description": "Lower standard-normal bound; dimensionless, not NaN; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "Upper standard-normal bound; dimensionless, not NaN, hi >= lo; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_CENTRED",
+      "name": "NORMAL_CENTRED",
+      "description": "Return standard-normal probability within a half width of the centre.",
+      "parameters": [
+        {
+          "name": "centre",
+          "description": "Standard-normal centre; dimensionless and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "half",
+          "description": "Standard-normal half width; dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_UPPER_TAIL",
+      "name": "NORMAL_UPPER_TAIL",
+      "description": "Return standard-normal probability above a threshold.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Standard-normal threshold; dimensionless, not NaN; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_UPPER_QUANTILE",
+      "name": "NORMAL_UPPER_QUANTILE",
+      "description": "Invert a standard-normal upper-tail probability.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Upper-tail probability; dimensionless, 0 < q < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE",
+      "name": "NORMAL_QUANTILE",
+      "description": "Invert a standard-normal cumulative probability.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Cumulative probability; dimensionless, 0 < p < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PC_FOSTER",
+      "name": "PC_FOSTER",
+      "description": "Integrate collision probability over the hard-body disk.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APSIS_GAP",
+      "name": "APSIS_GAP",
+      "description": "Return the radial gap between two elliptic orbit shells.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "First semi-major axis in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e1",
+          "description": "First eccentricity; dimensionless, finite, 0 <= e1 < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Second semi-major axis in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2",
+          "description": "Second eccentricity; dimensionless, finite, 0 <= e2 < 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENCOUNTER_DURATION",
+      "name": "ENCOUNTER_DURATION",
+      "description": "Return time inside a screening sphere along a straight relative path.",
+      "parameters": [
+        {
+          "name": "miss",
+          "description": "Miss distance in L; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Relative speed in L/t; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Screening radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ELLIPSOID_ENTRY_EXIT",
+      "name": "ELLIPSOID_ENTRY_EXIT",
+      "description": "Return ordered entry and exit times for a screening ellipsoid.",
+      "parameters": [
+        {
+          "name": "dr",
+          "description": "Relative position x, y, z in L; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv",
+          "description": "Relative velocity x, y, z in L/t; finite and nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes",
+          "description": "Ellipsoid semi-axes x, y, z in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOID_DURATION",
+      "name": "ELLIPSOID_DURATION",
+      "description": "Return time inside a screening ellipsoid along a straight relative path.",
+      "parameters": [
+        {
+          "name": "dr",
+          "description": "Relative position x, y, z in L; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv",
+          "description": "Relative velocity x, y, z in L/t; finite and nonzero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes",
+          "description": "Ellipsoid semi-axes x, y, z in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PC_EQUAL_AREA_SQUARE",
+      "name": "PC_EQUAL_AREA_SQUARE",
+      "description": "Estimate collision probability with a square of area pi r^2.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; finite, positive variances and determinant.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLOSEST_APPROACH",
+      "name": "CLOSEST_APPROACH",
+      "description": "Return closest approach for linear relative motion with distinct velocities.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_FRAME",
+      "name": "ENCOUNTER_FRAME",
+      "description": "Return encounter axes for states with distinct velocities; zero miss allowed.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RTN_FRAME",
+      "name": "RTN_FRAME",
+      "description": "Return RTN axes; position and angular momentum must be nonzero.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COV_RTN_TO_INERTIAL",
+      "name": "COV_RTN_TO_INERTIAL",
+      "description": "Rotate an RTN covariance into inertial axes; RTN frame must exist.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COV_INERTIAL_TO_RTN",
+      "name": "COV_INERTIAL_TO_RTN",
+      "description": "Rotate an inertial covariance into RTN axes; RTN frame must exist.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_PLANE_RTN",
+      "name": "ENCOUNTER_PLANE_RTN",
+      "description": "Project independent RTN covariances; RTN frames and distinct velocities required.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1_rtn",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors. On the corresponding RTN axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2_rtn",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors. On the corresponding RTN axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_STATE_RTN",
+      "name": "RELATIVE_STATE_RTN",
+      "description": "Project relative state onto object 1 RTN axes; its RTN frame must exist.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MISS_VECTOR_RTN",
+      "name": "MISS_VECTOR_RTN",
+      "description": "Project closest-approach miss onto object 1 RTN axes; distinct velocities required.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_PLANE",
+      "name": "ENCOUNTER_PLANE",
+      "description": "Project independent inertial covariances for states with distinct velocities.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; finite, same epoch and inertial axes.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
