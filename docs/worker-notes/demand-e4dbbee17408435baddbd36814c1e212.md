@@ -19,3 +19,4 @@ Exporting the gates existing -j 2 value resolves the unrelated Excel subprocess 
 Final gate MATLAB step passes all tests in 23 seconds; 5065 replay lines have zero differences. Remaining Excel and XLL checks are running.
 Wine failed because /run/user/1001 is read-only; rerunning with a temporary XDG_RUNTIME_DIR. No project code changed.
 Wine still requires the protected /run/user/1001/wine path despite temporary runtime configuration; full-gate completion is host-blocked. MATLAB documentation/package tests, lint and replay pass.
+Finished: task files total 390 lines including README; API entries and checked example remain covered. All MATLAB tests pass in 21 seconds; full gate cannot finish because Wine requires read-only /run/user/1001/wine. Launcher owns commits.
