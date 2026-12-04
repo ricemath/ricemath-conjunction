@@ -5,15 +5,13 @@
 #include <stdint.h>
 static _Thread_local XLOPER12 result, cells[3];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
-// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     ExcelCallback callback = NULL;
     _Static_assert(sizeof callback == sizeof proc, "function pointer size");
     memcpy((void *)&callback, (const void *)&proc, sizeof callback);
     return callback == NULL ? -1 : callback(fn, count, args, out);
 }
-// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
+static XLOPER12 *finish(int32_t status, const double *values, size_t count) { // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     if (status != 0) {
         int32_t kind = status & 255;
         result.xltype = xltypeErr;
@@ -67,8 +65,7 @@ XLOPER12 *xll_##name(XLOPER12 *input, double r) { \
 #include "udf_list.h"
 #undef UDF
 static XLOPER12 text(const char *s, XCHAR *buffer) {
-// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
-    size_t n = strlen(s); if (n > 255) { n = 255; }
+    size_t n = strlen(s); if (n > 255) { n = 255; } // NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
 }
