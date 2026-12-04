@@ -2,8 +2,8 @@
 
 ## Status
 
-Private, not published on Octave Forge or MATLAB File Exchange. One MEX gateway calls the C library.
-See [the C API](c-api.md) and [the Rust guide](guide/index.md) for validation and model assumptions; no orbit propagation.
+Private; not published on Octave Forge or MATLAB File Exchange. One MEX gateway calls the [C API](c-api.md).
+See the [Rust guide](guide/index.md) for validation and model assumptions; no orbit propagation.
 
 ## Build with Octave
 
@@ -15,8 +15,6 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conjunction
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_conjunction_mex.mex
 ```
-
-In Octave, from the repository root:
 
 ```octave
 addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
@@ -34,10 +32,9 @@ ricemath.conjunction.version()
 ```
 
 `build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-conjunction-0.1.0.tar.gz`.
-Output must be outside the checkout, including through symlinks; `onCleanup` removes temporary staging.
-The archive contains source wrappers, generated namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`,
-both licences and mandatory COPYING. Rebuild for each Octave MEX ABI, operating system and architecture.
-No other Octave package is required. Building does not install or publish anything.
+Output must be outside the checkout, including through symlinks; `onCleanup` removes staging. Contents: wrappers,
+namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`, and both licences.
+Mandatory COPYING combines the licences. Rebuild for each Octave ABI, operating system and architecture; no package dependencies.
 For private installation, set `pkg('prefix', prefix, arch_prefix)` and `pkg('local_list', list_file)` first.
 
 ## Build with MATLAB
@@ -49,20 +46,16 @@ mex('-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', ...
     'target/release/libricemath_conjunction_capi.a', '-ldl', '-lpthread', '-lm', ...
     '-outdir', 'target/matlab', '-output', 'ricemath_conjunction_mex');
-addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
-        fullfile(pwd(), 'target/matlab'));
-run('matlab/examples/example.m');
 ```
 
-Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary.
-The gate has no MATLAB licence. Under D54, MATLAB execution and `checkcode` are owner steps.
+Add the same paths as for Octave, then run the example. Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary.
+No MATLAB licence is available to the gate; MATLAB execution and `checkcode` are owner steps (D54).
 
 ## API
 
-Calls use `ricemath.conjunction`. Table C exports are double; calculations also have `_f32` exports.
-Any `single` numeric input selects single precision for all inputs and results, including struct fields;
-otherwise calls use double. `version` returns text. Inputs must be full real `double` or `single` arrays.
-Scalars broadcast with singleton expansion. Pack components in leading rows:
+Table C exports are double; calculations also have `_f32` exports. Any `single` input selects single for all inputs/results,
+including struct fields; otherwise calls use double. `version` returns text. Use full real `double`/`single` arrays;
+scalars broadcast with singleton expansion. Pack components in leading rows:
 
 | Input | Leading rows | Units |
 |---|---|---|
@@ -71,9 +64,8 @@ Scalars broadcast with singleton expansion. Pack components in leading rows:
 | `e` | `[xm; zm; sxx; sxz; szz]` | L, L² |
 | `dr`, `dv`, `axes` | `[x; y; z]` | L, L/t, L respectively |
 
-Batches use component-by-batch arrays, e.g. `6 x N` states. Results are arrays or scalar structs of arrays;
-frame vectors have three leading components. Use consistent L and t units, radians for angles,
-standard deviations for normal arguments; probabilities and scale factors are dimensionless.
+Batches use component-by-batch arrays, e.g. `6 x N` states; results are arrays or scalar structs of arrays.
+Frame vectors have three leading components. Use consistent L/t units, radians and normal standard deviations; Pc/scales are dimensionless.
 
 | C export (double) | MATLAB call and arguments | Result / fields |
 |---|---|---|
@@ -109,8 +101,8 @@ standard deviations for normal arguments; probabilities and scale factors are di
 | `rm_conjunction_rtn_frame` | `ricemath.conjunction.rtn_frame(s)` | struct: `x, y, z` (radial, transverse, normal vectors) |
 | `rm_conjunction_version` | `ricemath.conjunction.version()` | version string |
 
-The C helpers `rm_conjunction_error_kind` and `rm_conjunction_error_kind_name` appear in error details.
-All 30 calculations and `version` are exposed. Repack covariance result fields into the input row order.
+C helpers `rm_conjunction_error_kind`/`rm_conjunction_error_kind_name` appear in error details; all 30 calculations and `version` are exposed.
+Repack covariance result fields into the input row order.
 
 - `result = ricemath.conjunction.pc_foster(e, r)` throws on a C failure.
 - `[result, err] = ricemath.conjunction.pc_foster(e, r)` returns `err = []` on success, or `result = []` and error details.
@@ -118,22 +110,20 @@ All 30 calculations and `version` are exposed. Repack covariance result fields i
 Identifiers use prefix `ricemath:conjunction:` with `invalid_input`, `no_value`, `no_convergence`,
 `null_pointer`, `panic` or `unknown_error`. Bad types, shapes or argument counts always throw `invalid_input`,
 including with two outputs. A batched C failure discards the entire result.
-Error fields: `status`, `kind_name`, `message`, `code`, `set`, `field`, `reason`. `code` equals `status`;
-the low byte gives kind, and `floor(status / 256) - 1` gives the zero-based C argument position when present.
-`field` keeps the core name. Optional `expected`, `found`, `index` (uint64), `expected_value`, `found_value`
-appear when their C `set` bits are set. See [C error details](c-api.md#caller-owned-error-details).
-Each call owns its details; no last error is stored.
+Errors contain `status`, `kind_name`, `message`, `code`, `set`, `field`, `reason`; `code = status`. The low byte gives kind;
+`floor(status / 256) - 1` gives the zero-based C argument position when present. `field` keeps the core name.
+Optional `expected`, `found`, `index` (uint64), `expected_value`, `found_value` follow C `set` bits.
+See [C error details](c-api.md#caller-owned-error-details); no last error is stored.
 
 ## Bits
 
-The gateway preserves Rust f64/f32 result bits through the C ABI, including libm operations.
-Packing and broadcasting perform no numerical calculation on results. `test_replay.m` compares every native
-fixture result, both precisions, status codes and detail fields with the Rust-emitted stream.
+The gateway preserves Rust f64/f32 bits, including libm; packing/broadcasting perform no numerical calculation on results.
+`test_replay.m` compares every native fixture result, both precisions, status codes and details with the Rust stream.
 Example printing uses `%.12g`; it does not replace bit comparisons.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the repository root. MATLAB steps include:
+Run `tools/gate.sh` from the repository root:
 
 - `python3 -I tools/matlab/gen_mex.py --check` against the C header; never edit generated files by hand.
 - `mh_style --single matlab/`, `mh_lint --single matlab/`, `mh_metric --ci --single matlab/` with `matlab/miss_hit.cfg`.
@@ -141,21 +131,13 @@ Run `tools/gate.sh` from the repository root. MATLAB steps include:
 - MEX build and all `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`, including fixture replay, in under one minute.
 
 Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>` at smallest scope.
-The package and example need no exceptions. For direct Octave tests after the MEX build:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-conjunction-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_CONJUNCTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-`test_docs.m` checks script equality, runs it with `evalc`, reports the first differing output line,
-and checks every `--list` function. `test_pkg.m` builds, installs and calls double/single functions from
-a temporary prefix with isolated registries, then uninstalls and removes temporary files with `onCleanup`.
+`test_docs.m` checks script equality, `evalc` output (first differing line) and every `--list` function.
+`test_pkg.m` builds, installs, calls double/single functions from a temporary prefix with isolated registries,
+then uninstalls and cleans up with `onCleanup`.
 
 ## Example
 
-Run [example.m](../matlab/examples/example.m) with the source or installed package on the path. It uses km and seconds,
-five calculations from different modules, and an invalid-radius call in the two-output form.
+Run [example.m](../matlab/examples/example.m) with source or installed package paths: km/seconds, five modules and one two-output error.
 
 ```matlab
 % EXAMPLE Conjunction calls with km, seconds, and covariance in km squared.
