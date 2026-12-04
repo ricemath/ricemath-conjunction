@@ -33,5 +33,5 @@ typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 #define XLL_EXPORT __declspec(dllexport)
 XLL_EXPORT int WINAPI xlAutoOpen(void);
 XLL_EXPORT int WINAPI xlAutoClose(void);
-XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 #endif

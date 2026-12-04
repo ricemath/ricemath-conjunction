@@ -361,10 +361,7 @@ printf 'XLL cross build: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: clang-tidy and cppcheck"
 if xll_ready "C lint"; then
-  XLL_INCLUDE=$("$XLL_CC" -print-file-name=include)
-  XLL_SYSTEM=$("$XLL_CC" -print-sysroot)
-  XLL_MINGW=$("$XLL_CC" -print-file-name=include/stdio.h)
-  XLL_MINGW=$(dirname "$(realpath "$XLL_MINGW")")
+  XLL_MINGW=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
   if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW" -Icapi/include -Iexcel-xll/src; fi
   if have cppcheck; then cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
 fi
