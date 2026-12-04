@@ -198,3 +198,114 @@ ${gate.slice(start + marker.length, end)}`], {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+function releaseCheck(change = () => {}) {
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'release file check is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'release file check has a following step');
+  return sandbox((dir) => {
+    const files = {
+      citation: readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+      zenodo: JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')),
+    };
+    change(files);
+    writeFileSync(join(dir, 'CITATION.cff'), files.citation);
+    writeFileSync(join(dir, '.zenodo.json'), files.zenodoText ?? JSON.stringify(files.zenodo));
+    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, encoding: 'utf8', timeout: 3000,
+    });
+  });
+}
+
+test('release files pass with empty owner fields', () => {
+  const result = releaseCheck();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`CITATION.cff rejects filled ${field}`, () => {
+    const result = releaseCheck((files) => { files.citation += `${field}: "filled"\n`; });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`.zenodo.json rejects invalid ${field}`, () => {
+    const result = releaseCheck((files) => {
+      if (field === 'orcid') files.zenodo.creators.push({ name: 'Example', orcid: 'filled' });
+      else files.zenodo[field] = 'filled';
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+test('CITATION.cff accepts explicitly empty owner fields', () => {
+  const result = releaseCheck((files) => {
+    files.citation += 'orcid: ""\ndoi: ""\ndate-released: ""\n';
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('CITATION.cff rejects a filled author orcid', () => {
+  const result = releaseCheck((files) => {
+    files.citation = files.citation.replace('authors:\n', 'authors:\n  - orcid: "filled"\n');
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+for (const field of ['cff-version', 'title', 'license']) {
+  test(`CITATION.cff requires ${field}`, () => {
+    const result = releaseCheck((files) => {
+      files.citation = files.citation.split('\n').filter((line) => !line.startsWith(`${field}:`)).join('\n');
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+test('.zenodo.json must parse as JSON', () => {
+  const result = releaseCheck((files) => { files.zenodoText = '{'; });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+});
+
+test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /rustup override set 1\.100\.1/);
+  assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]+node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]+nice -n 10 tools\/gate\.sh/);
+  assert.equal(workflowCheck(workflow).status, 0);
+});
+
+test('CI setup installs gate prerequisites and fetches locked dependencies', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const result = sandbox((dir) => {
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/gate-setup.sh'), setup);
+    for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
+      stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
+    }
+    return spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
+      cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /apt-get install -y binutils build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64/);
+  assert.match(result.stdout, /target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/);
+  assert.match(result.stdout, /typescript@5\.9\.3/);
+  assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
+  for (const tool of ['mvdan.cc/gofumpt@v0.8.0', 'golang.org/x/tools/cmd/goimports@v0.31.0',
+    'honnef.co/go/tools/cmd/staticcheck@v0.8.2', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0']) {
+    assert.ok(result.stdout.includes(`install ${tool}`), tool);
+  }
+  for (const tool of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
+    assert.ok(result.stdout.includes(tool), tool);
+  }
+  assert.match(result.stdout, /cargo\nfetch --locked\ncargo\nfetch --locked --manifest-path capi\/Cargo.toml/);
+});
