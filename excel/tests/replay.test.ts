@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/conjunction.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { fixtures, numbers, results } from "./lib/fixtures.ts";
-
 const rows = results();
 const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
 assert.ok(wasm, "RICEMATH_CONJUNCTION_WASM must name the wasm module");
@@ -17,7 +16,6 @@ const bindings = functions as unknown as Record<
 >;
 const member = (name: string): string =>
   name.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
-
 function argumentsFor(name: string, flat: number[]): unknown[] {
   const fields: Record<string, string[]> = {
     s: ["r", "v"],
@@ -53,7 +51,6 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
   );
   return [...args, ...flat];
 }
-
 // Given a wrapper member, when coverage is checked, then its custom function must exist by name.
 await test("every f64 member has one custom function", (): void => {
   for (const key of Object.keys(module.f64).filter((key) => key !== "call")) {
@@ -62,7 +59,6 @@ await test("every f64 member has one custom function", (): void => {
   }
   assert.equal(Object.keys(bindings).length, module.functionNames.length);
 });
-
 // Given native results, when every bound R line is replayed, then bits or mapped Excel errors match.
 await test("every f64 fixture result retains native bits or mapped error", (): void => {
   const cases = fixtures();
@@ -107,9 +103,8 @@ await test("every f64 fixture result retains native bits or mapped error", (): v
   }
   assert.equal(seen.size, cases.size, "every fixture case has a native R line");
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} f64 R lines; ${unbound} unbound`);
+  console.log(`Excel replay: ${String(replayed)} f64 R lines; ${String(unbound)} unbound`);
 });
-
 // Given an absent-value field, when decoded, then no hexadecimal conversion is attempted.
 await test("none fields never parse as hexadecimal", (): void => {
   assert.deepStrictEqual(numbers("-"), []);
