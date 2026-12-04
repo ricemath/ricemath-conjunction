@@ -10,10 +10,8 @@ const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
 assert.ok(wasm, "RICEMATH_CONJUNCTION_WASM must name the wasm module");
 const module = await load(readFileSync(wasm));
 setEngine(module);
-const bindings = functions as unknown as Record<
-  string,
-  (...args: unknown[]) => number | number[][]
->;
+type Bound = (...args: unknown[]) => number | number[][];
+const bindings = functions as unknown as Record<string, Bound>;
 const member = (name: string): string =>
   name.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 function argumentsFor(name: string, flat: number[]): unknown[] {
@@ -31,12 +29,7 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
           ? ["s", "c"]
           : name.startsWith("encounter_plane")
             ? ["s", "s", "c", "c"]
-            : [
-                  "closest_approach",
-                  "encounter_frame",
-                  "relative_state_rtn",
-                  "miss_vector_rtn",
-                ].includes(name)
+            : ["closest_approach", "encounter_frame"].includes(name) || name.endsWith("_rtn")
               ? ["s", "s"]
               : name === "rtn_frame"
                 ? ["s"]
@@ -83,11 +76,8 @@ await test("every f64 fixture result retains native bits or mapped error", (): v
     const invoke = (): number | number[][] => bound(...argumentsFor(fixture.name, [...args]));
     if (Number(status) === 0) {
       const value = invoke();
-      assert.deepStrictEqual(
-        typeof value === "number" ? [value] : value.flat(),
-        numbers(output),
-        key,
-      );
+      const actual = typeof value === "number" ? [value] : value.flat();
+      assert.deepStrictEqual(actual, numbers(output), key);
     } else {
       const code = [1, 2].includes(Number(status) % 256) ? "#NUM!" : "#VALUE!";
       assert.throws(
