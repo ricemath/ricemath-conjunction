@@ -16,3 +16,5 @@ The writable cache resolved staticcheck; Go lint passed. Continuing the same gat
 Go race tests and benchmarks passed; cross builds are running. The implementation and focused regressions remain complete.
 Still waiting for the gate cross-platform builds after the cache relocation; no source or test failure has occurred.
 Go cross builds passed; the gate is building WebAssembly for native-bit replay and Excel integration.
+Wasm replay and Python tests passed. Gate stopped on a missing Perl script; investigating the checkout path while independently validating the completed Excel task.
+Running Excel Node integration with the built wasm module and checking the Perl file enumeration, since the referenced source files exist.
