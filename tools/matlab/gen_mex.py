@@ -78,7 +78,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "%   Output: real array or struct with C field names; single inputs give single.\n"
             "%   [result, err] returns C failures as details, or err = [] on success.\n"
             "%   Errors: ricemath:conjunction:<C kind name>; bad shapes are invalid_input.\n"
-            + COPYRIGHT + f"    [varargout{{1:max(1, nargout)}}] = ricemath_conjunction_call('{name}', "
+            + COPYRIGHT + "    [varargout{1:max(1, nargout)}] = "
+            f"ricemath_conjunction_call('{name}', "
             f"[{', '.join(map(str, counts))}], varargin{{:}});\nend\n"
         )
     files["+ricemath/+conjunction/version.m"] = ("function result = version()\n"
