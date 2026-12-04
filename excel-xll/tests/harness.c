@@ -43,7 +43,7 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
     if (v == NULL) { return; }
     if (n == 1) { check(v->xltype == xltypeNum && same_bits(v->val.num, expected[0])); return; }
     check(v->xltype == xltypeMulti && v->val.array.rows == 1 && v->val.array.columns == (int)n);
-    if (v->xltype != xltypeMulti || v->val.array.columns != (int)n || v->val.array.lparray == NULL) { return; }
+    if (v->xltype != xltypeMulti || v->val.array.rows != 1 || v->val.array.columns != (int)n || v->val.array.lparray == NULL) { return; }
     for (XllSize i = 0; i < n; ++i) { const XLOPER12 *cell = &v->val.array.lparray[i]; check(cell->xltype == xltypeNum && same_bits(cell->val.num, expected[i])); }
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
