@@ -174,4 +174,8 @@ with 12 significant digits through the exported UDFs, then the Excel error:
 
 <!-- expected output of the XLL harness example -->
 ```text
+NORMAL_INTERVAL(-1,1): 0.682689492137
+APSIS_GAP(10,0.1,20,0.2): 5
+PC_CHAN({1,0,1,0,1},0.5): 0.0734726020434
+PC_CHAN invalid radius: #NUM!
 ```
