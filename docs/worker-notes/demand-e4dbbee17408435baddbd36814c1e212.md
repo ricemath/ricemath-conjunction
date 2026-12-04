@@ -10,3 +10,5 @@ Focused documentation/package tests pass, including mutated-output diagnostics a
 Compared with the original base: corrected an extra README blank line so exactly the single requested bullet is added. Rust tests and documentation-link checks passed in the gate; waiting for remaining language checks.
 Full gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerunning the unchanged gate with temporary XDG/staticcheck/golangci caches; no project configuration changes.
 Scope and whitespace checks pass: only the seven task files plus required notes changed; MATLAB/package files total 224 of 400 allowed lines. Gate rerun has reached Go lint with writable caches.
+Writable-cache gate rerun passed Go lint, race tests and benchmarks; cross-platform Go builds are in progress. No further source edits are needed.
+Gate passed Go cross builds, wasm fixture replay and Python tests, then failed in the existing Perl check with a corrupted/truncated script pathname. Investigating command execution rather than changing protected gate files.
