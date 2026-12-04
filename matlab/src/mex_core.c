@@ -15,12 +15,10 @@ typedef struct {
     bool structured;
 } Binding;
 #include "ricemath_conjunction_mex_table.h"
-
 static void invalid(const char *reason)
 {
     mexErrMsgIdAndTxt("ricemath:conjunction:invalid_input", "%s", reason);
 }
-
 static mxArray *new_field(const mxArray *input, mwSize length)
 {
     const mwSize dimensions = mxGetNumberOfDimensions(input);
@@ -77,7 +75,6 @@ static mxArray *evaluate(const Binding *binding, const mxArray *args[])
     }
     return binding->structured ? result : fields[0];
 }
-
 static void validate(const Binding *binding, int nrhs, const mxArray *prhs[])
 {
     if ((size_t)nrhs != binding->inputs + 1) { invalid("Wrong input count"); }
