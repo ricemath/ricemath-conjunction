@@ -14,7 +14,9 @@ import {
 
 // Given no engine, when accessed, then initialization is required.
 await test("engine requires setEngine", (): void => {
-  assert.throws((): void => { engine(); }, /engine.*not.*set/i);
+  assert.throws((): void => {
+    engine();
+  }, /engine.*not.*set/i);
 });
 
 const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
@@ -25,7 +27,11 @@ const e: Encounter = { xm: 3, zm: 4, sxx: 4, sxz: 0.25, szz: 2 };
 
 // Given the wasm engine, when dispatched, then every result retains the wrapper bits.
 await test("four functions match f64 results bit for bit", (): void => {
-  for (const covariance of [[4, 0.25, 2], [0, 0, 0], [1, 0, 2]]) {
+  for (const covariance of [
+    [4, 0.25, 2],
+    [0, 0, 0],
+    [1, 0, 2],
+  ]) {
     const [sxx = 0, sxy = 0, syy = 0] = covariance;
     const p = module.f64.principal2d(sxx, sxy, syy);
     assert.deepStrictEqual(principal_2d(sxx, sxy, syy), [[p.var_major, p.var_minor, p.angle]]);
@@ -40,20 +46,40 @@ await test("four functions match f64 results bit for bit", (): void => {
 
 // Given invalid input or absent values, when called, then Excel receives a numeric error.
 await test("invalid input and no value map to NUM with details", (): void => {
-  assert.throws((): void => { principal_2d(-1, 0, 1); }, /#NUM!.*sxx/);
-  assert.throws((): void => { pc_small_radius(e, 0); }, /#NUM!.*r/);
-  assert.throws((): void => { pc_max_small_radius({ ...e, xm: 0, zm: 0 }, 1); }, /#NUM!.*zero miss/);
+  assert.throws((): void => {
+    principal_2d(-1, 0, 1);
+  }, /#NUM!.*sxx/);
+  assert.throws((): void => {
+    pc_small_radius(e, 0);
+  }, /#NUM!.*r/);
+  assert.throws((): void => {
+    pc_max_small_radius({ ...e, xm: 0, zm: 0 }, 1);
+  }, /#NUM!.*zero miss/);
 });
 
 // Given other failures, when called, then wrapper errors map and unrelated errors pass through.
 await test("error factory maps wrapper kinds and preserves other exceptions", (): void => {
-  const factory = (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`);
+  const factory = (code: ExcelErrorCode, message: string): Error =>
+    new Error(`${code}: ${message}`);
   setErrorFactory(factory);
   for (const status of [STATUS.NO_CONVERGENCE, STATUS.BAD_CALL, STATUS.PANIC]) {
-    assert.throws((): void => { call((): never => { throw new ConjunctionError(status, "failure", "e", "reason"); }); }, /#VALUE!.*e.*reason/);
+    assert.throws((): void => {
+      call((): never => {
+        throw new ConjunctionError(status, "failure", "e", "reason");
+      });
+    }, /#VALUE!.*e.*reason/);
   }
   const failure = new Error("unrelated");
-  assert.throws((): void => { call((): never => { throw failure; }); }, (error: unknown): boolean => error === failure);
+  assert.throws(
+    (): void => {
+      call((): never => {
+        throw failure;
+      });
+    },
+    (error: unknown): boolean => error === failure,
+  );
   setErrorFactory(factory);
-  assert.throws((): void => { pc_small_radius(e, -1); }, /#NUM!.*r/);
+  assert.throws((): void => {
+    pc_small_radius(e, -1);
+  }, /#NUM!.*r/);
 });
