@@ -10,7 +10,7 @@ function test_docs()
     marker = '<!-- expected output of matlab/examples/example.m -->';
     block = regexp(document, [marker '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(block), 'Missing expected output block');
-    output = evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))');
+    output = evalc(script);
     compare_lines(block{1}, output);
     % Given a changed output line, comparison fails with its line number.
     changed = ['changed' block{1}(find(block{1} == newline(), 1):end)];

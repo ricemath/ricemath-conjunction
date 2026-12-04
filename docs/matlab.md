@@ -23,13 +23,15 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 In Octave, still from the repository root:
 
 ```octave
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
+        fullfile(pwd(), 'target/matlab'));
 run('matlab/examples/example.m');
 addpath('matlab/pkg');
 archive = build_pkg(fullfile(tempdir(), 'conjunction-package'), ...
                     fullfile(pwd(), 'target/matlab/ricemath_conjunction_mex.mex'));
 pkg('install', '-local', archive);
-rmpath('matlab/src', 'matlab/generated', 'target/matlab');
+rmpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
+       fullfile(pwd(), 'target/matlab'));
 clear ricemath_conjunction_mex;
 pkg('load', 'ricemath-conjunction');
 ricemath.conjunction.version()
@@ -61,7 +63,8 @@ mex('-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'CFLAGS=$CFLAGS -std=c99', 'matlab/src/mex_core.c', ...
     'target/release/libricemath_conjunction_capi.a', '-ldl', '-lpthread', '-lm', ...
     '-outdir', 'target/matlab', '-output', 'ricemath_conjunction_mex');
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
+        fullfile(pwd(), 'target/matlab'));
 run('matlab/examples/example.m');
 ```
 
@@ -226,3 +229,10 @@ fprintf('error: %.12g %s %s\n', err.status, err.kind_name, err.field);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
+closest_approach: 0.033408374606 0.228275842837 14.9030198282
+pc_foster: 0.0475508946981
+pc_max_small_radius: 0.0919698602929 0.5
+normal_centred single: 0.682689487934
+apsis_gap: 770
+error: 513 invalid_input r
+```
