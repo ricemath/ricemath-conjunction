@@ -95,11 +95,8 @@ await test("build writes the runtime layout and rejects missing resources", (): 
   ]) {
     assert.ok(readFileSync(path.join(dir, "dist", file)).length);
   }
-  if (wasm)
-    assert.deepEqual(
-      readFileSync(path.join(dir, "dist/excel/src/ricemath_conjunction_wasm.wasm")),
-      readFileSync(wasm),
-    );
+  const builtWasm = path.join(dir, "dist/excel/src/ricemath_conjunction_wasm.wasm");
+  if (wasm) assert.deepEqual(readFileSync(builtWasm), readFileSync(wasm));
   else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
   edit(dir, "manifest.xml", "functions.html", "absent.html");
   assert.notEqual(run(dir, "build", "broken").status, 0);
