@@ -198,3 +198,65 @@ ${gate.slice(start + marker.length, end)}`], {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+function releaseCheck(change = () => {}) {
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'release file check is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'release file check has a following step');
+  return sandbox((dir) => {
+    const files = {
+      citation: readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+      zenodo: JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8')),
+    };
+    change(files);
+    writeFileSync(join(dir, 'CITATION.cff'), files.citation);
+    writeFileSync(join(dir, '.zenodo.json'), JSON.stringify(files.zenodo));
+    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, encoding: 'utf8', timeout: 3000,
+    });
+  });
+}
+
+test('release files pass with empty owner fields', () => {
+  const result = releaseCheck();
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`CITATION.cff rejects filled ${field}`, () => {
+    const result = releaseCheck((files) => { files.citation += `${field}: "filled"\n`; });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`.zenodo.json rejects invalid ${field}`, () => {
+    const result = releaseCheck((files) => {
+      if (field === 'orcid') files.zenodo.creators.push({ name: 'Example', orcid: 'filled' });
+      else files.zenodo[field] = 'filled';
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+  });
+}
+test('CITATION.cff accepts explicitly empty owner fields', () => {
+  const result = releaseCheck((files) => {
+    files.citation += 'orcid: ""\ndoi: ""\ndate-released: ""\n';
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]+node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]+nice -n 10 tools\/gate\.sh/);
+  assert.equal(workflowCheck(workflow).status, 0);
+});
