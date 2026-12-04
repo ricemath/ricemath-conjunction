@@ -1,4 +1,4 @@
-function result = ricemath_conjunction_call(name, counts, varargin)
+function [result, err] = ricemath_conjunction_call(name, counts, varargin)
     % RICEMATH_CONJUNCTION_CALL Broadcast real arrays and invoke the MEX gateway.
     % Packed inputs have components in the leading dimension, then batch dimensions.
     % Copyright (c) 2026 Kevin J. Rice
@@ -29,17 +29,36 @@ function result = ricemath_conjunction_call(name, counts, varargin)
     if any(cellfun(@(value) isa(value, 'single'), parts))
         precision = 'single';
     end
-    shape = zeros(size(parts{1}), precision);
-    try
-        for index = 2:numel(parts)
-            shape = bsxfun(@plus, shape, zeros(size(parts{index}), precision));
+    if all(cellfun(@isscalar, parts))
+        parts = cellfun(@(value) cast(value, precision), parts, 'UniformOutput', false);
+    else
+        shape = zeros(size(parts{1}), precision);
+        try
+            for index = 2:numel(parts)
+                shape = bsxfun(@plus, shape, zeros(size(parts{index}), precision));
+            end
+            for index = 1:numel(parts)
+                parts{index} = bsxfun(@times, cast(parts{index}, precision), ...
+                                      ones(size(shape), precision));
+            end
+        catch fault
+            error('ricemath:conjunction:invalid_input', '%s', fault.message);
         end
-        for index = 1:numel(parts)
-            parts{index} = bsxfun(@times, cast(parts{index}, precision), ...
-                                  ones(size(shape), precision));
-        end
-    catch fault
-        error('ricemath:conjunction:invalid_input', '%s', fault.message);
     end
-    result = ricemath_conjunction_mex(name, parts{:});
+    [result, err] = ricemath_conjunction_mex(name, parts{:});
+    err = check_error(err, nargout);
+end
+
+function err = check_error(err, outputs)
+    % CHECK_ERROR Describe C failures and throw only for the one-output form.
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = sprintf('invalid input %s: %s', err.field, err.reason);
+        else
+            err.message = sprintf('%s: %s', strrep(err.kind_name, '_', ' '), err.reason);
+        end
+        if outputs < 2
+            error(['ricemath:conjunction:' err.kind_name], '%s', err.message);
+        end
+    end
 end
