@@ -80,6 +80,22 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+static void input_checks(XllModule dll) {
+    typedef XLOPER12 *(*Rtn)(XLOPER12 *);
+    Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
+    memcpy((void *)&rtn,(const void *)&address,sizeof rtn); check(rtn != NULL);
+    if (rtn == NULL) { return; }
+    rm_conjunction_state state = {{1,0,0},{0,1,0}}; rm_conjunction_frame frame = {0};
+    check(rm_conjunction_rtn_frame(&state,&frame,NULL) == 0);
+    double expected[9] = {0}; memcpy(expected,&frame,sizeof frame);
+    double values[] = {1,0,0,0,1,0}; XLOPER12 cells[6] = {0}; XLOPER12 input = operand(values,6,cells);
+    input.val.array.rows = 2; input.val.array.columns = 3; same(rtn(&input),expected,9);
+    input.val.array.rows = 6; input.val.array.columns = 1; same(rtn(&input),expected,9);
+    cells[0].xltype = xltypeErr; num_error(rtn(&input)); cells[0].xltype = xltypeNum;
+    input.val.array.rows = 5; num_error(rtn(&input)); input.val.array.rows = 6;
+    input.val.array.lparray = NULL; num_error(rtn(&input));
+    const XLOPER12 *error = rtn(NULL); check(error != NULL && error->xltype == xltypeErr && error->val.err == xlerrValue);
+}
 int main(int argc, char **argv) {
     typedef int (*Open)(void);
     typedef XLOPER12 *(*Principal)(double, double, double);
@@ -112,6 +128,7 @@ int main(int argc, char **argv) {
     cells[2].val.num = -1; num_error(distance(&input));
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
+    input_checks(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
     (void)printf("XLL: 30 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
