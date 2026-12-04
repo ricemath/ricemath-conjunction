@@ -305,7 +305,7 @@ fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 mapfile -d '' -t EXCEL_FILES < <(find excel -type f \( -name '*.ts' -o -name '*.mjs' -o -name '*.js' \) -print0)
-perl -ne 'if (/eslint-disable/ && !m{// eslint-disable-next-line [@a-zA-Z0-9_/-]+(?:,\s*[@a-zA-Z0-9_/-]+)* -- \S}) { print "$ARGV:$.: invalid eslint exception\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${EXCEL_FILES[@]}"
+perl -ne 'if (/eslint-disable/ && !m{// eslint-disable-next-line [a-zA-Z0-9_/\@-]+(?:,\s*[a-zA-Z0-9_/\@-]+)* -- \S}) { print "$ARGV:$.: invalid eslint exception\n"; $bad = 1 } close ARGV if eof; END { exit($bad ? 1 : 0) }' "${EXCEL_FILES[@]}"
 if have eslint; then
   if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
