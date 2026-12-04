@@ -17,3 +17,4 @@ Perl failure traced to launcher find shim injecting truncated text into filename
 All MATLAB tests pass; replay checks 5065 lines without differences, build/tests take 26 seconds. Gate reaches unrelated Excel test with missing exported J; checking an environment-only workaround.
 Exporting the gates existing -j 2 value resolves the unrelated Excel subprocess test; all six focused Excel checks pass. Final full gate rerun underway.
 Final gate MATLAB step passes all tests in 23 seconds; 5065 replay lines have zero differences. Remaining Excel and XLL checks are running.
+Wine failed because /run/user/1001 is read-only; rerunning with a temporary XDG_RUNTIME_DIR. No project code changed.
