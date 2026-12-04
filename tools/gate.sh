@@ -24,13 +24,58 @@ require_target() {
     *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
 }
+# The toolchain file can select a compiler copy that omits a target another
+# copy of the same compiler already has. Build with that copy; a target that
+# is absent from every copy of this compiler still fails in require_target.
+select_same_compiler_with_targets() {
+  local active_installed active_hash tc_line tc other_hash other_installed target ok missing
+  active_installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  missing=0
+  for target in "$@"; do
+    case $'\n'"$active_installed"$'\n' in
+      *$'\n'"$target"$'\n'*) ;;
+      *) missing=1 ;;
+    esac
+  done
+  if [ "$missing" -eq 0 ]; then
+    return 0
+  fi
+  active_hash=$(rustc --version --verbose 2>/dev/null | sed -n 's/^commit-hash: //p' || true)
+  if [ -z "$active_hash" ]; then
+    return 0
+  fi
+  while read -r tc_line; do
+    tc=${tc_line%% *}
+    if [ -z "$tc" ]; then
+      continue
+    fi
+    other_hash=$(rustup run "$tc" rustc --version --verbose 2>/dev/null | sed -n 's/^commit-hash: //p' || true)
+    if [ "$other_hash" != "$active_hash" ]; then
+      continue
+    fi
+    other_installed=$(rustup "+$tc" target list --installed 2>/dev/null || true)
+    ok=1
+    for target in "$@"; do
+      case $'\n'"$other_installed"$'\n' in
+        *$'\n'"$target"$'\n'*) ;;
+        *) ok=0 ;;
+      esac
+    done
+    if [ "$ok" -eq 1 ]; then
+      export RUSTUP_TOOLCHAIN="$tc"
+      return 0
+    fi
+  done < <(rustup toolchain list 2>/dev/null || true)
+}
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+TARGETS=(thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu)
+select_same_compiler_with_targets "${TARGETS[@]}"
+for target in "${TARGETS[@]}"; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"

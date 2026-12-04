@@ -85,10 +85,10 @@ await test("error factory maps wrapper kinds and preserves other exceptions", ()
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelSteps = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+const excelSteps = gate.slice(gate.indexOf('step "Excel: functions.json matches the JSDoc"'));
 
-// Given missing optional tools, when Excel gate steps run, then skips preserve a clean package.
-await test("Excel gate skips missing tools without changing package files", async (): Promise<void> => {
+// Given a missing required Excel tool, when Excel gate steps run, then the gate fails and package files stay unchanged.
+await test("Excel gate fails when a required tool is missing without changing package files", async (): Promise<void> => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -111,16 +111,18 @@ await test("Excel gate skips missing tools without changing package files", asyn
       `set -euo pipefail
 J=""
 step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
+node() { :; }
+tsc() { :; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+require_tool() { fail "required tool $1 is not installed"; }
+JS_TOOLS="\${RICEMATH_JS_TOOLS:-\$HOME/.local/share/ricemath-js-tools}"
 ${excelSteps}`,
     ],
     { encoding: "utf8" },
   );
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
-  }
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: required tool eslint is not installed/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED: (?:tsc|eslint|prettier|node) is not installed|GATE GREEN/);
   assert.deepStrictEqual(await contents(), before);
 });
 
