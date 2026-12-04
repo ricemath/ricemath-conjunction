@@ -59,7 +59,7 @@ end
 
 function quoted = shell_quote(text)
     % SHELL_QUOTE Preserve literal POSIX command text in the child process.
-    quoted = ['''''' strrep(text, '''''', ''''"''"'''') ''''''];
+    quoted = ['''' strrep(text, '''', '''"''"''') ''''];
 end
 
 %!test
