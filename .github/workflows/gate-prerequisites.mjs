@@ -155,3 +155,24 @@ test('skip paths only guard repository files', () => {
     assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
   }
 });
+
+test('Go lint waits for concurrent runners and limits CPU use', () => {
+  const marker = 'step "Go: staticcheck and golangci-lint"';
+  const start = gate.indexOf(marker);
+  assert.ok(start >= 0, 'Go lint step is present');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(end > start, 'Go lint step has a following step');
+  const result = sandbox((dir) => {
+    mkdirSync(join(dir, 'go'));
+    stub(dir, 'staticcheck');
+    stub(dir, 'golangci-lint', `if [[ "$*" != 'run --allow-serial-runners -j 2 ./...' ]]; then
+  printf 'parallel golangci-lint is running\\n' >&2
+  exit 3
+fi`);
+    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') }, encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
