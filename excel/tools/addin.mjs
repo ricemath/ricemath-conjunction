@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const fail = (message) => {
@@ -69,7 +68,6 @@ function functionsJson(check) {
     fs.writeFileSync(path.join(root, "excel/generated/functions.json"), text);
   }
 }
-// Accept the manifest's XML subset, rejecting unmatched tags, attributes and entities.
 function xmlCheck(xml) {
   const stack = [];
   let roots = 0;
@@ -78,11 +76,11 @@ function xmlCheck(xml) {
   if (tokens.join("") !== clean) fail("invalid XML token");
   for (const token of tokens) {
     if (!token.startsWith("<")) {
-      if ((!stack.length && token.trim()) || /&(?!amp;|lt;|gt;|quot;|apos;)/.test(token))
+      if ((!stack.length && token.trim()) || /\]\]>|&(?!amp;|lt;|gt;|quot;|apos;)/.test(token))
         fail("invalid XML text");
       continue;
     }
-    const tag = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+="[^"<>]*")*\s*)(\/?)>$/.exec(token);
+    const tag = /^<(\/?)([A-Za-z_][\w:.-]*)((?:\s+[A-Za-z_][\w:.-]*="[^"<>]*")*\s*)(\/?)>$/.exec(token);
     if (!tag) fail("invalid XML tag");
     const [, close, name, attrs, self] = tag;
     const names = [...attrs.matchAll(/([\w:.-]+)=/g)].map((m) => m[1]);
@@ -122,6 +120,7 @@ function checkManifest() {
     if (!fs.existsSync(path.join(root, source))) fail(`missing manifest resource: ${source}`);
   }
   const ids = [...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  if (new Set(ids).size !== ids.length) fail("duplicate manifest resource id");
   for (const [, id] of xml.matchAll(/resid="([^"]+)"/g))
     if (!ids.includes(id)) fail(`missing manifest resource id: ${id}`);
 }
