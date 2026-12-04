@@ -49,7 +49,7 @@ await test("metadata drift and missing descriptions identify PRINCIPAL_2D", (): 
 await test("manifest validates namespace, resources, version and XML", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
   for (const [from, to] of [
-    [">CONJUNCTION<", ">WRONG<"],
+    ['DefaultValue="CONJUNCTION"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ["0.1.0.0", "0.2.0.0"],
     ["</ProviderName>", "</Wrong>"],
@@ -65,8 +65,6 @@ await test("registration map covers precisely the metadata", (): void => {
   const json = readFileSync(path.join(root, "excel/generated/functions.json"), "utf8");
   const source = readFileSync(path.join(root, "excel/src/register.ts"), "utf8");
   const ids = [...json.matchAll(/"id": "([A-Z_0-9]+)"/g)].map((m) => m[1]).sort();
-  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)]
-    .map((m) => m[1])
-    .sort();
+  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]).sort();
   assert.deepEqual(registered, ids);
 });

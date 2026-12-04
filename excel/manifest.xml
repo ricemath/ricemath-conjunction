@@ -24,7 +24,7 @@
             <Script><SourceLocation resid="Functions.Script" /></Script>
             <Page><SourceLocation resid="Functions.Page" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
-            <Namespace><bt:Override Locale="en-US" DefaultValue="CONJUNCTION" /></Namespace>
+            <Namespace resid="Functions.Namespace" />
           </ExtensionPoint>
         </AllFormFactors>
       </Host>
@@ -35,6 +35,7 @@
         <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
       </bt:Urls>
+      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="CONJUNCTION" /></bt:ShortStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>
