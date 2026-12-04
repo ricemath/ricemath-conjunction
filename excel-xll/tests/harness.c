@@ -5,20 +5,20 @@
 #include <string.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 static unsigned registered[4], failures, freed;
 static const char *const names[] = {"PRINCIPAL_2D", "MAHALANOBIS_2D", "PC_SMALL_RADIUS", "PC_MAX_SMALL_RADIUS"};
 static const char *const procedures[] = {"principal_2d", "mahalanobis_2d", "pc_small_radius", "pc_max_small_radius"};
 static const char *const types[] = {"QBBB$", "QQ$", "QQB$", "QQB$"};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *v, const char *s) {
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     size_t n = strlen(s);
     if (v->xltype != xltypeStr || v->val.str == NULL || v->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (XCHAR)(unsigned char)s[i]) { return 0; } }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
-int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
+__declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
@@ -50,16 +50,20 @@ static void same(const XLOPER12 *v, const double *expected, size_t n) {
 }
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 int main(int argc, char **argv) {
-    typedef int (WINAPI *Open)(void);
-    typedef XLOPER12 *(WINAPI *Principal)(double, double, double);
-    typedef XLOPER12 *(WINAPI *Distance)(XLOPER12 *);
-    typedef XLOPER12 *(WINAPI *Radius)(XLOPER12 *, double);
+    typedef int (*Open)(void);
+    typedef XLOPER12 *(*Principal)(double, double, double);
+    typedef XLOPER12 *(*Distance)(XLOPER12 *);
+    typedef XLOPER12 *(*Radius)(XLOPER12 *, double);
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     wchar_t path[1024];
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     HMODULE dll = LoadLibraryW(path);
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     if (dll == NULL) { (void)printf("XLL load failed: %lu\n", GetLastError()); return 1; }
     Open open = NULL; Principal principal = NULL; Distance distance = NULL; Radius small = NULL; Radius maximum = NULL;
-#define LOAD(var, name) do { FARPROC proc = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy((void *)&(var), (const void *)&proc, sizeof(var)); check((var) != NULL); } while (0)
+#define LOAD(var, name) do { FARPROC proc = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(proc), "function pointer size"); memcpy((void *)&(var), (const void *)&proc, sizeof(var)); check((var) != NULL); } while (0) // NOLINT(misc-include-cleaner): Win64 symbols come from the Windows umbrella header.
     LOAD(open, "xlAutoOpen"); LOAD(principal, "xll_principal_2d"); LOAD(distance, "xll_mahalanobis_2d");
     LOAD(small, "xll_pc_small_radius"); LOAD(maximum, "xll_pc_max_small_radius");
     if (open == NULL || principal == NULL || distance == NULL || small == NULL || maximum == NULL) { return 1; }
@@ -81,6 +85,7 @@ int main(int argc, char **argv) {
     cells[2].val.num = -1; num_error(distance(&input));
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
+// NOLINT(misc-include-cleaner): Win64 symbols come from the standard and Windows umbrella headers.
     check(freed > 0); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: 4 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
