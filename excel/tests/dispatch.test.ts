@@ -61,14 +61,14 @@ await test("invalid input and no value map to NUM with details", (): void => {
 // Given other failures, when called, then wrapper errors map and unrelated errors pass through.
 await test("error factory maps wrapper kinds and preserves other exceptions", (): void => {
   const factory = (code: ExcelErrorCode, message: string): Error =>
-    new Error(`${code}: ${message}`);
+    new Error(`custom ${code}: ${message}`);
   setErrorFactory(factory);
   for (const status of [STATUS.NO_CONVERGENCE, STATUS.BAD_CALL, STATUS.PANIC]) {
     assert.throws((): void => {
       call((): never => {
         throw new ConjunctionError(status, "failure", "e", "reason");
       });
-    }, /#VALUE!.*e.*reason/);
+    }, /custom #VALUE!.*e.*reason/);
   }
   const failure = new Error("unrelated");
   assert.throws(
@@ -79,10 +79,9 @@ await test("error factory maps wrapper kinds and preserves other exceptions", ()
     },
     (error: unknown): boolean => error === failure,
   );
-  setErrorFactory(factory);
   assert.throws((): void => {
     pc_small_radius(e, -1);
-  }, /#NUM!.*r/);
+  }, /custom #NUM!.*r/);
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
