@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { ConjunctionError, load, STATUS } from "../../wasm/js/conjunction.js";
@@ -82,4 +83,68 @@ await test("error factory maps wrapper kinds and preserves other exceptions", ()
   assert.throws((): void => {
     pc_small_radius(e, -1);
   }, /#NUM!.*r/);
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelSteps = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+
+// Given missing optional tools, when Excel gate steps run, then skips preserve a clean package.
+await test("Excel gate skips missing tools without changing package files", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const contents = (): Promise<Buffer[]> =>
+    Promise.all(
+      files.map((file: string): Promise<Buffer> =>
+        readFile(new URL(`../${file}`, import.meta.url)),
+      ),
+    );
+  const before = await contents();
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -euo pipefail
+step() { :; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+${excelSteps}`,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
+  }
+  assert.match(result.stdout, /GATE GREEN\n$/);
+  assert.deepStrictEqual(await contents(), before);
+});
+
+// Given a malformed lint exception, when the gate scanner runs, then it reports file and line.
+await test("Excel gate rejects lint exceptions without a rule or reason", (): void => {
+  const scanner = excelSteps
+    .split("\n")
+    .find((line: string): boolean => line.startsWith("perl -ne "));
+  assert.ok(scanner);
+  const command = scanner.replace('"${EXCEL_FILES[@]}"', "/dev/stdin");
+  const marker = "// eslint-" + "disable-next-line";
+  for (const comment of [
+    marker,
+    `${marker} some-rule`,
+    `${marker} -- reason`,
+    `${marker} some-rule -- `,
+  ]) {
+    const result = spawnSync("bash", ["-c", command], { input: `${comment}\n`, encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /\/dev\/stdin:1: invalid eslint exception/);
+  }
+  const valid = spawnSync("bash", ["-c", command], {
+    input: `${marker} some-rule -- justification\n`,
+    encoding: "utf8",
+  });
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
 });
