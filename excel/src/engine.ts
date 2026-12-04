@@ -24,7 +24,7 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof ConjunctionError)) throw error;
-    const kind = error.status % 100;
+    const kind = error.status % 256;
     const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     throw errorFactory(code, `${error.input ? `${error.input}: ` : ""}${error.reason}`);
   }
