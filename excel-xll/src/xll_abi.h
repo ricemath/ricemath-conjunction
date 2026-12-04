@@ -4,7 +4,7 @@
 #include <stddef.h> // IWYU pragma: export
 #include <stdint.h> // IWYU pragma: export
 #include <windows.h> // IWYU pragma: export
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 /* Keep platform types behind this header's loader interface. */
