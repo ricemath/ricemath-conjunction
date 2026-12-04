@@ -81,7 +81,10 @@ static void same(const XLOPER12 *v, const double *expected, XllSize n) {
 static void num_error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate builds the harness as one translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate links the harness as one translation unit.
-#include "docs.c"
+/* This implementation fragment shares the harness's static loader helpers. */
+#define XLL_DOC_TESTS "docs.c"
+#include XLL_DOC_TESTS
+#undef XLL_DOC_TESTS
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
