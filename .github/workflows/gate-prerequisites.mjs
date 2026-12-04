@@ -189,7 +189,7 @@ test('XLL links the GCC runtime without requiring an extra DLL', () => {
   printf 'XLL requires an extra GCC runtime DLL\\n' >&2
   exit 1
 fi`);
-    return spawnSync('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc
+    return spawnSync('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc; XLL_SECONDS=0
 ${gate.slice(start + marker.length, end)}`], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
       encoding: 'utf8', timeout: 3000,
