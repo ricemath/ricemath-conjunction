@@ -16,3 +16,4 @@ The launcher PATH supplies a find shim that truncates the NUL-delimited Perl fil
 With system find selected, Perl checks and all 9,074 Perl assertions pass. Gate also passed MATLAB generation, all miss_hit tools and gateway C lint; documentation test passes in the gate.
 All MATLAB tests pass in 15 seconds, including 5,065 fixture rows with equal bits and the temporary package install. Gate then hit an existing Excel harness error: its extracted shell fragment has unbound J. Investigating an environment-only workaround.
 The existing Excel test slices the gate after its J assignment, so its child shell lacks that variable. Testing export of the unchanged -j 2 value before the final gate run; no protected-path edits.
+Exporting J=-j 2 makes all six existing Excel dispatch tests pass. Final full gate is running with only environment adaptations for this sandbox (writable caches, system find, exported J).
