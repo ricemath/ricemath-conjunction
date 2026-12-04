@@ -7,8 +7,7 @@ and model assumptions; no orbit propagation.
 
 ## Build with Octave
 
-Requires Octave 8+, `mkoctfile`, a C compiler, Python 3 and Rust with offline dependencies. From the repository root, use the Linux build commands from
-`tools/gate.sh`:
+Requires Octave 8+, `mkoctfile`, C, Python 3 and offline Rust dependencies. From the root, follow `tools/gate.sh`:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conjunction-capi
@@ -31,10 +30,11 @@ pkg('load', 'ricemath-conjunction');
 ricemath.conjunction.version()
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-conjunction-0.1.0.tar.gz`. Output must be outside the checkout, including through
-symlinks; `onCleanup` removes staging. Contents: wrappers, namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`, and both licences. Mandatory COPYING
-combines the licences. Rebuild for each Octave ABI, operating system and architecture; no package dependencies. For private installation, set `pkg('prefix',
-prefix, arch_prefix)` and `pkg('local_list', list_file)` first.
+`build_pkg(out_dir, mex_file)` returns the absolute archive path `ricemath-conjunction-0.1.0.tar.gz`.
+Use an output directory outside the checkout (also through symlinks); `onCleanup` removes staging.
+Contents: wrappers, namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`, both licences and combined COPYING.
+Rebuild for each Octave ABI, operating system and architecture; no package dependencies. Nothing is published.
+Set `pkg('prefix', prefix, arch_prefix)` and `pkg('local_list', list_file)` before installing privately.
 
 ## Build with MATLAB
 
@@ -125,9 +125,8 @@ Run `tools/gate.sh` from the repository root:
 - Gateway C checks: gcc warnings as errors, clang-tidy and cppcheck when available.
 - MEX build and all `matlab/tests/test_*.m` through `matlab/tests/run_tests.m`, including fixture replay, in under one minute.
 
-Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>` at smallest scope. `test_docs.m` checks script
-equality, `evalc` output (first differing line) and every `--list` function. `test_pkg.m` builds, installs, calls double/single functions from a temporary
-prefix with isolated registries, then uninstalls and cleans up with `onCleanup`.
+Exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>` at smallest scope. `test_docs.m` checks the script, `evalc` output (first differing line) and every `--list` function.
+`test_pkg.m` builds/installs, calls double/single functions from an isolated temporary prefix, uninstalls and cleans up with `onCleanup`.
 
 ## Example
 
