@@ -26,3 +26,4 @@ Running Excel Node integration with the built wasm module and checking the Perl 
 All 15 Excel Node tests passed, including Office readiness and wasm replay. The Perl failure came from the environment find wrapper truncating NUL output; rerunning the unchanged gate with system tools first in PATH.
 Final gate rerun uses system find and the writable cache; all Excel integration tests already pass with the real wasm module.
 The final unchanged gate is progressing with both environment workarounds; source validation remains green and all Excel tests passed in seven seconds.
+System find fixed Perl enumeration; Perl checks and all 9074 tests passed. The final gate reached MATLAB and Excel.
