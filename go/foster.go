@@ -5,13 +5,13 @@ import (
 	"slices"
 )
 
-func fosterLegendre[T Float](x T) (T, T) {
+func fosterLegendre[T Float](x T) (polynomial, derivative T) {
 	previous, current := T(1), x
 	for n := 1; n < 20; n++ {
 		next := (T(T(T(2*n+1)*x)*current) - T(T(n)*previous)) / T(n+1)
 		previous, current = current, next
 	}
-	derivative := T(20) * (T(x*current) - previous) / (T(x*x) - T(1))
+	derivative = T(20) * (T(x*current) - previous) / (T(x*x) - T(1))
 	return current, derivative
 }
 
@@ -38,12 +38,12 @@ func fosterQuadrature[T Float]() ([10][2]T, error) {
 	return rule, nil
 }
 
-type fosterDisk[T Float] struct{ radius, xp, zp, s1, s2, centre T }
+type fosterDisk[T Float] struct{ radius, xp, zp, s1, s2, center T }
 
 func (d fosterDisk[T]) integrand(t T) (T, error) {
 	h := d.radius * cos(t)
 	delta := (T(d.radius*sin(t)) - d.xp) / d.s1
-	chord, err := NormalCentred(d.centre, h/d.s2)
+	chord, err := NormalCentred(d.center, h/d.s2)
 	if err != nil {
 		return 0, err
 	}
@@ -135,11 +135,11 @@ func PcFoster[T Float](e Encounter[T], r T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	centre, err := finiteValue(-miss[1] / s2)
+	center, err := finiteValue(-miss[1] / s2)
 	if err != nil {
 		return 0, err
 	}
-	disk := fosterDisk[T]{r, miss[0], miss[1], s1, s2, centre}
+	disk := fosterDisk[T]{r, miss[0], miss[1], s1, s2, center}
 	rule, err := fosterQuadrature[T]()
 	if err != nil {
 		return 0, err
