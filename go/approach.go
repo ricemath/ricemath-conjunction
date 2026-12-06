@@ -1,11 +1,11 @@
 package conjunction
 
-func approachRelative[T Float](s1, s2 State[T]) ([3]T, [3]T, T, error) {
+func approachRelative[T Float](s1, s2 State[T]) (dr, dv [3]T, speed T, err error) {
 	if err := checkStates(s1, s2); err != nil {
 		return [3]T{}, [3]T{}, 0, err
 	}
-	dr, dv := sub(s2.R, s1.R), sub(s2.V, s1.V)
-	speed, err := finiteValue(norm(dv))
+	dr, dv = sub(s2.R, s1.R), sub(s2.V, s1.V)
+	speed, err = finiteValue(norm(dv))
 	if err == nil && speed == 0 {
 		err = &NoValueError{Reason: "the relative velocity is zero"}
 	}
@@ -26,7 +26,7 @@ func fallbackX[T Float](y [3]T) [3]T {
 
 // ClosestApproach computes time=-dot(dr,unit(dv))/|dv|, miss=|dr cross unit(dv)| and speed=|dv| in t, L and L/t.
 // InvalidInputError checks finite s1 then s2; NoValueError means zero relative speed or nonfinite output.
-func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
+func ClosestApproach[T Float](s1, s2 State[T]) (Approach[T], error) {
 	dr, dv, speed, err := approachRelative(s1, s2)
 	if err != nil {
 		return Approach[T]{}, err
@@ -38,7 +38,7 @@ func ClosestApproach[T Float](s1 State[T], s2 State[T]) (Approach[T], error) {
 
 // EncounterFrame returns unit axes y=unit(dv), z=unit(dr cross y), x=y cross z for states in L and L/t.
 // At zero miss x projects the first least-aligned Cartesian axis. InvalidInputError checks s1 then s2; NoValueError means zero speed or nonfinite intermediates.
-func EncounterFrame[T Float](s1 State[T], s2 State[T]) (Frame[T], error) {
+func EncounterFrame[T Float](s1, s2 State[T]) (Frame[T], error) {
 	dr, dv, speed, err := approachRelative(s1, s2)
 	if err != nil {
 		return Frame[T]{}, err
@@ -130,7 +130,7 @@ func rotateRtn[T Float](s State[T], c Cov3[T], transpose bool) (Cov3[T], error) 
 
 // EncounterPlaneRtn rotates each RTN covariance by F^T C F, then applies EncounterPlane; states use L and L/t, covariance L^2.
 // InvalidInputError checks s1 then s2 and passes through c, c1 or c2 errors; NoValueError means undefined axes, equal velocities or nonfinite results.
-func EncounterPlaneRtn[T Float](s1 State[T], s2 State[T], c1Rtn Cov3[T], c2Rtn Cov3[T]) (Encounter[T], error) {
+func EncounterPlaneRtn[T Float](s1, s2 State[T], c1Rtn, c2Rtn Cov3[T]) (Encounter[T], error) {
 	if err := checkStates(s1, s2); err != nil {
 		return Encounter[T]{}, err
 	}
@@ -159,7 +159,7 @@ func projectRtn[T Float](f Frame[T], v [3]T) ([3]T, error) {
 
 // RelativeStateRtn projects dr and dv on object 1's epoch RTN axes in L and L/t, without rotating-frame correction; equal states are accepted.
 // InvalidInputError checks s1 then s2; NoValueError means undefined axes or nonfinite output.
-func RelativeStateRtn[T Float](s1 State[T], s2 State[T]) (State[T], error) {
+func RelativeStateRtn[T Float](s1, s2 State[T]) (State[T], error) {
 	f, err := relativeRtnFrame(s1, s2)
 	if err != nil {
 		return State[T]{}, err
@@ -177,7 +177,7 @@ func RelativeStateRtn[T Float](s1 State[T], s2 State[T]) (State[T], error) {
 
 // MissVectorRtn projects dr+t*dv at ClosestApproach time on object 1's epoch RTN axes; states use L and L/t, output L.
 // InvalidInputError checks s1 then s2; NoValueError means undefined axes, zero relative speed or nonfinite results.
-func MissVectorRtn[T Float](s1 State[T], s2 State[T]) ([3]T, error) {
+func MissVectorRtn[T Float](s1, s2 State[T]) ([3]T, error) {
 	f, err := relativeRtnFrame(s1, s2)
 	if err != nil {
 		return [3]T{}, err
