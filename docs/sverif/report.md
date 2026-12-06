@@ -124,6 +124,8 @@ F2 (grade B): the gate did not reach GATE GREEN (MATLAB test_pkg.m 0/1) with thi
 
 F1 (grade B): SKIPPED statements. Every row marked SKIPPED above could not be checked: the oracle packages (mpmath, numpy, scipy) are absent and a venv install under target/ failed (no network); upstream source was not given; the remaining statements were not reached in the session budget. No result is claimed for them.
 
+F3 (grade C, fix-1 run): tools/sverif/fresh_points.py ran with mpmath 1.3.0 and numpy 2.3.5; scipy is absent, so the script stubs scipy (route O uses mpmath only) and the tsv header says so. It wrote fresh rows for the 5 normal functions only; the other 25 functions are not yet extended (SKIPPED). `cargo test --offline --test sverif`: f32 replay passes. In f64, 6 rows of normal_upper_quantile and normal_quantile (p or q = 0.4999999, 0.5000001, 0.999999997) miss 256 eps; relative error up to 5e-9. The ignored test `d2_known_upper_quantile_near_half_f64` names them. Rows D2.1 to D2.15 stay SKIPPED for the 25 other functions.
+
 ## Tools that were missing
 
 mpmath, numpy, scipy, cargo-public-api, cargo-llvm-cov, upstream sources.
