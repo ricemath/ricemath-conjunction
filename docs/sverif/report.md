@@ -108,7 +108,7 @@ Base: e665595. Evidence is limited to what ran in this session; see the SKIPPED 
 | D7.6 | SKIPPED | not checked in this session (time and turn limit). |
 | D7.7 | SKIPPED | oracle packages mpmath, numpy, scipy absent and no network; tests/sverif/generated/fresh_points.tsv was not made. |
 | D7.8 | SKIPPED | not checked in this session (time and turn limit). |
-| D7.9 | yes | tools/gate.sh run with local tmp and cache folders, last line GATE GREEN (row run). |
+| D7.9 | no | tools/gate.sh exits 1 in this run: MATLAB test_pkg.m reports 0/1 passed; the Rust, lint, doc and other checks before it pass. No file of this row is in the MATLAB code; not fixed here. |
 
 ## Checks that ran
 
@@ -119,6 +119,8 @@ Base: e665595. Evidence is limited to what ran in this session; see the SKIPPED 
 - tests/sverif.rs reads tests/sverif/generated/fresh_points.tsv; with the file absent the two replay tests print SKIPPED and pass without a check.
 
 ## Findings
+
+F2 (grade B): the gate did not reach GATE GREEN (MATLAB test_pkg.m 0/1) with this row; the cause is outside this row.
 
 F1 (grade B): SKIPPED statements. Every row marked SKIPPED above could not be checked: the oracle packages (mpmath, numpy, scipy) are absent and a venv install under target/ failed (no network); upstream source was not given; the remaining statements were not reached in the session budget. No result is claimed for them.
 
