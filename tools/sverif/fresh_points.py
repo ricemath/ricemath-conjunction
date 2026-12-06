@@ -16,12 +16,13 @@ import numpy as np
 OracleReal: TypeAlias = Any  # Untyped arbitrary-precision values from the oracle environment.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 60
+setattr(mp.mp, "dps", 60)
 SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
+assert SPEC is not None and SPEC.loader is not None
 GEN = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GEN)
 
-TAIL_X = [-7.3, -2.71, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
+TAIL_X = [-7.3, -2.64, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
 PROB = [1e-14, 3.3e-7, 0.0173, 0.2371, 0.4999999, 0.5000001, 0.7712, 0.9871, 1 - 3e-9]
 INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.0000001)]
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1)]
