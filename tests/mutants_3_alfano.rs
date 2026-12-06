@@ -59,3 +59,27 @@ fn epsilon_ratio_boundary() {
     epsilon_threshold::<f64>();
     epsilon_threshold::<f32>();
 }
+
+fn separated_branches<T: Float>() {
+    let e = encounter::<T>();
+    let maximum = pc_max_small_radius(e, T::ONE).unwrap();
+    let threshold = maximum.pc * (T::ONE - T::EPSILON);
+    let delta = T::ONE - threshold / maximum.pc;
+    let separation = (T::TWO * delta).sqrt();
+    let [lo, hi] = pc_dilution_scales(e, T::ONE, threshold).unwrap();
+    // Reversion at the double root gives u = 1 +/- sqrt(2 delta) + O(delta).
+    // The next coefficient is 2/3, so 2 delta plus roundoff encloses both roots.
+    for (k, sign) in [(lo, T::ONE), (hi, -T::ONE)] {
+        let q = maximum.k / k;
+        let u = q * q;
+        let expected = T::ONE + sign * separation;
+        assert!((u - expected).abs() <= T::TWO * delta + T::from(8) * T::EPSILON);
+    }
+}
+
+/// Given a threshold just below the maximum, when inverted, then both branches stay separated.
+#[test]
+fn near_maximum_preserves_branch_separation() {
+    separated_branches::<f64>();
+    separated_branches::<f32>();
+}
