@@ -290,14 +290,14 @@ mod tests {
         let actual = lambert_u(ratio, log_ratio, false).unwrap();
         let (mut lo, mut hi) = (0.25_f64, 0.75_f64);
         for _ in 0..60 {
-            let mid = (lo + hi) * 0.5;
+            let mid = lo.midpoint(hi);
             if <f64 as Float>::ln(mid) + 1.0 - mid < f64::from(log_ratio) {
                 lo = mid;
             } else {
                 hi = mid;
             }
         }
-        let reference = (lo + hi) * 0.5;
+        let reference = lo.midpoint(hi);
         assert!(
             <f64 as Float>::abs(f64::from(actual) - reference)
                 < <f64 as Float>::abs(0.5 - reference)
