@@ -491,5 +491,4 @@ mod tests {
         let points = disk(1.0, 8.0, 0.0, 1.0, 1.0).break_points();
         assert!(same_bits(&points, &expected(&[0.0])));
     }
-
 }
