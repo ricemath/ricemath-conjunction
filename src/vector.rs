@@ -111,4 +111,23 @@ mod tests {
             assert_eq!(norm(a).to_bits(), expected.to_bits());
         }
     }
+
+    /// A single NaN dominates infinity even when max would discard the NaN.
+    #[test]
+    fn norm_nan_dominates_infinity_in_every_position() {
+        for a in [
+            [f64::NAN, f64::INFINITY, 0.0],
+            [f64::INFINITY, f64::NAN, 0.0],
+            [f64::INFINITY, 0.0, f64::NAN],
+        ] {
+            assert!(norm(a).is_nan());
+        }
+        for a in [
+            [f32::NAN, f32::NEG_INFINITY, 0.0],
+            [f32::NEG_INFINITY, f32::NAN, 0.0],
+            [f32::NEG_INFINITY, 0.0, f32::NAN],
+        ] {
+            assert!(norm(a).is_nan());
+        }
+    }
 }
