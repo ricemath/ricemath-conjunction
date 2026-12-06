@@ -65,7 +65,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for name, count := range map[string]int{"values.tsv": 757, "values_f32.tsv": 743} {
 		t.Run(name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("../tests/fixtures", name))
+			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
 			if err != nil {
 				t.Fatal(err)
 			}

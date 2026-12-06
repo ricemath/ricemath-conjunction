@@ -24,7 +24,7 @@ func covarianceForm[T Float](c Cov3[T], a, b [3]T) T {
 
 // EncounterPlane returns xm=miss, zm=0 and x^T(C1+C2)x, x^T(C1+C2)z, z^T(C1+C2)z using separate nine-product forms; units are L and L^2.
 // InvalidInputError checks s1, s2, c1, c2 (finite entries, nonnegative diagonal and 2x2 minors); NoValueError means zero relative speed or nonfinite output.
-func EncounterPlane[T Float](s1 State[T], s2 State[T], c1 Cov3[T], c2 Cov3[T]) (Encounter[T], error) {
+func EncounterPlane[T Float](s1, s2 State[T], c1, c2 Cov3[T]) (Encounter[T], error) {
 	if err := checkStates(s1, s2); err != nil {
 		return Encounter[T]{}, err
 	}

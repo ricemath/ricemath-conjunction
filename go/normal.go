@@ -54,9 +54,9 @@ func NormalInterval[T Float](lo, hi T) (T, error) {
 	return normalMass(lo, hi, T(lo*T(0.5))+T(hi*T(0.5)), T(hi*T(0.5))-T(lo*T(0.5)))
 }
 
-// NormalCentred returns Phi(centre+half)-Phi(centre-half), a dimensionless standard normal mass that preserves short widths. InvalidInputError checks finite centre, then finite nonnegative half; NoValueError reports nonfinite output.
-func NormalCentred[T Float](centre, half T) (T, error) {
-	if err := checkFinite("centre", centre); err != nil {
+// NormalCentred returns Phi(center+half)-Phi(center-half), a dimensionless standard normal mass that preserves short widths. InvalidInputError checks finite center, then finite nonnegative half; NoValueError reports nonfinite output.
+func NormalCentred[T Float](center, half T) (T, error) {
+	if err := checkFinite("centre", center); err != nil {
 		return 0, err
 	}
 	if err := checkNonNegative("half", half); err != nil {
@@ -65,7 +65,7 @@ func NormalCentred[T Float](centre, half T) (T, error) {
 	if half == 0 {
 		return 0, nil
 	}
-	return normalMass(centre-half, centre+half, centre, half)
+	return normalMass(center-half, center+half, center, half)
 }
 
 // NormalUpperTail returns Q(x)=erfc(x/sqrt(2))/2, a dimensionless standard normal tail, including infinite thresholds. InvalidInputError names x for NaN.
