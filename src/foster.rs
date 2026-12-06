@@ -474,7 +474,6 @@ mod tests {
     #[test]
     fn single_precision_rule_has_distinct_positive_nodes() {
         let rule = quadrature::<f32>().unwrap();
-        std::println!("RULE {:?}", rule.map(|(x,w)| (x.to_bits(),w.to_bits())));
         let mut last = 1.0_f32;
         let mut sum = 0.0_f32;
         for (node, weight) in rule {
