@@ -45,3 +45,10 @@ Verification uses cargo-mutants 27.1.0. The first broad sweep was interrupted af
 its successful baseline to keep the requested 15 sites and the gate within the
 session limit. A 15-site in-place audit exposed the signed-zero and NaN regressions;
 its surviving eighth-offset and seed mutations led to the final tests above.
+
+The final 15-site cargo-mutants run confirmed **6 caught, 9 missed**, with every
+survivor in the equivalent table above. It selected the listed locations using
+`--re`, limited workers to two, and passed `--lib` and
+`--test=mutants_4_foster_normal` as cargo arguments for both build and test phases.
+The focused run passed 29 unit tests and all three new integration tests;
+the integration test binary finished in less than 0.01 seconds.
