@@ -57,3 +57,10 @@ The second broad sweep also passed its unmutated baseline, but was interrupted
 to leave time for the project gate within the 40-minute session limit.
 The full 598-mutant sweep remains incomplete; the six/nine result above is
 for the complete requested 15-site selection.
+
+The project gate passed workspace and no_std host tests, documentation, lint and
+fixture checks, microcontroller builds, C checks, Go static analysis, race tests,
+and benchmarks. Its first attempt encountered a read-only staticcheck cache;
+a rerun with writable caches under `target/` passed that stage. The session
+cutoff interrupted the rerun during Go cross builds, before the remaining
+binding checks and `GATE GREEN`. Full gate completion remains unverified.
