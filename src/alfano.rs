@@ -281,6 +281,29 @@ mod tests {
         assert_eq!(actual.to_bits(), sum.to_bits());
     }
 
+    /// Given a half-root boundary, when choosing the residual, then f32 refinement
+    /// agrees with an independent double-precision bisection of the log equation.
+    #[test]
+    fn half_root_residual_rounding() {
+        let ratio = 0.5_f32 * <f32 as Float>::exp(0.5);
+        let log_ratio = <f32 as Float>::ln(ratio);
+        let actual = lambert_u(ratio, log_ratio, false).unwrap();
+        let (mut lo, mut hi) = (0.25_f64, 0.75_f64);
+        for _ in 0..60 {
+            let mid = (lo + hi) * 0.5;
+            if <f64 as Float>::ln(mid) + 1.0 - mid < f64::from(log_ratio) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let reference = (lo + hi) * 0.5;
+        assert!(
+            <f64 as Float>::abs(f64::from(actual) - reference)
+                < <f64 as Float>::abs(0.5 - reference)
+        );
+    }
+
     /// Given exact binary roots on both branches, inversion recovers those roots.
     #[test]
     fn binary_roots() {
