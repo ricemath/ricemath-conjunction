@@ -225,3 +225,35 @@ pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Resu
     };
     Ok([value(lo)?, value(hi)?])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::lambert_u;
+    use crate::float::Float;
+
+    fn inverse_roots<T: Float>() {
+        // Each exact binary root defines a ratio through u exp(1-u), independently of Halley.
+        for root in [
+            T::ONE / T::from(4),
+            T::HALF,
+            T::from(3) / T::from(4),
+            T::TWO,
+            T::from(4),
+            T::from(16),
+        ] {
+            let ratio = root * (T::ONE - root).exp();
+            let actual = lambert_u(ratio, ratio.ln(), root > T::ONE).unwrap();
+            assert!(
+                (actual - root).abs() <= T::from(4) * T::EPSILON * root,
+                "root={root}, actual={actual}"
+            );
+        }
+    }
+
+    /// Given exact binary roots on both branches, inversion recovers those roots.
+    #[test]
+    fn binary_roots() {
+        inverse_roots::<f64>();
+        inverse_roots::<f32>();
+    }
+}
