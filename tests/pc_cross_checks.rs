@@ -17,23 +17,29 @@ use std::time::Instant;
 fn grid<T: Float>(mut check: impl FnMut(Encounter<T>)) {
     for aspect in [1_u16, 10, 100, 10_000] {
         for rho in [-T::HALF, T::ZERO, T::HALF] {
-            for (a, b) in [
-                (T::ZERO, T::ZERO),
-                (T::ONE, T::HALF),
-                (-T::ONE, T::HALF),
-                (T::TWO, -T::HALF),
-                (T::HALF, T::ONE + T::HALF),
-            ] {
-                let major = T::from(aspect);
-                check(Encounter {
-                    xm: a * major.sqrt(),
-                    zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
-                    sxx: major,
-                    sxz: rho * major.sqrt(),
-                    szz: T::ONE,
-                });
-            }
+            grid_slice(aspect, rho, &mut check);
         }
+    }
+}
+
+// Each slice retains all five misses. Splitting only the test workload keeps
+// every original input and bound while limiting wall time under emulation.
+fn grid_slice<T: Float>(aspect: u16, rho: T, mut check: impl FnMut(Encounter<T>)) {
+    for (a, b) in [
+        (T::ZERO, T::ZERO),
+        (T::ONE, T::HALF),
+        (-T::ONE, T::HALF),
+        (T::TWO, -T::HALF),
+        (T::HALF, T::ONE + T::HALF),
+    ] {
+        let major = T::from(aspect);
+        check(Encounter {
+            xm: a * major.sqrt(),
+            zm: rho * a + (T::ONE - rho * rho).sqrt() * b,
+            sxx: major,
+            sxz: rho * major.sqrt(),
+            szz: T::ONE,
+        });
     }
 }
 
@@ -111,8 +117,8 @@ fn small_radius_limit<T: Float>() {
 
 // Given nested disks from 1e-4 to 3 minor deviations, their probability cannot
 // fall. The 256 eps relative allowance covers independent quadrature rounding.
-fn radius_monotonicity<T: Float>() {
-    grid::<T>(|e| {
+fn radius_monotonicity<T: Float>(aspect: u16, rho: T) {
+    grid_slice::<T>(aspect, rho, |e| {
         let sigma = principal_2d(e.sxx, e.sxz, e.szz).unwrap().var_minor.sqrt();
         let mut previous = T::ZERO;
         for q in radii::<T>() {
@@ -128,8 +134,8 @@ fn radius_monotonicity<T: Float>() {
 // the disk is inside the square of half side r. Equal-area half side is between.
 // Given those inclusions, both masses lie between the two product masses,
 // within 512 eps times their sum for rotation, normal mass and quadrature.
-fn square_sandwich<T: Float>() {
-    grid::<T>(|e| {
+fn square_sandwich<T: Float>(aspect: u16, rho: T) {
+    grid_slice::<T>(aspect, rho, |e| {
         let axes = principal_2d(e.sxx, e.sxz, e.szz).unwrap();
         let (cos, sin) = (axes.angle.cos(), axes.angle.sin());
         let sx = axes.var_major.sqrt();
@@ -345,6 +351,36 @@ fn timed(check: impl FnOnce()) {
     assert!(start.elapsed() < Duration::from_secs(5));
 }
 
+// Given each original aspect/correlation slice, when the property runs over
+// all misses and radii, then its numerical bounds hold within five seconds.
+macro_rules! grid_checks {
+    ($module:ident, $check:ident, $float:ty) => {
+        mod $module {
+            use super::*;
+            macro_rules! slice {
+                ($name:ident, $aspect:literal, $rho:expr) => {
+                    #[test]
+                    fn $name() {
+                        timed(|| $check::<$float>($aspect, $rho));
+                    }
+                };
+            }
+            slice!(aspect_1_negative, 1, -<$float>::HALF);
+            slice!(aspect_1_zero, 1, <$float>::ZERO);
+            slice!(aspect_1_positive, 1, <$float>::HALF);
+            slice!(aspect_10_negative, 10, -<$float>::HALF);
+            slice!(aspect_10_zero, 10, <$float>::ZERO);
+            slice!(aspect_10_positive, 10, <$float>::HALF);
+            slice!(aspect_100_negative, 100, -<$float>::HALF);
+            slice!(aspect_100_zero, 100, <$float>::ZERO);
+            slice!(aspect_100_positive, 100, <$float>::HALF);
+            slice!(aspect_10000_negative, 10_000, -<$float>::HALF);
+            slice!(aspect_10000_zero, 10_000, <$float>::ZERO);
+            slice!(aspect_10000_positive, 10_000, <$float>::HALF);
+        }
+    };
+}
+
 macro_rules! checks {
     ($module:ident, $float:ty) => {
         mod $module {
@@ -357,14 +393,8 @@ macro_rules! checks {
             fn small_radius() {
                 timed(small_radius_limit::<$float>);
             }
-            #[test]
-            fn nested_disks() {
-                timed(radius_monotonicity::<$float>);
-            }
-            #[test]
-            fn square_bounds() {
-                timed(square_sandwich::<$float>);
-            }
+            grid_checks!(nested_disks, radius_monotonicity, $float);
+            grid_checks!(square_bounds, square_sandwich, $float);
             #[test]
             fn maximum() {
                 timed(maximum_envelope::<$float>);
