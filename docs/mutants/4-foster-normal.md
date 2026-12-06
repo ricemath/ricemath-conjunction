@@ -52,3 +52,8 @@ survivor in the equivalent table above. It selected the listed locations using
 `--test=mutants_4_foster_normal` as cargo arguments for both build and test phases.
 The focused run passed 29 unit tests and all three new integration tests;
 the integration test binary finished in less than 0.01 seconds.
+
+The second broad sweep also passed its unmutated baseline, but was interrupted
+to leave time for the project gate within the 40-minute session limit.
+The full 598-mutant sweep remains incomplete; the six/nine result above is
+for the complete requested 15-site selection.
