@@ -91,7 +91,7 @@ pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
     let xp = e.xm * cos_a + e.zm * sin_a;
     let zp = -e.xm * sin_a + e.zm * cos_a;
     let a = r * T::PI.sqrt() * T::HALF;
-    let on_major = normal_centred( /* ~ changed by cargo-mutants ~ */xp / s1, a / s1)?;
+    let on_major = normal_centred(-xp / s1, a / s1)?;
     let on_minor = normal_centred(-zp / s2, a / s2)?;
     value(on_major * on_minor)
 }
