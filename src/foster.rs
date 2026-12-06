@@ -492,4 +492,15 @@ mod tests {
         assert!(same_bits(&points, &expected(&[0.0])));
     }
 
+    #[test]
+    fn audit_isotropic_bits() {
+        for numerator in 1_u16..=128 {
+            let r = f64::from(numerator) / 32.0;
+            let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+            let got = pc_foster(e, r).unwrap();
+            let want = -libm::expm1(-r * r / 2.0);
+            std::println!("CASE {} {} {}", numerator, got.to_bits(), want.to_bits());
+        }
+    }
+
 }
