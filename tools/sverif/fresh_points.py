@@ -16,7 +16,7 @@ import numpy as np
 OracleReal: TypeAlias = Any  # Untyped arbitrary-precision values from the oracle environment.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 mp = importlib.import_module("mpmath")
-setattr(mp.mp, "dps", 60)
+mp.mp.dps = 60
 SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
 assert SPEC is not None and SPEC.loader is not None
 GEN = importlib.util.module_from_spec(SPEC)
