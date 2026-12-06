@@ -3,7 +3,7 @@ package conjunction
 import "math"
 
 // PcEqualAreaSquare multiplies normal masses over a principal-axis square of side r*sqrt(pi); Pc is dimensionless, lengths L, covariance L^2.
-// InvalidInputError checks encounter, then r>0, then standardized centre/half; NoValueError means zero minor deviation or a nonfinite result.
+// InvalidInputError checks encounter, then r>0, then standardized center/half; NoValueError means zero minor deviation or a nonfinite result.
 func PcEqualAreaSquare[T Float](e Encounter[T], r T) (T, error) {
 	if err := checkEncounter(&e); err != nil {
 		return 0, err
