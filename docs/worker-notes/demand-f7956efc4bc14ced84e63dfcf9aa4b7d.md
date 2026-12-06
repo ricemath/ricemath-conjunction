@@ -2,3 +2,5 @@ I will derive independent release definitions of done from PLAN.md, specs, prove
 I will avoid implementation bodies, test sources, and oracle sources so they cannot shape the criteria.
 I will write docs/sverif/dod.md, check its structure, and run the required local-cache gate.
 The session requires this worker note in addition to the task document.
+Read scope, provenance, and all 15 specs; extensions beyond the original scope must be included without inspecting implementation or tests.
+Public inventory found 30 spec functions, C and wasm dispatch, pure Go and partial cgo surfaces; drafting document now. Disclosed accidental codegraph output and test declaration exposure; these do not supply criteria.
