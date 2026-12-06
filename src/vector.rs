@@ -90,4 +90,18 @@ mod tests {
         assert!(norm([f64::NAN, 1.0, f64::INFINITY]).is_nan());
         assert!(norm([1.0_f64, f64::NEG_INFINITY, 0.0]).is_infinite());
     }
+
+    /// Zero and infinity must return before division by the largest component.
+    #[test]
+    fn norm_zero_and_infinity_preserve_bits() {
+        for a in [[0.0_f64, -0.0, 0.0], [f64::INFINITY, 1.0, 0.0]] {
+            let expected = if a[0].is_infinite() { f64::INFINITY } else { 0.0 };
+            assert_eq!(norm(a).to_bits(), expected.to_bits());
+        }
+        for a in [[-0.0_f32, 0.0, -0.0], [1.0, 0.0, f32::NEG_INFINITY]] {
+            let expected = if a[2].is_infinite() { f32::INFINITY } else { 0.0 };
+            assert_eq!(norm(a).to_bits(), expected.to_bits());
+        }
+    }
+
 }
