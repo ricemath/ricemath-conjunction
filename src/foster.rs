@@ -174,7 +174,7 @@ impl<T: Float> Disk<T> {
             let magnitude = T::from(j.unsigned_abs());
             let offset = if j < 0 { -magnitude } else { magnitude };
             let x = (self.xp + offset * self.s1) / self.radius;
-            if x > -T::ONE && x <= /* ~ changed by cargo-mutants ~ */ T::ONE {
+            if x > -T::ONE && x < T::ONE {
                 if let Some(slot) = slots.next() {
                     *slot = x.asin();
                 }
@@ -273,7 +273,7 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     let (c, s) = (p.angle.cos(), p.angle.sin());
     let xp = value(e.xm * c + e.zm * s)?;
     let zp = value(-e.xm * s + e.zm * c)?;
-    let centre = value(-zp / s2)?;
+    let centre = value( /* ~ changed by cargo-mutants ~ */zp / s2)?;
     let max_half = r / s2;
     let chord_series = if max_half * T::from(8) <= T::ONE && centre.abs() * max_half <= T::ONE {
         Some(ChordSeries::new(centre))
