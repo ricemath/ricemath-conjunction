@@ -77,7 +77,10 @@ func evaluate(f any, a []float64, field string) (float64, error) {
 	}
 	result := fn.Call(args)
 	if !result[1].IsNil() {
-		err, _ := result[1].Interface().(error)
+		err, ok := result[1].Interface().(error)
+		if !ok {
+			panic("unexpected non-error result")
+		}
 		return 0, err
 	}
 	v := result[0]
