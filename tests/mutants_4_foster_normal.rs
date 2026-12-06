@@ -37,3 +37,22 @@ fn zero_covariance_has_exact_zero_axes() {
     assert_eq!(axes.var_minor.to_bits(), 0.0_f32.to_bits());
     assert_eq!(axes.angle.to_bits(), 0.0_f32.to_bits());
 }
+
+/// A centred isotropic Gaussian has radial mass `1 - exp(-r²/2)`.
+#[test]
+fn isotropic_disk_matches_closed_form_within_two_ulps() {
+    use ricemath_conjunction::{Encounter, pc_foster};
+
+    let e = Encounter {
+        xm: 0.0_f64,
+        zm: 0.0,
+        sxx: 1.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
+    for r in [17.0 / 8.0, 11.0 / 4.0] {
+        let expected = -libm::expm1(-r * r / 2.0);
+        let actual = pc_foster(e, r).unwrap();
+        assert!(actual.to_bits().abs_diff(expected.to_bits()) <= 2, "r={r}");
+    }
+}
