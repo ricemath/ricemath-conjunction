@@ -23,7 +23,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> usize {
         return 0;
     };
     let mut n = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("type")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
+    {
         let c: Vec<_> = line.split('\t').collect();
         if c[0] != tag {
             continue;
@@ -59,14 +62,35 @@ fn d1_normal_signatures_both_types() {
 #[test]
 fn d3_normal_error_variants() {
     for q in [0.0_f64, 1.0, -0.5, 2.0, f64::NAN] {
-        assert!(matches!(normal_upper_quantile(q), Err(Error::InvalidInput { name: "q", .. })));
-        assert!(matches!(normal_quantile(q), Err(Error::InvalidInput { name: "p", .. })));
+        assert!(matches!(
+            normal_upper_quantile(q),
+            Err(Error::InvalidInput { name: "q", .. })
+        ));
+        assert!(matches!(
+            normal_quantile(q),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
     }
-    assert!(matches!(normal_upper_tail(f64::NAN), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(normal_interval(1.0_f64, 0.0), Err(Error::InvalidInput { name: "hi", .. })));
-    assert!(matches!(normal_interval(f64::NAN, 0.0_f64), Err(Error::InvalidInput { name: "lo", .. })));
-    assert!(matches!(normal_centred(0.0_f64, -1.0), Err(Error::InvalidInput { name: "half", .. })));
-    assert!(matches!(normal_centred(f64::INFINITY, 1.0_f64), Err(Error::InvalidInput { name: "centre", .. })));
+    assert!(matches!(
+        normal_upper_tail(f64::NAN),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        normal_interval(1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "hi", .. })
+    ));
+    assert!(matches!(
+        normal_interval(f64::NAN, 0.0_f64),
+        Err(Error::InvalidInput { name: "lo", .. })
+    ));
+    assert!(matches!(
+        normal_centred(0.0_f64, -1.0),
+        Err(Error::InvalidInput { name: "half", .. })
+    ));
+    assert!(matches!(
+        normal_centred(f64::INFINITY, 1.0_f64),
+        Err(Error::InvalidInput { name: "centre", .. })
+    ));
 }
 
 #[test]
