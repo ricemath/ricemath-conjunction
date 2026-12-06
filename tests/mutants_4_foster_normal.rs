@@ -1,5 +1,6 @@
 //! Boundary properties for the Foster, normal and covariance mutation audit.
-use ricemath_conjunction::{normal_upper_quantile, normal_upper_tail, principal_2d};
+use ricemath_conjunction::normal::{normal_upper_quantile, normal_upper_tail};
+use ricemath_conjunction::principal_2d;
 
 /// Given a quarter tail or an adjacent float, inversion preserves tail symmetry.
 #[test]
