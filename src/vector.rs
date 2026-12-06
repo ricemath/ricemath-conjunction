@@ -45,7 +45,7 @@ pub(crate) fn cross<T: Float>(a: [T; 3], b: [T; 3]) -> [T; 3] {
 pub(crate) fn norm<T: Float>(a: [T; 3]) -> T {
     let [ax, ay, az] = a;
     let m = ax.abs().max(ay.abs()).max(az.abs());
-    if ax.is_nan() || ay.is_nan() && /* ~ changed by cargo-mutants ~ */ az.is_nan() {
+    if ax.is_nan() || ay.is_nan() || az.is_nan() {
         return T::NAN;
     }
     if m == T::ZERO || !m.is_finite() {
