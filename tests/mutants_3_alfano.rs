@@ -83,3 +83,11 @@ fn near_maximum_preserves_branch_separation() {
     separated_branches::<f64>();
     separated_branches::<f32>();
 }
+
+// Reuse the existing API regressions so one integration binary covers Alfano mutations.
+#[path = "pc_dilution.rs"]
+mod dilution_regressions;
+#[path = "alfano.rs"]
+mod maximum_regressions;
+#[path = "pc_shape.rs"]
+mod shape_regressions;
