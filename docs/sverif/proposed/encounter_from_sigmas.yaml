@@ -1,0 +1,31 @@
+# Draft only: not registered in spec/ and not an implementation claim.
+# Approve representability and named-error policy; measure fixture bounds in a generator row. No new dependency or lint checker.
+name: encounter_from_sigmas
+module: gauss2
+status: proposed
+row: PROPOSED-ENCOUNTER-FROM-SIGMAS
+functions: [encounter_from_sigmas]
+signatures: |
+  pub fn encounter_from_sigmas<T: Float>(xm: T, zm: T, sx: T, sz: T, rho: T) -> Result<Encounter<T>, Error>
+summary: "Encounter input adapter from standard deviations and correlation, E1."
+fixture: "pending generator authorization; proposed tests/data/encounter_from_sigmas.tsv and encounter_from_sigmas_f32.tsv"
+formula: "sxx = sx^2; sxz = rho sx sz; szz = sz^2; retain xm and zm. Use scaled products to detect representability loss."
+range_note: "Validate xm, zm finite, then sx and sz finite positive, then rho finite strictly between -1 and 1. InvalidInput names the first invalid argument. NoValue if covariance fields overflow, positive variances underflow to zero, or rounding makes determinant nonpositive. No silent regularization."
+citations:
+  - source: "Repository mathematical relations in PLAN.md and spec/; new draft derivation, no external text read; see docs/sverif/expansion.md source key R"
+    locator: missing
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; reference calls planned, documentation/licence texts unavailable"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath covariance products; S independent density/Mahalanobis reconstruction; generate separately rounded f32/f64 inputs, condition scales and field error rows. Agree per-row bounds from independent condition measurements before implementation; no typed fixture values."
+    test: tests/encounter_from_sigmas.rs
+  - route: X
+    what: "numpy float64 covariance determinant and solve, independent of the Rust adapter. Coarse comparison only; X cancellation never relaxes O."
+    test: tests/encounter_from_sigmas.rs
+  - route: P
+    what: "Given valid sigma/rho inputs, when converted, then all fields reconstruct covariance and unit changes preserve correlation; Given invalid/nonrepresentable inputs, when converted, then named errors follow the range policy. Scenario covariance_and_errors. Cover f32 and f64, one varied invalid argument at a time and multiple-invalid precedence. Every new test under one minute; no whole-board reads or Petri changes."
+    test: tests/encounter_from_sigmas.rs
+types: [f32, f64]

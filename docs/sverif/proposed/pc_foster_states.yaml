@@ -1,0 +1,31 @@
+# Draft only: not registered in spec/ and not an implementation claim.
+# Owner authorization needed for cross-module integration: function-row isolation otherwise forbids calling encounter from foster. Keep validators consistent without changing protected seed helpers; separate generator and binding rows.
+name: pc_foster_states
+module: foster
+status: proposed
+row: PROPOSED-PC-FOSTER-STATES
+functions: [pc_foster_states]
+signatures: |
+  pub fn pc_foster_states<T: Float>(s1: State<T>, s2: State<T>, c1: Cov3<T>, c2: Cov3<T>, r: T) -> Result<T, Error>
+summary: "Inertial-state/covariance convenience form of the two-dimensional disk Pc, E4."
+fixture: "pending generator authorization; proposed tests/data/pc_foster_states.tsv and pc_foster_states_f32.tsv"
+formula: "Project C1+C2 onto the C6 encounter frame and integrate the bivariate Gaussian over the radius-r disk. Production composition target is encounter_plane then pc_foster; oracle must derive projection independently."
+range_note: "Validate finite s1 then s2, then c1 then c2 with encounter_plane covariance rules, then finite positive r, before geometry/integration. Preserve argument names and existing covariance field policy. Equal velocities or nonrepresentable intermediate geometry gives NoValue; disk integration limit gives NoConvergence. No propagation or cross-covariance implied."
+citations:
+  - source: "Repository mathematical relations in PLAN.md and spec/; new draft derivation, no external text read; see docs/sverif/expansion.md source key R"
+    locator: missing
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; reference calls planned, documentation/licence texts unavailable"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath direct matrix projection and disk quadrature; S Gram-Schmidt projection plus conditional integral; generated f32/f64 cases include zero miss, thin covariance, invalid input order and equal velocities. Agree per-row bounds from independent condition measurements before implementation; no typed fixture values."
+    test: tests/pc_foster_states.rs
+  - route: X
+    what: "numpy float64 independent projection plus scipy.integrate.quad of the conditional disk density. Coarse comparison only; X cancellation never relaxes O."
+    test: tests/pc_foster_states.rs
+  - route: P
+    what: "Given states/covariances, when evaluated, then independent O/X agrees; swapping objects, rigid rotations and unit changes preserve Pc within conditioned bounds. Given multiple invalid inputs, when evaluated, then argument order wins. Scenario states_and_errors; scalar composition agreement is secondary only. Cover f32 and f64, one varied invalid argument at a time and multiple-invalid precedence. Every new test under one minute; no whole-board reads or Petri changes."
+    test: tests/pc_foster_states.rs
+types: [f32, f64]
