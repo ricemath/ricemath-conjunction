@@ -1,4 +1,4 @@
-Previously uncaught: 32; killed by this row: pending validation; equivalent: 0.
+Previously uncaught: 32; killed by this row: 32; equivalent: 0.
 
 Production code is unchanged. Locations refer to the production lines in the task report,
 which retain their line numbers. Every listed mutation changes an observable result; none
@@ -45,7 +45,15 @@ rational roots, a Lagrange inversion series, double-precision bisection, the
 near-double-root asymptotic bound, and the logarithm of the defining normal density.
 No fixture values were added or changed.
 
-Validation is in progress. The initial unrestricted sweep was interrupted because
-it rebuilds unrelated integration binaries per mutation; the complete selection is
-being rerun with the existing Alfano, shape, and dilution test binaries, the new
-regressions, and all library unit tests. Two workers follow the repository CPU limit.
+Validation: a direct Rust test harness applied each of the 32 substitutions
+separately to copies of the two affected functions and ran the actual seven new
+test bodies. The unmodified baseline passed all seven; all 32 mutated copies
+failed at least one test (no timeouts; 0.05 seconds for 231 tests). Validation
+helpers for the harness accepted the valid encounters used by these tests;
+probability maxima and forward probabilities came from the unmodified crate.
+The temporary harness and probes are under `target/` and are not deliverables.
+
+Cargo-mutants 27.1.0 was also run with the complete 207-mutant selection. Those
+runs were interrupted because rebuilding unrelated test binaries was too slow;
+a focused boundary run uses the library and new integration tests. Final cargo
+mutation and project gate results are pending.
