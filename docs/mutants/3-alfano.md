@@ -70,3 +70,7 @@ underflow independently. For the identity covariance, miss `(1, 0)`, radius
 returns zero although the log density is finite and agrees with the threshold.
 `underflowed_ratio_preserves_finite_endpoints` therefore checks the defining
 density in log space rather than calling that forward function at this endpoint.
+
+The initial unrestricted cargo-mutants attempt reported one timeout outside the
+historical set: `src/alfano.rs:51:44`, deleting the minus in `pc_at`. It exceeded
+the auto-selected 20-second test timeout and is not classified as equivalent.
