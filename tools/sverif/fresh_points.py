@@ -15,6 +15,20 @@ import numpy as np
 
 OracleReal: TypeAlias = Any  # Untyped arbitrary-precision values from the oracle environment.
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+try:
+    importlib.import_module("scipy.special")
+    SCIPY = "present"
+except ModuleNotFoundError:
+    # Route O uses mpmath only; scipy is imported by the generator for route X and a version text.
+    # The stubs let route O run where scipy is absent. The file header records this.
+    import sys
+    import types
+
+    for _n in ("scipy", "scipy.special", "scipy.integrate", "scipy.stats"):
+        _m = types.ModuleType(_n)
+        _m.__version__ = "absent"  # type: ignore[attr-defined]
+        sys.modules[_n] = _m
+    SCIPY = "absent (route O only)"
 mp = importlib.import_module("mpmath")
 mp.mp.dps = 60
 SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
@@ -72,7 +86,7 @@ def main() -> None:
     args = parser.parse_args()
     seen = fixture_inputs()
     upstream = "none" if args.upstream_src is None else "given"
-    head = f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__}"
+    head = f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} scipy {SCIPY}"
     lines = [f"{head} upstream {upstream}", "type\tfunction\targs\toracle\tupstream"]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in cases():
