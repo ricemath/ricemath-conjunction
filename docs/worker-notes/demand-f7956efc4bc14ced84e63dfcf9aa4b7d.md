@@ -15,3 +15,4 @@ Gate continues through binding validation; no failure reported. Criteria remain 
 Gate continues through binding validation; no failure reported. Criteria remain complete; waiting for final gate status.
 Gate continues through binding validation; no failure reported. Criteria remain complete; waiting for final gate status.
 Gate continues through binding validation; no failure reported. Criteria remain complete; waiting for final gate status.
+Gate exited 2 at the Perl syntax check after Rust, C, Go, wasm (5065 equal-bit fixture rows) and Python (147 tests) passed. Investigating the exact gate invocation only; no out-of-scope fix is authorized.
