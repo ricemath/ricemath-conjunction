@@ -57,3 +57,11 @@ Cargo-mutants 27.1.0 was also run with the complete 207-mutant selection. Those
 runs were interrupted because rebuilding unrelated test binaries was too slow;
 a focused boundary run uses the library and new integration tests. Final cargo
 mutation and project gate results are pending.
+
+Existing correctness finding (unchanged in this tests-only row):
+`pc_small_radius_scaled` multiplies a large prefactor by an exponential that can
+underflow independently. For the identity covariance, miss `(1, 0)`, radius
+`1e150`, and the low dilution endpoint at threshold `1e-100`, the forward call
+returns zero although the log density is finite and agrees with the threshold.
+`underflowed_ratio_preserves_finite_endpoints` therefore checks the defining
+density in log space rather than calling that forward function at this endpoint.
