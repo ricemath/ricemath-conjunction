@@ -180,9 +180,9 @@ func NormalInterval(lo, hi float64) (float64, error) {
 }
 
 // NormalCentred returns the Rust centered normal mass through the C library.
-func NormalCentred(centre, half float64) (float64, error) {
+func NormalCentred(center, half float64) (float64, error) {
 	out, err := invoke(func(out *C.double, detail *C.rm_conjunction_error_detail) C.int32_t {
-		return C.rm_conjunction_normal_centred(C.double(centre), C.double(half), out, detail)
+		return C.rm_conjunction_normal_centerd(C.double(center), C.double(half), out, detail)
 	})
 	return float64(out), err
 }
@@ -347,9 +347,9 @@ func NormalIntervalF32(lo, hi float32) (float32, error) {
 }
 
 // NormalCentredF32 returns the Rust centered normal mass through the C library.
-func NormalCentredF32(centre, half float32) (float32, error) {
+func NormalCentredF32(center, half float32) (float32, error) {
 	out, err := invoke(func(out *C.float, detail *C.rm_conjunction_error_detail) C.int32_t {
-		return C.rm_conjunction_normal_centred_f32(C.float(centre), C.float(half), out, detail)
+		return C.rm_conjunction_normal_centerd_f32(C.float(center), C.float(half), out, detail)
 	})
 	return float32(out), err
 }
