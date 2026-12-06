@@ -7,3 +7,4 @@ The gate passed clippy, lint-standard checks and self-test, fixture integrity, C
 - 2026-12-06T16:22:56Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-ffe8ed4eaf4144f6b9f986ceae9f06f2.md, go/square.go.
 All Go packages passed after the C build. Rust workspace tests, no_std tests, documentation checks, and the microcontroller build have passed; the gate continues through binding and platform validation.
 The gate stopped at staticcheck because its default cache is read-only. Rerun the unchanged gate with process-only XDG/staticcheck/golangci cache paths under target/; no repository configuration is changed.
+Final: the gate retry failed with ENOSPC in a prerequisite test. All Go packages passed; the comment-only fix is complete and the types-test finding was already absent. Full GATE GREEN remains unverified due to the environment; no unrelated source or configuration was changed.
