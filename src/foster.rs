@@ -172,8 +172,8 @@ impl<T: Float> Disk<T> {
         }
         for j in [-8_i16, -4, -2, -1, 0, 1, 2, 4, 8] {
             let magnitude = T::from(j.unsigned_abs());
-            let offset = if j > /* ~ changed by cargo-mutants ~ */ 0 { -magnitude } else { magnitude };
-            let x = (self.xp + offset * self.s1) / self.radius;
+            let offset = if j < 0 { -magnitude } else { magnitude };
+            let x = (self.xp - /* ~ changed by cargo-mutants ~ */ offset * self.s1) / self.radius;
             if x > -T::ONE && x < T::ONE {
                 if let Some(slot) = slots.next() {
                     *slot = x.asin();
