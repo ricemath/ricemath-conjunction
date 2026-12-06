@@ -7,3 +7,4 @@ Public inventory found 30 spec functions, C and wasm dispatch, pure Go and parti
 - 2026-12-06T20:29:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-f7956efc4bc14ced84e63dfcf9aa4b7d.md.
 - 2026-12-06T20:30:58Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-f7956efc4bc14ced84e63dfcf9aa4b7d.md.
 Drafted D1-D4 criteria covering all 30 functions and shared API, using spec formulas and independent checks; finishing binding/docs/evidence criteria before gate.
+Completed 105 unique criteria in 117 lines across D1-D7; structure checks passed and required local-cache gate is running. Only the task document and mandatory worker note are intended changes.
