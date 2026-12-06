@@ -33,6 +33,8 @@ Source/licence key (every table row references a key):
 
 Signatures are Rust sketches: `T: Float`, `State`, `Cov3`, `Encounter`, `Error` are existing
 crate types; sketches omit `pub` and the generic bound to keep the table readable.
+PLAN C2 units apply: one length L and time t, covariance L^2, speed L/t,
+angles in radians and probabilities/correlation dimensionless. Inputs share an epoch/frame.
 Each core estimate counts medium rows including spec, independent oracle/generator work,
 generated fixtures and tests: normally one generator row plus one implementation row.
 A trivial adapter can share a generator row with other adapters, hence **1–2m**.
