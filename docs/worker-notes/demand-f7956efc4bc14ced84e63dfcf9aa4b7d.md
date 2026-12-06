@@ -16,3 +16,4 @@ Gate continues through binding validation; no failure reported. Criteria remain 
 Gate continues through binding validation; no failure reported. Criteria remain complete; waiting for final gate status.
 Gate continues through binding validation; no failure reported. Criteria remain complete; waiting for final gate status.
 Gate exited 2 at the Perl syntax check after Rust, C, Go, wasm (5065 equal-bit fixture rows) and Python (147 tests) passed. Investigating the exact gate invocation only; no out-of-scope fix is authorized.
+Final: docs/sverif/dod.md is complete with 105 criteria and input-limit disclosures; structural/name/diff checks passed. Required gate exited 2 because Perl could not open a discovered script filename; GATE GREEN was not reached. No source, fixture, gate, dependency or service changes were made; only the document and mandatory worker note differ from the base.
