@@ -31,12 +31,12 @@ func replay[T Float](t replayTB, function string, f func(string, string, []T) (T
 	return report
 }
 
-func replayRows[T Float](function string, f func(string, string, []T) (T, error)) (replayReport, string) {
+func replayRows[T Float](function string, f func(string, string, []T) (T, error)) (report replayReport, failureText string) {
 	name := "values.tsv"
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	report := replayReport{}
+	report = replayReport{}
 	table, err := fixture.Read("../tests/fixtures/" + name)
 	if err != nil {
 		return report, err.Error()
