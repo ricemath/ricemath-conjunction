@@ -64,7 +64,7 @@ before being stopped to leave resources for the required project gate.
 The project gate result is pending.
 
 Existing correctness finding (unchanged in this tests-only row):
-`pc_small_radius_scaled` multiplies a large prefactor by an exponential that can
+`src/alfano.rs:146`, `pc_small_radius_scaled`, multiplies a large prefactor by an exponential that can
 underflow independently. For the identity covariance, miss `(1, 0)`, radius
 `1e150`, and the low dilution endpoint at threshold `1e-100`, the forward call
 returns zero although the log density is finite and agrees with the threshold.
