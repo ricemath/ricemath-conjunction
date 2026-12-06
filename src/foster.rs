@@ -484,4 +484,12 @@ mod tests {
         }
         assert!(Float::abs(sum - 1.0) <= 8.0 * f32::EPSILON);
     }
+
+    /// Only the -8 offset reaches the disk when the peak is eight deviations away.
+    #[test]
+    fn break_points_eighth_negative_offset_reaches_centre() {
+        let points = disk(1.0, 8.0, 0.0, 1.0, 1.0).break_points();
+        assert!(same_bits(&points, &expected(&[0.0])));
+    }
+
 }
