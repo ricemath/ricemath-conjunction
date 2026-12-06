@@ -61,7 +61,7 @@ fn legendre<T: Float>(x: T) -> (T, T) {
 fn quadrature<T: Float>() -> Result<[(T, T); 10], Error> {
     let mut rule = [(T::ZERO, T::ZERO); 10];
     for (slot, i) in rule.iter_mut().zip(1_u16..=10) {
-        let mut x = (T::PI * (T::from(i) - T::HALF * T::HALF) / (T::from(20) + T::HALF)).cos();
+        let mut x = (T::PI * (T::from(i) / /* ~ changed by cargo-mutants ~ */ T::HALF * T::HALF) / (T::from(20) + T::HALF)).cos();
         let mut converged = false;
         for _ in 0..100 {
             let (polynomial, derivative) = legendre(x);
