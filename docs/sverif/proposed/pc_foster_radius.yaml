@@ -1,0 +1,31 @@
+# Draft only: not registered in spec/ and not an implementation claim.
+# Feasibility row must set measured residual/bracket tolerance and confirm proposed iteration budgets without weakening Foster bounds. Keep endpoint policy explicit; finite-disk inverse is not the existing normal_quantile.
+name: pc_foster_radius
+module: foster
+status: proposed
+row: PROPOSED-PC-FOSTER-RADIUS
+functions: [pc_foster_radius]
+signatures: |
+  pub fn pc_foster_radius<T: Float>(e: Encounter<T>, p: T) -> Result<T, Error>
+summary: "Inverse hard-body disk radius for a target two-dimensional Pc, E5."
+fixture: "pending generator authorization; proposed tests/data/pc_foster_radius.tsv and pc_foster_radius_f32.tsv"
+formula: "Find the unique positive radius solving integral_disk(r) Gaussian(e) = p by safeguarded bracketing and bisection. Gaussian positive definiteness gives strict monotonicity; do not use the small-radius inverse as the answer."
+range_note: "Validate Encounter as pc_foster, then p finite strictly between zero and one. InvalidInput names the encounter field or p. Proposed limits: 128 bracket doublings and 256 refinements; NoValue for unrepresentable radius/bracket, NoConvergence for exhausted search or quadrature. Stop only when both probability residual and radius bracket meet generator-approved conditioned bounds; unresolved plateaus must fail explicitly."
+citations:
+  - source: "Repository mathematical relations in PLAN.md and spec/; new draft derivation, no external text read; see docs/sverif/expansion.md source key R"
+    locator: missing
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; reference calls planned, documentation/licence texts unavailable"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath bisection of the defining disk integral; S conditional-coordinate quadrature with independent root solve; generated inverse condition scales include derivative dr/dp and f32-rounded targets. Measure feasible tail range and bounds before implementation. Agree per-row bounds from independent condition measurements before implementation; no typed fixture values."
+    test: tests/pc_foster_radius.rs
+  - route: X
+    what: "Independently written float64 bisection around scipy.integrate.quad, with isotropic cases checked by scipy.stats.ncx2.cdf; no scipy optimizer API needed. Coarse comparison only; X cancellation never relaxes O."
+    test: tests/pc_foster_radius.rs
+  - route: P
+    what: "Given interior targets, when inverted, then radius is positive, increases with p and replays the target within approved condition-scaled bounds; Given endpoint/nonfinite targets or exhausted search, when called, then specified errors occur. Scenario inverse_and_errors. Central isotropic formula sqrt(-2 s^2 ln(1-p)) is a generated independent check. Cover f32 and f64, one varied invalid argument at a time and multiple-invalid precedence. Every new test under one minute; no whole-board reads or Petri changes."
+    test: tests/pc_foster_radius.rs
+types: [f32, f64]
