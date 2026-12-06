@@ -262,6 +262,25 @@ mod tests {
         }
     }
 
+    /// Given ratio one half, when the starter changes branch, then an independent
+    /// Lagrange inversion series preserves the W0 result bits.
+    #[test]
+    fn half_ratio_matches_inversion_series() {
+        // u = sum n^(n-1) b^n / n!, where b = ratio / e.
+        // Consecutive terms have ratio b (n/(n-1))^(n-2).
+        let ratio = 0.5_f64;
+        let b = ratio / <f64 as Float>::E;
+        let mut term = b;
+        let mut sum = term;
+        for n in 2..100_u16 {
+            let x = f64::from(n);
+            term *= b * libm::pow(x / (x - 1.0), f64::from(n - 2));
+            sum += term;
+        }
+        let actual = lambert_u(ratio, <f64 as Float>::ln(ratio), false).unwrap();
+        assert_eq!(actual.to_bits(), sum.to_bits());
+    }
+
     /// Given exact binary roots on both branches, inversion recovers those roots.
     #[test]
     fn binary_roots() {
