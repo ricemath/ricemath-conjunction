@@ -1,0 +1,31 @@
+# Draft only: not registered in spec/ and not an implementation claim.
+# Approve slice/error ABI for C and wasm, caller-output ownership for ctypes/pyo3, and Go semantics; Rust Error copy/initialization needs review. No dependency, new lint checker or performance claim.
+name: pc_foster_batch
+module: foster
+status: proposed
+row: PROPOSED-PC-FOSTER-BATCH
+functions: [pc_foster_batch]
+signatures: |
+  pub fn pc_foster_batch<T: Float>(e: &[Encounter<T>], r: &[T], out: &mut [Result<T, Error>]) -> Result<(), Error>
+summary: "Caller-storage batch of independent disk probabilities with per-item errors, E3."
+fixture: "pending generator authorization; proposed tests/data/pc_foster_batch.tsv and pc_foster_batch_f32.tsv"
+formula: "For each paired input compute the scalar disk probability; write one Result per output element, in input order. Equal empty slices succeed. No allocation, parallelism or SIMD requirement."
+range_note: "Check r.len equals e.len, then out.len equals e.len; mismatch is InvalidInput named r or out and leaves all output untouched. Outer success means all slots were written, not all items succeeded. Per-item encounter validation then radius validation follows pc_foster; preserve NoValue/NoConvergence and continue with later elements."
+citations:
+  - source: "Repository mathematical relations in PLAN.md and spec/; new draft derivation, no external text read; see docs/sverif/expansion.md source key R"
+    locator: missing
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; reference calls planned, documentation/licence texts unavailable"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath/S independent scalar disk quadratures per item, with generated mixed-validity and separately rounded f32/f64 cases; never obtain expected values by calling Rust. Agree per-row bounds from independent condition measurements before implementation; no typed fixture values."
+    test: tests/pc_foster_batch.rs
+  - route: X
+    what: "scipy.integrate.quad float64 independently per valid element; invalid-item classification derives from the specified domain. Coarse comparison only; X cancellation never relaxes O."
+    test: tests/pc_foster_batch.rs
+  - route: P
+    what: "Given mixed valid/invalid batches, when evaluated, then every output retains its own oracle value or error and later items run; Given empty or mismatched slices, when called, then empty succeeds and mismatch writes nothing. Scenario batch_contract. Permutation and scalar parity are secondary properties. Cover f32 and f64, one varied invalid argument at a time and multiple-invalid precedence. Every new test under one minute; no whole-board reads or Petri changes."
+    test: tests/pc_foster_batch.rs
+types: [f32, f64]
