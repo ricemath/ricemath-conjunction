@@ -250,6 +250,18 @@ mod tests {
         }
     }
 
+    /// Given binary rational roots, when inverted, then their rounded bits are preserved.
+    #[test]
+    fn binary_root_rounding() {
+        // These roots are exact multiples of 2^-10, rather than reference decimals.
+        for numerator in [38_u16, 71, 91, 111, 241, 242, 533, 570, 2745] {
+            let root = f64::from(numerator) / 1024.0;
+            let ratio = root * <f64 as Float>::exp(1.0 - root);
+            let actual = lambert_u(ratio, <f64 as Float>::ln(ratio), root > 1.0).unwrap();
+            assert_eq!(actual.to_bits(), root.to_bits(), "numerator={numerator}");
+        }
+    }
+
     /// Given exact binary roots on both branches, inversion recovers those roots.
     #[test]
     fn binary_roots() {
