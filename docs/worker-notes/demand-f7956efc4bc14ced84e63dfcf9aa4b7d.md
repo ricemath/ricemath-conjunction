@@ -6,3 +6,4 @@ Read scope, provenance, and all 15 specs; extensions beyond the original scope m
 Public inventory found 30 spec functions, C and wasm dispatch, pure Go and partial cgo surfaces; drafting document now. Disclosed accidental codegraph output and test declaration exposure; these do not supply criteria.
 - 2026-12-06T20:29:57Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-f7956efc4bc14ced84e63dfcf9aa4b7d.md.
 - 2026-12-06T20:30:58Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-f7956efc4bc14ced84e63dfcf9aa4b7d.md.
+Drafted D1-D4 criteria covering all 30 functions and shared API, using spec formulas and independent checks; finishing binding/docs/evidence criteria before gate.
