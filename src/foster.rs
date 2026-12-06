@@ -87,14 +87,16 @@ fn quadrature<T: Float>() -> Result<[(T, T); 10], Error> {
 /// A disk has one chord centre but many widths. Keep the recurrence and
 /// exponential outside the quadrature loop, preserving the normal series'
 /// multiplication, division, summation and stopping order at each width.
+/// Cache the two divisors with each coefficient so each chord avoids integer
+/// conversion and a stepped iterator in the quadrature's inner loop.
 struct ChordSeries<T> {
-    even: [T; 30],
+    even: [(T, T, T); 30],
     exponential: T,
 }
 
 impl<T: Float> ChordSeries<T> {
     fn new(centre: T) -> Self {
-        let mut even = [T::ZERO; 30];
+        let mut even = [(T::ZERO, T::ZERO, T::ZERO); 30];
         let mut slots = even.iter_mut();
         let (mut previous, mut current) = (T::ONE, centre);
         for n in 1_u16..60 {
@@ -102,7 +104,7 @@ impl<T: Float> ChordSeries<T> {
             (previous, current) = (current, next);
             if n % 2 == 1 {
                 if let Some(slot) = slots.next() {
-                    *slot = current;
+                    *slot = (current, T::from(n + 2), T::from(n + 3));
                 }
             }
         }
@@ -118,14 +120,14 @@ impl<T: Float> ChordSeries<T> {
         }
         let mut factor = half * T::HALF;
         let mut sum = T::ONE;
-        for (&coefficient, n) in self.even.iter().zip((1_u16..60).step_by(2)) {
-            factor = factor * half / T::from(n + 2);
+        for &(coefficient, odd_divisor, even_divisor) in &self.even {
+            factor = factor * half / odd_divisor;
             let term = coefficient * factor;
             sum = sum + term;
             if term.abs() <= T::EPSILON * sum.abs() {
                 break;
             }
-            factor = factor * half / T::from(n + 3);
+            factor = factor * half / even_divisor;
         }
         half * T::FRAC_1_SQRT_2 * T::FRAC_2_SQRT_PI * self.exponential * sum
     }
@@ -311,9 +313,18 @@ mod tests {
     #[test]
     fn cached_chord_series_preserves_normal_mass_bits() {
         fn check<T: Float>() {
-            for centre in [T::ZERO, T::HALF, -T::ONE, T::TWO, T::from(8)] {
+            for centre in [
+                T::ZERO,
+                T::HALF,
+                T::ONE - T::EPSILON,
+                -T::ONE,
+                T::ONE + T::EPSILON,
+                T::ONE + T::HALF,
+                T::TWO,
+                T::from(8),
+            ] {
                 let series = ChordSeries::new(centre);
-                for denominator in [8_u16, 16, 100, 10_000] {
+                for denominator in [8_u16, 16, 100, 1000, 10_000] {
                     let half = T::ONE / T::from(denominator);
                     let actual = series.mass(half).to_f64().to_bits();
                     let expected = normal_centred(centre, half).unwrap().to_f64().to_bits();
