@@ -225,3 +225,89 @@ pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Resu
     };
     Ok([value(lo)?, value(hi)?])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::lambert_u;
+    use crate::float::Float;
+
+    fn inverse_roots<T: Float>() {
+        // Each exact binary root defines a ratio through u exp(1-u), independently of Halley.
+        for root in [
+            T::ONE / T::from(4),
+            T::HALF,
+            T::from(3) / T::from(4),
+            T::TWO,
+            T::from(4),
+            T::from(16),
+        ] {
+            let ratio = root * (T::ONE - root).exp();
+            let actual = lambert_u(ratio, ratio.ln(), root > T::ONE).unwrap();
+            assert!(
+                (actual - root).abs() <= T::from(4) * T::EPSILON * root,
+                "root={root}, actual={actual}"
+            );
+        }
+    }
+
+    /// Given binary rational roots, when inverted, then their rounded bits are preserved.
+    #[test]
+    fn binary_root_rounding() {
+        // These roots are exact multiples of 2^-10, rather than reference decimals.
+        for numerator in [38_u16, 71, 91, 111, 241, 242, 533, 570, 2745] {
+            let root = f64::from(numerator) / 1024.0;
+            let ratio = root * <f64 as Float>::exp(1.0 - root);
+            let actual = lambert_u(ratio, <f64 as Float>::ln(ratio), root > 1.0).unwrap();
+            assert_eq!(actual.to_bits(), root.to_bits(), "numerator={numerator}");
+        }
+    }
+
+    /// Given ratio one half, when the starter changes branch, then an independent
+    /// Lagrange inversion series preserves the W0 result bits.
+    #[test]
+    fn half_ratio_matches_inversion_series() {
+        // u = sum n^(n-1) b^n / n!, where b = ratio / e.
+        // Consecutive terms have ratio b (n/(n-1))^(n-2).
+        let ratio = 0.5_f64;
+        let b = ratio / <f64 as Float>::E;
+        let mut term = b;
+        let mut sum = term;
+        for n in 2..100_u16 {
+            let x = f64::from(n);
+            term *= b * libm::pow(x / (x - 1.0), f64::from(n - 2));
+            sum += term;
+        }
+        let actual = lambert_u(ratio, <f64 as Float>::ln(ratio), false).unwrap();
+        assert_eq!(actual.to_bits(), sum.to_bits());
+    }
+
+    /// Given a half-root boundary, when choosing the residual, then f32 refinement
+    /// agrees with an independent double-precision bisection of the log equation.
+    #[test]
+    fn half_root_residual_rounding() {
+        let ratio = 0.5_f32 * <f32 as Float>::exp(0.5);
+        let log_ratio = <f32 as Float>::ln(ratio);
+        let actual = lambert_u(ratio, log_ratio, false).unwrap();
+        let (mut lo, mut hi) = (0.25_f64, 0.75_f64);
+        for _ in 0..60 {
+            let mid = lo.midpoint(hi);
+            if <f64 as Float>::ln(mid) + 1.0 - mid < f64::from(log_ratio) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let reference = lo.midpoint(hi);
+        assert!(
+            <f64 as Float>::abs(f64::from(actual) - reference)
+                < <f64 as Float>::abs(0.5 - reference)
+        );
+    }
+
+    /// Given exact binary roots on both branches, inversion recovers those roots.
+    #[test]
+    fn binary_roots() {
+        inverse_roots::<f64>();
+        inverse_roots::<f32>();
+    }
+}
