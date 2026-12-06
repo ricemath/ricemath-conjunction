@@ -55,8 +55,13 @@ The temporary harness and probes are under `target/` and are not deliverables.
 
 Cargo-mutants 27.1.0 was also run with the complete 207-mutant selection. Those
 runs were interrupted because rebuilding unrelated test binaries was too slow;
-a focused boundary run uses the library and new integration tests. Final cargo
-mutation and project gate results are pending.
+the focused boundary run independently caught five changes, including the
+`u < 1/2` to `<=` mutation and both positive-ratio comparison changes. No
+survivors were reported before interruption. A final full-selection attempt
+reused the existing maximum, shape, and dilution regression modules through
+the new integration binary; it also passed baseline and reported no survivors
+before being stopped to leave resources for the required project gate.
+The project gate result is pending.
 
 Existing correctness finding (unchanged in this tests-only row):
 `pc_small_radius_scaled` multiplies a large prefactor by an exponential that can
