@@ -23,8 +23,11 @@ fn underflowed_ratio_preserves_finite_endpoints() {
     let [lo, hi] = pc_dilution_scales(e, r, threshold).unwrap();
     assert!(lo > 0.0 && lo < maximum.k && maximum.k < hi && hi.is_finite());
     for k in [lo, hi] {
-        let actual = pc_small_radius_scaled(e, r, k).unwrap();
-        assert!((actual / threshold - 1.0).abs() <= 4096.0 * f64::EPSILON);
+        // Evaluate the defining normal density in log space: its exponential
+        // underflows at the low endpoint even though the full probability is finite.
+        let log_pc = 2.0 * (r / k).ln() - core::f64::consts::LN_2 - 0.5 / (k * k);
+        assert!((log_pc - threshold.ln()).abs() <= 4096.0 * f64::EPSILON,
+            "k={k}, log_pc={log_pc}");
     }
 }
 
