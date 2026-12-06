@@ -43,6 +43,10 @@ fn epsilon_threshold<T: Float>() {
     );
     let [lo, hi] = pc_dilution_scales(e, T::ONE, threshold).unwrap();
     assert!(lo < maximum.k && maximum.k < hi);
+    // At ratio epsilon the high endpoint's exponent changes this limit by
+    // less than one epsilon; the log-limit path can lose several extra ulps.
+    let limit = (T::HALF / threshold).sqrt();
+    assert!((hi / limit - T::ONE).abs() <= T::EPSILON);
     for k in [lo, hi] {
         let actual = pc_small_radius_scaled(e, T::ONE, k).unwrap();
         assert!((actual / threshold - T::ONE).abs() <= T::from(64) * T::EPSILON);
