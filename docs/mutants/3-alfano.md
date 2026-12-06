@@ -64,7 +64,10 @@ before being stopped to leave resources for the required project gate.
 The project gate passed Rust/std/no_std tests, doctests, documentation, cross-target
 core/C builds, C smoke tests, and Go build/vet/format checks, then stopped because
 staticcheck could not write its default cache on the read-only filesystem. An
-environment-only retry places analysis caches under `target/`; its result is pending.
+environment-only retry placed analysis caches under `target/` and repeated the
+Rust/std/no_std, documentation, cross-target, and C checks successfully. The hard
+session limit prevented completion of the remaining binding matrix; `GATE GREEN`
+was not observed. Full cargo-mutants and gate completion remain unverified.
 
 Existing correctness finding (unchanged in this tests-only row):
 `src/alfano.rs:146`, `pc_small_radius_scaled`, multiplies a large prefactor by an exponential that can
