@@ -1,0 +1,31 @@
+# Draft only: not registered in spec/ and not an implementation claim.
+# Approve equal-axis adapter in screen and root overflow policy; use existing Pair boundary layout when available; no new tool.
+name: sphere_entry_exit
+module: screen
+status: proposed
+row: PROPOSED-SPHERE-ENTRY-EXIT
+functions: [sphere_entry_exit]
+signatures: |
+  pub fn sphere_entry_exit<T: Float>(dr: [T; 3], dv: [T; 3], radius: T) -> Result<[T; 2], Error>
+summary: "Signed sphere crossing times for a straight relative path, E2."
+fixture: "pending generator authorization; proposed tests/data/sphere_entry_exit.tsv and sphere_entry_exit_f32.tsv"
+formula: "Solve |dr + t dv|^2 = radius^2 for ordered roots using stable scaled quadratic arithmetic; equal-axis ellipsoid is the same region."
+range_note: "Validate dr finite, then dv finite, then radius finite positive; InvalidInput names dr, dv or radius. Stationary path, no intersection or nonrepresentable roots gives NoValue. Tangency returns equal times; past roots remain negative. Do not clip to a future window."
+citations:
+  - source: "Repository mathematical relations in PLAN.md and spec/; new draft derivation, no external text read; see docs/sverif/expansion.md source key R"
+    locator: missing
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; reference calls planned, documentation/licence texts unavailable"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath quadratic roots; S mpmath.polyroots or direct boundary substitution; independently rounded f32/f64 tangency, near-tangency, past-crossing and tiny-speed fixtures with condition scales. Agree per-row bounds from independent condition measurements before implementation; no typed fixture values."
+    test: tests/sphere_entry_exit.rs
+  - route: X
+    what: "numpy.roots float64 of the sphere quadratic, checked against O away from ill-conditioned double roots. Coarse comparison only; X cancellation never relaxes O."
+    test: tests/sphere_entry_exit.rs
+  - route: P
+    what: "Given crossing paths, when solved, then times are ordered and satisfy the sphere equation; Given tangent, past, missed and stationary paths, when solved, then the specified equal-time/sign/NoValue policies hold. Scenario crossings_and_errors. Compare equal-axis ellipsoid and encounter_duration as secondary properties. Cover f32 and f64, one varied invalid argument at a time and multiple-invalid precedence. Every new test under one minute; no whole-board reads or Petri changes."
+    test: tests/sphere_entry_exit.rs
+types: [f32, f64]
