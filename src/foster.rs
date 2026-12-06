@@ -313,9 +313,18 @@ mod tests {
     #[test]
     fn cached_chord_series_preserves_normal_mass_bits() {
         fn check<T: Float>() {
-            for centre in [T::ZERO, T::HALF, -T::ONE, T::TWO, T::from(8)] {
+            for centre in [
+                T::ZERO,
+                T::HALF,
+                T::ONE - T::EPSILON,
+                -T::ONE,
+                T::ONE + T::EPSILON,
+                T::ONE + T::HALF,
+                T::TWO,
+                T::from(8),
+            ] {
                 let series = ChordSeries::new(centre);
-                for denominator in [8_u16, 16, 100, 10_000] {
+                for denominator in [8_u16, 16, 100, 1000, 10_000] {
                     let half = T::ONE / T::from(denominator);
                     let actual = series.mass(half).to_f64().to_bits();
                     let expected = normal_centred(centre, half).unwrap().to_f64().to_bits();
