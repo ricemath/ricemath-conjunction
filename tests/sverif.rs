@@ -47,7 +47,7 @@ fn d2_fresh_points_f64() {
 
 #[test]
 fn d2_fresh_points_f32() {
-    replay::<f32>("f32", f32::EPSILON as f64);
+    replay::<f32>("f32", f64::from(f32::EPSILON));
 }
 
 #[test]
