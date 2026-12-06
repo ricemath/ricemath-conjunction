@@ -461,4 +461,34 @@ mod tests {
         let b = pc_foster(axes, 1.5).unwrap();
         assert!(close(a, b, 1e-10), "{a} vs {b}");
     }
+
+    /// A negative-zero miss and the zero offset sum to positive zero before asin.
+    #[test]
+    fn break_points_zero_offset_preserves_positive_zero() {
+        let points = disk(2.0, -0.0, 0.0, 1.0, 0.5).break_points();
+        assert!(points.iter().any(|x| x.to_bits() == 0.0_f64.to_bits()));
+        assert!(points.iter().all(|x| x.to_bits() != (-0.0_f64).to_bits()));
+    }
+
+    /// The single-precision rule must also have distinct nodes and unit total weight.
+    #[test]
+    fn single_precision_rule_has_distinct_positive_nodes() {
+        let rule = quadrature::<f32>().unwrap();
+        let mut last = 1.0_f32;
+        let mut sum = 0.0_f32;
+        for (node, weight) in rule {
+            assert!(node > 0.0 && node < last);
+            assert!(weight > 0.0);
+            last = node;
+            sum += weight;
+        }
+        assert!(Float::abs(sum - 1.0) <= 8.0 * f32::EPSILON);
+    }
+
+    /// Only the -8 offset reaches the disk when the peak is eight deviations away.
+    #[test]
+    fn break_points_eighth_negative_offset_reaches_centre() {
+        let points = disk(1.0, 8.0, 0.0, 1.0, 1.0).break_points();
+        assert!(same_bits(&points, &expected(&[0.0])));
+    }
 }
