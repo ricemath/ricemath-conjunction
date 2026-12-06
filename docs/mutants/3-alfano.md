@@ -61,7 +61,10 @@ survivors were reported before interruption. A final full-selection attempt
 reused the existing maximum, shape, and dilution regression modules through
 the new integration binary; it also passed baseline and reported no survivors
 before being stopped to leave resources for the required project gate.
-The project gate result is pending.
+The project gate passed Rust/std/no_std tests, doctests, documentation, cross-target
+core/C builds, C smoke tests, and Go build/vet/format checks, then stopped because
+staticcheck could not write its default cache on the read-only filesystem. An
+environment-only retry places analysis caches under `target/`; its result is pending.
 
 Existing correctness finding (unchanged in this tests-only row):
 `src/alfano.rs:146`, `pc_small_radius_scaled`, multiplies a large prefactor by an exponential that can
