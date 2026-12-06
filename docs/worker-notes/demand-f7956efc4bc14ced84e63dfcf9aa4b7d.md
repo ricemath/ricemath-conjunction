@@ -9,3 +9,4 @@ Public inventory found 30 spec functions, C and wasm dispatch, pure Go and parti
 Drafted D1-D4 criteria covering all 30 functions and shared API, using spec formulas and independent checks; finishing binding/docs/evidence criteria before gate.
 Completed 105 unique criteria in 117 lines across D1-D7; structure checks passed and required local-cache gate is running. Only the task document and mandatory worker note are intended changes.
 Structural validation confirms all 30 spec names, 105 unique numbered rows and no machine paths; diff checks are clean. Gate passed early lint and metadata checks and is building/running tests.
+Gate passed standard Rust tests and doctests and the validation-report comparison; no_std and binding stages remain. Verification criteria are complete and unchanged by gate output.
