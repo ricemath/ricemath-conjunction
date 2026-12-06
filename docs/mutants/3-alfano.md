@@ -1,0 +1,51 @@
+Previously uncaught: 32; killed by this row: pending validation; equivalent: 0.
+
+Production code is unchanged. Locations refer to the production lines in the task report,
+which retain their line numbers. Every listed mutation changes an observable result; none
+is classified as equivalent.
+
+| Location | Mutation | Distinguishing test and code fact |
+|---|---|---|
+| `src/alfano.rs:152:24` | `-` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:152:24` | `-` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:154:26` | `<` to `<=` | `half_ratio_matches_inversion_series`: changing the starter at ratio one half changes the W0 result bits relative to independent Lagrange inversion. |
+| `src/alfano.rs:154:26` | `<` to `==` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:154:26` | `<` to `>` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:155:25` | `*` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:20` | `+` to `*` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:20` | `+` to `-` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:24` | `*` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:41` | `+` to `*` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:41` | `+` to `-` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:55` | `*` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:59` | `*` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:59` | `*` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:157:63` | `*` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:160:11` | `+` to `-` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:165:39` | `<` to `<=` | `half_root_residual_rounding`: choosing the exponential residual at u = one half loses the f32 predecessor selected by independent log-equation bisection. |
+| `src/alfano.rs:167:48` | `-` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:167:48` | `-` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:167:58` | `*` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:167:58` | `*` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:170:60` | `*` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:170:60` | `*` to `/` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:172:31` | `-` to `+` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:172:54` | `/` to `*` | `binary_root_rounding`: the changed starter or refinement changes the recovered bits of an exact binary rational root. |
+| `src/alfano.rs:213:30` | `>` to `<` | `near_maximum_preserves_branch_separation`: subtracting rounded logarithms loses the separation of the two roots near the maximum. |
+| `src/alfano.rs:213:30` | `>` to `==` | `near_maximum_preserves_branch_separation`: subtracting rounded logarithms loses the separation of the two roots near the maximum. |
+| `src/alfano.rs:213:30` | `>` to `>=` | `underflowed_ratio_preserves_finite_endpoints`: the logarithmic fallback must retain both finite endpoints when the ratio underflows to zero. |
+| `src/alfano.rs:216:24` | `-` to `+` | `underflowed_ratio_preserves_finite_endpoints`: the logarithmic fallback must retain both finite endpoints when the ratio underflows to zero. |
+| `src/alfano.rs:216:24` | `-` to `/` | `underflowed_ratio_preserves_finite_endpoints`: the logarithmic fallback must retain both finite endpoints when the ratio underflows to zero. |
+| `src/alfano.rs:221:23` | `<` to `<=` | `epsilon_ratio_boundary`: the logarithmic high-scale limit loses several ulps at ratio exactly epsilon. |
+| `src/alfano.rs:221:23` | `<` to `==` | `underflowed_ratio_preserves_finite_endpoints`: the logarithmic fallback must retain both finite endpoints when the ratio underflows to zero. |
+
+The private-helper tests are in the `#[cfg(test)]` module of `src/alfano.rs`.
+Public regressions are in `tests/mutants_3_alfano.rs`. The tests use exact binary
+rational roots, a Lagrange inversion series, double-precision bisection, the
+near-double-root asymptotic bound, and the logarithm of the defining normal density.
+No fixture values were added or changed.
+
+Validation is in progress. The initial unrestricted sweep was interrupted because
+it rebuilds unrelated integration binaries per mutation; the complete selection is
+being rerun with the existing Alfano, shape, and dilution test binaries, the new
+regressions, and all library unit tests. Two workers follow the repository CPU limit.
