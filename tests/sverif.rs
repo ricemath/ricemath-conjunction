@@ -707,7 +707,6 @@ fn d234_extensions_both_types() {
     crossing_edges::<f32>();
 }
 #[test]
-#[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
 fn d3_ellipsoid_tangent_repeated_root_bits() {
     let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
     assert_eq!(roots[0].to_bits(), roots[1].to_bits());
