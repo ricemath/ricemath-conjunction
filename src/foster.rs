@@ -338,6 +338,26 @@ mod tests {
         assert_eq!(ChordSeries::new(f64::MAX).mass(0.0).to_bits(), 0);
     }
 
+    /// Given a dense grid of centres and half widths up to `1/8`, the cached series stops
+    /// at the same term as the normal series, so the mass bits agree at every grid point.
+    #[test]
+    fn cached_chord_series_matches_normal_mass_on_a_dense_grid() {
+        fn check<T: Float>() {
+            for k in 0_u16..=192 {
+                let centre = T::from(k) / T::from(96);
+                let series = ChordSeries::new(centre);
+                for m in 1_u16..=1024 {
+                    let half = T::from(m) / T::from(8192);
+                    let actual = series.mass(half).to_f64().to_bits();
+                    let expected = normal_centred(centre, half).unwrap().to_f64().to_bits();
+                    assert_eq!(actual, expected, "centre={centre}, half={half}");
+                }
+            }
+        }
+        check::<f32>();
+        check::<f64>();
+    }
+
     fn close(a: f64, b: f64, rel: f64) -> bool {
         libm::fabs(a - b) <= rel * libm::fabs(b)
     }
