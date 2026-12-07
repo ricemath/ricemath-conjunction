@@ -10,3 +10,4 @@ Historical mechanical criteria confirmed again: each named commit pair changes o
 Go formatting, staticcheck and golangci-lint pass with zero issues; gate now runs Go race tests. No product or shared fixture changes were needed.
 Go race tests pass (pure Go 1.372 s, cgo 1.209 s); gate is compiling the configured Go cross-target matrix. Waiting for wasm/Python/MATLAB execution before recording final gate evidence.
 Wasm replay passes 5065 rows including named members and transport assertions. Gate caught a Python exception-message lint issue in the added test; fixed with a local message variable and rerunning focused Python plus the full gate.
+Focused Python replay passes all 4 tests in 0.69 s. Full gate rerun passed C 420 checks, Go race tests, wasm 5065 rows and Python lint; continuing package/binding checks.
