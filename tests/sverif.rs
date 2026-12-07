@@ -455,19 +455,47 @@ fn d1_root_types_fields_and_traits_both_types() {
     fn build<T: Float>() {
         let z = T::ZERO;
         let o = T::ONE;
-        needs(State { r: [z; 3], v: [o; 3] });
-        needs(Cov3 { xx: z, xy: z, xz: z, yy: z, yz: z, zz: z });
-        needs(Approach { t: z, miss: z, speed: z });
-        needs(Frame { x: [z; 3], y: [z; 3], z: [z; 3] });
-        needs(Encounter { xm: z, zm: z, sxx: z, sxz: z, szz: z });
-        needs(Principal2 { var_major: z, var_minor: z, angle: z });
+        needs(State {
+            r: [z; 3],
+            v: [o; 3],
+        });
+        needs(Cov3 {
+            xx: z,
+            xy: z,
+            xz: z,
+            yy: z,
+            yz: z,
+            zz: z,
+        });
+        needs(Approach {
+            t: z,
+            miss: z,
+            speed: z,
+        });
+        needs(Frame {
+            x: [z; 3],
+            y: [z; 3],
+            z: [z; 3],
+        });
+        needs(Encounter {
+            xm: z,
+            zm: z,
+            sxx: z,
+            sxz: z,
+            szz: z,
+        });
+        needs(Principal2 {
+            var_major: z,
+            var_minor: z,
+            angle: z,
+        });
         needs(PcMax { pc: z, k: z });
     }
     build::<f32>();
     build::<f64>();
     let e = Error::NoValue { reason: "r" };
     assert_eq!(e, e);
-    assert!(!ricemath_conjunction::VERSION.is_empty());
+    assert_ne!(ricemath_conjunction::VERSION, "");
 }
 
 fn report() -> String {
@@ -482,12 +510,12 @@ fn d6_omissions_stay_inventoried_in_report() {
         "D1.12", "D1.14", "D1.18", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D6.6", "D7.4", "D7.5",
         "D7.6",
     ] {
-        let prefix = format!("| {} |", id);
+        let prefix = format!("| {id} |");
         let row = text
             .lines()
             .find(|l| l.starts_with(&prefix))
-            .unwrap_or_else(|| panic!("row {} missing", id));
-        assert!(row.contains("SKIPPED"), "{} must stay SKIPPED: {}", id, row);
+            .unwrap_or_else(|| panic!("row {id} missing"));
+        assert!(row.contains("SKIPPED"), "{id} must stay SKIPPED: {row}");
     }
 }
 
@@ -496,12 +524,15 @@ fn d6_omissions_stay_inventoried_in_report() {
 fn d7_report_claims_no_grade_a_or_full_coverage() {
     let text = report();
     let last = text.lines().rev().find(|l| !l.trim().is_empty()).unwrap();
-    assert!(last.starts_with("SVERIF: "), "last line: {}", last);
+    assert!(last.starts_with("SVERIF: "), "last line: {last}");
     let grade = last.split_whitespace().nth(1).unwrap();
-    assert!(grade != "A", "grade A is not allowed while findings are open");
+    assert!(
+        grade != "A",
+        "grade A is not allowed while findings are open"
+    );
     assert!(text.contains("| D7.3 | no |"), "open F1/F3 row must stay");
     let lower = text.to_lowercase();
     for claim in ["full coverage achieved", "complete coverage achieved"] {
-        assert!(!lower.contains(claim), "unsupported claim: {}", claim);
+        assert!(!lower.contains(claim), "unsupported claim: {claim}");
     }
 }
