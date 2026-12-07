@@ -542,9 +542,9 @@ def osx_lines() -> list[str]:
     generator = importlib.import_module("gen_fixtures")
     fns = {f.name: f for f in generator.build()}
     seen = osx_fixture_tuples()
-    lines = ["# osx v1: remaining APIs; columns: type function args field O S X scale k "
-             "fresh osx; O/S 60 digits at exact binary inputs; X float64 numpy/scipy; "
-             "scale and k from tools/oracle/gen_fixtures.py; bound k eps scale"]
+    lines = [("# osx v1: remaining APIs; columns: type function args field O S X scale k "
+              "fresh osx; O/S 60 digits at exact binary inputs; X float64 numpy/scipy; "
+              "scale and k from tools/oracle/gen_fixtures.py; bound k eps scale")]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in OSX_CASES:
             fn = fns[name]
@@ -569,7 +569,8 @@ def osx_lines() -> list[str]:
                 if xv is not None and abs(mp.mpf(xv) - o[f]) > mp.mpf("1e-6") * scale[f]:
                     xv = None
                 cells = [tag, name, text, f, mp.nstr(o[f], 40), mp.nstr(s[f], 40),
-                         "-" if xv is None else repr(float(xv)),mp.nstr(scale[f], 17), str(fn.k), "true", "osx"]
+                         "-" if xv is None else repr(float(xv)), mp.nstr(scale[f], 17),
+                         str(fn.k), "true", "osx"]
                 lines.append("\t".join(cells))
     return lines
 
