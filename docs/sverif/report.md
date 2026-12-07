@@ -155,7 +155,7 @@ Every row in [fresh_points.tsv](../../tests/sverif/generated/fresh_points.tsv) r
 - Interval: `|O| + |lo phi(lo)| + |hi phi(hi)|`, k=32.
 - Centred: `|O| + |c (phi(c+h)-phi(c-h))| + |h (phi(c+h)+phi(c-h))|`, k=32.
 
-The generator asserts `|O-S| <= 1e-50 scale` and `|O-X| <= 1e-6 scale`; no X row is dropped. Rust replays every row against `k eps scale`, also checks S/X, and computes actual error as `abs((y-f64(O))-(O-f64(O)))`, retaining the reference-rounding residual instead of reporting zero for a sub-ulp error. The X replay uses the spec triangle bound plus only f64 arithmetic rounding. The following maxima are measured directly by `nice -n 10 cargo test --offline --locked -j 2 --test sverif d2_fresh_points -- --nocapture`; maximum absolute error and maximum error/bound need not occur on the same tuple.
+The generator asserts `|O-S| <= 1e-50 scale` and `|O-X| <= 1e-6 scale`; no X row is dropped. Rust replays every row against `k eps scale`, also checks S/X, and computes actual error as `abs((y-f64(O))-(O-f64(O)))`, retaining the reference-rounding residual instead of reporting zero for a sub-ulp error. The X replay uses the spec triangle bound `|y-X| <= k eps scale + |X-O|`. The following maxima are measured directly by `nice -n 10 cargo test --offline --locked -j 2 --test sverif d2_fresh_points -- --nocapture`; maximum absolute error and maximum error/bound need not occur on the same tuple.
 
 | Type | API | Rows | Maximum actual absolute error | Maximum error / spec bound |
 |---|---|---|---|---|
