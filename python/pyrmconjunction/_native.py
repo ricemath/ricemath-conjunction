@@ -150,4 +150,11 @@ def load() -> ctypes.CDLL:
     return lib
 
 
-LIB = load()
+def __getattr__(name: str) -> object:
+    """Load the C library on first use of LIB, so that the pyo3 route never needs it."""
+    if name == "LIB":
+        lib = load()
+        globals()["LIB"] = lib
+        return lib
+    message = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(message)
