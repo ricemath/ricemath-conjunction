@@ -1,7 +1,8 @@
 """Fresh oracle points for SVERIF: inputs absent from the fixtures, oracle value at 60 digits.
 
 Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
-normal_interval, normal_centred), RTN/RTN-encounter and ellipsoid extensions. Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
+normal_interval, normal_centred), RTN/RTN-encounter and ellipsoid extensions.
+Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
 [--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
 Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
@@ -272,7 +273,8 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     if name == "miss_vector_rtn":
         return flatten(mul(f, matrix(miss)))
     g = frame(args[6:12])
-    c = extension_congruence(f.T, cov(args[12:18]), route) + extension_congruence(g.T, cov(args[18:24]), route)
+    c = (extension_congruence(f.T, cov(args[12:18]), route)
+         + extension_congruence(g.T, cov(args[18:24]), route))
     y = unit(dv)
     z = unit(cross(dr, y))
     x = cross(y, z)
@@ -288,8 +290,10 @@ def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
     lines = [
         "# extensions v1: O/S 60 dps; exact caller binary inputs; scale=|O|+sum |a*dO/da|",
-        f"# Python {platform.python_version()} mpmath {mp.__version__} numpy {np.__version__}; X=NumPy",
-        "# k: RTN 64; encounter per-part power-of-two >=16 and >=4*X-error/(eps64*scale); ellipsoid 32",
+        (f"# Python {platform.python_version()} mpmath {mp.__version__} "
+         f"numpy {np.__version__}; X=NumPy"),
+        ("# k: RTN 64; encounter per-part power-of-two >=16 "
+         "and >=4*X-error/(eps64*scale); ellipsoid 32"),
         "# extension columns: type function args component O S X scale k",
     ]
     existing = extension_inputs()
