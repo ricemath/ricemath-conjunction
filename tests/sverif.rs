@@ -87,7 +87,7 @@ fn check_row<T: Float + core::str::FromStr>(c: &[&str], eps: f64) -> (f64, f64) 
     assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
     assert!((secondary - o).abs() <= f64::EPSILON * scale);
     assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
-    assert!((y - x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
+    assert!((y - x).abs() <= bound + number(10));
     (error, bound)
 }
 
@@ -315,7 +315,13 @@ fn endpoints<T: Float + core::str::FromStr>() {
         inf,
         T::NAN,
     ];
+    let mut previous_tail = 1.0;
     for lo in endpoints {
+        if !lo.is_nan() {
+            let tail = normal_upper_tail(lo).unwrap().to_f64();
+            assert!(tail <= previous_tail);
+            previous_tail = tail;
+        }
         for hi in endpoints {
             let result = normal_interval(lo, hi);
             if lo.is_nan() {
