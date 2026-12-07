@@ -28,3 +28,4 @@ Running the timed-out Excel build-layout test alone and independently executing 
 The Excel build-layout test passes alone in 8.5 seconds, confirming a timing-sensitive failure under concurrent test load. XLL Windows static library and strict cross compilation are running successfully.
 XLL strict Windows cross build, clang-tidy and cppcheck passed. The actual Wine UDF harness is now running with the changed wine_redir preload.
 The Wine UDF harness passed: 30 registrations, 5065 records and zero differences/failures. Node rejects --test-concurrency in NODE_OPTIONS, so that attempted environment setting is not used. Rerunning the complete gate with the established cache/find environment only.
+All scoped C work and its focused/integration checks are complete. The final full-gate retry is running to establish the required GATE GREEN outcome after the isolated Excel timeout.
