@@ -198,6 +198,11 @@ reference values are retained. The read-only quantile audit checks 50 normal
 inverse rows and leaves the generated TSV unchanged. All 105 statement IDs occur
 exactly once, and no conflict marker remains in the four resolved files.
 
+The combined full gate exits 0 and ends with `GATE GREEN`, using the system
+`find` function, `TMPDIR=/tmp` and the existing target cache. This includes
+std/no_std replay, clippy, all binding suites, MATLAB package/replay checks,
+and the XLL harness with zero differences.
+
 ## Grades and limits
 
 | Surface | Grade | Open evidence |
