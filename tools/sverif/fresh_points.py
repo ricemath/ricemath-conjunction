@@ -88,7 +88,10 @@ def audit_quantiles() -> None:
     for line in path.read_text().splitlines():
         if line.startswith(("#", "type")):
             continue
-        tag, name, arg, stored, _upstream = line.split("\t")
+        cells = line.split("\t")
+        if len(cells) != 5:
+            continue
+        tag, name, arg, stored, _upstream = cells
         if name not in ("normal_upper_quantile", "normal_quantile"):
             continue
         # float(str) recovers the exact binary value passed to the Rust API.
@@ -145,13 +148,35 @@ def extension_cases() -> list[tuple[str, list[float]]]:
         ([-2.7, 1.0 - 2.0 ** -22, 0.0], [0.73, 0.0, 0.0], [1.0]*3),
         ([-2.7, 0.37, 0.0], [2.0 ** -70, 0.0, 0.0], [1.0]*3),
     ):
-        for name in EXTENSION_NAMES[6:]:
-            out.append((name, p + v + axes))
+        out.extend((name, p + v + axes) for name in EXTENSION_NAMES[6:])
     return out
+
+
+def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
+    """Quadratic roots (O), closest-point half-chord (S), NumPy polynomial roots (X)."""
+    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+        return sum(x*y for x, y in zip(a, b, strict=True))
+
+    p = [a/b for a, b in zip(args[:3], args[6:], strict=True)]
+    q = [a/b for a, b in zip(args[3:6], args[6:], strict=True)]
+    aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
+    if route == "X":
+        roots = sorted(np.roots([aa, 2*bb, cc]))
+    elif route == "S":
+        centre = -bb/aa
+        nearest = [a+centre*b for a, b in zip(p, q, strict=True)]
+        half = mp.sqrt((1-dot(nearest, nearest))/aa)
+        roots = [centre-half, centre+half]
+    else:
+        root = mp.sqrt(bb*bb-aa*cc)
+        roots = [(-bb-root)/aa, (-bb+root)/aa]
+    return [roots[1]-roots[0]] if name.endswith("duration") else roots
 
 
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """O: cross products/scalar sums; S: Gram-Schmidt/matrices; X: NumPy float64."""
+    if name.startswith("ellipsoid_"):
+        return ellipsoid_value(name, args, route)
     xp = np if route == "X" else mp
     matrix = np.array if route == "X" else mp.matrix
 
@@ -188,21 +213,6 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     def flatten(a: OracleReal) -> list[OracleReal]:
         return list(a.flat) if route == "X" else list(a)
 
-    if name.startswith("ellipsoid_"):
-        p = [a/b for a, b in zip(args[:3], args[6:], strict=True)]
-        q = [a/b for a, b in zip(args[3:6], args[6:], strict=True)]
-        aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
-        if route == "X":
-            roots = sorted(np.roots([aa, 2*bb, cc]))
-        elif route == "S":
-            centre = -bb/aa
-            nearest = [a+centre*b for a, b in zip(p, q, strict=True)]
-            half = mp.sqrt((1-dot(nearest, nearest))/aa)
-            roots = [centre-half, centre+half]
-        else:
-            root = mp.sqrt(bb*bb-aa*cc)
-            roots = [(-bb-root)/aa, (-bb+root)/aa]
-        return [roots[1]-roots[0]] if name.endswith("duration") else roots
     f = frame(args[:6])
     if name == "rtn_frame":
         return flatten(f)
