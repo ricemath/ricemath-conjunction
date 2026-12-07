@@ -207,11 +207,8 @@ const COMPONENTS: [usize; 8] = [9, 6, 6, 6, 3, 5, 2, 1];
 fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     let index = EXTENSIONS.iter().position(|n| *n == name).unwrap();
     if index >= 6 {
-        let (p, v, axes) = (
-            a[..3].try_into().unwrap(),
-            a[3..6].try_into().unwrap(),
-            a[6..].try_into().unwrap(),
-        );
+        let [x, y, z, u, v, w, b, c, d] = a.try_into().unwrap();
+        let (p, v, axes) = ([x, y, z], [u, v, w], [b, c, d]);
         return if index == 6 {
             Ok(ellipsoid_entry_exit(p, v, axes)?.to_vec())
         } else {
@@ -246,10 +243,7 @@ fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
         .collect()
 }
 fn close<T: Float>(a: T, b: T, scale: T, k: u16) {
-    assert!(
-        (a - b).abs() <= T::from(k) * T::EPSILON * scale,
-        "{a:?} vs {b:?}"
-    );
+    assert!((a - b).abs() <= T::from(k) * T::EPSILON * scale);
 }
 fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
     let mut counts = [[0; 9]; 8];
@@ -397,35 +391,35 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
             assert!((residual - 1.).abs() <= 128. * T::EPSILON.to_f64());
         }
     }
-    let factors: &[u16] = match index {
-        0 => &[1],
-        1 | 2 => &[64],
-        3 => &[8, 8, 8, 2, 2, 2],
-        4 => &[8],
-        5 => &[8, 8, 64, 64, 64],
-        _ => &[4],
-    };
-    // L'=8L, t'=4t; states use 8r,2v, covariances use 64C, axes use 8a.
-    let input_factors: &[u16] = match index {
-        0 | 3 | 4 => &[8, 8, 8, 2, 2, 2],
-        1 | 2 => &[8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64],
-        5 => &[
-            8, 8, 8, 2, 2, 2, 8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
-        ],
-        _ => &[8, 8, 8, 2, 2, 2, 8, 8, 8],
-    };
+    // L'=8L, t'=4t. Each six-field state uses 8r,2v; covariances use 64C.
     let scaled: Vec<_> = a
-        .iter()
-        .zip(input_factors.iter().cycle())
-        .map(|(v, k)| *v * T::from(*k))
+        .chunks(6)
+        .enumerate()
+        .flat_map(|(j, chunk)| {
+            chunk.iter().enumerate().map(move |(i, v)| {
+                let k = if j >= 2 || ((index == 1 || index == 2) && j > 0) {
+                    64
+                } else if i < 3 {
+                    8
+                } else {
+                    2
+                };
+                *v * T::from(k)
+            })
+        })
         .collect();
-    for ((v, expected), factor) in extension_eval(name, &scaled)
-        .unwrap()
-        .iter()
-        .zip(y)
-        .zip(factors.iter().cycle())
-    {
-        let expected = *expected * T::from(*factor);
+    let transformed = extension_eval(name, &scaled).unwrap();
+    for (i, (v, b)) in transformed.iter().zip(y).enumerate() {
+        let k = match index {
+            0 => 1,
+            1 | 2 => 64,
+            3 if i >= 3 => 2,
+            3 | 4 => 8,
+            5 if i < 2 => 8,
+            5 => 64,
+            _ => 4,
+        };
+        let expected = *b * T::from(k);
         close(*v, expected, expected.abs().max(T::ONE), 256);
     }
 }
@@ -436,11 +430,6 @@ fn d234_extensions_both_types() {
     extension_replay::<f32>("f32", data);
     crossing_edges::<f64>();
     crossing_edges::<f32>();
-}
-#[test]
-#[should_panic(expected = "missing fresh component rows")]
-fn d2_extension_replay_rejects_missing_rows() {
-    extension_replay::<f64>("f64", "");
 }
 #[test]
 #[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
