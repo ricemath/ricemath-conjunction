@@ -5,8 +5,8 @@ import ctypes
 import dataclasses
 import struct
 
-import pytest
 import pyrmconjunction as rc
+import pytest
 from pyrmconjunction import _native
 
 S1 = rc.State((7000.0, 0.0, 0.0), (0.0, 7.5, 0.0))

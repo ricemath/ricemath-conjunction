@@ -27,9 +27,14 @@ class BuildPyWithLibrary(build_py):
     """Build the C library with cargo and copy it into the build copy of the package."""
 
     def run(self) -> None:
+        """Copy the Python files, then build and copy the C library."""
         super().run()
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-conjunction-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        cargo = shutil.which("cargo") or "cargo"
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-conjunction-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / _library_name()
@@ -45,6 +50,7 @@ class BinaryDistribution(Distribution):
     """Mark the distribution as platform specific, so the wheel is never -any."""
 
     def has_ext_modules(self) -> bool:
+        """Report a binary payload, so the platform tag is used."""
         return True
 
 
@@ -52,6 +58,7 @@ class PlatformWheel(bdist_wheel):
     """Tag the wheel py3-none-<platform>: ctypes needs no CPython ABI."""
 
     def get_tag(self) -> tuple[str, str, str]:
+        """Return the py3, none and platform tags."""
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 

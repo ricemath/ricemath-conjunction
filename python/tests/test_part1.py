@@ -12,8 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmconjunction as rc
+import pytest
 from pyrmconjunction import _native
 
 MIN_VALID = 2
