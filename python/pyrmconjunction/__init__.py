@@ -116,7 +116,13 @@ else:
         "UnknownError",
     ):
         globals()[_name] = getattr(_compiled, _name)
-    __version__ = metadata.version("pyrmconjunction")
+    try:
+        __version__ = metadata.version("pyrmconjunction")
+    except metadata.PackageNotFoundError:
+        # A checkout with the pyo3 module but no installed distribution: ask the C library.
+        from ._native import LIB
+
+        __version__ = LIB.rm_conjunction_version().decode()
 
 __all__ = [
     "Approach",

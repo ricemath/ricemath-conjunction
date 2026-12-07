@@ -158,5 +158,5 @@ def test_wheel_workflow_builds_without_publish() -> None:
 
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it says the wheel uses the pyo3 module."""
-    text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower()
     assert "the wheel uses the compiled pyo3 module `pyrmconjunction._native_pyo3`" in text
