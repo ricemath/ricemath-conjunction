@@ -1516,3 +1516,12 @@ MATLAB replay: 5065 lines, 4 checked, 0 differences
 test_errors.m: 1/1 passed
 test_part1.m: 1/1 passed
 test_pkg.m: 1/1 passed
+MATLAB replay: 5065 lines, 5065 checked, 0 differences
+test_replay.m: 2/2 passed
+MATLAB build/tests: 36 seconds
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
