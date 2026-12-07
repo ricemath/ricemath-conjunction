@@ -126,8 +126,8 @@ A pure Go port of every function is in `go/` (package `conjunction`, standard li
 - [Excel add-in](docs/excel.md)
 ## Python
 
-The `ricemath_conjunction` package uses standard-library ctypes over the C library.
-It is not published and has no wheel. See [docs/python.md](docs/python.md) for setup, the API,
+The `pyrmconjunction` package uses standard-library ctypes over the C library.
+Its PyPI package is `pyrmconjunction` (platform wheels with the C library inside). See [docs/python.md](docs/python.md) for setup, the API,
 thread safety, and a checked example.
 The unpublished Perl binding uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
