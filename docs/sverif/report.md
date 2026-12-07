@@ -223,3 +223,15 @@ major.pc approximately 0.0007581633246407919, with ratio approximately 0.3032653
 The same rows retain 60-digit O/S values and both k fields; the fresh ordinary correlated
 case exhibits the opposite ordering. These observations support the ratio and distinct
 domains while leaving the original universal assertion unresolved.
+
+Pc recheck commands: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
+passes 13 tests with the two original ignores (observed 1.38–2.14 s total).
+`cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`, ruff,
+fixture MANIFEST and lint-standard checks pass. Explicitly selecting
+`d4_orientation_scale_bounds_major_axis -- --ignored --exact` still fails at F4's
+original counterexample. Fresh rows are generated with the supplied oracle Python using
+`-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only`; normal rows are preserved.
+The first unchanged gate attempt stopped at Go staticcheck because its default user
+cache was read-only. The retry uses process-local `XDG_CACHE_HOME=$PWD/target/sverif-cache`
+and the previously documented `/usr/bin/find` shell function, leaving TMPDIR at its
+normal external temporary directory so the MATLAB staging contract remains intact.
