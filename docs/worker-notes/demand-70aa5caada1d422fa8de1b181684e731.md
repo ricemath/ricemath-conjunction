@@ -4,3 +4,4 @@ Run focused binding checks and the declared gate; preserve explicit unresolved e
 Record results and any necessary test/report corrections within the authorized scope.
 Both reviewed historical diffs contain only the MATLAB package test; retained report still has generic D5 gaps. Next add targeted replay assertions and replace placeholders with precise evidence.
 Focused C replay: 5 tests pass in 0.20 s. Node replay initially lacked build artifacts; gate will create them. Added named wasm replay, real concurrent Python details, C layouts/version and cgo reason checks; starting checkout-local gate.
+Replaced every D5 placeholder with a concrete assertion inventory or specific remaining gap. Preserved NoConvergence/pending-task SKIPPED status and distinction between native bit agreement and stored independent O/X references; gate is building and linting.
