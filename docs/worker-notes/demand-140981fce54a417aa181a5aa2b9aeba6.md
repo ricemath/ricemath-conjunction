@@ -4,3 +4,4 @@ I will run the focused C check and the repository gate, recording results and an
 The broader Go and baseline changes described in the intent are outside this packet's allowed scope.
 Reproduced all 23 C warnings with the gate's strict GCC flags and analyzer before editing; replaced dlsym assignments with representation copies, declared the legacy stat hooks, and selected POSIX declarations for the socket wrappers.
 The focused C99 shared-library build now passes with all v1 warnings as errors and -fanalyzer. The baseline already has no wine_redir entry. The full gate passed fixture integrity/spec/doc checks and is building Rust checks.
+Clippy, lint checks and their self-test passed. Shared-library exported symbol names match the base exactly; no arithmetic or public headers changed. Gate C/JavaScript/Python/shell lint steps passed and Rust tests are running.
