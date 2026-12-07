@@ -17,3 +17,4 @@ Verified all 17 exported wrapper names against the original source blob (indepen
 Go cross builds, 5065-row WebAssembly bit replay, and all 147 Python tests passed. Gate then failed opening a Perl source path; investigating the environment/path handling before attempting remaining binding checks.
 The launcher find shim corrupts NUL-delimited output by inserting display-truncation text; /usr/bin/find returns the correct Perl paths. Rerunning the unmodified gate with a shell function delegating find to /usr/bin/find, plus writable caches.
 The gate is rerunning with the real find command to preserve binary file lists. All implementation changes are complete; the remaining work is full integration validation.
+The rerun passed prerequisite checks, Clippy, lint self-tests, and C/JavaScript/Python/shell lint. Cargo briefly reported a shared-cache database lock warning; waiting for tests to complete.
