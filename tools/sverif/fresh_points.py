@@ -35,7 +35,6 @@ except ModuleNotFoundError:
         sys.modules[_n] = _m
     SCIPY = "absent (route O only)"
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 60
 SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
 assert SPEC is not None
 assert SPEC.loader is not None
@@ -320,7 +319,8 @@ def main() -> None:
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
     if args.audit_quantiles:
-        audit_quantiles()
+        with mp.workdps(60):
+            audit_quantiles()
         return
     if args.date is None:
         parser.error("--date is required when generating points")
@@ -335,7 +335,8 @@ def main() -> None:
         for name, raw in cases():
             texts = [repr(float(dtype(v))) for v in raw]
             if not any(t in seen for t in texts):
-                value = mp.nstr(points(texts, name), 17)
+                with mp.workdps(60):
+                    value = mp.nstr(points(texts, name), 17)
                 lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     if args.pc_only:
