@@ -9,3 +9,4 @@ Gate passed Rust fmt/clippy, C/JS/Python lint, workspace tests and no_std host t
 Historical mechanical criteria confirmed again: each named commit pair changes only matlab/tests/test_pkg.m. Current changes remain tests/report/required worker notes only; Go gate lint is running.
 Go formatting, staticcheck and golangci-lint pass with zero issues; gate now runs Go race tests. No product or shared fixture changes were needed.
 Go race tests pass (pure Go 1.372 s, cgo 1.209 s); gate is compiling the configured Go cross-target matrix. Waiting for wasm/Python/MATLAB execution before recording final gate evidence.
+Wasm replay passes 5065 rows including named members and transport assertions. Gate caught a Python exception-message lint issue in the added test; fixed with a local message variable and rerunning focused Python plus the full gate.
