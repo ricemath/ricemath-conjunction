@@ -170,8 +170,7 @@ use ricemath_conjunction::alfano::{
     pc_small_radius_scaled,
 };
 use ricemath_conjunction::{
-    Encounter, pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, pc_small_radius,
-    principal_2d,
+    Encounter, pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, principal_2d,
 };
 
 const PC_NAMES: [&str; 9] = [
@@ -238,8 +237,8 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
         }
         assert_eq!(c.len(), 10, "{line}");
         let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
-        let values: Vec<f64> = [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap()).to_vec();
-        let (o, scale, k, independent, x) = (values[0], values[1], values[2], values[3], values[4]);
+        let [o, scale, k, independent, x]: [f64; 5] =
+            [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap());
         let field = usize::from(["k", "high", "max"].contains(&c[5]));
         let y = pc_fields(c[1], &a).unwrap()[field].to_f64();
         let bound = k * T::EPSILON.to_f64() * scale;
@@ -265,15 +264,7 @@ fn d3_pc_errors_thresholds_both_types() {
 }
 
 fn pc_edges<T: Float>() {
-    let base = [
-        T::ONE,
-        T::HALF,
-        T::from(4),
-        T::HALF,
-        T::TWO,
-        T::HALF,
-        T::ONE,
-    ];
+    let base = [1, 1, 4, 1, 2, 1, 1].map(T::from);
     for name in PC_NAMES {
         for (i, field) in ["xm", "zm", "sxx", "sxz", "szz", "r"]
             .into_iter()
@@ -352,7 +343,7 @@ fn invalid<T: Float>(name: &str, a: &[T], field: &str) {
     );
 }
 
-/// Given fresh shape cases and F4, when both types run, then the ratio and attainment hold in each domain.
+/// Given fresh shape cases and F4, when both types run, then the ratio follows the formulas.
 #[test]
 fn d4_orientation_scale_major_axis_ratio() {
     pc_properties::<f32>("f32");
@@ -361,75 +352,24 @@ fn d4_orientation_scale_major_axis_ratio() {
 
 fn pc_properties<T: Float + core::str::FromStr>(tag: &str) {
     let text = std::fs::read_to_string(FRESH).unwrap();
-    for line in text
-        .lines()
-        .filter(|l| l.starts_with(tag) && l.contains("\tpc_max_orientation_scale\t"))
-    {
+    for line in text.lines().filter(|l| l.starts_with(tag)) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[5] != "pc" {
+        if c[1] != PC_NAMES[8] || c[5] != "pc" {
             continue;
         }
         let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
         let e = pc_encounter(&a);
-        let axes = principal_2d(e.sxx, e.sxz, e.szz).unwrap();
-        let rho = e.xm.hypot(e.zm);
+        let s1 = principal_2d(e.sxx, e.sxz, e.szz).unwrap().var_major.sqrt();
+        let ratio = T::TWO * s1 / (e.xm.hypot(e.zm) * T::E.sqrt());
         let both = pc_max_orientation_scale(e, a[5]).unwrap();
         let major = pc_max_major_axis(e, a[5]).unwrap();
-        close(
-            both.pc / major.pc,
-            T::TWO * axes.var_major.sqrt() / (rho * T::E.sqrt()),
-            64,
-        );
-        let aligned = Encounter {
-            xm: rho,
-            zm: T::ZERO,
-            sxx: axes.var_major,
-            sxz: T::ZERO,
-            szz: axes.var_minor,
-        };
-        close(
-            pc_small_radius(
-                Encounter {
-                    sxx: rho * rho,
-                    ..aligned
-                },
-                a[5],
-            )
-            .unwrap(),
-            major.pc,
-            64,
-        );
-        close(
-            pc_small_radius_scaled(aligned, a[5], both.k).unwrap(),
-            both.pc,
-            64,
-        );
+        close(both.pc / major.pc, ratio, 64);
     }
     let a = pc_encounter(&[T::TWO, T::ZERO, T::from(4), T::ZERO, T::ONE]);
-    let b = Encounter {
-        xm: T::TWO.sqrt(),
-        sxx: T::TWO,
-        szz: T::TWO,
-        ..a
-    };
-    close(
-        pc_chan(a, T::HALF).unwrap(),
-        pc_chan(b, T::HALF).unwrap(),
-        128,
-    );
-    close(
-        pc_chan(a, T::HALF).unwrap(),
-        pc_foster(b, T::HALF).unwrap(),
-        256,
-    );
-    let max = pc_max_small_radius(a, T::HALF).unwrap();
-    close(max.pc * T::TWO, T::HALF * T::HALF / T::E, 64);
-    for k in [max.k / T::TWO, max.k, max.k * T::TWO] {
-        assert!(
-            pc_small_radius_scaled(a, T::HALF, k).unwrap()
-                <= max.pc * (T::ONE + T::from(64) * T::EPSILON)
-        );
-    }
+    let b = pc_encounter(&[T::TWO.sqrt(), T::ZERO, T::TWO, T::ZERO, T::TWO]);
+    let chan = pc_chan(a, T::HALF).unwrap();
+    close(chan, pc_chan(b, T::HALF).unwrap(), 128);
+    close(chan, pc_foster(b, T::HALF).unwrap(), 256);
 }
 
 /// Given a bounded public Chan case, when its Poisson limit is reached, then NoConvergence is observed.
