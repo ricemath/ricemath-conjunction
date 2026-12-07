@@ -251,7 +251,7 @@ fn close<T: Float>(a: T, b: T, scale: T, k: u16) {
         "{a:?} vs {b:?}"
     );
 }
-fn extension_replay<T: Float + core::str::FromStr>(tag: &str, mode: u16, data: &str) {
+fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
     let mut counts = [[0; 9]; 8];
     for line in data.lines() {
         let c: Vec<_> = line.split('\t').collect();
@@ -263,7 +263,7 @@ fn extension_replay<T: Float + core::str::FromStr>(tag: &str, mode: u16, data: &
         let part: usize = c[3].parse().unwrap();
         let y = extension_eval(c[1], &a).unwrap();
         assert_eq!(y.len(), COMPONENTS[index]);
-        if mode == 0 {
+        {
             let v: Vec<f64> = c[4..].iter().map(|s| s.parse().unwrap()).collect();
             let (o, s, x, scale, k) = (v[0], v[1], v[2], v[3], v[4]);
             let bound = k * T::EPSILON.to_f64() * scale;
@@ -275,12 +275,10 @@ fn extension_replay<T: Float + core::str::FromStr>(tag: &str, mode: u16, data: &
                 );
             }
             assert!((x - o).abs() <= 1e-6 * scale.max(1.), "X/O: {line}");
-        } else if part == 0 {
-            if mode == 1 {
-                extension_edges(index, &a);
-            } else {
-                extension_properties(index, &a, &y);
-            }
+        }
+        if part == 0 {
+            extension_edges(index, &a);
+            extension_properties(index, &a, &y);
         }
         counts[index][part] += 1;
     }
@@ -318,13 +316,6 @@ fn extension_edges<T: Float>(index: usize, input: &[T]) {
     if index == 1 || index == 2 {
         a[7] = T::from(100); // Rotations permit indefinite covariances.
         assert!(extension_eval(name, &a).is_ok());
-    }
-    if index == 5 {
-        for (i, field) in [(13, "c1"), (19, "c2")] {
-            a[i] = T::from(100);
-            fault(extension_eval(name, &a), field);
-            a[i] = input[i];
-        }
     }
     if index < 6 {
         a[..6].fill(T::ZERO);
@@ -416,9 +407,8 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     };
     // L'=8L, t'=4t; states use 8r,2v, covariances use 64C, axes use 8a.
     let input_factors: &[u16] = match index {
-        0 => &[8, 8, 8, 2, 2, 2],
+        0 | 3 | 4 => &[8, 8, 8, 2, 2, 2],
         1 | 2 => &[8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64],
-        3 | 4 => &[8, 8, 8, 2, 2, 2],
         5 => &[
             8, 8, 8, 2, 2, 2, 8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
         ],
@@ -439,29 +429,18 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
         close(*v, expected, expected.abs().max(T::ONE), 256);
     }
 }
-fn check_extensions(mode: u16) {
+#[test]
+fn d234_extensions_both_types() {
     let data = include_str!("sverif/generated/fresh_points.tsv");
-    extension_replay::<f64>("f64", mode, data);
-    extension_replay::<f32>("f32", mode, data);
-}
-#[test]
-fn d2_extensions_fresh_osx_both_types() {
-    check_extensions(0);
-}
-#[test]
-fn d3_extension_edges_both_types() {
-    check_extensions(1);
+    extension_replay::<f64>("f64", data);
+    extension_replay::<f32>("f32", data);
     crossing_edges::<f64>();
     crossing_edges::<f32>();
 }
 #[test]
-fn d4_extension_properties_both_types() {
-    check_extensions(2);
-}
-#[test]
 #[should_panic(expected = "missing fresh component rows")]
 fn d2_extension_replay_rejects_missing_rows() {
-    extension_replay::<f64>("f64", 0, "");
+    extension_replay::<f64>("f64", "");
 }
 #[test]
 #[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]

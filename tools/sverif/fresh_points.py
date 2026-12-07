@@ -12,6 +12,7 @@ import importlib
 import importlib.util
 import pathlib
 import platform
+import sys
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -123,7 +124,6 @@ EXTENSION_NAMES = (
     "ellipsoid_entry_exit", "ellipsoid_duration",
 )
 
-
 def extension_cases() -> list[tuple[str, list[float]]]:
     """Fresh complete input tuples, including rounded neighbors and slow crossings."""
     out = []
@@ -153,13 +153,10 @@ def extension_cases() -> list[tuple[str, list[float]]]:
         out.extend((name, p + v + axes) for name in EXTENSION_NAMES[6:])
     return out
 
-
-# Reuse the independent RTN oracle, never the Rust implementation.
-RTN_SPEC = importlib.util.spec_from_file_location("gen_rtn", ROOT / "tools/oracle/gen_rtn.py")
-assert RTN_SPEC is not None and RTN_SPEC.loader is not None
-RTN = importlib.util.module_from_spec(RTN_SPEC)
-RTN_SPEC.loader.exec_module(RTN)
-
+# These independent oracle modules call no Rust code.
+sys.path.insert(0, str(ROOT / "tools/oracle"))
+RTN = importlib.import_module("gen_rtn")
+ENCOUNTER = importlib.import_module("gen_encounter_rtn")
 
 def extension_inputs() -> set[tuple[float, ...]]:
     """Compare full numeric tuples, including packed ellipsoid reference cells."""
@@ -178,15 +175,19 @@ def extension_inputs() -> set[tuple[float, ...]]:
                         seen.add(values)
     return seen
 
-
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Independent O/S/X defining relations, with every result component returned."""
     sqrt = np.sqrt if route == "X" else mp.sqrt
-    dot = lambda a, b: sum(x*y for x, y in zip(a, b, strict=True))
+    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+        return sum(x*y for x, y in zip(a, b, strict=True))
     if name in EXTENSION_NAMES[:3]:
         return list(RTN.evaluate(*args, name=name, route=route).values())
+    if name in EXTENSION_NAMES[3:6] and route != "S":
+        dtype = np.float64 if route == "X" else None
+        return list(ENCOUNTER.evaluate(*args, name=name, dtype=dtype).values())
     def frame(values: OracleReal) -> OracleReal:
-        return np.array(list(RTN.evaluate(*values, name="rtn_frame", route=route).values())).reshape(3, 3)
+        values = RTN.evaluate(*values, name="rtn_frame", route=route).values()
+        return np.array(list(values)).reshape(3, 3)
     a = np.array(args)
     if name.startswith("ellipsoid_"):
         p, q = a[:3]/a[6:], a[3:6]/a[6:]
@@ -214,17 +215,11 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     g = frame(args[6:12])
     c = (f.T @ cov(a[12:18]) @ f
          + g.T @ cov(a[18:24]) @ g)
-    y = dv/sqrt(dot(dv, dv))
-    z = np.cross(dr, y)
-    z = z/sqrt(dot(z, z))
-    x = np.cross(y, z)
-    if route == "S":
-        x = miss/sqrt(dot(miss, miss))
-        z = np.cross(x, y)
+    y, x = dv/sqrt(dot(dv, dv)), miss/sqrt(dot(miss, miss))
+    z = np.cross(x, y)
     plane = np.array([x, z])
     m = plane @ c @ plane.T
     return [sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
-
 
 def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
@@ -271,7 +266,6 @@ def extension_lines() -> list[str]:
                 values = [mp.nstr(v, 60) for v in (ov, sv, mp.mpf(float(xv)), scale)]
                 lines.append("\t".join((tag, name, text, str(j), *values, str(k))))
     return lines
-
 
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
