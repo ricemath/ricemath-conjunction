@@ -245,9 +245,9 @@ fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     })
 }
 
-fn extension_replay<T: Float + core::str::FromStr>(tag: &str) {
-    let mut counts = [0; 8];
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
+fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
+    let mut counts = [[0; 9]; 8];
+    for line in data.lines() {
         let c: Vec<_> = line.split('\t').collect();
         if c.len() != 9 || c[0] != tag {
             continue;
@@ -277,11 +277,11 @@ fn extension_replay<T: Float + core::str::FromStr>(tag: &str) {
         // X is an independent coarse route, not an oracle for ill-conditioned roots.
         assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "X/O: {line}");
         assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: y={y:e}");
-        counts[index] += 1;
+        counts[index][part] += 1;
     }
     for (count, parts) in counts.into_iter().zip(COMPONENTS) {
         assert!(
-            count >= 3 * parts,
+            count[..parts].iter().all(|n| *n >= 3),
             "missing fresh component rows: {tag}: {counts:?}"
         );
     }
@@ -289,8 +289,9 @@ fn extension_replay<T: Float + core::str::FromStr>(tag: &str) {
 
 #[test]
 fn d2_extensions_fresh_osx_both_types() {
-    extension_replay::<f64>("f64");
-    extension_replay::<f32>("f32");
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    extension_replay::<f64>("f64", data);
+    extension_replay::<f32>("f32", data);
 }
 
 fn invalid<T: Copy>(result: Result<T, Error>, expected: &str) {
@@ -461,6 +462,34 @@ fn near<T: Float>(actual: T, expected: T, factor: f64) {
     );
 }
 
+fn frame_properties<T: Float>(s: State<T>) {
+    let f = rtn_frame(s).unwrap();
+    let dot = |a: [T; 3], b: [T; 3]| {
+        a.into_iter()
+            .zip(b)
+            .map(|(a, b)| a.to_f64() * b.to_f64())
+            .sum::<f64>()
+    };
+    let bound = 32.0 * T::EPSILON.to_f64();
+    for axis in [f.x, f.y, f.z] {
+        assert!((dot(axis, axis) - 1.0).abs() <= bound);
+    }
+    for (a, b) in [(f.x, f.y), (f.y, f.z), (f.z, f.x)] {
+        assert!(dot(a, b).abs() <= bound);
+    }
+    let ([a, b, c], [d, e, g]) = (f.x, f.y);
+    let cross = [b * g - c * e, c * d - a * g, a * e - b * d];
+    for (a, b) in cross.into_iter().zip(f.z) {
+        near(a, b, 32.0);
+    }
+}
+
+#[test]
+#[should_panic(expected = "missing fresh component rows")]
+fn d2_extension_replay_rejects_missing_rows() {
+    extension_replay::<f64>("f64", "");
+}
+
 type Rotate<T> = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
 
 fn extension_properties<T: Float>() {
@@ -474,6 +503,7 @@ fn extension_properties<T: Float>() {
             r: [T::from(21), -T::ONE, T::from(i)],
             v: [T::ONE, T::TWO, -T::HALF],
         };
+        frame_properties(s1);
         // Each rotation uses two matrix products; inverse residual is bounded by
         // 256 eps times the input trace (positive definite, modest condition).
         let trace = c.xx + c.yy + c.zz;
@@ -540,8 +570,11 @@ fn extension_properties<T: Float>() {
 
 fn ellipsoid_properties<T: Float>() {
     let axes = [T::TWO, T::from(3), T::ONE];
-    let velocity = [T::ONE, T::ZERO, T::ZERO];
-    for sign in [-T::ONE, T::ONE] {
+    for (sign, velocity) in [
+        (-T::ONE, [T::ONE, T::ZERO, T::ZERO]),
+        (T::ONE, [T::ONE, T::ZERO, T::ZERO]),
+        (-T::ONE, [T::ONE, T::ONE / T::from(8), -T::ONE / T::from(8)]),
+    ] {
         let p = [sign * T::from(5), T::HALF, T::HALF];
         let roots = ellipsoid_entry_exit(p, velocity, axes).unwrap();
         let duration = ellipsoid_duration(p, velocity, axes).unwrap();
