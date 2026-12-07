@@ -7,3 +7,4 @@ The focused C99 shared-library build now passes with all v1 warnings as errors a
 Clippy, lint checks and their self-test passed. Shared-library exported symbol names match the base exactly; no arithmetic or public headers changed. Gate C/JavaScript/Python/shell lint steps passed and Rust tests are running.
 Rust workspace tests, documentation tests, C binding fixture replays, and validation report comparison passed. The gate continues through no_std and platform/binding checks; implementation remains confined to the allowed C helper.
 The no_std host tests, microcontroller builds, C header/export checks, and 412-check C smoke test passed. Gate has reached the Go checks; no additional code change is needed so far.
+The gate stopped in Go staticcheck because its default cache is on a read-only filesystem. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed into target/; this changes only the test process environment.
