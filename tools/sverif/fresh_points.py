@@ -112,6 +112,165 @@ def audit_quantiles() -> None:
     print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
 
 
+EXTENSION_NAMES = (
+    "rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn",
+    "relative_state_rtn", "miss_vector_rtn", "encounter_plane_rtn",
+    "ellipsoid_entry_exit", "ellipsoid_duration",
+)
+
+
+def extension_cases() -> list[tuple[str, list[float]]]:
+    """Fresh complete input tuples, including rounded neighbors and slow crossings."""
+    out = []
+    c1 = [3.7, 0.13, -0.21, 2.3, 0.17, 1.1]
+    c2 = [1.9, -0.07, 0.11, 4.1, -0.23, 2.7]
+    for offset in (0.37, 1.23, -0.81):
+        s1 = [17.3, -2.7, 4.1, 0.31, 2.13, -0.47]
+        s2 = [19.1, offset, 3.2, -0.27, 1.71, 0.63]
+        for name in EXTENSION_NAMES[:6]:
+            args = s1.copy()
+            if name.startswith("cov_"):
+                args += c1
+            elif name in EXTENSION_NAMES[3:6]:
+                args += s2
+                if name == "encounter_plane_rtn":
+                    args += c1 + c2
+            out.append((name, args))
+        # Distinct, defined near-collinear frame in both caller types.
+        out.append(("rtn_frame", [1.0, 0.0, 0.0, 1.0, 2.0 ** -20, offset]))
+    for p, v, axes in (
+        ([-3.7, 0.31, -0.27], [0.83, -0.07, 0.11], [2.3, 1.7, 1.1]),
+        ([3.7, 0.31, -0.27], [0.83, 0.07, -0.11], [2.3, 1.7, 1.1]),
+        ([0.17, -0.23, 0.31], [0.43, 0.19, -0.13], [1.3, 2.1, 0.9]),
+        ([-2.7, 1.0 - 2.0 ** -22, 0.0], [0.73, 0.0, 0.0], [1.0]*3),
+        ([-2.7, 0.37, 0.0], [2.0 ** -70, 0.0, 0.0], [1.0]*3),
+    ):
+        for name in EXTENSION_NAMES[6:]:
+            out.append((name, p + v + axes))
+    return out
+
+
+def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
+    """O: cross products/scalar sums; S: Gram-Schmidt/matrices; X: NumPy float64."""
+    xp = np if route == "X" else mp
+    matrix = np.array if route == "X" else mp.matrix
+
+    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+        return sum(x*y for x, y in zip(a, b, strict=True))
+
+    def cross(a: OracleReal, b: OracleReal) -> OracleReal:
+        x, y, z = a
+        u, v, w = b
+        return [y*w-z*v, z*u-x*w, x*v-y*u]
+
+    def unit(a: OracleReal) -> list[OracleReal]:
+        n = xp.sqrt(dot(a, a))
+        return [v/n for v in a]
+
+    def frame(state: list[OracleReal]) -> OracleReal:
+        r, v = state[:3], state[3:6]
+        x = unit(r)
+        if route == "S":
+            y = unit([b-dot(v, x)*a for a, b in zip(x, v, strict=True)])
+            z = cross(x, y)
+        else:
+            z = unit(cross(r, v))
+            y = cross(z, x)
+        return matrix([x, y, z])
+
+    def mul(a: OracleReal, b: OracleReal) -> OracleReal:
+        return a @ b if route == "X" else a*b
+
+    def cov(a: list[OracleReal]) -> OracleReal:
+        xx, xy, xz, yy, yz, zz = a
+        return matrix([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+
+    def flatten(a: OracleReal) -> list[OracleReal]:
+        return list(a.flat) if route == "X" else list(a)
+
+    if name.startswith("ellipsoid_"):
+        p = [a/b for a, b in zip(args[:3], args[6:], strict=True)]
+        q = [a/b for a, b in zip(args[3:6], args[6:], strict=True)]
+        aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
+        if route == "X":
+            roots = sorted(np.roots([aa, 2*bb, cc]))
+        elif route == "S":
+            centre = -bb/aa
+            nearest = [a+centre*b for a, b in zip(p, q, strict=True)]
+            half = mp.sqrt((1-dot(nearest, nearest))/aa)
+            roots = [centre-half, centre+half]
+        else:
+            root = mp.sqrt(bb*bb-aa*cc)
+            roots = [(-bb-root)/aa, (-bb+root)/aa]
+        return [roots[1]-roots[0]] if name.endswith("duration") else roots
+    f = frame(args[:6])
+    if name == "rtn_frame":
+        return flatten(f)
+    if name.startswith("cov_"):
+        c = cov(args[6:])
+        m = mul(mul(f.T, c), f) if name == "cov_rtn_to_inertial" else mul(mul(f, c), f.T)
+        return [m[0, 0], m[0, 1], m[0, 2], m[1, 1], m[1, 2], m[2, 2]]
+    dr = [b-a for a, b in zip(args[:3], args[6:9], strict=True)]
+    dv = [b-a for a, b in zip(args[3:6], args[9:12], strict=True)]
+    if name == "relative_state_rtn":
+        return flatten(mul(f, matrix(dr))) + flatten(mul(f, matrix(dv)))
+    time = -dot(dr, dv)/dot(dv, dv)
+    miss = [a+time*b for a, b in zip(dr, dv, strict=True)]
+    if name == "miss_vector_rtn":
+        return flatten(mul(f, matrix(miss)))
+    g = frame(args[6:12])
+    c = mul(mul(f.T, cov(args[12:18])), f) + mul(mul(g.T, cov(args[18:24])), g)
+    y = unit(dv)
+    z = unit(cross(dr, y))
+    x = cross(y, z)
+    if route == "S":
+        x = unit(miss)
+        z = cross(x, y)
+    plane = matrix([x, z])
+    m = mul(mul(plane, c), plane.T)
+    return [xp.sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
+
+
+def extension_lines() -> list[str]:
+    """Emit every component with independent S/X and input-condition bounds."""
+    lines = ["# extension columns: type function args component O S X scale k"]
+    existing = fixture_inputs()
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, raw in extension_cases():
+            texts = [repr(float(dtype(v))) for v in raw]
+            text = " ".join(texts)
+            if text in existing:
+                message = f"not fresh: {name} {text}"
+                raise ValueError(message)
+            # mp.mpf(float) imports the exact binary caller input, not its decimal printout.
+            a = [mp.mpf(float(t)) for t in texts]
+            o = extension_value(name, a, "O")
+            s = extension_value(name, a, "S")
+            x = extension_value(name, [float(t) for t in texts], "X")
+            scales = [abs(v) for v in o]
+            for i, value in enumerate(a):
+                if not value:
+                    continue
+                h = abs(value) * mp.mpf(2)**-65
+                plus, minus = a.copy(), a.copy()
+                plus[i], minus[i] = value+h, value-h
+                hi = extension_value(name, plus, "O")
+                lo = extension_value(name, minus, "O")
+                for j, (up, down) in enumerate(zip(hi, lo, strict=True)):
+                    scales[j] += abs(value*(up-down)/(2*h))
+            for j, (ov, sv, xv, scale) in enumerate(zip(o, s, x, scales, strict=True)):
+                k = 32 if name.startswith("ellipsoid_") else 64
+                if name in EXTENSION_NAMES[3:6]:
+                    # Spec: power-of-two k >=16, >=4 times independent X error / eps scale.
+                    ratio = 4*abs(mp.mpf(float(xv))-ov)/(mp.mpf(2)**-52*scale) if scale else 0
+                    k = max(16, 2**int(mp.ceil(mp.log(max(1, ratio), 2))))
+                assert abs(ov-sv) <= mp.mpf("1e-45")*max(1, scale)
+                assert abs(ov-float(xv)) <= mp.mpf("1e-6")*max(1, scale)
+                values = [mp.nstr(v, 60) for v in (ov, sv, mp.mpf(float(xv)), scale)]
+                lines.append("\t".join((tag, name, text, str(j), *values, str(k))))
+    return lines
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -138,6 +297,7 @@ def main() -> None:
                 value = mp.nstr(points(texts, name), 17)
                 lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    lines.extend(extension_lines())
     out.write_text("\n".join(lines) + "\n")
 
 
