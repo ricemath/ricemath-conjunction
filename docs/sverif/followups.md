@@ -45,3 +45,5 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given a remaining API, when the generator runs, then exact-input O/S/X rows exist with spec k and scale.
 2. Given those rows, when cargo test --offline --test sverif runs, then each passes within its bound.
+
+STATUS SVERIF-FIX-R3-2-PC-SHAPE-ORDER: test replaced and enabled; F4 closed in tests. Owner decision open: change the P note of spec/pc_shape.yaml to the ratio 2 s1/(rho sqrt(E)) wording.
