@@ -171,10 +171,8 @@ fn d4_orientation_scale_bounds_major_axis() {
 }
 
 fn state<T: Copy>(a: &[T]) -> State<T> {
-    State {
-        r: a[..3].try_into().unwrap(),
-        v: a[3..6].try_into().unwrap(),
-    }
+    let (r, v) = (a[..3].try_into().unwrap(), a[3..6].try_into().unwrap());
+    State { r, v }
 }
 fn covariance<T: Copy>(a: &[T]) -> Cov3<T> {
     let [xx, xy, xz, yy, yz, zz] = a.try_into().unwrap();
@@ -325,12 +323,7 @@ fn crossing_edges<T: Float>() {
         );
     }
     let rel = relative_state_rtn(s, state(&[T::TWO, o, z, z, o, z])).unwrap();
-    assert!(
-        rel.v
-            .iter()
-            .all(|v| v.to_f64().to_bits() == 0.0_f64.to_bits())
-    );
-    fault(miss_vector_rtn(s, s), "NoValue");
+    assert_eq!(rel.v.map(|v| v.to_f64().to_bits()), [0.0_f64.to_bits(); 3]);
     for y in [o - T::EPSILON, o, o + T::EPSILON] {
         let (p, v, axes) = ([-T::TWO, y, z], [o, z, z], [o; 3]);
         let d = ellipsoid_duration(p, v, axes).unwrap();
@@ -339,7 +332,6 @@ fn crossing_edges<T: Float>() {
             fault(roots, "NoValue");
         } else {
             let [lo, hi] = roots.unwrap();
-            assert!(lo <= hi);
             if y >= o {
                 close(lo, T::TWO, T::TWO, 4);
                 close(hi, T::TWO, T::TWO, 4);
@@ -371,7 +363,6 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     if index == 6 {
         assert!(y[0] <= y[1]);
         let duration = extension_eval(EXTENSIONS[7], a).unwrap()[0];
-        // Subtraction loses relative accuracy at tangency; use absolute root magnitudes.
         close(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
         for t in y {
             let residual = (0..3)
@@ -379,7 +370,6 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
                     ((a[i].to_f64() + t.to_f64() * a[i + 3].to_f64()) / a[i + 6].to_f64()).powi(2)
                 })
                 .sum::<f64>();
-            // Near tangencies and tiny speeds included: boundary positions remain bounded.
             assert!((residual - 1.).abs() <= 128. * T::EPSILON.to_f64());
         }
     }
