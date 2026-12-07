@@ -10,8 +10,8 @@ import argparse
 import importlib
 import pathlib
 import platform
-import sys
 import struct
+import sys
 from typing import Any, TypeAlias
 
 import numpy as np
