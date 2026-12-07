@@ -179,7 +179,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 					}
 					x, xe := evaluate(f.pure, a, "var_major")
 					y, ye := evaluate(f.native, a, "var_major")
-					if errorIdentity(xe) != errorIdentity(ye) || (xe == nil && math.Float64bits(x) != math.Float64bits(y)) {
+					if errorIdentity(xe) != errorIdentity(ye) || (xe != nil && ye != nil && xe.Error() != ye.Error()) || (xe == nil && math.Float64bits(x) != math.Float64bits(y)) {
 						t.Errorf("worker %d: Go %g %v; cgo %g %v", i, x, xe, y, ye)
 					}
 				}

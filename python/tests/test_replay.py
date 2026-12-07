@@ -7,6 +7,7 @@ import os
 import re
 import struct
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -203,3 +204,39 @@ def test_results_variable_required() -> None:
             message = "missing RICEMATH_CONJUNCTION_RESULTS did not fail"
             raise AssertionError(message)
         assert "RICEMATH_CONJUNCTION_RESULTS" in diagnostic
+
+
+def test_concurrent_error_details() -> None:
+    """Given real failures, when calls overlap, then every detail remains call-local."""
+
+    def observe(index: int) -> tuple:
+        suffix = "_f32" if index % 2 else ""
+        try:
+            if index % 3:
+                getattr(rc, "normal_interval" + suffix)(float("nan"), float("nan"))
+            else:
+                getattr(rc, "pc_max_small_radius" + suffix)(rc.Encounter(0, 0, 1, 0, 1), 1)
+        except rc.ConjunctionError as error:
+            return (
+                type(error),
+                error.status,
+                error.kind,
+                error.kind_name,
+                error.name,
+                error.reason,
+                error.position,
+                error.expected,
+                error.found,
+                error.index,
+                error.expected_value,
+                error.found_value,
+            )
+        message = "expected a real public-call failure"
+        raise AssertionError(message)
+
+    serial = [observe(index) for index in range(6)]
+    assert {result[0] for result in serial} == {rc.InvalidInputError, rc.NoValueError}
+    assert all(result[5] for result in serial)
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        actual = list(executor.map(observe, range(96)))
+    assert actual == [serial[index % 6] for index in range(96)]
