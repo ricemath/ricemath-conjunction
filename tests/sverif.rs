@@ -2,7 +2,10 @@
 use ricemath_conjunction::normal::{
     normal_centred, normal_interval, normal_quantile, normal_upper_quantile, normal_upper_tail,
 };
-use ricemath_conjunction::{Error, Float};
+use ricemath_conjunction::{
+    Encounter, Error, Float, State, apsis_gap, closest_approach, encounter_duration,
+    encounter_frame, mahalanobis_2d, principal_2d,
+};
 
 const FRESH: &str = "tests/sverif/generated/fresh_points.tsv";
 
@@ -37,7 +40,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, known: bool) -> (u
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag {
+        if c[0] != tag || !c[1].starts_with("normal_") {
             continue;
         }
         let is_known = KNOWN.contains(&(c[0], c[1], c[2]));
