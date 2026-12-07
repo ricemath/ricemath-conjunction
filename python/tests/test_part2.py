@@ -6,8 +6,8 @@ import dataclasses
 import struct
 
 import pytest
-import ricemath_conjunction as rc
-from ricemath_conjunction import _native
+import pyrmconjunction as rc
+from pyrmconjunction import _native
 
 S1 = rc.State((7000.0, 0.0, 0.0), (0.0, 7.5, 0.0))
 S2 = rc.State((7000.5, 1.25, 0.5), (0.25, -7.5, 0.5))
