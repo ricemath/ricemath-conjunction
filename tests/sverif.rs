@@ -9,7 +9,7 @@ use ricemath_conjunction::normal::{
 use ricemath_conjunction::screen::{ellipsoid_duration, ellipsoid_entry_exit};
 use ricemath_conjunction::{
     Cov3, Encounter, Error, Float, State, apsis_gap, closest_approach, encounter_duration,
-    encounter_frame, encounter_plane, mahalanobis_2d, principal_2d,
+    encounter_frame, encounter_plane, mahalanobis_2d, pc_small_radius, principal_2d,
 };
 
 const FRESH: &str = "tests/sverif/generated/fresh_points.tsv";
@@ -818,9 +818,17 @@ fn osx_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<(&'static str, f64)>, E
     let one = |v: T| vec![("-", v.to_f64())];
     Ok(match name {
         "encounter_plane" => {
-            let p = encounter_plane(st(&a[..6]), st(&a[6..12]), covariance(&a[12..18]), covariance(&a[18..24]))?;
+            let p = encounter_plane(
+                st(&a[..6]),
+                st(&a[6..12]),
+                covariance(&a[12..18]),
+                covariance(&a[18..24]),
+            )?;
             let names = ["xm", "zm", "sxx", "sxz", "szz"];
-            names.into_iter().zip(encounter_parts(p).map(|v| v.to_f64())).collect()
+            names
+                .into_iter()
+                .zip(encounter_parts(p).map(|v| v.to_f64()))
+                .collect()
         }
         "pc_small_radius" => one(pc_small_radius(e(a), a[5])?),
         "mahalanobis_2d" => one(mahalanobis_2d(e(a))?),
@@ -829,14 +837,17 @@ fn osx_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<(&'static str, f64)>, E
             let names: &[&'static str] = match name {
                 "closest_approach" => &["t", "miss", "speed"],
                 "principal_2d" => &["var_major", "var_minor", "angle"],
-                _ => &["x_x", "x_y", "x_z", "y_x", "y_y", "y_z", "z_x", "z_y", "z_z"],
+                _ => &[
+                    "x_x", "x_y", "x_z", "y_x", "y_y", "y_z", "z_x", "z_y", "z_z",
+                ],
             };
             names.iter().copied().zip(geo_eval(name, a)?).collect()
         }
     })
 }
 
-/// Replays every `osx` row of one type: `|y - o|` and `|y - s|` within `k eps scale`, and
+/// Replays every `osx` row of one type: `|y - o|` within `k eps scale`, `|y - s|` within
+/// `k eps scale + |s - o|`, and
 /// `|y - x|` within `k eps scale + |x - o|` (the rule of `tests/common/mod.rs`; scale 0 is exact).
 fn osx_replay<T: Float + core::str::FromStr>(tag: &str) -> [usize; 8] {
     let text = std::fs::read_to_string(FRESH).unwrap();
@@ -856,9 +867,16 @@ fn osx_replay<T: Float + core::str::FromStr>(tag: &str) -> [usize; 8] {
         let bound = k * T::EPSILON.to_f64() * scale;
         assert!(scale >= o.abs() && got.is_finite(), "{line}");
         assert!((got - o).abs() <= bound, "O: {line}: got {got:e}");
-        assert!((got - s).abs() <= bound, "S: {line}: got {got:e}");
+        // S keeps its own 60-digit residual |s - o| (nonzero for an exact-zero field).
+        assert!(
+            (got - s).abs() <= bound + (s - o).abs(),
+            "S: {line}: got {got:e}"
+        );
         if let Ok(x) = c[6].parse::<f64>() {
-            assert!((got - x).abs() <= bound + (x - o).abs(), "X: {line}: got {got:e}");
+            assert!(
+                (got - x).abs() <= bound + (x - o).abs(),
+                "X: {line}: got {got:e}"
+            );
         }
         counts[index] += 1;
     }
