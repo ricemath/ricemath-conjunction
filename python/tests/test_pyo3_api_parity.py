@@ -72,7 +72,8 @@ def _public() -> dict[str, abc.Callable[..., object]]:
 
 
 def _kinds(name: str) -> tuple[str, ...]:
-    return _functions._SPECS[name.removesuffix("_f32")][0]  # noqa: SLF001
+    specs = {n: inputs for n, inputs, _result in _native.PROTOTYPES}
+    return specs[name.removesuffix("_f32")]
 
 
 def _plain(value: object) -> object:
