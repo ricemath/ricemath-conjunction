@@ -110,7 +110,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D7.6 | SKIPPED | Partial: omission search in tests, capi/tests, wasm/tests, go and python/tests finds the two sverif ignores, linked to F3/F4. Complete build-feature/platform conditional inventory remains incomplete. |
 | D7.7 | no | F3: fresh normal rows come from mpmath but parse decimal text rather than exact binary input, and omit scale, k, X and actual error columns. Generator excludes a case if any component text matches a fixture cell; this is not a tuple-level freshness proof. |
 | D7.8 | SKIPPED | replay_guard passes injected-result/error-name/cancellation checks. It does not mutate each property assertion for both precisions; complete property sensitivity inventory remains absent. |
-| D7.9 | SKIPPED | Gate run is pending completion; protected-path diff and final status will be recorded below. |
+| D7.9 | SKIPPED | Unchanged gate rerun exits 1: MATLAB test_pkg.m reports 0/1 passed, although test_replay.m checks all 5065 records with no differences. See F2; GATE GREEN was not reached. Protected-path comparison is clean. |
 
 ## Recheck commands and observations
 
@@ -120,13 +120,15 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 - Generator regeneration was captured with `unittest.mock.patch.object(pathlib.Path, 'write_text')`, invoking main with `--date 2026-12-06`: all 60 data rows identical to the tracked TSV; current header reports mpmath 1.4.1/scipy present. Thus installing the packages alone does not repair F3. The tracked TSV is unchanged.
 - `python3 -I tools/check_specs.py`: 15 specs, 30 functions, 30 implemented, all consistent. `python3 -I tools/check_fixtures.py`: 4 files match MANIFEST. `python3 -I tools/lint/check_fn_docs.py`: 30 public functions, all sections present.
 - `cargo public-api --version`: command not installed. `cargo llvm-cov --version`: 0.9.1 is now available; coverage was not used as mathematical evidence. Missing external source texts remain unavailable; no external implementation was read or compared.
+- Gate command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`, after creating both local directories. The second run used the process-local system find described in F2. Rust std/no_std, C (412 checks), Go race, wasm (5065 records), Python (147 tests) and Perl (9074 tests) pass; MATLAB package test fails, exit 1. Later Excel/XLL gate steps were not reached.
+- Read-only quantile audit verification: all 34 X values satisfy the printed O bound; largest |X-O|/bound = 0.0078356265. Generation-mode mock capture confirms the 60 data rows remain identical and the tracked TSV hash is unchanged.
 - `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py` and focused clippy with `-D warnings`: pass. No new dependency, source implementation or spec change.
 
 ## Findings and disposition
 
 F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. Fresh generation still covers only five normal APIs; the remaining 25 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
 
-F2 (OPEN pending gate completion, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplies the system file enumerator to the unchanged gate; the rerun is in progress. The prior MATLAB failure is not yet closed.
+F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Thus the original MATLAB finding is reproduced, not closed. No gate or binding implementation was edited.
 
 F3 (OPEN, grade C, verification defect): `d2_known_upper_quantile_near_half_f64` remains ignored and fails when explicitly enabled. The previous report attributed this to lost quantile digits; that library diagnosis is withdrawn. The generator passes `mp.mpf(text)` a decimal rational while the Rust call parses the nearest binary float, and replay uses 256 eps |O| rather than the specified condition scale. This cannot establish a library defect. Correct references must be generated, never hand-entered, and the replay must enforce each API's actual bound before this finding can close.
 
