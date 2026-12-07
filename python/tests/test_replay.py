@@ -231,7 +231,8 @@ def test_concurrent_error_details() -> None:
                 error.expected_value,
                 error.found_value,
             )
-        raise AssertionError("expected a real public-call failure")
+        message = "expected a real public-call failure"
+        raise AssertionError(message)
 
     serial = [observe(index) for index in range(6)]
     assert {result[0] for result in serial} == {rc.InvalidInputError, rc.NoValueError}
