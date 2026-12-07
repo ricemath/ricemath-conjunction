@@ -217,7 +217,8 @@ def pc_bound(name: str, typed: list, result: tuple,
         generator = importlib.import_module("gen_fixtures")
         fn = next(f for f in generator.build() if f.name == name)
         values = [mp.mpf(v) for v in typed]
-        return generator.scales(fn, values, generator.as_dict(fn.fields, fn.o(*values)))[field], fn.k
+        result = generator.as_dict(fn.fields, fn.o(*values))
+        return generator.scales(fn, values, result)[field], fn.k
     _, shape, dilution = modules
     if name in PC_NAMES[4:6]:
         mirror = dilution.mirror(typed, dtype, scaled=name == "pc_small_radius_scaled")
