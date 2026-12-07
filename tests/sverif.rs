@@ -271,7 +271,6 @@ fn d4_orientation_scale_bounds_major_axis() {
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
-<<<<<<< HEAD
 use ricemath_conjunction::alfano::{
     pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds,
     pc_small_radius_scaled,
@@ -463,7 +462,7 @@ fn d3_pc_foster_bounded_convergence_search() {
         }
     }
     assert_eq!(limits, 4);
-=======
+}
 fn state<T: Copy>(a: &[T]) -> State<T> {
     let (r, v) = (a[..3].try_into().unwrap(), a[3..6].try_into().unwrap());
     State { r, v }
@@ -711,7 +710,6 @@ fn d234_extensions_both_types() {
 fn d3_ellipsoid_tangent_repeated_root_bits() {
     let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
     assert_eq!(roots[0].to_bits(), roots[1].to_bits());
->>>>>>> origin/dev-001
 }
 
 // ---- Geometry and screening (approach, gauss2, encounter, screen) ----
@@ -766,11 +764,11 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-<<<<<<< HEAD
-        if c[0] != tag || c[1].starts_with("normal_") || c[1].starts_with("pc_") {
-=======
-        if c.len() != 5 || c[0] != tag {
->>>>>>> origin/dev-001
+        if c.len() != 5
+            || c[0] != tag
+            || c[1].starts_with("normal_")
+            || c[1].starts_with("pc_")
+        {
             continue;
         }
         let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
