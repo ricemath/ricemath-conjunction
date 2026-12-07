@@ -4,6 +4,10 @@ function test_pkg(work)
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
         work = tempname();
+        % Given a checkout-local TMPDIR, stage outside the checkout; build_pkg rejects it.
+        if strncmp(work, [root filesep()], numel(root) + 1)
+            work = tempname('/tmp');
+        end
         mkdir(work);
         cleanup = onCleanup(@() rmdir(work, 's'));
         command = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
