@@ -137,55 +137,47 @@ def pc_modules() -> tuple[OracleReal, OracleReal, OracleReal]:
                  ("formulas", "gen_pc_shape", "gen_pc_dilution"))
 
 
-def pc_reference(name: str, a: list, fm: OracleReal, shape: OracleReal,
-                 dilution: OracleReal, route: str) -> dict:
-    """Independent O/S/X definitions, with numerical stationary points for shape S."""
-    if name == "pc_foster" and route == "X":
-        integrate = importlib.import_module("scipy.integrate")
-        special = importlib.import_module("scipy.special")
-        xm, zm, xx, xz, zz, r = a
-        sx, conditional = math.sqrt(xx), math.sqrt(zz-xz*xz/xx)
-        def chord(t: float) -> float:
-            x, half = r*math.sin(t), r*math.cos(t)
-            mu = zm + xz/xx*(x-xm)
-            lo, hi = (-half-mu)/conditional, (half-mu)/conditional
-            mass_x = special.ndtr(-lo)-special.ndtr(-hi) if lo > 0 else special.ndtr(hi)-special.ndtr(lo)
-            return half*math.exp(-((x-xm)/sx)**2/2)/(sx*math.sqrt(2*math.pi))*mass_x
-        points_x = np.linspace(-math.pi/2, math.pi/2, 65)
-        value_x = integrate.quad(chord, -math.pi/2, math.pi/2, points=points_x,
-                                 epsabs=1e-290, epsrel=1e-11, limit=300)[0]
-        return {"-": value_x}
-    if name in PC_NAMES[:4]:
-        result = getattr(fm, f"{route.lower()}_{name}")(*a)
-        return result if isinstance(result, dict) else {"-": result}
-    if name in PC_NAMES[4:6]:
-        if route != "S":
-            oo, xx = dilution.references([float(v) for v in a],
-                                        scaled=name == "pc_small_radius_scaled")
-            vals = oo if route == "O" else xx
-        else:
-            xm, zm, xx, xz, zz, r, t = a
-            eigen = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
-            lam, vec = eigen
-            distance = sum((xm * vec[0, i] + zm * vec[1, i]) ** 2 / lam[i]
-                           for i in range(2))
-            def density(log_k: OracleReal) -> OracleReal:
-                return r * r / (2 * mp.exp(2 * log_k) * mp.sqrt(lam[0] * lam[1])) * mp.exp(
-                    -distance / (2 * mp.exp(2 * log_k)))
-            if name == "pc_small_radius_scaled":
-                vals = [density(mp.log(t))]
-            else:
-                peak = mp.log(mp.sqrt(distance / 2))
-                # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
-                vals = [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
-                        (peak + lo, peak + hi), solver="bisect", maxsteps=300))
-                        for lo, hi in ((-30, 0), (0, 30))]
-        keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
-        return dict(zip(keys, vals, strict=True))
-    if route == "O":
-        return shape.reference(name, a)
-    if route == "X":
-        return shape.eigh(name, a)
+def pc_disk_x(a: list) -> dict:
+    """Conditional disk quadrature with an explicit tolerance for small probabilities."""
+    integrate = importlib.import_module("scipy.integrate")
+    special = importlib.import_module("scipy.special")
+    xm, zm, xx, xz, zz, r = a
+    sx, conditional = math.sqrt(xx), math.sqrt(zz-xz*xz/xx)
+    def chord(t: float) -> float:
+        x, half = r*math.sin(t), r*math.cos(t)
+        mu = zm + xz/xx*(x-xm)
+        lo, hi = (-half-mu)/conditional, (half-mu)/conditional
+        mass_x = (special.ndtr(-lo)-special.ndtr(-hi) if lo > 0
+                  else special.ndtr(hi)-special.ndtr(lo))
+        return half*math.exp(-((x-xm)/sx)**2/2)/(sx*math.sqrt(2*math.pi))*mass_x
+    points_x = np.linspace(-math.pi/2, math.pi/2, 65)
+    value_x = integrate.quad(chord, -math.pi/2, math.pi/2, points=points_x,
+                             epsabs=1e-290, epsrel=1e-11, limit=300)[0]
+    return {"-": value_x}
+
+def pc_dilution_s(name: str, a: list) -> list:
+    """Eigenbasis density and bracketed log-scale roots, independent of Lambert W."""
+    xm, zm, xx, xz, zz, r, t = a
+    eigen = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
+    lam, vec = eigen
+    distance = sum((xm * vec[0, i] + zm * vec[1, i]) ** 2 / lam[i]
+                   for i in range(2))
+    def density(log_k: OracleReal) -> OracleReal:
+        return r * r / (2 * mp.exp(2 * log_k) * mp.sqrt(lam[0] * lam[1])) * mp.exp(
+            -distance / (2 * mp.exp(2 * log_k)))
+    if name == "pc_small_radius_scaled":
+        vals = [density(mp.log(t))]
+    else:
+        peak = mp.log(mp.sqrt(distance / 2))
+        # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
+        vals = [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
+                (peak + lo, peak + hi), solver="bisect", maxsteps=300))
+                for lo, hi in ((-30, 0), (0, 30))]
+    return vals
+
+
+def pc_shape_s(name: str, a: list) -> dict:
+    """Eigenbasis orientation extrema and numerical stationary points."""
     xm, zm, xx, xz, zz, r = a
     lam, _ = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
     s2, s1, rho = mp.sqrt(lam[0]), mp.sqrt(lam[1]), mp.hypot(xm, zm)
@@ -200,69 +192,118 @@ def pc_reference(name: str, a: list, fm: OracleReal, shape: OracleReal,
     return {"pc": density(k * s1, s2 if power == 1 else k * s2), "k": k}
 
 
+def pc_reference(name: str, a: list, modules: tuple, route: str) -> dict:
+    """Dispatch mathematical routes without calling the implementation under test."""
+    fm, shape, dilution = modules
+    if name == "pc_foster" and route == "X":
+        return pc_disk_x(a)
+    if name in PC_NAMES[:4]:
+        result = getattr(fm, f"{route.lower()}_{name}")(*a)
+        return result if isinstance(result, dict) else {"-": result}
+    if name in PC_NAMES[4:6]:
+        if route == "S":
+            vals = pc_dilution_s(name, a)
+        else:
+            oo, xx = dilution.references([float(v) for v in a],
+                                        scaled=name == "pc_small_radius_scaled")
+            vals = oo if route == "O" else xx
+        keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
+        return dict(zip(keys, vals, strict=True))
+    if route == "O":
+        return shape.reference(name, a)
+    if route == "X":
+        return shape.eigh(name, a)
+    return pc_shape_s(name, a)
+
+
+def pc_condition(name: str, a: list, field: str, modules: tuple) -> OracleReal:
+    """Seed condition rule, central differences at 40 digits, independent of Rust."""
+    scale = abs(pc_reference(name, a, modules, "O")[field])
+    with mp.workdps(40):
+        for i, value in enumerate(a):
+            h = max(abs(value), mp.mpf(1)) * mp.mpf("1e-12")
+            plus, minus = list(a), list(a)
+            plus[i], minus[i] = value + h, value - h
+            upper = pc_reference(name, plus, modules, "O")[field]
+            lower = pc_reference(name, minus, modules, "O")[field]
+            scale += abs(value * (upper - lower) / (2 * h))
+    return scale
+
+
+def pc_bound(name: str, typed: list, field: str, o: OracleReal,
+             *, dtype: type, modules: tuple) -> tuple:
+    """Spec k and condition scale, or extension k from an independent numpy mirror."""
+    if name in PC_NAMES[:4]:
+        k = {"pc_foster": 256, "pc_chan": 128,
+             "pc_equal_area_square": 128, "pc_max_small_radius": 64}[name]
+        return pc_condition(name, [mp.mpf(v) for v in typed], field, modules), k
+    _, shape, dilution = modules
+    if name in PC_NAMES[4:6]:
+        mirror = dilution.mirror(typed, dtype, scaled=name == "pc_small_radius_scaled")
+        mirror_value = mirror[0 if field in ("-", "low") else 1]
+    else:
+        mirror_value = shape.reference(name, typed, dtype)[field]
+    eps = mp.mpf(float(np.finfo(dtype).eps))
+    units = abs(mp.mpf(float(mirror_value)) - o) / (eps * abs(o))
+    k = 16
+    while k < 4 * units:
+        k *= 2
+    assert k <= (2**12 if dtype == np.float32 else 2**30)
+    return abs(o), k
+
+
+def pc_case_rows(name: str, raw: list, dtype: type, modules: tuple) -> list[str]:
+    """Round inputs first, evaluate all routes and serialize each result field."""
+    typed = [float(dtype(v)) for v in raw]
+    if name == "pc_small_radius_scaled":
+        typed.append(float(dtype(0.73)))
+    elif name == "pc_dilution_scales":
+        maximum = modules[0].o_pc_max_small_radius(*[mp.mpf(v) for v in typed])["pc"]
+        typed.append(float(dtype(float(maximum / 3))))
+    a = [mp.mpf(v) for v in typed]
+    text = " ".join(repr(v) for v in typed)
+    results = [pc_reference(name, a if route != "X" else typed, modules, route)
+               for route in ("O", "S", "X")]
+    rows = []
+    for field, o in results[0].items():
+        independent, x = results[1][field], results[2][field]
+        scale, k = pc_bound(name, typed, field, o, dtype=dtype, modules=modules)
+        assert abs(independent - o) <= mp.mpf("1e-30") * scale, (name, field)
+        assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale, (name, field, x, o)
+        tag = "f32" if dtype == np.float32 else "f64"
+        cells = [tag, name, text, mp.nstr(o, 60), "-", field,
+                 mp.nstr(scale, 17), str(k), mp.nstr(independent, 60), repr(float(x))]
+        rows.append("\t".join(cells))
+    return rows
+
+
 def pc_rows(date: str) -> list[str]:
     """Make per-field Pc rows with spec bounds set without calling the crate."""
-    fm, shape, dilution = pc_modules()
+    modules = pc_modules()
     mp.mp.dps = 60
-    rows = [f"# Pc generator: fresh_points.py 2.0; date {date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; "
-            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits",
-            "# Pc columns: type function args O upstream(-) variant scale k S X; "
-            "O/S agreement <= 1e-30 scale; X agreement <= 1e-6 scale",
-            "# Pc bound: |y-O| <= k eps scale; X <= bound+|X-O|; "
-            "original methods: spec k and condition scale; extensions: scale=|O|, "
-            "k power of two >=16 and >=4 times independent typed numpy mirror error"]
-    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-        eps = mp.mpf(2) ** (-52 if tag == "f64" else -23)
+    rows = [
+        (f"# Pc generator: fresh_points.py 2.0; date {date}; "
+         f"Python {platform.python_version()}; mpmath {mp.__version__}; "
+         f"numpy {np.__version__}; scipy {importlib.import_module('scipy').__version__}; "
+         "O/S 60 digits"),
+        ("# Pc columns: type function args O upstream(-) variant scale k S X; "
+         "O/S agreement <= 1e-30 scale; X agreement <= 1e-6 scale"),
+        ("# Pc bound: |y-O| <= k eps scale; X <= bound+|X-O|; "
+         "original methods: spec k and condition scale; extensions: scale=|O|, "
+         "k power of two >=16 and >=4 times independent typed numpy mirror error"),
+    ]
+    seen = set()
+    for folder in ("fixtures", "data"):
+        for path in (ROOT / "tests" / folder).glob("*.tsv"):
+            seen.update(line.split("\t")[2] for line in path.read_text().splitlines()
+                        if not line.startswith("#"))
+    for dtype in (np.float64, np.float32):
         for name in PC_NAMES:
-            for raw in PC_CASES:
-                typed = [float(dtype(v)) for v in raw]
-                if name == "pc_small_radius_scaled":
-                    typed.append(float(dtype(0.73)))
-                elif name == "pc_dilution_scales":
-                    maximum = fm.o_pc_max_small_radius(*[mp.mpf(v) for v in typed])["pc"]
-                    typed.append(float(dtype(float(maximum / 3))))
-                a = [mp.mpf(v) for v in typed]
-                # Full tuple freshness, never component-wise exclusion.
-                text = " ".join(repr(v) for v in typed)
-                for folder in ("fixtures", "data"):
-                    for path in (ROOT / "tests" / folder).glob("*.tsv"):
-                        assert not any(line.split("\t")[2:3] == [text]
-                                       for line in path.read_text().splitlines()), text
-                results = [pc_reference(name, a if route != "X" else typed,
-                                        fm, shape, dilution, route) for route in ("O", "S", "X")]
-                for field, o in results[0].items():
-                    independent, x = results[1][field], results[2][field]
-                    scale, k = abs(o), 16
-                    if name in PC_NAMES[:4]:
-                        k = {"pc_foster": 256, "pc_chan": 128,
-                             "pc_equal_area_square": 128, "pc_max_small_radius": 64}[name]
-                        # Same condition rule as seed fixtures, 40-digit central differences.
-                        with mp.workdps(40):
-                            for i, value in enumerate(a):
-                                h = max(abs(value), mp.mpf(1)) * mp.mpf("1e-12")
-                                plus, minus = list(a), list(a)
-                                plus[i], minus[i] = value + h, value - h
-                                upper = pc_reference(name, plus, fm, shape, dilution, "O")[field]
-                                lower = pc_reference(name, minus, fm, shape, dilution, "O")[field]
-                                scale += abs(value * (upper - lower) / (2 * h))
-                    else:
-                        if name in PC_NAMES[4:6]:
-                            mirror = dilution.mirror(typed, dtype,
-                                                     scaled=name == "pc_small_radius_scaled")
-                            index = 0 if field in ("-", "low") else 1
-                            mirror_value = mirror[index]
-                        else:
-                            mirror_value = shape.reference(name, typed, dtype)[field]
-                        units = abs(mp.mpf(float(mirror_value)) - o) / (eps * scale)
-                        while k < 4 * units:
-                            k *= 2
-                        assert k <= (2**12 if tag == "f32" else 2**30)
-                    assert abs(independent - o) <= mp.mpf("1e-30") * scale, (name, field)
-                    assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale, (name, field, x, o)
-                    cells = [tag, name, text, mp.nstr(o, 60), "-", field,
-                             mp.nstr(scale, 17), str(k), mp.nstr(independent, 60), repr(float(x))]
-                    rows.append("\t".join(cells))
+            print(f"Pc {dtype.__name__} {name}", flush=True)
+            generated = [line for raw in PC_CASES
+                         for line in pc_case_rows(name, raw, dtype, modules)]
+            assert all(line.split("\t")[2] not in seen for line in generated)
+            rows.extend(generated)
     return rows
 
 
