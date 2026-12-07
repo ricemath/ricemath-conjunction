@@ -33,3 +33,4 @@ The final retry has passed Rust, no_std, C, and language lint checks again and r
 The final full run again passed Go race tests/cross builds, WebAssembly bit replay and Python tests. It is progressing through Perl and Octave toward Excel/XLL.
 Perl tests passed again (9074 checks), and MATLAB lint/build checks passed. The gate is running Octave's package and full fixture replays before the last two binding sections.
 Octave package checks are still green. Waiting for the full replay and Excel retry; the separate Wine harness already established unchanged runtime results for the edited helper.
+Octave's full 5065-line replay passed with zero differences. Excel metadata/type/lint/format/manifest checks passed again, and its integration suite is retrying.
