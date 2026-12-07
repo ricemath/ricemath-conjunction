@@ -53,8 +53,8 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D3.12 | SKIPPED | alfano zero_miss_has_no_value and pc_shape zero_miss_has_equal_bounds_and_no_maximum pass; full dilution/zero-eigenvalue precedence matrix remains unproven. |
 | D3.13 | SKIPPED | pc_dilution scale_properties passes for both types; no fresh independent O at next-representable thresholds around the maximum. |
 | D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
-| D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence and encounter covariance rejection for both types. |
-| D3.16 | yes | d234_extensions_both_types adds self/equal-velocity behavior, undefined frames and multifault precedence for both types; equal velocities project to zero without a rotating-frame correction. |
+| D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
+| D3.16 | yes | d234_extensions_both_types checks equal-velocity behavior, rounded-collinear frames and multifault precedence for both types; existing encounter_rtn tests cover self-state and undefined object frames; equal velocities project to zero without a rotating-frame correction. |
 | D3.17 | no | F5: new exact tangent repeated-root witness fails by one f64 ulp. Bounded tangent neighbors, stationary/miss behavior, signed receding roots and independent slow-path O/S/X checks pass for both types. |
 | D3.18 | SKIPPED | sverif normal error/special-value tests pass; endpoint fixtures pass, but inverse iteration-failure witness and complete termination audit are absent. |
 | D3.19 | SKIPPED | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
