@@ -182,19 +182,6 @@ Focused normal/quantile/sverif tests: 17 passed, one unrelated F4 ignore, 0 fail
 
 Final configured gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/tmp/conj-normal-runtime XDG_CACHE_HOME=/tmp/conj-normal-cache nice -n 10 bash tools/gate.sh`. Result: exit 0, last line `GATE GREEN`. The gate includes all importing Rust/binding test suites, std/no_std builds, fixture MANIFEST checks, lints and generated-file checks. The final tightened X assertion and direct tail monotonicity checks also pass focused std/no_std sverif runs and clippy. The F4 and F5 ignores remain visible and unchanged in the merged suite.
 
-## Grades and limits
-
-| Surface | Grade | Open evidence |
-|---|---|---|
-| Rust core verification | B | F1 remaining routes/edges and remaining inverse-failure witness; F4 shape-property contradiction; F5 tangent-root mismatch |
-| C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-| MATLAB package gate | pass | Full configured gate passes with writable /tmp staging; historical F2 environment observations retained |
-| Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
-
-Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
-
-SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
-
 ## Combined normal and RTN/ellipsoid merge validation
 
 The merged generator retains 112 normal rows in the repaired 14-column format and
@@ -211,3 +198,15 @@ reference values are retained. The read-only quantile audit checks 50 normal
 inverse rows and leaves the generated TSV unchanged. All 105 statement IDs occur
 exactly once, and no conflict marker remains in the four resolved files.
 
+## Grades and limits
+
+| Surface | Grade | Open evidence |
+|---|---|---|
+| Rust core verification | B | F1 remaining routes/edges and remaining inverse-failure witness; F4 shape-property contradiction; F5 tangent-root mismatch |
+| C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
+| MATLAB package gate | pass | Full configured gate passes with writable /tmp staging; historical F2 environment observations retained |
+| Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
+
+Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
+
+SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
