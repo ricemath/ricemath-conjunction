@@ -237,7 +237,7 @@ def extension_lines() -> list[str]:
             x = extension_value(name, [float(t) for t in texts], "X")
             scales = []
             for j, value in enumerate(o):
-                def component(*values: OracleReal, j: int = j) -> OracleReal:
+                def component(*values: OracleReal, j: int = j, name: str = name) -> OracleReal:
                     return extension_value(name, list(values), "O")[j]
                 scales.append(abs(value) + sum(abs(v*mp.diff(component, a, tuple(
                     int(i == k) for k in range(len(a))))) for i, v in enumerate(a) if v))
