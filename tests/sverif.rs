@@ -258,3 +258,92 @@ fn d2_extensions_fresh_osx_both_types() {
     extension_replay::<f64>("f64");
     extension_replay::<f32>("f32");
 }
+
+fn invalid<T>(result: Result<T, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+}
+
+fn no_value<T>(result: Result<T, Error>) {
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+fn extension_edges<T: Float>() {
+    let s = State { r: [T::ONE, T::ZERO, T::ZERO], v: [T::ZERO, T::TWO, T::ZERO] };
+    let zero = State { r: [T::ZERO; 3], v: [T::ZERO; 3] };
+    let bad = State { r: [T::NAN; 3], ..s };
+    let c = Cov3 { xx: T::TWO, xy: T::ZERO, xz: T::ZERO, yy: T::TWO, yz: T::ZERO, zz: T::ONE };
+    let bad_c = Cov3 { xx: -T::ONE, xy: T::NAN, ..c };
+    let indefinite = Cov3 { xy: T::from(3), ..c };
+    // Rotation permits indefinite covariances; encounter projection validates the rotated sum inputs.
+    for rotate in [cov_rtn_to_inertial::<T>, cov_inertial_to_rtn::<T>] {
+        invalid(rotate(bad, bad_c), "s");
+        invalid(rotate(zero, bad_c), "c");
+        assert!(rotate(s, indefinite).is_ok());
+        no_value(rotate(zero, c));
+    }
+    let s2 = State { r: [T::TWO, T::ONE, T::ZERO], v: [T::ZERO, T::ONE, T::ZERO] };
+    invalid(encounter_plane_rtn(bad, bad, bad_c, bad_c), "s1");
+    invalid(encounter_plane_rtn(zero, bad, bad_c, bad_c), "s2");
+    invalid(encounter_plane_rtn(s, zero, bad_c, bad_c), "c");
+    invalid(encounter_plane_rtn(s, s2, indefinite, c), "c1");
+    invalid(encounter_plane_rtn(s, s2, c, indefinite), "c2");
+    for project in [relative_state_rtn::<T>] {
+        invalid(project(bad, bad), "s1");
+        invalid(project(zero, bad), "s2");
+        no_value(project(zero, s));
+    }
+    invalid(miss_vector_rtn(bad, bad), "s1");
+    invalid(miss_vector_rtn(zero, bad), "s2");
+    no_value(miss_vector_rtn(zero, s));
+    no_value(miss_vector_rtn(s, s));
+    no_value(encounter_plane_rtn(s, s, c, c));
+    // Equal velocities project to zero, even with nonzero relative position: no omega cross dr.
+    let rel = relative_state_rtn(s, State { r: s2.r, ..s }).unwrap();
+    for v in rel.v { assert_eq!(v.to_f64().to_bits(), 0.0_f64.to_bits()); }
+    let near = State { r: s.r, v: [T::ONE, T::EPSILON, T::ZERO] };
+    let f = rtn_frame(near).unwrap();
+    assert_eq!(f.z[2].to_f64().to_bits(), 1.0_f64.to_bits());
+    no_value(rtn_frame(State { v: s.r, ..s }));
+    // This angular separation survives f64 but rounds away in f32 (D3.19 subset).
+    let r = T::ONE + T::EPSILON / T::TWO;
+    no_value(rtn_frame(State { r: [T::ONE, T::ONE, T::ZERO], v: [T::ONE, r, T::ZERO] }));
+    let axes = [T::ONE; 3];
+    let velocity = [T::ONE, T::ZERO, T::ZERO];
+    for evaluate in [ellipsoid_entry_exit::<T>] {
+        invalid(evaluate([T::NAN; 3], [T::NAN; 3], [T::ZERO; 3]), "dr");
+        invalid(evaluate([T::ZERO; 3], [T::NAN; 3], [T::ZERO; 3]), "dv");
+        invalid(evaluate([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]), "axes");
+        no_value(evaluate([T::ZERO; 3], [T::ZERO; 3], axes));
+    }
+    invalid(ellipsoid_duration([T::NAN; 3], [T::NAN; 3], [T::ZERO; 3]), "dr");
+    invalid(ellipsoid_duration([T::ZERO; 3], [T::NAN; 3], [T::ZERO; 3]), "dv");
+    invalid(ellipsoid_duration([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]), "axes");
+    no_value(ellipsoid_duration([T::ZERO; 3], [T::ZERO; 3], axes));
+    for y in [T::ONE-T::EPSILON, T::ONE, T::ONE+T::EPSILON] {
+        let p = [-T::TWO, y, T::ZERO];
+        let duration = ellipsoid_duration(p, velocity, axes).unwrap();
+        if y > T::ONE {
+            no_value(ellipsoid_entry_exit(p, velocity, axes));
+            assert!(duration.abs() <= T::ZERO);
+        } else {
+            let roots = ellipsoid_entry_exit(p, velocity, axes).unwrap();
+            assert!(roots[0] <= roots[1]);
+            if y < T::ONE { assert!(duration > T::ZERO); }
+            else {
+                assert_eq!(roots.map(|v| v.to_f64().to_bits()), [2.0_f64.to_bits(); 2]);
+                assert!(duration.abs() <= T::ZERO);
+            }
+        }
+    }
+    for (x, signs) in [(-T::from(3), [true, true]), (T::ZERO, [false, true]), (T::from(3), [false, false])] {
+        let roots = ellipsoid_entry_exit([x, T::ZERO, T::ZERO], velocity, axes).unwrap();
+        assert_eq!(roots.map(|v| v > T::ZERO), signs);
+    }
+}
+
+#[test]
+fn d3_extension_edges_both_types() {
+    extension_edges::<f64>();
+    extension_edges::<f32>();
+    assert!(rtn_frame(State { r: [1.0_f64, 1.0, 0.0], v: [1.0, 1.0+f64::from(f32::EPSILON)/2.0, 0.0] }).is_ok());
+}
