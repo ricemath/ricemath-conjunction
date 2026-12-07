@@ -20,19 +20,11 @@ scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 integrate = importlib.import_module("scipy.integrate")
 mp.mp.dps = 60
-<<<<<<< HEAD
 FSPEC = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
 assert FSPEC is not None
 assert FSPEC.loader is not None
 FORM = importlib.util.module_from_spec(FSPEC)
 FSPEC.loader.exec_module(FORM)
-SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-GEN = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(GEN)
-=======
->>>>>>> origin/dev-001
 
 TAIL_X = [-7.3, -2.64, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
 PROB = [1e-14, 3.3e-7, 0.0173, 0.2371, 0.4999999, 0.5000001, 0.7712, 0.9871, 1 - 3e-9]
@@ -40,7 +32,6 @@ INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.000000
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1), (2.14, 8.6e-5)]
 
 
-<<<<<<< HEAD
 # Geometry and screening: closest_approach, encounter_frame, principal_2d, mahalanobis_2d,
 # apsis_gap, encounter_duration. Inputs are rounded to each precision before the oracle call.
 GEOMETRY = [
@@ -75,15 +66,6 @@ def geometry_value(name: str, texts: list[str]) -> list[str]:
     return [mp.nstr(v, 17) for v in got]
 
 
-def fixture_inputs() -> set[str]:
-    """Input texts of every fixture and data row: a fresh point must not equal one."""
-    seen: set[str] = set()
-    folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
-    for path in [p for folder in folders for p in folder.glob("*.tsv")]:
-        for line in path.read_text().splitlines():
-            if not line.startswith("#"):
-                seen.update(line.split("\t")[:4])
-=======
 def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str, tuple[str, ...]]]:
     """Canonical full (function, binary arguments) tuples for this precision."""
     seen = set()
@@ -93,11 +75,12 @@ def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str,
                 continue
             for line in path.read_text().splitlines():
                 c = line.split("\t")
-                if line.startswith("#") or len(c) < 3 or not c[0].startswith("normal_"):
+                if line.startswith("#") or len(c) < 3:
+                    continue
+                if not (c[0].startswith("normal_") or c[0] in {n for n, _ in GEOMETRY}):
                     continue
                 args = tuple(float(dtype(float(v))).hex() for v in c[2].split())
                 seen.add((c[0], args))
->>>>>>> origin/dev-001
     return seen
 
 
@@ -190,21 +173,6 @@ def main() -> None:
         "type\tfunction\targs\toracle\toracle_residual\tscale\tk\ts\tx\ts_error\tx_error\tfresh\tinput_bits\tcase",
     ]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-<<<<<<< HEAD
-        for name, raw in cases():
-            texts = [repr(float(dtype(v))) for v in raw]
-            if not any(t in seen for t in texts):
-                value = mp.nstr(points(texts, name), 17)
-                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-        for name, raw in GEOMETRY:
-            texts = [repr(float(dtype(v))) for v in raw]
-            if not any(t in seen for t in texts):
-                value = " ".join(geometry_value(name, texts))
-                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    out.write_text("\n".join(lines) + "\n")
-=======
         seen = fixture_inputs(dtype)
         emitted = set()
         for name, raw, case in cases(dtype):
@@ -226,8 +194,16 @@ def main() -> None:
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
                       mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        seen = fixture_inputs(dtype)
+        for name, raw in GEOMETRY:
+            values = [float(dtype(v)) for v in raw]
+            if (name, tuple(v.hex() for v in values)) in seen:
+                continue
+            texts = [repr(v) for v in values]
+            value = " ".join(geometry_value(name, texts))
+            lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
->>>>>>> origin/dev-001
 
 
 if __name__ == "__main__":

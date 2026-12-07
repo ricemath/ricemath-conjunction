@@ -144,13 +144,12 @@ These are observed audit results, not new fixture values. The audit computes sca
 
 F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape.yaml's P description assert that the orientation-and-scale maximum always bounds the major-axis maximum. Their closed formulas instead give ratio `2 s1 / (rho sqrt(E))`, also explicitly recognized in tests/pc_shape.rs::bounds_enclose_the_pc_and_maxima_order. The new ignored `d4_orientation_scale_bounds_major_axis` proves the universal claim false at C=I, rho=4. It fails in 0.00 s with the values in D4.16. The implementation and formulas are unchanged. A follow-up must reconcile the property with the specified optimization domains and retain this evidence; it must not alter the formulas just to satisfy the invalid ordering.
 
-<<<<<<< HEAD
 ## Recheck 2: core geometry and screening (closest_approach, encounter_frame, principal_2d, mahalanobis_2d, apsis_gap, encounter_duration)
 
 - Proven in tests/sverif.rs, both types: D3 NoValue/InvalidInput witnesses and precedence (s1 before s2, equal velocities, singular covariance, sphere tangent, equal orbits) in d3_geometry_edges_both_types; D4 frame orthonormality, projection, Pythagoras distance, unit scaling, 1/speed duration, trace/determinant and perturbed-output failures in d4_geometry_properties_both_types.
 - OPEN: D2 fresh O points. tools/sverif/fresh_points.py now calls the repository oracle (tools/oracle/formulas.py) for these functions, but mpmath is absent on this box, so tests/sverif/generated/fresh_points.tsv has no geometry rows. d2_geometry_fresh_points_f64 and _f32 are ignored until the generator is run. No fixture value was typed.
 - OPEN: encounter_plane, cov_rtn_to_inertial and cov_inertial_to_rtn get no new fresh points or properties here; D2.x for them stays unmet.
-=======
+
 ## Recheck 2 normal reference repair
 
 The generator was run with `/home/kevin/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py --date 2026-12-06`. It writes 57 f64 and 55 f32 rows. Each input is rounded independently to its own type, then converted directly from its binary value to mpmath. Decimal text is only the round-trip API transport. The generated `input_bits` column records big-endian IEEE bits and Rust checks it against the parsed API inputs.
@@ -184,7 +183,6 @@ Freshness compares complete `(function, binary argument tuple)` keys against eve
 Focused normal/quantile/sverif tests: 17 passed, one unrelated F4 ignore, 0 failures; sverif execution 0.02 s. All new tests run well below one minute. Clippy with warnings as errors and Python lint pass. Seed fixtures, oracle sources, library, dependencies, specs and Petri behavior are unchanged. The non-normal F1 statements and F4 remain open; D3.18 still lacks an inverse iteration-failure witness.
 
 Final configured gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/tmp/conj-normal-runtime XDG_CACHE_HOME=/tmp/conj-normal-cache nice -n 10 bash tools/gate.sh`. Result: exit 0, last line `GATE GREEN`. The gate includes all importing Rust/binding test suites, std/no_std builds, fixture MANIFEST checks, lints and generated-file checks. The final tightened X assertion and direct tail monotonicity checks also pass focused std/no_std sverif runs and clippy. The unrelated F4 ignore remains visible and unchanged.
->>>>>>> origin/dev-001
 
 ## Grades and limits
 
