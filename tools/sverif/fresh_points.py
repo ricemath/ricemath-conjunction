@@ -1,7 +1,7 @@
 """Fresh oracle points for SVERIF: inputs absent from the fixtures, oracle value at 60 digits.
 
 Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
-normal_interval, normal_centred). Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
+normal_interval, normal_centred), RTN/RTN-encounter and ellipsoid extensions. Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
 [--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
 Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
@@ -11,6 +11,7 @@ import functools
 import importlib
 import importlib.util
 import pathlib
+import platform
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -129,7 +130,7 @@ def extension_cases() -> list[tuple[str, list[float]]]:
     c1 = [3.7, 0.13, -0.21, 2.3, 0.17, 1.1]
     c2 = [1.9, -0.07, 0.11, 4.1, -0.23, 2.7]
     for offset in (0.37, 1.23, -0.81):
-        s1 = [17.3, -2.7, 4.1, 0.31, 2.13, -0.47]
+        s1 = [17.3, -2.7 + offset, 4.1, 0.31, 2.13, -0.47]
         s2 = [19.1, offset, 3.2, -0.27, 1.71, 0.63]
         for name in EXTENSION_NAMES[:6]:
             args = s1.copy()
@@ -141,7 +142,7 @@ def extension_cases() -> list[tuple[str, list[float]]]:
                     args += c1 + c2
             out.append((name, args))
         # Distinct, defined near-collinear frame in both caller types.
-        out.append(("rtn_frame", [1.0, 0.0, 0.0, 1.0, 2.0 ** -20, offset]))
+        out.append(("rtn_frame", [1.0, 0.0, 0.0, 1.0, 2.0 ** -20, offset * 2.0 ** -20]))
     for p, v, axes in (
         ([-3.7, 0.31, -0.27], [0.83, -0.07, 0.11], [2.3, 1.7, 1.1]),
         ([3.7, 0.31, -0.27], [0.83, 0.07, -0.11], [2.3, 1.7, 1.1]),
@@ -215,6 +216,34 @@ def extension_flatten(a: OracleReal, route: str) -> list[OracleReal]:
     return list(a.flat) if route == "X" else list(a)
 
 
+def extension_congruence(f: OracleReal, c: OracleReal, route: str) -> OracleReal:
+    """O scalar defining sums, S/X independent matrix products."""
+    if route != "O":
+        return extension_mul(extension_mul(f, c, route), f.T, route)
+    return mp.matrix([
+        [sum(f[i, a]*c[a, b]*f[j, b] for a in range(3) for b in range(3))
+         for j in range(f.rows)] for i in range(f.rows)
+    ])
+
+
+def extension_inputs() -> set[tuple[float, ...]]:
+    """Compare full numeric tuples, including packed ellipsoid reference cells."""
+    seen = set()
+    for folder in (ROOT / "tests/fixtures", ROOT / "tests/data"):
+        for path in folder.glob("*.tsv"):
+            for line in path.read_text().splitlines():
+                if line.startswith("#"):
+                    continue
+                for cell in line.split("\t"):
+                    try:
+                        values = tuple(float(v) for v in cell.split("|")[0].split())
+                    except ValueError:
+                        continue
+                    if len(values) >= 6:
+                        seen.add(values)
+    return seen
+
+
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """O: cross products/scalar sums; S: Gram-Schmidt/matrices; X: NumPy float64."""
     if name.startswith("ellipsoid_"):
@@ -232,7 +261,7 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
         return flatten(f)
     if name.startswith("cov_"):
         c = cov(args[6:])
-        m = mul(mul(f.T, c), f) if name == "cov_rtn_to_inertial" else mul(mul(f, c), f.T)
+        m = extension_congruence(f.T if name == "cov_rtn_to_inertial" else f, c, route)
         return [m[0, 0], m[0, 1], m[0, 2], m[1, 1], m[1, 2], m[2, 2]]
     dr = [b-a for a, b in zip(args[:3], args[6:9], strict=True)]
     dv = [b-a for a, b in zip(args[3:6], args[9:12], strict=True)]
@@ -243,7 +272,7 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     if name == "miss_vector_rtn":
         return flatten(mul(f, matrix(miss)))
     g = frame(args[6:12])
-    c = mul(mul(f.T, cov(args[12:18])), f) + mul(mul(g.T, cov(args[18:24])), g)
+    c = extension_congruence(f.T, cov(args[12:18]), route) + extension_congruence(g.T, cov(args[18:24]), route)
     y = unit(dv)
     z = unit(cross(dr, y))
     x = cross(y, z)
@@ -251,19 +280,24 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
         x = unit(miss)
         z = cross(x, y)
     plane = matrix([x, z])
-    m = mul(mul(plane, c), plane.T)
+    m = extension_congruence(plane, c, route)
     return [xp.sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
 
 
 def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
-    lines = ["# extension columns: type function args component O S X scale k"]
-    existing = fixture_inputs()
+    lines = [
+        "# extensions v1: O/S 60 dps; exact caller binary inputs; scale=|O|+sum |a*dO/da|",
+        f"# Python {platform.python_version()} mpmath {mp.__version__} numpy {np.__version__}; X=NumPy",
+        "# k: RTN 64; encounter per-part power-of-two >=16 and >=4*X-error/(eps64*scale); ellipsoid 32",
+        "# extension columns: type function args component O S X scale k",
+    ]
+    existing = extension_inputs()
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in extension_cases():
             texts = [repr(float(dtype(v))) for v in raw]
             text = " ".join(texts)
-            if text in existing:
+            if tuple(float(t) for t in texts) in existing:
                 message = f"not fresh: {name} {text}"
                 raise ValueError(message)
             # mp.mpf(float) imports the exact binary caller input, not its decimal printout.
