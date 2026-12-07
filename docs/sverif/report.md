@@ -235,3 +235,6 @@ The first unchanged gate attempt stopped at Go staticcheck because its default u
 cache was read-only. The retry uses process-local `XDG_CACHE_HOME=$PWD/target/sverif-cache`
 and the previously documented `/usr/bin/find` shell function, leaving TMPDIR at its
 normal external temporary directory so the MATLAB staging contract remains intact.
+
+Refactored generator regeneration is byte-identical: TSV SHA256
+`74327bd8f265ad9e635485f809fc81170e049645e46c41bbefbb12fc0e9d95b1`.

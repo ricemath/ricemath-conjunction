@@ -1,9 +1,9 @@
 """Fresh oracle points for SVERIF: inputs absent from the fixtures, oracle value at 60 digits.
 
-Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
-normal_interval, normal_centred). Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
+Covers the normal family and all nine Pc methods (including scale/dilution/shape).
+Pc rows include exact binary-input O/S/X references and per-field spec bounds. Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
 [--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
-Needs mpmath and numpy in the environment (for example a venv under
+Needs mpmath, numpy and scipy in the environment (for example a venv under
 target/sverif-venv).
 """
 import argparse
@@ -280,6 +280,9 @@ def pc_case_rows(name: str, raw: list, dtype: type, modules: tuple) -> list[str]
 
 def pc_rows(date: str) -> list[str]:
     """Make per-field Pc rows with spec bounds set without calling the crate."""
+    if SCIPY.startswith("absent"):
+        message = "SciPy is required for independent Pc route X"
+        raise RuntimeError(message)
     modules = pc_modules()
     mp.mp.dps = 60
     rows = [
