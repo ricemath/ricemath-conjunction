@@ -159,96 +159,18 @@ SVERIF: C 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
 
 ## Pc recheck: collision methods and shape domains
 
-Scope: nine Pc methods only, their fresh-point generator, generated TSV and Rust harness.
-No library, dependency, seed fixture, oracle-source or spec change. The pre-existing normal
-rows and F3 ignore are preserved. F1 is reduced for this surface, not closed for other APIs.
+F1 remains open outside these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d2_pc_fresh_points_both_types` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
 
-Given the nine Pc methods, when `tests/sverif.rs::d2_pc_fresh_points_both_types`
-replays the new rows, then all 14 result fields have six cases in each precision (168
-rows). Inputs are rounded independently to f32/f64, converted to exact binary values in
-mpmath, and checked for full-tuple freshness against the seed fixtures and extension data.
-O/S use 60 digits; generation rejects discrepancies above 1e-30 times scale and X above
-1e-6 times scale. The four original methods use their own k=256/128/64/128 and the
-seed condition scale; shape/dilution use their spec's relative scale and power-of-two k
-from independent typed numpy mirrors (at least 16, at least four times mirror error).
-Every stored field is replayed against O, S and X; each fresh orientation/scale row also checks the shape ratio. Bounds are never calibrated against Rust.
-The six geometries cover a correlated ordinary encounter, thin covariance, correlation
-0.997, small radius, large radius and F4's counterexample. Chan's S route is the Rice
-integral and X is ncx2; equality with anisotropic Foster is not asserted. An additional
-property checks equal determinant/equal Mahalanobis pairs and Foster agreement on the
-corresponding isotropic model.
+O/S use 60 digits, agreeing within 1e-30 scale; X agrees within 1e-6 scale. Original-method bounds reuse spec k and condition scales. Extension bounds use |O| and power-of-two k >=16 and >=4 times independent typed numpy mirror error. No bound uses Rust outputs. Chan's S Rice integral and X ncx2 check its isotropic model; the replay also checks equal-determinant/equal-Mahalanobis pairs and isotropic Foster agreement.
 
-Given Pc edge cases, when `d3_pc_errors_thresholds_both_types`,
-`d4_orientation_scale_major_axis_ratio` run, then observed evidence includes nonfinite
-miss inputs, invalid radius/scale/threshold, determinant rejection,
-zero miss, finite-input overflow, exact equality at the computed maximum, endpoint
-residuals, and
-unclipped small-radius outputs above one. These are bounded examples, not an exhaustive
-all-input error or conditioning proof.
+Given Pc edges, when `d3_pc_errors_thresholds_both_types` runs, then both types demonstrate invalid miss/radius/covariance/scale/threshold, zero-miss and overflow NoValue, exact endpoints at the maximum, straddling and endpoint residuals below it, rejection above it, and unclipped small-radius outputs above one. These bounded examples do not prove exhaustive error precedence or conditioning coverage.
 
-Public convergence-limit evidence is now concrete. `d3_pc_chan_public_convergence_limit`
-passes for f32 and f64 at miss (1500,0), unit covariance and radius 0.1, returning
-`NoConvergence` with reason `the Chan Poisson mixture` (2^20 terms). In the bounded
-12-case f64 Foster sweep at miss (0.37,-0.013), covariance diag(1,variance), variances
-{1e-12,1e-6,1,1e6}, radii {1e-4,1,1e4}, eight calls succeed and four return
-`Foster composite quadrature`: (variance,radius) = (1e-12,1), (1e-12,1e4),
-(1e-6,1e4), (1,1e4). The sweep asserts this observed count. The entire focused harness runs in about
-one second in this attempt. Public Legendre-node,
-Chan lower-gamma and Lambert-W iteration-limit witnesses remain OPEN. Passing probes
-and bounded loops do not establish that a particular limit branch is unreachable.
+`d3_pc_chan_public_convergence_limit` observes the public Poisson-mixture NoConvergence at miss (1500,0), unit covariance, radius 0.1 in both types. `d3_pc_foster_bounded_convergence_search` checks 12 f64 cases at miss (0.37,-0.013), covariance diag(1,v), v in {1e-12,1e-6,1,1e6}, radius in {1e-4,1,1e4}. Four hit composite-quadrature limits: (v,r)=(1e-12,1), (1e-12,1e4), (1e-6,1e4), (1,1e4); eight succeed. Public Legendre-node, lower-gamma and Lambert-W iteration-limit witnesses remain OPEN; bounded searches cannot establish unreachability.
 
-F4 remains OPEN. `d4_orientation_scale_bounds_major_axis` retains its original ignored
-universal-order assertion and still fails when explicitly enabled. Its contradictory
-D4.16/spec P claim requires owner resolution. The passing adjacent ratio test checks
-both orderings across all six fresh geometries, including F4, in both precisions.
-Independent O/S/X rows also check both maximizing scale fields.
+F4 remains OPEN: `d4_orientation_scale_bounds_major_axis` retains its ignored universal-order assertion, fails when enabled and awaits owner resolution of D4.16/spec P. Given F4 and fresh shape cases, when `d4_orientation_scale_major_axis_ratio` runs, then both precisions check `both.pc/major.pc = 2*s1/(rho*sqrt(E))` and both orderings. O/S/X also check both maximizing scale fields.
 
-The two optimization domains are different. Write s1 >= s2 > 0 for the original
-principal deviations and rho for the Euclidean miss distance. The orientation-and-scale
-family is `Q diag((k s1)^2,(k s2)^2) Q^T`, with k>0 and arbitrary rotation Q: the
-aspect ratio stays fixed and both axes change. Its optimum aligns the original major
-axis with the miss and uses k=rho/(sqrt(2) s1). The major-axis family aligns the varied
-axis with the miss and uses `diag((k s1)^2,s2^2)`: the second deviation stays fixed and
-the aspect ratio changes. Its closed-form stationary point is k=rho/s1. Neither
-family contains the other. Their formulas give
-`both.pc/major.pc = 2 s1/(rho sqrt(E))`; the ratio is below one exactly when
-rho>2 s1/sqrt(E). This does not affect the valid bound of the fixed-shape scale
-maximum by the orientation-and-scale maximum.
+For principal deviations s1>=s2>0 and miss distance rho, orientation-and-scale varies `Q diag((k*s1)^2,(k*s2)^2) Q^T` over rotation Q and k>0, preserving aspect ratio. It aligns the major axis with the miss and peaks at k=rho/(sqrt(2)*s1). The major-axis family varies `diag((k*s1)^2,s2^2)` with the varied axis aligned with the miss, holding the second deviation fixed; its stationary point is k=rho/s1. Neither domain contains the other. The ratio is below one when rho>2*s1/sqrt(E); the fixed-shape scale maximum remains bounded by orientation-and-scale.
 
-Oracle evidence uses eigsy and numerical derivatives of log density for the independent
-S stationary points, as well as the closed O and numpy X routes. At F4's exact binary
-inputs, the generated f64 rows give both.pc approximately 0.0002299246507321515 and
-major.pc approximately 0.0007581633246407919, with ratio approximately 0.3032653298563.
-The same rows retain 60-digit O/S values and both k fields; the fresh ordinary correlated
-case exhibits the opposite ordering. These observations support the ratio and distinct
-domains while leaving the original universal assertion unresolved.
+Independent S evidence uses eigsy and numerical stationary points of log density, beside closed O and numpy X. Generated F4 f64 rows give both.pc approximately 0.0002299246507321515, major.pc approximately 0.0007581633246407919, ratio approximately 0.3032653298563; the ordinary correlated case has the opposite ordering. Full 60-digit O/S values and both k fields remain in the TSV.
 
-Pc recheck commands: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
-passes 11 tests with the two original ignores (observed 0.96 s total).
-`cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`, ruff,
-fixture MANIFEST and lint-standard checks pass. Explicitly selecting
-`d4_orientation_scale_bounds_major_axis -- --ignored --exact` still fails at F4's
-original counterexample. Fresh rows are generated with the supplied oracle Python using
-`-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only`; normal rows are preserved.
-The first unchanged gate attempt stopped at Go staticcheck because its default user
-cache was read-only. The retry uses process-local `XDG_CACHE_HOME=$PWD/target/sverif-cache`
-and the previously documented `/usr/bin/find` shell function, leaving TMPDIR at its
-normal external temporary directory so the MATLAB staging contract remains intact.
-
-Post-check repair: the harness shares one typed O/S/X replay and ratio check, and
-condition bounds reuse `tools/oracle/gen_fixtures.py::scales` and its method metadata.
-The fixed-length module-return annotation is eliminated; copies and scoped precision
-pass pyright, vulture and refurb. All 168 generated Pc rows remain covered.
-
-
-Final Pc gate result: the unchanged `tools/gate.sh` exits **0** and its last line is
-**GATE GREEN**. The retry includes the final Pc harness: std/no_std Rust, workspace
-clippy, fixture/spec checks, C, Go race/cross builds, WebAssembly, Python, Perl,
-MATLAB, Excel and XLL checks all pass. F4 stays ignored and fails when explicitly
-selected; F3 and the remaining F1 surfaces stay open. No gate checks were skipped.
-
-Post-check validation: pyright, vulture, refurb and ruff pass. The unchanged full gate
-exits 0 with `GATE GREEN`; the original F4 ignore still fails when explicitly enabled.
-The consolidated Rust/Python source adds 398 lines against the task base (limit 400).
-Final 60-digit regeneration preserves normal data and produces 168 Pc rows. Final
-std/no_std focused runs each pass 11 tests with the two existing ignores.
+Generate with the oracle Python: `-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only` (preserves normal rows). Validation uses `nice -n 10 cargo test --offline --locked -j 2 --test sverif`, also with `--no-default-features`, and the unchanged `tools/gate.sh`. No library, dependency, seed fixture, oracle-source or spec changes. F3 remains ignored.
