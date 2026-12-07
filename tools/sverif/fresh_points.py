@@ -75,7 +75,9 @@ def references(name: str, a: list[OracleReal]) -> tuple[OracleReal, ...]:
         return o, s, mp.mpf(float(special.ndtr(-float(v)))), abs(o)+abs(v*density(v))
     lo, hi = (v, a[1]) if name == "normal_interval" else (v-a[1], v+a[1])
     o = mass(lo, hi)
-    s = mp.quad(density, [lo, (lo+hi)/2, hi])
+    mid = (lo+hi)/2
+    norm = density(mid)
+    s = norm*mp.quad(lambda z: density(z)/norm, [lo, mid, hi])
     if name == "normal_interval":
         scale = abs(o)+abs(lo*density(lo))+abs(hi*density(hi))
         x = (special.ndtr(-float(lo))-special.ndtr(-float(hi)) if lo >= 0
@@ -101,9 +103,9 @@ def cases(dtype: Any) -> list[tuple[str, list[float], str]]:
     for h in (np.nextafter(dtype(0.125), dtype(0)), dtype(0.125),
               np.nextafter(dtype(0.125), dtype(1))):
         out += [("normal_centred", [0.37, float(h)], "h=1/8")]
-    for c in (np.nextafter(dtype(16), dtype(0)), dtype(16),
-              np.nextafter(dtype(16), dtype(32))):
-        out += [("normal_centred", [float(c), 0.0625], "abs(c)*h=1")]
+    for c in (np.nextafter(dtype(8), dtype(0)), dtype(8),
+              np.nextafter(dtype(8), dtype(16))):
+        out += [("normal_centred", [float(c), 0.125], "abs(c)*h=1")]
     for z in (np.nextafter(dtype(0), dtype(-1)), dtype(0),
               np.nextafter(dtype(0), dtype(1))):
         out += [("normal_interval", [float(z), 0.43], "lo=0"),

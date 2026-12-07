@@ -35,11 +35,19 @@ fn fixture_tuples(tag: &str) -> std::collections::HashSet<(String, Vec<u64>)> {
                     continue;
                 }
                 let c: Vec<_> = line.split('\t').collect();
-                if !c[0].starts_with("normal_") { continue; }
-                let bits = c[2].split_whitespace().map(|v| {
-                    if tag == "f32" { u64::from(v.parse::<f32>().unwrap().to_bits()) }
-                    else { v.parse::<f64>().unwrap().to_bits() }
-                }).collect();
+                if !c[0].starts_with("normal_") {
+                    continue;
+                }
+                let bits = c[2]
+                    .split_whitespace()
+                    .map(|v| {
+                        if tag == "f32" {
+                            u64::from(v.parse::<f32>().unwrap().to_bits())
+                        } else {
+                            v.parse::<f64>().unwrap().to_bits()
+                        }
+                    })
+                    .collect();
                 tuples.insert((c[0].to_owned(), bits));
             }
         }
@@ -53,36 +61,61 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
     let mut emitted = std::collections::HashSet::new();
     let mut summary = std::collections::BTreeMap::<String, (usize, f64, f64)>::new();
     let mut n = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("type")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
+    {
         let c: Vec<_> = line.split('\t').collect();
         assert_eq!(c.len(), 14);
         if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
             continue;
         }
-        let args: Vec<T> = c[2].split_whitespace().map(|s| s.parse().ok().unwrap()).collect();
-        let bits: Vec<u64> = c[2].split_whitespace().map(|v| {
-            if tag == "f32" { u64::from(v.parse::<f32>().unwrap().to_bits()) }
-            else { v.parse::<f64>().unwrap().to_bits() }
-        }).collect();
+        let args: Vec<T> = c[2]
+            .split_whitespace()
+            .map(|s| s.parse().ok().unwrap())
+            .collect();
+        let bits: Vec<u64> = c[2]
+            .split_whitespace()
+            .map(|v| {
+                if tag == "f32" {
+                    u64::from(v.parse::<f32>().unwrap().to_bits())
+                } else {
+                    v.parse::<f64>().unwrap().to_bits()
+                }
+            })
+            .collect();
         let key = (c[1].to_owned(), bits);
         assert!(!fixtures.contains(&key), "fixture tuple reused: {line}");
         assert!(emitted.insert(key), "duplicate tuple: {line}");
         assert_eq!(c[11], "true");
         assert_eq!(c[12].split_whitespace().count(), args.len());
         let number = |i: usize| c[i].parse::<f64>().unwrap();
-        let (o, residual, scale, k, secondary, x) =
-            (number(3), number(4), number(5), number(6), number(7), number(8));
-        let expected_k = if c[1].contains("quantile") { 64.0 } else { 32.0 };
+        let (o, residual, scale, k, secondary, x) = (
+            number(3),
+            number(4),
+            number(5),
+            number(6),
+            number(7),
+            number(8),
+        );
+        let expected_k = if c[1].contains("quantile") {
+            64.0
+        } else {
+            32.0
+        };
         assert_eq!(k, expected_k);
         assert!(scale.is_finite() && scale >= o.abs());
         let bound = k * eps * scale;
         let y = eval(c[1], &args).unwrap().to_f64();
         let error = ((y - o) - residual).abs();
-        assert!(y.is_finite() && error <= bound, "{line}: y={y:e}, error={error:e}, bound={bound:e}");
+        assert!(
+            y.is_finite() && error <= bound,
+            "{line}: y={y:e}, error={error:e}, bound={bound:e}"
+        );
         assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
         assert!((secondary - o).abs() <= f64::EPSILON * scale);
         assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
-        assert!((y-x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
+        assert!((y - x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
         let item = summary.entry(c[1].to_owned()).or_default();
         item.0 += 1;
         item.1 = item.1.max(error);
@@ -90,9 +123,13 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         n += 1;
     }
     for (name, (count, error, ratio)) in &summary {
-        println!("{tag} {name}: rows={count}, max_actual_error={error:e}, max_error/bound={ratio:e}");
+        println!(
+            "{tag} {name}: rows={count}, max_actual_error={error:e}, max_error/bound={ratio:e}"
+        );
     }
-    if !f3_only { assert_eq!(summary.len(), 5); }
+    if !f3_only {
+        assert_eq!(summary.len(), 5);
+    }
     n
 }
 
