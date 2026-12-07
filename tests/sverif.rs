@@ -306,6 +306,13 @@ fn compare<T: Float>(actual: &[T], expected: &[T], factors: &[f64], k: f64) {
         );
     }
 }
+fn fault<T>(result: Result<T, Error>, field: &str) {
+    match result {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, field),
+        Err(Error::NoValue { .. }) => assert_eq!(field, "NoValue"),
+        _ => panic!("expected {field}"),
+    }
+}
 fn extension_edges<T: Float + core::str::FromStr>() {
     let s = [1., 0., 0., 0., 2., 0.];
     let s2 = [2., 1., 0., 0., 1., 0.];
@@ -331,9 +338,7 @@ fn extension_edges<T: Float + core::str::FromStr>() {
             a[i] = f64::NAN;
         }
         for &(i, expected) in fields {
-            assert!(
-                matches!(run::<T>(name,&a), Err(Error::InvalidInput { name, .. }) if name == expected)
-            );
+            fault(run::<T>(name, &a), expected);
             a[i] = valid[i];
         }
         if name.starts_with("cov_") {
@@ -343,60 +348,50 @@ fn extension_edges<T: Float + core::str::FromStr>() {
         if name == "encounter_plane_rtn" {
             for (i, field) in [(13, "c1"), (19, "c2")] {
                 a[i] = 3.;
-                assert!(
-                    matches!(run::<T>(name,&a), Err(Error::InvalidInput { name, .. }) if name == field)
-                );
+                fault(run::<T>(name, &a), field);
                 a[i] = 0.;
             }
         }
         if !name.starts_with("ellipsoid_") {
             a[..6].fill(0.);
-            assert!(matches!(run::<T>(name, &a), Err(Error::NoValue { .. })));
+            fault(run::<T>(name, &a), "NoValue");
         }
     }
-    let rel = run::<T>(
-        "relative_state_rtn",
-        &[s, [2., 1., 0., 0., 2., 0.]].concat(),
-    )
-    .unwrap();
+    let rel = run::<T>(EXTENSIONS[3], &[s, [2., 1., 0., 0., 2., 0.]].concat()).unwrap();
     assert!(
         rel[3..]
             .iter()
             .all(|v| v.to_f64().to_bits() == 0.0_f64.to_bits())
     );
-    let near = [1., 0., 0., 1., T::EPSILON.to_f64(), 0.];
-    assert!(run::<T>("rtn_frame", &near).is_ok());
-    for v in [1., 1. + T::EPSILON.to_f64() / 2.] {
-        assert!(matches!(
-            run::<T>("rtn_frame", &[1., 1., 0., 1., v, 0.]),
-            Err(Error::NoValue { .. })
-        ));
-    }
-    for name in ["miss_vector_rtn", "encounter_plane_rtn"] {
-        assert!(matches!(
-            run::<T>(
-                name,
-                &[s, s, c, c].concat()[..if name == "miss_vector_rtn" { 12 } else { 24 }]
-            ),
-            Err(Error::NoValue { .. })
-        ));
+    assert!(run::<T>(EXTENSIONS[0], &[1., 0., 0., 1., T::EPSILON.to_f64(), 0.]).is_ok());
+    // Round in the caller type: f64 arithmetic alone does not model the f32 tie.
+    let rounded = (T::ONE + T::EPSILON / T::TWO).to_f64();
+    fault(
+        run::<T>(EXTENSIONS[0], &[1., 1., 0., 1., rounded, 0.]),
+        "NoValue",
+    );
+    for (name, a) in [
+        (EXTENSIONS[4], [s, s].concat()),
+        (EXTENSIONS[5], [s, s, c, c].concat()),
+    ] {
+        fault(run::<T>(name, &a), "NoValue");
     }
     for name in &EXTENSIONS[6..] {
-        assert!(matches!(
+        fault(
             run::<T>(name, &[0., 0., 0., 0., 0., 0., 1., 1., 1.]),
-            Err(Error::NoValue { .. })
-        ));
+            "NoValue",
+        );
     }
     for y in [1. - T::EPSILON.to_f64(), 1., 1. + T::EPSILON.to_f64()] {
         let a = [-2., y, 0., 1., 0., 0., 1., 1., 1.];
         let d = run::<T>("ellipsoid_duration", &a).unwrap()[0];
         let roots = run::<T>("ellipsoid_entry_exit", &a);
         if y > 1. {
-            assert!(matches!(roots, Err(Error::NoValue { .. })));
+            fault(roots, "NoValue");
         } else {
             let roots = roots.unwrap();
             assert!(roots[0] <= roots[1]);
-            if y == 1. {
+            if y.to_bits() == 1.0_f64.to_bits() {
                 compare(&roots, &[T::TWO; 2], &[1.], 4.);
             }
         }
