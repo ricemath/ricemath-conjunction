@@ -107,12 +107,11 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-<<<<<<< HEAD
-        if c.len() != 5 || c[0] != tag {
-=======
+        if c.len() == 9 {
+            continue; // RTN/ellipsoid component rows use their own replay below.
+        }
         assert_eq!(c.len(), 14);
         if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
->>>>>>> origin/dev-001
             continue;
         }
         let bits: Vec<u64> = c[2]
@@ -269,7 +268,6 @@ fn d4_orientation_scale_bounds_major_axis() {
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
-<<<<<<< HEAD
 fn state<T: Copy>(a: &[T]) -> State<T> {
     let (r, v) = (a[..3].try_into().unwrap(), a[3..6].try_into().unwrap());
     State { r, v }
@@ -517,7 +515,8 @@ fn d234_extensions_both_types() {
 fn d3_ellipsoid_tangent_repeated_root_bits() {
     let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
     assert_eq!(roots[0].to_bits(), roots[1].to_bits());
-=======
+}
+
 fn parse<T: core::str::FromStr>(s: &str) -> T {
     s.parse().ok().unwrap()
 }
@@ -703,5 +702,4 @@ fn d4_normal_branch_neighbors_both_types() {
         f32::from_bits(0.75_f32.to_bits() + 1),
         0.9871,
     ]);
->>>>>>> origin/dev-001
 }

@@ -1,27 +1,17 @@
 """Independent normal-family SVERIF references, evaluated at exact binary inputs.
 
-<<<<<<< HEAD
-Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
-normal_interval, normal_centred), RTN/RTN-encounter and ellipsoid extensions.
-Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
-[--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
-Needs mpmath and numpy in the environment (for example a venv under
-target/sverif-venv).
-=======
+Covers the normal family plus RTN/RTN-encounter and ellipsoid extensions.
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
 No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
 root; X: SciPy ndtr/ndtri or float64 density quadrature. No upstream code read.
->>>>>>> origin/dev-001
+Use --audit-quantiles for a read-only exact-input O/X audit.
 """
 import argparse
 import importlib
 import pathlib
 import platform
-<<<<<<< HEAD
 import sys
-=======
 import struct
->>>>>>> origin/dev-001
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -40,8 +30,7 @@ INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.000000
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1), (2.14, 8.6e-5)]
 
 
-<<<<<<< HEAD
-def fixture_inputs() -> set[str | tuple[float, ...]]:
+def extension_fixture_inputs() -> set[str | tuple[float, ...]]:
     """Input texts of every fixture and data row: a fresh point must not equal one."""
     seen: set[str | tuple[float, ...]] = set()
     folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
@@ -56,7 +45,9 @@ def fixture_inputs() -> set[str | tuple[float, ...]]:
                         continue
                     if len(values) >= 6:
                         seen.add(values)
-=======
+    return seen
+
+
 def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str, tuple[str, ...]]]:
     """Canonical full (function, binary arguments) tuples for this precision."""
     seen = set()
@@ -70,7 +61,6 @@ def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str,
                     continue
                 args = tuple(float(dtype(float(v))).hex() for v in c[2].split())
                 seen.add((c[0], args))
->>>>>>> origin/dev-001
     return seen
 
 
@@ -128,47 +118,6 @@ def cases(dtype: type[np.float32] | type[np.float64]) -> list[tuple[str, list[fl
     """Fresh base points plus adjacent representable probes at each normal branch."""
     out = [("normal_upper_tail", [x], "tail") for x in TAIL_X]
     for name in ("normal_upper_quantile", "normal_quantile"):
-<<<<<<< HEAD
-        out += [(name, [p]) for p in PROB]
-    out += [("normal_interval", list(i)) for i in INTERVALS]
-    return out + [("normal_centred", list(c)) for c in CENTRED]
-
-
-def audit_quantiles() -> None:
-    """Print exact binary-input O/X and spec bounds without writing generated data."""
-    special = importlib.import_module("scipy.special")
-    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
-    count = 0
-    for line in path.read_text().splitlines():
-        if line.startswith(("#", "type")):
-            continue
-        cells = line.split("\t")
-        if len(cells) != 5:
-            continue
-        tag, name, arg, stored, _upstream = cells
-        if name not in ("normal_upper_quantile", "normal_quantile"):
-            continue
-        # float(str) recovers the exact binary value passed to the Rust API.
-        a = mp.mpf(float(arg))
-        oracle = GEN.oracle(name, a)
-        derivative = mp.sqrt(2 * mp.pi) * mp.exp(oracle * oracle / 2)
-        scale = abs(oracle) + abs(a) * derivative
-        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
-        bound = 64 * eps * scale
-        upstream = special.ndtri(float(arg))
-        if name == "normal_upper_quantile":
-            upstream = -upstream
-        discrepancy = abs(mp.mpf(stored) - oracle) / bound
-        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
-                  repr(float(upstream)), mp.nstr(discrepancy, 8))
-        print("\t".join((tag, name, arg, *values)))
-        count += 1
-    if not count:
-        message = "No quantile rows to audit"
-        raise ValueError(message)
-    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
-=======
         out += [(name, [p], "inverse") for p in PROB if 0 < dtype(p) < 1]
         for p in (0.25, 0.5, 0.75):
             out += [(name, [float(np.nextafter(dtype(p), dtype(d)))], "inverse-neighbor")
@@ -186,7 +135,39 @@ def audit_quantiles() -> None:
         out += [("normal_interval", [float(z), 0.43], "lo=0"),
                 ("normal_interval", [-0.43, float(z)], "hi=0")]
     return out
->>>>>>> origin/dev-001
+
+
+def audit_quantiles() -> None:
+    """Print exact binary-input O/X and spec bounds without writing generated data."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
+    count = 0
+    for line in path.read_text().splitlines():
+        if line.startswith(("#", "type")):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 14:
+            continue
+        tag, name, arg, stored = cells[:4]
+        if name not in ("normal_upper_quantile", "normal_quantile"):
+            continue
+        # float(str) recovers the exact binary value passed to the Rust API.
+        a = mp.mpf(float(arg))
+        oracle, _secondary, _x, scale = references(name, [a])
+        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
+        bound = 64 * eps * scale
+        upstream = special.ndtri(float(arg))
+        if name == "normal_upper_quantile":
+            upstream = -upstream
+        discrepancy = abs(mp.mpf(stored) - oracle) / bound
+        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
+                  repr(float(upstream)), mp.nstr(discrepancy, 8))
+        print("\t".join((tag, name, arg, *values)))
+        count += 1
+    if not count:
+        message = "No quantile rows to audit"
+        raise ValueError(message)
+    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
 
 EXTENSION_NAMES = (
     "rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn",
@@ -272,7 +253,7 @@ def extension_lines() -> list[str]:
         "# O/S exact binary inputs at 60 dps; scale=|O|+sum|a*dO/da| via mp.diff; X=NumPy",
         "# k follows extension specs; columns: type function args component O S X scale k",
     ]
-    existing = fixture_inputs()
+    existing = extension_fixture_inputs()
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in extension_cases():
             texts = [repr(float(dtype(v))) for v in raw]
@@ -301,8 +282,14 @@ def extension_lines() -> list[str]:
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
+    parser.add_argument("--date")
+    parser.add_argument("--audit-quantiles", action="store_true")
     args = parser.parse_args()
+    if args.audit_quantiles:
+        audit_quantiles()
+        return
+    if args.date is None:
+        parser.error("--date is required unless --audit-quantiles is used")
     lines = [
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -314,16 +301,6 @@ def main() -> None:
         "type\tfunction\targs\toracle\toracle_residual\tscale\tk\ts\tx\ts_error\tx_error\tfresh\tinput_bits\tcase",
     ]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-<<<<<<< HEAD
-        for name, raw in cases():
-            texts = [repr(float(dtype(v))) for v in raw]
-            if not any(t in seen for t in texts):
-                value = mp.nstr(points(texts, name), 17)
-                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    lines.extend(extension_lines())
-    out.write_text("\n".join(lines) + "\n")
-=======
         seen = fixture_inputs(dtype)
         emitted = set()
         for name, raw, case in cases(dtype):
@@ -345,8 +322,8 @@ def main() -> None:
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
                       mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
+    lines.extend(extension_lines())
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
->>>>>>> origin/dev-001
 
 
 if __name__ == "__main__":
