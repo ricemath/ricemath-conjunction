@@ -86,7 +86,10 @@ def main() -> None:
     args = parser.parse_args()
     seen = fixture_inputs()
     upstream = "none" if args.upstream_src is None else "given"
-    head = f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} scipy {SCIPY}"
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {args.date} "
+        f"mpmath {mp.__version__} scipy {SCIPY}"
+    )
     lines = [f"{head} upstream {upstream}", "type\tfunction\targs\toracle\tupstream"]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in cases():
