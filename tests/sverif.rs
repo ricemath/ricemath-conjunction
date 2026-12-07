@@ -273,15 +273,11 @@ fn d3_pc_errors_thresholds_both_types() {
 fn pc_edges<T: Float>() {
     let base = [1, 1, 4, 1, 2, 1, 1].map(T::from);
     for name in PC_NAMES {
-        let mut a = base;
-        a[0] = T::NAN;
-        invalid(name, &a, "xm");
-        a = base;
-        a[5] = T::ZERO;
-        invalid(name, &a, "r");
-        a = base;
-        a[3] = T::from(3);
-        invalid(name, &a, "sxz");
+        for (i, value, field) in [(0, T::NAN, "xm"), (5, T::ZERO, "r"), (3, T::from(3), "sxz")] {
+            let mut a = base;
+            a[i] = value;
+            invalid(name, &a, field);
+        }
     }
     for (name, field) in [(PC_NAMES[4], "k"), (PC_NAMES[5], "threshold")] {
         for bad in [T::ZERO, -T::ONE, T::NAN, T::MAX * T::TWO] {
@@ -343,12 +339,12 @@ fn d3_pc_chan_public_convergence_limit() {
         pc_chan(pc_encounter(&[1500.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
         pc_chan(pc_encounter(&[1500.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
     ] {
-        assert!(matches!(
+        assert_eq!(
             result,
             Err(Error::NoConvergence {
                 reason: "the Chan Poisson mixture"
             })
-        ));
+        );
     }
 }
 
