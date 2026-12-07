@@ -509,3 +509,94 @@ fn d3_pc_chan_public_convergence_limit() {
         );
     }
 }
+
+/// Given equal determinant and Mahalanobis distance, then Chan agrees in its isotropic model.
+#[test]
+fn d4_pc_chan_model_and_maximum_invariants() {
+    pc_model_properties::<f32>();
+    pc_model_properties::<f64>();
+}
+
+fn pc_model_properties<T: Float>() {
+    use ricemath_conjunction::{pc_chan, pc_foster, pc_max_small_radius, pc_small_radius};
+    let a = ricemath_conjunction::Encounter {
+        xm: T::TWO,
+        zm: T::ZERO,
+        sxx: T::from(4),
+        sxz: T::ZERO,
+        szz: T::ONE,
+    };
+    let b = ricemath_conjunction::Encounter {
+        xm: T::TWO.sqrt(),
+        zm: T::ZERO,
+        sxx: T::TWO,
+        sxz: T::ZERO,
+        szz: T::TWO,
+    };
+    let r = T::HALF;
+    let chan = pc_chan(a, r).unwrap();
+    let other = pc_chan(b, r).unwrap();
+    assert!((chan - other).abs() <= T::from(128) * T::EPSILON * chan);
+    let isotropic_disk = pc_foster(b, r).unwrap();
+    assert!((chan - isotropic_disk).abs() <= T::from(256) * T::EPSILON * chan);
+    let mirror = ricemath_conjunction::Encounter {
+        xm: -a.xm,
+        zm: -a.zm,
+        ..a
+    };
+    let small = pc_small_radius(a, r).unwrap();
+    assert_eq!(
+        small.to_f64().to_bits(),
+        pc_small_radius(mirror, r).unwrap().to_f64().to_bits()
+    );
+    let maximum = pc_max_small_radius(a, r).unwrap();
+    let distance_sq = T::ONE;
+    let sqrt_det = T::TWO;
+    let invariant = maximum.pc * sqrt_det * distance_sq;
+    assert!((invariant - r * r / T::E).abs() <= T::from(64) * T::EPSILON * invariant);
+    for scale in [T::HALF, T::TWO, T::from(4)] {
+        let scaled = ricemath_conjunction::Encounter {
+            sxx: a.sxx * scale * scale,
+            szz: a.szz * scale * scale,
+            ..a
+        };
+        let m = pc_max_small_radius(scaled, r).unwrap();
+        assert!((m.pc - maximum.pc).abs() <= T::from(64) * T::EPSILON * maximum.pc);
+        assert!((m.k * scale - maximum.k).abs() <= T::from(64) * T::EPSILON * maximum.k);
+    }
+    // A tiny disk approaches density times area; a large disk approaches probability one.
+    let tiny_r = T::ONE / T::from(10000);
+    let small = pc_small_radius(a, tiny_r).unwrap();
+    let disk = pc_foster(a, tiny_r).unwrap();
+    assert!((disk - small).abs() <= (tiny_r * tiny_r + T::from(256) * T::EPSILON) * small);
+    for name in ["pc_foster", "pc_chan", "pc_equal_area_square"] {
+        let c = [a.xm, a.zm, a.sxx, a.sxz, a.szz, T::from(100)];
+        let p = pc_fields(name, &c).unwrap()[0].1;
+        assert!((p - T::ONE).abs() <= T::from(256) * T::EPSILON, "{name}");
+    }
+}
+
+/// Given a bounded extreme-geometry search, then Foster successes/errors are classified explicitly.
+#[test]
+fn d3_pc_foster_bounded_convergence_search() {
+    let mut successes = 0;
+    let mut limits = 0;
+    for variance in [1e-12_f64, 1e-6, 1.0, 1e6] {
+        for radius in [1e-4_f64, 1.0, 1e4] {
+            let e = pc_encounter(&[0.37, -0.013, 1.0, 0.0, variance]);
+            match ricemath_conjunction::pc_foster(e, radius) {
+                Ok(p) => {
+                    assert!((0.0..=1.0).contains(&p));
+                    successes += 1;
+                }
+                Err(Error::NoConvergence { reason }) => {
+                    println!("Foster limit: variance={variance:e} radius={radius:e} {reason}");
+                    limits += 1;
+                }
+                Err(error) => panic!("unexpected {error:?}: {variance:e} {radius:e}"),
+            }
+        }
+    }
+    assert_eq!(successes + limits, 12);
+    println!("bounded Foster search: {successes} successes, {limits} public limits");
+}

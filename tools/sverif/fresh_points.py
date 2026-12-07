@@ -230,9 +230,10 @@ def pc_condition(name: str, a: list, field: str, modules: tuple) -> OracleReal:
     return scale
 
 
-def pc_bound(name: str, typed: list, field: str, o: OracleReal,
+def pc_bound(name: str, typed: list, result: tuple,
              *, dtype: type, modules: tuple) -> tuple:
     """Spec k and condition scale, or extension k from an independent numpy mirror."""
+    field, o = result
     if name in PC_NAMES[:4]:
         k = {"pc_foster": 256, "pc_chan": 128,
              "pc_equal_area_square": 128, "pc_max_small_radius": 64}[name]
@@ -267,7 +268,7 @@ def pc_case_rows(name: str, raw: list, dtype: type, modules: tuple) -> list[str]
     rows = []
     for field, o in results[0].items():
         independent, x = results[1][field], results[2][field]
-        scale, k = pc_bound(name, typed, field, o, dtype=dtype, modules=modules)
+        scale, k = pc_bound(name, typed, (field, o), dtype=dtype, modules=modules)
         assert abs(independent - o) <= mp.mpf("1e-30") * scale, (name, field)
         assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale, (name, field, x, o)
         tag = "f32" if dtype == np.float32 else "f64"
