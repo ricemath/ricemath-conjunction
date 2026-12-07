@@ -345,7 +345,8 @@ cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example f
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
+{
   mkdir -p target/wheels
   find target/wheels -maxdepth 1 -name 'pyrmconjunction-*.whl' -delete
   CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
@@ -369,9 +370,7 @@ if python3 -c 'import setuptools, wheel' 2>/dev/null; then
       "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
   )
   target/wheel-venv/bin/python -c 'import pathlib, pyrmconjunction; assert "wheel-venv" in pathlib.Path(pyrmconjunction.__file__).as_posix()'
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
