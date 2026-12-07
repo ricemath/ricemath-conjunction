@@ -1,1 +1,0 @@
-Ran full fresh_points.py generator (date 2026-12-06); geometry rows present for f32/f64. Removed two ignores in tests/sverif.rs; both tests pass. Updated report.md D2.1/D2.2/D2.9 to yes, D2.4 stays SKIPPED (no encounter_plane rows). Gate: GATE GREEN.
