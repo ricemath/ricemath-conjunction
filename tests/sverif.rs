@@ -590,14 +590,14 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
 }
 
 #[test]
-#[ignore = "open: rows need tools/sverif/fresh_points.py run with mpmath (absent on this box)"]
+#[ignore = "open: geometry rows are absent from tracked fresh_points.tsv"]
 fn d2_geometry_fresh_points_f64() {
     let (n, bad) = geo_replay::<f64>("f64", f64::EPSILON);
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
 }
 
 #[test]
-#[ignore = "open: rows need tools/sverif/fresh_points.py run with mpmath (absent on this box)"]
+#[ignore = "open: geometry rows are absent from tracked fresh_points.tsv"]
 fn d2_geometry_fresh_points_f32() {
     let (n, bad) = geo_replay::<f32>("f32", f64::from(f32::EPSILON));
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
