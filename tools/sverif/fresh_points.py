@@ -2,10 +2,12 @@
 
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
 No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
-root; X: SciPy ndtr/ndtri or float64 density quadrature. No upstream code read.
+root; X: SciPy ndtr/ndtri or float64 density quadrature. Geometry and screening
+retain preliminary five-column route-O rows. No upstream code read.
 """
 import argparse
 import importlib
+import importlib.util
 import pathlib
 import platform
 import struct
