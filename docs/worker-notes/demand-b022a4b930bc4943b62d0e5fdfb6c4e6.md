@@ -1,0 +1,6 @@
+# demand-b022a4b9 CONJ-PYTHON-WHEEL-PYRMCONJUNCTION
+
+Plan: rename python/ricemath_conjunction to python/pyrmconjunction, add _lib lookup in _native.py,
+add python/pyproject.toml + setup.py (platform wheel with capi lib), gate.sh wheel step,
+.github/workflows/wheels.yml, docs/README install lines. Then run tools/gate.sh.
+
