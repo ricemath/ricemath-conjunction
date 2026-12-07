@@ -12,3 +12,5 @@ Go race tests pass (pure Go 1.372 s, cgo 1.209 s); gate is compiling the configu
 Wasm replay passes 5065 rows including named members and transport assertions. Gate caught a Python exception-message lint issue in the added test; fixed with a local message variable and rerunning focused Python plus the full gate.
 Focused Python replay passes all 4 tests in 0.69 s. Full gate rerun passed C 420 checks, Go race tests, wasm 5065 rows and Python lint; continuing package/binding checks.
 All 148 Python tests pass in 4.77 s. MATLAB test_pkg.m passes with checkout-local TMPDIR/XDG_CACHE_HOME while retaining direct and symlink staging rejection; final Excel/XLL gate steps remain.
+MATLAB full replay passes 5065 rows with zero differences; Excel passes all 19 Node tests. XLL cross-build succeeds and its final lint/harness checks are running.
+Completed: checkout-local full tools/gate.sh exits 0 with last line GATE GREEN. Report records D5 assertions/gaps, F2 closure and exact validation evidence; historical criteria both show only matlab/tests/test_pkg.m changed. No implementation/dependency/fixture changes.
