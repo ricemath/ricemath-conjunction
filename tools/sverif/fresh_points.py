@@ -8,7 +8,6 @@ Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
 """
 import argparse
-import functools
 import importlib
 import importlib.util
 import pathlib
@@ -155,76 +154,33 @@ def extension_cases() -> list[tuple[str, list[float]]]:
     return out
 
 
-def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
-    """Quadratic roots (O), closest-point half-chord (S), NumPy polynomial roots (X)."""
-    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-        return sum(x*y for x, y in zip(a, b, strict=True))
-
-    p = [a/b for a, b in zip(args[:3], args[6:], strict=True)]
-    q = [a/b for a, b in zip(args[3:6], args[6:], strict=True)]
-    aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
-    if route == "X":
-        roots = sorted(np.roots([aa, 2*bb, cc]))
-    elif route == "S":
-        centre = -bb/aa
-        nearest = [a+centre*b for a, b in zip(p, q, strict=True)]
-        half = mp.sqrt((1-dot(nearest, nearest))/aa)
-        roots = [centre-half, centre+half]
-    else:
-        root = mp.sqrt(bb*bb-aa*cc)
-        roots = [(-bb-root)/aa, (-bb+root)/aa]
-    return [roots[1]-roots[0]] if name.endswith("duration") else roots
-
-
 def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-    """Scalar dot product in the active arithmetic."""
+    """Scalar defining inner product."""
     return sum(x*y for x, y in zip(a, b, strict=True))
 
-def cross(a: OracleReal, b: OracleReal) -> OracleReal:
-    """Three-dimensional cross product."""
-    x, y, z = a
-    u, v, w = b
-    return [y*w-z*v, z*u-x*w, x*v-y*u]
-
-def extension_unit(a: OracleReal, route: str) -> list[OracleReal]:
-    """Normalize in oracle precision or NumPy float64."""
-    n = (np if route == "X" else mp).sqrt(dot(a, a))
-    return [v/n for v in a]
 
 def extension_frame(state: list[OracleReal], route: str) -> OracleReal:
-    """Cross-product frame O/X or independent Gram-Schmidt frame S."""
-    r, v = state[:3], state[3:6]
-    x = extension_unit(r, route)
+    """Cross-product O/X, independent Gram-Schmidt S; exact arithmetic for O/S."""
+    r, v = np.array(state[:3]), np.array(state[3:6])
+    sqrt = np.sqrt if route == "X" else mp.sqrt
+    def unit(a: OracleReal) -> OracleReal:
+        return a / sqrt(dot(a, a))
+    x = unit(r)
     if route == "S":
-        y = extension_unit([b-dot(v, x)*a for a, b in zip(x, v, strict=True)], route)
-        z = cross(x, y)
+        y = unit(v-dot(v, x)*x)
+        z = np.cross(x, y)
     else:
-        z = extension_unit(cross(r, v), route)
-        y = cross(z, x)
-    return (np.array if route == "X" else mp.matrix)([x, y, z])
-
-def extension_mul(a: OracleReal, b: OracleReal, route: str) -> OracleReal:
-    """Matrix product in oracle precision or NumPy float64."""
-    return a @ b if route == "X" else a*b
-
-def extension_cov(a: list[OracleReal], route: str) -> OracleReal:
-    """Expand the six symmetric covariance components."""
-    xx, xy, xz, yy, yz, zz = a
-    return (np.array if route == "X" else mp.matrix)([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
-
-def extension_flatten(a: OracleReal, route: str) -> list[OracleReal]:
-    """Flatten all components in row-major order."""
-    return list(a.flat) if route == "X" else list(a)
+        z = unit(np.cross(r, v))
+        y = np.cross(z, x)
+    return np.array([x, y, z])
 
 
 def extension_congruence(f: OracleReal, c: OracleReal, route: str) -> OracleReal:
-    """O scalar defining sums, S/X independent matrix products."""
+    """O scalar defining sums; S/X independent matrix products."""
     if route != "O":
-        return extension_mul(extension_mul(f, c, route), f.T, route)
-    return mp.matrix([
-        [sum(f[i, a]*c[a, b]*f[j, b] for a in range(3) for b in range(3))
-         for j in range(f.rows)] for i in range(f.rows)
-    ])
+        return f @ c @ f.T
+    return np.array([[sum(f[i, a]*c[a, b]*f[j, b] for a in range(3) for b in range(3))
+                      for j in range(len(f))] for i in range(len(f))])
 
 
 def extension_inputs() -> set[tuple[float, ...]]:
@@ -246,44 +202,49 @@ def extension_inputs() -> set[tuple[float, ...]]:
 
 
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
-    """O: cross products/scalar sums; S: Gram-Schmidt/matrices; X: NumPy float64."""
+    """Independent O/S/X defining relations, with every result component returned."""
+    sqrt = np.sqrt if route == "X" else mp.sqrt
+    a = np.array(args)
     if name.startswith("ellipsoid_"):
-        return ellipsoid_value(name, args, route)
-    xp = np if route == "X" else mp
-    matrix = np.array if route == "X" else mp.matrix
-
-    frame = functools.partial(extension_frame, route=route)
-    unit = functools.partial(extension_unit, route=route)
-    mul = functools.partial(extension_mul, route=route)
-    cov = functools.partial(extension_cov, route=route)
-    flatten = functools.partial(extension_flatten, route=route)
-    f = frame(args[:6])
+        p, q = a[:3]/a[6:], a[3:6]/a[6:]
+        aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
+        if route == "X":
+            roots = sorted(np.roots([aa, 2*bb, cc]))
+        elif route == "S":
+            centre = -bb/aa
+            half = sqrt((1-dot(p+centre*q, p+centre*q))/aa)
+            roots = [centre-half, centre+half]
+        else:
+            root = sqrt(bb*bb-aa*cc)
+            roots = [(-bb-root)/aa, (-bb+root)/aa]
+        return [roots[1]-roots[0]] if name.endswith("duration") else roots
+    def cov(values: OracleReal) -> OracleReal:
+        xx, xy, xz, yy, yz, zz = values
+        return np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+    f = extension_frame(args[:6], route)
     if name == "rtn_frame":
-        return flatten(f)
+        return list(f.flat)
     if name.startswith("cov_"):
-        c = cov(args[6:])
-        m = extension_congruence(f.T if name == "cov_rtn_to_inertial" else f, c, route)
+        m = extension_congruence(f.T if name == "cov_rtn_to_inertial" else f, cov(a[6:]), route)
         return [m[0, 0], m[0, 1], m[0, 2], m[1, 1], m[1, 2], m[2, 2]]
-    dr = [b-a for a, b in zip(args[:3], args[6:9], strict=True)]
-    dv = [b-a for a, b in zip(args[3:6], args[9:12], strict=True)]
+    dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
     if name == "relative_state_rtn":
-        return flatten(mul(f, matrix(dr))) + flatten(mul(f, matrix(dv)))
-    time = -dot(dr, dv)/dot(dv, dv)
-    miss = [a+time*b for a, b in zip(dr, dv, strict=True)]
+        return list(f @ dr) + list(f @ dv)
+    miss = dr-dot(dr, dv)/dot(dv, dv)*dv
     if name == "miss_vector_rtn":
-        return flatten(mul(f, matrix(miss)))
-    g = frame(args[6:12])
-    c = (extension_congruence(f.T, cov(args[12:18]), route)
-         + extension_congruence(g.T, cov(args[18:24]), route))
-    y = unit(dv)
-    z = unit(cross(dr, y))
-    x = cross(y, z)
+        return list(f @ miss)
+    g = extension_frame(args[6:12], route)
+    c = (extension_congruence(f.T, cov(a[12:18]), route)
+         + extension_congruence(g.T, cov(a[18:24]), route))
+    y = dv/sqrt(dot(dv, dv))
+    z = np.cross(dr, y)
+    z = z/sqrt(dot(z, z))
+    x = np.cross(y, z)
     if route == "S":
-        x = unit(miss)
-        z = cross(x, y)
-    plane = matrix([x, z])
-    m = extension_congruence(plane, c, route)
-    return [xp.sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
+        x = miss/sqrt(dot(miss, miss))
+        z = np.cross(x, y)
+    m = extension_congruence(np.array([x, z]), c, route)
+    return [sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
 
 
 def extension_lines() -> list[str]:
