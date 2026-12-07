@@ -1,144 +1,152 @@
-"""Fresh oracle points for SVERIF: inputs absent from the fixtures, oracle value at 60 digits.
+"""Independent normal-family SVERIF references, evaluated at exact binary inputs.
 
-Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
-normal_interval, normal_centred). Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
-[--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
-Needs mpmath and numpy in the environment (for example a venv under
-target/sverif-venv).
+Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
+No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
+root; X: SciPy ndtr/ndtri or float64 density quadrature. No upstream code read.
 """
 import argparse
 import importlib
-import importlib.util
 import pathlib
+import platform
 from typing import Any, TypeAlias
 
 import numpy as np
 
-OracleReal: TypeAlias = Any  # Untyped arbitrary-precision values from the oracle environment.
+OracleReal: TypeAlias = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-try:
-    importlib.import_module("scipy.special")
-    SCIPY = "present"
-except ModuleNotFoundError:
-    # Route O uses mpmath only; scipy is imported by the generator for route X and a version text.
-    # The stubs let route O run where scipy is absent. The file header records this.
-    import sys
-    import types
-
-    for _n in ("scipy", "scipy.special", "scipy.integrate", "scipy.stats"):
-        _m = types.ModuleType(_n)
-        _m.__version__ = "absent"  # type: ignore[attr-defined]
-        sys.modules[_n] = _m
-    SCIPY = "absent (route O only)"
 mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+special = importlib.import_module("scipy.special")
+integrate = importlib.import_module("scipy.integrate")
 mp.mp.dps = 60
-SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-GEN = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(GEN)
 
 TAIL_X = [-7.3, -2.64, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
 PROB = [1e-14, 3.3e-7, 0.0173, 0.2371, 0.4999999, 0.5000001, 0.7712, 0.9871, 1 - 3e-9]
 INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.0000001)]
-CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1)]
+CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1), (2.14, 8.6e-5)]
 
 
-def fixture_inputs() -> set[str]:
-    """Input texts of every fixture and data row: a fresh point must not equal one."""
-    seen: set[str] = set()
-    folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
-    for path in [p for folder in folders for p in folder.glob("*.tsv")]:
-        for line in path.read_text().splitlines():
-            if not line.startswith("#"):
-                seen.update(line.split("\t")[:4])
+def fixture_inputs(dtype: Any) -> set[tuple[str, tuple[str, ...]]]:
+    """Canonical full (function, binary arguments) tuples for this precision."""
+    seen = set()
+    for folder in (ROOT / "tests/fixtures", ROOT / "tests/data"):
+        for path in sorted(folder.glob("*.tsv")):
+            if ("_f32" in path.stem) != (dtype == np.float32):
+                continue
+            for line in path.read_text().splitlines():
+                c = line.split("\t")
+                if line.startswith("#") or len(c) < 3 or c[0] == "function":
+                    continue
+                args = tuple(float(dtype(float(v))).hex() for v in c[2].split())
+                seen.add((c[0], args))
     return seen
 
 
+def density(x: OracleReal) -> OracleReal:
+    """Standard normal density, independent integral route."""
+    return mp.exp(-x*x/2) / mp.sqrt(2*mp.pi)
+
+
 def mass(a: OracleReal, b: OracleReal) -> OracleReal:
-    """Route O: probability between the bounds `a` and `b` of a standard normal variable."""
-    return mp.erfc(a / mp.sqrt(2)) / 2 - mp.erfc(b / mp.sqrt(2)) / 2
+    """Route O from complementary error functions (reflect negative intervals)."""
+    if b <= 0:
+        return mass(-b, -a)
+    return (mp.erfc(a/mp.sqrt(2)) - mp.erfc(b/mp.sqrt(2))) / 2
 
 
-def points(texts: list[str], name: str) -> OracleReal:
-    """Return the oracle value of function `name` at the input texts."""
-    a = [mp.mpf(t) for t in texts]
+def references(name: str, a: list[OracleReal]) -> tuple[OracleReal, ...]:
+    """O, S, X and analytic condition scale at the exact independently rounded inputs."""
+    v = a[0]
+    if name in ("normal_upper_quantile", "normal_quantile"):
+        q = min(v, 1-v)
+        o = mp.sqrt(2)*mp.erfinv(1-2*q)
+        start = mp.sqrt(-2*mp.log(q))
+        s = mp.findroot(lambda z: mp.log(mp.erfc(z/mp.sqrt(2))/2)-mp.log(q),
+                        (start, start+1))
+        if v > mp.mpf("0.5"):
+            o, s = -o, -s
+        x = -float(special.ndtri(float(v)))
+        if name == "normal_quantile":
+            o, s, x = -o, -s, -x
+        return o, s, mp.mpf(x), abs(o)+abs(v)/density(o)
+    if name == "normal_upper_tail":
+        o = mp.erfc(v/mp.sqrt(2))/2
+        s = mp.quad(density, [v, max(v, mp.mpf(0)), mp.inf])
+        return o, s, mp.mpf(float(special.ndtr(-float(v)))), abs(o)+abs(v*density(v))
+    lo, hi = (v, a[1]) if name == "normal_interval" else (v-a[1], v+a[1])
+    o = mass(lo, hi)
+    s = mp.quad(density, [lo, (lo+hi)/2, hi])
     if name == "normal_interval":
-        return mass(a[0], a[1])
-    if name == "normal_centred":
-        return mass(a[0] - a[1], a[0] + a[1])
-    return GEN.oracle(name, a[0])
+        scale = abs(o)+abs(lo*density(lo))+abs(hi*density(hi))
+        x = (special.ndtr(-float(lo))-special.ndtr(-float(hi)) if lo >= 0
+             else special.ndtr(float(hi))-special.ndtr(float(lo)))
+    else:
+        scale = abs(o)+abs(v*(density(hi)-density(lo)))+abs(a[1]*(density(hi)+density(lo)))
+        # Integrate in the original centre/half coordinates, retaining tiny widths.
+        x = float(a[1])*integrate.quad(
+            lambda t: np.exp(-(float(v)+float(a[1])*t)**2/2)/np.sqrt(2*np.pi), -1, 1)[0]
+    return o, s, mp.mpf(float(x)), scale
 
 
-def cases() -> list[tuple[str, list[float]]]:
-    """List the function names with their raw inputs."""
-    out = [("normal_upper_tail", [x]) for x in TAIL_X]
+def cases(dtype: Any) -> list[tuple[str, list[float], str]]:
+    """Fresh base points plus adjacent representable probes at each normal branch."""
+    out = [("normal_upper_tail", [x], "tail") for x in TAIL_X]
     for name in ("normal_upper_quantile", "normal_quantile"):
-        out += [(name, [p]) for p in PROB]
-    out += [("normal_interval", list(i)) for i in INTERVALS]
-    return out + [("normal_centred", list(c)) for c in CENTRED]
-
-
-def audit_quantiles() -> None:
-    """Print exact binary-input O/X and spec bounds without writing generated data."""
-    special = importlib.import_module("scipy.special")
-    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
-    count = 0
-    for line in path.read_text().splitlines():
-        if line.startswith(("#", "type")):
-            continue
-        tag, name, arg, stored, _upstream = line.split("\t")
-        if name not in ("normal_upper_quantile", "normal_quantile"):
-            continue
-        # float(str) recovers the exact binary value passed to the Rust API.
-        a = mp.mpf(float(arg))
-        oracle = GEN.oracle(name, a)
-        derivative = mp.sqrt(2 * mp.pi) * mp.exp(oracle * oracle / 2)
-        scale = abs(oracle) + abs(a) * derivative
-        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
-        bound = 64 * eps * scale
-        upstream = special.ndtri(float(arg))
-        if name == "normal_upper_quantile":
-            upstream = -upstream
-        discrepancy = abs(mp.mpf(stored) - oracle) / bound
-        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
-                  repr(float(upstream)), mp.nstr(discrepancy, 8))
-        print("\t".join((tag, name, arg, *values)))
-        count += 1
-    if not count:
-        message = "No quantile rows to audit"
-        raise ValueError(message)
-    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
+        out += [(name, [p], "inverse") for p in PROB if 0 < dtype(p) < 1]
+        for p in (0.25, 0.5, 0.75):
+            out += [(name, [float(np.nextafter(dtype(p), dtype(d)))], "inverse-neighbor")
+                    for d in (0, 1)]
+    out += [("normal_interval", list(i), "interval") for i in INTERVALS]
+    out += [("normal_centred", list(c), "centred") for c in CENTRED]
+    for h in (np.nextafter(dtype(0.125), dtype(0)), dtype(0.125),
+              np.nextafter(dtype(0.125), dtype(1))):
+        out += [("normal_centred", [0.37, float(h)], "h=1/8")]
+    for c in (np.nextafter(dtype(16), dtype(0)), dtype(16),
+              np.nextafter(dtype(16), dtype(32))):
+        out += [("normal_centred", [float(c), 0.0625], "abs(c)*h=1")]
+    for z in (np.nextafter(dtype(0), dtype(-1)), dtype(0),
+              np.nextafter(dtype(0), dtype(1))):
+        out += [("normal_interval", [float(z), 0.43], "lo=0"),
+                ("normal_interval", [-0.43, float(z)], "hi=0")]
+    return out
 
 
 def main() -> None:
-    """Write tests/sverif/generated/fresh_points.tsv."""
+    """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date")
-    parser.add_argument("--audit-quantiles", action="store_true")
-    parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    if args.audit_quantiles:
-        audit_quantiles()
-        return
-    if args.date is None:
-        parser.error("--date is required when generating points")
-    seen = fixture_inputs()
-    upstream = "none" if args.upstream_src is None else "given"
-    head = (
-        f"# generator: tools/sverif/fresh_points.py {args.date} "
-        f"mpmath {mp.__version__} scipy {SCIPY}"
-    )
-    lines = [f"{head} upstream {upstream}", "type\tfunction\targs\toracle\tupstream"]
+    lines = [
+        f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
+        f"python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}; 60 digits",
+        "# inputs: exact binary f32/f64, independently rounded before O/S/X; bits are hex floats",
+        "# scale=|O|+sum |a_i dO/da_i|; k=32 mass/tail, 64 inverse; bound=k*eps*scale",
+        "# oracle_residual=O-f64(O); replay records actual errors including this residual",
+        "# freshness: complete function/binary-input tuple absent from fixtures and data of same type",
+        "type\tfunction\targs\toracle\toracle_residual\tscale\tk\ts\tx\ts_error\tx_error\tfresh\tinput_bits\tcase",
+    ]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-        for name, raw in cases():
-            texts = [repr(float(dtype(v))) for v in raw]
-            if not any(t in seen for t in texts):
-                value = mp.nstr(points(texts, name), 17)
-                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    out.write_text("\n".join(lines) + "\n")
+        seen = fixture_inputs(dtype)
+        emitted = set()
+        for name, raw, case in cases(dtype):
+            values = [float(dtype(v)) for v in raw]
+            bits = tuple(v.hex() for v in values)
+            key = (name, bits)
+            if key in seen or key in emitted:
+                continue
+            emitted.add(key)
+            a = [mp.mpf(v) for v in values]  # NOT mp.mpf(repr(v)): exact binary input.
+            o, s, x, scale = references(name, a)
+            assert abs(o-s) <= mp.mpf("1e-50")*scale, (name, values, o, s)
+            assert abs(o-x) <= mp.mpf("1e-6")*scale, (name, values, o, x)
+            k = 64 if "quantile" in name else 32
+            fields = [tag, name, " ".join(repr(v) for v in values), mp.nstr(o, 60),
+                      mp.nstr(o-mp.mpf(float(o)), 60), mp.nstr(scale, 60), str(k),
+                      mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
+                      mp.nstr(abs(o-x), 17), "true", " ".join(bits), case]
+            lines.append("\t".join(fields))
+    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":
