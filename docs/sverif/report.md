@@ -28,16 +28,16 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D2.2 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.3 | SKIPPED | Partial: 8 fresh mass rows replay, but generator parses decimal inputs and replay applies 256 eps |O| instead of k=32 condition scale; density-quadrature S and X for these fresh rows are absent (F1/F3). |
 | D2.4 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.5 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.6 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.7 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.8 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.5 | yes | Pc recheck: d2_pc_fresh_points_both_types replays six fresh Foster geometries per precision against principal-axis O, conditional S and tightly toleranced SciPy X, with k=256 condition-scaled bounds. |
+| D2.6 | yes | Pc recheck: six fresh Chan cases per precision pass k=128 condition bounds against Poisson/gamma O, Rice-integral S and ncx2 X. These validate the equal-area isotropic model, not the anisotropic disk. |
+| D2.7 | yes | Pc recheck: both pc and k of pc_max_small_radius pass six fresh O/S/X cases per precision, k=64 condition-scaled bounds; S locates the log-scale stationary point. |
+| D2.8 | yes | Pc recheck: six fresh square cases per precision pass k=128 condition bounds against erfc-product O, density-quadrature S and numpy/SciPy X. |
 | D2.9 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.10 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.11 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.12 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.13 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.14 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.13 | yes | Pc recheck: scaled Pc and both dilution endpoints pass fresh independently rounded O/S/X cases in both types; Lambert-W O, bracketed log-density S, SciPy Lambert-W/brentq X. Extension bounds follow the independent typed numpy mirror rule. |
+| D2.14 | yes | Pc recheck: orientation min/max and both fields of both shape maxima pass fresh O/S/X cases in both types. S uses eigsy and numerical stationary points. F4 property contradiction remains open. |
 | D2.15 | SKIPPED | Partial: read-only --audit-quantiles prints 34 exact binary-input O/X rows at 60 result digits and k=64. Stored replay still uses decimal O and a common relative bound; S and complete error recording are absent (F3). |
 | D3.1 | SKIPPED | No per-argument/component matrix of signed zeros, subnormals, extrema, NaNs and infinities for all 30 APIs exists in tests/sverif.rs; passing fixture errors are partial coverage. |
 | D3.2 | SKIPPED | Existing Chan/Foster/RTN tests check selected first-invalid fields; no all-function multifault and output-overflow matrix was supplied or run. |
@@ -48,32 +48,32 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D3.7 | SKIPPED | normal input_rules and sverif error/special-value tests pass; the complete ordered/unordered finite/infinite endpoint matrix is not in the recheck. |
 | D3.8 | SKIPPED | normal series_and_erfc_forms_join passes; no fresh adjacent-representable O probes at all three branch switches. |
 | D3.9 | SKIPPED | Normal fixture replay and cancellation guards pass; fresh sample uses the wrong tolerance and no independent short-side density integral (F3). |
-| D3.10 | SKIPPED | Pc fixture errors, radius-order tests and properties pass; fresh extreme-radius/thin/strong-correlation O coverage is absent. |
-| D3.11 | SKIPPED | No public Foster/Chan iteration-limit witness was established; passing normal convergence cases do not prove limit reachability. |
-| D3.12 | SKIPPED | alfano zero_miss_has_no_value and pc_shape zero_miss_has_equal_bounds_and_no_maximum pass; full dilution/zero-eigenvalue precedence matrix remains unproven. |
-| D3.13 | SKIPPED | pc_dilution scale_properties passes for both types; no fresh independent O at next-representable thresholds around the maximum. |
+| D3.10 | yes | Pc recheck: fresh O/S/X rows include small/large disks, thin diagonal covariance and strong correlation; d3_pc_errors_thresholds_both_types and d3_pc_unrepresentable_outputs check radius errors and overflowing small-radius outputs. |
+| D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
+| D3.12 | SKIPPED | Partial: all nine Pc APIs have nonfinite-field, invalid radius, multifault and determinant precedence checks in both types; zero miss gives equal orientation bounds and NoValue for all maxima/dilution. A positive-determinant/rounded-zero-eigenvalue public witness remains unestablished. |
+| D3.13 | yes | Pc recheck: d3_pc_errors_thresholds_both_types checks adjacent representable thresholds below/equal/above the computed maximum in both types, exact coincident equality endpoints, straddling below and NoValue above; independent fresh O/S/X dilution endpoints also replay. |
 | D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
 | D3.15 | SKIPPED | rtn error/rotation fixtures pass; no independent fresh near-collinear and indefinite-covariance validation-order matrix. |
 | D3.16 | yes | tests/encounter_rtn.rs edge_cases_f64/f32 and properties_f64/f32 pass for self-state, equal velocity and error propagation. |
 | D3.17 | SKIPPED | ellipsoid replay_oracles and equal_axes_and_float_agreement pass; fresh near-tangent/tiny-velocity independent O probes are absent. |
 | D3.18 | SKIPPED | sverif normal error/special-value tests pass; endpoint fixtures pass, but inverse iteration-failure witness and complete termination audit are absent. |
 | D3.19 | SKIPPED | Independent f32 fixture/data pairs replay; no all-function cross-precision extreme/neighbor matrix for lost separation and determinant rounding. |
-| D3.20 | SKIPPED | InvalidInput is witnessed by normal_interval(1,0), NoValue by zero-miss pc_max_small_radius; no public-call NoConvergence witness was established (F1 reachability gap). |
+| D3.20 | SKIPPED | Pc scope complete for all three variants: invalid fields/radii, zero-miss/overflow NoValue, public Chan Poisson and Foster quadrature NoConvergence. Complete all-30-API coverage remains outside this recheck. |
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
 | D4.2 | yes | tests/approach.rs shift_and_swap_keep_the_approach and minimum_f32_and_frame_rule pass; minimum is checked at t +/- dt. |
 | D4.3 | yes | tests/gauss2.rs eigenvalues_and_rotation and scaling_rules pass; read trace/determinant/rotation and distance-scaling assertions. |
-| D4.4 | SKIPPED | Partial: gauss2 scaling_rules proves radius scaling. Full mirror and unclipped values above one across small-radius/maxima APIs remain unproven. |
+| D4.4 | SKIPPED | Pc recheck proves unclipped values above one for small-radius, scaled, orientation bounds and all maxima in both types; small-radius reflection is bitwise equal. A complete all-method mirror inventory remains open. |
 | D4.5 | yes | tests/normal.rs mirror_symmetry, masses_add_up and centred_form_agrees pass; bitwise reflection, half-lines, additivity and exact-endpoint comparisons were read. |
 | D4.6 | yes | tests/encounter.rs combined_plane_is_positive_semidefinite, isotropic_sum_is_twice_the_scalar, swap_of_covariances_keeps_the_bits and rotation_about_z_keeps_the_plane pass. |
-| D4.7 | SKIPPED | Partial: Foster probability bounds, radius/miss monotonicity, zero-miss isotropic and small-disk limit tests pass; their full propagated spec-bound justification is not established. |
-| D4.8 | SKIPPED | Partial: tests/chan.rs bounds, zero_miss_closed_form, rotation_invariance and radius_and_miss_monotonicity pass; arbitrary equal-determinant/equal-distance pairs are not tested. |
-| D4.9 | SKIPPED | Partial: tests/alfano.rs maximum_bounds_f64/f32, doubled_radius and covariance_scaling pass. The stated pc*sqrt(det)*d^2 invariant is not explicitly tested. |
+| D4.7 | yes | Pc recheck adds a propagated density-limit check in both types plus independent fresh O/S/X Foster bounds across thin/correlated/small/large disks; existing bounds and monotonicity tests also pass. |
+| D4.8 | yes | d4_pc_chan_model_and_maximum_invariants checks equal-determinant/equal-Mahalanobis anisotropic/isotropic pairs and agreement with Foster on the isotropic model in both types; fresh O/S/X and existing monotonicity/bounds tests pass. |
+| D4.9 | yes | Pc recheck explicitly checks pc*sqrt(det)*d^2 = r^2/E, covariance scaling of pc and k, and attainment/neighboring scales in both types, alongside fresh independent O/S/X for both maximum fields. |
 | D4.10 | yes | tests/square.rs probability_is_in_unit_interval, diagonal_is_the_product_of_two_masses, quarter_turn_keeps_the_probability and probability_rises_with_radius pass. |
 | D4.11 | yes | tests/screen.rs apsis_gap_symmetry_and_crossing and encounter_duration_limits_and_scaling pass, including bitwise symmetry and exact speed scaling. |
 | D4.12 | SKIPPED | Partial: rtn frame_and_covariance_properties checks handedness, trace and RTN-to-inertial-to-RTN round trip; reverse-direction property and both-type propagated bounds remain incomplete. |
 | D4.13 | yes | tests/encounter_rtn.rs properties_f64/f32 pass: bitwise composition, miss norm residual and self-relative zero are asserted for both types. |
 | D4.14 | SKIPPED | Partial: ellipsoid equal_axes_and_float_agreement passes both precisions and duration differences; root boundary-equation residuals are not explicitly checked. |
-| D4.15 | yes | tests/pc_dilution.rs scale_properties_f64/f32 pass: threshold replay within 64 eps, straddling, widening and k=1 identity were read. |
+| D4.15 | yes | Existing scale_properties_f64/f32 plus new Pc checks replay endpoints, straddling, maximum equality and adjacent-ULP thresholds. Fresh independent Lambert-W, bracketed-root and SciPy rows pass spec bounds. |
 | D4.16 | no | F4: d4_orientation_scale_bounds_major_axis fails. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
 | D4.17 | SKIPPED | Partial: sverif round-trip/reflection and quantile exact_midpoint tests pass; full monotonicity and independently justified bounds for both types remain incomplete. |
 | D4.18 | SKIPPED | No complete simultaneous length/time-unit transformation property covers geometry, covariance, speed, duration and probability; isolated scale properties are partial. |
@@ -126,7 +126,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 
 ## Findings and disposition
 
-F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. Fresh generation still covers only five normal APIs; the remaining 25 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
+F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. The original recheck covered only five normal APIs; the Pc recheck below adds nine APIs. The remaining 16 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
 
 F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
 
@@ -156,3 +156,70 @@ F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape
 Overall grade is C, the lowest open finding grade. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
 
 SVERIF: C 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
+
+## Pc recheck: collision methods and shape domains
+
+Scope: nine Pc methods only, their fresh-point generator, generated TSV and Rust harness.
+No library, dependency, seed fixture, oracle-source or spec change. The pre-existing normal
+rows and F3 ignore are preserved. F1 is reduced for this surface, not closed for other APIs.
+
+Given the nine Pc methods, when `tests/sverif.rs::d2_pc_fresh_points_both_types`
+replays the new rows, then all 14 result fields have six cases in each precision (168
+rows). Inputs are rounded independently to f32/f64, converted to exact binary values in
+mpmath, and checked for full-tuple freshness against the seed fixtures and extension data.
+O/S use 60 digits; generation rejects discrepancies above 1e-30 times scale and X above
+1e-6 times scale. The four original methods use their own k=256/128/64/128 and the
+seed condition scale; shape/dilution use their spec's relative scale and power-of-two k
+from independent typed numpy mirrors (at least 16, at least four times mirror error).
+Every stored field is replayed against O, S and X. Bounds are never calibrated against Rust.
+The six geometries cover a correlated ordinary encounter, thin covariance, correlation
+0.997, small radius, large radius and F4's counterexample. Chan's S route is the Rice
+integral and X is ncx2; equality with anisotropic Foster is not asserted. An additional
+property checks equal determinant/equal Mahalanobis pairs and Foster agreement on the
+corresponding isotropic model.
+
+Given Pc edge cases, when `d3_pc_errors_thresholds_both_types`,
+`d3_pc_unrepresentable_outputs`, `d4_pc_chan_model_and_maximum_invariants` and
+`d4_orientation_scale_major_axis_ratio` run, then observed evidence includes nonfinite
+inputs, first-invalid precedence, invalid radius/scale/threshold, determinant rejection,
+zero miss, finite-input overflow, adjacent-ULP peak thresholds, exact equality at the
+computed maximum, endpoint residuals, maximum attainment, covariance invariants, and
+unclipped small-radius outputs above one. These are bounded examples, not an exhaustive
+all-input error or conditioning proof.
+
+Public convergence-limit evidence is now concrete. `d3_pc_chan_public_convergence_limit`
+passes for f32 and f64 at miss (1500,0), unit covariance and radius 0.1, returning
+`NoConvergence` with reason `the Chan Poisson mixture` (2^20 terms). In the bounded
+12-case f64 Foster sweep at miss (0.37,-0.013), covariance diag(1,variance), variances
+{1e-12,1e-6,1,1e6}, radii {1e-4,1,1e4}, eight calls succeed and four return
+`Foster composite quadrature`: (variance,radius) = (1e-12,1), (1e-12,1e4),
+(1e-6,1e4), (1,1e4). The sweep asserts this observed count. It runs in 0.08 s;
+the combined Chan witness test was observed at about 1–2 s. Public Legendre-node,
+Chan lower-gamma and Lambert-W iteration-limit witnesses remain OPEN. Passing probes
+and bounded loops do not establish that a particular limit branch is unreachable.
+
+F4 remains OPEN. `d4_orientation_scale_bounds_major_axis` retains its original ignored
+universal-order assertion and still fails when explicitly enabled. Its contradictory
+D4.16/spec P claim requires owner resolution. The passing adjacent ratio test checks
+both orderings across rho={0.5,2,4,7}, s1^2={1,4,9}, s2=1, in both precisions,
+and verifies each extremum is attained in its own covariance family.
+
+The two optimization domains are different. Write s1 >= s2 > 0 for the original
+principal deviations and rho for the Euclidean miss distance. The orientation-and-scale
+family is `Q diag((k s1)^2,(k s2)^2) Q^T`, with k>0 and arbitrary rotation Q: the
+aspect ratio stays fixed and both axes change. Its optimum aligns the original major
+axis with the miss and uses k=rho/(sqrt(2) s1). The major-axis family aligns the varied
+axis with the miss and uses `diag((k s1)^2,s2^2)`: the second deviation stays fixed and
+the aspect ratio changes. Its closed-form stationary point is k=rho/s1. Neither
+family contains the other. Their formulas give
+`both.pc/major.pc = 2 s1/(rho sqrt(E))`; the ratio is below one exactly when
+rho>2 s1/sqrt(E). This does not affect the valid bound of the fixed-shape scale
+maximum by the orientation-and-scale maximum.
+
+Oracle evidence uses eigsy and numerical derivatives of log density for the independent
+S stationary points, as well as the closed O and numpy X routes. At F4's exact binary
+inputs, the generated f64 rows give both.pc approximately 0.0002299246507321515 and
+major.pc approximately 0.0007581633246407919, with ratio approximately 0.3032653298563.
+The same rows retain 60-digit O/S values and both k fields; the fresh ordinary correlated
+case exhibits the opposite ordering. These observations support the ratio and distinct
+domains while leaving the original universal assertion unresolved.
