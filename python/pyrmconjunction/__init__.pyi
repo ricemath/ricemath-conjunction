@@ -3,6 +3,10 @@
 
 from dataclasses import dataclass
 from enum import IntEnum
+from types import ModuleType
+
+# The compiled pyo3 module in use, or None when the ctypes layer is in use.
+_compiled: ModuleType | None
 
 __all__ = [
     "Approach",
