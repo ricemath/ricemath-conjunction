@@ -3,7 +3,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -29,11 +28,15 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Copy the Python files, then build and copy the C library."""
         super().run()
-        subprocess.run(
-            ["cargo", "build", "--release", "--locked", "-p", "ricemath-conjunction-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        # Command.spawn finds cargo on PATH and raises on a non-zero exit.
+        previous = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            self.spawn(
+                ["cargo", "build", "--release", "--locked", "-p", "ricemath-conjunction-capi"]
+            )
+        finally:
+            os.chdir(previous)
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / _library_name()
