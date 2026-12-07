@@ -67,9 +67,10 @@ fn d2_fresh_points_f32() {
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
 }
 
-/// F3: the two quantile functions miss the tolerance at 6 f64 points (relative error up to 5e-9).
+/// F3: six stored decimal-input references fail this replay's relative bound.
+/// Exact binary-input oracle checks do not reproduce a library accuracy defect.
 #[test]
-#[ignore = "F3: the normal quantiles lose digits near q = 0.5 (see docs/sverif/report.md)"]
+#[ignore = "F3 open: decimal-input references and non-spec bound; see docs/sverif/report.md"]
 fn d2_known_upper_quantile_near_half_f64() {
     let (n, bad) = replay::<f64>("f64", f64::EPSILON, true);
     assert!(n == KNOWN.len() && bad.is_empty(), "{bad:?}");
@@ -77,11 +78,16 @@ fn d2_known_upper_quantile_near_half_f64() {
 
 #[test]
 fn d1_normal_signatures_both_types() {
-    let _: Result<f32, Error> = normal_interval(0.0_f32, 1.0);
-    let _: Result<f64, Error> = normal_interval(0.0_f64, 1.0);
-    let _: Result<f32, Error> = normal_centred(0.0_f32, 1.0);
-    let _: Result<f64, Error> = normal_upper_tail(0.0_f64);
-    let _: Result<f32, Error> = normal_quantile(0.5_f32);
+    normal_signatures::<f32>();
+    normal_signatures::<f64>();
+}
+
+fn normal_signatures<T: Float>() {
+    let _: Result<T, Error> = normal_interval(T::ZERO, T::ONE);
+    let _: Result<T, Error> = normal_centred(T::ZERO, T::ONE);
+    let _: Result<T, Error> = normal_upper_tail(T::ZERO);
+    let _: Result<T, Error> = normal_upper_quantile(T::HALF);
+    let _: Result<T, Error> = normal_quantile(T::HALF);
 }
 
 #[test]
