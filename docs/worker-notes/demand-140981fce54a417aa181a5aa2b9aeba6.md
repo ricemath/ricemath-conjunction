@@ -18,3 +18,4 @@ Go cross builds, 5065-row WebAssembly bit replay, and all 147 Python tests passe
 The launcher find shim corrupts NUL-delimited output by inserting display-truncation text; /usr/bin/find returns the correct Perl paths. Rerunning the unmodified gate with a shell function delegating find to /usr/bin/find, plus writable caches.
 The gate is rerunning with the real find command to preserve binary file lists. All implementation changes are complete; the remaining work is full integration validation.
 The rerun passed prerequisite checks, Clippy, lint self-tests, and C/JavaScript/Python/shell lint. Cargo briefly reported a shared-cache database lock warning; waiting for tests to complete.
+Rust, no_std, C, and Go checks passed again in the corrected-environment run. Continuing toward the Perl and Wine sections that the earlier environment failures prevented.
