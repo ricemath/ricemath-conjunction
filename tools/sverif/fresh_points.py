@@ -2,7 +2,8 @@
 
 Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
 normal_interval, normal_centred). Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
-[--upstream-src PATH]. Needs mpmath and numpy in the environment (for example a venv under
+[--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
+Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
 """
 import argparse
