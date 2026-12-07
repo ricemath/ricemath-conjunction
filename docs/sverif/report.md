@@ -159,7 +159,7 @@ SVERIF: C 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
 
 ## Pc recheck: collision methods and shape domains
 
-F1 remains open outside these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d2_pc_fresh_points_both_types` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
+F1 remains open outside these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d4_orientation_scale_major_axis_ratio` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
 
 O/S use 60 digits, agreeing within 1e-30 scale; X agrees within 1e-6 scale. Original-method bounds reuse spec k and condition scales. Extension bounds use |O| and power-of-two k >=16 and >=4 times independent typed numpy mirror error. No bound uses Rust outputs. Chan's S Rice integral and X ncx2 check its isotropic model; the replay also checks equal-determinant/equal-Mahalanobis pairs and isotropic Foster agreement.
 

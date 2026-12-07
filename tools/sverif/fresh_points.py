@@ -159,14 +159,12 @@ def pc_dilution_s(name: str, a: list) -> list:
         return r * r / (2 * mp.exp(2 * log_k) * mp.sqrt(lam[0] * lam[1])) * mp.exp(
             -distance / (2 * mp.exp(2 * log_k)))
     if name == "pc_small_radius_scaled":
-        vals = [density(mp.log(t))]
-    else:
-        peak = mp.log(mp.sqrt(distance / 2))
-        # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
-        vals = [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
-                (peak + lo, peak + hi), solver="bisect", maxsteps=300))
-                for lo, hi in ((-30, 0), (0, 30))]
-    return vals
+        return [density(mp.log(t))]
+    peak = mp.log(mp.sqrt(distance / 2))
+    # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
+    return [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
+            (peak + lo, peak + hi), solver="bisect", maxsteps=300))
+            for lo, hi in ((-30, 0), (0, 30))]
 
 
 def pc_shape_s(name: str, a: list) -> dict:
@@ -202,11 +200,7 @@ def pc_reference(name: str, a: list, modules: tuple, route: str) -> dict:
             vals = oo if route == "O" else xx
         keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
         return dict(zip(keys, vals, strict=True))
-    if route == "O":
-        return shape.reference(name, a)
-    if route == "X":
-        return shape.eigh(name, a)
-    return pc_shape_s(name, a)
+    return {"O": shape.reference, "X": shape.eigh, "S": pc_shape_s}[route](name, a)
 
 
 def pc_bound(name: str, typed: list, result: tuple,
