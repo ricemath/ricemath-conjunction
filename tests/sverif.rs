@@ -102,12 +102,11 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-<<<<<<< HEAD
         if c[0] != tag || c[1].starts_with("pc_") {
-=======
+            continue;
+        }
         assert_eq!(c.len(), 14);
-        if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
->>>>>>> origin/dev-001
+        if f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2])) {
             continue;
         }
         let bits: Vec<u64> = c[2]
@@ -264,7 +263,6 @@ fn d4_orientation_scale_bounds_major_axis() {
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
-<<<<<<< HEAD
 use ricemath_conjunction::alfano::{
     pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds,
     pc_small_radius_scaled,
@@ -458,7 +456,8 @@ fn d3_pc_foster_bounded_convergence_search() {
         }
     }
     assert_eq!(limits, 4);
-=======
+}
+
 fn parse<T: core::str::FromStr>(s: &str) -> T {
     s.parse().ok().unwrap()
 }
@@ -644,5 +643,4 @@ fn d4_normal_branch_neighbors_both_types() {
         f32::from_bits(0.75_f32.to_bits() + 1),
         0.9871,
     ]);
->>>>>>> origin/dev-001
 }

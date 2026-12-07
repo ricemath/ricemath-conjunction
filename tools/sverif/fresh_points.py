@@ -1,31 +1,19 @@
 """Independent normal-family SVERIF references, evaluated at exact binary inputs.
 
-<<<<<<< HEAD
-Covers the normal family and all nine Pc methods (including scale/dilution/shape).
-Pc rows include exact binary-input O/S/X references and per-field spec bounds.
-Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
-[--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
-Needs mpmath, numpy and scipy in the environment (for example a venv under
-target/sverif-venv).
-"""
-import argparse
-import importlib
-import importlib.util
-import math
-import pathlib
-import platform
-import sys
-=======
+Covers the normal family and all nine Pc methods, including scale/dilution/shape.
+Use --pc-only to preserve normal rows and --audit-quantiles for a read-only audit.
+
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
 No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
 root; X: SciPy ndtr/ndtri or float64 density quadrature. No upstream code read.
 """
 import argparse
 import importlib
+import math
 import pathlib
 import platform
 import struct
->>>>>>> origin/dev-001
+import sys
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -33,18 +21,10 @@ import numpy as np
 OracleReal: TypeAlias = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 mp = importlib.import_module("mpmath")
-<<<<<<< HEAD
-SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-GEN = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(GEN)
-=======
 scipy = importlib.import_module("scipy")
 special = importlib.import_module("scipy.special")
 integrate = importlib.import_module("scipy.integrate")
 mp.mp.dps = 60
->>>>>>> origin/dev-001
 
 TAIL_X = [-7.3, -2.64, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
 PROB = [1e-14, 3.3e-7, 0.0173, 0.2371, 0.4999999, 0.5000001, 0.7712, 0.9871, 1 - 3e-9]
@@ -122,45 +102,6 @@ def cases(dtype: type[np.float32] | type[np.float64]) -> list[tuple[str, list[fl
     """Fresh base points plus adjacent representable probes at each normal branch."""
     out = [("normal_upper_tail", [x], "tail") for x in TAIL_X]
     for name in ("normal_upper_quantile", "normal_quantile"):
-<<<<<<< HEAD
-        out += [(name, [p]) for p in PROB]
-    out += [("normal_interval", list(i)) for i in INTERVALS]
-    return out + [("normal_centred", list(c)) for c in CENTRED]
-
-
-def audit_quantiles() -> None:
-    """Print exact binary-input O/X and spec bounds without writing generated data."""
-    special = importlib.import_module("scipy.special")
-    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
-    count = 0
-    for line in path.read_text().splitlines():
-        if line.startswith(("#", "type")):
-            continue
-        columns = line.split("\t")
-        tag, name, arg, stored = columns[:4]
-        if name not in ("normal_upper_quantile", "normal_quantile"):
-            continue
-        # float(str) recovers the exact binary value passed to the Rust API.
-        a = mp.mpf(float(arg))
-        oracle = GEN.oracle(name, a)
-        derivative = mp.sqrt(2 * mp.pi) * mp.exp(oracle * oracle / 2)
-        scale = abs(oracle) + abs(a) * derivative
-        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
-        bound = 64 * eps * scale
-        upstream = special.ndtri(float(arg))
-        if name == "normal_upper_quantile":
-            upstream = -upstream
-        discrepancy = abs(mp.mpf(stored) - oracle) / bound
-        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
-                  repr(float(upstream)), mp.nstr(discrepancy, 8))
-        print("\t".join((tag, name, arg, *values)))
-        count += 1
-    if not count:
-        message = "No quantile rows to audit"
-        raise ValueError(message)
-    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
-=======
         out += [(name, [p], "inverse") for p in PROB if 0 < dtype(p) < 1]
         for p in (0.25, 0.5, 0.75):
             out += [(name, [float(np.nextafter(dtype(p), dtype(d)))], "inverse-neighbor")
@@ -178,7 +119,50 @@ def audit_quantiles() -> None:
         out += [("normal_interval", [float(z), 0.43], "lo=0"),
                 ("normal_interval", [-0.43, float(z)], "hi=0")]
     return out
->>>>>>> origin/dev-001
+
+
+def pc_fixture_inputs() -> set[str]:
+    """Input texts of every fixture and data row: a fresh point must not equal one."""
+    seen: set[str] = set()
+    folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
+    for path in [p for folder in folders for p in folder.glob("*.tsv")]:
+        for line in path.read_text().splitlines():
+            if not line.startswith("#"):
+                seen.update(line.split("\t")[:4])
+    return seen
+
+
+def audit_quantiles() -> None:
+    """Print exact binary-input O/X and spec bounds without writing generated data."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
+    count = 0
+    for line in path.read_text().splitlines():
+        if line.startswith(("#", "type")):
+            continue
+        columns = line.split("\t")
+        tag, name, arg, stored = columns[:4]
+        if name not in ("normal_upper_quantile", "normal_quantile"):
+            continue
+        # float(str) recovers the exact binary value passed to the Rust API.
+        a = mp.mpf(float(arg))
+        oracle = references(name, [a])[0]
+        derivative = mp.sqrt(2 * mp.pi) * mp.exp(oracle * oracle / 2)
+        scale = abs(oracle) + abs(a) * derivative
+        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
+        bound = 64 * eps * scale
+        upstream = special.ndtri(float(arg))
+        if name == "normal_upper_quantile":
+            upstream = -upstream
+        discrepancy = abs(mp.mpf(stored) - oracle) / bound
+        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
+                  repr(float(upstream)), mp.nstr(discrepancy, 8))
+        print("\t".join((tag, name, arg, *values)))
+        count += 1
+    if not count:
+        message = "No quantile rows to audit"
+        raise ValueError(message)
+    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
 
 
 PC_NAMES = ("pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
@@ -317,9 +301,6 @@ def pc_case_rows(name: str, raw: list, dtype: type, modules: tuple) -> list[str]
 
 def pc_rows(date: str) -> list[str]:
     """Make per-field Pc rows with spec bounds set without calling the crate."""
-    if SCIPY.startswith("absent"):
-        message = "SciPy is required for independent Pc route X"
-        raise RuntimeError(message)
     sys.path.insert(0, str(ROOT / "tools/oracle"))
     modules = tuple(importlib.import_module(n) for n in
                     ("formulas", "gen_pc_shape", "gen_pc_dilution"))
@@ -331,7 +312,7 @@ def pc_rows(date: str) -> list[str]:
             ("# Pc bound: k eps scale; S agreement <=1e-30 scale; X <=1e-6 scale. "
             "Originals: spec k, condition scale. Extensions: |O|, k>=16, "
             "power of two >=4 times independent typed numpy mirror error.")]
-    seen = fixture_inputs()
+    seen = pc_fixture_inputs()
     with mp.workdps(60):
         for dtype in (np.float64, np.float32):
             for name in PC_NAMES:
@@ -345,41 +326,16 @@ def pc_rows(date: str) -> list[str]:
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
-<<<<<<< HEAD
     parser.add_argument("--date")
     parser.add_argument("--audit-quantiles", action="store_true")
     parser.add_argument("--upstream-src", default=None)
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
     if args.audit_quantiles:
-        with mp.workdps(60):
-            audit_quantiles()
+        audit_quantiles()
         return
     if args.date is None:
         parser.error("--date is required when generating points")
-    seen = fixture_inputs()
-    upstream = "none" if args.upstream_src is None else "given"
-    head = (
-        f"# generator: tools/sverif/fresh_points.py {args.date} "
-        f"mpmath {mp.__version__} scipy {SCIPY}"
-    )
-    lines = [f"{head} upstream {upstream}", "type\tfunction\targs\toracle\tupstream"]
-    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
-        for name, raw in cases():
-            texts = [repr(float(dtype(v))) for v in raw]
-            if not any(t in seen for t in texts):
-                with mp.workdps(60):
-                    value = mp.nstr(points(texts, name), 17)
-                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    if args.pc_only:
-        lines = [line for line in out.read_text().splitlines()
-                 if "\tpc_" not in line and not line.startswith("# Pc")]
-    lines.extend(pc_rows(args.date))
-    out.write_text("\n".join(lines) + "\n")
-=======
-    parser.add_argument("--date", required=True)
-    args = parser.parse_args()
     lines = [
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -412,8 +368,12 @@ def main() -> None:
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
                       mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
-    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
->>>>>>> origin/dev-001
+    out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    if args.pc_only:
+        lines = [line for line in out.read_text().splitlines()
+                 if "\tpc_" not in line and not line.startswith("# Pc")]
+    lines.extend(pc_rows(args.date))
+    out.write_text("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":
