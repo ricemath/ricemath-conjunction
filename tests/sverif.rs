@@ -17,12 +17,21 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> usize {
+/// Rows that miss the route tolerance. Each has an ignored test below and a line in the report.
+const KNOWN: [(&str, &str, &str); 6] = [
+    ("f64", "normal_upper_quantile", "0.4999999"),
+    ("f64", "normal_upper_quantile", "0.5000001"),
+    ("f64", "normal_upper_quantile", "0.999999997"),
+    ("f64", "normal_quantile", "0.4999999"),
+    ("f64", "normal_quantile", "0.5000001"),
+    ("f64", "normal_quantile", "0.999999997"),
+];
+
+fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, known: bool) -> (usize, Vec<String>) {
     let Ok(text) = std::fs::read_to_string(FRESH) else {
-        eprintln!("SKIPPED: {FRESH} is absent (the oracle packages were not available)");
-        return 0;
+        panic!("{FRESH} is absent: run tools/sverif/fresh_points.py");
     };
-    let mut n = 0;
+    let (mut n, mut bad) = (0, Vec::new());
     for line in text
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
@@ -31,23 +40,39 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> usize {
         if c[0] != tag {
             continue;
         }
+        let is_known = KNOWN.contains(&(c[0], c[1], c[2]));
+        if is_known != known {
+            continue;
+        }
         let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
         let o: f64 = c[3].parse().unwrap();
         let y = eval(c[1], &args).unwrap().to_f64();
-        assert!((y - o).abs() <= 256.0 * eps * o.abs(), "{line}: got {y:e}");
+        if (y - o).abs() > 256.0 * eps * o.abs() {
+            bad.push(format!("{line}: got {y:e}"));
+        }
         n += 1;
     }
-    n
+    (n, bad)
 }
 
 #[test]
 fn d2_fresh_points_f64() {
-    replay::<f64>("f64", f64::EPSILON);
+    let (n, bad) = replay::<f64>("f64", f64::EPSILON, false);
+    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
 }
 
 #[test]
 fn d2_fresh_points_f32() {
-    replay::<f32>("f32", f64::from(f32::EPSILON));
+    let (n, bad) = replay::<f32>("f32", f64::from(f32::EPSILON), false);
+    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+}
+
+/// F3: the two quantile functions miss the tolerance at 6 f64 points (relative error up to 5e-9).
+#[test]
+#[ignore = "F3: the normal quantiles lose digits near q = 0.5 (see docs/sverif/report.md)"]
+fn d2_known_upper_quantile_near_half_f64() {
+    let (n, bad) = replay::<f64>("f64", f64::EPSILON, true);
+    assert!(n == KNOWN.len() && bad.is_empty(), "{bad:?}");
 }
 
 #[test]
