@@ -246,3 +246,9 @@ Final Pc gate result: the unchanged `tools/gate.sh` exits **0** and its last lin
 clippy, fixture/spec checks, C, Go race/cross builds, WebAssembly, Python, Perl,
 MATLAB, Excel and XLL checks all pass. F4 stays ignored and fails when explicitly
 selected; F3 and the remaining F1 surfaces stay open. No gate checks were skipped.
+
+Post-check validation: pyright, vulture, refurb and ruff pass. The unchanged full gate
+exits 0 with `GATE GREEN`; the original F4 ignore still fails when explicitly enabled.
+The consolidated Rust/Python source adds 398 lines against the task base (limit 400).
+Final 60-digit regeneration preserves normal data and produces 168 Pc rows. Final
+std/no_std focused runs each pass 11 tests with the two existing ignores.
