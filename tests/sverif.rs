@@ -289,7 +289,7 @@ fn covariance<T: Copy>(a: &[T]) -> Cov3<T> {
 fn cov_parts<T>(c: Cov3<T>) -> [T; 6] {
     [c.xx, c.xy, c.xz, c.yy, c.yz, c.zz]
 }
-fn encounter_parts<T>(e: ricemath_conjunction::Encounter<T>) -> [T; 5] {
+fn encounter_parts<T>(e: Encounter<T>) -> [T; 5] {
     [e.xm, e.zm, e.sxx, e.sxz, e.szz]
 }
 const EXTENSIONS: [&str; 8] = [
