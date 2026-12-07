@@ -230,7 +230,7 @@ The first gate attempt found a lint-only exception-message issue in the new Pyth
 
 | Surface | Grade | Open evidence |
 |---|---|---|
-| Rust core verification | B | F1 remaining routes/edges and remaining inverse-failure witness; F4 shape-property contradiction; F5 tangent-root mismatch |
+| Rust core verification | B | F1 D3.1/D3.2 matrices and inverse-failure witness (D3.18); F4 spec wording owner decision (D4.16, D6.6); F5 closed |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | D5 inventory now names assertions and specific remaining gaps; public NoConvergence/transport witnesses and independent coverage remain incomplete; successful gate replay alone is insufficient |
 | MATLAB package gate | pass | Retained test stages outside checkout while rejecting direct/symlink checkout paths; checkout-local gate recheck recorded above; historical F2 environment observations retained |
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
@@ -273,5 +273,22 @@ Recheck 3 fix 2: F4 test closed. Given C=I and rho=4, `d4_orientation_scale_boun
 
 Given tools/sverif/fresh_points.py (full run, oracle Python, date 2026-12-06), when it runs, then fresh_points.tsv holds 174 `osx` rows (11 columns: type function args field O S X scale k fresh osx) for the eight public APIs that had no fresh independent O/S/X sample: closest_approach, encounter_frame, encounter_plane, principal_2d, mahalanobis_2d, pc_small_radius, apsis_gap and encounter_duration. Counted per precision, these are the 16 API/type pairs of F1. Inputs are rounded to each type first and passed to mpmath exactly. O, S and X are the routes of tools/oracle/formulas.py, called and not copied. k is the spec k of tools/oracle/gen_fixtures.py, and scale is its condition scale. Every full input tuple is absent from tests/fixtures and tests/data. An X value off by more than 1e-6 scale is written as `-`; only the exactly-zero encounter_plane zm field is affected. Given those rows, when `cargo test --offline --test sverif` runs, then d2_remaining_apis_fresh_osx_both_types passes (O within k eps scale, S within k eps scale + |s-o|, X within k eps scale + |x-o|), with at least three rows per API and type. The sverif test target takes about 1 s. The other rows of the file were regenerated in the same run; they change only in trailing digits. F1 stays OPEN for the D3.1 per-argument special-value matrix and the D3.2 multifault/overflow matrix: both stay SKIPPED, because no generator for them exists yet and they are not O/S/X samples. D3.18 stays SKIPPED: no public input that makes the inverse iteration fail is known.
 
-SVERIF: B 2026-12-06 b8b0079
+Previous grade line of recheck 3: `SVERIF: B 2026-12-06 b8b0079`.
 
+## Recheck 3 after the fix rows (CONJ-SVERIF-4-RECHECK-3)
+
+Base commit 2cd1053 (fix rows R3-1 to R3-4 merged). Evidence, as command and output:
+
+- `grep -n ignore tests/sverif.rs`: no match. No ignored test is left to turn on.
+- `cargo test --offline --test sverif`: 24 passed, 0 failed, 0 ignored; finished in 0.82 s.
+- `python3 -I -c 'import mpmath'` exits 0 here. `python3 -I tools/sverif/fresh_points.py --date 2026-12-06` rewrites tests/sverif/generated/fresh_points.tsv byte for byte (`git diff --stat` is empty after the run), so the oracle rows (O, S, X) of all families reproduce.
+
+Findings:
+
+- F1 OPEN, grade B. Normal, Pc, RTN/ellipsoid, geometry and the eight remaining APIs have fresh O/S/X rows that pass (D2.1, D2.2, D2.4, D2.9 yes). Still open: D3.1 per-argument special-value matrix and D3.2 multifault/output-overflow matrix (SKIPPED: no generator and no test exist; they are not O/S/X samples), and D3.18 (SKIPPED: no public input that makes the inverse iteration fail is known). D3.3 to D3.6 and D3.14 stay SKIPPED: no fresh boundary-neighbor matrices exist. D7.3 stays no.
+- F4 OPEN, grade B, test side closed: `d4_orientation_scale_bounds_major_axis` passes with the ratio 2 s1/(rho sqrt(E)). D4.16 stays no and D6.6 SKIPPED until the owner changes the P note of spec/pc_shape.yaml (outside this row).
+- F5 CLOSED: `d3_ellipsoid_tangent_repeated_root_bits` passes without ignore; D3.17 is now yes.
+
+Other SKIPPED statements (D1, D5, D6, D7 audits and binding inventories) need tests or audits that this row may not add within its limits; they stay SKIPPED with their reasons above. No line of src/ or other limited folders is changed; no code defect was found. Follow-ups are in docs/sverif/followups.md (SVERIF-FIX-R4 rows).
+
+SVERIF: B 2026-12-07 2cd1053
