@@ -10,6 +10,8 @@ import argparse
 import importlib
 import importlib.util
 import pathlib
+import platform
+import sys
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -88,7 +90,8 @@ def audit_quantiles() -> None:
     for line in path.read_text().splitlines():
         if line.startswith(("#", "type")):
             continue
-        tag, name, arg, stored, _upstream = line.split("\t")
+        columns = line.split("\t")
+        tag, name, arg, stored = columns[:4]
         if name not in ("normal_upper_quantile", "normal_quantile"):
             continue
         # float(str) recovers the exact binary value passed to the Rust API.
@@ -112,12 +115,148 @@ def audit_quantiles() -> None:
     print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
 
 
+# All Pc references use exact binary values after independent f32/f64 input rounding.
+PC_NAMES = ("pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
+            "pc_small_radius_scaled", "pc_dilution_scales", "pc_orientation_bounds",
+            "pc_max_major_axis", "pc_max_orientation_scale")
+PC_CASES = [
+    [1.37, -0.43, 3.7, 0.23, 1.9, 0.17],
+    [0.037, 0.0002, 0.03, 0.0, 0.0003, 0.007],
+    [0.3, 0.31, 1.0, 0.997, 1.0, 0.13],
+    [1.37, -0.43, 3.7, 0.23, 1.9, 0.00037],
+    [1.37, -0.43, 3.7, 0.23, 1.9, 17.0],
+    [4.0, 0.0, 1.0, 0.0, 1.0, 0.1],
+]
+
+
+def pc_modules() -> tuple[OracleReal, OracleReal, OracleReal]:
+    """Load repository oracle definitions, never implementation-library source."""
+    sys.path.insert(0, str(ROOT / "tools/oracle"))
+    return tuple(importlib.import_module(name) for name in
+                 ("formulas", "gen_pc_shape", "gen_pc_dilution"))
+
+
+def pc_reference(name: str, a: list, fm: OracleReal, shape: OracleReal,
+                 dilution: OracleReal, route: str) -> dict:
+    """Independent O/S/X definitions, with numerical stationary points for shape S."""
+    if name in PC_NAMES[:4]:
+        result = getattr(fm, f"{route.lower()}_{name}")(*a)
+        return result if isinstance(result, dict) else {"-": result}
+    if name in PC_NAMES[4:6]:
+        if route != "S":
+            oo, xx = dilution.references([float(v) for v in a],
+                                        scaled=name == "pc_small_radius_scaled")
+            vals = oo if route == "O" else xx
+        else:
+            xm, zm, xx, xz, zz, r, t = a
+            eigen = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
+            lam, vec = eigen
+            distance = sum((xm * vec[0, i] + zm * vec[1, i]) ** 2 / lam[i]
+                           for i in range(2))
+            def density(log_k: OracleReal) -> OracleReal:
+                return r * r / (2 * mp.exp(2 * log_k) * mp.sqrt(lam[0] * lam[1])) * mp.exp(
+                    -distance / (2 * mp.exp(2 * log_k)))
+            if name == "pc_small_radius_scaled":
+                vals = [density(mp.log(t))]
+            else:
+                peak = mp.log(mp.sqrt(distance / 2))
+                # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
+                vals = [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
+                        (peak + lo, peak + hi), solver="bisect"))
+                        for lo, hi in ((-30, 0), (0, 30))]
+        keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
+        return dict(zip(keys, vals, strict=True))
+    if route == "O":
+        return shape.reference(name, a)
+    if route == "X":
+        return shape.eigh(name, a)
+    xm, zm, xx, xz, zz, r = a
+    lam, _ = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
+    s2, s1, rho = mp.sqrt(lam[0]), mp.sqrt(lam[1]), mp.hypot(xm, zm)
+    def density(major: OracleReal, minor: OracleReal) -> OracleReal:
+        return r * r / (2 * major * minor) * mp.exp(-rho * rho / (2 * major * major))
+    if name == "pc_orientation_bounds":
+        return {"min": density(s2, s1), "max": density(s1, s2)}
+    power = 1 if name == "pc_max_major_axis" else 2
+    optimum = mp.findroot(lambda z: -power + rho * rho / (s1 * s1) * mp.exp(-2*z),
+                         mp.log(rho / s1))
+    k = mp.exp(optimum)
+    return {"pc": density(k * s1, s2 if power == 1 else k * s2), "k": k}
+
+
+def pc_rows(date: str) -> list[str]:
+    """Make per-field Pc rows with spec bounds set without calling the crate."""
+    fm, shape, dilution = pc_modules()
+    mp.mp.dps = 60
+    rows = [f"# Pc generator: fresh_points.py 2.0; date {date}; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits",
+            "# Pc columns: type function args O upstream(-) variant scale k S X; "
+            "O/S agreement <= 1e-30 scale; X agreement <= 1e-6 scale",
+            "# Pc bound: |y-O| <= k eps scale; X <= bound+|X-O|; "
+            "original methods: spec k and condition scale; extensions: scale=|O|, "
+            "k power of two >=16 and >=4 times independent typed numpy mirror error"]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        eps = mp.mpf(2) ** (-52 if tag == "f64" else -23)
+        for name in PC_NAMES:
+            for raw in PC_CASES:
+                typed = [float(dtype(v)) for v in raw]
+                if name == "pc_small_radius_scaled":
+                    typed.append(float(dtype(0.73)))
+                elif name == "pc_dilution_scales":
+                    maximum = fm.o_pc_max_small_radius(*[mp.mpf(v) for v in typed])["pc"]
+                    typed.append(float(dtype(float(maximum / 3))))
+                a = [mp.mpf(v) for v in typed]
+                # Full tuple freshness, never component-wise exclusion.
+                text = " ".join(repr(v) for v in typed)
+                for folder in ("fixtures", "data"):
+                    for path in (ROOT / "tests" / folder).glob("*.tsv"):
+                        assert not any(line.split("\t")[2:3] == [text]
+                                       for line in path.read_text().splitlines()), text
+                results = [pc_reference(name, a if route != "X" else typed,
+                                        fm, shape, dilution, route) for route in ("O", "S", "X")]
+                for field, o in results[0].items():
+                    independent, x = results[1][field], results[2][field]
+                    scale, k = abs(o), 16
+                    if name in PC_NAMES[:4]:
+                        k = {"pc_foster": 256, "pc_chan": 128,
+                             "pc_equal_area_square": 128, "pc_max_small_radius": 64}[name]
+                        # Same condition rule as seed fixtures, 40-digit central differences.
+                        with mp.workdps(40):
+                            for i, value in enumerate(a):
+                                h = max(abs(value), mp.mpf(1)) * mp.mpf("1e-12")
+                                plus, minus = list(a), list(a)
+                                plus[i], minus[i] = value + h, value - h
+                                upper = pc_reference(name, plus, fm, shape, dilution, "O")[field]
+                                lower = pc_reference(name, minus, fm, shape, dilution, "O")[field]
+                                scale += abs(value * (upper - lower) / (2 * h))
+                    else:
+                        if name in PC_NAMES[4:6]:
+                            mirror = dilution.mirror(typed, dtype,
+                                                     scaled=name == "pc_small_radius_scaled")
+                            index = 0 if field in ("-", "low") else 1
+                            mirror_value = mirror[index]
+                        else:
+                            mirror_value = shape.reference(name, typed, dtype)[field]
+                        units = abs(mp.mpf(float(mirror_value)) - o) / (eps * scale)
+                        while k < 4 * units:
+                            k *= 2
+                        assert k <= (2**12 if tag == "f32" else 2**30)
+                    assert abs(independent - o) <= mp.mpf("1e-30") * scale, (name, field)
+                    assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale, (name, field, x, o)
+                    cells = [tag, name, text, mp.nstr(o, 60), "-", field,
+                             mp.nstr(scale, 17), str(k), mp.nstr(independent, 60), repr(float(x))]
+                    rows.append("\t".join(cells))
+    return rows
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date")
     parser.add_argument("--audit-quantiles", action="store_true")
     parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
     if args.audit_quantiles:
         audit_quantiles()
@@ -138,6 +277,10 @@ def main() -> None:
                 value = mp.nstr(points(texts, name), 17)
                 lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    if args.pc_only:
+        lines = [line for line in out.read_text().splitlines()
+                 if "\tpc_" not in line and not line.startswith("# Pc")]
+    lines.extend(pc_rows(args.date))
     out.write_text("\n".join(lines) + "\n")
 
 
