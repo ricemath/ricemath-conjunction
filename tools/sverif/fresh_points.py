@@ -35,7 +35,7 @@ def fixture_inputs(dtype: Any) -> set[tuple[str, tuple[str, ...]]]:
                 continue
             for line in path.read_text().splitlines():
                 c = line.split("\t")
-                if line.startswith("#") or len(c) < 3 or c[0] == "function":
+                if line.startswith("#") or len(c) < 3 or not c[0].startswith("normal_"):
                     continue
                 args = tuple(float(dtype(float(v))).hex() for v in c[2].split())
                 seen.add((c[0], args))
