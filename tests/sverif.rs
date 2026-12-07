@@ -461,8 +461,105 @@ fn screen_edges<T: Float>() {
     ));
     assert!(matches!(
         encounter_duration(z, one, z),
-        Err(E
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3742 bytes)
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
+    assert!(matches!(
+        apsis_gap(one, one, one, z),
+        Err(Error::InvalidInput { name: "e1", .. })
+    ));
+    assert!(matches!(
+        apsis_gap(one, z, z, z),
+        Err(Error::InvalidInput { name: "a2", .. })
+    ));
+    assert_eq!(apsis_gap(one, z, T::TWO, z).unwrap().to_f64(), 1.0);
+    assert_eq!(apsis_gap(T::TWO, z, one, z).unwrap().to_f64(), 1.0);
+}
+
+#[test]
+fn d3_geometry_edges_both_types() {
+    geo_edges::<f32>();
+    geo_edges::<f64>();
+}
+
+fn dot3<T: Float>(p: [T; 3], q: [T; 3]) -> f64 {
+    (0..3).map(|i| p[i].to_f64() * q[i].to_f64()).sum()
+}
+
+/// D4: frame, projection, distance, unit and duration identities; a perturbed output must fail.
+fn geo_props<T: Float + core::str::FromStr>() {
+    let c = |v: f64| -> T { format!("{v:e}").parse().ok().unwrap() };
+    let tol = 512.0 * T::EPSILON.to_f64();
+    let s1 = State {
+        r: [c(1.3), c(-0.7), c(2.1)],
+        v: [c(0.11), c(0.23), c(-0.05)],
+    };
+    let s2 = State {
+        r: [c(7.9), c(3.3), c(-4.4)],
+        v: [c(-0.62), c(0.17), c(0.41)],
+    };
+    let a = closest_approach(s1, s2).unwrap();
+    let f = encounter_frame(s1, s2).unwrap();
+    for (u, v, w) in [
+        (f.x, f.x, 1.0),
+        (f.y, f.y, 1.0),
+        (f.z, f.z, 1.0),
+        (f.x, f.y, 0.0),
+        (f.y, f.z, 0.0),
+        (f.x, f.z, 0.0),
+    ] {
+        assert!((dot3(u, v) - w).abs() < tol);
+    }
+    let dv = [s2.v[0] - s1.v[0], s2.v[1] - s1.v[1], s2.v[2] - s1.v[2]];
+    let dr = [s2.r[0] - s1.r[0], s2.r[1] - s1.r[1], s2.r[2] - s1.r[2]];
+    let (sp, miss) = (a.speed.to_f64(), a.miss.to_f64());
+    assert!((dot3(dv, f.y) - sp).abs() < tol * sp);
+    assert!((dot3(dr, f.x).abs() - miss).abs() < tol * 16.0);
+    let n2 = dot3(dr, dr);
+    let sum = dot3(dr, f.x).powi(2) + dot3(dr, f.y).powi(2) + dot3(dr, f.z).powi(2);
+    assert!((n2 - sum).abs() < tol * n2);
+    let lhs = miss * miss + (a.t.to_f64() * sp).powi(2);
+    assert!((lhs - n2).abs() < tol * 4.0 * n2);
+    let perturbed = (miss * 1.01).powi(2) + (a.t.to_f64() * sp).powi(2);
+    assert!((perturbed - n2).abs() > tol * 4.0 * n2);
+    // Units: lengths x 1000 keep t and scale miss and speed by 1000.
+    let k = c(1000.0);
+    let sc = |s: State<T>| State {
+        r: [s.r[0] * k, s.r[1] * k, s.r[2] * k],
+        v: [s.v[0] * k, s.v[1] * k, s.v[2] * k],
+    };
+    let b = closest_approach(sc(s1), sc(s2)).unwrap();
+    assert!((b.t.to_f64() - a.t.to_f64()).abs() < tol * 4.0 * a.t.to_f64().abs());
+    assert!((b.miss.to_f64() - 1000.0 * miss).abs() < tol * 4.0 * 1000.0 * miss);
+    // Duration scales as 1 / speed.
+    let d1 = encounter_duration(c(0.5), c(2.0), c(1.5)).unwrap().to_f64();
+    let d2 = encounter_duration(c(0.5), c(4.0), c(1.5)).unwrap().to_f64();
+    assert!((d1 - 2.0 * d2).abs() < tol * d1);
+    assert!((d1 - 2.02 * d2).abs() > tol * d1);
+    // Trace and determinant of principal_2d.
+    let p = principal_2d(c(2.3), c(0.71), c(1.1)).unwrap();
+    let tr = p.var_major.to_f64() + p.var_minor.to_f64();
+    assert!((tr - (c(2.3).to_f64() + c(1.1).to_f64())).abs() < tol * 4.0);
+    let det = p.var_major.to_f64() * p.var_minor.to_f64();
+    let want = c(2.3).to_f64() * c(1.1).to_f64() - c(0.71).to_f64() * c(0.71).to_f64();
+    assert!((det - want).abs() < tol * 8.0);
+    // Identity covariance: Mahalanobis distance is the Euclidean length.
+    let e = Encounter {
+        xm: c(3.0),
+        zm: c(4.0),
+        sxx: T::ONE,
+        sxz: T::ZERO,
+        szz: T::ONE,
+    };
+    let m = mahalanobis_2d(e).unwrap().to_f64();
+    assert!((m - 5.0).abs() < tol * 5.0);
+    assert!((m * 1.01 - 5.0).abs() > tol * 5.0);
+}
+
+#[test]
+fn d4_geometry_properties_both_types() {
+    geo_props::<f32>();
+    geo_props::<f64>();
+}
 
 fn parse<T: core::str::FromStr>(s: &str) -> T {
     s.parse().ok().unwrap()
@@ -560,5 +657,93 @@ fn endpoints<T: Float + core::str::FromStr>() {
     }
     assert_eq!(normal_upper_tail(inf).unwrap().to_f64().to_bits(), 0);
     assert_eq!(
-        normal_
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3037 bytes)
+        normal_upper_tail(neg_inf).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(neg_inf, T::ZERO)
+            .unwrap()
+            .to_f64()
+            .to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(T::ZERO, inf).unwrap().to_f64().to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_centred(T::ZERO, T::MAX).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+}
+
+#[test]
+fn d3_normal_endpoints_both_types() {
+    endpoints::<f32>();
+    endpoints::<f64>();
+}
+
+/// Given branch neighbors, use propagation of the inverse and tail spec bounds for round trips.
+fn roundtrips<T: Float + core::str::FromStr>(probabilities: &[T]) {
+    let eps = T::EPSILON.to_f64();
+    let mut previous = f64::INFINITY;
+    for &q in probabilities {
+        let upper = normal_upper_quantile(q).unwrap();
+        let lower = normal_quantile(q).unwrap();
+        let x = upper.to_f64();
+        assert!(x <= previous);
+        previous = x;
+        assert_eq!(x.to_bits(), (-lower.to_f64()).to_bits());
+        let p = q.to_f64();
+        let density = libm::exp(-x * x / 2.0) / libm::sqrt(2.0 * core::f64::consts::PI);
+        // Inverse: 64 eps (|x|+p/phi(x)); tail: 32 eps (p+|x|phi(x)).
+        let bound = (64.0 + 32.0) * eps * (p + x.abs() * density);
+        let a = normal_upper_tail(upper).unwrap().to_f64();
+        let b = normal_interval(parse::<T>("-inf"), lower).unwrap().to_f64();
+        assert!(
+            (a - p).abs() <= bound && (b - p).abs() <= bound,
+            "{p} {x} {bound}"
+        );
+    }
+    for (c, h) in [
+        (T::HALF, T::ONE / T::from(4)),
+        (T::from(3), T::ONE / T::from(8)),
+    ] {
+        let y = normal_centred(c, h).unwrap().to_f64();
+        let z = normal_interval(c - h, c + h).unwrap().to_f64();
+        let mirror = normal_centred(-c, h).unwrap().to_f64();
+        assert_eq!(y.to_bits(), mirror.to_bits());
+        // Sum the two mass spec bounds; scale bounded by |O|+|c|phi(lo)+|c|phi(hi)
+        // +h(phi(lo)+phi(hi)), with phi <= 1/sqrt(2*pi) < 1/2.
+        let scale = y.abs() + (c.abs() + h).to_f64();
+        assert!((y - z).abs() <= 64.0 * eps * scale);
+    }
+}
+
+#[test]
+fn d4_normal_branch_neighbors_both_types() {
+    roundtrips::<f64>(&[
+        0.0173,
+        f64::from_bits(0.25_f64.to_bits() - 1),
+        0.25,
+        f64::from_bits(0.25_f64.to_bits() + 1),
+        f64::from_bits(0.5_f64.to_bits() - 1),
+        f64::from_bits(0.5_f64.to_bits() + 1),
+        f64::from_bits(0.75_f64.to_bits() - 1),
+        0.75,
+        f64::from_bits(0.75_f64.to_bits() + 1),
+        0.9871,
+    ]);
+    roundtrips::<f32>(&[
+        0.0173,
+        f32::from_bits(0.25_f32.to_bits() - 1),
+        0.25,
+        f32::from_bits(0.25_f32.to_bits() + 1),
+        f32::from_bits(0.5_f32.to_bits() - 1),
+        f32::from_bits(0.5_f32.to_bits() + 1),
+        f32::from_bits(0.75_f32.to_bits() - 1),
+        0.75,
+        f32::from_bits(0.75_f32.to_bits() + 1),
+        0.9871,
+    ]);
+}
