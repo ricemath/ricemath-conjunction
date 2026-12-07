@@ -3,3 +3,4 @@ I will read PLAN.md and the conflicting report sections before editing the repor
 I will check for conflict markers and run the repository gate after the resolution.
 Git metadata will remain unchanged; the launcher will commit the resolved files.
 Resolved the three grading-row conflicts: retained Pc-aware Rust gaps, detailed binding evidence limits, and MATLAB checkout-path safeguards plus historical F2 observations. Diff whitespace check passes; focused verification is compiling, with the full gate next.
+Focused tests found the merged report's SVERIF grade footer above appended Pc sections; moved that unchanged footer to the end to satisfy the existing report contract. Full gate is running; no test or implementation changes are needed.
