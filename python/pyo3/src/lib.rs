@@ -318,18 +318,17 @@ fn buffer(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
 /// A struct input of `N` scalar fields: too many items raise `TypeError`, missing items are 0, as
 /// a ctypes struct does. Buffers of C doubles or floats are read through the buffer protocol.
 fn flat<const N: usize>(obj: &Bound<'_, PyAny>) -> PyResult<[f64; N]> {
-    let values = match buffer(obj)? {
-        Some(v) => v,
-        None => {
-            let items = items(obj)?;
-            if items.len() > N {
-                return Err(PyTypeError::new_err("too many initializers"));
-            }
-            items
-                .iter()
-                .map(|x| x.extract::<f64>())
-                .collect::<PyResult<Vec<f64>>>()?
+    let values = if let Some(v) = buffer(obj)? {
+        v
+    } else {
+        let items = items(obj)?;
+        if items.len() > N {
+            return Err(PyTypeError::new_err("too many initializers"));
         }
+        items
+            .iter()
+            .map(|x| x.extract::<f64>())
+            .collect::<PyResult<Vec<f64>>>()?
     };
     if values.len() > N {
         return Err(PyTypeError::new_err("too many initializers"));
