@@ -116,7 +116,6 @@ def audit_quantiles() -> None:
     print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
 
 
-# All Pc references use exact binary values after independent f32/f64 input rounding.
 PC_NAMES = ("pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
             "pc_small_radius_scaled", "pc_dilution_scales", "pc_orientation_bounds",
             "pc_max_major_axis", "pc_max_orientation_scale")
@@ -151,8 +150,7 @@ def pc_disk_x(a: list) -> dict:
 def pc_dilution_s(name: str, a: list) -> list:
     """Eigenbasis density and bracketed log-scale roots, independent of Lambert W."""
     xm, zm, xx, xz, zz, r, t = a
-    eigen = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
-    lam, vec = eigen
+    lam, vec = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
     distance = sum((xm * vec[0, i] + zm * vec[1, i]) ** 2 / lam[i]
                    for i in range(2))
     def density(log_k: OracleReal) -> OracleReal:
@@ -177,9 +175,8 @@ def pc_shape_s(name: str, a: list) -> dict:
     if name == "pc_orientation_bounds":
         return {"min": density(s2, s1), "max": density(s1, s2)}
     power = 1 if name == "pc_max_major_axis" else 2
-    optimum = mp.findroot(lambda z: -power + rho * rho / (s1 * s1) * mp.exp(-2*z),
-                         mp.log(rho / s1))
-    k = mp.exp(optimum)
+    k = mp.exp(mp.findroot(lambda z: -power + rho * rho / (s1 * s1) * mp.exp(-2*z),
+                           mp.log(rho / s1)))
     return {"pc": density(k * s1, s2 if power == 1 else k * s2), "k": k}
 
 
@@ -273,7 +270,6 @@ def pc_rows(date: str) -> list[str]:
     with mp.workdps(60):
         for dtype in (np.float64, np.float32):
             for name in PC_NAMES:
-                print(f"Pc {dtype.__name__} {name}", flush=True)
                 generated = [line for raw in PC_CASES
                              for line in pc_case_rows(name, raw, dtype, modules)]
                 assert all(line.split("\t")[2] not in seen for line in generated)
