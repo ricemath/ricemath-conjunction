@@ -207,21 +207,16 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
 def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
     lines = [
-        "# extensions v1: O/S 60 dps; exact caller binary inputs; scale=|O|+sum |a*dO/da|",
-        (f"# Python {platform.python_version()} mpmath {mp.__version__} "
-         f"numpy {np.__version__}; X=NumPy"),
-        ("# k: RTN 64; encounter per-part power-of-two >=16 "
-         "and >=4*X-error/(eps64*scale); ellipsoid 32"),
-        "# extension columns: type function args component O S X scale k",
+        f"# extensions v2: Python {platform.python_version()}; mpmath {mp.__version__}; NumPy {np.__version__}",
+        "# O/S exact binary inputs at 60 dps; scale=|O|+sum|a*dO/da| via mp.diff; X=NumPy",
+        "# k follows extension specs; columns: type function args component O S X scale k",
     ]
     existing = fixture_inputs()
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in extension_cases():
             texts = [repr(float(dtype(v))) for v in raw]
             text = " ".join(texts)
-            if tuple(float(t) for t in texts) in existing:
-                message = f"not fresh: {name} {text}"
-                raise ValueError(message)
+            assert tuple(float(t) for t in texts) not in existing, f"not fresh: {name} {text}"
             a = [mp.mpf(float(t)) for t in texts]
             o = extension_value(name, a, "O")
             s = extension_value(name, a, "S")

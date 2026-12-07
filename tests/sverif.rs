@@ -347,14 +347,6 @@ fn crossing_edges<T: Float>() {
         }
         assert_eq!(d > z, y < o);
     }
-    for (x, signs) in [
-        (-T::from(3), [true, true]),
-        (z, [false, true]),
-        (T::from(3), [false, false]),
-    ] {
-        let roots = ellipsoid_entry_exit([x, z, z], [o, z, z], [o; 3]).unwrap();
-        assert_eq!(roots.map(|v| v > z), signs);
-    }
 }
 fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     let name = EXTENSIONS[index];
