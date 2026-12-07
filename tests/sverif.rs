@@ -205,40 +205,41 @@ const EXTENSIONS: [&str; 8] = [
 ];
 const COMPONENTS: [usize; 8] = [9, 6, 6, 6, 3, 5, 2, 1];
 fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
-    if name.starts_with("ellipsoid_") {
-        let dr = a[..3].try_into().unwrap();
-        let dv = a[3..6].try_into().unwrap();
-        let axes = a[6..].try_into().unwrap();
-        return if name == "ellipsoid_entry_exit" {
-            Ok(ellipsoid_entry_exit(dr, dv, axes)?.to_vec())
+    let index = EXTENSIONS.iter().position(|n| *n == name).unwrap();
+    if index >= 6 {
+        let (p, v, axes) = (
+            a[..3].try_into().unwrap(),
+            a[3..6].try_into().unwrap(),
+            a[6..].try_into().unwrap(),
+        );
+        return if index == 6 {
+            Ok(ellipsoid_entry_exit(p, v, axes)?.to_vec())
         } else {
-            Ok(vec![ellipsoid_duration(dr, dv, axes)?])
+            Ok(vec![ellipsoid_duration(p, v, axes)?])
         };
     }
-    let s1 = state(&a[..6]);
-    Ok(match name {
-        "rtn_frame" => {
-            let f = rtn_frame(s1)?;
+    let s = state(&a[..6]);
+    Ok(match index {
+        0 => {
+            let f = rtn_frame(s)?;
             [f.x, f.y, f.z].concat()
         }
-        "cov_rtn_to_inertial" => cov_parts(cov_rtn_to_inertial(s1, covariance(&a[6..]))?).to_vec(),
-        "cov_inertial_to_rtn" => cov_parts(cov_inertial_to_rtn(s1, covariance(&a[6..]))?).to_vec(),
-        "relative_state_rtn" => {
-            let s = relative_state_rtn(s1, state(&a[6..12]))?;
-            [s.r, s.v].concat()
+        1 => cov_parts(cov_rtn_to_inertial(s, covariance(&a[6..]))?).to_vec(),
+        2 => cov_parts(cov_inertial_to_rtn(s, covariance(&a[6..]))?).to_vec(),
+        3 => {
+            let r = relative_state_rtn(s, state(&a[6..12]))?;
+            [r.r, r.v].concat()
         }
-        "miss_vector_rtn" => miss_vector_rtn(s1, state(&a[6..12]))?.to_vec(),
-        "encounter_plane_rtn" => encounter_parts(encounter_plane_rtn(
-            s1,
+        4 => miss_vector_rtn(s, state(&a[6..12]))?.to_vec(),
+        _ => encounter_parts(encounter_plane_rtn(
+            s,
             state(&a[6..12]),
             covariance(&a[12..18]),
-            covariance(&a[18..24]),
+            covariance(&a[18..]),
         )?)
         .to_vec(),
-        _ => panic!("unknown extension {name}"),
     })
 }
-
 fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
     text.split_whitespace()
         .map(|s| s.parse().ok().unwrap())
@@ -334,33 +335,11 @@ fn extension_edges<T: Float>(index: usize, input: &[T]) {
 }
 fn crossing_edges<T: Float>() {
     let (z, o) = (T::ZERO, T::ONE);
-    let s = State {
-        r: [o, z, z],
-        v: [z, o, z],
-    };
-    assert!(
-        rtn_frame(State {
-            v: [o, T::EPSILON, z],
-            ..s
-        })
-        .is_ok()
-    );
+    let s = state(&[o, z, z, z, o, z]);
+    assert!(rtn_frame(state(&[o, z, z, o, T::EPSILON, z])).is_ok());
     let tie = o + T::EPSILON / T::TWO;
-    fault(
-        rtn_frame(State {
-            r: [o, o, z],
-            v: [o, tie, z],
-        }),
-        "NoValue",
-    );
-    let rel = relative_state_rtn(
-        s,
-        State {
-            r: [T::TWO, o, z],
-            ..s
-        },
-    )
-    .unwrap();
+    fault(rtn_frame(state(&[o, o, z, o, tie, z])), "NoValue");
+    let rel = relative_state_rtn(s, state(&[T::TWO, o, z, z, o, z])).unwrap();
     assert!(
         rel.v
             .iter()
@@ -414,13 +393,9 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     }
     if index == 6 {
         assert!(y[0] <= y[1]);
-        let duration = ellipsoid_duration(
-            a[..3].try_into().unwrap(),
-            a[3..6].try_into().unwrap(),
-            a[6..].try_into().unwrap(),
-        )
-        .unwrap();
-        close(y[1] - y[0], duration, duration, 128);
+        let duration = extension_eval(EXTENSIONS[7], a).unwrap()[0];
+        // Subtraction loses relative accuracy at tangency; use absolute root magnitudes.
+        close(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
         for t in y {
             let residual = (0..3)
                 .map(|i| {
@@ -440,21 +415,19 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
         _ => &[4],
     };
     // L'=8L, t'=4t; states use 8r,2v, covariances use 64C, axes use 8a.
+    let input_factors: &[u16] = match index {
+        0 => &[8, 8, 8, 2, 2, 2],
+        1 | 2 => &[8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64],
+        3 | 4 => &[8, 8, 8, 2, 2, 2],
+        5 => &[
+            8, 8, 8, 2, 2, 2, 8, 8, 8, 2, 2, 2, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
+        ],
+        _ => &[8, 8, 8, 2, 2, 2, 8, 8, 8],
+    };
     let scaled: Vec<_> = a
         .iter()
-        .enumerate()
-        .map(|(i, v)| {
-            let factor = if index >= 6 {
-                if (3..6).contains(&i) { 2 } else { 8 }
-            } else if i >= 12 || ((index == 1 || index == 2) && i >= 6) {
-                64
-            } else if i % 6 < 3 {
-                8
-            } else {
-                2
-            };
-            *v * T::from(factor)
-        })
+        .zip(input_factors.iter().cycle())
+        .map(|(v, k)| *v * T::from(*k))
         .collect();
     for ((v, expected), factor) in extension_eval(name, &scaled)
         .unwrap()
