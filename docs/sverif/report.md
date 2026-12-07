@@ -128,7 +128,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 
 F1 (OPEN, grade B; normal portion repaired): the five normal APIs now have exact-input fresh O/S/X, spec condition bounds, actual-error measurements and tuple freshness. The remaining 25 APIs still lack fresh independent O/S/X samples and statement-specific edge/property inventories; wrapper/native agreement alone is not independent mathematical validation. The inverse iteration-failure witness in D3.18 also remains unestablished. All unmet non-normal statements retain their individual dispositions above.
 
-F2 (historical environment finding; retained staging repair under recheck): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction. Recheck 2 uses writable /tmp staging and the system find function; the unchanged full gate now exits 0, including test_pkg and all 5065 MATLAB replay records. No MATLAB or gate source change was needed.
+F2 (CLOSED for checkout-local staging in the binding recheck): historical find-shim and external-staging observations remain in the earlier validation record. The retained test_pkg repair stages outside the checkout, still rejects direct and symlink checkout paths, and propagates child errors. The full binding recheck gate now passes with TMPDIR and XDG_CACHE_HOME inside the checkout; test_pkg.m is 1/1 and the final line is GATE GREEN. See Binding evidence recheck for the exact invocation and results.
 
 F3 (CLOSED in recheck 2; formerly grade C, verification defect): `d2_known_upper_quantile_near_half_f64` now runs without ignore and all six rows pass. The old decimal-input references and the blanket 256 eps |O| assertion caused the failures; the previous library lost-digits diagnosis was false and remains withdrawn. References now use exact independently rounded binary inputs, 60-digit O, independent S/X and unchanged spec k/scale bounds. No KNOWN exclusion remains. The before-repair failure was reproduced on all six rows before changing the tests or data.
 
@@ -184,7 +184,16 @@ This inventory is limited to the present C, wasm, pure Go, cgo and Python ctypes
 
 The retained MATLAB `test_pkg` selects `/tmp` staging when `tempname()` is inside the checkout. The child still asserts `build_pkg:location` for a direct checkout path and a symlink into it, installs outside the checkout, removes checkout paths, calls the installed double/single API and uninstalls. Child failures propagate through `run_octave`; the intentional child-error assertion prevents a false package-test pass. This is the existing F2 repair, not a relaxation of forbidden staging.
 
-Validation results for this recheck are recorded below after the checkout-local gate completes.
+Validation: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR="$PWD/target/task-tmp" XDG_CACHE_HOME="$PWD/target/task-cache" nice -n 10 bash tools/gate.sh` exited 0; last line `GATE GREEN`. The process-local find function uses the system find to avoid the historical launcher shim, without changing the gate. Both environment directories were created inside the checkout before invoking the gate.
+
+- C replay: 5 tests passed, 0.20 s; C99 smoke: 420 checks passed.
+- Go race run: pure Go 1.357 s; cgo 1.217 s; zero failures.
+- Wasm: 5065 native records, equal bits, generic and all named members; transport/recovery assertions pass.
+- Python: focused replay 4 tests in 0.69 s; full suite 148 tests in 4.77 s, including concurrent detail isolation.
+- MATLAB: `test_pkg.m` 1/1 and `test_replay.m` 2/2 passed; full replay 5065 checked, zero differences. Generation, lint, build and all MATLAB tests completed in 36 s (package staging remains outside the checkout).
+- Remaining configured gate steps passed, including Excel 19 tests and XLL 5065 records, zero differences.
+
+The first gate attempt found a lint-only exception-message issue in the new Python test; assigning its message to a local variable repaired it before the successful full rerun. No product code was changed. The two retained mechanical criteria were also checked directly: `git diff --name-only 84584efe06cbaac9e1424e85ef2fae61a15c8760 01abfef419dd8ee370950e647aefcc193560ec20` and `git diff --name-only aab227a0124c8150e9e0a36035a3979bf2c2219c 10550545c80b6c18a10e51f343d3d6289f1ef58d` each return only `matlab/tests/test_pkg.m`.
 
 ## Grades and limits
 
