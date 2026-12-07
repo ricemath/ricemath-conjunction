@@ -153,15 +153,15 @@ fn d4_normal_properties() {
 #[test]
 #[ignore = "F4 open: D4.16 assumes nested shape maxima; see docs/sverif/report.md"]
 fn d4_orientation_scale_bounds_major_axis() {
-    let encounter = ricemath_conjunction::Encounter {
+    let encounter = Encounter {
         xm: 4.0_f64,
         zm: 0.0,
         sxx: 1.0,
         sxz: 0.0,
         szz: 1.0,
     };
-    let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
-    let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
+    let both = pc_max_orientation_scale(encounter, 0.1).unwrap();
+    let major = pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
