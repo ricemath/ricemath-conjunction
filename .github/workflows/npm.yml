@@ -24,7 +24,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       # npm trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11
-      - run: wasm/build-npm.sh
+      - run: bash wasm/build-npm.sh
       - name: Replay the fixture results through the wrapper
         run: |
           mkdir -p target/wasm

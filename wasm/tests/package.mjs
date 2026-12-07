@@ -2,7 +2,7 @@
 // argument and load(bytes) must give the recorded fixture result. Run: node --test wasm/tests/package.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -50,7 +50,7 @@ test('package.json is publishable', () => {
 
 test('npm pack tarball installs and load() reads the packaged module', async () => {
   // Given the output of wasm/build-npm.sh.
-  run(join(root, 'wasm/build-npm.sh'), [], { cwd: root });
+  run('bash', [join(root, 'wasm/build-npm.sh')], { cwd: root });
   for (const f of ['conjunction.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(jsDir, f)), `build-npm.sh made wasm/js/${f}`);
   }
@@ -73,7 +73,7 @@ test('npm pack tarball installs and load() reads the packaged module', async () 
 
     // And installed into a temporary project.
     const project = join(dir, 'project');
-    run('mkdir', ['-p', project]);
+    mkdirSync(project);
     writeFileSync(join(project, 'package.json'), '{"name":"t","private":true,"type":"module"}\n');
     run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock',
       join(dir, packed[0].filename)], { cwd: project });
