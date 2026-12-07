@@ -156,7 +156,11 @@ ROOT_FILES = (
 )
 PREFIXES = ("src/", "tests/", "examples/")
 # The extra paths of the include list in Cargo.toml; a path that ends in "/" is a folder.
-EXTRA = ("docs/guide/", "docs/sverif/report.md", "tools/lint/check_fn_docs.py")
+EXTRA = (
+    "docs/guide/", "docs/sverif/report.md", "tools/lint/check_fn_docs.py", "PLAN.md", "spec/",
+    "docs/validation-report.json", "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md",
+    "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md", "docs/wasm.md",
+)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 

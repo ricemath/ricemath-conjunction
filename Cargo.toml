@@ -13,8 +13,12 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Read by tests/doc_examples.rs, tests/sverif.rs and tests/fn_docs.rs.
+    # Read by tests/doc_examples.rs (guide pages and the targets of their links),
+    # tests/sverif.rs (report.md) and tests/fn_docs.rs (check_fn_docs.py).
     "/docs/guide/**", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
+    "/PLAN.md", "/spec/**", "/docs/validation-report.json", "/docs/c-api.md",
+    "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
