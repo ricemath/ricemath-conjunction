@@ -46,8 +46,7 @@ CRITERIA:
 1. Given a remaining API, when the generator runs, then exact-input O/S/X rows exist with spec k and scale.
 2. Given those rows, when cargo test --offline --test sverif runs, then each passes within its bound.
 
-<<<<<<< HEAD
 STATUS SVERIF-FIX-R3-4 (2026-12-06): fresh O/S/X rows and d2_remaining_apis_fresh_osx_both_types added for the eight remaining APIs in both types (D2.1, D2.2, D2.4, D2.9). Still open: the D3.1 and D3.2 matrices and the D3.18 inverse iteration-failure witness.
-=======
+STATUS SVERIF-FIX-R3-2-PC-SHAPE-ORDER: test replaced and enabled; F4 closed in tests. Owner decision open: change the P note of spec/pc_shape.yaml to the ratio 2 s1/(rho sqrt(E)) wording.
+
 RESOLVED (fix 3): F5 closed. When the discriminant root is exactly zero, ellipsoid_entry_exit returns -b/a for both roots (identical bits). No ulp clamp, because the test d234 needs a 1-ulp-inside crossing to keep positive duration. d3_ellipsoid_tangent_repeated_root_bits is no longer ignored.
->>>>>>> origin/dev-001
