@@ -3,7 +3,8 @@
 
 import enum
 
-from ._native import LIB, Detail
+from . import _native
+from ._native import Detail
 
 
 class Kind(enum.IntEnum):
@@ -32,8 +33,8 @@ class ConjunctionError(Exception):
     def __init__(self, status: int, detail: Detail) -> None:
         """Read the status and the detail of one call."""
         self.status = status
-        self.kind = LIB.rm_conjunction_error_kind(status)
-        self.kind_name = LIB.rm_conjunction_error_kind_name(status).decode()
+        self.kind = _native.LIB.rm_conjunction_error_kind(status)
+        self.kind_name = _native.LIB.rm_conjunction_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
@@ -79,5 +80,5 @@ def check(code: int, detail: Detail) -> None:
     """Raise the class of the kind of `code`; do nothing for code 0."""
     if code == 0:
         return
-    kind = LIB.rm_conjunction_error_kind(code)
+    kind = _native.LIB.rm_conjunction_error_kind(code)
     raise _CLASSES.get(kind, UnknownError)(code, detail)
