@@ -533,7 +533,7 @@ fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
         .map(|s| s.parse().ok().unwrap())
         .collect()
 }
-fn close<T: Float>(a: T, b: T, scale: T, k: u16) {
+fn close_scaled<T: Float>(a: T, b: T, scale: T, k: u16) {
     assert!((a - b).abs() <= T::from(k) * T::EPSILON * scale);
 }
 fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
@@ -626,8 +626,8 @@ fn crossing_edges<T: Float>() {
         } else {
             let [lo, hi] = roots.unwrap();
             if y >= o {
-                close(lo, T::TWO, T::TWO, 4);
-                close(hi, T::TWO, T::TWO, 4);
+                close_scaled(lo, T::TWO, T::TWO, 4);
+                close_scaled(hi, T::TWO, T::TWO, 4);
             }
         }
         assert_eq!(d > z, y < o);
@@ -638,9 +638,9 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     if index == 1 || index == 2 {
         let restored = extension_eval(EXTENSIONS[3 - index], &[&a[..6], y].concat()).unwrap();
         let trace = a[6] + a[9] + a[11];
-        close(y[0] + y[3] + y[5], trace, trace, 256);
+        close_scaled(y[0] + y[3] + y[5], trace, trace, 256);
         for (v, expected) in restored.iter().zip(&a[6..]) {
-            close(*v, *expected, trace, 256);
+            close_scaled(*v, *expected, trace, 256);
         }
     }
     if index == 5 {
@@ -656,7 +656,7 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     if index == 6 {
         assert!(y[0] <= y[1]);
         let duration = extension_eval(EXTENSIONS[7], a).unwrap()[0];
-        close(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
+        close_scaled(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
         for t in y {
             let residual = (0..3)
                 .map(|i| {
@@ -694,7 +694,7 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
             _ => 4,
         };
         let expected = *b * T::from(k);
-        close(*v, expected, expected.abs().max(T::ONE), 256);
+        close_scaled(*v, expected, expected.abs().max(T::ONE), 256);
     }
 }
 #[test]
