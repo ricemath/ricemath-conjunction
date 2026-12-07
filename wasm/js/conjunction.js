@@ -122,11 +122,35 @@ function shape(kind, v) {
   return Object.freeze(out);
 }
 
+/** File name of the module in the npm package, next to this file. */
+const PACKAGED_WASM = 'conjunction.wasm';
+
 /**
- * Load the module and give the functions of both precisions.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the module packaged next to this file: in Node from the file system, in a browser with fetch.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Non-literal specifiers: a browser bundle does not resolve the Node modules.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module and give the functions of both precisions. With no argument, load the
+ * .wasm file of the npm package.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
   const instance = await WebAssembly.instantiate(module, {});
   const x = /** @type {any} */ (instance.exports);
