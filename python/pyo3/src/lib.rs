@@ -253,33 +253,29 @@ fn raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str>
 }
 
 /// A float type of the core functions: `f64` for the plain form, `f32` for the `_f32` form.
-trait Real: Copy + Send {
-    /// The value stored as a C `double` or `float`, as ctypes stores it.
-    fn from_f64(x: f64) -> Self;
+trait Real: Copy + Send + for<'a, 'py> FromPyObject<'a, 'py> {
     /// The value as a Python float.
     fn to_f64(self) -> f64;
 }
 
 impl Real for f64 {
-    fn from_f64(x: f64) -> Self {
-        x
-    }
     fn to_f64(self) -> f64 {
         self
     }
 }
 
 impl Real for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "ctypes stores a Python float in a C float with the same narrowing cast"
-    )]
-    fn from_f64(x: f64) -> Self {
-        x as Self
-    }
     fn to_f64(self) -> f64 {
         f64::from(self)
     }
+}
+
+/// The value stored as a C `double` or `float`: the extraction of `PyO3` narrows to `f32` with the
+/// same cast that ctypes uses for a C float.
+fn narrow<T: Real>(py: Python<'_>, x: f64) -> PyResult<T> {
+    PyFloat::new(py, x)
+        .extract::<T>()
+        .map_err(|_| PyTypeError::new_err("cannot store the value"))
 }
 
 /// A scalar input: `float(obj)`, as the ctypes layer converts it.
@@ -388,8 +384,12 @@ fn t3<T: Real>(a: [T; 3]) -> (f64, f64, f64) {
 }
 
 /// Convert an array of `f64` to the float type `T`.
-fn cast<T: Real, const N: usize>(a: [f64; N]) -> [T; N] {
-    a.map(T::from_f64)
+fn cast<T: Real + Default, const N: usize>(py: Python<'_>, a: [f64; N]) -> PyResult<[T; N]> {
+    let mut out = [T::default(); N];
+    for (slot, x) in out.iter_mut().zip(a) {
+        *slot = narrow(py, x)?;
+    }
+    Ok(out)
 }
 
 /// The `Input` and `Output` conversions of one float type.
@@ -397,21 +397,21 @@ macro_rules! conversions {
     ($t:ty) => {
         impl Input for $t {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-                value(obj).map(<$t>::from_f64)
+                narrow(obj.py(), value(obj)?)
             }
         }
         impl Input for State<$t> {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
                 let [r, v] = state(obj)?;
                 Ok(Self {
-                    r: cast(r),
-                    v: cast(v),
+                    r: cast(obj.py(), r)?,
+                    v: cast(obj.py(), v)?,
                 })
             }
         }
         impl Input for Cov3<$t> {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-                let [xx, xy, xz, yy, yz, zz] = cast(flat::<6>(obj)?);
+                let [xx, xy, xz, yy, yz, zz] = cast(obj.py(), flat::<6>(obj)?)?;
                 Ok(Self {
                     xx,
                     xy,
@@ -424,7 +424,7 @@ macro_rules! conversions {
         }
         impl Input for Encounter<$t> {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-                let [xm, zm, sxx, sxz, szz] = cast(flat::<5>(obj)?);
+                let [xm, zm, sxx, sxz, szz] = cast(obj.py(), flat::<5>(obj)?)?;
                 Ok(Self {
                     xm,
                     zm,
@@ -436,7 +436,7 @@ macro_rules! conversions {
         }
         impl Input for [$t; 3] {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-                Ok(cast(flat::<3>(obj)?))
+                cast(obj.py(), flat::<3>(obj)?)
             }
         }
         impl Output for $t {
