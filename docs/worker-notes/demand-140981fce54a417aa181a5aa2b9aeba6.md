@@ -10,3 +10,4 @@ The no_std host tests, microcontroller builds, C header/export checks, and 412-c
 The gate stopped in Go staticcheck because its default cache is on a read-only filesystem. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed into target/; this changes only the test process environment.
 The full gate rerun is using writable caches under target/. No source or lint configuration was changed to address the sandbox cache failure.
 The rerun passed the Rust and C stages again and is checking Go with the writable lint caches. The original focused strict C compile remains clean.
+Go staticcheck and golangci-lint passed with zero issues after cache relocation. The gate continues through Go race tests and the remaining bindings.
