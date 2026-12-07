@@ -16,3 +16,4 @@ Cross-platform Go compilation is still running without a reported failure. I am 
 Verified all 17 exported wrapper names against the original source blob (independent of launcher snapshots). The gate is still running its platform checks.
 Go cross builds, 5065-row WebAssembly bit replay, and all 147 Python tests passed. Gate then failed opening a Perl source path; investigating the environment/path handling before attempting remaining binding checks.
 The launcher find shim corrupts NUL-delimited output by inserting display-truncation text; /usr/bin/find returns the correct Perl paths. Rerunning the unmodified gate with a shell function delegating find to /usr/bin/find, plus writable caches.
+The gate is rerunning with the real find command to preserve binary file lists. All implementation changes are complete; the remaining work is full integration validation.
