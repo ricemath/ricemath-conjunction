@@ -276,13 +276,14 @@ def pc_rows(date: str) -> list[str]:
             "Originals: spec k, condition scale. Extensions: |O|, k>=16, "
             "power of two >=4 times independent typed numpy mirror error.")]
     seen = fixture_inputs()
-    for dtype in (np.float64, np.float32):
-        for name in PC_NAMES:
-            print(f"Pc {dtype.__name__} {name}", flush=True)
-            generated = [line for raw in PC_CASES
-                         for line in pc_case_rows(name, raw, dtype, modules)]
-            assert all(line.split("\t")[2] not in seen for line in generated)
-            rows.extend(generated)
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            for name in PC_NAMES:
+                print(f"Pc {dtype.__name__} {name}", flush=True)
+                generated = [line for raw in PC_CASES
+                             for line in pc_case_rows(name, raw, dtype, modules)]
+                assert all(line.split("\t")[2] not in seen for line in generated)
+                rows.extend(generated)
     return rows
 
 
@@ -318,8 +319,7 @@ def main() -> None:
     if args.pc_only:
         lines = [line for line in out.read_text().splitlines()
                  if "\tpc_" not in line and not line.startswith("# Pc")]
-    with mp.workdps(60):
-        lines.extend(pc_rows(args.date))
+    lines.extend(pc_rows(args.date))
     out.write_text("\n".join(lines) + "\n")
 
 
