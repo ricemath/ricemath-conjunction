@@ -2,7 +2,8 @@
 
 Covers the normal family (normal_upper_tail, normal_upper_quantile, normal_quantile,
 normal_interval, normal_centred). Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
-[--upstream-src PATH]. Needs mpmath and numpy in the environment (for example a venv under
+[--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
+Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
 """
 import argparse
@@ -78,12 +79,51 @@ def cases() -> list[tuple[str, list[float]]]:
     return out + [("normal_centred", list(c)) for c in CENTRED]
 
 
+def audit_quantiles() -> None:
+    """Print exact binary-input O/X and spec bounds without writing generated data."""
+    special = importlib.import_module("scipy.special")
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    print("type\tfunction\targs\texact_binary_O\tscale\tbound\tX\tstored_error/bound")
+    count = 0
+    for line in path.read_text().splitlines():
+        if line.startswith(("#", "type")):
+            continue
+        tag, name, arg, stored, _upstream = line.split("\t")
+        if name not in ("normal_upper_quantile", "normal_quantile"):
+            continue
+        # float(str) recovers the exact binary value passed to the Rust API.
+        a = mp.mpf(float(arg))
+        oracle = GEN.oracle(name, a)
+        derivative = mp.sqrt(2 * mp.pi) * mp.exp(oracle * oracle / 2)
+        scale = abs(oracle) + abs(a) * derivative
+        eps = mp.mpf(2) ** (-23 if tag == "f32" else -52)
+        bound = 64 * eps * scale
+        upstream = special.ndtri(float(arg))
+        if name == "normal_upper_quantile":
+            upstream = -upstream
+        discrepancy = abs(mp.mpf(stored) - oracle) / bound
+        values = (mp.nstr(oracle, 60), mp.nstr(scale, 17), mp.nstr(bound, 17),
+                  repr(float(upstream)), mp.nstr(discrepancy, 8))
+        print("\t".join((tag, name, arg, *values)))
+        count += 1
+    if not count:
+        message = "No quantile rows to audit"
+        raise ValueError(message)
+    print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
+    parser.add_argument("--date")
+    parser.add_argument("--audit-quantiles", action="store_true")
     parser.add_argument("--upstream-src", default=None)
     args = parser.parse_args()
+    if args.audit_quantiles:
+        audit_quantiles()
+        return
+    if args.date is None:
+        parser.error("--date is required when generating points")
     seen = fixture_inputs()
     upstream = "none" if args.upstream_src is None else "given"
     head = (
