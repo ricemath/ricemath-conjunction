@@ -8,6 +8,7 @@ import argparse
 import importlib
 import pathlib
 import platform
+import struct
 from typing import Any, TypeAlias
 
 import numpy as np
@@ -26,7 +27,7 @@ INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.000000
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1), (2.14, 8.6e-5)]
 
 
-def fixture_inputs(dtype: Any) -> set[tuple[str, tuple[str, ...]]]:
+def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str, tuple[str, ...]]]:
     """Canonical full (function, binary arguments) tuples for this precision."""
     seen = set()
     for folder in (ROOT / "tests/fixtures", ROOT / "tests/data"):
@@ -43,7 +44,7 @@ def fixture_inputs(dtype: Any) -> set[tuple[str, tuple[str, ...]]]:
 
 
 def density(x: OracleReal) -> OracleReal:
-    """Standard normal density, independent integral route."""
+    """Return the standard normal density for the independent integral route."""
     return mp.exp(-x*x/2) / mp.sqrt(2*mp.pi)
 
 
@@ -90,7 +91,7 @@ def references(name: str, a: list[OracleReal]) -> tuple[OracleReal, ...]:
     return o, s, mp.mpf(float(x)), scale
 
 
-def cases(dtype: Any) -> list[tuple[str, list[float], str]]:
+def cases(dtype: type[np.float32] | type[np.float64]) -> list[tuple[str, list[float], str]]:
     """Fresh base points plus adjacent representable probes at each normal branch."""
     out = [("normal_upper_tail", [x], "tail") for x in TAIL_X]
     for name in ("normal_upper_quantile", "normal_quantile"):
@@ -119,13 +120,13 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     lines = [
-        f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
+        (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}; 60 digits",
-        "# inputs: exact binary f32/f64, independently rounded before O/S/X; bits are hex floats",
+        f"numpy {np.__version__}; scipy {scipy.__version__}; 60 digits"),
+        "# inputs: exact binary f32/f64, independently rounded before O/S/X; bits are big-endian IEEE hex",
         "# scale=|O|+sum |a_i dO/da_i|; k=32 mass/tail, 64 inverse; bound=k*eps*scale",
         "# oracle_residual=O-f64(O); replay records actual errors including this residual",
-        "# freshness: complete function/binary-input tuple absent from fixtures and data of same type",
+        "# freshness: full function/binary tuple absent from same-type fixtures/data",
         "type\tfunction\targs\toracle\toracle_residual\tscale\tk\ts\tx\ts_error\tx_error\tfresh\tinput_bits\tcase",
     ]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
@@ -146,7 +147,8 @@ def main() -> None:
             fields = [tag, name, " ".join(repr(v) for v in values), mp.nstr(o, 60),
                       mp.nstr(o-mp.mpf(float(o)), 60), mp.nstr(scale, 60), str(k),
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
-                      mp.nstr(abs(o-x), 17), "true", " ".join(bits), case]
+                      mp.nstr(abs(o-x), 17), "true", " ".join(struct.pack(">f" if tag == "f32" else ">d", v).hex()
+                                        for v in values), case]
             lines.append("\t".join(fields))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
 

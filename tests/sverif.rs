@@ -88,7 +88,18 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         assert!(!fixtures.contains(&key), "fixture tuple reused: {line}");
         assert!(emitted.insert(key), "duplicate tuple: {line}");
         assert_eq!(c[11], "true");
-        assert_eq!(c[12].split_whitespace().count(), args.len());
+        let encoded = c[2]
+            .split_whitespace()
+            .map(|v| {
+                if tag == "f32" {
+                    format!("{:08x}", v.parse::<f32>().unwrap().to_bits())
+                } else {
+                    format!("{:016x}", v.parse::<f64>().unwrap().to_bits())
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(c[12], encoded);
         let number = |i: usize| c[i].parse::<f64>().unwrap();
         let (o, residual, scale, k, secondary, x) = (
             number(3),
@@ -236,4 +247,177 @@ fn d4_orientation_scale_bounds_major_axis() {
     let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
     let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
+}
+
+fn parse<T: core::str::FromStr>(s: &str) -> T {
+    s.parse().ok().unwrap()
+}
+
+fn named_error<T: Float>(value: Result<T, Error>, expected: &str) {
+    match value {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, expected),
+        other => panic!("expected InvalidInput {expected}, got {other:?}"),
+    }
+}
+
+/// Given all ordered/unordered endpoints, check errors before limits, in argument order.
+fn endpoints<T: Float + core::str::FromStr>() {
+    let inf = parse::<T>("inf");
+    let neg_inf = -inf;
+    let neg_zero = -T::ZERO;
+    let endpoints = [
+        neg_inf,
+        -T::MAX,
+        -T::ONE,
+        neg_zero,
+        T::ZERO,
+        T::MIN_POSITIVE,
+        T::ONE,
+        T::MAX,
+        inf,
+        T::NAN,
+    ];
+    for lo in endpoints {
+        for hi in endpoints {
+            let result = normal_interval(lo, hi);
+            if lo.is_nan() {
+                named_error(result, "lo");
+            } else if hi.is_nan() || hi < lo {
+                named_error(result, "hi");
+            } else {
+                let y = result.unwrap().to_f64();
+                assert!((0.0..=1.0).contains(&y));
+                if lo.to_f64().to_bits() == hi.to_f64().to_bits()
+                    || (lo.abs() <= T::ZERO && hi.abs() <= T::ZERO)
+                {
+                    assert_eq!(y.to_bits(), 0);
+                }
+                if lo < -T::ONE
+                    && hi > T::ONE
+                    && (!lo.is_finite() || lo <= -T::MAX)
+                    && (!hi.is_finite() || hi >= T::MAX)
+                {
+                    assert_eq!(y.to_bits(), 1.0_f64.to_bits());
+                }
+            }
+        }
+    }
+    for bad in [
+        T::NAN,
+        neg_inf,
+        inf,
+        -T::ONE,
+        neg_zero,
+        T::ZERO,
+        T::ONE,
+        T::TWO,
+    ] {
+        named_error(normal_upper_quantile(bad), "q");
+        named_error(normal_quantile(bad), "p");
+    }
+    named_error(normal_upper_tail(T::NAN), "x");
+    for c in [T::NAN, inf, neg_inf] {
+        named_error(normal_centred(c, -T::ONE), "centre");
+    }
+    for h in [T::NAN, inf, neg_inf, -T::ONE] {
+        named_error(normal_centred(T::ZERO, h), "half");
+    }
+    for z in [neg_zero, T::ZERO] {
+        assert_eq!(
+            normal_upper_tail(z).unwrap().to_f64().to_bits(),
+            0.5_f64.to_bits()
+        );
+        assert_eq!(normal_centred(T::MAX, z).unwrap().to_f64().to_bits(), 0);
+    }
+    assert_eq!(normal_upper_tail(inf).unwrap().to_f64().to_bits(), 0);
+    assert_eq!(
+        normal_upper_tail(neg_inf).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(neg_inf, T::ZERO)
+            .unwrap()
+            .to_f64()
+            .to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(T::ZERO, inf).unwrap().to_f64().to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_centred(T::ZERO, T::MAX).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+}
+
+#[test]
+fn d3_normal_endpoints_both_types() {
+    endpoints::<f32>();
+    endpoints::<f64>();
+}
+
+/// Given branch neighbors, use propagation of the inverse and tail spec bounds for round trips.
+fn roundtrips<T: Float + core::str::FromStr>(probabilities: &[T]) {
+    let eps = T::EPSILON.to_f64();
+    let mut previous = f64::INFINITY;
+    for &q in probabilities {
+        let upper = normal_upper_quantile(q).unwrap();
+        let lower = normal_quantile(q).unwrap();
+        let x = upper.to_f64();
+        assert!(x <= previous);
+        previous = x;
+        assert_eq!(x.to_bits(), (-lower.to_f64()).to_bits());
+        let p = q.to_f64();
+        let density = libm::exp(-x * x / 2.0) / libm::sqrt(2.0 * core::f64::consts::PI);
+        // Inverse: 64 eps (|x|+p/phi(x)); tail: 32 eps (p+|x|phi(x)).
+        let bound = (64.0 + 32.0) * eps * (p + x.abs() * density);
+        let a = normal_upper_tail(upper).unwrap().to_f64();
+        let b = normal_interval(parse::<T>("-inf"), lower).unwrap().to_f64();
+        assert!(
+            (a - p).abs() <= bound && (b - p).abs() <= bound,
+            "{p} {x} {bound}"
+        );
+    }
+    for (c, h) in [
+        (T::HALF, T::ONE / T::from(4)),
+        (T::from(3), T::ONE / T::from(8)),
+    ] {
+        let y = normal_centred(c, h).unwrap().to_f64();
+        let z = normal_interval(c - h, c + h).unwrap().to_f64();
+        let mirror = normal_centred(-c, h).unwrap().to_f64();
+        assert_eq!(y.to_bits(), mirror.to_bits());
+        // Sum the two mass spec bounds; scale bounded by |O|+|c|phi(lo)+|c|phi(hi)
+        // +h(phi(lo)+phi(hi)), with phi <= 1/sqrt(2*pi) < 1/2.
+        let scale = y.abs() + (c.abs() + h).to_f64();
+        assert!((y - z).abs() <= 64.0 * eps * scale);
+    }
+}
+
+#[test]
+fn d4_normal_branch_neighbors_both_types() {
+    roundtrips::<f64>(&[
+        0.0173,
+        f64::from_bits(0.25_f64.to_bits() - 1),
+        0.25,
+        f64::from_bits(0.25_f64.to_bits() + 1),
+        f64::from_bits(0.5_f64.to_bits() - 1),
+        f64::from_bits(0.5_f64.to_bits() + 1),
+        f64::from_bits(0.75_f64.to_bits() - 1),
+        0.75,
+        f64::from_bits(0.75_f64.to_bits() + 1),
+        0.9871,
+    ]);
+    roundtrips::<f32>(&[
+        0.0173,
+        f32::from_bits(0.25_f32.to_bits() - 1),
+        0.25,
+        f32::from_bits(0.25_f32.to_bits() + 1),
+        f32::from_bits(0.5_f32.to_bits() - 1),
+        f32::from_bits(0.5_f32.to_bits() + 1),
+        f32::from_bits(0.75_f32.to_bits() - 1),
+        0.75,
+        f32::from_bits(0.75_f32.to_bits() + 1),
+        0.9871,
+    ]);
 }
