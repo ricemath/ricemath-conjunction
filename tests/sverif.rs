@@ -153,35 +153,47 @@ fn d4_normal_properties() {
 #[test]
 #[ignore = "F4 open: D4.16 assumes nested shape maxima; see docs/sverif/report.md"]
 fn d4_orientation_scale_bounds_major_axis() {
-    let encounter = ricemath_conjunction::Encounter {
+    let encounter = Encounter {
         xm: 4.0_f64,
         zm: 0.0,
         sxx: 1.0,
         sxz: 0.0,
         szz: 1.0,
     };
-    let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
-    let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
+    let both = pc_max_orientation_scale(encounter, 0.1).unwrap();
+    let major = pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
-use ricemath_conjunction::{
-    Encounter, pc_chan, pc_foster, pc_equal_area_square, pc_max_small_radius,
-    pc_small_radius, principal_2d,
-};
 use ricemath_conjunction::alfano::{
-    pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale,
-    pc_orientation_bounds, pc_small_radius_scaled,
+    pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds,
+    pc_small_radius_scaled,
+};
+use ricemath_conjunction::{
+    Encounter, pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius, pc_small_radius,
+    principal_2d,
 };
 
 const PC_NAMES: [&str; 9] = [
-    "pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
-    "pc_small_radius_scaled", "pc_dilution_scales", "pc_orientation_bounds",
-    "pc_max_major_axis", "pc_max_orientation_scale",
+    "pc_foster",
+    "pc_chan",
+    "pc_equal_area_square",
+    "pc_max_small_radius",
+    "pc_small_radius_scaled",
+    "pc_dilution_scales",
+    "pc_orientation_bounds",
+    "pc_max_major_axis",
+    "pc_max_orientation_scale",
 ];
 
 fn pc_encounter<T: Float>(a: &[T]) -> Encounter<T> {
-    Encounter { xm: a[0], zm: a[1], sxx: a[2], sxz: a[3], szz: a[4] }
+    Encounter {
+        xm: a[0],
+        zm: a[1],
+        sxx: a[2],
+        sxz: a[3],
+        szz: a[4],
+    }
 }
 
 fn pc_fields<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
@@ -203,7 +215,10 @@ fn pc_fields<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn close<T: Float>(a: T, b: T, units: u16) {
-    assert!((a-b).abs() <= T::from(units)*T::EPSILON*b.abs(), "{a:?} != {b:?}");
+    assert!(
+        (a - b).abs() <= T::from(units) * T::EPSILON * b.abs(),
+        "{a:?} != {b:?}"
+    );
 }
 
 /// Given nine Pc APIs, when fresh typed O/S/X rows replay, then every field meets its spec bound.
@@ -218,21 +233,25 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("pc_") { continue; }
+        if c[0] != tag || !c[1].starts_with("pc_") {
+            continue;
+        }
         assert_eq!(c.len(), 10, "{line}");
         let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
-        let values: Vec<f64> = [3,6,7,8,9].map(|i| c[i].parse().unwrap()).to_vec();
+        let values: Vec<f64> = [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap()).to_vec();
         let (o, scale, k, independent, x) = (values[0], values[1], values[2], values[3], values[4]);
         let field = usize::from(["k", "high", "max"].contains(&c[5]));
         let y = pc_fields(c[1], &a).unwrap()[field].to_f64();
-        let bound = k*T::EPSILON.to_f64()*scale;
+        let bound = k * T::EPSILON.to_f64() * scale;
         assert!(y.is_finite() && scale.is_finite() && scale > 0.0 && k >= 16.0);
-        assert!((y-o).abs() <= bound, "O: {line}: {y:e}");
-        assert!((y-independent).abs() <= bound, "S: {line}: {y:e}");
-        assert!((y-x).abs() <= bound+(x-o).abs(), "X: {line}: {y:e}");
-        assert!((x-o).abs() <= 1e-6*scale);
-        if PC_NAMES[..3].contains(&c[1]) { assert!((0.0..=1.0).contains(&y)); }
-        *coverage.entry((c[1],c[5])).or_insert(0_usize) += 1;
+        assert!((y - o).abs() <= bound, "O: {line}: {y:e}");
+        assert!((y - independent).abs() <= bound, "S: {line}: {y:e}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");
+        assert!((x - o).abs() <= 1e-6 * scale);
+        if PC_NAMES[..3].contains(&c[1]) {
+            assert!((0.0..=1.0).contains(&y));
+        }
+        *coverage.entry((c[1], c[5])).or_insert(0_usize) += 1;
     }
     assert_eq!(coverage.len(), 14, "all nine APIs and every field");
     assert!(coverage.values().all(|&n| n == 6));
@@ -246,16 +265,27 @@ fn d3_pc_errors_thresholds_both_types() {
 }
 
 fn pc_edges<T: Float>() {
-    let base = [T::ONE,T::HALF,T::from(4),T::HALF,T::TWO,T::HALF,T::ONE];
+    let base = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::HALF,
+        T::TWO,
+        T::HALF,
+        T::ONE,
+    ];
     for name in PC_NAMES {
-        for (i,field) in ["xm","zm","sxx","sxz","szz","r"].into_iter().enumerate() {
-            for bad in [T::NAN,T::MAX*T::TWO,-(T::MAX*T::TWO)] {
+        for (i, field) in ["xm", "zm", "sxx", "sxz", "szz", "r"]
+            .into_iter()
+            .enumerate()
+        {
+            for bad in [T::NAN, T::MAX * T::TWO, -(T::MAX * T::TWO)] {
                 let mut a = base;
                 a[i] = bad;
                 invalid(name, &a, field);
             }
         }
-        for bad in [T::ZERO,-T::ZERO,-T::ONE] {
+        for bad in [T::ZERO, -T::ZERO, -T::ONE] {
             let mut a = base;
             a[5] = bad;
             invalid(name, &a, "r");
@@ -268,43 +298,58 @@ fn pc_edges<T: Float>() {
         a[3] = T::from(3);
         invalid(name, &a, "sxz");
     }
-    for (name,field) in [(PC_NAMES[4],"k"),(PC_NAMES[5],"threshold")] {
-        for bad in [T::ZERO,-T::ONE,T::NAN,T::MAX*T::TWO] {
+    for (name, field) in [(PC_NAMES[4], "k"), (PC_NAMES[5], "threshold")] {
+        for bad in [T::ZERO, -T::ONE, T::NAN, T::MAX * T::TWO] {
             let mut a = base;
             a[6] = bad;
             invalid(name, &a, field);
         }
     }
     for name in &PC_NAMES[3..] {
-        let mut a = [T::ONE,T::ZERO,T::ONE,T::ZERO,T::ONE,T::MAX,T::ONE];
-        assert!(matches!(pc_fields(name,&a), Err(Error::NoValue { .. })), "{name}");
+        let mut a = [T::ONE, T::ZERO, T::ONE, T::ZERO, T::ONE, T::MAX, T::ONE];
+        assert!(
+            matches!(pc_fields(name, &a), Err(Error::NoValue { .. })),
+            "{name}"
+        );
         if *name != PC_NAMES[5] {
             a[5] = T::from(10);
-            assert!(pc_fields(name,&a).unwrap()[0] > T::ONE, "{name}");
+            assert!(pc_fields(name, &a).unwrap()[0] > T::ONE, "{name}");
         }
     }
     let mut a = base;
     a[0] = T::ZERO;
     a[1] = -T::ZERO;
-    for name in [PC_NAMES[3],PC_NAMES[5],PC_NAMES[7],PC_NAMES[8]] {
-        assert!(matches!(pc_fields(name,&a), Err(Error::NoValue { .. })));
+    for name in [PC_NAMES[3], PC_NAMES[5], PC_NAMES[7], PC_NAMES[8]] {
+        assert!(matches!(pc_fields(name, &a), Err(Error::NoValue { .. })));
     }
-    let [lo,hi] = pc_orientation_bounds(pc_encounter(&a),T::ONE).unwrap();
-    assert_eq!(lo.to_f64().to_bits(),hi.to_f64().to_bits());
+    let [lo, hi] = pc_orientation_bounds(pc_encounter(&a), T::ONE).unwrap();
+    assert_eq!(lo.to_f64().to_bits(), hi.to_f64().to_bits());
     let e = pc_encounter(&base);
-    let max = pc_max_small_radius(e,T::HALF).unwrap();
-    let [lo,hi] = pc_dilution_scales(e,T::HALF,max.pc).unwrap();
-    assert_eq!(lo.to_f64().to_bits(),max.k.to_f64().to_bits());
-    assert_eq!(hi.to_f64().to_bits(),max.k.to_f64().to_bits());
-    assert!(matches!(pc_dilution_scales(e,T::HALF,max.pc*T::TWO),Err(Error::NoValue { .. })));
-    let threshold = max.pc/T::from(4);
-    let [lo,hi] = pc_dilution_scales(e,T::HALF,threshold).unwrap();
+    let max = pc_max_small_radius(e, T::HALF).unwrap();
+    let [lo, hi] = pc_dilution_scales(e, T::HALF, max.pc).unwrap();
+    assert_eq!(lo.to_f64().to_bits(), max.k.to_f64().to_bits());
+    assert_eq!(hi.to_f64().to_bits(), max.k.to_f64().to_bits());
+    assert!(matches!(
+        pc_dilution_scales(e, T::HALF, max.pc * T::TWO),
+        Err(Error::NoValue { .. })
+    ));
+    let threshold = max.pc / T::from(4);
+    let [lo, hi] = pc_dilution_scales(e, T::HALF, threshold).unwrap();
     assert!(lo < max.k && max.k < hi);
-    for k in [lo,hi] { close(pc_small_radius_scaled(e,T::HALF,k).unwrap(),threshold,64); }
+    for k in [lo, hi] {
+        close(
+            pc_small_radius_scaled(e, T::HALF, k).unwrap(),
+            threshold,
+            64,
+        );
+    }
 }
 
 fn invalid<T: Float>(name: &str, a: &[T], field: &str) {
-    assert!(matches!(pc_fields(name,a),Err(Error::InvalidInput { name:n,.. }) if n == field), "{name}: {field}");
+    assert!(
+        matches!(pc_fields(name,a),Err(Error::InvalidInput { name:n,.. }) if n == field),
+        "{name}: {field}"
+    );
 }
 
 /// Given fresh shape cases and F4, when both types run, then the ratio and attainment hold in each domain.
@@ -316,28 +361,74 @@ fn d4_orientation_scale_major_axis_ratio() {
 
 fn pc_properties<T: Float + core::str::FromStr>(tag: &str) {
     let text = std::fs::read_to_string(FRESH).unwrap();
-    for line in text.lines().filter(|l| l.starts_with(tag) && l.contains("\tpc_max_orientation_scale\t")) {
+    for line in text
+        .lines()
+        .filter(|l| l.starts_with(tag) && l.contains("\tpc_max_orientation_scale\t"))
+    {
         let c: Vec<_> = line.split('\t').collect();
-        if c[5] != "pc" { continue; }
+        if c[5] != "pc" {
+            continue;
+        }
         let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
         let e = pc_encounter(&a);
-        let axes = principal_2d(e.sxx,e.sxz,e.szz).unwrap();
+        let axes = principal_2d(e.sxx, e.sxz, e.szz).unwrap();
         let rho = e.xm.hypot(e.zm);
-        let both = pc_max_orientation_scale(e,a[5]).unwrap();
-        let major = pc_max_major_axis(e,a[5]).unwrap();
-        close(both.pc/major.pc,T::TWO*axes.var_major.sqrt()/(rho*T::E.sqrt()),64);
-        let aligned = Encounter { xm:rho,zm:T::ZERO,sxx:axes.var_major,sxz:T::ZERO,szz:axes.var_minor };
-        close(pc_small_radius(Encounter { sxx:rho*rho,..aligned },a[5]).unwrap(),major.pc,64);
-        close(pc_small_radius_scaled(aligned,a[5],both.k).unwrap(),both.pc,64);
+        let both = pc_max_orientation_scale(e, a[5]).unwrap();
+        let major = pc_max_major_axis(e, a[5]).unwrap();
+        close(
+            both.pc / major.pc,
+            T::TWO * axes.var_major.sqrt() / (rho * T::E.sqrt()),
+            64,
+        );
+        let aligned = Encounter {
+            xm: rho,
+            zm: T::ZERO,
+            sxx: axes.var_major,
+            sxz: T::ZERO,
+            szz: axes.var_minor,
+        };
+        close(
+            pc_small_radius(
+                Encounter {
+                    sxx: rho * rho,
+                    ..aligned
+                },
+                a[5],
+            )
+            .unwrap(),
+            major.pc,
+            64,
+        );
+        close(
+            pc_small_radius_scaled(aligned, a[5], both.k).unwrap(),
+            both.pc,
+            64,
+        );
     }
-    let a = pc_encounter(&[T::TWO,T::ZERO,T::from(4),T::ZERO,T::ONE]);
-    let b = Encounter { xm:T::TWO.sqrt(),sxx:T::TWO,szz:T::TWO,..a };
-    close(pc_chan(a,T::HALF).unwrap(),pc_chan(b,T::HALF).unwrap(),128);
-    close(pc_chan(a,T::HALF).unwrap(),pc_foster(b,T::HALF).unwrap(),256);
-    let max = pc_max_small_radius(a,T::HALF).unwrap();
-    close(max.pc*T::TWO,T::HALF*T::HALF/T::E,64);
-    for k in [max.k/T::TWO,max.k,max.k*T::TWO] {
-        assert!(pc_small_radius_scaled(a,T::HALF,k).unwrap() <= max.pc*(T::ONE+T::from(64)*T::EPSILON));
+    let a = pc_encounter(&[T::TWO, T::ZERO, T::from(4), T::ZERO, T::ONE]);
+    let b = Encounter {
+        xm: T::TWO.sqrt(),
+        sxx: T::TWO,
+        szz: T::TWO,
+        ..a
+    };
+    close(
+        pc_chan(a, T::HALF).unwrap(),
+        pc_chan(b, T::HALF).unwrap(),
+        128,
+    );
+    close(
+        pc_chan(a, T::HALF).unwrap(),
+        pc_foster(b, T::HALF).unwrap(),
+        256,
+    );
+    let max = pc_max_small_radius(a, T::HALF).unwrap();
+    close(max.pc * T::TWO, T::HALF * T::HALF / T::E, 64);
+    for k in [max.k / T::TWO, max.k, max.k * T::TWO] {
+        assert!(
+            pc_small_radius_scaled(a, T::HALF, k).unwrap()
+                <= max.pc * (T::ONE + T::from(64) * T::EPSILON)
+        );
     }
 }
 
@@ -345,10 +436,15 @@ fn pc_properties<T: Float + core::str::FromStr>(tag: &str) {
 #[test]
 fn d3_pc_chan_public_convergence_limit() {
     for result in [
-        pc_chan(pc_encounter(&[1500.0_f64,0.0,1.0,0.0,1.0]),0.1),
-        pc_chan(pc_encounter(&[1500.0_f32,0.0,1.0,0.0,1.0]),0.1).map(f64::from),
+        pc_chan(pc_encounter(&[1500.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
+        pc_chan(pc_encounter(&[1500.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
     ] {
-        assert!(matches!(result,Err(Error::NoConvergence { reason:"the Chan Poisson mixture" })));
+        assert!(matches!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "the Chan Poisson mixture"
+            })
+        ));
     }
 }
 
@@ -356,14 +452,16 @@ fn d3_pc_chan_public_convergence_limit() {
 #[test]
 fn d3_pc_foster_bounded_convergence_search() {
     let mut limits = 0;
-    for variance in [1e-12_f64,1e-6,1.0,1e6] {
-        for radius in [1e-4_f64,1.0,1e4] {
-            match pc_foster(pc_encounter(&[0.37,-0.013,1.0,0.0,variance]),radius) {
+    for variance in [1e-12_f64, 1e-6, 1.0, 1e6] {
+        for radius in [1e-4_f64, 1.0, 1e4] {
+            match pc_foster(pc_encounter(&[0.37, -0.013, 1.0, 0.0, variance]), radius) {
                 Ok(p) => assert!((0.0..=1.0).contains(&p)),
-                Err(Error::NoConvergence { reason:"Foster composite quadrature" }) => limits += 1,
+                Err(Error::NoConvergence {
+                    reason: "Foster composite quadrature",
+                }) => limits += 1,
                 other => panic!("unexpected {other:?}"),
             }
         }
     }
-    assert_eq!(limits,4);
+    assert_eq!(limits, 4);
 }
