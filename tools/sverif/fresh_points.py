@@ -563,9 +563,13 @@ def osx_lines() -> list[str]:
             for f in fn.fields:
                 floor = mp.mpf(10) ** -40
                 assert abs(o[f] - s[f]) <= fn.s_tol * max(scale[f], floor), (name, f)
-                assert abs(mp.mpf(x[f]) - o[f]) <= mp.mpf("1e-6") * scale[f], (name, f)
+                # As in gen_fixtures.case_rows: an X value off by more than 1e-6 scale is
+                # dropped ("-"), e.g. a component that is exactly zero (zero scale).
+                xv = x.get(f)
+                if xv is not None and abs(mp.mpf(xv) - o[f]) > mp.mpf("1e-6") * scale[f]:
+                    xv = None
                 cells = [tag, name, text, f, mp.nstr(o[f], 40), mp.nstr(s[f], 40),
-                         repr(float(x[f])), mp.nstr(scale[f], 17), str(fn.k), "true", "osx"]
+                         "-" if xv is None else repr(float(xv)),mp.nstr(scale[f], 17), str(fn.k), "true", "osx"]
                 lines.append("\t".join(cells))
     return lines
 
