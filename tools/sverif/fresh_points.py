@@ -207,7 +207,7 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
 def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
     lines = [
-        f"# extensions v2: Python {platform.python_version()}; mpmath {mp.__version__}; NumPy {np.__version__}",
+        f"# ext v2: py {platform.python_version()} mp {mp.__version__} np {np.__version__}",
         "# O/S exact binary inputs at 60 dps; scale=|O|+sum|a*dO/da| via mp.diff; X=NumPy",
         "# k follows extension specs; columns: type function args component O S X scale k",
     ]
