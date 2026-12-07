@@ -295,6 +295,11 @@ fn geo_edges<T: Float>() {
         let n: f64 = u.iter().map(|c| c.to_f64() * c.to_f64()).sum();
         assert!((n - 1.0).abs() < 8.0 * T::EPSILON.to_f64());
     }
+    cov_edges::<T>();
+}
+
+fn cov_edges<T: Float>() {
+    let (z, one) = (T::ZERO, T::ONE);
     assert!(principal_2d(one, one, one).is_ok());
     assert!(matches!(
         principal_2d(one, T::TWO, one),
@@ -340,6 +345,11 @@ fn geo_edges<T: Float>() {
         mahalanobis_2d(nan),
         Err(Error::InvalidInput { name: "xm", .. })
     ));
+    screen_edges::<T>();
+}
+
+fn screen_edges<T: Float>() {
+    let (z, one) = (T::ZERO, T::ONE);
     assert_eq!(encounter_duration(one, one, one).unwrap().to_f64(), 0.0);
     assert_eq!(encounter_duration(T::TWO, one, one).unwrap().to_f64(), 0.0);
     assert_eq!(encounter_duration(z, one, one).unwrap().to_f64(), 2.0);
