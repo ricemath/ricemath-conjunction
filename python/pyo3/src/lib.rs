@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The PyO3 module `pyrmconjunction._native_pyo3`.
+//! The `PyO3` module `pyrmconjunction._native_pyo3`.
 //!
 //! It defines the exception classes of `python/pyrmconjunction/_errors.py` with the same names, base
 //! classes, fields and status kinds, and maps each core [`Error`] to the class that the ctypes layer
@@ -229,14 +229,16 @@ const EXAMPLES: [(&str, Error, &[&str]); 4] = [
 
 /// Raise the exception of a full C status with its field name and reason.
 #[pyfunction]
-fn _raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<()> {
     Err(status_error(py, status, field, reason)?)
 }
 
 /// Raise the exception of one fixed core error; return the names of the examples if `which` is
 /// not one of them.
 #[pyfunction]
-fn _raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str>> {
+#[pyo3(name = "_raise_core_example")]
+fn raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str>> {
     match EXAMPLES.iter().find(|(name, _, _)| *name == which) {
         Some((_, e, params)) => Err(core_error(py, e, params)?),
         None => Ok(EXAMPLES.iter().map(|(name, _, _)| *name).collect()),
@@ -245,14 +247,15 @@ fn _raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str
 
 /// The module `pyrmconjunction._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let all = types(py)?;
     m.add(BASE, all.get_item(0)?)?;
     for (at, (name, _, _, _)) in CLASSES.iter().enumerate() {
         m.add(*name, all.get_item(at + 1)?)?;
     }
-    m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_core_example, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_core_example, m)?)?;
     Ok(())
 }
