@@ -79,4 +79,8 @@ export interface Module {
   readonly f32: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/**
+ * Load the module. With no argument, load `conjunction.wasm` of the npm package
+ * (next to `conjunction.js`): in Node from the file system, in a browser with fetch.
+ */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
