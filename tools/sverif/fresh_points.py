@@ -1,7 +1,8 @@
 """Fresh oracle points for SVERIF: inputs absent from the fixtures, oracle value at 60 digits.
 
 Covers the normal family and all nine Pc methods (including scale/dilution/shape).
-Pc rows include exact binary-input O/S/X references and per-field spec bounds. Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
+Pc rows include exact binary-input O/S/X references and per-field spec bounds.
+Run: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD
 [--upstream-src PATH]. Use --audit-quantiles for a read-only exact-input O/X audit.
 Needs mpmath, numpy and scipy in the environment (for example a venv under
 target/sverif-venv).
