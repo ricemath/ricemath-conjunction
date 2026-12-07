@@ -14,3 +14,4 @@ Go staticcheck and golangci-lint passed with zero issues after cache relocation.
 Go race tests and benchmark smoke runs passed. Cross builds are running next; no repository source changes beyond the scoped C helper were made.
 Cross-platform Go compilation is still running without a reported failure. I am waiting for the full gate so the Wine harness validates the preload helper in its real use.
 Verified all 17 exported wrapper names against the original source blob (independent of launcher snapshots). The gate is still running its platform checks.
+Go cross builds, 5065-row WebAssembly bit replay, and all 147 Python tests passed. Gate then failed opening a Perl source path; investigating the environment/path handling before attempting remaining binding checks.
