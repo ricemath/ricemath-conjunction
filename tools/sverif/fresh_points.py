@@ -32,6 +32,11 @@ except ModuleNotFoundError:
     SCIPY = "absent (route O only)"
 mp = importlib.import_module("mpmath")
 mp.mp.dps = 60
+FSPEC = importlib.util.spec_from_file_location("formulas", ROOT / "tools/oracle/formulas.py")
+assert FSPEC is not None
+assert FSPEC.loader is not None
+FORM = importlib.util.module_from_spec(FSPEC)
+FSPEC.loader.exec_module(FORM)
 SPEC = importlib.util.spec_from_file_location("gen_quantile", ROOT / "tools/oracle/gen_quantile.py")
 assert SPEC is not None
 assert SPEC.loader is not None
@@ -42,6 +47,40 @@ TAIL_X = [-7.3, -2.64, -0.37, 0.013, 0.61, 1.93, 3.47, 5.9, 9.2]
 PROB = [1e-14, 3.3e-7, 0.0173, 0.2371, 0.4999999, 0.5000001, 0.7712, 0.9871, 1 - 3e-9]
 INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.0000001)]
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1)]
+
+
+# Geometry and screening: closest_approach, encounter_frame, principal_2d, mahalanobis_2d,
+# apsis_gap, encounter_duration. Inputs are rounded to each precision before the oracle call.
+GEOMETRY = [
+    ("closest_approach", [1.3, -0.7, 2.1, 0.11, 0.23, -0.05, 7.9, 3.3, -4.4, -0.62, 0.17, 0.41]),
+    ("closest_approach", [-5.2, 4.1, 0.9, 1.7, -0.3, 0.2, 2.6, -1.9, 3.7, 0.4, 0.9, -1.1]),
+    ("encounter_frame", [1.3, -0.7, 2.1, 0.11, 0.23, -0.05, 7.9, 3.3, -4.4, -0.62, 0.17, 0.41]),
+    ("encounter_frame", [-5.2, 4.1, 0.9, 1.7, -0.3, 0.2, 2.6, -1.9, 3.7, 0.4, 0.9, -1.1]),
+    ("principal_2d", [2.3, 0.71, 1.1]),
+    ("principal_2d", [0.37, -0.19, 4.9]),
+    ("principal_2d", [3.1, 0.0, 3.1]),
+    ("mahalanobis_2d", [1.7, -0.6, 2.2, 0.31, 1.4]),
+    ("mahalanobis_2d", [-0.23, 3.9, 5.1, -1.3, 0.8]),
+    ("apsis_gap", [7.3, 0.13, 6.1, 0.29]),
+    ("apsis_gap", [2.9, 0.61, 3.2, 0.07]),
+    ("apsis_gap", [1.9, 0.05, 4.7, 0.18]),
+    ("encounter_duration", [0.37, 1.9, 2.3]),
+    ("encounter_duration", [1.1, 0.43, 1.7]),
+    ("encounter_duration", [3.1, 2.2, 1.3]),
+]
+GEOMETRY_FIELDS = {
+    "closest_approach": ["t", "miss", "speed"],
+    "encounter_frame": FORM.FRAME,
+    "principal_2d": FORM.PRINCIPAL,
+}
+
+
+def geometry_value(name: str, texts: list[str]) -> list[str]:
+    """Route O of the repository oracle (tools/oracle/formulas.py), called, at 60 digits."""
+    a = [mp.mpf(t) for t in texts]
+    got = getattr(FORM, "o_" + name)(*a)
+    got = [got[k] for k in GEOMETRY_FIELDS[name]] if isinstance(got, dict) else [got]
+    return [mp.nstr(v, 17) for v in got]
 
 
 def fixture_inputs() -> set[str]:
@@ -136,6 +175,12 @@ def main() -> None:
             texts = [repr(float(dtype(v))) for v in raw]
             if not any(t in seen for t in texts):
                 value = mp.nstr(points(texts, name), 17)
+                lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, raw in GEOMETRY:
+            texts = [repr(float(dtype(v))) for v in raw]
+            if not any(t in seen for t in texts):
+                value = " ".join(geometry_value(name, texts))
                 lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text("\n".join(lines) + "\n")
