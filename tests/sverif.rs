@@ -17,63 +17,157 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-/// Rows that miss the route tolerance. Each has an ignored test below and a line in the report.
-const KNOWN: [(&str, &str, &str); 6] = [
-    ("f64", "normal_upper_quantile", "0.4999999"),
-    ("f64", "normal_upper_quantile", "0.5000001"),
-    ("f64", "normal_upper_quantile", "0.999999997"),
-    ("f64", "normal_quantile", "0.4999999"),
-    ("f64", "normal_quantile", "0.5000001"),
-    ("f64", "normal_quantile", "0.999999997"),
-];
+/// The six former F3 rows are assertions, never exclusions.
+const F3_ARGS: [&str; 3] = ["0.4999999", "0.5000001", "0.999999997"];
 
-fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, known: bool) -> (usize, Vec<String>) {
-    let Ok(text) = std::fs::read_to_string(FRESH) else {
-        panic!("{FRESH} is absent: run tools/sverif/fresh_points.py");
+fn fixture_tuples(tag: &str) -> std::collections::HashSet<(String, Vec<u64>)> {
+    let mut tuples = std::collections::HashSet::new();
+    for folder in ["tests/fixtures", "tests/data"] {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|ext| ext != "tsv")
+                || path.file_stem().unwrap().to_str().unwrap().contains("_f32") != (tag == "f32")
+            {
+                continue;
+            }
+            for line in std::fs::read_to_string(path).unwrap().lines() {
+                if line.starts_with('#') || line.starts_with("function") {
+                    continue;
+                }
+                let c: Vec<_> = line.split('\t').collect();
+                if !c[0].starts_with("normal_") {
+                    continue;
+                }
+                let bits = c[2]
+                    .split_whitespace()
+                    .map(|v| {
+                        if tag == "f32" {
+                            u64::from(v.parse::<f32>().unwrap().to_bits())
+                        } else {
+                            v.parse::<f64>().unwrap().to_bits()
+                        }
+                    })
+                    .collect();
+                tuples.insert((c[0].to_owned(), bits));
+            }
+        }
+    }
+    tuples
+}
+
+fn check_row<T: Float + core::str::FromStr>(c: &[&str], eps: f64) -> (f64, f64) {
+    let line = c.join("\t");
+    let args: Vec<T> = c[2]
+        .split_whitespace()
+        .map(|s| s.parse().ok().unwrap())
+        .collect();
+    let number = |i: usize| c[i].parse::<f64>().unwrap();
+    let (o, residual, scale, k, secondary, x) = (
+        number(3),
+        number(4),
+        number(5),
+        number(6),
+        number(7),
+        number(8),
+    );
+    let expected_k = if c[1].contains("quantile") {
+        64.0
+    } else {
+        32.0
     };
-    let (mut n, mut bad) = (0, Vec::new());
+    assert_eq!(k, expected_k);
+    assert!(scale.is_finite() && scale >= o.abs());
+    let bound = k * eps * scale;
+    let y = eval(c[1], &args).unwrap().to_f64();
+    let error = ((y - o) - residual).abs();
+    assert!(
+        y.is_finite() && error <= bound,
+        "{line}: y={y:e}, error={error:e}, bound={bound:e}"
+    );
+    assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
+    assert!((secondary - o).abs() <= f64::EPSILON * scale);
+    assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
+    assert!((y - x).abs() <= bound + number(10));
+    (error, bound)
+}
+
+fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> usize {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let fixtures = fixture_tuples(tag);
+    let mut emitted = std::collections::HashSet::new();
+    let mut summary = std::collections::BTreeMap::<String, (usize, f64, f64)>::new();
+    let mut n = 0;
     for line in text
         .lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
+<<<<<<< HEAD
         if c[0] != tag || c[1].starts_with("pc_") {
+=======
+        assert_eq!(c.len(), 14);
+        if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
+>>>>>>> origin/dev-001
             continue;
         }
-        let is_known = KNOWN.contains(&(c[0], c[1], c[2]));
-        if is_known != known {
-            continue;
-        }
-        let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
-        let o: f64 = c[3].parse().unwrap();
-        let y = eval(c[1], &args).unwrap().to_f64();
-        if (y - o).abs() > 256.0 * eps * o.abs() {
-            bad.push(format!("{line}: got {y:e}"));
-        }
+        let bits: Vec<u64> = c[2]
+            .split_whitespace()
+            .map(|v| {
+                if tag == "f32" {
+                    u64::from(v.parse::<f32>().unwrap().to_bits())
+                } else {
+                    v.parse::<f64>().unwrap().to_bits()
+                }
+            })
+            .collect();
+        let key = (c[1].to_owned(), bits);
+        assert!(!fixtures.contains(&key), "fixture tuple reused: {line}");
+        assert!(emitted.insert(key), "duplicate tuple: {line}");
+        assert_eq!(c[11], "true");
+        let encoded = c[2]
+            .split_whitespace()
+            .map(|v| {
+                if tag == "f32" {
+                    format!("{:08x}", v.parse::<f32>().unwrap().to_bits())
+                } else {
+                    format!("{:016x}", v.parse::<f64>().unwrap().to_bits())
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(c[12], encoded);
+        let (error, bound) = check_row::<T>(&c, eps);
+        let item = summary.entry(c[1].to_owned()).or_default();
+        item.0 += 1;
+        item.1 = item.1.max(error);
+        item.2 = item.2.max(error / bound);
         n += 1;
     }
-    (n, bad)
+    for (name, (count, error, ratio)) in &summary {
+        println!(
+            "{tag} {name}: rows={count}, max_actual_error={error:e}, max_error/bound={ratio:e}"
+        );
+    }
+    if !f3_only {
+        assert_eq!(summary.len(), 5);
+    }
+    n
 }
 
 #[test]
 fn d2_fresh_points_f64() {
-    let (n, bad) = replay::<f64>("f64", f64::EPSILON, false);
-    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+    assert!(replay::<f64>("f64", f64::EPSILON, false) >= 36);
 }
 
 #[test]
 fn d2_fresh_points_f32() {
-    let (n, bad) = replay::<f32>("f32", f64::from(f32::EPSILON), false);
-    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+    assert!(replay::<f32>("f32", f64::from(f32::EPSILON), false) >= 34);
 }
 
-/// F3: six stored decimal-input references fail this replay's relative bound.
-/// Exact binary-input oracle checks do not reproduce a library accuracy defect.
+/// F3: exact binary references and unchanged spec bounds disprove the former accuracy diagnosis.
 #[test]
-#[ignore = "F3 open: decimal-input references and non-spec bound; see docs/sverif/report.md"]
 fn d2_known_upper_quantile_near_half_f64() {
-    let (n, bad) = replay::<f64>("f64", f64::EPSILON, true);
-    assert!(n == KNOWN.len() && bad.is_empty(), "{bad:?}");
+    assert_eq!(replay::<f64>("f64", f64::EPSILON, true), 6);
 }
 
 #[test]
@@ -144,7 +238,12 @@ fn d4_normal_properties() {
     for (c, h) in [(0.3_f64, 0.7), (-1.0, 2.5), (4.0, 0.01)] {
         let a = normal_centred(c, h).unwrap();
         let b = normal_interval(c - h, c + h).unwrap();
-        assert!((a - b).abs() <= 1e-11 * a.max(b), "{c} {h} {a:e} {b:e}");
+        // Both APIs' 32 eps condition bounds; phi <= 1/2 bounds derivative terms.
+        let scale = a.max(b) + c.abs() + h;
+        assert!(
+            (a - b).abs() <= 64.0 * f64::EPSILON * scale,
+            "{c} {h} {a:e} {b:e}"
+        );
         assert!((0.0..=1.0).contains(&a));
     }
 }
@@ -165,6 +264,7 @@ fn d4_orientation_scale_bounds_major_axis() {
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
+<<<<<<< HEAD
 use ricemath_conjunction::alfano::{
     pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds,
     pc_small_radius_scaled,
@@ -358,4 +458,191 @@ fn d3_pc_foster_bounded_convergence_search() {
         }
     }
     assert_eq!(limits, 4);
+=======
+fn parse<T: core::str::FromStr>(s: &str) -> T {
+    s.parse().ok().unwrap()
+}
+
+fn named_error<T: Float>(value: Result<T, Error>, expected: &str) {
+    match value {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, expected),
+        other => panic!("expected InvalidInput {expected}, got {other:?}"),
+    }
+}
+
+fn invalid_inputs<T: Float + core::str::FromStr>() {
+    let inf = parse::<T>("inf");
+    let neg_inf = -inf;
+    let neg_zero = -T::ZERO;
+    for bad in [
+        T::NAN,
+        neg_inf,
+        inf,
+        -T::ONE,
+        neg_zero,
+        T::ZERO,
+        T::ONE,
+        T::TWO,
+    ] {
+        named_error(normal_upper_quantile(bad), "q");
+        named_error(normal_quantile(bad), "p");
+    }
+    named_error(normal_upper_tail(T::NAN), "x");
+    for c in [T::NAN, inf, neg_inf] {
+        named_error(normal_centred(c, -T::ONE), "centre");
+    }
+    for h in [T::NAN, inf, neg_inf, -T::ONE] {
+        named_error(normal_centred(T::ZERO, h), "half");
+    }
+}
+
+/// Given all ordered/unordered endpoints, check errors before limits, in argument order.
+fn endpoints<T: Float + core::str::FromStr>() {
+    let inf = parse::<T>("inf");
+    let neg_inf = -inf;
+    let neg_zero = -T::ZERO;
+    let endpoints = [
+        neg_inf,
+        -T::MAX,
+        -T::ONE,
+        neg_zero,
+        T::ZERO,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::MIN_POSITIVE,
+        T::ONE,
+        T::MAX,
+        inf,
+        T::NAN,
+    ];
+    let mut previous_tail = 1.0;
+    for lo in endpoints {
+        if !lo.is_nan() {
+            let tail = normal_upper_tail(lo).unwrap().to_f64();
+            assert!(tail <= previous_tail);
+            previous_tail = tail;
+        }
+        for hi in endpoints {
+            let result = normal_interval(lo, hi);
+            if lo.is_nan() {
+                named_error(result, "lo");
+            } else if hi.is_nan() || hi < lo {
+                named_error(result, "hi");
+            } else {
+                let y = result.unwrap().to_f64();
+                assert!((0.0..=1.0).contains(&y));
+                if lo.to_f64().to_bits() == hi.to_f64().to_bits()
+                    || (lo.abs() <= T::ZERO && hi.abs() <= T::ZERO)
+                {
+                    assert_eq!(y.to_bits(), 0);
+                }
+                if lo < -T::ONE
+                    && hi > T::ONE
+                    && (!lo.is_finite() || lo <= -T::MAX)
+                    && (!hi.is_finite() || hi >= T::MAX)
+                {
+                    assert_eq!(y.to_bits(), 1.0_f64.to_bits());
+                }
+            }
+        }
+    }
+    invalid_inputs::<T>();
+    for z in [neg_zero, T::ZERO] {
+        assert_eq!(
+            normal_upper_tail(z).unwrap().to_f64().to_bits(),
+            0.5_f64.to_bits()
+        );
+        assert_eq!(normal_centred(T::MAX, z).unwrap().to_f64().to_bits(), 0);
+    }
+    assert_eq!(normal_upper_tail(inf).unwrap().to_f64().to_bits(), 0);
+    assert_eq!(
+        normal_upper_tail(neg_inf).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(neg_inf, T::ZERO)
+            .unwrap()
+            .to_f64()
+            .to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_interval(T::ZERO, inf).unwrap().to_f64().to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_centred(T::ZERO, T::MAX).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+}
+
+#[test]
+fn d3_normal_endpoints_both_types() {
+    endpoints::<f32>();
+    endpoints::<f64>();
+}
+
+/// Given branch neighbors, use propagation of the inverse and tail spec bounds for round trips.
+fn roundtrips<T: Float + core::str::FromStr>(probabilities: &[T]) {
+    let eps = T::EPSILON.to_f64();
+    let mut previous = f64::INFINITY;
+    for &q in probabilities {
+        let upper = normal_upper_quantile(q).unwrap();
+        let lower = normal_quantile(q).unwrap();
+        let x = upper.to_f64();
+        assert!(x <= previous);
+        previous = x;
+        assert_eq!(x.to_bits(), (-lower.to_f64()).to_bits());
+        let p = q.to_f64();
+        let density = libm::exp(-x * x / 2.0) / libm::sqrt(2.0 * core::f64::consts::PI);
+        // Inverse: 64 eps (|x|+p/phi(x)); tail: 32 eps (p+|x|phi(x)).
+        let bound = (64.0 + 32.0) * eps * (p + x.abs() * density);
+        let a = normal_upper_tail(upper).unwrap().to_f64();
+        let b = normal_interval(parse::<T>("-inf"), lower).unwrap().to_f64();
+        assert!(
+            (a - p).abs() <= bound && (b - p).abs() <= bound,
+            "{p} {x} {bound}"
+        );
+    }
+    for (c, h) in [
+        (T::HALF, T::ONE / T::from(4)),
+        (T::from(3), T::ONE / T::from(8)),
+    ] {
+        let y = normal_centred(c, h).unwrap().to_f64();
+        let z = normal_interval(c - h, c + h).unwrap().to_f64();
+        let mirror = normal_centred(-c, h).unwrap().to_f64();
+        assert_eq!(y.to_bits(), mirror.to_bits());
+        // Sum the two mass spec bounds; scale bounded by |O|+|c|phi(lo)+|c|phi(hi)
+        // +h(phi(lo)+phi(hi)), with phi <= 1/sqrt(2*pi) < 1/2.
+        let scale = y.abs() + (c.abs() + h).to_f64();
+        assert!((y - z).abs() <= 64.0 * eps * scale);
+    }
+}
+
+#[test]
+fn d4_normal_branch_neighbors_both_types() {
+    roundtrips::<f64>(&[
+        0.0173,
+        f64::from_bits(0.25_f64.to_bits() - 1),
+        0.25,
+        f64::from_bits(0.25_f64.to_bits() + 1),
+        f64::from_bits(0.5_f64.to_bits() - 1),
+        f64::from_bits(0.5_f64.to_bits() + 1),
+        f64::from_bits(0.75_f64.to_bits() - 1),
+        0.75,
+        f64::from_bits(0.75_f64.to_bits() + 1),
+        0.9871,
+    ]);
+    roundtrips::<f32>(&[
+        0.0173,
+        f32::from_bits(0.25_f32.to_bits() - 1),
+        0.25,
+        f32::from_bits(0.25_f32.to_bits() + 1),
+        f32::from_bits(0.5_f32.to_bits() - 1),
+        f32::from_bits(0.5_f32.to_bits() + 1),
+        f32::from_bits(0.75_f32.to_bits() - 1),
+        0.75,
+        f32::from_bits(0.75_f32.to_bits() + 1),
+        0.9871,
+    ]);
+>>>>>>> origin/dev-001
 }
