@@ -21,3 +21,6 @@ The rerun passed prerequisite checks, Clippy, lint self-tests, and C/JavaScript/
 Rust, no_std, C, and Go checks passed again in the corrected-environment run. Continuing toward the Perl and Wine sections that the earlier environment failures prevented.
 Using /usr/bin/find resolved the Perl source-path failure: syntax, POD, perlcritic and perltidy all pass. Perl runtime tests are running; WebAssembly bit replay and 147 Python tests passed again.
 All 9074 Perl tests passed. MATLAB generation/style/lint/C checks passed, and the Octave fixture replay reports zero differences so far.
+The gate is still running the Octave section; completed package and replay checks are green. Waiting for the remaining Excel and XLL integration steps.
+The full Octave replay checked 5065 lines with zero differences. Excel metadata, TypeScript, ESLint, formatting and manifest checks passed; Node custom-function integration tests are running.
+Gate stopped at Excel add-in build-layout test: its child process returned null after about 10 seconds; the other 18 Excel tests passed, including the bit replay. Investigating the timeout with a focused rerun; no Excel source edits are allowed.
