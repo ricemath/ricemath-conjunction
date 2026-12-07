@@ -2,8 +2,13 @@
 
 ## Status
 
-`python/pyrmconjunction` is the Python package. Platform wheels named `pyrmconjunction`
-hold the C library of `capi/` in `pyrmconjunction/_lib/`. It exposes all 30 C calculations in f64 and f32.
+`python/pyrmconjunction` is the Python package. It exposes all 30 C calculations in f64 and f32.
+The wheel uses the compiled pyo3 module `pyrmconjunction._native_pyo3` (built from `python/pyo3` by
+maturin, abi3 for CPython 3.11 or later). The wheel also holds the ctypes layer (`_native.py`,
+`_functions.py`, `_errors.py`). `import pyrmconjunction` imports the pyo3 module when it is present;
+else it uses the ctypes layer over the C library of `capi/` (see Setup). The public names, signatures,
+result dataclasses and error class names are the same on both routes; `pyrmconjunction._compiled` is
+the pyo3 module in use, or `None` on the ctypes route.
 Its runtime uses only the Python standard library; pytest and ruff are development tools.
 
 ## Install
@@ -16,20 +21,23 @@ pip install pyrmconjunction
 import pyrmconjunction
 ```
 
-A wheel is `py3-none-<platform>`: one wheel per platform for every Python 3.10 or later.
-`.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
-musllinux), macOS x86_64 and arm64, and Windows AMD64, and runs the replay test on each.
-To build a wheel from the checkout (it runs `cargo build --release` for the C library):
+A wheel is `cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
+(manylinux), macOS x86_64 and arm64, and Windows AMD64, and runs the replay test on each.
+It has no publish step. To build a wheel from the checkout:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cd python && maturin build --release --locked --out ../target/wheels
 ```
 
-## Why ctypes
+The gate builds this wheel, installs it in a fresh virtual environment, checks that
+`pyrmconjunction._native_pyo3` is the module in use, and runs the fixture replay through it.
 
-The package calls the existing C ABI with `ctypes.CDLL`, so Python uses the same
-Rust core and libm operations as C. It does not reimplement numerical methods and
-needs no compiled Python extension or third-party runtime dependency.
+## Why pyo3, and the ctypes fallback
+
+The pyo3 module calls the Rust core directly, with less call overhead than ctypes. The ctypes layer
+calls the existing C ABI with `ctypes.CDLL`. Both use the same Rust core and libm operations as C;
+neither reimplements a numerical method, and neither has a third-party runtime dependency.
 See [the C API](c-api.md) for input checks, status encoding and ABI details.
 
 ## Setup
