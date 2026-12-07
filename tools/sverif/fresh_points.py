@@ -132,15 +132,8 @@ def extension_cases() -> list[tuple[str, list[float]]]:
     for offset in (0.37, 1.23, -0.81):
         s1 = [17.3, -2.7 + offset, 4.1, 0.31, 2.13, -0.47]
         s2 = [19.1, offset, 3.2, -0.27, 1.71, 0.63]
-        for name in EXTENSION_NAMES[:6]:
-            args = s1.copy()
-            if name.startswith("cov_"):
-                args += c1
-            elif name in EXTENSION_NAMES[3:6]:
-                args += s2
-                if name == "encounter_plane_rtn":
-                    args += c1 + c2
-            out.append((name, args))
+        tails = [[], c1, c1, s2, s2, s2+c1+c2]
+        out.extend((name,s1+tail) for name,tail in zip(EXTENSION_NAMES[:6], tails, strict=True))
         # Distinct, defined near-collinear frame in both caller types.
         out.append(("rtn_frame", [1.0, 0.0, 0.0, 1.0, 2.0 ** -20, offset * 2.0 ** -20]))
     for p, v, axes in (
@@ -175,21 +168,14 @@ def extension_inputs() -> set[tuple[float, ...]]:
                         seen.add(values)
     return seen
 
-def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
-    """Independent O/S/X defining relations, with every result component returned."""
-    sqrt = np.sqrt if route == "X" else mp.sqrt
-    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-        return sum(x*y for x, y in zip(a, b, strict=True))
-    if name in EXTENSION_NAMES[:3]:
-        return list(RTN.evaluate(*args, name=name, route=route).values())
-    if name in EXTENSION_NAMES[3:6] and route != "S":
-        dtype = np.float64 if route == "X" else None
-        return list(ENCOUNTER.evaluate(*args, name=name, dtype=dtype).values())
-    def frame(values: OracleReal) -> OracleReal:
-        values = RTN.evaluate(*values, name="rtn_frame", route=route).values()
-        return np.array(list(values)).reshape(3, 3)
+def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+    """Scalar defining inner product."""
+    return sum(x*y for x, y in zip(a, b, strict=True))
+
+def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
+    """Quadratic O, closest-point half-chord S, NumPy polynomial roots X."""
     a = np.array(args)
-    if name.startswith("ellipsoid_"):
+    sqrt = np.sqrt if route == "X" else mp.sqrt
         p, q = a[:3]/a[6:], a[3:6]/a[6:]
         aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
         if route == "X":
@@ -202,6 +188,21 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
             root = sqrt(bb*bb-aa*cc)
             roots = [(-bb-root)/aa, (-bb+root)/aa]
         return [roots[1]-roots[0]] if name.endswith("duration") else roots
+
+def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
+    """Independent O/S/X defining relations, with every result component returned."""
+    sqrt = np.sqrt if route == "X" else mp.sqrt
+    if name in EXTENSION_NAMES[:3]:
+        return list(RTN.evaluate(*args, name=name, route=route).values())
+    if name in EXTENSION_NAMES[3:6] and route != "S":
+        dtype = np.float64 if route == "X" else None
+        return list(ENCOUNTER.evaluate(*args, name=name, dtype=dtype).values())
+    def frame(values: OracleReal) -> OracleReal:
+        values = RTN.evaluate(*values, name="rtn_frame", route=route).values()
+        return np.array(list(values)).reshape(3, 3)
+    if name.startswith("ellipsoid_"):
+        return ellipsoid_value(name,args,route)
+    a = np.array(args)
     def cov(values: OracleReal) -> OracleReal:
         xx, xy, xz, yy, yz, zz = values
         return np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
