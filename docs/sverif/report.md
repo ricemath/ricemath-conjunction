@@ -2,7 +2,7 @@
 
 Base: db41acdf7af51db46e69ceff1482415b3acd53e3. Date: 2026-12-06.
 All 105 prior statement IDs are retained. A partial check remains SKIPPED when any required proof is missing; passing fixture or wrapper tests are not fresh independent mathematical verification.
-The default isolated Python import still fails (ModuleNotFoundError: mpmath). The supplied oracle environment runs mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 with `-I`; no installation or network was used.
+The default isolated Python import still fails (ModuleNotFoundError: mpmath). The prior recheck used mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1. The current supplied environment has mpmath 1.4.1 and NumPy (version recorded in the generated extension header), but no SciPy; the new extension X route uses NumPy only. No installation or network was used.
 
 | ID | Result | Evidence |
 |---|---|---|
@@ -154,7 +154,11 @@ Property bounds use 256 eps times covariance trace for round trips (two congruen
 
 F5 (OPEN, grade B, newly demonstrated contract mismatch): `d3_ellipsoid_tangent_repeated_root_bits` calls roots at dr=[-2,1,0], dv=[1,0,0], axes=[1,1,1]. The f64 result is [2, 2.0000000000000004], although the documented tangency contract says the times coincide. The exact-root assertion is ignored with this finding; the active edge test still checks both roots within 4 eps and zero duration. No library fix is authorized in this tests-only task. There are no new ignores other than this reproduced witness.
 
-Validation results for this revision are recorded below after the full gate completes.
+- Generated 294 extension component rows (147 per type), covering all eight APIs and every output component. Generator reruns produce identical data.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 10 passed, 3 ignored, 0 failed in 0.01 s. The three new active tests and missing-row regression each run below one minute.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif d3_ellipsoid_tangent_repeated_root_bits -- --ignored`: 1 failed in 0.00 s, confirming F5.
+- Focused clippy with `-D warnings` and Python ruff pass. Early gate runs caught and prompted fixes for helper size and Python formatting; no lint exception was added.
+- Full gate result: pending final run.
 
 ## Grades and limits
 
