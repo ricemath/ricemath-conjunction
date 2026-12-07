@@ -7,3 +7,4 @@ Focused C replay: 5 tests pass in 0.20 s. Node replay initially lacked build art
 Replaced every D5 placeholder with a concrete assertion inventory or specific remaining gap. Preserved NoConvergence/pending-task SKIPPED status and distinction between native bit agreement and stored independent O/X references; gate is building and linting.
 Gate passed Rust fmt/clippy, C/JS/Python lint, workspace tests and no_std host tests; now advancing through cross-builds and binding checks. D5 inventory retains precise gaps instead of claiming complete independent verification.
 Historical mechanical criteria confirmed again: each named commit pair changes only matlab/tests/test_pkg.m. Current changes remain tests/report/required worker notes only; Go gate lint is running.
+Go formatting, staticcheck and golangci-lint pass with zero issues; gate now runs Go race tests. No product or shared fixture changes were needed.
