@@ -5,11 +5,18 @@
 //! classes, fields and status kinds, and maps each core [`Error`] to the class that the ctypes layer
 //! raises for the same C status.
 
-use pyo3::exceptions::{PyArithmeticError, PyException, PyRuntimeError, PyValueError};
+use pyo3::IntoPyObjectExt;
+use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::{
+    PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError,
+};
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
-use pyo3::types::{PyDict, PyTuple, PyType};
-use ricemath_conjunction::Error;
+use pyo3::types::{PyDict, PyFloat, PyTuple, PyType};
+use ricemath_conjunction::{
+    Approach, Cov3, Encounter, Error, Frame, PcMax, Principal2, State, alfano, approach, chan,
+    encounter, foster, gauss2, normal, screen, square,
+};
 use ricemath_conjunction_capi::{
     RM_CONJUNCTION_INVALID_INPUT, RM_CONJUNCTION_NO_CONVERGENCE, RM_CONJUNCTION_NO_VALUE,
     RM_CONJUNCTION_NULL_POINTER, RM_CONJUNCTION_OK, RM_CONJUNCTION_PANIC,
@@ -245,6 +252,352 @@ fn raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str>
     }
 }
 
+/// A float type of the core functions: `f64` for the plain form, `f32` for the `_f32` form.
+trait Real: Copy + Send {
+    /// The value stored as a C `double` or `float`, as ctypes stores it.
+    fn from_f64(x: f64) -> Self;
+    /// The value as a Python float.
+    fn to_f64(self) -> f64;
+}
+
+impl Real for f64 {
+    fn from_f64(x: f64) -> Self {
+        x
+    }
+    fn to_f64(self) -> f64 {
+        self
+    }
+}
+
+impl Real for f32 {
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "ctypes stores a Python float in a C float with the same narrowing cast"
+    )]
+    fn from_f64(x: f64) -> Self {
+        x as Self
+    }
+    fn to_f64(self) -> f64 {
+        f64::from(self)
+    }
+}
+
+/// A scalar input: `float(obj)`, as the ctypes layer converts it.
+fn value(obj: &Bound<'_, PyAny>) -> PyResult<f64> {
+    obj.py().get_type::<PyFloat>().call1((obj,))?.extract()
+}
+
+/// The items of a struct input as the ctypes layer takes them: `dataclasses.astuple(obj)` for a
+/// dataclass instance, else `tuple(obj)`.
+fn items<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>> {
+    let py = obj.py();
+    let dataclasses = py.import("dataclasses")?;
+    let is_instance = dataclasses.call_method1("is_dataclass", (obj,))?.is_truthy()?
+        && !obj.is_instance_of::<PyType>();
+    let tuple = if is_instance {
+        dataclasses.call_method1("astuple", (obj,))?
+    } else {
+        py.get_type::<PyTuple>().call1((obj,))?
+    };
+    Ok(tuple.cast_into::<PyTuple>()?)
+}
+
+/// The values of a one-dimensional buffer of C doubles or floats, or `None` if `obj` is no such
+/// buffer. A buffer may be non-contiguous; `to_vec` copies it in index order.
+fn buffer(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
+    let py = obj.py();
+    if let Some(b) = PyBuffer::<f64>::get(obj).ok().filter(|b| b.dimensions() == 1) {
+        return b.to_vec(py).map(Some);
+    }
+    if let Some(b) = PyBuffer::<f32>::get(obj).ok().filter(|b| b.dimensions() == 1) {
+        return Ok(Some(b.to_vec(py)?.into_iter().map(f64::from).collect()));
+    }
+    Ok(None)
+}
+
+/// A struct input of `N` scalar fields: too many items raise `TypeError`, missing items are 0, as
+/// a ctypes struct does. Buffers of C doubles or floats are read through the buffer protocol.
+fn flat<const N: usize>(obj: &Bound<'_, PyAny>) -> PyResult<[f64; N]> {
+    let values = match buffer(obj)? {
+        Some(v) => v,
+        None => {
+            let items = items(obj)?;
+            if items.len() > N {
+                return Err(PyTypeError::new_err("too many initializers"));
+            }
+            items
+                .iter()
+                .map(|x| x.extract::<f64>())
+                .collect::<PyResult<Vec<f64>>>()?
+        }
+    };
+    if values.len() > N {
+        return Err(PyTypeError::new_err("too many initializers"));
+    }
+    let mut out = [0.0; N];
+    for (slot, x) in out.iter_mut().zip(values) {
+        *slot = x;
+    }
+    Ok(out)
+}
+
+/// A state input: two tuples of at most three numbers, as a ctypes state struct takes them.
+fn state(obj: &Bound<'_, PyAny>) -> PyResult<[[f64; 3]; 2]> {
+    let items = items(obj)?;
+    if items.len() > 2 {
+        return Err(PyTypeError::new_err("too many initializers"));
+    }
+    let mut out = [[0.0; 3]; 2];
+    for (slot, item) in out.iter_mut().zip(items.iter()) {
+        let Ok(vector) = item.cast::<PyTuple>() else {
+            let name = item.get_type().name()?;
+            return Err(PyTypeError::new_err(format!(
+                "expected a tuple of 3 numbers, got {name}"
+            )));
+        };
+        if vector.len() > 3 {
+            return Err(PyRuntimeError::new_err("(array of 3) IndexError: invalid index"));
+        }
+        for (s, x) in slot.iter_mut().zip(vector.iter()) {
+            *s = x
+                .extract::<f64>()
+                .map_err(|e| PyRuntimeError::new_err(format!("(array of 3) {e}")))?;
+        }
+    }
+    Ok(out)
+}
+
+/// Convert a Python input to a core input of one float type.
+trait Input: Sized + Send {
+    /// Read `obj` as the ctypes layer reads it.
+    fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self>;
+}
+
+/// Convert a core result to a Python value: a float, or a tuple equal to `dataclasses.astuple` of
+/// the ctypes result.
+trait Output {
+    /// The Rust form of the Python value.
+    type Out;
+    /// Convert the result.
+    fn out(self) -> Self::Out;
+}
+
+/// Three values as a tuple of Python floats.
+fn t3<T: Real>(a: [T; 3]) -> (f64, f64, f64) {
+    let [x, y, z] = a.map(Real::to_f64);
+    (x, y, z)
+}
+
+/// Convert an array of `f64` to the float type `T`.
+fn cast<T: Real, const N: usize>(a: [f64; N]) -> [T; N] {
+    a.map(T::from_f64)
+}
+
+/// The `Input` and `Output` conversions of one float type.
+macro_rules! conversions {
+    ($t:ty) => {
+        impl Input for $t {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                value(obj).map(<$t>::from_f64)
+            }
+        }
+        impl Input for State<$t> {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                let [r, v] = state(obj)?;
+                Ok(Self {
+                    r: cast(r),
+                    v: cast(v),
+                })
+            }
+        }
+        impl Input for Cov3<$t> {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                let [xx, xy, xz, yy, yz, zz] = cast(flat::<6>(obj)?);
+                Ok(Self {
+                    xx,
+                    xy,
+                    xz,
+                    yy,
+                    yz,
+                    zz,
+                })
+            }
+        }
+        impl Input for Encounter<$t> {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                let [xm, zm, sxx, sxz, szz] = cast(flat::<5>(obj)?);
+                Ok(Self {
+                    xm,
+                    zm,
+                    sxx,
+                    sxz,
+                    szz,
+                })
+            }
+        }
+        impl Input for [$t; 3] {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                Ok(cast(flat::<3>(obj)?))
+            }
+        }
+        impl Output for $t {
+            type Out = f64;
+            fn out(self) -> f64 {
+                self.to_f64()
+            }
+        }
+        impl Output for [$t; 2] {
+            type Out = (f64, f64);
+            fn out(self) -> (f64, f64) {
+                let [lo, hi] = self.map(Real::to_f64);
+                (lo, hi)
+            }
+        }
+        impl Output for [$t; 3] {
+            type Out = (f64, f64, f64);
+            fn out(self) -> (f64, f64, f64) {
+                t3(self)
+            }
+        }
+        impl Output for State<$t> {
+            type Out = ((f64, f64, f64), (f64, f64, f64));
+            fn out(self) -> Self::Out {
+                (t3(self.r), t3(self.v))
+            }
+        }
+        impl Output for Frame<$t> {
+            type Out = ((f64, f64, f64), (f64, f64, f64), (f64, f64, f64));
+            fn out(self) -> Self::Out {
+                (t3(self.x), t3(self.y), t3(self.z))
+            }
+        }
+        impl Output for Approach<$t> {
+            type Out = (f64, f64, f64);
+            fn out(self) -> Self::Out {
+                t3([self.t, self.miss, self.speed])
+            }
+        }
+        impl Output for Principal2<$t> {
+            type Out = (f64, f64, f64);
+            fn out(self) -> Self::Out {
+                t3([self.var_major, self.var_minor, self.angle])
+            }
+        }
+        impl Output for PcMax<$t> {
+            type Out = (f64, f64);
+            fn out(self) -> Self::Out {
+                [self.pc, self.k].out()
+            }
+        }
+        impl Output for Cov3<$t> {
+            type Out = (f64, f64, f64, f64, f64, f64);
+            fn out(self) -> Self::Out {
+                let (xx, xy, xz) = t3([self.xx, self.xy, self.xz]);
+                let (yy, yz, zz) = t3([self.yy, self.yz, self.zz]);
+                (xx, xy, xz, yy, yz, zz)
+            }
+        }
+        impl Output for Encounter<$t> {
+            type Out = (f64, f64, f64, f64, f64);
+            fn out(self) -> Self::Out {
+                let (xm, zm, sxx) = t3([self.xm, self.zm, self.sxx]);
+                (xm, zm, sxx, self.sxz.to_f64(), self.szz.to_f64())
+            }
+        }
+    };
+}
+
+conversions!(f64);
+conversions!(f32);
+
+/// One Python function: read the inputs, run the core function without the GIL, map an error to
+/// the class the ctypes layer raises for the same C status.
+macro_rules! function {
+    ($name:ident, $t:ty, $module:ident :: $core:ident, $($arg:ident),+) => {
+        #[doc = concat!("`", stringify!($module), "::", stringify!($core), "` for `", stringify!($t), "`, as the ctypes function `", stringify!($name), "`.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(py: Python<'_>, $($arg: &Bound<'_, PyAny>),+) -> PyResult<Py<PyAny>> {
+            $(let $arg = Input::read($arg)?;)+
+            match py.detach(|| $module::$core::<$t>($($arg),+)) {
+                Ok(result) => result.out().into_py_any(py),
+                Err(e) => Err(core_error(py, &e, &[$(stringify!($arg),)+ "out"])?),
+            }
+        }
+    };
+}
+
+/// Every public function, grouped by source module: the f64 and the f32 form of each, and the
+/// function that adds them all to the module.
+macro_rules! functions {
+    ($($module:ident { $($wide:ident, $narrow:ident ($($arg:ident),+);)+ })+) => {
+        $($(
+            function!($wide, f64, $module::$wide, $($arg),+);
+            function!($narrow, f32, $module::$wide, $($arg),+);
+        )+)+
+
+        /// Add every public function to the module.
+        fn add_functions(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $($(
+                m.add_function(wrap_pyfunction!($wide, m)?)?;
+                m.add_function(wrap_pyfunction!($narrow, m)?)?;
+            )+)+
+            Ok(())
+        }
+    };
+}
+
+functions! {
+    approach {
+        closest_approach, closest_approach_f32 (s1, s2);
+        encounter_frame, encounter_frame_f32 (s1, s2);
+        rtn_frame, rtn_frame_f32 (s);
+        cov_rtn_to_inertial, cov_rtn_to_inertial_f32 (s, c);
+        cov_inertial_to_rtn, cov_inertial_to_rtn_f32 (s, c);
+        encounter_plane_rtn, encounter_plane_rtn_f32 (s1, s2, c1_rtn, c2_rtn);
+        relative_state_rtn, relative_state_rtn_f32 (s1, s2);
+        miss_vector_rtn, miss_vector_rtn_f32 (s1, s2);
+    }
+    encounter {
+        encounter_plane, encounter_plane_f32 (s1, s2, c1, c2);
+    }
+    gauss2 {
+        principal_2d, principal_2d_f32 (sxx, sxy, syy);
+        mahalanobis_2d, mahalanobis_2d_f32 (e);
+        pc_small_radius, pc_small_radius_f32 (e, r);
+    }
+    normal {
+        normal_interval, normal_interval_f32 (lo, hi);
+        normal_centred, normal_centred_f32 (centre, half);
+        normal_upper_tail, normal_upper_tail_f32 (x);
+        normal_upper_quantile, normal_upper_quantile_f32 (q);
+        normal_quantile, normal_quantile_f32 (p);
+    }
+    foster {
+        pc_foster, pc_foster_f32 (e, r);
+    }
+    chan {
+        pc_chan, pc_chan_f32 (e, r);
+    }
+    square {
+        pc_equal_area_square, pc_equal_area_square_f32 (e, r);
+    }
+    alfano {
+        pc_max_small_radius, pc_max_small_radius_f32 (e, r);
+        pc_orientation_bounds, pc_orientation_bounds_f32 (e, r);
+        pc_max_major_axis, pc_max_major_axis_f32 (e, r);
+        pc_max_orientation_scale, pc_max_orientation_scale_f32 (e, r);
+        pc_small_radius_scaled, pc_small_radius_scaled_f32 (e, r, k);
+        pc_dilution_scales, pc_dilution_scales_f32 (e, r, threshold);
+    }
+    screen {
+        apsis_gap, apsis_gap_f32 (a1, e1, a2, e2);
+        encounter_duration, encounter_duration_f32 (miss, speed, d);
+        ellipsoid_entry_exit, ellipsoid_entry_exit_f32 (dr, dv, axes);
+        ellipsoid_duration, ellipsoid_duration_f32 (dr, dv, axes);
+    }
+}
+
 /// The module `pyrmconjunction._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
@@ -257,5 +610,5 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_example, m)?)?;
-    Ok(())
+    add_functions(m)
 }
