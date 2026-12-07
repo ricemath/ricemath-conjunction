@@ -270,7 +270,10 @@ fn pc_replay<T: Float + core::str::FromStr>(text: &str, tag: &str, eps: f64) {
             let axes = ricemath_conjunction::principal_2d(e.sxx, e.sxz, e.szz).unwrap();
             let ratio = T::TWO * axes.var_major.sqrt() / (e.xm.hypot(e.zm) * T::E.sqrt());
             let observed = y / major.pc.to_f64();
-            assert!((observed-ratio.to_f64()).abs() <= 64.0*eps*ratio.to_f64(), "fresh shape ratio: {line}");
+            assert!(
+                (observed - ratio.to_f64()).abs() <= 64.0 * eps * ratio.to_f64(),
+                "fresh shape ratio: {line}"
+            );
         }
         let bound = k * eps * scale;
         assert!(
