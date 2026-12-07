@@ -47,14 +47,21 @@ INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.000000
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1)]
 
 
-def fixture_inputs() -> set[str]:
+def fixture_inputs() -> set[str | tuple[float, ...]]:
     """Input texts of every fixture and data row: a fresh point must not equal one."""
-    seen: set[str] = set()
+    seen: set[str | tuple[float, ...]] = set()
     folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
     for path in [p for folder in folders for p in folder.glob("*.tsv")]:
         for line in path.read_text().splitlines():
             if not line.startswith("#"):
                 seen.update(line.split("\t")[:4])
+                for cell in line.split("\t"):
+                    try:
+                        values = tuple(float(v) for v in cell.split("|")[0].split())
+                    except ValueError:
+                        continue
+                    if len(values) >= 6:
+                        seen.add(values)
     return seen
 
 
@@ -151,23 +158,6 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 RTN = importlib.import_module("gen_rtn")
 ENCOUNTER = importlib.import_module("gen_encounter_rtn")
 
-def extension_inputs() -> set[tuple[float, ...]]:
-    """Compare full numeric tuples, including packed ellipsoid reference cells."""
-    seen = set()
-    for folder in (ROOT / "tests/fixtures", ROOT / "tests/data"):
-        for path in folder.glob("*.tsv"):
-            for line in path.read_text().splitlines():
-                if line.startswith("#"):
-                    continue
-                for cell in line.split("\t"):
-                    try:
-                        values = tuple(float(v) for v in cell.split("|")[0].split())
-                    except ValueError:
-                        continue
-                    if len(values) >= 6:
-                        seen.add(values)
-    return seen
-
 def dot(a: OracleReal, b: OracleReal) -> OracleReal:
     """Scalar defining inner product."""
     return sum(x*y for x, y in zip(a, b, strict=True))
@@ -176,18 +166,18 @@ def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     """Quadratic O, closest-point half-chord S, NumPy polynomial roots X."""
     a = np.array(args)
     sqrt = np.sqrt if route == "X" else mp.sqrt
-        p, q = a[:3]/a[6:], a[3:6]/a[6:]
-        aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
-        if route == "X":
-            roots = sorted(np.roots([aa, 2*bb, cc]))
-        elif route == "S":
-            centre = -bb/aa
-            half = sqrt((1-dot(p+centre*q, p+centre*q))/aa)
-            roots = [centre-half, centre+half]
-        else:
-            root = sqrt(bb*bb-aa*cc)
-            roots = [(-bb-root)/aa, (-bb+root)/aa]
-        return [roots[1]-roots[0]] if name.endswith("duration") else roots
+    p, q = a[:3]/a[6:], a[3:6]/a[6:]
+    aa, bb, cc = dot(q, q), dot(p, q), dot(p, p)-1
+    if route == "X":
+        roots = sorted(np.roots([aa, 2*bb, cc]))
+    elif route == "S":
+        centre = -bb/aa
+        half = sqrt((1-dot(p+centre*q, p+centre*q))/aa)
+        roots = [centre-half, centre+half]
+    else:
+        root = sqrt(bb*bb-aa*cc)
+        roots = [(-bb-root)/aa, (-bb+root)/aa]
+    return [roots[1]-roots[0]] if name.endswith("duration") else roots
 
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Independent O/S/X defining relations, with every result component returned."""
@@ -232,7 +222,7 @@ def extension_lines() -> list[str]:
          "and >=4*X-error/(eps64*scale); ellipsoid 32"),
         "# extension columns: type function args component O S X scale k",
     ]
-    existing = extension_inputs()
+    existing = fixture_inputs()
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in extension_cases():
             texts = [repr(float(dtype(v))) for v in raw]
@@ -245,17 +235,12 @@ def extension_lines() -> list[str]:
             o = extension_value(name, a, "O")
             s = extension_value(name, a, "S")
             x = extension_value(name, [float(t) for t in texts], "X")
-            scales = [abs(v) for v in o]
-            for i, value in enumerate(a):
-                if not value:
-                    continue
-                h = abs(value) * mp.mpf(2)**-65
-                plus, minus = a.copy(), a.copy()
-                plus[i], minus[i] = value+h, value-h
-                hi = extension_value(name, plus, "O")
-                lo = extension_value(name, minus, "O")
-                for j, (up, down) in enumerate(zip(hi, lo, strict=True)):
-                    scales[j] += abs(value*(up-down)/(2*h))
+            scales = []
+            for j, value in enumerate(o):
+                def component(*values: OracleReal, j: int = j) -> OracleReal:
+                    return extension_value(name, list(values), "O")[j]
+                scales.append(abs(value) + sum(abs(v*mp.diff(component, a, tuple(
+                    int(i == k) for k in range(len(a))))) for i, v in enumerate(a) if v))
             for j, (ov, sv, xv, scale) in enumerate(zip(o, s, x, scales, strict=True)):
                 k = 32 if name.startswith("ellipsoid_") else 64
                 if name in EXTENSION_NAMES[3:6]:
