@@ -174,3 +174,5 @@ For principal deviations s1>=s2>0 and miss distance rho, orientation-and-scale v
 Independent S evidence uses eigsy and numerical stationary points of log density, beside closed O and numpy X. Generated F4 f64 rows give both.pc approximately 0.0002299246507321515, major.pc approximately 0.0007581633246407919, ratio approximately 0.3032653298563; the ordinary correlated case has the opposite ordering. Full 60-digit O/S values and both k fields remain in the TSV.
 
 Generate with the oracle Python: `-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only` (preserves normal rows). Validation uses `nice -n 10 cargo test --offline --locked -j 2 --test sverif`, also with `--no-default-features`, and the unchanged `tools/gate.sh`. No library, dependency, seed fixture, oracle-source or spec changes. F3 remains ignored.
+
+Budget repair validation: the unchanged full gate exits 0 with last line `GATE GREEN`; final focused std/no_std runs each pass 10 tests with F3/F4 ignored. Final clippy, rustfmt, ruff, pyright, vulture and refurb pass. Duplicate replay and repeated report prose were removed; all 168 Pc rows and the failing F4 assertion remain.
