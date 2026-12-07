@@ -17,63 +17,99 @@ fn eval<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-/// Rows that miss the route tolerance. Each has an ignored test below and a line in the report.
-const KNOWN: [(&str, &str, &str); 6] = [
-    ("f64", "normal_upper_quantile", "0.4999999"),
-    ("f64", "normal_upper_quantile", "0.5000001"),
-    ("f64", "normal_upper_quantile", "0.999999997"),
-    ("f64", "normal_quantile", "0.4999999"),
-    ("f64", "normal_quantile", "0.5000001"),
-    ("f64", "normal_quantile", "0.999999997"),
-];
+/// The six former F3 rows are assertions, never exclusions.
+const F3_ARGS: [&str; 3] = ["0.4999999", "0.5000001", "0.999999997"];
 
-fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, known: bool) -> (usize, Vec<String>) {
-    let Ok(text) = std::fs::read_to_string(FRESH) else {
-        panic!("{FRESH} is absent: run tools/sverif/fresh_points.py");
-    };
-    let (mut n, mut bad) = (0, Vec::new());
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
-    {
+fn fixture_tuples(tag: &str) -> std::collections::HashSet<(String, Vec<u64>)> {
+    let mut tuples = std::collections::HashSet::new();
+    for folder in ["tests/fixtures", "tests/data"] {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.extension().is_none_or(|ext| ext != "tsv")
+                || path.file_stem().unwrap().to_str().unwrap().contains("_f32") != (tag == "f32")
+            {
+                continue;
+            }
+            for line in std::fs::read_to_string(path).unwrap().lines() {
+                if line.starts_with('#') || line.starts_with("function") {
+                    continue;
+                }
+                let c: Vec<_> = line.split('\t').collect();
+                if !c[0].starts_with("normal_") { continue; }
+                let bits = c[2].split_whitespace().map(|v| {
+                    if tag == "f32" { u64::from(v.parse::<f32>().unwrap().to_bits()) }
+                    else { v.parse::<f64>().unwrap().to_bits() }
+                }).collect();
+                tuples.insert((c[0].to_owned(), bits));
+            }
+        }
+    }
+    tuples
+}
+
+fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> usize {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let fixtures = fixture_tuples(tag);
+    let mut emitted = std::collections::HashSet::new();
+    let mut summary = std::collections::BTreeMap::<String, (usize, f64, f64)>::new();
+    let mut n = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("type")) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag {
+        assert_eq!(c.len(), 14);
+        if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
             continue;
         }
-        let is_known = KNOWN.contains(&(c[0], c[1], c[2]));
-        if is_known != known {
-            continue;
-        }
-        let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
-        let o: f64 = c[3].parse().unwrap();
+        let args: Vec<T> = c[2].split_whitespace().map(|s| s.parse().ok().unwrap()).collect();
+        let bits: Vec<u64> = c[2].split_whitespace().map(|v| {
+            if tag == "f32" { u64::from(v.parse::<f32>().unwrap().to_bits()) }
+            else { v.parse::<f64>().unwrap().to_bits() }
+        }).collect();
+        let key = (c[1].to_owned(), bits);
+        assert!(!fixtures.contains(&key), "fixture tuple reused: {line}");
+        assert!(emitted.insert(key), "duplicate tuple: {line}");
+        assert_eq!(c[11], "true");
+        assert_eq!(c[12].split_whitespace().count(), args.len());
+        let number = |i: usize| c[i].parse::<f64>().unwrap();
+        let (o, residual, scale, k, secondary, x) =
+            (number(3), number(4), number(5), number(6), number(7), number(8));
+        let expected_k = if c[1].contains("quantile") { 64.0 } else { 32.0 };
+        assert_eq!(k, expected_k);
+        assert!(scale.is_finite() && scale >= o.abs());
+        let bound = k * eps * scale;
         let y = eval(c[1], &args).unwrap().to_f64();
-        if (y - o).abs() > 256.0 * eps * o.abs() {
-            bad.push(format!("{line}: got {y:e}"));
-        }
+        let error = ((y - o) - residual).abs();
+        assert!(y.is_finite() && error <= bound, "{line}: y={y:e}, error={error:e}, bound={bound:e}");
+        assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
+        assert!((secondary - o).abs() <= f64::EPSILON * scale);
+        assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
+        assert!((y-x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
+        let item = summary.entry(c[1].to_owned()).or_default();
+        item.0 += 1;
+        item.1 = item.1.max(error);
+        item.2 = item.2.max(error / bound);
         n += 1;
     }
-    (n, bad)
+    for (name, (count, error, ratio)) in &summary {
+        println!("{tag} {name}: rows={count}, max_actual_error={error:e}, max_error/bound={ratio:e}");
+    }
+    if !f3_only { assert_eq!(summary.len(), 5); }
+    n
 }
 
 #[test]
 fn d2_fresh_points_f64() {
-    let (n, bad) = replay::<f64>("f64", f64::EPSILON, false);
-    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+    assert!(replay::<f64>("f64", f64::EPSILON, false) >= 36);
 }
 
 #[test]
 fn d2_fresh_points_f32() {
-    let (n, bad) = replay::<f32>("f32", f64::from(f32::EPSILON), false);
-    assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+    assert!(replay::<f32>("f32", f64::from(f32::EPSILON), false) >= 34);
 }
 
-/// F3: six stored decimal-input references fail this replay's relative bound.
-/// Exact binary-input oracle checks do not reproduce a library accuracy defect.
+/// F3: exact binary references and unchanged spec bounds disprove the former accuracy diagnosis.
 #[test]
-#[ignore = "F3 open: decimal-input references and non-spec bound; see docs/sverif/report.md"]
 fn d2_known_upper_quantile_near_half_f64() {
-    let (n, bad) = replay::<f64>("f64", f64::EPSILON, true);
-    assert!(n == KNOWN.len() && bad.is_empty(), "{bad:?}");
+    assert_eq!(replay::<f64>("f64", f64::EPSILON, true), 6);
 }
 
 #[test]
