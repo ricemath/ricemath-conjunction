@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/conjunction",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "JavaScript wrapper of the conjunction WebAssembly module",
   "main": "conjunction.js",
@@ -11,6 +10,26 @@
       "types": "./conjunction.d.ts",
       "default": "./conjunction.js"
     }
+  },
+  "files": [
+    "conjunction.js",
+    "conjunction.d.ts",
+    "conjunction.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-conjunction-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
