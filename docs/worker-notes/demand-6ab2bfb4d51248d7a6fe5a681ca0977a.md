@@ -7,3 +7,4 @@ Focused tests found the merged report's SVERIF grade footer above appended Pc se
 Focused sverif rerun passes: 16 passed, one existing F4 ignore. Integrity checks confirm 105 unique statement IDs and no conflict markers. Gate has passed Rust std/no_std, lint, documentation and C smoke stages; binding checks continue.
 Full gate remains healthy: Go build, formatting and static analysis passed; race-detector tests are running. Report resolution is complete and awaits final gate results.
 Go race tests, benchmarks and cross builds passed. The gate has reached WebAssembly validation; no additional report changes were required.
+WebAssembly replay, 148 Python tests, 9074 Perl tests, MATLAB/Octave replay and all 19 Excel tests passed. XLL cross build passed; its lint and replay checks are the remaining gate stages.
