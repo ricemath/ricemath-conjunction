@@ -1,5 +1,5 @@
 # generator: tools/sverif/fresh_points.py 2; date 2026-12-06; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 60 digits
-# inputs: exact binary f32/f64, independently rounded before O/S/X; bits are big-endian IEEE hex
+# inputs: exact binary f32/f64 rounded before O/S/X; bits: big-endian IEEE hex
 # scale=|O|+sum |a_i dO/da_i|; k=32 mass/tail, 64 inverse; bound=k*eps*scale
 # oracle_residual=O-f64(O); replay records actual errors including this residual
 # freshness: full function/binary tuple absent from same-type fixtures/data

@@ -55,6 +55,42 @@ fn fixture_tuples(tag: &str) -> std::collections::HashSet<(String, Vec<u64>)> {
     tuples
 }
 
+fn check_row<T: Float + core::str::FromStr>(c: &[&str], eps: f64) -> (f64, f64) {
+    let line = c.join("\t");
+    let args: Vec<T> = c[2]
+        .split_whitespace()
+        .map(|s| s.parse().ok().unwrap())
+        .collect();
+    let number = |i: usize| c[i].parse::<f64>().unwrap();
+    let (o, residual, scale, k, secondary, x) = (
+        number(3),
+        number(4),
+        number(5),
+        number(6),
+        number(7),
+        number(8),
+    );
+    let expected_k = if c[1].contains("quantile") {
+        64.0
+    } else {
+        32.0
+    };
+    assert_eq!(k, expected_k);
+    assert!(scale.is_finite() && scale >= o.abs());
+    let bound = k * eps * scale;
+    let y = eval(c[1], &args).unwrap().to_f64();
+    let error = ((y - o) - residual).abs();
+    assert!(
+        y.is_finite() && error <= bound,
+        "{line}: y={y:e}, error={error:e}, bound={bound:e}"
+    );
+    assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
+    assert!((secondary - o).abs() <= f64::EPSILON * scale);
+    assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
+    assert!((y - x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
+    (error, bound)
+}
+
 fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> usize {
     let text = std::fs::read_to_string(FRESH).unwrap();
     let fixtures = fixture_tuples(tag);
@@ -70,10 +106,6 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         if c[0] != tag || (f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2]))) {
             continue;
         }
-        let args: Vec<T> = c[2]
-            .split_whitespace()
-            .map(|s| s.parse().ok().unwrap())
-            .collect();
         let bits: Vec<u64> = c[2]
             .split_whitespace()
             .map(|v| {
@@ -100,33 +132,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
             .collect::<Vec<_>>()
             .join(" ");
         assert_eq!(c[12], encoded);
-        let number = |i: usize| c[i].parse::<f64>().unwrap();
-        let (o, residual, scale, k, secondary, x) = (
-            number(3),
-            number(4),
-            number(5),
-            number(6),
-            number(7),
-            number(8),
-        );
-        let expected_k = if c[1].contains("quantile") {
-            64.0
-        } else {
-            32.0
-        };
-        assert_eq!(k, expected_k);
-        assert!(scale.is_finite() && scale >= o.abs());
-        let bound = k * eps * scale;
-        let y = eval(c[1], &args).unwrap().to_f64();
-        let error = ((y - o) - residual).abs();
-        assert!(
-            y.is_finite() && error <= bound,
-            "{line}: y={y:e}, error={error:e}, bound={bound:e}"
-        );
-        assert!(number(9) <= 1e-50 * scale, "S disagrees: {line}");
-        assert!((secondary - o).abs() <= f64::EPSILON * scale);
-        assert!(number(10) <= 1e-6 * scale, "X disagrees: {line}");
-        assert!((y - x).abs() <= bound + number(10) + f64::EPSILON * o.abs());
+        let (error, bound) = check_row::<T>(&c, eps);
         let item = summary.entry(c[1].to_owned()).or_default();
         item.0 += 1;
         item.1 = item.1.max(error);
@@ -228,7 +234,12 @@ fn d4_normal_properties() {
     for (c, h) in [(0.3_f64, 0.7), (-1.0, 2.5), (4.0, 0.01)] {
         let a = normal_centred(c, h).unwrap();
         let b = normal_interval(c - h, c + h).unwrap();
-        assert!((a - b).abs() <= 1e-11 * a.max(b), "{c} {h} {a:e} {b:e}");
+        // Both APIs' 32 eps condition bounds; phi <= 1/2 bounds derivative terms.
+        let scale = a.max(b) + c.abs() + h;
+        assert!(
+            (a - b).abs() <= 64.0 * f64::EPSILON * scale,
+            "{c} {h} {a:e} {b:e}"
+        );
         assert!((0.0..=1.0).contains(&a));
     }
 }
@@ -260,6 +271,32 @@ fn named_error<T: Float>(value: Result<T, Error>, expected: &str) {
     }
 }
 
+fn invalid_inputs<T: Float + core::str::FromStr>() {
+    let inf = parse::<T>("inf");
+    let neg_inf = -inf;
+    let neg_zero = -T::ZERO;
+    for bad in [
+        T::NAN,
+        neg_inf,
+        inf,
+        -T::ONE,
+        neg_zero,
+        T::ZERO,
+        T::ONE,
+        T::TWO,
+    ] {
+        named_error(normal_upper_quantile(bad), "q");
+        named_error(normal_quantile(bad), "p");
+    }
+    named_error(normal_upper_tail(T::NAN), "x");
+    for c in [T::NAN, inf, neg_inf] {
+        named_error(normal_centred(c, -T::ONE), "centre");
+    }
+    for h in [T::NAN, inf, neg_inf, -T::ONE] {
+        named_error(normal_centred(T::ZERO, h), "half");
+    }
+}
+
 /// Given all ordered/unordered endpoints, check errors before limits, in argument order.
 fn endpoints<T: Float + core::str::FromStr>() {
     let inf = parse::<T>("inf");
@@ -271,6 +308,7 @@ fn endpoints<T: Float + core::str::FromStr>() {
         -T::ONE,
         neg_zero,
         T::ZERO,
+        T::MIN_POSITIVE * T::EPSILON,
         T::MIN_POSITIVE,
         T::ONE,
         T::MAX,
@@ -302,26 +340,7 @@ fn endpoints<T: Float + core::str::FromStr>() {
             }
         }
     }
-    for bad in [
-        T::NAN,
-        neg_inf,
-        inf,
-        -T::ONE,
-        neg_zero,
-        T::ZERO,
-        T::ONE,
-        T::TWO,
-    ] {
-        named_error(normal_upper_quantile(bad), "q");
-        named_error(normal_quantile(bad), "p");
-    }
-    named_error(normal_upper_tail(T::NAN), "x");
-    for c in [T::NAN, inf, neg_inf] {
-        named_error(normal_centred(c, -T::ONE), "centre");
-    }
-    for h in [T::NAN, inf, neg_inf, -T::ONE] {
-        named_error(normal_centred(T::ZERO, h), "half");
-    }
+    invalid_inputs::<T>();
     for z in [neg_zero, T::ZERO] {
         assert_eq!(
             normal_upper_tail(z).unwrap().to_f64().to_bits(),

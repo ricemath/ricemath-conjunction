@@ -123,7 +123,7 @@ def main() -> None:
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
         f"numpy {np.__version__}; scipy {scipy.__version__}; 60 digits"),
-        "# inputs: exact binary f32/f64, independently rounded before O/S/X; bits are big-endian IEEE hex",
+        "# inputs: exact binary f32/f64 rounded before O/S/X; bits: big-endian IEEE hex",
         "# scale=|O|+sum |a_i dO/da_i|; k=32 mass/tail, 64 inverse; bound=k*eps*scale",
         "# oracle_residual=O-f64(O); replay records actual errors including this residual",
         "# freshness: full function/binary tuple absent from same-type fixtures/data",
@@ -144,11 +144,12 @@ def main() -> None:
             assert abs(o-s) <= mp.mpf("1e-50")*scale, (name, values, o, s)
             assert abs(o-x) <= mp.mpf("1e-6")*scale, (name, values, o, x)
             k = 64 if "quantile" in name else 32
+            encoded = " ".join(struct.pack(">f" if tag == "f32" else ">d", v).hex()
+                               for v in values)
             fields = [tag, name, " ".join(repr(v) for v in values), mp.nstr(o, 60),
                       mp.nstr(o-mp.mpf(float(o)), 60), mp.nstr(scale, 60), str(k),
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
-                      mp.nstr(abs(o-x), 17), "true", " ".join(struct.pack(">f" if tag == "f32" else ">d", v).hex()
-                                        for v in values), case]
+                      mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
 
