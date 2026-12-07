@@ -263,4 +263,8 @@ The combined generator retains 112 exact-input normal rows and 168 Pc rows. All 
 
 The combined `tests/sverif.rs` passes 13 tests in each of std and no_std modes; the existing F4 universal-order assertion remains ignored. All 105 statement IDs are retained and F3 stays closed. Formatting, clippy, Python lint, fixture MANIFEST and lint-standard checks pass. The unchanged full gate exits 0 and ends `GATE GREEN` with process-local system find and writable `/tmp` staging. The refreshed X rows are also checked by the final focused std/no_std replay.
 
-SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
+## Recheck 3
+
+Base commit b8b0079. Given the head, when `cargo test --offline --test sverif -- --include-ignored` runs, then 19 tests pass and 4 fail, the same four ignored tests as before. F4 stays OPEN: `d4_orientation_scale_bounds_major_axis` fails with both.pc 0.00022992465073215152 and major.pc 0.0007581633246407919. F5 stays OPEN: `d3_ellipsoid_tangent_repeated_root_bits` gives bits 4611686018427387904 and 4611686018427387905. The tests `d2_geometry_fresh_points_f64` and `d2_geometry_fresh_points_f32` stay ignored: tests/sverif/generated/fresh_points.tsv holds 0 geometry rows (the --pc-only runs keep none, and the full generator was not run in this recheck). F1 stays OPEN for the remaining APIs. No finding is closed in this recheck. No statement changes from SKIPPED: `python3 -I -c 'import mpmath'` fails here, and the oracle Python could not be run in this session, so no new reference was made. No line of src/ is changed. Follow-ups are in docs/sverif/followups.md (four rows, SVERIF-FIX-R3-1 to R3-4).
+
+SVERIF: B 2026-12-06 b8b0079
