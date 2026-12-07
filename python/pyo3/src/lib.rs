@@ -193,7 +193,7 @@ pub fn core_error(py: Python<'_>, e: &Error, params: &[&str]) -> PyResult<PyErr>
     status_error(py, error_code(e, params), field, reason)
 }
 
-/// The fixed core errors of `_raise_core_example`, with the C parameter names to locate inputs.
+/// The fixed core errors of `raise_core_example`, with the C parameter names to locate inputs.
 const EXAMPLES: [(&str, Error, &[&str]); 4] = [
     (
         "invalid_input",
@@ -229,7 +229,7 @@ const EXAMPLES: [(&str, Error, &[&str]); 4] = [
 
 /// Raise the exception of a full C status with its field name and reason.
 #[pyfunction]
-#[pyo3(name = "_raise_status")]
+#[pyo3(name = "raise_status")]
 fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyResult<()> {
     Err(status_error(py, status, field, reason)?)
 }
@@ -237,7 +237,7 @@ fn raise_status(py: Python<'_>, status: i32, field: &str, reason: &str) -> PyRes
 /// Raise the exception of one fixed core error; return the names of the examples if `which` is
 /// not one of them.
 #[pyfunction]
-#[pyo3(name = "_raise_core_example")]
+#[pyo3(name = "raise_core_example")]
 fn raise_core_example(py: Python<'_>, which: &str) -> PyResult<Vec<&'static str>> {
     match EXAMPLES.iter().find(|(name, _, _)| *name == which) {
         Some((_, e, params)) => Err(core_error(py, e, params)?),
