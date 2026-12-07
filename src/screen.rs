@@ -171,6 +171,9 @@ fn ellipsoid_path<T: Float>(
     let magnitude = dot(q, q).sqrt();
     let root = if length > magnitude {
         None
+    } else if magnitude - length <= T::from(4) * T::EPSILON * magnitude {
+        // Owner rule: a gap within 4 ulp of zero is a tangent; the double root is exact.
+        Some(T::ZERO)
     } else {
         Some(value(((magnitude - length) * (magnitude + length)).sqrt())?)
     };
