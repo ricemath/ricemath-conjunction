@@ -1,6 +1,1 @@
-# Worker notes: demand-b41efc0cde534ee8990c8dba0efbfe1c
-
-- 2026-12-07T04:51:40Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
-- 2026-12-07T04:52:40Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b41efc0cde534ee8990c8dba0efbfe1c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
-- 2026-12-07T04:53:41Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b41efc0cde534ee8990c8dba0efbfe1c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
-- 2026-12-07T04:54:41Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-b41efc0cde534ee8990c8dba0efbfe1c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
+Ran full fresh_points.py generator (date 2026-12-06); geometry rows present for f32/f64. Removed two ignores in tests/sverif.rs; both tests pass. Updated report.md D2.1/D2.2/D2.9 to yes, D2.4 stays SKIPPED (no encounter_plane rows). Gate: GATE GREEN.
