@@ -827,7 +827,7 @@ fn osx_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<(&'static str, f64)>, E
             let names = ["xm", "zm", "sxx", "sxz", "szz"];
             names
                 .into_iter()
-                .zip(encounter_parts(p).map(|v| v.to_f64()))
+                .zip(encounter_parts(p).map(Float::to_f64))
                 .collect()
         }
         "pc_small_radius" => one(pc_small_radius(e(a), a[5])?),
