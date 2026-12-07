@@ -153,9 +153,7 @@ def extension_cases() -> list[tuple[str, list[float]]]:
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 RTN = importlib.import_module("gen_rtn")
 ENCOUNTER = importlib.import_module("gen_encounter_rtn")
-def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-    """Scalar defining inner product."""
-    return sum(x*y for x, y in zip(a, b, strict=True))
+dot = RTN.gen.fm.dot
 def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Quadratic O, closest-point half-chord S, NumPy polynomial roots X."""
     a = np.array(args)
