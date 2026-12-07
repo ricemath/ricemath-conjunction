@@ -387,6 +387,10 @@ static void rtn_and_ellipsoid_exports(void)
     rm_conjunction_pair pair = {0, 0};
     double value = 0;
     CHECK(sizeof(rm_conjunction_vec3) == 24);
+    CHECK(offsetof(rm_conjunction_vec3, y) == sizeof(double));
+    CHECK(offsetof(rm_conjunction_vec3, z) == 2 * sizeof(double));
+    CHECK(sizeof(rm_conjunction_pair) == 2 * sizeof(double));
+    CHECK(offsetof(rm_conjunction_pair, hi) == sizeof(double));
     CHECK(rm_conjunction_ellipsoid_entry_exit(&dr, &dv, &axes, &pair, NULL) == 0); RANGE(pair.lo, 7.9, 8.1); RANGE(pair.hi, 11.9, 12.1);
     CHECK(rm_conjunction_ellipsoid_duration(&dr, &dv, &axes, &value, NULL) == 0); RANGE(value, 3.9, 4.1);
     CHECK(rm_conjunction_encounter_plane_rtn(&s1, &s2, &identity, &identity, &plane, NULL) == 0);
@@ -410,6 +414,10 @@ static void rtn_and_ellipsoid_exports_f32(void)
     rm_conjunction_pair_f32 pair = {0, 0};
     float value = 0;
     CHECK(sizeof(rm_conjunction_vec3_f32) == 12);
+    CHECK(offsetof(rm_conjunction_vec3_f32, y) == sizeof(float));
+    CHECK(offsetof(rm_conjunction_vec3_f32, z) == 2 * sizeof(float));
+    CHECK(sizeof(rm_conjunction_pair_f32) == 2 * sizeof(float));
+    CHECK(offsetof(rm_conjunction_pair_f32, hi) == sizeof(float));
     CHECK(rm_conjunction_ellipsoid_entry_exit_f32(&dr, &dv, &axes, &pair, NULL) == 0); RANGE(pair.lo, 7.9, 8.1); RANGE(pair.hi, 11.9, 12.1);
     CHECK(rm_conjunction_ellipsoid_duration_f32(&dr, &dv, &axes, &value, NULL) == 0); RANGE(value, 3.9, 4.1);
     CHECK(rm_conjunction_encounter_plane_rtn_f32(&s1, &s2, &identity, &identity, &plane, NULL) == 0);
