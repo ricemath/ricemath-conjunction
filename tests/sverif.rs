@@ -362,11 +362,11 @@ fn extension_edges<T: Float>() {
     for v in rel.v {
         assert_eq!(v.to_f64().to_bits(), 0.0_f64.to_bits());
     }
-    let near = State {
+    let near_state = State {
         r: s.r,
         v: [T::ONE, T::EPSILON, T::ZERO],
     };
-    let f = rtn_frame(near).unwrap();
+    let f = rtn_frame(near_state).unwrap();
     assert_eq!(f.z[2].to_f64().to_bits(), 1.0_f64.to_bits());
     no_value(rtn_frame(State { v: s.r, ..s }));
     // This angular separation survives f64 but rounds away in f32 (D3.19 subset).
@@ -468,10 +468,12 @@ fn extension_properties<T: Float>() {
         // Each rotation uses two matrix products; inverse residual is bounded by
         // 256 eps times the input trace (positive definite, modest condition).
         let trace = c.xx + c.yy + c.zz;
-        for (forward, backward) in [
+        type Rotate<T> = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
+        let rotations: [(Rotate<T>, Rotate<T>); 2] = [
             (cov_rtn_to_inertial::<T>, cov_inertial_to_rtn::<T>),
             (cov_inertial_to_rtn::<T>, cov_rtn_to_inertial::<T>),
-        ] {
+        ];
+        for (forward, backward) in rotations {
             let rotated = forward(s1, c).unwrap();
             let restored = backward(s1, rotated).unwrap();
             let bound = 256.0 * T::EPSILON.to_f64() * trace.to_f64();
