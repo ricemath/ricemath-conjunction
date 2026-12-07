@@ -154,33 +154,11 @@ def extension_cases() -> list[tuple[str, list[float]]]:
     return out
 
 
-def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-    """Scalar defining inner product."""
-    return sum(x*y for x, y in zip(a, b, strict=True))
-
-
-def extension_frame(state: list[OracleReal], route: str) -> OracleReal:
-    """Cross-product O/X, independent Gram-Schmidt S; exact arithmetic for O/S."""
-    r, v = np.array(state[:3]), np.array(state[3:6])
-    sqrt = np.sqrt if route == "X" else mp.sqrt
-    def unit(a: OracleReal) -> OracleReal:
-        return a / sqrt(dot(a, a))
-    x = unit(r)
-    if route == "S":
-        y = unit(v-dot(v, x)*x)
-        z = np.cross(x, y)
-    else:
-        z = unit(np.cross(r, v))
-        y = np.cross(z, x)
-    return np.array([x, y, z])
-
-
-def extension_congruence(f: OracleReal, c: OracleReal, route: str) -> OracleReal:
-    """O scalar defining sums; S/X independent matrix products."""
-    if route != "O":
-        return f @ c @ f.T
-    return np.array([[sum(f[i, a]*c[a, b]*f[j, b] for a in range(3) for b in range(3))
-                      for j in range(len(f))] for i in range(len(f))])
+# Reuse the independent RTN oracle, never the Rust implementation.
+RTN_SPEC = importlib.util.spec_from_file_location("gen_rtn", ROOT / "tools/oracle/gen_rtn.py")
+assert RTN_SPEC is not None and RTN_SPEC.loader is not None
+RTN = importlib.util.module_from_spec(RTN_SPEC)
+RTN_SPEC.loader.exec_module(RTN)
 
 
 def extension_inputs() -> set[tuple[float, ...]]:
@@ -204,6 +182,11 @@ def extension_inputs() -> set[tuple[float, ...]]:
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Independent O/S/X defining relations, with every result component returned."""
     sqrt = np.sqrt if route == "X" else mp.sqrt
+    dot = lambda a, b: sum(x*y for x, y in zip(a, b, strict=True))
+    if name in EXTENSION_NAMES[:3]:
+        return list(RTN.evaluate(*args, name=name, route=route).values())
+    def frame(values: OracleReal) -> OracleReal:
+        return np.array(list(RTN.evaluate(*values, name="rtn_frame", route=route).values())).reshape(3, 3)
     a = np.array(args)
     if name.startswith("ellipsoid_"):
         p, q = a[:3]/a[6:], a[3:6]/a[6:]
@@ -221,21 +204,16 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     def cov(values: OracleReal) -> OracleReal:
         xx, xy, xz, yy, yz, zz = values
         return np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
-    f = extension_frame(args[:6], route)
-    if name == "rtn_frame":
-        return list(f.flat)
-    if name.startswith("cov_"):
-        m = extension_congruence(f.T if name == "cov_rtn_to_inertial" else f, cov(a[6:]), route)
-        return [m[0, 0], m[0, 1], m[0, 2], m[1, 1], m[1, 2], m[2, 2]]
+    f = frame(args[:6])
     dr, dv = a[6:9]-a[:3], a[9:12]-a[3:6]
     if name == "relative_state_rtn":
         return list(f @ dr) + list(f @ dv)
     miss = dr-dot(dr, dv)/dot(dv, dv)*dv
     if name == "miss_vector_rtn":
         return list(f @ miss)
-    g = extension_frame(args[6:12], route)
-    c = (extension_congruence(f.T, cov(a[12:18]), route)
-         + extension_congruence(g.T, cov(a[18:24]), route))
+    g = frame(args[6:12])
+    c = (f.T @ cov(a[12:18]) @ f
+         + g.T @ cov(a[18:24]) @ g)
     y = dv/sqrt(dot(dv, dv))
     z = np.cross(dr, y)
     z = z/sqrt(dot(z, z))
@@ -243,7 +221,8 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     if route == "S":
         x = miss/sqrt(dot(miss, miss))
         z = np.cross(x, y)
-    m = extension_congruence(np.array([x, z]), c, route)
+    plane = np.array([x, z])
+    m = plane @ c @ plane.T
     return [sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
 
 
