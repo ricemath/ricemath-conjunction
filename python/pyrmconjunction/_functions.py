@@ -15,7 +15,7 @@ def _dataclass(kind: str) -> type:
     name = "".join(part.capitalize() for part in kind.split("_"))
     fields = [(n, float if k is None else tuple[float, ...]) for n, k in STRUCTS[kind]]
     cls = dataclasses.make_dataclass(name, fields, frozen=True)
-    cls.__module__ = __package__ or "ricemath_conjunction"
+    cls.__module__ = __package__ or "pyrmconjunction"
     return cls
 
 

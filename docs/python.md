@@ -2,9 +2,28 @@
 
 ## Status
 
-`python/ricemath_conjunction` is a private, unpublished package. There is no wheel
-and nothing to install from PyPI. It exposes all 30 C calculations in f64 and f32.
+`python/pyrmconjunction` is the Python package. Platform wheels named `pyrmconjunction`
+hold the C library of `capi/` in `pyrmconjunction/_lib/`. It exposes all 30 C calculations in f64 and f32.
 Its runtime uses only the Python standard library; pytest and ruff are development tools.
+
+## Install
+
+```sh
+pip install pyrmconjunction
+```
+
+```python
+import pyrmconjunction
+```
+
+A wheel is `py3-none-<platform>`: one wheel per platform for every Python 3.10 or later.
+`.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
+musllinux), macOS x86_64 and arm64, and Windows AMD64, and runs the replay test on each.
+To build a wheel from the checkout (it runs `cargo build --release` for the C library):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Why ctypes
 
@@ -22,8 +41,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release --manifest-path capi/Ca
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the source package importable. At import time it loads
-`target/release/libricemath_conjunction_capi.so` on Linux,
+`PYTHONPATH=python` makes the source package importable. At import time it loads the
+library named by `RICEMATH_CONJUNCTION_LIB`, else `_lib/` next to `_native.py` (installed wheel),
+else `target/release/libricemath_conjunction_capi.so` on Linux,
 `target/release/libricemath_conjunction_capi.dylib` on macOS, or
 `target/release/ricemath_conjunction_capi.dll` on Windows, relative to the checkout.
 To choose another library file, set `RICEMATH_CONJUNCTION_LIB` before importing:
@@ -33,7 +53,7 @@ PYTHONPATH=python RICEMATH_CONJUNCTION_LIB=/absolute/path/libricemath_conjunctio
 ```
 
 The library override chooses the native library; it does not set Python's import path.
-A missing file raises `LibraryNotFoundError` with the requested and default paths.
+A missing file raises `LibraryNotFoundError` with the requested, installed-wheel and checkout paths.
 Build the C library from this checkout so that all required symbols are present.
 
 ## API

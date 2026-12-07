@@ -344,6 +344,34 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
+{
+  mkdir -p target/wheels
+  find target/wheels -maxdepth 1 -name 'pyrmconjunction-*.whl' -delete
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmconjunction-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmconjunction wheel, found ${#WHEELS[@]}"
+  WHEEL="${WHEELS[0]}"
+  case "$(basename "$WHEEL")" in
+    pyrmconjunction-0.1.0-py3-none-any.whl) fail "wheel is not platform specific: $WHEEL" ;;
+    pyrmconjunction-0.1.0-py3-none-*.whl) ;;
+    *) fail "unexpected wheel name: $WHEEL" ;;
+  esac
+  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmconjunction/_lib/libricemath_conjunction_capi.so' \
+    || fail "wheel has no pyrmconjunction/_lib/ C library"
+  [ -x target/wheel-venv/bin/python ] || python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --force-reinstall --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_CONJUNCTION_LIB PYTHONPATH
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  )
+  target/wheel-venv/bin/python -c 'import pathlib, pyrmconjunction; assert "wheel-venv" in pathlib.Path(pyrmconjunction.__file__).as_posix()'
+}
+
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
