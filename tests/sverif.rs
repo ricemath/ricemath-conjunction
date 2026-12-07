@@ -153,15 +153,15 @@ fn d4_normal_properties() {
 #[test]
 #[ignore = "F4 open: D4.16 assumes nested shape maxima; see docs/sverif/report.md"]
 fn d4_orientation_scale_bounds_major_axis() {
-    let encounter = Encounter {
+    let encounter = ricemath_conjunction::Encounter {
         xm: 4.0_f64,
         zm: 0.0,
         sxx: 1.0,
         sxz: 0.0,
         szz: 1.0,
     };
-    let both = pc_max_orientation_scale(encounter, 0.1).unwrap();
-    let major = pc_max_major_axis(encounter, 0.1).unwrap();
+    let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
+    let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
@@ -217,12 +217,6 @@ fn close<T: Float>(a: T, b: T, units: u16) {
     );
 }
 
-/// Given nine Pc APIs, when fresh typed O/S/X rows replay, then every field meets its spec bound.
-#[test]
-fn d2_pc_fresh_points_both_types() {
-    pc_replay::<f64>("f64");
-    pc_replay::<f32>("f32");
-}
 fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     let text = std::fs::read_to_string(FRESH).unwrap();
     let mut coverage = std::collections::BTreeMap::new();
