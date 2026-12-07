@@ -279,13 +279,14 @@ def pc_rows(date: str) -> list[str]:
     sys.path.insert(0, str(ROOT / "tools/oracle"))
     modules = tuple(importlib.import_module(n) for n in
                     ("formulas", "gen_pc_shape", "gen_pc_dilution"))
-    rows = [f"# Pc generator: fresh_points.py 2.0; date {date}; Python {platform.python_version()}; "
+    rows = [(f"# Pc generator: fresh_points.py 2.0; date {date}; "
+             f"Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; "
-            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits",
+            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits"),
             "# Pc columns: type function args O upstream(-) variant scale k S X",
-            "# Pc bound: k eps scale; S agreement <=1e-30 scale; X <=1e-6 scale. "
+            ("# Pc bound: k eps scale; S agreement <=1e-30 scale; X <=1e-6 scale. "
             "Originals: spec k, condition scale. Extensions: |O|, k>=16, "
-            "power of two >=4 times independent typed numpy mirror error."]
+            "power of two >=4 times independent typed numpy mirror error.")]
     seen = fixture_inputs()
     for dtype in (np.float64, np.float32):
         for name in PC_NAMES:

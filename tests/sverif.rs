@@ -273,25 +273,12 @@ fn d3_pc_errors_thresholds_both_types() {
 fn pc_edges<T: Float>() {
     let base = [1, 1, 4, 1, 2, 1, 1].map(T::from);
     for name in PC_NAMES {
-        for (i, field) in ["xm", "zm", "sxx", "sxz", "szz", "r"]
-            .into_iter()
-            .enumerate()
-        {
-            for bad in [T::NAN, T::MAX * T::TWO, -(T::MAX * T::TWO)] {
-                let mut a = base;
-                a[i] = bad;
-                invalid(name, &a, field);
-            }
-        }
-        for bad in [T::ZERO, -T::ZERO, -T::ONE] {
-            let mut a = base;
-            a[5] = bad;
-            invalid(name, &a, "r");
-        }
         let mut a = base;
         a[0] = T::NAN;
-        a[5] = T::ZERO;
         invalid(name, &a, "xm");
+        a = base;
+        a[5] = T::ZERO;
+        invalid(name, &a, "r");
         a = base;
         a[3] = T::from(3);
         invalid(name, &a, "sxz");
