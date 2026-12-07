@@ -4,6 +4,14 @@ mod tests {
     use ricemath_conjunction as corelib;
     use ricemath_conjunction_capi::{self as c, RmConjunctionErrorDetail};
 
+    /// Given the C utility, when reading its version, then it equals the core version.
+    #[test]
+    fn version_matches_core() {
+        // SAFETY: the version utility returns a static NUL-terminated string.
+        let version = unsafe { core::ffi::CStr::from_ptr(c::rm_conjunction_version()) };
+        assert_eq!(version.to_str().unwrap(), corelib::VERSION);
+    }
+
     fn detail(dirty: bool) -> RmConjunctionErrorDetail {
         let n = u8::from(dirty);
         RmConjunctionErrorDetail {
