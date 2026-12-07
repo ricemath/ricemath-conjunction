@@ -73,7 +73,8 @@ def _probe(prefix: str) -> dict[str, typing.Any]:
     """Run the probe in a new interpreter after `prefix`, with the package of this checkout."""
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
     result = subprocess.run(
-        [sys.executable, "-c", prefix + PROBE % (ERRORS,)],
+        [sys.executable, "-"],
+        input=prefix + PROBE % (ERRORS,),
         capture_output=True,
         check=False,
         env=env,
