@@ -1,5 +1,8 @@
 """Independent normal-family SVERIF references, evaluated at exact binary inputs.
 
+Covers the normal family and all nine Pc methods, including scale/dilution/shape.
+Use --pc-only to preserve normal rows and --audit-quantiles for a read-only audit.
+
 Covers the normal family plus RTN/RTN-encounter and ellipsoid extensions.
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
 No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
@@ -10,6 +13,7 @@ Use --audit-quantiles for a read-only exact-input O/X audit.
 import argparse
 import importlib
 import importlib.util
+import math
 import pathlib
 import platform
 import struct
@@ -180,6 +184,17 @@ def cases(dtype: type[np.float32] | type[np.float64]) -> list[tuple[str, list[fl
     return out
 
 
+def pc_fixture_inputs() -> set[str]:
+    """Input texts of every fixture and data row: a fresh point must not equal one."""
+    seen: set[str] = set()
+    folders = [ROOT / "tests" / "fixtures", ROOT / "tests" / "data"]
+    for path in [p for folder in folders for p in folder.glob("*.tsv")]:
+        for line in path.read_text().splitlines():
+            if not line.startswith("#"):
+                seen.update(line.split("\t")[:4])
+    return seen
+
+
 def audit_quantiles() -> None:
     """Print exact binary-input O/X and spec bounds without writing generated data."""
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -211,6 +226,165 @@ def audit_quantiles() -> None:
         message = "No quantile rows to audit"
         raise ValueError(message)
     print(f"# audited {count} quantile rows; O at 60 result digits; k=64")
+
+
+PC_NAMES = ("pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
+            "pc_small_radius_scaled", "pc_dilution_scales", "pc_orientation_bounds",
+            "pc_max_major_axis", "pc_max_orientation_scale")
+PC_CASES = [
+    [1.37, -0.43, 3.7, 0.23, 1.9, 0.17],
+    [0.037, 0.0002, 0.03, 0.0, 0.0003, 0.007],
+    [0.3, 0.31, 1.0, 0.997, 1.0, 0.13],
+    [1.37, -0.43, 3.7, 0.23, 1.9, 0.00037],
+    [1.37, -0.43, 3.7, 0.23, 1.9, 17.0],
+    [4.0, 0.0, 1.0, 0.0, 1.0, 0.1],
+]
+
+
+def pc_disk_x(a: list) -> dict:
+    """Conditional disk quadrature with an explicit tolerance for small probabilities."""
+    integrate = importlib.import_module("scipy.integrate")
+    special = importlib.import_module("scipy.special")
+    xm, zm, xx, xz, zz, r = a
+    sx, conditional = math.sqrt(xx), math.sqrt(zz-xz*xz/xx)
+    def chord(t: float) -> float:
+        x, half = r*math.sin(t), r*math.cos(t)
+        mu = zm + xz/xx*(x-xm)
+        lo, hi = (-half-mu)/conditional, (half-mu)/conditional
+        mass_x = (special.ndtr(-lo)-special.ndtr(-hi) if lo > 0
+                  else special.ndtr(hi)-special.ndtr(lo))
+        return half*math.exp(-((x-xm)/sx)**2/2)/(sx*math.sqrt(2*math.pi))*mass_x
+    points_x = np.linspace(-math.pi/2, math.pi/2, 65)
+    value_x = integrate.quad(chord, -math.pi/2, math.pi/2, points=points_x,
+                             epsabs=1e-290, epsrel=1e-11, limit=300)[0]
+    return {"-": value_x}
+
+def pc_dilution_s(name: str, a: list) -> list:
+    """Eigenbasis density and bracketed log-scale roots, independent of Lambert W."""
+    xm, zm, xx, xz, zz, r, t = a
+    lam, vec = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
+    distance = sum((xm * vec[0, i] + zm * vec[1, i]) ** 2 / lam[i]
+                   for i in range(2))
+    def density(log_k: OracleReal) -> OracleReal:
+        return r * r / (2 * mp.exp(2 * log_k) * mp.sqrt(lam[0] * lam[1])) * mp.exp(
+            -distance / (2 * mp.exp(2 * log_k)))
+    if name == "pc_small_radius_scaled":
+        return [density(mp.log(t))]
+    peak = mp.log(mp.sqrt(distance / 2))
+    # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
+    return [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
+            (peak + lo, peak + hi), solver="bisect", maxsteps=300))
+            for lo, hi in ((-30, 0), (0, 30))]
+
+
+def pc_shape_s(name: str, a: list) -> dict:
+    """Eigenbasis orientation extrema and numerical stationary points."""
+    xm, zm, xx, xz, zz, r = a
+    lam, _ = mp.eigsy(mp.matrix([[xx, xz], [xz, zz]]))
+    s2, s1, rho = mp.sqrt(lam[0]), mp.sqrt(lam[1]), mp.hypot(xm, zm)
+    def density(major: OracleReal, minor: OracleReal) -> OracleReal:
+        return r * r / (2 * major * minor) * mp.exp(-rho * rho / (2 * major * major))
+    if name == "pc_orientation_bounds":
+        return {"min": density(s2, s1), "max": density(s1, s2)}
+    power = 1 if name == "pc_max_major_axis" else 2
+    k = mp.exp(mp.findroot(lambda z: -power + rho * rho / (s1 * s1) * mp.exp(-2*z),
+                           mp.log(rho / s1)))
+    return {"pc": density(k * s1, s2 if power == 1 else k * s2), "k": k}
+
+
+def pc_reference(name: str, a: list, modules: tuple, route: str) -> dict:
+    """Dispatch mathematical routes without calling the implementation under test."""
+    fm, shape, dilution = modules
+    if name == "pc_foster" and route == "X":
+        return pc_disk_x(a)
+    if name in PC_NAMES[:4]:
+        result = getattr(fm, f"{route.lower()}_{name}")(*a)
+        return result if isinstance(result, dict) else {"-": result}
+    if name in PC_NAMES[4:6]:
+        if route == "S":
+            vals = pc_dilution_s(name, a)
+        else:
+            oo, xx = dilution.references([float(v) for v in a],
+                                        scaled=name == "pc_small_radius_scaled")
+            vals = oo if route == "O" else xx
+        keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
+        return dict(zip(keys, vals, strict=True))
+    return {"O": shape.reference, "X": shape.eigh, "S": pc_shape_s}[route](name, a)
+
+
+def pc_bound(name: str, typed: list, result: tuple,
+             *, dtype: type, modules: tuple) -> tuple:
+    """Spec k and condition scale, or extension k from an independent numpy mirror."""
+    field, o = result
+    if name in PC_NAMES[:4]:
+        generator = importlib.import_module("gen_fixtures")
+        fn = next(f for f in generator.build() if f.name == name)
+        values = [mp.mpf(v) for v in typed]
+        result = generator.as_dict(fn.fields, fn.o(*values))
+        return generator.scales(fn, values, result)[field], fn.k
+    _, shape, dilution = modules
+    if name in PC_NAMES[4:6]:
+        mirror = dilution.mirror(typed, dtype, scaled=name == "pc_small_radius_scaled")
+        mirror_value = mirror[0 if field in ("-", "low") else 1]
+    else:
+        mirror_value = shape.reference(name, typed, dtype)[field]
+    eps = mp.mpf(float(np.finfo(dtype).eps))
+    units = abs(mp.mpf(float(mirror_value)) - o) / (eps * abs(o))
+    k = 16
+    while k < 4 * units:
+        k *= 2
+    assert k <= (2**12 if dtype == np.float32 else 2**30)
+    return abs(o), k
+
+
+def pc_case_rows(name: str, raw: list, dtype: type, modules: tuple) -> list[str]:
+    """Round inputs first, evaluate all routes and serialize each result field."""
+    typed = [float(dtype(v)) for v in raw]
+    if name == "pc_small_radius_scaled":
+        typed.append(float(dtype(0.73)))
+    elif name == "pc_dilution_scales":
+        maximum = modules[0].o_pc_max_small_radius(*[mp.mpf(v) for v in typed])["pc"]
+        typed.append(float(dtype(float(maximum / 3))))
+    a = [mp.mpf(v) for v in typed]
+    text = " ".join(repr(v) for v in typed)
+    results = [pc_reference(name, a if route != "X" else typed, modules, route)
+               for route in ("O", "S", "X")]
+    rows = []
+    for field, o in results[0].items():
+        independent, x = results[1][field], results[2][field]
+        scale, k = pc_bound(name, typed, (field, o), dtype=dtype, modules=modules)
+        assert abs(independent - o) <= mp.mpf("1e-30") * scale, (name, field)
+        assert abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale, (name, field, x, o)
+        tag = "f32" if dtype == np.float32 else "f64"
+        cells = [tag, name, text, mp.nstr(o, 60), "-", field,
+                 mp.nstr(scale, 17), str(k), mp.nstr(independent, 60), repr(float(x))]
+        rows.append("\t".join(cells))
+    return rows
+
+
+def pc_rows(date: str) -> list[str]:
+    """Make per-field Pc rows with spec bounds set without calling the crate."""
+    sys.path.insert(0, str(ROOT / "tools/oracle"))
+    modules = tuple(importlib.import_module(n) for n in
+                    ("formulas", "gen_pc_shape", "gen_pc_dilution"))
+    rows = [(f"# Pc generator: fresh_points.py 2.0; date {date}; "
+             f"Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits"),
+            "# Pc columns: type function args O upstream(-) variant scale k S X",
+            ("# Pc bound: k eps scale; S agreement <=1e-30 scale; X <=1e-6 scale. "
+            "Originals: spec k, condition scale. Extensions: |O|, k>=16, "
+            "power of two >=4 times independent typed numpy mirror error.")]
+    seen = pc_fixture_inputs()
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            for name in PC_NAMES:
+                generated = [line for raw in PC_CASES
+                             for line in pc_case_rows(name, raw, dtype, modules)]
+                assert all(line.split("\t")[2] not in seen for line in generated)
+                rows.extend(generated)
+    return rows
+
 
 EXTENSION_NAMES = (
     "rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn",
@@ -327,12 +501,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date")
     parser.add_argument("--audit-quantiles", action="store_true")
+    parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
     if args.audit_quantiles:
         audit_quantiles()
         return
     if args.date is None:
-        parser.error("--date is required unless --audit-quantiles is used")
+        parser.error("--date is required when generating points")
     lines = [
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -375,7 +551,12 @@ def main() -> None:
             texts = [repr(v) for v in values]
             value = " ".join(geometry_value(name, texts))
             lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
-    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
+    out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    if args.pc_only:
+        lines = [line for line in out.read_text().splitlines()
+                 if "\tpc_" not in line and not line.startswith("# Pc")]
+    lines.extend(pc_rows(args.date))
+    out.write_text("\n".join(lines)+"\n")
 
 
 if __name__ == "__main__":

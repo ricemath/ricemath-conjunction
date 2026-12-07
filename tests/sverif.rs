@@ -266,11 +266,203 @@ fn d4_orientation_scale_bounds_major_axis() {
         sxz: 0.0,
         szz: 1.0,
     };
-    let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
-    let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
+    let both = pc_max_orientation_scale(encounter, 0.1).unwrap();
+    let major = pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
+use ricemath_conjunction::alfano::{
+    pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds,
+    pc_small_radius_scaled,
+};
+use ricemath_conjunction::{pc_chan, pc_equal_area_square, pc_foster, pc_max_small_radius};
+
+const PC_NAMES: [&str; 9] = [
+    "pc_foster",
+    "pc_chan",
+    "pc_equal_area_square",
+    "pc_max_small_radius",
+    "pc_small_radius_scaled",
+    "pc_dilution_scales",
+    "pc_orientation_bounds",
+    "pc_max_major_axis",
+    "pc_max_orientation_scale",
+];
+fn pc_encounter<T: Float>(a: &[T]) -> Encounter<T> {
+    Encounter {
+        xm: a[0],
+        zm: a[1],
+        sxx: a[2],
+        sxz: a[3],
+        szz: a[4],
+    }
+}
+fn pc_fields<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    let e = pc_encounter(a);
+    let r = a[5];
+    let maximum = match name {
+        "pc_foster" => return Ok(vec![pc_foster(e, r)?]),
+        "pc_chan" => return Ok(vec![pc_chan(e, r)?]),
+        "pc_equal_area_square" => return Ok(vec![pc_equal_area_square(e, r)?]),
+        "pc_small_radius_scaled" => return Ok(vec![pc_small_radius_scaled(e, r, a[6])?]),
+        "pc_dilution_scales" => return Ok(pc_dilution_scales(e, r, a[6])?.to_vec()),
+        "pc_orientation_bounds" => return Ok(pc_orientation_bounds(e, r)?.to_vec()),
+        "pc_max_small_radius" => pc_max_small_radius(e, r)?,
+        "pc_max_major_axis" => pc_max_major_axis(e, r)?,
+        "pc_max_orientation_scale" => pc_max_orientation_scale(e, r)?,
+        _ => panic!("unknown Pc function {name}"),
+    };
+    Ok(vec![maximum.pc, maximum.k])
+}
+fn close<T: Float>(a: T, b: T, units: u16) {
+    assert!(
+        (a - b).abs() <= T::from(units) * T::EPSILON * b.abs(),
+        "{a:?} != {b:?}"
+    );
+}
+
+fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let mut coverage = std::collections::BTreeMap::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c[0] != tag || !c[1].starts_with("pc_") {
+            continue;
+        }
+        assert_eq!(c.len(), 10, "{line}");
+        let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
+        let [o, scale, k, independent, x]: [f64; 5] =
+            [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap());
+        let field = usize::from(["k", "high", "max"].contains(&c[5]));
+        let y = pc_fields(c[1], &a).unwrap()[field].to_f64();
+        if c[1] == PC_NAMES[8] && field == 0 {
+            let e = pc_encounter(&a);
+            let s1 = principal_2d(e.sxx, e.sxz, e.szz).unwrap().var_major.sqrt();
+            let expected = T::TWO * s1 / (e.xm.hypot(e.zm) * T::E.sqrt());
+            let major = pc_max_major_axis(e, a[5]).unwrap();
+            close(pc_fields(c[1], &a).unwrap()[0] / major.pc, expected, 64);
+        }
+        let bound = k * T::EPSILON.to_f64() * scale;
+        assert!(y.is_finite() && scale.is_finite() && scale > 0.0 && k >= 16.0);
+        assert!((y - o).abs() <= bound, "O: {line}: {y:e}");
+        assert!((y - independent).abs() <= bound, "S: {line}: {y:e}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");
+        assert!((x - o).abs() <= 1e-6 * scale);
+        if PC_NAMES[..3].contains(&c[1]) {
+            assert!((0.0..=1.0).contains(&y));
+        }
+        *coverage.entry((c[1], c[5])).or_insert(0_usize) += 1;
+    }
+    assert_eq!(coverage.len(), 14, "all nine APIs and every field");
+    assert!(coverage.values().all(|&n| n == 6));
+    let a = pc_encounter(&[T::TWO, T::ZERO, T::from(4), T::ZERO, T::ONE]);
+    let b = pc_encounter(&[T::TWO.sqrt(), T::ZERO, T::TWO, T::ZERO, T::TWO]);
+    let chan = pc_chan(a, T::HALF).unwrap();
+    close(chan, pc_chan(b, T::HALF).unwrap(), 128);
+    close(chan, pc_foster(b, T::HALF).unwrap(), 256);
+}
+
+/// Given Pc boundaries, when both precisions run, then errors, thresholds and unclipped outputs are observed.
+#[test]
+fn d3_pc_errors_thresholds_both_types() {
+    pc_edges::<f32>();
+    pc_edges::<f64>();
+}
+fn pc_edges<T: Float>() {
+    let base = [1, 1, 4, 1, 2, 1, 1].map(T::from);
+    for name in PC_NAMES {
+        for (i, value, field) in [(0, T::NAN, "xm"), (5, T::ZERO, "r"), (3, T::from(3), "sxz")] {
+            let mut a = base;
+            a[i] = value;
+            invalid(name, &a, field);
+        }
+    }
+    for (name, field) in [(PC_NAMES[4], "k"), (PC_NAMES[5], "threshold")] {
+        for bad in [T::ZERO, -T::ONE, T::NAN, T::MAX * T::TWO] {
+            let mut a = base;
+            a[6] = bad;
+            invalid(name, &a, field);
+        }
+    }
+    for name in &PC_NAMES[3..] {
+        let mut a = [T::ONE, T::ZERO, T::ONE, T::ZERO, T::ONE, T::MAX, T::ONE];
+        let result = pc_fields(name, &a);
+        assert!(matches!(result, Err(Error::NoValue { .. })), "{name}");
+        if *name != PC_NAMES[5] {
+            a[5] = T::from(10);
+            assert!(pc_fields(name, &a).unwrap()[0] > T::ONE, "{name}");
+        }
+    }
+    let mut a = base;
+    a[0] = T::ZERO;
+    a[1] = -T::ZERO;
+    for name in [PC_NAMES[3], PC_NAMES[5], PC_NAMES[7], PC_NAMES[8]] {
+        assert!(matches!(pc_fields(name, &a), Err(Error::NoValue { .. })));
+    }
+    let e = pc_encounter(&base);
+    let max = pc_max_small_radius(e, T::HALF).unwrap();
+    let [lo, hi] = pc_dilution_scales(e, T::HALF, max.pc).unwrap();
+    assert_eq!(lo.to_f64().to_bits(), max.k.to_f64().to_bits());
+    assert_eq!(hi.to_f64().to_bits(), max.k.to_f64().to_bits());
+    assert!(matches!(
+        pc_dilution_scales(e, T::HALF, max.pc * T::TWO),
+        Err(Error::NoValue { .. })
+    ));
+    let threshold = max.pc / T::from(4);
+    let [lo, hi] = pc_dilution_scales(e, T::HALF, threshold).unwrap();
+    assert!(lo < max.k && max.k < hi);
+    for k in [lo, hi] {
+        let p = pc_small_radius_scaled(e, T::HALF, k).unwrap();
+        close(p, threshold, 64);
+    }
+}
+fn invalid<T: Float>(name: &str, a: &[T], field: &str) {
+    assert!(
+        matches!(pc_fields(name,a),Err(Error::InvalidInput { name:n,.. }) if n == field),
+        "{name}: {field}"
+    );
+}
+
+/// Given fresh shape cases and F4, when both types run, then the ratio follows the formulas.
+#[test]
+fn d4_orientation_scale_major_axis_ratio() {
+    pc_replay::<f32>("f32");
+    pc_replay::<f64>("f64");
+}
+
+/// Given a bounded public Chan case, when its Poisson limit is reached, then `NoConvergence` is observed.
+#[test]
+fn d3_pc_chan_public_convergence_limit() {
+    for result in [
+        pc_chan(pc_encounter(&[1500.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
+        pc_chan(pc_encounter(&[1500.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
+    ] {
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "the Chan Poisson mixture"
+            })
+        );
+    }
+}
+
+/// Given a bounded Foster sweep, when extreme geometries run, then four public quadrature limits are observed.
+#[test]
+fn d3_pc_foster_bounded_convergence_search() {
+    let mut limits = 0;
+    for variance in [1e-12_f64, 1e-6, 1.0, 1e6] {
+        for radius in [1e-4_f64, 1.0, 1e4] {
+            match pc_foster(pc_encounter(&[0.37, -0.013, 1.0, 0.0, variance]), radius) {
+                Ok(p) => assert!((0.0..=1.0).contains(&p)),
+                Err(Error::NoConvergence {
+                    reason: "Foster composite quadrature",
+                }) => limits += 1,
+                other => panic!("unexpected {other:?}"),
+            }
+        }
+    }
+    assert_eq!(limits, 4);
+}
 fn state<T: Copy>(a: &[T]) -> State<T> {
     let (r, v) = (a[..3].try_into().unwrap(), a[3..6].try_into().unwrap());
     State { r, v }
@@ -341,7 +533,7 @@ fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
         .map(|s| s.parse().ok().unwrap())
         .collect()
 }
-fn close<T: Float>(a: T, b: T, scale: T, k: u16) {
+fn close_scaled<T: Float>(a: T, b: T, scale: T, k: u16) {
     assert!((a - b).abs() <= T::from(k) * T::EPSILON * scale);
 }
 fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
@@ -434,8 +626,8 @@ fn crossing_edges<T: Float>() {
         } else {
             let [lo, hi] = roots.unwrap();
             if y >= o {
-                close(lo, T::TWO, T::TWO, 4);
-                close(hi, T::TWO, T::TWO, 4);
+                close_scaled(lo, T::TWO, T::TWO, 4);
+                close_scaled(hi, T::TWO, T::TWO, 4);
             }
         }
         assert_eq!(d > z, y < o);
@@ -446,9 +638,9 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     if index == 1 || index == 2 {
         let restored = extension_eval(EXTENSIONS[3 - index], &[&a[..6], y].concat()).unwrap();
         let trace = a[6] + a[9] + a[11];
-        close(y[0] + y[3] + y[5], trace, trace, 256);
+        close_scaled(y[0] + y[3] + y[5], trace, trace, 256);
         for (v, expected) in restored.iter().zip(&a[6..]) {
-            close(*v, *expected, trace, 256);
+            close_scaled(*v, *expected, trace, 256);
         }
     }
     if index == 5 {
@@ -464,7 +656,7 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     if index == 6 {
         assert!(y[0] <= y[1]);
         let duration = extension_eval(EXTENSIONS[7], a).unwrap()[0];
-        close(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
+        close_scaled(y[1] - y[0], duration, y[0].abs() + y[1].abs(), 128);
         for t in y {
             let residual = (0..3)
                 .map(|i| {
@@ -502,7 +694,7 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
             _ => 4,
         };
         let expected = *b * T::from(k);
-        close(*v, expected, expected.abs().max(T::ONE), 256);
+        close_scaled(*v, expected, expected.abs().max(T::ONE), 256);
     }
 }
 #[test]
@@ -572,7 +764,7 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 5 || c[0] != tag {
+        if c.len() != 5 || c[0] != tag || c[1].starts_with("normal_") || c[1].starts_with("pc_") {
             continue;
         }
         let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
