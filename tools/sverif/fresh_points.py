@@ -134,8 +134,8 @@ PC_CASES = [
 def pc_modules() -> tuple[OracleReal, OracleReal, OracleReal]:
     """Load repository oracle definitions, never implementation-library source."""
     sys.path.insert(0, str(ROOT / "tools/oracle"))
-    return tuple(importlib.import_module(name) for name in
-                 ("formulas", "gen_pc_shape", "gen_pc_dilution"))
+    return (importlib.import_module("formulas"), importlib.import_module("gen_pc_shape"),
+            importlib.import_module("gen_pc_dilution"))
 
 
 def pc_disk_x(a: list) -> dict:
@@ -223,7 +223,7 @@ def pc_condition(name: str, a: list, field: str, modules: tuple) -> OracleReal:
     with mp.workdps(40):
         for i, value in enumerate(a):
             h = max(abs(value), mp.mpf(1)) * mp.mpf("1e-12")
-            plus, minus = list(a), list(a)
+            plus, minus = a.copy(), a.copy()
             plus[i], minus[i] = value + h, value - h
             upper = pc_reference(name, plus, modules, "O")[field]
             lower = pc_reference(name, minus, modules, "O")[field]
@@ -285,7 +285,6 @@ def pc_rows(date: str) -> list[str]:
         message = "SciPy is required for independent Pc route X"
         raise RuntimeError(message)
     modules = pc_modules()
-    mp.mp.dps = 60
     rows = [
         (f"# Pc generator: fresh_points.py 2.0; date {date}; "
          f"Python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -342,7 +341,8 @@ def main() -> None:
     if args.pc_only:
         lines = [line for line in out.read_text().splitlines()
                  if "\tpc_" not in line and not line.startswith("# Pc")]
-    lines.extend(pc_rows(args.date))
+    with mp.workdps(60):
+        lines.extend(pc_rows(args.date))
     out.write_text("\n".join(lines) + "\n")
 
 
