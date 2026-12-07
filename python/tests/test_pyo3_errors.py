@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check the exception classes of pyrmconjunction._native_pyo3 against the ctypes layer.
 
