@@ -6,3 +6,4 @@ Resolved the three grading-row conflicts: retained Pc-aware Rust gaps, detailed 
 Focused tests found the merged report's SVERIF grade footer above appended Pc sections; moved that unchanged footer to the end to satisfy the existing report contract. Full gate is running; no test or implementation changes are needed.
 Focused sverif rerun passes: 16 passed, one existing F4 ignore. Integrity checks confirm 105 unique statement IDs and no conflict markers. Gate has passed Rust std/no_std, lint, documentation and C smoke stages; binding checks continue.
 Full gate remains healthy: Go build, formatting and static analysis passed; race-detector tests are running. Report resolution is complete and awaits final gate results.
+Go race tests, benchmarks and cross builds passed. The gate has reached WebAssembly validation; no additional report changes were required.
