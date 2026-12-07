@@ -144,6 +144,38 @@ These are observed audit results, not new fixture values. The audit computes sca
 
 F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape.yaml's P description assert that the orientation-and-scale maximum always bounds the major-axis maximum. Their closed formulas instead give ratio `2 s1 / (rho sqrt(E))`, also explicitly recognized in tests/pc_shape.rs::bounds_enclose_the_pc_and_maxima_order. The new ignored `d4_orientation_scale_bounds_major_axis` proves the universal claim false at C=I, rho=4. It fails in 0.00 s with the values in D4.16. The implementation and formulas are unchanged. A follow-up must reconcile the property with the specified optimization domains and retain this evidence; it must not alter the formulas just to satisfy the invalid ordering.
 
+## Recheck 2 normal reference repair
+
+The generator was run with `/home/kevin/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py --date 2026-12-06`. It writes 57 f64 and 55 f32 rows. Each input is rounded independently to its own type, then converted directly from its binary value to mpmath. Decimal text is only the round-trip API transport. The generated `input_bits` column records big-endian IEEE bits and Rust checks it against the parsed API inputs.
+
+Every row in [fresh_points.tsv](../../tests/sverif/generated/fresh_points.tsv) records 60-digit O, the residual O-f64(O), S, X, absolute O/S and O/X discrepancies, scale, k, the complete input tuple and its freshness. O uses erfc/erfinv; S uses density quadrature (normalized near tiny masses) or a log-erfc root independent of erfinv; X uses SciPy ndtr/ndtri, or float64 density quadrature in centre/half coordinates for short widths. These routes never call the Rust library. Analytic derivatives evaluate the specified condition scale without a finite-difference truncation error:
+
+- Tail: `|O| + |x| phi(x)`, k=32.
+- Either inverse: `|O| + |p|/phi(O)`, k=64 (p denotes that API's probability argument).
+- Interval: `|O| + |lo phi(lo)| + |hi phi(hi)|`, k=32.
+- Centred: `|O| + |c (phi(c+h)-phi(c-h))| + |h (phi(c+h)+phi(c-h))|`, k=32.
+
+The generator asserts `|O-S| <= 1e-50 scale` and `|O-X| <= 1e-6 scale`; no X row is dropped. Rust replays every row against `k eps scale`, also checks S/X, and computes actual error as `abs((y-f64(O))-(O-f64(O)))`, retaining the reference-rounding residual instead of reporting zero for a sub-ulp error. The X replay uses the spec triangle bound plus only f64 arithmetic rounding. The following maxima are measured directly by `nice -n 10 cargo test --offline --locked -j 2 --test sverif d2_fresh_points -- --nocapture`; maximum absolute error and maximum error/bound need not occur on the same tuple.
+
+| Type | API | Rows | Maximum actual absolute error | Maximum error / spec bound |
+|---|---|---|---|---|
+| f32 | normal_centred | 11 | 2.304761048451703e-8 | 1.1175963173057562e-2 |
+| f32 | normal_interval | 11 | 9.10050649672784e-9 | 1.2356459558671243e-2 |
+| f32 | normal_quantile | 12 | 1.3557243131491782e-7 | 6.031404934382535e-3 |
+| f32 | normal_upper_quantile | 12 | 1.3557243131491782e-7 | 6.031404934382535e-3 |
+| f32 | normal_upper_tail | 9 | 2.4152296051142134e-8 | 1.4807724267502312e-2 |
+| f64 | normal_centred | 11 | 3.379867520106801e-17 | 2.4012416234183806e-2 |
+| f64 | normal_interval | 11 | 4.465918299080004e-17 | 1.2343882862641662e-2 |
+| f64 | normal_quantile | 13 | 1.1287355586852622e-15 | 1.0210254630211515e-2 |
+| f64 | normal_upper_quantile | 13 | 1.1287355586852622e-15 | 1.0210254630211515e-2 |
+| f64 | normal_upper_tail | 9 | 4.178033251731845e-17 | 1.577974044397269e-2 |
+
+Freshness compares complete `(function, binary argument tuple)` keys against every normal row in same-type `tests/fixtures/*.tsv` and `tests/data/*.tsv`, not individual cells. Rust independently reconstructs that set and rejects a reused or duplicated tuple; the generated freshness marker alone is never trusted. Existing seed neighbors at the inverse midpoint are excluded from the fresh set because their complete tuples already exist; `d4_normal_branch_neighbors_both_types` still tests both adjacent midpoint values. All six former F3 tuples remain in the fresh set and run both in ordinary replay and in the enabled regression test.
+
+`d3_normal_endpoints_both_types` covers named errors and limiting masses in both precisions. Fresh O/S/X probes straddle the series half-width cap, the centre-times-width cap, and positive/negative/cross-zero erfc/erf branches. `d4_normal_branch_neighbors_both_types` checks inverse monotonicity and upper/lower round trips at neighbors of 1/4, 1/2 and 3/4, plus bitwise reflection and centred/bounds agreement. Round-trip bounds propagate the inverse and tail conditions: `96 eps (p+|x|phi(x))`. Centre/bounds comparisons sum the two mass condition bounds, conservatively using `phi <= 1/2`. No common relative tolerance replaces the spec bounds.
+
+Focused normal/quantile/sverif tests: 17 passed, one unrelated F4 ignore, 0 failures; sverif execution 0.02 s. All new tests run well below one minute. Clippy with warnings as errors and Python lint pass. Seed fixtures, oracle sources, library, dependencies, specs and Petri behavior are unchanged. The non-normal F1 statements and F4 remain open; D3.18 still lacks an inverse iteration-failure witness.
+
 ## Grades and limits
 
 | Surface | Grade | Open evidence |
