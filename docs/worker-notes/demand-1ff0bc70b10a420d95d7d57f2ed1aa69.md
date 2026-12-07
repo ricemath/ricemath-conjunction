@@ -4,3 +4,4 @@ I will update the grade and follow-ups from observed results, without changing l
 I will run the focused tests and the repository gate with local temporary and cache folders.
 The initial focused run passes six tests and reproduces F3 in the ignored quantile test; the approved oracle environment is available after default Python import fails.
 The oracle replay reproduces all 60 stored rows, but its decimal parsing differs from exact binary inputs. Independent exact-input O/X checks show the three quantile outputs meet their spec bounds; F3 is a reference-validation defect, not proven library error. The full gate is running.
+Added a read-only 34-row quantile audit and corrected F3's ignored-test explanation; normal signatures now compile all five APIs for both types. Focused tests and clippy pass; the gate has passed Rust std/no_std and C smoke checks and is checking Go.
