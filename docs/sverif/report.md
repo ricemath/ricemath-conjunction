@@ -126,7 +126,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 
 ## Findings and disposition
 
-F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. The original recheck covered only five normal APIs; the Pc recheck below adds nine APIs. The remaining 16 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
+F1 (OPEN, grade B): incomplete verification outside the nine Pc APIs. The Pc recheck below supplies fresh per-field O/S/X replay, edges and properties for Foster, Chan, square and all Alfano scale/dilution/shape APIs. The original five normal APIs still have the F3 harness defect, and the remaining 16 APIs lack fresh complete routes. Public Poisson-mixture and composite-quadrature limits are now witnessed; other internal limit branches remain unestablished, not declared unreachable. Wrapper/native agreement is not an independent mathematical route.
 
 F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
 
@@ -171,7 +171,7 @@ O/S use 60 digits; generation rejects discrepancies above 1e-30 times scale and 
 1e-6 times scale. The four original methods use their own k=256/128/64/128 and the
 seed condition scale; shape/dilution use their spec's relative scale and power-of-two k
 from independent typed numpy mirrors (at least 16, at least four times mirror error).
-Every stored field is replayed against O, S and X. Bounds are never calibrated against Rust.
+Every stored field is replayed against O, S and X; each fresh orientation/scale row also checks the shape ratio. Bounds are never calibrated against Rust.
 The six geometries cover a correlated ordinary encounter, thin covariance, correlation
 0.997, small radius, large radius and F4's counterexample. Chan's S route is the Rice
 integral and X is ncx2; equality with anisotropic Foster is not asserted. An additional
