@@ -345,7 +345,9 @@ fn pc_edges<T: Float>() {
 }
 
 fn pc_peak_edges<T: Float>(base: &[T]) {
-    use ricemath_conjunction::alfano::{pc_dilution_scales, pc_max_small_radius, pc_small_radius_scaled};
+    use ricemath_conjunction::alfano::{
+        pc_dilution_scales, pc_max_small_radius, pc_small_radius_scaled,
+    };
     let e = pc_encounter(base);
     for bad in [T::ZERO, -T::ONE, T::NAN, (T::MAX * T::TWO)] {
         assert!(matches!(
