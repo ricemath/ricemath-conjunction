@@ -9,7 +9,7 @@ use ricemath_conjunction::normal::{
 use ricemath_conjunction::screen::{ellipsoid_duration, ellipsoid_entry_exit};
 use ricemath_conjunction::{
     Cov3, Encounter, Error, Float, State, apsis_gap, closest_approach, encounter_duration,
-    encounter_frame, encounter_plane, mahalanobis_2d, principal_2d,
+    encounter_frame, encounter_plane, mahalanobis_2d, pc_small_radius, principal_2d,
 };
 
 const FRESH: &str = "tests/sverif/generated/fresh_points.tsv";
@@ -336,7 +336,8 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("pc_") {
+        // Rows ending in `osx` are the remaining-API rows of `osx_replay`.
+        if c[0] != tag || !c[1].starts_with("pc_") || c.last() == Some(&"osx") {
             continue;
         }
         assert_eq!(c.len(), 10, "{line}");
@@ -800,6 +801,104 @@ fn d2_geometry_fresh_points_f64() {
 fn d2_geometry_fresh_points_f32() {
     let (n, bad) = geo_replay::<f32>("f32", f64::from(f32::EPSILON));
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
+}
+
+/// The APIs of the `osx` rows: they had no fresh independent O/S/X sample before.
+const OSX_NAMES: [&str; 8] = [
+    "closest_approach",
+    "encounter_frame",
+    "encounter_plane",
+    "principal_2d",
+    "mahalanobis_2d",
+    "pc_small_radius",
+    "apsis_gap",
+    "encounter_duration",
+];
+
+/// The fields of one remaining API, by the field names of `tools/oracle/formulas.py`.
+fn osx_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<(&'static str, f64)>, Error> {
+    let e = |a: &[T]| Encounter {
+        xm: a[0],
+        zm: a[1],
+        sxx: a[2],
+        sxz: a[3],
+        szz: a[4],
+    };
+    let one = |v: T| vec![("-", v.to_f64())];
+    Ok(match name {
+        "encounter_plane" => {
+            let p = encounter_plane(
+                st(&a[..6]),
+                st(&a[6..12]),
+                covariance(&a[12..18]),
+                covariance(&a[18..24]),
+            )?;
+            let names = ["xm", "zm", "sxx", "sxz", "szz"];
+            names
+                .into_iter()
+                .zip(encounter_parts(p).map(Float::to_f64))
+                .collect()
+        }
+        "pc_small_radius" => one(pc_small_radius(e(a), a[5])?),
+        "mahalanobis_2d" => one(mahalanobis_2d(e(a))?),
+        "apsis_gap" | "encounter_duration" => vec![("-", geo_eval(name, a)?[0])],
+        _ => {
+            let names: &[&'static str] = match name {
+                "closest_approach" => &["t", "miss", "speed"],
+                "principal_2d" => &["var_major", "var_minor", "angle"],
+                _ => &[
+                    "x_x", "x_y", "x_z", "y_x", "y_y", "y_z", "z_x", "z_y", "z_z",
+                ],
+            };
+            names.iter().copied().zip(geo_eval(name, a)?).collect()
+        }
+    })
+}
+
+/// Replays every `osx` row of one type: `|y - o|` within `k eps scale`, `|y - s|` within
+/// `k eps scale + |s - o|`, and
+/// `|y - x|` within `k eps scale + |x - o|` (the rule of `tests/common/mod.rs`; scale 0 is exact).
+fn osx_replay<T: Float + core::str::FromStr>(tag: &str) -> [usize; 8] {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let mut counts = [0; 8];
+    for line in text.lines().filter(|l| l.ends_with("\tosx")) {
+        let c: Vec<_> = line.split('\t').collect();
+        assert_eq!(c.len(), 11, "{line}");
+        if c[0] != tag {
+            continue;
+        }
+        assert_eq!(c[9], "true", "{line}");
+        let index = OSX_NAMES.iter().position(|n| *n == c[1]).unwrap();
+        let a = numbers::<T>(c[2]);
+        let y = osx_eval(c[1], &a).unwrap();
+        let got = y.iter().find(|(f, _)| *f == c[3]).unwrap().1;
+        let [o, s, scale, k]: [f64; 4] = [4, 5, 7, 8].map(|i| c[i].parse().unwrap());
+        let bound = k * T::EPSILON.to_f64() * scale;
+        assert!(scale >= o.abs() && got.is_finite(), "{line}");
+        assert!((got - o).abs() <= bound, "O: {line}: got {got:e}");
+        // S keeps its own 60-digit residual |s - o| (nonzero for an exact-zero field).
+        assert!(
+            (got - s).abs() <= bound + (s - o).abs(),
+            "S: {line}: got {got:e}"
+        );
+        if let Ok(x) = c[6].parse::<f64>() {
+            assert!(
+                (got - x).abs() <= bound + (x - o).abs(),
+                "X: {line}: got {got:e}"
+            );
+        }
+        counts[index] += 1;
+    }
+    counts
+}
+
+#[test]
+fn d2_remaining_apis_fresh_osx_both_types() {
+    let f64_counts = osx_replay::<f64>("f64");
+    let f32_counts = osx_replay::<f32>("f32");
+    for (name, (n64, n32)) in OSX_NAMES.iter().zip(f64_counts.into_iter().zip(f32_counts)) {
+        assert!(n64 >= 3 && n32 >= 3, "{name}: {n64} f64 and {n32} f32 rows");
+    }
 }
 
 fn geo_edges<T: Float>() {
