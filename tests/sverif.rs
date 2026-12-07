@@ -223,11 +223,11 @@ fn close<T: Float>(a: T, b: T, units: u16) {
 /// Given nine Pc APIs, when fresh typed O/S/X rows replay, then every field meets its spec bound.
 #[test]
 fn d2_pc_fresh_points_both_types() {
-    pc_replay::<f64>("f64", false);
-    pc_replay::<f32>("f32", false);
+    pc_replay::<f64>("f64");
+    pc_replay::<f32>("f32");
 }
 
-fn pc_replay<T: Float + core::str::FromStr>(tag: &str, ratio: bool) {
+fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     let text = std::fs::read_to_string(FRESH).unwrap();
     let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
@@ -241,7 +241,7 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str, ratio: bool) {
             [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap());
         let field = usize::from(["k", "high", "max"].contains(&c[5]));
         let y = pc_fields(c[1], &a).unwrap()[field].to_f64();
-        if ratio && c[1] == PC_NAMES[8] && field == 0 {
+        if c[1] == PC_NAMES[8] && field == 0 {
             let e = pc_encounter(&a);
             let s1 = principal_2d(e.sxx, e.sxz, e.szz).unwrap().var_major.sqrt();
             let expected = T::TWO * s1 / (e.xm.hypot(e.zm) * T::E.sqrt());
@@ -261,6 +261,11 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str, ratio: bool) {
     }
     assert_eq!(coverage.len(), 14, "all nine APIs and every field");
     assert!(coverage.values().all(|&n| n == 6));
+    let a = pc_encounter(&[T::TWO, T::ZERO, T::from(4), T::ZERO, T::ONE]);
+    let b = pc_encounter(&[T::TWO.sqrt(), T::ZERO, T::TWO, T::ZERO, T::TWO]);
+    let chan = pc_chan(a, T::HALF).unwrap();
+    close(chan, pc_chan(b, T::HALF).unwrap(), 128);
+    close(chan, pc_foster(b, T::HALF).unwrap(), 256);
 }
 
 /// Given Pc boundaries, when both precisions run, then errors, thresholds and unclipped outputs are observed.
@@ -290,10 +295,6 @@ fn pc_edges<T: Float>() {
             invalid(name, &a, field);
         }
     }
-    pc_peak_edges(&base);
-}
-
-fn pc_peak_edges<T: Float>(base: &[T; 7]) {
     for name in &PC_NAMES[3..] {
         let mut a = [T::ONE, T::ZERO, T::ONE, T::ZERO, T::ONE, T::MAX, T::ONE];
         assert!(
@@ -305,7 +306,7 @@ fn pc_peak_edges<T: Float>(base: &[T; 7]) {
             assert!(pc_fields(name, &a).unwrap()[0] > T::ONE, "{name}");
         }
     }
-    let mut a = *base;
+    let mut a = base;
     a[0] = T::ZERO;
     a[1] = -T::ZERO;
     for name in [PC_NAMES[3], PC_NAMES[5], PC_NAMES[7], PC_NAMES[8]] {
@@ -313,7 +314,7 @@ fn pc_peak_edges<T: Float>(base: &[T; 7]) {
     }
     let [lo, hi] = pc_orientation_bounds(pc_encounter(&a), T::ONE).unwrap();
     assert_eq!(lo.to_f64().to_bits(), hi.to_f64().to_bits());
-    let e = pc_encounter(base);
+    let e = pc_encounter(&base);
     let max = pc_max_small_radius(e, T::HALF).unwrap();
     let [lo, hi] = pc_dilution_scales(e, T::HALF, max.pc).unwrap();
     assert_eq!(lo.to_f64().to_bits(), max.k.to_f64().to_bits());
@@ -341,17 +342,8 @@ fn invalid<T: Float>(name: &str, a: &[T], field: &str) {
 /// Given fresh shape cases and F4, when both types run, then the ratio follows the formulas.
 #[test]
 fn d4_orientation_scale_major_axis_ratio() {
-    pc_properties::<f32>("f32");
-    pc_properties::<f64>("f64");
-}
-
-fn pc_properties<T: Float + core::str::FromStr>(tag: &str) {
-    pc_replay::<T>(tag, true);
-    let a = pc_encounter(&[T::TWO, T::ZERO, T::from(4), T::ZERO, T::ONE]);
-    let b = pc_encounter(&[T::TWO.sqrt(), T::ZERO, T::TWO, T::ZERO, T::TWO]);
-    let chan = pc_chan(a, T::HALF).unwrap();
-    close(chan, pc_chan(b, T::HALF).unwrap(), 128);
-    close(chan, pc_foster(b, T::HALF).unwrap(), 256);
+    pc_replay::<f32>("f32");
+    pc_replay::<f64>("f64");
 }
 
 /// Given a bounded public Chan case, when its Poisson limit is reached, then `NoConvergence` is observed.

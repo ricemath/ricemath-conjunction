@@ -209,28 +209,15 @@ def pc_reference(name: str, a: list, modules: tuple, route: str) -> dict:
     return pc_shape_s(name, a)
 
 
-def pc_condition(name: str, a: list, field: str, modules: tuple) -> OracleReal:
-    """Seed condition rule, central differences at 40 digits, independent of Rust."""
-    scale = abs(pc_reference(name, a, modules, "O")[field])
-    with mp.workdps(40):
-        for i, value in enumerate(a):
-            h = max(abs(value), mp.mpf(1)) * mp.mpf("1e-12")
-            plus, minus = a.copy(), a.copy()
-            plus[i], minus[i] = value + h, value - h
-            upper = pc_reference(name, plus, modules, "O")[field]
-            lower = pc_reference(name, minus, modules, "O")[field]
-            scale += abs(value * (upper - lower) / (2 * h))
-    return scale
-
-
 def pc_bound(name: str, typed: list, result: tuple,
              *, dtype: type, modules: tuple) -> tuple:
     """Spec k and condition scale, or extension k from an independent numpy mirror."""
     field, o = result
     if name in PC_NAMES[:4]:
-        k = {"pc_foster": 256, "pc_chan": 128,
-             "pc_equal_area_square": 128, "pc_max_small_radius": 64}[name]
-        return pc_condition(name, [mp.mpf(v) for v in typed], field, modules), k
+        generator = importlib.import_module("gen_fixtures")
+        fn = next(f for f in generator.build() if f.name == name)
+        values = [mp.mpf(v) for v in typed]
+        return generator.scales(fn, values, generator.as_dict(fn.fields, fn.o(*values)))[field], fn.k
     _, shape, dilution = modules
     if name in PC_NAMES[4:6]:
         mirror = dilution.mirror(typed, dtype, scaled=name == "pc_small_radius_scaled")
