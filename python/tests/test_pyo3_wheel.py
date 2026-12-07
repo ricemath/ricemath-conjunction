@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """The import switch, the maturin wheel, the wheel workflow and the docs of the pyo3 route.
 
-The gate runs this file twice: in the checkout (PYTHONPATH=python, RICEMATH_CONJUNCTION_PYO3 names the
-built pyo3 library) and in a fresh virtual environment with the installed wheel
+The gate runs this file twice: in the checkout (PYTHONPATH=python, RICEMATH_CONJUNCTION_PYO3 names
+the built pyo3 library) and in a fresh virtual environment with the installed wheel
 (RICEMATH_CONJUNCTION_WHEEL names the wheel file).
 """
 
@@ -95,17 +95,18 @@ def _wheel() -> Path:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then _native_pyo3 is in use."""
     _wheel()
+    compiled = vars(rc)["_compiled"]
     assert "wheel-venv" in Path(rc.__file__).as_posix(), rc.__file__
-    assert rc._compiled is not None, "the installed wheel fell back to the ctypes layer"
-    assert rc._compiled.__name__ == "pyrmconjunction._native_pyo3"
-    assert rc._compiled.__file__.endswith((".abi3.so", ".pyd")), rc._compiled.__file__
+    assert compiled is not None, "the installed wheel fell back to the ctypes layer"
+    assert compiled.__name__ == "pyrmconjunction._native_pyo3"
+    assert compiled.__file__.endswith((".abi3.so", ".pyd")), compiled.__file__
     for name in ERRORS:
-        assert getattr(rc, name) is getattr(rc._compiled, name), name
+        assert getattr(rc, name) is getattr(compiled, name), name
     for name in rc.__all__:
         value = getattr(rc, name)
         if inspect.isfunction(value):
             wrapped = value.__wrapped__  # type: ignore[attr-defined]
-            assert wrapped is getattr(rc._compiled, name), name
+            assert wrapped is getattr(compiled, name), name
 
 
 def test_wheel_holds_both_layers() -> None:
@@ -119,7 +120,9 @@ def test_wheel_holds_both_layers() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable pyo3 module, when the package is imported, then ctypes is used."""
-    if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get("RICEMATH_CONJUNCTION_LIB"):
+    if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get(
+        "RICEMATH_CONJUNCTION_LIB"
+    ):
         pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_LIB")
     ctypes_route = _probe(BLOCK)
     assert ctypes_route["route"] is None
@@ -129,7 +132,9 @@ def test_fallback_to_the_ctypes_layer() -> None:
 
 def test_both_routes_have_the_same_public_names() -> None:
     """Given both routes, when names are compared, then names, signatures and errors agree."""
-    if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get("RICEMATH_CONJUNCTION_PYO3"):
+    if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get(
+        "RICEMATH_CONJUNCTION_PYO3"
+    ):
         pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_PYO3")
     ctypes_route = _probe(BLOCK)
     pyo3_route = _probe(PRELOAD)
