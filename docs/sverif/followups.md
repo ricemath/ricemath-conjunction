@@ -45,3 +45,5 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given a remaining API, when the generator runs, then exact-input O/S/X rows exist with spec k and scale.
 2. Given those rows, when cargo test --offline --test sverif runs, then each passes within its bound.
+
+STATUS SVERIF-FIX-R3-4 (2026-12-06): fresh O/S/X rows and d2_remaining_apis_fresh_osx_both_types added for the eight remaining APIs in both types (D2.1, D2.2, D2.4, D2.9). Still open: the D3.1 and D3.2 matrices and the D3.18 inverse iteration-failure witness.
