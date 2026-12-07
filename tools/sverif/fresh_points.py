@@ -3,13 +3,9 @@
 Covers the normal family plus RTN/RTN-encounter and ellipsoid extensions.
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
 No library under test is called. O: erfc/erfinv; S: density quadrature/log-tail
-<<<<<<< HEAD
-root; X: SciPy ndtr/ndtri or float64 density quadrature. No upstream code read.
-Use --audit-quantiles for a read-only exact-input O/X audit.
-=======
 root; X: SciPy ndtr/ndtri or float64 density quadrature. Geometry and screening
 retain preliminary five-column route-O rows. No upstream code read.
->>>>>>> origin/dev-001
+Use --audit-quantiles for a read-only exact-input O/X audit.
 """
 import argparse
 import importlib
@@ -41,7 +37,6 @@ INTERVALS = [(-1.7, 0.4), (-0.03, 0.05), (0.7, 2.9), (-6.1, 5.3), (1.0, 1.000000
 CENTRED = [(0.3, 0.07), (-2.2, 1.9), (5.5, 0.011), (0.0, 3.1), (2.14, 8.6e-5)]
 
 
-<<<<<<< HEAD
 def extension_fixture_inputs() -> set[str | tuple[float, ...]]:
     """Input texts of every fixture and data row: a fresh point must not equal one."""
     seen: set[str | tuple[float, ...]] = set()
@@ -58,7 +53,8 @@ def extension_fixture_inputs() -> set[str | tuple[float, ...]]:
                     if len(values) >= 6:
                         seen.add(values)
     return seen
-=======
+
+
 # Geometry and screening: closest_approach, encounter_frame, principal_2d, mahalanobis_2d,
 # apsis_gap, encounter_duration. Inputs are rounded to each precision before the oracle call.
 GEOMETRY = [
@@ -91,7 +87,6 @@ def geometry_value(name: str, texts: list[str]) -> list[str]:
     got = getattr(FORM, "o_" + name)(*a)
     got = [got[k] for k in GEOMETRY_FIELDS[name]] if isinstance(got, dict) else [got]
     return [mp.nstr(v, 17) for v in got]
->>>>>>> origin/dev-001
 
 
 def fixture_inputs(dtype: type[np.float32] | type[np.float64]) -> set[tuple[str, tuple[str, ...]]]:
@@ -370,9 +365,7 @@ def main() -> None:
                       mp.nstr(s, 60), mp.nstr(x, 60), mp.nstr(abs(o-s), 17),
                       mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
-<<<<<<< HEAD
     lines.extend(extension_lines())
-=======
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         seen = fixture_inputs(dtype)
         for name, raw in GEOMETRY:
@@ -382,7 +375,6 @@ def main() -> None:
             texts = [repr(v) for v in values]
             value = " ".join(geometry_value(name, texts))
             lines.append(f"{tag}\t{name}\t{' '.join(texts)}\t{value}\t-")
->>>>>>> origin/dev-001
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines)+"\n")
 
 

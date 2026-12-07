@@ -6,15 +6,11 @@ use ricemath_conjunction::approach::{
 use ricemath_conjunction::normal::{
     normal_centred, normal_interval, normal_quantile, normal_upper_quantile, normal_upper_tail,
 };
-<<<<<<< HEAD
 use ricemath_conjunction::screen::{ellipsoid_duration, ellipsoid_entry_exit};
-use ricemath_conjunction::{Cov3, Error, Float, State, encounter_plane};
-=======
 use ricemath_conjunction::{
-    Encounter, Error, Float, State, apsis_gap, closest_approach, encounter_duration,
-    encounter_frame, mahalanobis_2d, principal_2d,
+    Cov3, Encounter, Error, Float, State, apsis_gap, closest_approach, encounter_duration,
+    encounter_frame, encounter_plane, mahalanobis_2d, principal_2d,
 };
->>>>>>> origin/dev-001
 
 const FRESH: &str = "tests/sverif/generated/fresh_points.tsv";
 
@@ -114,13 +110,8 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-<<<<<<< HEAD
-        if c.len() == 9 {
-            continue; // RTN/ellipsoid component rows use their own replay below.
-=======
         if c[0] != tag || !c[1].starts_with("normal_") {
             continue;
->>>>>>> origin/dev-001
         }
         assert_eq!(c.len(), 14);
         if f3_only && !(c[1].contains("quantile") && F3_ARGS.contains(&c[2])) {
@@ -280,7 +271,6 @@ fn d4_orientation_scale_bounds_major_axis() {
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
 
-<<<<<<< HEAD
 fn state<T: Copy>(a: &[T]) -> State<T> {
     let (r, v) = (a[..3].try_into().unwrap(), a[3..6].try_into().unwrap());
     State { r, v }
@@ -529,7 +519,7 @@ fn d3_ellipsoid_tangent_repeated_root_bits() {
     let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
     assert_eq!(roots[0].to_bits(), roots[1].to_bits());
 }
-=======
+
 // ---- Geometry and screening (approach, gauss2, encounter, screen) ----
 
 fn st<T: Float>(a: &[T]) -> State<T> {
@@ -582,7 +572,7 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || c[1].starts_with("normal_") {
+        if c.len() != 5 || c[0] != tag {
             continue;
         }
         let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
@@ -824,7 +814,6 @@ fn d4_geometry_properties_both_types() {
     geo_props::<f32>();
     geo_props::<f64>();
 }
->>>>>>> origin/dev-001
 
 fn parse<T: core::str::FromStr>(s: &str) -> T {
     s.parse().ok().unwrap()
