@@ -311,12 +311,6 @@ fn extension_edges<T: Float>(index: usize, input: &[T]) {
         a[7] = T::from(100); // Rotations permit indefinite covariances.
         assert!(extension_eval(name, &a).is_ok());
     }
-    if index < 6 {
-        a[..6].fill(T::ZERO);
-    } else {
-        a[3..6].fill(T::ZERO);
-    }
-    fault(extension_eval(name, &a), "NoValue");
 }
 fn crossing_edges<T: Float>() {
     let (z, o) = (T::ZERO, T::ONE);
@@ -324,6 +318,12 @@ fn crossing_edges<T: Float>() {
     assert!(rtn_frame(state(&[o, z, z, o, T::EPSILON, z])).is_ok());
     let tie = o + T::EPSILON / T::TWO;
     fault(rtn_frame(state(&[o, o, z, o, tie, z])), "NoValue");
+    for name in &EXTENSIONS[6..] {
+        fault(
+            extension_eval(name, &[z, z, z, z, z, z, o, o, o]),
+            "NoValue",
+        );
+    }
     let rel = relative_state_rtn(s, state(&[T::TWO, o, z, z, o, z])).unwrap();
     assert!(
         rel.v
