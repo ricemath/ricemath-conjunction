@@ -33,9 +33,9 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D2.7 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.8 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.9 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.10 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.11 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.12 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.10 | yes | RTN extension fresh O/S/X for all frame and covariance components and both types: d2_extensions_fresh_osx_both_types; k=64 condition scales, exact binary caller inputs. |
+| D2.11 | yes | RTN-encounter fresh O/S/X for all encounter, relative-state and miss-vector components and both types: d2_extensions_fresh_osx_both_types; extension per-component power-of-two condition bounds. |
+| D2.12 | yes | Ellipsoid fresh O/S/X for both roots and duration, both types, approaching/receding/interior/near-tangent/slow paths: d2_extensions_fresh_osx_both_types; k=32 condition bounds. |
 | D2.13 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.14 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.15 | SKIPPED | Partial: read-only --audit-quantiles prints 34 exact binary-input O/X rows at 60 result digits and k=64. Stored replay still uses decimal O and a common relative bound; S and complete error recording are absent (F3). |
@@ -53,11 +53,11 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D3.12 | SKIPPED | alfano zero_miss_has_no_value and pc_shape zero_miss_has_equal_bounds_and_no_maximum pass; full dilution/zero-eigenvalue precedence matrix remains unproven. |
 | D3.13 | SKIPPED | pc_dilution scale_properties passes for both types; no fresh independent O at next-representable thresholds around the maximum. |
 | D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
-| D3.15 | SKIPPED | rtn error/rotation fixtures pass; no independent fresh near-collinear and indefinite-covariance validation-order matrix. |
-| D3.16 | yes | tests/encounter_rtn.rs edge_cases_f64/f32 and properties_f64/f32 pass for self-state, equal velocity and error propagation. |
-| D3.17 | SKIPPED | ellipsoid replay_oracles and equal_axes_and_float_agreement pass; fresh near-tangent/tiny-velocity independent O probes are absent. |
+| D3.15 | yes | d3_extension_edges_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence and encounter covariance rejection for both types. |
+| D3.16 | yes | d3_extension_edges_both_types adds self/equal-velocity behavior, undefined frames and multifault precedence for both types; equal velocities project to zero without a rotating-frame correction. |
+| D3.17 | no | F5: new exact tangent repeated-root witness fails by one f64 ulp. Bounded tangent neighbors, stationary/miss behavior, signed receding roots and independent slow-path O/S/X checks pass for both types. |
 | D3.18 | SKIPPED | sverif normal error/special-value tests pass; endpoint fixtures pass, but inverse iteration-failure witness and complete termination audit are absent. |
-| D3.19 | SKIPPED | Independent f32 fixture/data pairs replay; no all-function cross-precision extreme/neighbor matrix for lost separation and determinant rounding. |
+| D3.19 | SKIPPED | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
 | D3.20 | SKIPPED | InvalidInput is witnessed by normal_interval(1,0), NoValue by zero-miss pc_max_small_radius; no public-call NoConvergence witness was established (F1 reachability gap). |
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
 | D4.2 | yes | tests/approach.rs shift_and_swap_keep_the_approach and minimum_f32_and_frame_rule pass; minimum is checked at t +/- dt. |
@@ -70,13 +70,13 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D4.9 | SKIPPED | Partial: tests/alfano.rs maximum_bounds_f64/f32, doubled_radius and covariance_scaling pass. The stated pc*sqrt(det)*d^2 invariant is not explicitly tested. |
 | D4.10 | yes | tests/square.rs probability_is_in_unit_interval, diagonal_is_the_product_of_two_masses, quarter_turn_keeps_the_probability and probability_rises_with_radius pass. |
 | D4.11 | yes | tests/screen.rs apsis_gap_symmetry_and_crossing and encounter_duration_limits_and_scaling pass, including bitwise symmetry and exact speed scaling. |
-| D4.12 | SKIPPED | Partial: rtn frame_and_covariance_properties checks handedness, trace and RTN-to-inertial-to-RTN round trip; reverse-direction property and both-type propagated bounds remain incomplete. |
-| D4.13 | yes | tests/encounter_rtn.rs properties_f64/f32 pass: bitwise composition, miss norm residual and self-relative zero are asserted for both types. |
-| D4.14 | SKIPPED | Partial: ellipsoid equal_axes_and_float_agreement passes both precisions and duration differences; root boundary-equation residuals are not explicitly checked. |
+| D4.12 | yes | d4_extension_properties_both_types checks both covariance round-trip directions and trace at 256 eps times input trace for modest-condition positive-definite cases in both types; frame components also replay fresh O/S/X. |
+| D4.13 | yes | d4_extension_properties_both_types checks all five encounter components bitwise against explicit inertial composition for both types; existing encounter_rtn properties additionally check miss norm and self-state. |
+| D4.14 | yes | d4_extension_properties_both_types checks ordered root boundary-equation residuals, duration difference and time-unit transformation in both types with explicit operation-count bounds; exact tangent coincidence is separately tracked as F5. |
 | D4.15 | yes | tests/pc_dilution.rs scale_properties_f64/f32 pass: threshold replay within 64 eps, straddling, widening and k=1 identity were read. |
 | D4.16 | no | F4: d4_orientation_scale_bounds_major_axis fails. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
 | D4.17 | SKIPPED | Partial: sverif round-trip/reflection and quantile exact_midpoint tests pass; full monotonicity and independently justified bounds for both types remain incomplete. |
-| D4.18 | SKIPPED | No complete simultaneous length/time-unit transformation property covers geometry, covariance, speed, duration and probability; isolated scale properties are partial. |
+| D4.18 | SKIPPED | Both-type simultaneous length/time transformations now cover all eight RTN/ellipsoid extension APIs, including position, velocity, covariance and roots/duration. Whole-library speed/probability transforms remain outside this task. |
 | D5.1 | SKIPPED | C, wasm, Go, cgo and Python sources/replays exist. No pyo3/SIMD surface was established and no repository task-id evidence for pending functions was supplied; no REST/API access is authorized. |
 | D5.2 | yes | Gate compares generated C header to exported symbols and runs C99 smoke test (412 checks); capi/tests/replay.rs compiles both-precision calls against the core API. |
 | D5.3 | yes | Gate C99 smoke test passes 412 checks, including utility/error/version calls; header/symbol comparison passes. |
@@ -126,7 +126,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 
 ## Findings and disposition
 
-F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. Fresh generation still covers only five normal APIs; the remaining 25 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
+F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. Fresh generation now covers five normal APIs plus eight RTN/ellipsoid extensions; the remaining 17 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
 
 F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
 
@@ -143,6 +143,18 @@ The read-only exact-input audit and Rust failure output give the following upper
 These are observed audit results, not new fixture values. The audit computes scale = |O| + |q| sqrt(2 pi) exp(O^2/2) at the exact binary input. SciPy X agrees at float64 precision. The original stored-reference error reaches only 0.00741 of the condition-scaled bound at these points, despite failing the old relative replay. The fresh mass APIs still need their own corrected inputs, scales and independent routes.
 
 F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape.yaml's P description assert that the orientation-and-scale maximum always bounds the major-axis maximum. Their closed formulas instead give ratio `2 s1 / (rho sqrt(E))`, also explicitly recognized in tests/pc_shape.rs::bounds_enclose_the_pc_and_maxima_order. The new ignored `d4_orientation_scale_bounds_major_axis` proves the universal claim false at C=I, rho=4. It fails in 0.00 s with the values in D4.16. The implementation and formulas are unchanged. A follow-up must reconcile the property with the specified optimization domains and retain this evidence; it must not alter the formulas just to satisfy the invalid ordering.
+
+## RTN and ellipsoid recheck (revision 1)
+
+Tests-only scope: `tools/sverif/fresh_points.py`, `tests/sverif.rs`, its generated TSV and this report. Seed fixtures, oracle sources, library implementations, specs and dependencies are unchanged. Existing F3/F4 ignores remain linked to their original findings.
+
+Extension rows have nine fields: caller type, function, rounded argument tuple, zero-based component, O, S, X, condition scale and k. Normal rows retain their previous five-field format. O/S evaluate exact binary caller inputs at 60 decimal digits. O uses cross-product frames and scalar covariance congruences; S uses Gram-Schmidt frames and matrix congruences. Ellipsoid O solves the defining quadratic, S intersects the line using its nearest point and half chord, and X uses NumPy polynomial roots. NumPy frame/matrix calculations provide X for the other APIs. No route calls Rust. The scale is |O| + sum |a_i dO/da_i|, using symmetric differences with relative step 2^-65. k follows each extension spec, independent of Rust errors. Full numeric tuples are checked against seed/data inputs; matching an individual scalar does not exclude a new case. All result components replay for both f32 and f64.
+
+Property bounds use 256 eps times covariance trace for round trips (two congruences with positive-definite modest-condition inputs), 128 eps for the well-scaled boundary residual/duration comparisons, and exact powers of two for simultaneous length/time transformations. Bitwise encounter composition is required without tolerance. These are bounded sampled properties, not universal proofs for arbitrarily ill-conditioned inputs. D3.19/D4.18 retain SKIPPED for their wider whole-library requirements.
+
+F5 (OPEN, grade B, newly demonstrated contract mismatch): `d3_ellipsoid_tangent_repeated_root_bits` calls roots at dr=[-2,1,0], dv=[1,0,0], axes=[1,1,1]. The f64 result is [2, 2.0000000000000004], although the documented tangency contract says the times coincide. The exact-root assertion is ignored with this finding; the active edge test still checks both roots within 4 eps and zero duration. No library fix is authorized in this tests-only task. There are no new ignores other than this reproduced witness.
+
+Validation results for this revision are recorded below after the full gate completes.
 
 ## Grades and limits
 
