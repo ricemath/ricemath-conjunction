@@ -54,14 +54,15 @@ KEY_TAIL: SVERIF-FIX-R2-5-BINDING-EVIDENCE
 TITLE: Conjunction SVERIF recheck fix 5: complete the present binding evidence inventory
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1 for D5.1–19. Inventory only C, wasm, pure Go, cgo and Python ctypes surfaces and their existing tests; distinguish native bit agreement from independent mathematical routes. Read pending-task evidence only by known task id when access is separately authorized; otherwise keep it SKIPPED. No existing ignored Rust test belongs to this group. Prioritize missing ABI/error/precision assertions; reuse existing replay streams and tests rather than implementing bindings or changing shared fixtures.
-Files it may change: capi/tests/replay.rs, capi/tests/smoke.c, wasm/tests/replay.mjs, go/cgo/conjunctioncgo_test.go, python/tests/test_replay.py, docs/sverif/report.md.
+TEXT: F1 for D5.1–19 and F2, the MATLAB package test that rejects staging under the required checkout-local TMPDIR. Inventory only C, wasm, pure Go, cgo and Python ctypes surfaces and their existing tests; distinguish native bit agreement from independent mathematical routes. Read pending-task evidence only by known task id when access is separately authorized; otherwise keep it SKIPPED. No existing ignored Rust test belongs to this group. Prioritize missing ABI/error/precision assertions; reuse existing replay streams and tests rather than implementing bindings or changing shared fixtures.
+Files it may change: capi/tests/replay.rs, capi/tests/smoke.c, wasm/tests/replay.mjs, go/cgo/conjunctioncgo_test.go, python/tests/test_replay.py, matlab/tests/test_pkg.m, docs/sverif/report.md.
 Limits: tests only. No implementation or dependency changes. Each new test runs in under one minute; no whole-board reads, log reads or Petri changes. No live-service/REST access without separate authorization.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given present surfaces, when the C, Node, Go and existing Python replay tests in the named files run, then the report maps every D5 statement to an actual passing assertion or a specific unresolved item; missing additions are not inferred to be defects.
 2. Given success, invalid input and transport errors, when the named binding replay tests run, then result layout/precision, unchanged failed outputs, detail fields and concurrent call isolation satisfy the ABI contracts.
-3. Given a missing public NoConvergence witness or pending-task id, when docs/sverif/report.md is read, then the relevant D5 gap remains explicit and is not closed using a simulated core error or native-only agreement.
+3. Given checkout-local TMPDIR and XDG_CACHE_HOME, when matlab/tests/test_pkg.m runs through tools/gate.sh, then the installed-package test passes while forbidden checkout staging is still rejected and the gate ends GATE GREEN.
+4. Given a missing public NoConvergence witness or pending-task id, when docs/sverif/report.md is read, then the relevant D5 gap remains explicit and is not closed using a simulated core error or native-only agreement.
 
 KEY_TAIL: SVERIF-FIX-R2-6-DOC-EVIDENCE
 TITLE: Conjunction SVERIF recheck fix 6: audit public documentation and verification omissions
