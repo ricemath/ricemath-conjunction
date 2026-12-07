@@ -28,7 +28,11 @@ from pyrmconjunction import _errors, _native
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmconjunction._native_pyo3"
 STUB = ROOT / "python/pyrmconjunction/_native_pyo3.pyi"
-CLASS_NAMES = {c.__name__ for c in vars(_errors).values() if isinstance(c, type)} - {"Kind"}
+CLASS_NAMES = {
+    c.__name__
+    for c in vars(_errors).values()
+    if isinstance(c, type) and issubclass(c, _errors.ConjunctionError)
+}
 # One input of each kind, given as plain numbers (arbitrary inputs, not fixture values).
 SAMPLES: dict[str, object] = {
     "value": 0.5,
