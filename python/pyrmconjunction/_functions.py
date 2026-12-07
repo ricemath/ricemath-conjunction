@@ -11,17 +11,7 @@ from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
 from ._types import (
     RESULTS,
-    Approach,
-    Cov3,
-    Encounter,
-    Frame,
-    Pair,
-    PcMax,
-    Principal2,
-    State,
-    Vec3,
 )
-
 
 _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 

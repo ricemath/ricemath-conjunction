@@ -9,9 +9,9 @@ names, signatures, result dataclasses and error class names are the same on both
 from importlib import metadata
 
 try:
-    from . import _native_pyo3 as _COMPILED
+    from . import _native_pyo3 as _compiled
 except ImportError:
-    _COMPILED = None
+    _compiled = None
 
 from ._errors import (
     ConjunctionError,
@@ -23,6 +23,7 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
+from ._native import LibraryNotFoundError
 from ._types import (
     Approach,
     Cov3,
@@ -34,9 +35,8 @@ from ._types import (
     State,
     Vec3,
 )
-from ._native import LibraryNotFoundError
 
-if _COMPILED is None:
+if _compiled is None:
     from ._functions import (
         apsis_gap,
         apsis_gap_f32,
@@ -105,7 +105,7 @@ if _COMPILED is None:
 else:
     from ._pyo3 import functions as _functions_over
 
-    globals().update(_functions_over(_COMPILED))
+    globals().update(_functions_over(_compiled))
     for _name in (
         "ConjunctionError",
         "InvalidInputError",
@@ -115,7 +115,7 @@ else:
         "PanicError",
         "UnknownError",
     ):
-        globals()[_name] = getattr(_COMPILED, _name)
+        globals()[_name] = getattr(_compiled, _name)
     __version__ = metadata.version("pyrmconjunction")
 
 __all__ = [
