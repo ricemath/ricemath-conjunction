@@ -239,7 +239,18 @@ fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     })
 }
 
-fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
+fn numbers<T: core::str::FromStr>(text: &str) -> Vec<T> {
+    text.split_whitespace()
+        .map(|s| s.parse().ok().unwrap())
+        .collect()
+}
+fn close<T: Float>(a: T, b: T, scale: T, k: u16) {
+    assert!(
+        (a - b).abs() <= T::from(k) * T::EPSILON * scale,
+        "{a:?} vs {b:?}"
+    );
+}
+fn extension_replay<T: Float + core::str::FromStr>(tag: &str, mode: u16, data: &str) {
     let mut counts = [[0; 9]; 8];
     for line in data.lines() {
         let c: Vec<_> = line.split('\t').collect();
@@ -247,278 +258,238 @@ fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
             continue;
         }
         let index = EXTENSIONS.iter().position(|n| *n == c[1]).unwrap();
-        let args: Vec<T> = c[2]
-            .split_whitespace()
-            .map(|v| v.parse().ok().unwrap())
-            .collect();
+        let a = numbers::<T>(c[2]);
         let part: usize = c[3].parse().unwrap();
-        let values = extension_eval(c[1], &args).unwrap();
-        assert_eq!(values.len(), COMPONENTS[index]);
-        let y = values[part].to_f64();
-        let [o, s, x, scale, k]: [f64; 5] = c[4..]
-            .iter()
-            .map(|v| v.parse().unwrap())
-            .collect::<Vec<_>>()
-            .try_into()
-            .unwrap();
-        let bound = k * T::EPSILON.to_f64() * scale;
-        assert!(y.is_finite() && scale.is_finite() && scale >= o.abs());
-        assert!(
-            (y - o).abs() <= bound,
-            "O: {line}: y={y:e}, bound={bound:e}"
-        );
-        assert!((y - s).abs() <= bound, "S: {line}: y={y:e}");
-        // X is an independent coarse route, not an oracle for ill-conditioned roots.
-        assert!((x - o).abs() <= 1e-6 * scale.max(1.0), "X/O: {line}");
-        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: y={y:e}");
+        let y = extension_eval(c[1], &a).unwrap();
+        assert_eq!(y.len(), COMPONENTS[index]);
+        if mode == 0 {
+            let v: Vec<f64> = c[4..].iter().map(|s| s.parse().unwrap()).collect();
+            let (o, s, x, scale, k) = (v[0], v[1], v[2], v[3], v[4]);
+            let bound = k * T::EPSILON.to_f64() * scale;
+            assert!(y[part].is_finite() && scale.is_finite() && scale >= o.abs());
+            for (reference, slack) in [(o, 0.), (s, 0.), (x, (x - o).abs())] {
+                assert!(
+                    (y[part].to_f64() - reference).abs() <= bound + slack,
+                    "{line}"
+                );
+            }
+            assert!((x - o).abs() <= 1e-6 * scale.max(1.), "X/O: {line}");
+        } else if part == 0 {
+            if mode == 1 {
+                extension_edges(index, &a);
+            } else {
+                extension_properties(index, &a, &y);
+            }
+        }
         counts[index][part] += 1;
     }
     for (count, parts) in counts.into_iter().zip(COMPONENTS) {
         assert!(
             count[..parts].iter().all(|n| *n >= 3),
-            "missing fresh component rows: {tag}: {counts:?}"
-        );
-    }
-}
-
-#[test]
-fn d2_extensions_fresh_osx_both_types() {
-    let data = include_str!("sverif/generated/fresh_points.tsv");
-    extension_replay::<f64>("f64", data);
-    extension_replay::<f32>("f32", data);
-}
-
-// All synthetic inputs are exactly representable in both caller types.
-fn run<T: Float + core::str::FromStr>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
-    extension_eval(
-        name,
-        &a.iter()
-            .map(|v| v.to_string().parse().ok().unwrap())
-            .collect::<Vec<T>>(),
-    )
-}
-fn compare<T: Float>(actual: &[T], expected: &[T], factors: &[f64], k: f64) {
-    for ((a, b), factor) in actual.iter().zip(expected).zip(factors.iter().cycle()) {
-        let (a, b) = (a.to_f64(), b.to_f64() * factor);
-        assert!(
-            (a - b).abs() <= k * T::EPSILON.to_f64() * b.abs().max(1.0),
-            "{a:e} vs {b:e}"
+            "missing fresh component rows: {tag}"
         );
     }
 }
 fn fault<T>(result: Result<T, Error>, field: &str) {
-    match result {
-        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, field),
-        Err(Error::NoValue { .. }) => assert_eq!(field, "NoValue"),
-        _ => panic!("expected {field}"),
+    match result.err().unwrap() {
+        Error::InvalidInput { name, .. } => assert_eq!(name, field),
+        Error::NoValue { .. } => assert_eq!(field, "NoValue"),
+        other => panic!("unexpected {other:?}"),
     }
 }
-fn extension_edges<T: Float + core::str::FromStr>() {
-    let s = [1., 0., 0., 0., 2., 0.];
-    let s2 = [2., 1., 0., 0., 1., 0.];
-    let c = [2., 0., 0., 2., 0., 1.];
-    for name in EXTENSIONS {
-        let mut a = match name {
-            "rtn_frame" => s.to_vec(),
-            "cov_rtn_to_inertial" | "cov_inertial_to_rtn" => [s, c].concat(),
-            "relative_state_rtn" | "miss_vector_rtn" => [s, s2].concat(),
-            "encounter_plane_rtn" => [s, s2, c, c].concat(),
-            _ => vec![0., 0., 0., 1., 0., 0., 1., 1., 1.],
-        };
-        let fields: &[(usize, &str)] = match name {
-            "rtn_frame" => &[(0, "s")],
-            "cov_rtn_to_inertial" | "cov_inertial_to_rtn" => &[(0, "s"), (6, "c")],
-            "relative_state_rtn" | "miss_vector_rtn" => &[(0, "s1"), (6, "s2")],
-            "encounter_plane_rtn" => &[(0, "s1"), (6, "s2"), (12, "c"), (18, "c")],
-            _ => &[(0, "dr"), (3, "dv"), (6, "axes")],
-        };
-        // Simultaneous faults: restore one argument at a time to check validation order.
-        let valid = a.clone();
-        for &(i, _) in fields {
-            a[i] = f64::NAN;
-        }
-        for &(i, expected) in fields {
-            fault(run::<T>(name, &a), expected);
-            a[i] = valid[i];
-        }
-        if name.starts_with("cov_") {
-            a[7] = 3.; // Indefinite covariance is permitted by rotations.
-            assert!(run::<T>(name, &a).is_ok());
-        }
-        if name == "encounter_plane_rtn" {
-            for (i, field) in [(13, "c1"), (19, "c2")] {
-                a[i] = 3.;
-                fault(run::<T>(name, &a), field);
-                a[i] = 0.;
-            }
-        }
-        if !name.starts_with("ellipsoid_") {
-            a[..6].fill(0.);
-            fault(run::<T>(name, &a), "NoValue");
+fn extension_edges<T: Float>(index: usize, input: &[T]) {
+    let name = EXTENSIONS[index];
+    let mut a = input.to_vec();
+    let fields: &[(usize, &str)] = match index {
+        0 => &[(0, "s")],
+        1 | 2 => &[(0, "s"), (6, "c")],
+        3 | 4 => &[(0, "s1"), (6, "s2")],
+        5 => &[(0, "s1"), (6, "s2"), (12, "c"), (18, "c")],
+        _ => &[(0, "dr"), (3, "dv"), (6, "axes")],
+    };
+    for &(i, _) in fields {
+        a[i] = T::NAN;
+    }
+    for &(i, field) in fields {
+        fault(extension_eval(name, &a), field);
+        a[i] = input[i];
+    }
+    if index == 1 || index == 2 {
+        a[7] = T::from(100); // Rotations permit indefinite covariances.
+        assert!(extension_eval(name, &a).is_ok());
+    }
+    if index == 5 {
+        for (i, field) in [(13, "c1"), (19, "c2")] {
+            a[i] = T::from(100);
+            fault(extension_eval(name, &a), field);
+            a[i] = input[i];
         }
     }
-    let rel = run::<T>(EXTENSIONS[3], &[s, [2., 1., 0., 0., 2., 0.]].concat()).unwrap();
+    if index < 6 {
+        a[..6].fill(T::ZERO);
+    } else {
+        a[3..6].fill(T::ZERO);
+    }
+    fault(extension_eval(name, &a), "NoValue");
+}
+fn crossing_edges<T: Float>() {
+    let (z, o) = (T::ZERO, T::ONE);
+    let s = State {
+        r: [o, z, z],
+        v: [z, o, z],
+    };
     assert!(
-        rel[3..]
+        rtn_frame(State {
+            v: [o, T::EPSILON, z],
+            ..s
+        })
+        .is_ok()
+    );
+    let tie = o + T::EPSILON / T::TWO;
+    fault(
+        rtn_frame(State {
+            r: [o, o, z],
+            v: [o, tie, z],
+        }),
+        "NoValue",
+    );
+    let rel = relative_state_rtn(
+        s,
+        State {
+            r: [T::TWO, o, z],
+            ..s
+        },
+    )
+    .unwrap();
+    assert!(
+        rel.v
             .iter()
             .all(|v| v.to_f64().to_bits() == 0.0_f64.to_bits())
     );
-    assert!(run::<T>(EXTENSIONS[0], &[1., 0., 0., 1., T::EPSILON.to_f64(), 0.]).is_ok());
-    // Round in the caller type: f64 arithmetic alone does not model the f32 tie.
-    let rounded = (T::ONE + T::EPSILON / T::TWO).to_f64();
-    fault(
-        run::<T>(EXTENSIONS[0], &[1., 1., 0., 1., rounded, 0.]),
-        "NoValue",
-    );
-    for (name, a) in [
-        (EXTENSIONS[4], [s, s].concat()),
-        (EXTENSIONS[5], [s, s, c, c].concat()),
-    ] {
-        fault(run::<T>(name, &a), "NoValue");
-    }
-    for name in &EXTENSIONS[6..] {
-        fault(
-            run::<T>(name, &[0., 0., 0., 0., 0., 0., 1., 1., 1.]),
-            "NoValue",
-        );
-    }
-    for y in [1. - T::EPSILON.to_f64(), 1., 1. + T::EPSILON.to_f64()] {
-        let a = [-2., y, 0., 1., 0., 0., 1., 1., 1.];
-        let d = run::<T>("ellipsoid_duration", &a).unwrap()[0];
-        let roots = run::<T>("ellipsoid_entry_exit", &a);
-        if y > 1. {
+    fault(miss_vector_rtn(s, s), "NoValue");
+    for y in [o - T::EPSILON, o, o + T::EPSILON] {
+        let (p, v, axes) = ([-T::TWO, y, z], [o, z, z], [o; 3]);
+        let d = ellipsoid_duration(p, v, axes).unwrap();
+        let roots = ellipsoid_entry_exit(p, v, axes);
+        if y > o {
             fault(roots, "NoValue");
         } else {
-            let roots = roots.unwrap();
-            assert!(roots[0] <= roots[1]);
-            if y.to_bits() == 1.0_f64.to_bits() {
-                compare(&roots, &[T::TWO; 2], &[1.], 4.);
+            let [lo, hi] = roots.unwrap();
+            assert!(lo <= hi);
+            if y >= o {
+                close(lo, T::TWO, T::TWO, 4);
+                close(hi, T::TWO, T::TWO, 4);
             }
         }
-        assert_eq!(d > T::ZERO, y < 1.);
+        assert_eq!(d > z, y < o);
     }
     for (x, signs) in [
-        (-3., [true, true]),
-        (0., [false, true]),
-        (3., [false, false]),
+        (-T::from(3), [true, true]),
+        (z, [false, true]),
+        (T::from(3), [false, false]),
     ] {
-        let roots = run::<T>("ellipsoid_entry_exit", &[x, 0., 0., 1., 0., 0., 1., 1., 1.]).unwrap();
-        assert_eq!(
-            roots.iter().map(|v| *v > T::ZERO).collect::<Vec<_>>(),
-            signs
-        );
+        let roots = ellipsoid_entry_exit([x, z, z], [o, z, z], [o; 3]).unwrap();
+        assert_eq!(roots.map(|v| v > z), signs);
     }
 }
-fn extension_properties<T: Float + core::str::FromStr>() {
-    let c = [5., 0.5, -0.5, 3., 0.5, 2.];
-    for i in 1..=12_u16 {
-        let s1 = [19., f64::from(i), -3., -0.5, 3., 1.];
-        let s2 = [21., -1., f64::from(i), 1., 2., -0.5];
-        let rotations = &EXTENSIONS[1..3];
-        for (forward, backward) in [(rotations[0], rotations[1]), (rotations[1], rotations[0])] {
-            let rotated = run::<T>(forward, &[s1, c].concat()).unwrap();
-            let mut a = s1.to_vec();
-            a.extend(rotated.iter().map(|v| v.to_f64()));
-            let restored = run::<T>(backward, &a).unwrap();
-            let bound = 256. * T::EPSILON.to_f64() * 10.; // Two congruences, modest condition, input trace=10.
-            assert!(
-                (rotated[0] + rotated[3] + rotated[5] - T::from(10))
-                    .abs()
-                    .to_f64()
-                    <= bound
-            );
-            for (a, b) in restored.iter().zip(c) {
-                assert!((a.to_f64() - b).abs() <= bound);
-            }
+fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
+    let name = EXTENSIONS[index];
+    if index == 1 || index == 2 {
+        let restored = extension_eval(EXTENSIONS[3 - index], &[&a[..6], y].concat()).unwrap();
+        let trace = a[6] + a[9] + a[11];
+        close(y[0] + y[3] + y[5], trace, trace, 256);
+        for (v, expected) in restored.iter().zip(&a[6..]) {
+            close(*v, *expected, trace, 256);
         }
-        let actual = run::<T>("encounter_plane_rtn", &[s1, s2, c, c].concat()).unwrap();
-        let cov = |s| covariance(&run::<T>(rotations[0], &[s, c].concat()).unwrap());
-        let typed = |s: [f64; 6]| state(&s.map(|v| v.to_string().parse::<T>().ok().unwrap()));
+    }
+    if index == 5 {
+        let c1 = cov_rtn_to_inertial(state(&a[..6]), covariance(&a[12..18])).unwrap();
+        let c2 = cov_rtn_to_inertial(state(&a[6..12]), covariance(&a[18..])).unwrap();
         let expected =
-            encounter_parts(encounter_plane(typed(s1), typed(s2), cov(s1), cov(s2)).unwrap());
+            encounter_parts(encounter_plane(state(&a[..6]), state(&a[6..12]), c1, c2).unwrap());
         assert_eq!(
-            actual
-                .iter()
-                .map(|v| v.to_f64().to_bits())
-                .collect::<Vec<_>>(),
+            y.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>(),
             expected.map(|v| v.to_f64().to_bits())
         );
-        for name in &EXTENSIONS[3..6] {
-            let a = if *name == "encounter_plane_rtn" {
-                [s1, s2, c, c].concat()
-            } else {
-                [s1, s2].concat()
-            };
-            let scaled: Vec<_> = a
-                .iter()
-                .enumerate()
-                .map(|(i, v)| {
-                    v * if i >= 12 {
-                        64.
-                    } else if i % 6 < 3 {
-                        8.
-                    } else {
-                        2.
-                    }
-                })
-                .collect();
-            let factors: &[f64] = match *name {
-                "encounter_plane_rtn" => &[8., 8., 64., 64., 64.],
-                "relative_state_rtn" => &[8., 8., 8., 2., 2., 2.],
-                _ => &[8.],
-            };
-            compare(
-                &run::<T>(name, &scaled).unwrap(),
-                &run::<T>(name, &a).unwrap(),
-                factors,
-                256.,
-            );
-        }
     }
-    for (x, vy) in [(-5., 0.), (5., 0.), (-5., 0.125)] {
-        let a = [x, 0.5, 0.5, 1., vy, -vy, 2., 3., 1.];
-        let roots = run::<T>("ellipsoid_entry_exit", &a).unwrap();
-        let d = run::<T>("ellipsoid_duration", &a).unwrap();
-        compare(&[roots[1] - roots[0]], &d, &[1.], 128.);
-        assert!(roots[0] <= roots[1]);
-        for time in &roots {
-            let residual: f64 = (0..3)
-                .map(|i| ((a[i] + time.to_f64() * a[i + 3]) / a[i + 6]).powi(2))
-                .sum();
-            // Bounded positions/time and axes >=1: root and sum-of-squares errors.
+    if index == 6 {
+        assert!(y[0] <= y[1]);
+        let duration = ellipsoid_duration(
+            a[..3].try_into().unwrap(),
+            a[3..6].try_into().unwrap(),
+            a[6..].try_into().unwrap(),
+        )
+        .unwrap();
+        close(y[1] - y[0], duration, duration, 128);
+        for t in y {
+            let residual = (0..3)
+                .map(|i| {
+                    ((a[i].to_f64() + t.to_f64() * a[i + 3].to_f64()) / a[i + 6].to_f64()).powi(2)
+                })
+                .sum::<f64>();
+            // Near tangencies and tiny speeds included: boundary positions remain bounded.
             assert!((residual - 1.).abs() <= 128. * T::EPSILON.to_f64());
         }
-        let scaled: Vec<_> = a
-            .iter()
-            .enumerate()
-            .map(|(i, v)| v * if (3..6).contains(&i) { 2. } else { 8. })
-            .collect();
-        for name in &EXTENSIONS[6..] {
-            compare(
-                &run::<T>(name, &scaled).unwrap(),
-                &run::<T>(name, &a).unwrap(),
-                &[4.],
-                32.,
-            );
-        }
     }
+    let factors: &[u16] = match index {
+        0 => &[1],
+        1 | 2 => &[64],
+        3 => &[8, 8, 8, 2, 2, 2],
+        4 => &[8],
+        5 => &[8, 8, 64, 64, 64],
+        _ => &[4],
+    };
+    // L'=8L, t'=4t; states use 8r,2v, covariances use 64C, axes use 8a.
+    let scaled: Vec<_> = a
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let factor = if index >= 6 {
+                if (3..6).contains(&i) { 2 } else { 8 }
+            } else if i >= 12 || ((index == 1 || index == 2) && i >= 6) {
+                64
+            } else if i % 6 < 3 {
+                8
+            } else {
+                2
+            };
+            *v * T::from(factor)
+        })
+        .collect();
+    for ((v, expected), factor) in extension_eval(name, &scaled)
+        .unwrap()
+        .iter()
+        .zip(y)
+        .zip(factors.iter().cycle())
+    {
+        let expected = *expected * T::from(*factor);
+        close(*v, expected, expected.abs().max(T::ONE), 256);
+    }
+}
+fn check_extensions(mode: u16) {
+    let data = include_str!("sverif/generated/fresh_points.tsv");
+    extension_replay::<f64>("f64", mode, data);
+    extension_replay::<f32>("f32", mode, data);
+}
+#[test]
+fn d2_extensions_fresh_osx_both_types() {
+    check_extensions(0);
 }
 #[test]
 fn d3_extension_edges_both_types() {
-    extension_edges::<f64>();
-    extension_edges::<f32>();
+    check_extensions(1);
+    crossing_edges::<f64>();
+    crossing_edges::<f32>();
 }
 #[test]
 fn d4_extension_properties_both_types() {
-    extension_properties::<f64>();
-    extension_properties::<f32>();
+    check_extensions(2);
 }
 #[test]
 #[should_panic(expected = "missing fresh component rows")]
 fn d2_extension_replay_rejects_missing_rows() {
-    extension_replay::<f64>("f64", "");
+    extension_replay::<f64>("f64", 0, "");
 }
-// F5: stable product-of-roots evaluation separates the exact repeated root.
 #[test]
 #[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
 fn d3_ellipsoid_tangent_repeated_root_bits() {
