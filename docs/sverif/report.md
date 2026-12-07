@@ -210,3 +210,9 @@ Independent S evidence uses eigsy and numerical stationary points of log density
 Generate with the oracle Python: `-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only` (preserves normal rows). Validation uses `nice -n 10 cargo test --offline --locked -j 2 --test sverif`, also with `--no-default-features`, and the unchanged `tools/gate.sh`. No library, dependency, seed fixture, oracle-source or spec changes. F3 remains ignored.
 
 Budget repair validation: the unchanged full gate exits 0 with last line `GATE GREEN`; historical Pc-only focused std/no_std runs each passed 10 tests with F3/F4 ignored. The merged normal repair enables F3; only F4 remains ignored. Final clippy, rustfmt, ruff, pyright, vulture and refurb pass. Duplicate replay and repeated report prose were removed; all 168 Pc rows and the failing F4 assertion remain.
+
+## Merge validation
+
+The combined generator retains 112 exact-input normal rows and 168 Pc rows. All normal rows and all Pc O/S references, scales and k values reproduce unchanged; regeneration on this environment refreshes seven float64 route X values by a few last-place digits within the existing X agreement bound. The TSV is generated output, with separate normal and Pc column headers retained.
+
+The combined `tests/sverif.rs` passes 13 tests in each of std and no_std modes; the existing F4 universal-order assertion remains ignored. All 105 statement IDs are retained and F3 stays closed. Formatting, clippy, Python lint, fixture MANIFEST and lint-standard checks pass. The unchanged full gate exits 0 and ends `GATE GREEN` with process-local system find and writable `/tmp` staging. The refreshed X rows are also checked by the final focused std/no_std replay.
