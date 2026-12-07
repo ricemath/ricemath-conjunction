@@ -2,7 +2,12 @@
 use ricemath_conjunction::normal::{
     normal_centred, normal_interval, normal_quantile, normal_upper_quantile, normal_upper_tail,
 };
-use ricemath_conjunction::{Error, Float};
+use ricemath_conjunction::approach::{
+    cov_inertial_to_rtn, cov_rtn_to_inertial, encounter_plane_rtn, miss_vector_rtn,
+    relative_state_rtn, rtn_frame,
+};
+use ricemath_conjunction::screen::{ellipsoid_duration, ellipsoid_entry_exit};
+use ricemath_conjunction::{Cov3, Error, Float, State, encounter_plane};
 
 const FRESH: &str = "tests/sverif/generated/fresh_points.tsv";
 
@@ -37,7 +42,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, known: bool) -> (u
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag {
+        if c.len() != 5 || c[0] != tag {
             continue;
         }
         let is_known = KNOWN.contains(&(c[0], c[1], c[2]));
@@ -163,4 +168,93 @@ fn d4_orientation_scale_bounds_major_axis() {
     let both = ricemath_conjunction::alfano::pc_max_orientation_scale(encounter, 0.1).unwrap();
     let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
+}
+
+fn state<T: Copy>(a: &[T]) -> State<T> {
+    let [rx, ry, rz, vx, vy, vz] = a.try_into().unwrap();
+    State { r: [rx, ry, rz], v: [vx, vy, vz] }
+}
+
+fn covariance<T: Copy>(a: &[T]) -> Cov3<T> {
+    let [xx, xy, xz, yy, yz, zz] = a.try_into().unwrap();
+    Cov3 { xx, xy, xz, yy, yz, zz }
+}
+
+fn cov_parts<T>(c: Cov3<T>) -> [T; 6] {
+    [c.xx, c.xy, c.xz, c.yy, c.yz, c.zz]
+}
+
+fn encounter_parts<T>(e: ricemath_conjunction::Encounter<T>) -> [T; 5] {
+    [e.xm, e.zm, e.sxx, e.sxz, e.szz]
+}
+
+const EXTENSIONS: [&str; 8] = [
+    "rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn",
+    "relative_state_rtn", "miss_vector_rtn", "encounter_plane_rtn",
+    "ellipsoid_entry_exit", "ellipsoid_duration",
+];
+const COMPONENTS: [usize; 8] = [9, 6, 6, 6, 3, 5, 2, 1];
+
+fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    if name.starts_with("ellipsoid_") {
+        let dr = a[..3].try_into().unwrap();
+        let dv = a[3..6].try_into().unwrap();
+        let axes = a[6..].try_into().unwrap();
+        return if name == "ellipsoid_entry_exit" {
+            Ok(ellipsoid_entry_exit(dr, dv, axes)?.to_vec())
+        } else {
+            Ok(vec![ellipsoid_duration(dr, dv, axes)?])
+        };
+    }
+    let s1 = state(&a[..6]);
+    Ok(match name {
+        "rtn_frame" => {
+            let f = rtn_frame(s1)?;
+            [f.x, f.y, f.z].concat()
+        }
+        "cov_rtn_to_inertial" => cov_parts(cov_rtn_to_inertial(s1, covariance(&a[6..]))?).to_vec(),
+        "cov_inertial_to_rtn" => cov_parts(cov_inertial_to_rtn(s1, covariance(&a[6..]))?).to_vec(),
+        "relative_state_rtn" => {
+            let s = relative_state_rtn(s1, state(&a[6..12]))?;
+            [s.r, s.v].concat()
+        }
+        "miss_vector_rtn" => miss_vector_rtn(s1, state(&a[6..12]))?.to_vec(),
+        "encounter_plane_rtn" => encounter_parts(encounter_plane_rtn(
+            s1, state(&a[6..12]), covariance(&a[12..18]), covariance(&a[18..24]),
+        )?).to_vec(),
+        _ => panic!("unknown extension {name}"),
+    })
+}
+
+fn extension_replay<T: Float + core::str::FromStr>(tag: &str) {
+    let mut counts = [0; 8];
+    for line in include_str!("sverif/generated/fresh_points.tsv").lines() {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 9 || c[0] != tag { continue; }
+        let index = EXTENSIONS.iter().position(|n| *n == c[1]).unwrap();
+        let args: Vec<T> = c[2].split_whitespace().map(|v| v.parse().ok().unwrap()).collect();
+        let part: usize = c[3].parse().unwrap();
+        let values = extension_eval(c[1], &args).unwrap();
+        assert_eq!(values.len(), COMPONENTS[index]);
+        let y = values[part].to_f64();
+        let [o, s, x, scale, k]: [f64; 5] = c[4..].iter()
+            .map(|v| v.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap();
+        let bound = k * T::EPSILON.to_f64() * scale;
+        assert!(y.is_finite() && scale.is_finite() && scale >= o.abs());
+        assert!((y-o).abs() <= bound, "O: {line}: y={y:e}, bound={bound:e}");
+        assert!((y-s).abs() <= bound, "S: {line}: y={y:e}");
+        // X is an independent coarse route, not an oracle for ill-conditioned roots.
+        assert!((x-o).abs() <= 1e-6 * scale.max(1.0), "X/O: {line}");
+        assert!((y-x).abs() <= bound + (x-o).abs(), "X: {line}: y={y:e}");
+        counts[index] += 1;
+    }
+    for (count, parts) in counts.into_iter().zip(COMPONENTS) {
+        assert!(count >= 3*parts, "missing fresh component rows: {tag}: {counts:?}");
+    }
+}
+
+#[test]
+fn d2_extensions_fresh_osx_both_types() {
+    extension_replay::<f64>("f64");
+    extension_replay::<f32>("f32");
 }
