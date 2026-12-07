@@ -1525,3 +1525,147 @@ MATLAB build/tests: 36 seconds
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: metadata is current and complete
+ok 1 - metadata is current and complete
+  ---
+  duration_ms: 66.990972
+  type: 'test'
+  ...
+# Subtest: metadata drift and missing descriptions identify PRINCIPAL_2D
+ok 2 - metadata drift and missing descriptions identify PRINCIPAL_2D
+  ---
+  duration_ms: 259.803609
+  type: 'test'
+  ...
+# Subtest: manifest validates namespace, resources, version and XML
+ok 3 - manifest validates namespace, resources, version and XML
+  ---
+  duration_ms: 774.571705
+  type: 'test'
+  ...
+# Subtest: registration map covers precisely the metadata
+ok 4 - registration map covers precisely the metadata
+  ---
+  duration_ms: 2.343491
+  type: 'test'
+  ...
+# Subtest: build writes the runtime layout and rejects missing resources
+ok 5 - build writes the runtime layout and rejects missing resources
+  ---
+  duration_ms: 3461.66407
+  type: 'test'
+  ...
+# Subtest: Office readiness loads wasm and installs associations and errors
+ok 6 - Office readiness loads wasm and installs associations and errors
+  ---
+  duration_ms: 208.485322
+  type: 'test'
+  ...
+# Subtest: engine requires setEngine
+ok 7 - engine requires setEngine
+  ---
+  duration_ms: 2.103733
+  type: 'test'
+  ...
+# Subtest: four functions match f64 results bit for bit
+ok 8 - four functions match f64 results bit for bit
+  ---
+  duration_ms: 4.915442
+  type: 'test'
+  ...
+# Subtest: invalid input and no value map to NUM with details
+ok 9 - invalid input and no value map to NUM with details
+  ---
+  duration_ms: 1.262814
+  type: 'test'
+  ...
+# Subtest: error factory maps wrapper kinds and preserves other exceptions
+ok 10 - error factory maps wrapper kinds and preserves other exceptions
+  ---
+  duration_ms: 0.94479
+  type: 'test'
+  ...
+# Subtest: Excel gate fails when a required tool is missing without changing package files
+ok 11 - Excel gate fails when a required tool is missing without changing package files
+  ---
+  duration_ms: 26.187628
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects lint exceptions without a rule or reason
+ok 12 - Excel gate rejects lint exceptions without a rule or reason
+  ---
+  duration_ms: 38.365279
+  type: 'test'
+  ...
+# Subtest: example output matches the document line by line
+ok 13 - example output matches the document line by line
+  ---
+  duration_ms: 186.636831
+  type: 'test'
+  ...
+# Subtest: a changed output line reports its line number
+ok 14 - a changed output line reports its line number
+  ---
+  duration_ms: 3.873761
+  type: 'test'
+  ...
+# Subtest: documented TypeScript equals the example source
+ok 15 - documented TypeScript equals the example source
+  ---
+  duration_ms: 1.152351
+  type: 'test'
+  ...
+# Subtest: document covers every id, required sections and owner steps
+ok 16 - document covers every id, required sections and owner steps
+  ---
+  duration_ms: 2.224004
+  type: 'test'
+  ...
+# Excel replay: 2565 f64 R lines; 0 unbound
+# Subtest: every f64 member has one custom function
+ok 17 - every f64 member has one custom function
+  ---
+  duration_ms: 3.566915
+  type: 'test'
+  ...
+# Subtest: every f64 fixture result retains native bits or mapped error
+ok 18 - every f64 fixture result retains native bits or mapped error
+  ---
+  duration_ms: 347.252227
+  type: 'test'
+  ...
+# Subtest: none fields never parse as hexadecimal
+ok 19 - none fields never parse as hexadecimal
+  ---
+  duration_ms: 0.633084
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6247.824422
+
+== Excel: add-in build
+Excel steps: 27 seconds
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.04s
+XLL static library: 0 seconds
+
+== XLL: cross build with -Werror
+XLL cross build: 6 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-88752-baf0ccfc2d064266b1eade0c5351f65b/demand-03791d5fe0434f508f2032a61e46162a-20261206-195140/work/excel-xll/src/xll.c.
