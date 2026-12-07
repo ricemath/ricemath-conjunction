@@ -3,3 +3,4 @@ Plan: create python/pyo3 cargo package (pyo3 0.30.1 is in the offline cargo cach
 define exception classes mirroring python/pyrmconjunction/_errors.py and map Rust errors to them,
 add a gate step (build + clippy), and add tests proving the criteria.
 - created python/pyo3/Cargo.toml (pyo3 =0.30.1, own workspace with copied lint tables) and root exclude
+- 2026-12-07T19:51:00Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-afdb1d205c384597bdd9b69adbe72c69.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/features/pyo3_errors.feature, python/tests/test_pyo3_errors.py, tools/gate.sh.
