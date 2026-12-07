@@ -34,3 +34,4 @@ The final full run again passed Go race tests/cross builds, WebAssembly bit repl
 Perl tests passed again (9074 checks), and MATLAB lint/build checks passed. The gate is running Octave's package and full fixture replays before the last two binding sections.
 Octave package checks are still green. Waiting for the full replay and Excel retry; the separate Wine harness already established unchanged runtime results for the edited helper.
 Octave's full 5065-line replay passed with zero differences. Excel metadata/type/lint/format/manifest checks passed again, and its integration suite is retrying.
+All 19 Excel integration tests passed on the complete retry, including the prior timeout in 4.4 seconds. The full gate has reached the final XLL section.
