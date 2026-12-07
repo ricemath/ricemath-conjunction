@@ -764,11 +764,7 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 5
-            || c[0] != tag
-            || c[1].starts_with("normal_")
-            || c[1].starts_with("pc_")
-        {
+        if c.len() != 5 || c[0] != tag || c[1].starts_with("normal_") || c[1].starts_with("pc_") {
             continue;
         }
         let args: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
