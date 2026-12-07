@@ -9,6 +9,7 @@ target/sverif-venv).
 import argparse
 import importlib
 import importlib.util
+import math
 import pathlib
 import platform
 import sys
@@ -139,6 +140,21 @@ def pc_modules() -> tuple[OracleReal, OracleReal, OracleReal]:
 def pc_reference(name: str, a: list, fm: OracleReal, shape: OracleReal,
                  dilution: OracleReal, route: str) -> dict:
     """Independent O/S/X definitions, with numerical stationary points for shape S."""
+    if name == "pc_foster" and route == "X":
+        integrate = importlib.import_module("scipy.integrate")
+        special = importlib.import_module("scipy.special")
+        xm, zm, xx, xz, zz, r = a
+        sx, conditional = math.sqrt(xx), math.sqrt(zz-xz*xz/xx)
+        def chord(t: float) -> float:
+            x, half = r*math.sin(t), r*math.cos(t)
+            mu = zm + xz/xx*(x-xm)
+            lo, hi = (-half-mu)/conditional, (half-mu)/conditional
+            mass_x = special.ndtr(-lo)-special.ndtr(-hi) if lo > 0 else special.ndtr(hi)-special.ndtr(lo)
+            return half*math.exp(-((x-xm)/sx)**2/2)/(sx*math.sqrt(2*math.pi))*mass_x
+        points_x = np.linspace(-math.pi/2, math.pi/2, 65)
+        value_x = integrate.quad(chord, -math.pi/2, math.pi/2, points=points_x,
+                                 epsabs=1e-290, epsrel=1e-11, limit=300)[0]
+        return {"-": value_x}
     if name in PC_NAMES[:4]:
         result = getattr(fm, f"{route.lower()}_{name}")(*a)
         return result if isinstance(result, dict) else {"-": result}
@@ -162,7 +178,7 @@ def pc_reference(name: str, a: list, fm: OracleReal, shape: OracleReal,
                 peak = mp.log(mp.sqrt(distance / 2))
                 # Bracketed roots share neither Lambert W nor the crate's Halley iteration.
                 vals = [mp.exp(mp.findroot(lambda z: mp.log(density(z)) - mp.log(t),
-                        (peak + lo, peak + hi), solver="bisect"))
+                        (peak + lo, peak + hi), solver="bisect", maxsteps=300))
                         for lo, hi in ((-30, 0), (0, 30))]
         keys = ["-"] if name == "pc_small_radius_scaled" else ["low", "high"]
         return dict(zip(keys, vals, strict=True))
