@@ -194,3 +194,20 @@ Final configured gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/
 Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
 
 SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
+
+## Combined normal and RTN/ellipsoid merge validation
+
+The merged generator retains 112 normal rows in the repaired 14-column format and
+294 RTN/ellipsoid component rows in the extension 9-column format. Each replay
+selects its own format, so both independent validation routes run in the same suite.
+The merged focused run passes 10 tests with zero failures and the two existing
+F4/F5 finding-linked ignores; the six F3 regression rows remain enabled.
+
+A captured generation run with the supplied oracle environment reproduces all
+112 normal rows and every extension O/S value, condition scale and bound exactly.
+Twelve extension NumPy X components differ at float64 rounding precision from the
+tracked values; both sets satisfy the existing independent X bounds. The tracked
+reference values are retained. The read-only quantile audit checks 50 normal
+inverse rows and leaves the generated TSV unchanged. All 105 statement IDs occur
+exactly once, and no conflict marker remains in the four resolved files.
+
