@@ -130,13 +130,6 @@ PC_CASES = [
 ]
 
 
-def pc_modules() -> tuple[OracleReal, OracleReal, OracleReal]:
-    """Load repository oracle definitions, never implementation-library source."""
-    sys.path.insert(0, str(ROOT / "tools/oracle"))
-    return (importlib.import_module("formulas"), importlib.import_module("gen_pc_shape"),
-            importlib.import_module("gen_pc_dilution"))
-
-
 def pc_disk_x(a: list) -> dict:
     """Conditional disk quadrature with an explicit tolerance for small probabilities."""
     integrate = importlib.import_module("scipy.integrate")
@@ -283,23 +276,17 @@ def pc_rows(date: str) -> list[str]:
     if SCIPY.startswith("absent"):
         message = "SciPy is required for independent Pc route X"
         raise RuntimeError(message)
-    modules = pc_modules()
-    rows = [
-        (f"# Pc generator: fresh_points.py 2.0; date {date}; "
-         f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-         f"numpy {np.__version__}; scipy {importlib.import_module('scipy').__version__}; "
-         "O/S 60 digits"),
-        ("# Pc columns: type function args O upstream(-) variant scale k S X; "
-         "O/S agreement <= 1e-30 scale; X agreement <= 1e-6 scale"),
-        ("# Pc bound: |y-O| <= k eps scale; X <= bound+|X-O|; "
-         "original methods: spec k and condition scale; extensions: scale=|O|, "
-         "k power of two >=16 and >=4 times independent typed numpy mirror error"),
-    ]
-    seen = set()
-    for folder in ("fixtures", "data"):
-        for path in (ROOT / "tests" / folder).glob("*.tsv"):
-            seen.update(line.split("\t")[2] for line in path.read_text().splitlines()
-                        if not line.startswith("#"))
+    sys.path.insert(0, str(ROOT / "tools/oracle"))
+    modules = tuple(importlib.import_module(n) for n in
+                    ("formulas", "gen_pc_shape", "gen_pc_dilution"))
+    rows = [f"# Pc generator: fresh_points.py 2.0; date {date}; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {importlib.import_module('scipy').__version__}; O/S 60 digits",
+            "# Pc columns: type function args O upstream(-) variant scale k S X",
+            "# Pc bound: k eps scale; S agreement <=1e-30 scale; X <=1e-6 scale. "
+            "Originals: spec k, condition scale. Extensions: |O|, k>=16, "
+            "power of two >=4 times independent typed numpy mirror error."]
+    seen = fixture_inputs()
     for dtype in (np.float64, np.float32):
         for name in PC_NAMES:
             print(f"Pc {dtype.__name__} {name}", flush=True)
