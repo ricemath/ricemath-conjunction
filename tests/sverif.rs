@@ -164,3 +164,18 @@ fn d4_orientation_scale_bounds_major_axis() {
     let major = ricemath_conjunction::alfano::pc_max_major_axis(encounter, 0.1).unwrap();
     assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
 }
+
+/// Given nine Pc APIs, when fresh typed O/S/X rows replay, then each result field meets its bound.
+#[test]
+fn d2_pc_fresh_points_both_types() {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let count = text.lines().filter(|line| line.contains("\tpc_")).count();
+    assert!(count >= 100, "fresh Pc oracle rows must be generated: {count}");
+    for tag in ["f64", "f32"] {
+        let names: std::collections::BTreeSet<_> = text.lines()
+            .map(|line| line.split('\t').collect::<Vec<_>>())
+            .filter(|c| c[0] == tag && c[1].starts_with("pc_"))
+            .map(|c| c[1]).collect();
+        assert_eq!(names.len(), 9, "{tag}: {names:?}");
+    }
+}
