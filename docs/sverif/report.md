@@ -110,7 +110,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D7.6 | SKIPPED | Partial: omission search in tests, capi/tests, wasm/tests, go and python/tests found the two historical sverif ignores, linked to F3/F4; this repair removes the F3 ignore. Complete build-feature/platform conditional inventory remains incomplete. |
 | D7.7 | yes | Normal generator independently rounds f32/f64 inputs, converts binary floats exactly to mpmath, records O/S/X, scale, k, route errors, IEEE input bits and tuple freshness. Rust independently checks full tuple absence in same-type fixtures/data and prints actual errors; per-API measurements are recorded below. |
 | D7.8 | SKIPPED | replay_guard passes injected-result/error-name/cancellation checks. It does not mutate each property assertion for both precisions; complete property sensitivity inventory remains absent. |
-| D7.9 | SKIPPED | Unchanged gate rerun exits 1: MATLAB test_pkg.m reports 0/1 passed, although test_replay.m checks all 5065 records with no differences. See F2; GATE GREEN was not reached. Protected-path comparison is clean. |
+| D7.9 | yes | Recheck 2: configured tools/gate.sh exits 0 and ends GATE GREEN, with process-local system find and writable /tmp staging. MATLAB test_pkg passes 1/1, replay checks all 5065 records; Excel and XLL checks also pass. Historical failure evidence is retained below. |
 
 ## Historical recheck 1 commands and observations (before this repair)
 
@@ -128,7 +128,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 
 F1 (OPEN, grade B; normal portion repaired): the five normal APIs now have exact-input fresh O/S/X, spec condition bounds, actual-error measurements and tuple freshness. The remaining 25 APIs still lack fresh independent O/S/X samples and statement-specific edge/property inventories; wrapper/native agreement alone is not independent mathematical validation. The inverse iteration-failure witness in D3.18 also remains unestablished. All unmet non-normal statements retain their individual dispositions above.
 
-F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
+F2 (historical environment finding; current invocation passes): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction. Recheck 2 uses writable /tmp staging and the system find function; the unchanged full gate now exits 0, including test_pkg and all 5065 MATLAB replay records. No MATLAB or gate source change was needed.
 
 F3 (CLOSED in recheck 2; formerly grade C, verification defect): `d2_known_upper_quantile_near_half_f64` now runs without ignore and all six rows pass. The old decimal-input references and the blanket 256 eps |O| assertion caused the failures; the previous library lost-digits diagnosis was false and remains withdrawn. References now use exact independently rounded binary inputs, 60-digit O, independent S/X and unchanged spec k/scale bounds. No KNOWN exclusion remains. The before-repair failure was reproduced on all six rows before changing the tests or data.
 
@@ -176,13 +176,15 @@ Freshness compares complete `(function, binary argument tuple)` keys against eve
 
 Focused normal/quantile/sverif tests: 17 passed, one unrelated F4 ignore, 0 failures; sverif execution 0.02 s. All new tests run well below one minute. Clippy with warnings as errors and Python lint pass. Seed fixtures, oracle sources, library, dependencies, specs and Petri behavior are unchanged. The non-normal F1 statements and F4 remain open; D3.18 still lacks an inverse iteration-failure witness.
 
+Final configured gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/tmp/conj-normal-runtime XDG_CACHE_HOME=/tmp/conj-normal-cache nice -n 10 bash tools/gate.sh`. Result: exit 0, last line `GATE GREEN`. The gate includes all importing Rust/binding test suites, std/no_std builds, fixture MANIFEST checks, lints and generated-file checks. The final tightened X assertion and direct tail monotonicity checks also pass focused std/no_std sverif runs and clippy. The unrelated F4 ignore remains visible and unchanged.
+
 ## Grades and limits
 
 | Surface | Grade | Open evidence |
 |---|---|---|
 | Rust core verification | B | F1 non-normal routes/edges and remaining inverse-failure witness; F4 shape-property contradiction |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-| MATLAB package gate | B | F2: required local TMPDIR conflicts with outside-checkout staging guard |
+| MATLAB package gate | pass | Full configured gate passes with writable /tmp staging; historical F2 environment observations retained |
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
 
 Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
