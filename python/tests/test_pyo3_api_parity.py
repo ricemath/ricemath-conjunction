@@ -23,7 +23,7 @@ from types import ModuleType
 
 import pyrmconjunction
 import pytest
-from pyrmconjunction import _errors, _functions, _native
+from pyrmconjunction import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmconjunction._native_pyo3"
