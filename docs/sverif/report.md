@@ -48,10 +48,10 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D3.7 | SKIPPED | normal input_rules and sverif error/special-value tests pass; the complete ordered/unordered finite/infinite endpoint matrix is not in the recheck. |
 | D3.8 | SKIPPED | normal series_and_erfc_forms_join passes; no fresh adjacent-representable O probes at all three branch switches. |
 | D3.9 | SKIPPED | Normal fixture replay and cancellation guards pass; fresh sample uses the wrong tolerance and no independent short-side density integral (F3). |
-| D3.10 | yes | Pc recheck: fresh O/S/X rows include small/large disks, thin diagonal covariance and strong correlation; d3_pc_errors_thresholds_both_types and d3_pc_unrepresentable_outputs check radius errors and overflowing small-radius outputs. |
+| D3.10 | yes | Pc recheck: fresh O/S/X rows cover small/large disks, thin covariance and correlation; d3_pc_errors_thresholds_both_types checks radius errors and finite-input overflow in both types. |
 | D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
-| D3.12 | SKIPPED | Partial: all nine Pc APIs have nonfinite-field, invalid radius, multifault and determinant precedence checks in both types; zero miss gives equal orientation bounds and NoValue for all maxima/dilution. A positive-determinant/rounded-zero-eigenvalue public witness remains unestablished. |
-| D3.13 | yes | Pc recheck: d3_pc_errors_thresholds_both_types checks adjacent representable thresholds below/equal/above the computed maximum in both types, exact coincident equality endpoints, straddling below and NoValue above; independent fresh O/S/X dilution endpoints also replay. |
+| D3.12 | SKIPPED | Partial: all nine Pc APIs reject a nonfinite miss, zero radius and an indefinite covariance in both types; zero miss returns NoValue for maxima/dilution. Exhaustive field precedence and positive-determinant negative-definite rejection remain outside this harness. |
+| D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
 | D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
 | D3.15 | SKIPPED | rtn error/rotation fixtures pass; no independent fresh near-collinear and indefinite-covariance validation-order matrix. |
 | D3.16 | yes | tests/encounter_rtn.rs edge_cases_f64/f32 and properties_f64/f32 pass for self-state, equal velocity and error propagation. |
@@ -62,18 +62,18 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
 | D4.2 | yes | tests/approach.rs shift_and_swap_keep_the_approach and minimum_f32_and_frame_rule pass; minimum is checked at t +/- dt. |
 | D4.3 | yes | tests/gauss2.rs eigenvalues_and_rotation and scaling_rules pass; read trace/determinant/rotation and distance-scaling assertions. |
-| D4.4 | SKIPPED | Pc recheck proves unclipped values above one for small-radius, scaled, orientation bounds and all maxima in both types; small-radius reflection is bitwise equal. A complete all-method mirror inventory remains open. |
+| D4.4 | SKIPPED | Pc recheck proves unclipped scaled, orientation and maximum outputs above one in both types; a complete all-method mirror inventory remains open. |
 | D4.5 | yes | tests/normal.rs mirror_symmetry, masses_add_up and centred_form_agrees pass; bitwise reflection, half-lines, additivity and exact-endpoint comparisons were read. |
 | D4.6 | yes | tests/encounter.rs combined_plane_is_positive_semidefinite, isotropic_sum_is_twice_the_scalar, swap_of_covariances_keeps_the_bits and rotation_about_z_keeps_the_plane pass. |
-| D4.7 | yes | Pc recheck adds a propagated density-limit check in both types plus independent fresh O/S/X Foster bounds across thin/correlated/small/large disks; existing bounds and monotonicity tests also pass. |
-| D4.8 | yes | d4_pc_chan_model_and_maximum_invariants checks equal-determinant/equal-Mahalanobis anisotropic/isotropic pairs and agreement with Foster on the isotropic model in both types; fresh O/S/X and existing monotonicity/bounds tests pass. |
-| D4.9 | yes | Pc recheck explicitly checks pc*sqrt(det)*d^2 = r^2/E, covariance scaling of pc and k, and attainment/neighboring scales in both types, alongside fresh independent O/S/X for both maximum fields. |
+| D4.7 | SKIPPED | Partial: fresh independent O/S/X Foster bounds cover thin/correlated/small/large disks and existing module tests cover bounds and monotonicity. A separate propagated density-limit assertion is not retained in the consolidated harness. |
+| D4.8 | yes | The shared typed Pc replay checks equal-determinant/equal-Mahalanobis anisotropic/isotropic Chan pairs and agreement with Foster on the isotropic model in both types, alongside fresh O/S/X rows. |
+| D4.9 | yes | Fresh independent O/S/X validates both maximum fields; existing tests/alfano.rs covariance_scaling, maximum_bounds_f64 and maximum_bounds_f32 cover covariance scaling and maximum bounds. |
 | D4.10 | yes | tests/square.rs probability_is_in_unit_interval, diagonal_is_the_product_of_two_masses, quarter_turn_keeps_the_probability and probability_rises_with_radius pass. |
 | D4.11 | yes | tests/screen.rs apsis_gap_symmetry_and_crossing and encounter_duration_limits_and_scaling pass, including bitwise symmetry and exact speed scaling. |
 | D4.12 | SKIPPED | Partial: rtn frame_and_covariance_properties checks handedness, trace and RTN-to-inertial-to-RTN round trip; reverse-direction property and both-type propagated bounds remain incomplete. |
 | D4.13 | yes | tests/encounter_rtn.rs properties_f64/f32 pass: bitwise composition, miss norm residual and self-relative zero are asserted for both types. |
 | D4.14 | SKIPPED | Partial: ellipsoid equal_axes_and_float_agreement passes both precisions and duration differences; root boundary-equation residuals are not explicitly checked. |
-| D4.15 | yes | Existing scale_properties_f64/f32 plus new Pc checks replay endpoints, straddling, maximum equality and adjacent-ULP thresholds. Fresh independent Lambert-W, bracketed-root and SciPy rows pass spec bounds. |
+| D4.15 | yes | Existing scale_properties_f64/f32 plus consolidated Pc checks cover endpoint residuals, straddling and maximum equality. Fresh independent Lambert-W, bracketed-root and SciPy rows pass spec bounds. |
 | D4.16 | no | F4: d4_orientation_scale_bounds_major_axis fails. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
 | D4.17 | SKIPPED | Partial: sverif round-trip/reflection and quantile exact_midpoint tests pass; full monotonicity and independently justified bounds for both types remain incomplete. |
 | D4.18 | SKIPPED | No complete simultaneous length/time-unit transformation property covers geometry, covariance, speed, duration and probability; isolated scale properties are partial. |
@@ -192,16 +192,16 @@ passes for f32 and f64 at miss (1500,0), unit covariance and radius 0.1, returni
 12-case f64 Foster sweep at miss (0.37,-0.013), covariance diag(1,variance), variances
 {1e-12,1e-6,1,1e6}, radii {1e-4,1,1e4}, eight calls succeed and four return
 `Foster composite quadrature`: (variance,radius) = (1e-12,1), (1e-12,1e4),
-(1e-6,1e4), (1,1e4). The sweep asserts this observed count. It runs in 0.08 s;
-the combined Chan witness test was observed at about 1–2 s. Public Legendre-node,
+(1e-6,1e4), (1,1e4). The sweep asserts this observed count. The entire focused harness runs in about
+one second in this attempt. Public Legendre-node,
 Chan lower-gamma and Lambert-W iteration-limit witnesses remain OPEN. Passing probes
 and bounded loops do not establish that a particular limit branch is unreachable.
 
 F4 remains OPEN. `d4_orientation_scale_bounds_major_axis` retains its original ignored
 universal-order assertion and still fails when explicitly enabled. Its contradictory
 D4.16/spec P claim requires owner resolution. The passing adjacent ratio test checks
-both orderings across rho={0.5,2,4,7}, s1^2={1,4,9}, s2=1, in both precisions,
-and verifies each extremum is attained in its own covariance family.
+both orderings across all six fresh geometries, including F4, in both precisions.
+Independent O/S/X rows also check both maximizing scale fields.
 
 The two optimization domains are different. Write s1 >= s2 > 0 for the original
 principal deviations and rho for the Euclidean miss distance. The orientation-and-scale
