@@ -378,7 +378,7 @@ fn pc_peak_edges<T: Float>(base: &[T]) {
     }
     let [lo, hi] = ricemath_conjunction::alfano::pc_orientation_bounds(centre, T::ONE).unwrap();
     assert_eq!(lo.to_f64().to_bits(), hi.to_f64().to_bits());
-    // Given the computed peak and its adjacent representable thresholds, then equality is exact.
+    // Given the computed peak, then equality gives exactly coincident endpoints.
     let max = pc_max_small_radius(e, T::HALF).unwrap();
     let [lo, hi] = pc_dilution_scales(e, T::HALF, max.pc).unwrap();
     assert_eq!(lo.to_f64().to_bits(), max.k.to_f64().to_bits());
@@ -598,5 +598,29 @@ fn d3_pc_foster_bounded_convergence_search() {
         }
     }
     assert_eq!(successes + limits, 12);
+    assert_eq!(limits, 4, "public Foster composite-quadrature witnesses");
     println!("bounded Foster search: {successes} successes, {limits} public limits");
+}
+
+/// Given finite inputs with overflowing outputs, then the small-radius APIs return `NoValue`.
+#[test]
+fn d3_pc_unrepresentable_outputs() {
+    for name in [
+        "pc_max_small_radius",
+        "pc_small_radius_scaled",
+        "pc_orientation_bounds",
+        "pc_max_major_axis",
+        "pc_max_orientation_scale",
+    ] {
+        let a = [1.0_f64, 0.0, 1.0, 0.0, 1.0, f64::MAX, 1.0];
+        assert!(
+            matches!(pc_fields(name, &a), Err(Error::NoValue { .. })),
+            "{name}"
+        );
+        let a = [1.0_f32, 0.0, 1.0, 0.0, 1.0, f32::MAX, 1.0];
+        assert!(
+            matches!(pc_fields(name, &a), Err(Error::NoValue { .. })),
+            "{name}"
+        );
+    }
 }
