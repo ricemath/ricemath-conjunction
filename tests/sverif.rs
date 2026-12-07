@@ -412,11 +412,10 @@ fn extension_properties<T: Float>(index: usize, a: &[T], y: &[T]) {
     for (i, (v, b)) in transformed.iter().zip(y).enumerate() {
         let k = match index {
             0 => 1,
-            1 | 2 => 64,
             3 if i >= 3 => 2,
             3 | 4 => 8,
             5 if i < 2 => 8,
-            5 => 64,
+            1 | 2 | 5 => 64,
             _ => 4,
         };
         let expected = *b * T::from(k);
