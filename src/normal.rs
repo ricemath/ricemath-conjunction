@@ -215,7 +215,7 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
         return Ok(T::ZERO);
     }
     let tail = q.min(T::ONE - q);
-    let mut x = if tail > T::ONE / T::from(4) {
+    let mut x = if tail >= T::ONE / T::from(4) {
         T::ZERO
     } else {
         (-T::TWO * tail.ln()).sqrt()

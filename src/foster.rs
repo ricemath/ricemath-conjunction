@@ -124,7 +124,7 @@ impl<T: Float> ChordSeries<T> {
             factor = factor * half / odd_divisor;
             let term = coefficient * factor;
             sum = sum + term;
-            if term.abs() <= T::EPSILON * sum.abs() {
+            if term.abs() <= T::EPSILON / sum.abs() {
                 break;
             }
             factor = factor * half / even_divisor;
