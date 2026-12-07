@@ -9,6 +9,13 @@ readme = "README.md"
 keywords = ["conjunction", "collision", "probability", "space-debris", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conjunction-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by tests/doc_examples.rs, tests/sverif.rs and tests/fn_docs.rs.
+    "/docs/guide/**", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
