@@ -1,4 +1,4 @@
-# SVERIF recheck 2: repaired normal-family references
+# SVERIF recheck 2: repaired normal-family and Pc verification
 
 Base: db41acdf7af51db46e69ceff1482415b3acd53e3. Date: 2026-12-06.
 All 105 prior statement IDs are retained. A partial check remains SKIPPED when any required proof is missing; passing fixture or wrapper tests are not fresh independent mathematical verification.
@@ -24,50 +24,34 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D1.16 | yes | PLAN.md Scope/Design points and src/lib.rs describe linear motion and 2-D short encounters; extension shape spec is implemented. No upstream-comparison claim is made by this recheck. |
 | D1.17 | yes | No upstream inventory is available in PROVENANCE.md or supplied inputs; complete upstream coverage remains unverified. No upstream text or external implementation was read. |
 | D1.18 | SKIPPED | Partial: Cargo.toml has only libm and no dev-dependency; src/lib.rs forbids unsafe, float tests check libm; std/no_std tests and thumb build pass. Allocation search found no Vec/Box/alloc use; full call-path audit remains absent. |
-| D2.1 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.2 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.1 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.2 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.3 | yes | tests/sverif.rs::d2_fresh_points_f32/f64 replay 22 fresh mass tuples per type against exact binary-input O, independent density quadrature S and SciPy X, using k=32 and analytic condition scales. Tuple freshness and actual errors are checked and recorded below. |
-| D2.4 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.5 | yes | Pc recheck: d2_pc_fresh_points_both_types replays six fresh Foster geometries per precision against principal-axis O, conditional S and tightly toleranced SciPy X, with k=256 condition-scaled bounds. |
+| D2.4 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.5 | yes | Pc recheck: d4_orientation_scale_major_axis_ratio replays six fresh Foster geometries per precision against principal-axis O, conditional S and tightly toleranced SciPy X, with k=256 condition-scaled bounds. |
 | D2.6 | yes | Pc recheck: six fresh Chan cases per precision pass k=128 condition bounds against Poisson/gamma O, Rice-integral S and ncx2 X. These validate the equal-area isotropic model, not the anisotropic disk. |
 | D2.7 | yes | Pc recheck: both pc and k of pc_max_small_radius pass six fresh O/S/X cases per precision, k=64 condition-scaled bounds; S locates the log-scale stationary point. |
 | D2.8 | yes | Pc recheck: six fresh square cases per precision pass k=128 condition bounds against erfc-product O, density-quadrature S and numpy/SciPy X. |
-| D2.9 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.10 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.11 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.12 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-<<<<<<< HEAD
+| D2.9 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.10 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.11 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
+| D2.12 | SKIPPED | Fresh generator coverage is limited to the five normal functions and nine Pc APIs; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.13 | yes | Pc recheck: scaled Pc and both dilution endpoints pass fresh independently rounded O/S/X cases in both types; Lambert-W O, bracketed log-density S, SciPy Lambert-W/brentq X. Extension bounds follow the independent typed numpy mirror rule. |
 | D2.14 | yes | Pc recheck: orientation min/max and both fields of both shape maxima pass fresh O/S/X cases in both types. S uses eigsy and numerical stationary points. F4 property contradiction remains open. |
-| D2.15 | SKIPPED | Partial: read-only --audit-quantiles prints 34 exact binary-input O/X rows at 60 result digits and k=64. Stored replay still uses decimal O and a common relative bound; S and complete error recording are absent (F3). |
-=======
-| D2.13 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
-| D2.14 | SKIPPED | Generator inventory still covers only five normal functions; no fresh independent O/S/X sample exists for this statement. Existing fixture replay passes but does not satisfy the fresh-input requirement (F1). |
 | D2.15 | yes | tests/sverif.rs::d2_fresh_points_f32/f64 replay 33 f32 and 35 f64 tail/inverse tuples with exact binary O, independent S and X, k=32 tail/64 inverse. d2_known_upper_quantile_near_half_f64 is enabled and asserts all six F3 rows; none is excluded. |
->>>>>>> origin/dev-001
 | D3.1 | SKIPPED | No per-argument/component matrix of signed zeros, subnormals, extrema, NaNs and infinities for all 30 APIs exists in tests/sverif.rs; passing fixture errors are partial coverage. |
 | D3.2 | SKIPPED | Existing Chan/Foster/RTN tests check selected first-invalid fields; no all-function multifault and output-overflow matrix was supplied or run. |
 | D3.3 | SKIPPED | approach fallback/zero-speed unit tests and fixture replay pass; fresh probes on both sides of every smallest-axis tie are absent. |
 | D3.4 | SKIPPED | principal_rules, eigenvalue properties and fixture replay pass; fresh next-representable PSD-boundary O samples are absent. |
 | D3.5 | SKIPPED | Encounter consumer error fixtures pass; every consumer and both near-singular correlation limits lack fresh independent O checks. |
 | D3.6 | SKIPPED | tests/encounter.rs bad_covariance_and_zero_velocity and fixtures pass; no fresh full c1/c2 covariance-minor boundary matrix with O. |
-<<<<<<< HEAD
-| D3.7 | SKIPPED | normal input_rules and sverif error/special-value tests pass; the complete ordered/unordered finite/infinite endpoint matrix is not in the recheck. |
-| D3.8 | SKIPPED | normal series_and_erfc_forms_join passes; no fresh adjacent-representable O probes at all three branch switches. |
-| D3.9 | SKIPPED | Normal fixture replay and cancellation guards pass; fresh sample uses the wrong tolerance and no independent short-side density integral (F3). |
+| D3.7 | yes | tests/sverif.rs::d3_normal_endpoints_both_types checks the Cartesian ordered/unordered endpoint matrix for both types: infinities, finite extrema, signed zeros, minimum subnormal/normal, NaN; first-invalid lo/hi names, zero mass, half-line/full-line limits and centre/half validation order pass. |
+| D3.8 | yes | Fresh adjacent representable samples at h=1/8, |c|h=1 and lo/hi=0 pass O/S/X for both types in d2_fresh_points_f32/f64. d4_normal_branch_neighbors_both_types also checks inverse neighbors around 1/4, 1/2 and 3/4. |
+| D3.9 | yes | Fresh normal_interval(1,1.0000001) and normal_centred(2.14,8.6e-5), independently rounded for each type, pass exact-input O and scaled density-quadrature S under k=32 condition bounds; S does not subtract near-equal CDFs. |
 | D3.10 | yes | Pc recheck: fresh O/S/X rows cover small/large disks, thin covariance and correlation; d3_pc_errors_thresholds_both_types checks radius errors and finite-input overflow in both types. |
 | D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
 | D3.12 | SKIPPED | Partial: all nine Pc APIs reject a nonfinite miss, zero radius and an indefinite covariance in both types; zero miss returns NoValue for maxima/dilution. Exhaustive field precedence and positive-determinant negative-definite rejection remain outside this harness. |
 | D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
-=======
-| D3.7 | yes | tests/sverif.rs::d3_normal_endpoints_both_types checks the Cartesian ordered/unordered endpoint matrix for both types: infinities, finite extrema, signed zeros, minimum subnormal/normal, NaN; first-invalid lo/hi names, zero mass, half-line/full-line limits and centre/half validation order pass. |
-| D3.8 | yes | Fresh adjacent representable samples at h=1/8, |c|h=1 and lo/hi=0 pass O/S/X for both types in d2_fresh_points_f32/f64. d4_normal_branch_neighbors_both_types also checks inverse neighbors around 1/4, 1/2 and 3/4. |
-| D3.9 | yes | Fresh normal_interval(1,1.0000001) and normal_centred(2.14,8.6e-5), independently rounded for each type, pass exact-input O and scaled density-quadrature S under k=32 condition bounds; S does not subtract near-equal CDFs. |
-| D3.10 | SKIPPED | Pc fixture errors, radius-order tests and properties pass; fresh extreme-radius/thin/strong-correlation O coverage is absent. |
-| D3.11 | SKIPPED | No public Foster/Chan iteration-limit witness was established; passing normal convergence cases do not prove limit reachability. |
-| D3.12 | SKIPPED | alfano zero_miss_has_no_value and pc_shape zero_miss_has_equal_bounds_and_no_maximum pass; full dilution/zero-eigenvalue precedence matrix remains unproven. |
-| D3.13 | SKIPPED | pc_dilution scale_properties passes for both types; no fresh independent O at next-representable thresholds around the maximum. |
->>>>>>> origin/dev-001
 | D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
 | D3.15 | SKIPPED | rtn error/rotation fixtures pass; no independent fresh near-collinear and indefinite-covariance validation-order matrix. |
 | D3.16 | yes | tests/encounter_rtn.rs edge_cases_f64/f32 and properties_f64/f32 pass for self-state, equal velocity and error propagation. |
@@ -78,13 +62,8 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
 | D4.2 | yes | tests/approach.rs shift_and_swap_keep_the_approach and minimum_f32_and_frame_rule pass; minimum is checked at t +/- dt. |
 | D4.3 | yes | tests/gauss2.rs eigenvalues_and_rotation and scaling_rules pass; read trace/determinant/rotation and distance-scaling assertions. |
-<<<<<<< HEAD
 | D4.4 | SKIPPED | Pc recheck proves unclipped scaled, orientation and maximum outputs above one in both types; a complete all-method mirror inventory remains open. |
 | D4.5 | yes | tests/normal.rs mirror_symmetry, masses_add_up and centred_form_agrees pass; bitwise reflection, half-lines, additivity and exact-endpoint comparisons were read. |
-=======
-| D4.4 | SKIPPED | Partial: gauss2 scaling_rules proves radius scaling. Full mirror and unclipped values above one across small-radius/maxima APIs remain unproven. |
-| D4.5 | yes | tests/normal.rs mirror_symmetry, masses_add_up and centred_form_agrees still pass. tests/sverif.rs adds both-type exact half-lines, reflected centred masses and centre/bounds agreement with summed condition bounds. |
->>>>>>> origin/dev-001
 | D4.6 | yes | tests/encounter.rs combined_plane_is_positive_semidefinite, isotropic_sum_is_twice_the_scalar, swap_of_covariances_keeps_the_bits and rotation_about_z_keeps_the_plane pass. |
 | D4.7 | SKIPPED | Partial: fresh independent O/S/X Foster bounds cover thin/correlated/small/large disks and existing module tests cover bounds and monotonicity. A separate propagated density-limit assertion is not retained in the consolidated harness. |
 | D4.8 | yes | The shared typed Pc replay checks equal-determinant/equal-Mahalanobis anisotropic/isotropic Chan pairs and agreement with Foster on the isotropic model in both types, alongside fresh O/S/X rows. |
@@ -131,11 +110,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D7.6 | SKIPPED | Partial: omission search in tests, capi/tests, wasm/tests, go and python/tests found the two historical sverif ignores, linked to F3/F4; this repair removes the F3 ignore. Complete build-feature/platform conditional inventory remains incomplete. |
 | D7.7 | yes | Normal generator independently rounds f32/f64 inputs, converts binary floats exactly to mpmath, records O/S/X, scale, k, route errors, IEEE input bits and tuple freshness. Rust independently checks full tuple absence in same-type fixtures/data and prints actual errors; per-API measurements are recorded below. |
 | D7.8 | SKIPPED | replay_guard passes injected-result/error-name/cancellation checks. It does not mutate each property assertion for both precisions; complete property sensitivity inventory remains absent. |
-<<<<<<< HEAD
-| D7.9 | yes | Pc recheck: unchanged tools/gate.sh exits 0 with final line GATE GREEN. Process-local writable XDG cache and system find are documented below. MATLAB package staging and every remaining language gate pass; source/spec/dependency/seed fixture paths remain untouched. |
-=======
 | D7.9 | yes | Recheck 2: configured tools/gate.sh exits 0 and ends GATE GREEN, with process-local system find and writable /tmp staging. MATLAB test_pkg passes 1/1, replay checks all 5065 records; Excel and XLL checks also pass. Historical failure evidence is retained below. |
->>>>>>> origin/dev-001
 
 ## Historical recheck 1 commands and observations (before this repair)
 
@@ -151,15 +126,9 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 
 ## Findings and disposition
 
-<<<<<<< HEAD
-F1 (OPEN, grade B): incomplete verification outside the nine Pc APIs. The Pc recheck below supplies fresh per-field O/S/X replay, edges and properties for Foster, Chan, square and all Alfano scale/dilution/shape APIs. The original five normal APIs still have the F3 harness defect, and the remaining 16 APIs lack fresh complete routes. Public Poisson-mixture and composite-quadrature limits are now witnessed; other internal limit branches remain unestablished, not declared unreachable. Wrapper/native agreement is not an independent mathematical route.
-
-F2 (RESOLVED by environment correction in the Pc recheck): the previous gate failures came from the launcher find wrapper and checkout-local TMPDIR conflicting with the MATLAB staging guard. The unchanged gate now passes with a process-local system find, writable XDG cache under target and default external TMPDIR. MATLAB test_pkg.m passes 1/1, all 5065 replay rows match, and the full run ends GATE GREEN. No MATLAB or gate source change was required.
-=======
-F1 (OPEN, grade B; normal portion repaired): the five normal APIs now have exact-input fresh O/S/X, spec condition bounds, actual-error measurements and tuple freshness. The remaining 25 APIs still lack fresh independent O/S/X samples and statement-specific edge/property inventories; wrapper/native agreement alone is not independent mathematical validation. The inverse iteration-failure witness in D3.18 also remains unestablished. All unmet non-normal statements retain their individual dispositions above.
+F1 (OPEN, grade B; normal portion repaired): the five normal APIs and nine Pc APIs now have exact-input fresh O/S/X, spec condition bounds, actual-error measurements and tuple freshness. The remaining 16 APIs still lack fresh independent O/S/X samples and statement-specific edge/property inventories; wrapper/native agreement alone is not independent mathematical validation. The inverse iteration-failure witness in D3.18 also remains unestablished. All unmet non-normal statements retain their individual dispositions above.
 
 F2 (historical environment finding; current invocation passes): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction. Recheck 2 uses writable /tmp staging and the system find function; the unchanged full gate now exits 0, including test_pkg and all 5065 MATLAB replay records. No MATLAB or gate source change was needed.
->>>>>>> origin/dev-001
 
 F3 (CLOSED in recheck 2; formerly grade C, verification defect): `d2_known_upper_quantile_near_half_f64` now runs without ignore and all six rows pass. The old decimal-input references and the blanket 256 eps |O| assertion caused the failures; the previous library lost-digits diagnosis was false and remains withdrawn. References now use exact independently rounded binary inputs, 60-digit O, independent S/X and unchanged spec k/scale bounds. No KNOWN exclusion remains. The before-repair failure was reproduced on all six rows before changing the tests or data.
 
@@ -213,23 +182,18 @@ Final configured gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/
 
 | Surface | Grade | Open evidence |
 |---|---|---|
-| Rust core verification | B | F1 non-normal routes/edges and remaining inverse-failure witness; F4 shape-property contradiction |
+| Rust core verification | B | F1 remaining routes/edges and remaining inverse-failure witness; F4 shape-property contradiction |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-<<<<<<< HEAD
-| MATLAB package gate | resolved | F2 environment correction: package staging and full replay pass in the green Pc gate retry. |
-=======
 | MATLAB package gate | pass | Full configured gate passes with writable /tmp staging; historical F2 environment observations retained |
->>>>>>> origin/dev-001
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
 
 Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
 
-<<<<<<< HEAD
-SVERIF: C 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
+SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
 
 ## Pc recheck: collision methods and shape domains
 
-F1 remains open outside these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d4_orientation_scale_major_axis_ratio` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
+F1 remains open outside the five normal APIs and these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d4_orientation_scale_major_axis_ratio` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
 
 O/S use 60 digits, agreeing within 1e-30 scale; X agrees within 1e-6 scale. Original-method bounds reuse spec k and condition scales. Extension bounds use |O| and power-of-two k >=16 and >=4 times independent typed numpy mirror error. No bound uses Rust outputs. Chan's S Rice integral and X ncx2 check its isotropic model; the replay also checks equal-determinant/equal-Mahalanobis pairs and isotropic Foster agreement.
 
@@ -245,7 +209,4 @@ Independent S evidence uses eigsy and numerical stationary points of log density
 
 Generate with the oracle Python: `-I tools/sverif/fresh_points.py --date 2026-12-06 --pc-only` (preserves normal rows). Validation uses `nice -n 10 cargo test --offline --locked -j 2 --test sverif`, also with `--no-default-features`, and the unchanged `tools/gate.sh`. No library, dependency, seed fixture, oracle-source or spec changes. F3 remains ignored.
 
-Budget repair validation: the unchanged full gate exits 0 with last line `GATE GREEN`; final focused std/no_std runs each pass 10 tests with F3/F4 ignored. Final clippy, rustfmt, ruff, pyright, vulture and refurb pass. Duplicate replay and repeated report prose were removed; all 168 Pc rows and the failing F4 assertion remain.
-=======
-SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
->>>>>>> origin/dev-001
+Budget repair validation: the unchanged full gate exits 0 with last line `GATE GREEN`; historical Pc-only focused std/no_std runs each passed 10 tests with F3/F4 ignored. The merged normal repair enables F3; only F4 remains ignored. Final clippy, rustfmt, ruff, pyright, vulture and refurb pass. Duplicate replay and repeated report prose were removed; all 168 Pc rows and the failing F4 assertion remain.
