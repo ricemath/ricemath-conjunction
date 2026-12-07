@@ -7,6 +7,7 @@ Needs mpmath and numpy in the environment (for example a venv under
 target/sverif-venv).
 """
 import argparse
+import functools
 import importlib
 import importlib.util
 import pathlib
@@ -173,6 +174,40 @@ def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     return [roots[1]-roots[0]] if name.endswith("duration") else roots
 
 
+def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+    return sum(x*y for x, y in zip(a, b, strict=True))
+
+def cross(a: OracleReal, b: OracleReal) -> OracleReal:
+    x, y, z = a
+    u, v, w = b
+    return [y*w-z*v, z*u-x*w, x*v-y*u]
+
+def extension_unit(a: OracleReal, route: str) -> list[OracleReal]:
+    n = (np if route == "X" else mp).sqrt(dot(a, a))
+    return [v/n for v in a]
+
+def extension_frame(state: list[OracleReal], route: str) -> OracleReal:
+    r, v = state[:3], state[3:6]
+    x = extension_unit(r, route)
+    if route == "S":
+        y = extension_unit([b-dot(v, x)*a for a, b in zip(x, v, strict=True)], route)
+        z = cross(x, y)
+    else:
+        z = extension_unit(cross(r, v), route)
+        y = cross(z, x)
+    return (np.array if route == "X" else mp.matrix)([x, y, z])
+
+def extension_mul(a: OracleReal, b: OracleReal, route: str) -> OracleReal:
+    return a @ b if route == "X" else a*b
+
+def extension_cov(a: list[OracleReal], route: str) -> OracleReal:
+    xx, xy, xz, yy, yz, zz = a
+    return (np.array if route == "X" else mp.matrix)([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+
+def extension_flatten(a: OracleReal, route: str) -> list[OracleReal]:
+    return list(a.flat) if route == "X" else list(a)
+
+
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """O: cross products/scalar sums; S: Gram-Schmidt/matrices; X: NumPy float64."""
     if name.startswith("ellipsoid_"):
@@ -180,39 +215,11 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     xp = np if route == "X" else mp
     matrix = np.array if route == "X" else mp.matrix
 
-    def dot(a: OracleReal, b: OracleReal) -> OracleReal:
-        return sum(x*y for x, y in zip(a, b, strict=True))
-
-    def cross(a: OracleReal, b: OracleReal) -> OracleReal:
-        x, y, z = a
-        u, v, w = b
-        return [y*w-z*v, z*u-x*w, x*v-y*u]
-
-    def unit(a: OracleReal) -> list[OracleReal]:
-        n = xp.sqrt(dot(a, a))
-        return [v/n for v in a]
-
-    def frame(state: list[OracleReal]) -> OracleReal:
-        r, v = state[:3], state[3:6]
-        x = unit(r)
-        if route == "S":
-            y = unit([b-dot(v, x)*a for a, b in zip(x, v, strict=True)])
-            z = cross(x, y)
-        else:
-            z = unit(cross(r, v))
-            y = cross(z, x)
-        return matrix([x, y, z])
-
-    def mul(a: OracleReal, b: OracleReal) -> OracleReal:
-        return a @ b if route == "X" else a*b
-
-    def cov(a: list[OracleReal]) -> OracleReal:
-        xx, xy, xz, yy, yz, zz = a
-        return matrix([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
-
-    def flatten(a: OracleReal) -> list[OracleReal]:
-        return list(a.flat) if route == "X" else list(a)
-
+    frame = functools.partial(extension_frame, route=route)
+    unit = functools.partial(extension_unit, route=route)
+    mul = functools.partial(extension_mul, route=route)
+    cov = functools.partial(extension_cov, route=route)
+    flatten = functools.partial(extension_flatten, route=route)
     f = frame(args[:6])
     if name == "rtn_frame":
         return flatten(f)
