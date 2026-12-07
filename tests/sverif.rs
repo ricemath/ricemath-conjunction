@@ -170,39 +170,61 @@ fn d4_orientation_scale_bounds_major_axis() {
 fn d2_pc_fresh_points_both_types() {
     let text = std::fs::read_to_string(FRESH).unwrap();
     let count = text.lines().filter(|line| line.contains("\tpc_")).count();
-    assert!(count >= 100, "fresh Pc oracle rows must be generated: {count}");
+    assert!(
+        count >= 100,
+        "fresh Pc oracle rows must be generated: {count}"
+    );
     pc_replay::<f64>(&text, "f64", f64::EPSILON);
     pc_replay::<f32>(&text, "f32", f64::from(f32::EPSILON));
     for tag in ["f64", "f32"] {
-        let names: std::collections::BTreeSet<_> = text.lines()
+        let names: std::collections::BTreeSet<_> = text
+            .lines()
             .map(|line| line.split('\t').collect::<Vec<_>>())
             .filter(|c| c[0] == tag && c[1].starts_with("pc_"))
-            .map(|c| c[1]).collect();
+            .map(|c| c[1])
+            .collect();
         assert_eq!(names.len(), 9, "{tag}: {names:?}");
     }
 }
 
 const PC_NAMES: [&str; 9] = [
-    "pc_foster", "pc_chan", "pc_equal_area_square", "pc_max_small_radius",
-    "pc_small_radius_scaled", "pc_dilution_scales", "pc_orientation_bounds",
-    "pc_max_major_axis", "pc_max_orientation_scale",
+    "pc_foster",
+    "pc_chan",
+    "pc_equal_area_square",
+    "pc_max_small_radius",
+    "pc_small_radius_scaled",
+    "pc_dilution_scales",
+    "pc_orientation_bounds",
+    "pc_max_major_axis",
+    "pc_max_orientation_scale",
 ];
 
 fn pc_encounter<T: Float>(a: &[T]) -> ricemath_conjunction::Encounter<T> {
-    ricemath_conjunction::Encounter { xm: a[0], zm: a[1], sxx: a[2], sxz: a[3], szz: a[4] }
+    ricemath_conjunction::Encounter {
+        xm: a[0],
+        zm: a[1],
+        sxx: a[2],
+        sxz: a[3],
+        szz: a[4],
+    }
 }
 
 fn pc_fields<T: Float>(name: &str, a: &[T]) -> Result<Vec<(&'static str, T)>, Error> {
     use ricemath_conjunction::alfano::{
-        pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale,
-        pc_max_small_radius, pc_orientation_bounds, pc_small_radius_scaled,
+        pc_dilution_scales, pc_max_major_axis, pc_max_orientation_scale, pc_max_small_radius,
+        pc_orientation_bounds, pc_small_radius_scaled,
     };
     let e = pc_encounter(a);
     let r = a[5];
     let maximum = match name {
         "pc_foster" => return Ok(vec![("-", ricemath_conjunction::pc_foster(e, r)?)]),
         "pc_chan" => return Ok(vec![("-", ricemath_conjunction::pc_chan(e, r)?)]),
-        "pc_equal_area_square" => return Ok(vec![("-", ricemath_conjunction::pc_equal_area_square(e, r)?)]),
+        "pc_equal_area_square" => {
+            return Ok(vec![(
+                "-",
+                ricemath_conjunction::pc_equal_area_square(e, r)?,
+            )]);
+        }
         "pc_small_radius_scaled" => return Ok(vec![("-", pc_small_radius_scaled(e, r, a[6])?)]),
         "pc_dilution_scales" => {
             let [lo, hi] = pc_dilution_scales(e, r, a[6])?;
@@ -224,7 +246,9 @@ fn pc_replay<T: Float + core::str::FromStr>(text: &str, tag: &str, eps: f64) {
     let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("pc_") { continue; }
+        if c[0] != tag || !c[1].starts_with("pc_") {
+            continue;
+        }
         assert_eq!(c.len(), 10, "Pc row schema: {line}");
         let a: Vec<T> = c[2].split(' ').map(|s| s.parse().ok().unwrap()).collect();
         let o: f64 = c[3].parse().unwrap();
@@ -234,54 +258,119 @@ fn pc_replay<T: Float + core::str::FromStr>(text: &str, tag: &str, eps: f64) {
         let independent: f64 = c[8].parse().unwrap();
         let x: f64 = c[9].parse().unwrap();
         let fields = pc_fields(c[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
-        let y = fields.iter().find(|(name, _)| *name == field).unwrap().1.to_f64();
+        let y = fields
+            .iter()
+            .find(|(name, _)| *name == field)
+            .unwrap()
+            .1
+            .to_f64();
         let bound = k * eps * scale;
-        assert!(y.is_finite() && scale.is_finite() && k >= 16.0 && scale > 0.0, "{line}");
-        assert!((y-o).abs() <= bound, "{line}: got {y:e}, error/bound={}", (y-o).abs()/bound);
-        assert!((y-independent).abs() <= bound, "S: {line}: {y:e}");
-        assert!((y-x).abs() <= bound + (x-o).abs(), "X: {line}: {y:e}");
-        assert!((x-o).abs() <= 1e-6 * scale, "coarse X: {line}");
+        assert!(
+            y.is_finite() && scale.is_finite() && k >= 16.0 && scale > 0.0,
+            "{line}"
+        );
+        assert!(
+            (y - o).abs() <= bound,
+            "{line}: got {y:e}, error/bound={}",
+            (y - o).abs() / bound
+        );
+        assert!((y - independent).abs() <= bound, "S: {line}: {y:e}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y:e}");
+        assert!((x - o).abs() <= 1e-6 * scale, "coarse X: {line}");
         if ["pc_foster", "pc_chan", "pc_equal_area_square"].contains(&c[1]) {
             assert!((0.0..=1.0).contains(&y));
         }
         *coverage.entry((c[1], field)).or_insert(0_usize) += 1;
     }
-    assert_eq!(coverage.len(), 14, "all nine APIs and every result field: {coverage:?}");
+    assert_eq!(
+        coverage.len(),
+        14,
+        "all nine APIs and every result field: {coverage:?}"
+    );
     assert!(coverage.values().all(|&n| n >= 6));
 }
 
 fn pc_edges<T: Float>() {
-    use ricemath_conjunction::alfano::{pc_dilution_scales, pc_max_small_radius, pc_small_radius_scaled};
-    let base = [T::ONE, T::HALF, T::from(4), T::HALF, T::TWO, T::HALF, T::ONE];
+    let base = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::HALF,
+        T::TWO,
+        T::HALF,
+        T::ONE,
+    ];
     for name in PC_NAMES {
         // Given malformed arguments, when each API runs, then it names the first invalid field.
-        for (i, field) in [(0, "xm"), (1, "zm"), (2, "sxx"), (3, "sxz"), (4, "szz"), (5, "r")] {
-            for bad in [T::NAN, T::INFINITY, T::NEG_INFINITY] {
+        for (i, field) in [
+            (0, "xm"),
+            (1, "zm"),
+            (2, "sxx"),
+            (3, "sxz"),
+            (4, "szz"),
+            (5, "r"),
+        ] {
+            for bad in [T::NAN, (T::MAX * T::TWO), -(T::MAX * T::TWO)] {
                 let mut a = base;
                 a[i] = bad;
-                assert!(matches!(pc_fields(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == field), "{name}: {field}");
+                assert!(
+                    matches!(pc_fields(name, &a), Err(Error::InvalidInput { name: n, .. }) if n == field),
+                    "{name}: {field}"
+                );
             }
         }
         for bad in [T::ZERO, -T::ZERO, -T::ONE] {
             let mut a = base;
             a[5] = bad;
-            assert!(matches!(pc_fields(name, &a), Err(Error::InvalidInput { name: "r", .. })));
+            assert!(matches!(
+                pc_fields(name, &a),
+                Err(Error::InvalidInput { name: "r", .. })
+            ));
         }
         let mut a = base;
         a[0] = T::NAN;
         a[5] = T::ZERO;
-        assert!(matches!(pc_fields(name, &a), Err(Error::InvalidInput { name: "xm", .. })));
+        assert!(matches!(
+            pc_fields(name, &a),
+            Err(Error::InvalidInput { name: "xm", .. })
+        ));
         a = base;
         a[3] = T::from(3);
-        assert!(matches!(pc_fields(name, &a), Err(Error::InvalidInput { name: "sxz", .. })));
+        assert!(matches!(
+            pc_fields(name, &a),
+            Err(Error::InvalidInput { name: "sxz", .. })
+        ));
     }
-    let e = pc_encounter(&base);
-    for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
-        assert!(matches!(pc_small_radius_scaled(e, T::ONE, bad), Err(Error::InvalidInput { name: "k", .. })));
-        assert!(matches!(pc_dilution_scales(e, T::ONE, bad), Err(Error::InvalidInput { name: "threshold", .. })));
+    pc_peak_edges::<T>(&base);
+}
+
+fn pc_peak_edges<T: Float>(base: &[T]) {
+    use ricemath_conjunction::alfano::{pc_dilution_scales, pc_max_small_radius, pc_small_radius_scaled};
+    let e = pc_encounter(base);
+    for bad in [T::ZERO, -T::ONE, T::NAN, (T::MAX * T::TWO)] {
+        assert!(matches!(
+            pc_small_radius_scaled(e, T::ONE, bad),
+            Err(Error::InvalidInput { name: "k", .. })
+        ));
+        assert!(matches!(
+            pc_dilution_scales(e, T::ONE, bad),
+            Err(Error::InvalidInput {
+                name: "threshold",
+                ..
+            })
+        ));
     }
-    let centre = ricemath_conjunction::Encounter { xm: T::ZERO, zm: -T::ZERO, ..e };
-    for name in ["pc_max_small_radius", "pc_max_major_axis", "pc_max_orientation_scale", "pc_dilution_scales"] {
+    let centre = ricemath_conjunction::Encounter {
+        xm: T::ZERO,
+        zm: -T::ZERO,
+        ..e
+    };
+    for name in [
+        "pc_max_small_radius",
+        "pc_max_major_axis",
+        "pc_max_orientation_scale",
+        "pc_dilution_scales",
+    ] {
         let a = [T::ZERO, -T::ZERO, e.sxx, e.sxz, e.szz, T::ONE, T::ONE];
         assert!(matches!(pc_fields(name, &a), Err(Error::NoValue { .. })));
     }
@@ -292,37 +381,49 @@ fn pc_edges<T: Float>() {
     let [lo, hi] = pc_dilution_scales(e, T::HALF, max.pc).unwrap();
     assert_eq!(lo.to_f64().to_bits(), max.k.to_f64().to_bits());
     assert_eq!(hi.to_f64().to_bits(), max.k.to_f64().to_bits());
-    assert!(matches!(pc_dilution_scales(e, T::HALF, max.pc * T::TWO), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        pc_dilution_scales(e, T::HALF, max.pc * T::TWO),
+        Err(Error::NoValue { .. })
+    ));
     let threshold = max.pc / T::from(4);
     let [lo, hi] = pc_dilution_scales(e, T::HALF, threshold).unwrap();
     assert!(lo < max.k && max.k < hi);
     for k in [lo, hi] {
         let p = pc_small_radius_scaled(e, T::HALF, k).unwrap();
-        assert!((p-threshold).abs() <= T::from(64)*T::EPSILON*threshold);
+        assert!((p - threshold).abs() <= T::from(64) * T::EPSILON * threshold);
     }
-    for k in [max.k/T::TWO, max.k, max.k*T::TWO] {
-        assert!(pc_small_radius_scaled(e, T::HALF, k).unwrap() <= max.pc*(T::ONE+T::from(64)*T::EPSILON));
+    for k in [max.k / T::TWO, max.k, max.k * T::TWO] {
+        assert!(
+            pc_small_radius_scaled(e, T::HALF, k).unwrap()
+                <= max.pc * (T::ONE + T::from(64) * T::EPSILON)
+        );
     }
 }
 
 /// Given Pc domain boundaries, when both precisions run, then errors and peak thresholds are observed.
 #[test]
 fn d3_pc_errors_thresholds_both_types() {
+    use ricemath_conjunction::alfano::{pc_dilution_scales, pc_max_small_radius};
     pc_edges::<f32>();
     pc_edges::<f64>();
-    use ricemath_conjunction::alfano::{pc_dilution_scales, pc_max_small_radius};
     let e = pc_encounter(&[1.37_f64, -0.43, 3.7, 0.23, 1.9]);
     let max = pc_max_small_radius(e, 0.17).unwrap();
-    let below = f64::from_bits(max.pc.to_bits()-1);
-    let above = f64::from_bits(max.pc.to_bits()+1);
+    let below = f64::from_bits(max.pc.to_bits() - 1);
+    let above = f64::from_bits(max.pc.to_bits() + 1);
     let [lo, hi] = pc_dilution_scales(e, 0.17, below).unwrap();
     assert!(lo <= max.k && max.k <= hi && lo < hi);
-    assert!(matches!(pc_dilution_scales(e, 0.17, above), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        pc_dilution_scales(e, 0.17, above),
+        Err(Error::NoValue { .. })
+    ));
     let e32 = pc_encounter(&[1.37_f32, -0.43, 3.7, 0.23, 1.9]);
     let max32 = pc_max_small_radius(e32, 0.17).unwrap();
-    let [lo, hi] = pc_dilution_scales(e32, 0.17, f32::from_bits(max32.pc.to_bits()-1)).unwrap();
+    let [lo, hi] = pc_dilution_scales(e32, 0.17, f32::from_bits(max32.pc.to_bits() - 1)).unwrap();
     assert!(lo < max32.k && max32.k < hi);
-    assert!(matches!(pc_dilution_scales(e32, 0.17, f32::from_bits(max32.pc.to_bits()+1)), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        pc_dilution_scales(e32, 0.17, f32::from_bits(max32.pc.to_bits() + 1)),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 /// Given fresh shape cases and F4, when both precisions run, then the ratio follows the formulas.
@@ -333,42 +434,76 @@ fn d4_orientation_scale_major_axis_ratio() {
 }
 
 fn shape_properties<T: Float>() {
-    use ricemath_conjunction::alfano::{pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds, pc_small_radius_scaled};
+    use ricemath_conjunction::alfano::{
+        pc_max_major_axis, pc_max_orientation_scale, pc_orientation_bounds, pc_small_radius_scaled,
+    };
     for rho in [T::HALF, T::TWO, T::from(4), T::from(7)] {
         for major_var in [T::ONE, T::from(4), T::from(9)] {
-            let e = ricemath_conjunction::Encounter { xm: rho, zm: T::ZERO, sxx: major_var, sxz: T::ZERO, szz: T::ONE };
+            let e = ricemath_conjunction::Encounter {
+                xm: rho,
+                zm: T::ZERO,
+                sxx: major_var,
+                sxz: T::ZERO,
+                szz: T::ONE,
+            };
             let both = pc_max_orientation_scale(e, T::HALF).unwrap();
             let major = pc_max_major_axis(e, T::HALF).unwrap();
-            let ratio = T::TWO * major_var.sqrt() / (rho*T::E.sqrt());
+            let ratio = T::TWO * major_var.sqrt() / (rho * T::E.sqrt());
             let observed = both.pc / major.pc;
-            assert!((observed-ratio).abs() <= T::from(64)*T::EPSILON*ratio);
+            assert!((observed - ratio).abs() <= T::from(64) * T::EPSILON * ratio);
             // Each maximum is attained in its own covariance family.
-            let aligned = ricemath_conjunction::Encounter { sxx: rho*rho, ..e };
+            let aligned = ricemath_conjunction::Encounter {
+                sxx: rho * rho,
+                ..e
+            };
             let p = ricemath_conjunction::pc_small_radius(aligned, T::HALF).unwrap();
-            assert!((p-major.pc).abs() <= T::from(64)*T::EPSILON*major.pc);
+            assert!((p - major.pc).abs() <= T::from(64) * T::EPSILON * major.pc);
             let p = pc_small_radius_scaled(e, T::HALF, both.k).unwrap();
-            assert!((p-both.pc).abs() <= T::from(64)*T::EPSILON*both.pc);
+            assert!((p - both.pc).abs() <= T::from(64) * T::EPSILON * both.pc);
             let [lo, hi] = pc_orientation_bounds(e, T::HALF).unwrap();
             let p = ricemath_conjunction::pc_small_radius(e, T::HALF).unwrap();
-            assert!(lo <= p*(T::ONE+T::from(64)*T::EPSILON));
-            assert!(p <= hi*(T::ONE+T::from(64)*T::EPSILON));
+            assert!(lo <= p * (T::ONE + T::from(64) * T::EPSILON));
+            assert!(p <= hi * (T::ONE + T::from(64) * T::EPSILON));
         }
     }
     // Large radius demonstrates that density-times-area and its maxima are deliberately unclipped.
-    let a = [T::ONE, T::ZERO, T::ONE, T::ZERO, T::ONE, T::from(10), T::ONE];
+    let a = [
+        T::ONE,
+        T::ZERO,
+        T::ONE,
+        T::ZERO,
+        T::ONE,
+        T::from(10),
+        T::ONE,
+    ];
     assert!(ricemath_conjunction::pc_small_radius(pc_encounter(&a), a[5]).unwrap() > T::ONE);
-    for name in ["pc_max_small_radius", "pc_small_radius_scaled", "pc_orientation_bounds", "pc_max_major_axis", "pc_max_orientation_scale"] {
+    for name in [
+        "pc_max_small_radius",
+        "pc_small_radius_scaled",
+        "pc_orientation_bounds",
+        "pc_max_major_axis",
+        "pc_max_orientation_scale",
+    ] {
         assert!(pc_fields(name, &a).unwrap()[0].1 > T::ONE, "{name}");
     }
 }
 
-/// Given a bounded public Chan case, when its Poisson limit is reached, then NoConvergence is returned.
+/// Given a bounded public Chan case, when its Poisson limit is reached, then `NoConvergence` is returned.
 #[test]
 fn d3_pc_chan_public_convergence_limit() {
     for result in [
         ricemath_conjunction::pc_chan(pc_encounter(&[1500.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
-        ricemath_conjunction::pc_chan(pc_encounter(&[1500.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
+        ricemath_conjunction::pc_chan(pc_encounter(&[1500.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1)
+            .map(f64::from),
     ] {
-        assert!(matches!(result, Err(Error::NoConvergence { reason: "the Chan Poisson mixture" })), "{result:?}");
+        assert!(
+            matches!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "the Chan Poisson mixture"
+                })
+            ),
+            "{result:?}"
+        );
     }
 }
