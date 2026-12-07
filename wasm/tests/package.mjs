@@ -59,7 +59,7 @@ test('npm pack tarball installs and load() reads the packaged module', async () 
   const record = tsv.split('\n').map((line) => line.split('\t'))
     .find((c) => c.length === 8 && c[0] === 'R' && c[1] === 'f64' && c[6] === '0' && c[5] !== '');
   assert.ok(record, 'a recorded f64 result with status 0');
-  const [, , , name, argumentsBits, expected] = record;
+  const [, , number, , argumentsBits, expected] = record;
 
   const dir = mkdtempSync(join(tmpdir(), 'conjunction-npm-'));
   try {
@@ -83,6 +83,7 @@ test('npm pack tarball installs and load() reads the packaged module', async () 
     // Then load() with no argument gives the recorded value.
     const m = await load();
     assert.equal(m.version, pkg.version);
+    const name = m.functionNames[Number(number)];
     assert.equal(bitsOf(m.f64.call(name, decode(argumentsBits))), expected);
     // And load(bytes) still works.
     const m2 = await load(readFileSync(join(installed, 'conjunction.wasm')));
