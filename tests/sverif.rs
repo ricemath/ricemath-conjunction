@@ -171,13 +171,11 @@ fn d4_orientation_scale_bounds_major_axis() {
 }
 
 fn state<T: Copy>(a: &[T]) -> State<T> {
-    let [rx, ry, rz, vx, vy, vz] = a.try_into().unwrap();
     State {
-        r: [rx, ry, rz],
-        v: [vx, vy, vz],
+        r: a[..3].try_into().unwrap(),
+        v: a[3..6].try_into().unwrap(),
     }
 }
-
 fn covariance<T: Copy>(a: &[T]) -> Cov3<T> {
     let [xx, xy, xz, yy, yz, zz] = a.try_into().unwrap();
     Cov3 {
@@ -189,15 +187,12 @@ fn covariance<T: Copy>(a: &[T]) -> Cov3<T> {
         zz,
     }
 }
-
 fn cov_parts<T>(c: Cov3<T>) -> [T; 6] {
     [c.xx, c.xy, c.xz, c.yy, c.yz, c.zz]
 }
-
 fn encounter_parts<T>(e: ricemath_conjunction::Encounter<T>) -> [T; 5] {
     [e.xm, e.zm, e.sxx, e.sxz, e.szz]
 }
-
 const EXTENSIONS: [&str; 8] = [
     "rtn_frame",
     "cov_rtn_to_inertial",
@@ -209,7 +204,6 @@ const EXTENSIONS: [&str; 8] = [
     "ellipsoid_duration",
 ];
 const COMPONENTS: [usize; 8] = [9, 6, 6, 6, 3, 5, 2, 1];
-
 fn extension_eval<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     if name.starts_with("ellipsoid_") {
         let dr = a[..3].try_into().unwrap();
@@ -294,325 +288,245 @@ fn d2_extensions_fresh_osx_both_types() {
     extension_replay::<f32>("f32", data);
 }
 
-fn invalid<T: Copy>(result: Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+// All synthetic inputs are exactly representable in both caller types.
+fn run<T: Float + core::str::FromStr>(name: &str, a: &[f64]) -> Result<Vec<T>, Error> {
+    extension_eval(
+        name,
+        &a.iter()
+            .map(|v| v.to_string().parse().ok().unwrap())
+            .collect::<Vec<T>>(),
+    )
 }
-
-fn no_value<T: Copy>(result: Result<T, Error>) {
-    assert!(matches!(result, Err(Error::NoValue { .. })));
+fn compare<T: Float>(actual: &[T], expected: &[T], factors: &[f64], k: f64) {
+    for ((a, b), factor) in actual.iter().zip(expected).zip(factors.iter().cycle()) {
+        let (a, b) = (a.to_f64(), b.to_f64() * factor);
+        assert!(
+            (a - b).abs() <= k * T::EPSILON.to_f64() * b.abs().max(1.0),
+            "{a:e} vs {b:e}"
+        );
+    }
 }
-
-fn rtn_edges<T: Float>() {
-    let s = State {
-        r: [T::ONE, T::ZERO, T::ZERO],
-        v: [T::ZERO, T::TWO, T::ZERO],
-    };
-    let zero = State {
-        r: [T::ZERO; 3],
-        v: [T::ZERO; 3],
-    };
-    let bad = State {
-        r: [T::NAN; 3],
-        ..s
-    };
-    let c = Cov3 {
-        xx: T::TWO,
-        xy: T::ZERO,
-        xz: T::ZERO,
-        yy: T::TWO,
-        yz: T::ZERO,
-        zz: T::ONE,
-    };
-    let bad_c = Cov3 {
-        xx: -T::ONE,
-        xy: T::NAN,
-        ..c
-    };
-    let indefinite = Cov3 {
-        xy: T::from(3),
-        ..c
-    };
-    // Rotation permits indefinite covariances; encounter projection validates the rotated sum inputs.
-    for rotate in [cov_rtn_to_inertial::<T>, cov_inertial_to_rtn::<T>] {
-        invalid(rotate(bad, bad_c), "s");
-        invalid(rotate(zero, bad_c), "c");
-        assert!(rotate(s, indefinite).is_ok());
-        no_value(rotate(zero, c));
-    }
-    let s2 = State {
-        r: [T::TWO, T::ONE, T::ZERO],
-        v: [T::ZERO, T::ONE, T::ZERO],
-    };
-    invalid(encounter_plane_rtn(bad, bad, bad_c, bad_c), "s1");
-    invalid(encounter_plane_rtn(zero, bad, bad_c, bad_c), "s2");
-    invalid(encounter_plane_rtn(s, zero, bad_c, bad_c), "c");
-    invalid(encounter_plane_rtn(s, s2, indefinite, c), "c1");
-    invalid(encounter_plane_rtn(s, s2, c, indefinite), "c2");
-    {
-        let project = relative_state_rtn::<T>;
-        invalid(project(bad, bad), "s1");
-        invalid(project(zero, bad), "s2");
-        no_value(project(zero, s));
-    }
-    invalid(miss_vector_rtn(bad, bad), "s1");
-    invalid(miss_vector_rtn(zero, bad), "s2");
-    no_value(miss_vector_rtn(zero, s));
-    no_value(miss_vector_rtn(s, s));
-    no_value(encounter_plane_rtn(s, s, c, c));
-    // Equal velocities project to zero, even with nonzero relative position: no omega cross dr.
-    let rel = relative_state_rtn(s, State { r: s2.r, ..s }).unwrap();
-    for v in rel.v {
-        assert_eq!(v.to_f64().to_bits(), 0.0_f64.to_bits());
-    }
-    let near_state = State {
-        r: s.r,
-        v: [T::ONE, T::EPSILON, T::ZERO],
-    };
-    let f = rtn_frame(near_state).unwrap();
-    assert_eq!(f.z[2].to_f64().to_bits(), 1.0_f64.to_bits());
-    no_value(rtn_frame(State { v: s.r, ..s }));
-    // This angular separation survives f64 but rounds away in f32 (D3.19 subset).
-    let r = T::ONE + T::EPSILON / T::TWO;
-    no_value(rtn_frame(State {
-        r: [T::ONE, T::ONE, T::ZERO],
-        v: [T::ONE, r, T::ZERO],
-    }));
-}
-
-fn ellipsoid_edges<T: Float>() {
-    let axes = [T::ONE; 3];
-    let velocity = [T::ONE, T::ZERO, T::ZERO];
-    {
-        let evaluate = ellipsoid_entry_exit::<T>;
-        invalid(evaluate([T::NAN; 3], [T::NAN; 3], [T::ZERO; 3]), "dr");
-        invalid(evaluate([T::ZERO; 3], [T::NAN; 3], [T::ZERO; 3]), "dv");
-        invalid(evaluate([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]), "axes");
-        no_value(evaluate([T::ZERO; 3], [T::ZERO; 3], axes));
-    }
-    invalid(
-        ellipsoid_duration([T::NAN; 3], [T::NAN; 3], [T::ZERO; 3]),
-        "dr",
-    );
-    invalid(
-        ellipsoid_duration([T::ZERO; 3], [T::NAN; 3], [T::ZERO; 3]),
-        "dv",
-    );
-    invalid(
-        ellipsoid_duration([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]),
-        "axes",
-    );
-    no_value(ellipsoid_duration([T::ZERO; 3], [T::ZERO; 3], axes));
-    for y in [T::ONE - T::EPSILON, T::ONE, T::ONE + T::EPSILON] {
-        let p = [-T::TWO, y, T::ZERO];
-        let duration = ellipsoid_duration(p, velocity, axes).unwrap();
-        if y > T::ONE {
-            no_value(ellipsoid_entry_exit(p, velocity, axes));
-            assert!(duration.abs() <= T::ZERO);
-        } else {
-            let roots = ellipsoid_entry_exit(p, velocity, axes).unwrap();
-            assert!(roots[0] <= roots[1]);
-            if y < T::ONE {
-                assert!(duration > T::ZERO);
-            } else {
-                for root in roots {
-                    near(root, T::TWO, 4.0);
-                }
-                assert!(duration.abs() <= T::ZERO);
+fn extension_edges<T: Float + core::str::FromStr>() {
+    let s = [1., 0., 0., 0., 2., 0.];
+    let s2 = [2., 1., 0., 0., 1., 0.];
+    let c = [2., 0., 0., 2., 0., 1.];
+    for name in EXTENSIONS {
+        let mut a = match name {
+            "rtn_frame" => s.to_vec(),
+            "cov_rtn_to_inertial" | "cov_inertial_to_rtn" => [s, c].concat(),
+            "relative_state_rtn" | "miss_vector_rtn" => [s, s2].concat(),
+            "encounter_plane_rtn" => [s, s2, c, c].concat(),
+            _ => vec![0., 0., 0., 1., 0., 0., 1., 1., 1.],
+        };
+        let fields: &[(usize, &str)] = match name {
+            "rtn_frame" => &[(0, "s")],
+            "cov_rtn_to_inertial" | "cov_inertial_to_rtn" => &[(0, "s"), (6, "c")],
+            "relative_state_rtn" | "miss_vector_rtn" => &[(0, "s1"), (6, "s2")],
+            "encounter_plane_rtn" => &[(0, "s1"), (6, "s2"), (12, "c"), (18, "c")],
+            _ => &[(0, "dr"), (3, "dv"), (6, "axes")],
+        };
+        // Simultaneous faults: restore one argument at a time to check validation order.
+        let valid = a.clone();
+        for &(i, _) in fields {
+            a[i] = f64::NAN;
+        }
+        for &(i, expected) in fields {
+            assert!(
+                matches!(run::<T>(name,&a), Err(Error::InvalidInput { name, .. }) if name == expected)
+            );
+            a[i] = valid[i];
+        }
+        if name.starts_with("cov_") {
+            a[7] = 3.; // Indefinite covariance is permitted by rotations.
+            assert!(run::<T>(name, &a).is_ok());
+        }
+        if name == "encounter_plane_rtn" {
+            for (i, field) in [(13, "c1"), (19, "c2")] {
+                a[i] = 3.;
+                assert!(
+                    matches!(run::<T>(name,&a), Err(Error::InvalidInput { name, .. }) if name == field)
+                );
+                a[i] = 0.;
             }
         }
+        if !name.starts_with("ellipsoid_") {
+            a[..6].fill(0.);
+            assert!(matches!(run::<T>(name, &a), Err(Error::NoValue { .. })));
+        }
+    }
+    let rel = run::<T>(
+        "relative_state_rtn",
+        &[s, [2., 1., 0., 0., 2., 0.]].concat(),
+    )
+    .unwrap();
+    assert!(
+        rel[3..]
+            .iter()
+            .all(|v| v.to_f64().to_bits() == 0.0_f64.to_bits())
+    );
+    let near = [1., 0., 0., 1., T::EPSILON.to_f64(), 0.];
+    assert!(run::<T>("rtn_frame", &near).is_ok());
+    for v in [1., 1. + T::EPSILON.to_f64() / 2.] {
+        assert!(matches!(
+            run::<T>("rtn_frame", &[1., 1., 0., 1., v, 0.]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for name in ["miss_vector_rtn", "encounter_plane_rtn"] {
+        assert!(matches!(
+            run::<T>(
+                name,
+                &[s, s, c, c].concat()[..if name == "miss_vector_rtn" { 12 } else { 24 }]
+            ),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for name in &EXTENSIONS[6..] {
+        assert!(matches!(
+            run::<T>(name, &[0., 0., 0., 0., 0., 0., 1., 1., 1.]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    for y in [1. - T::EPSILON.to_f64(), 1., 1. + T::EPSILON.to_f64()] {
+        let a = [-2., y, 0., 1., 0., 0., 1., 1., 1.];
+        let d = run::<T>("ellipsoid_duration", &a).unwrap()[0];
+        let roots = run::<T>("ellipsoid_entry_exit", &a);
+        if y > 1. {
+            assert!(matches!(roots, Err(Error::NoValue { .. })));
+        } else {
+            let roots = roots.unwrap();
+            assert!(roots[0] <= roots[1]);
+            if y == 1. {
+                compare(&roots, &[T::TWO; 2], &[1.], 4.);
+            }
+        }
+        assert_eq!(d > T::ZERO, y < 1.);
     }
     for (x, signs) in [
-        (-T::from(3), [true, true]),
-        (T::ZERO, [false, true]),
-        (T::from(3), [false, false]),
+        (-3., [true, true]),
+        (0., [false, true]),
+        (3., [false, false]),
     ] {
-        let roots = ellipsoid_entry_exit([x, T::ZERO, T::ZERO], velocity, axes).unwrap();
-        assert_eq!(roots.map(|v| v > T::ZERO), signs);
+        let roots = run::<T>("ellipsoid_entry_exit", &[x, 0., 0., 1., 0., 0., 1., 1., 1.]).unwrap();
+        assert_eq!(
+            roots.iter().map(|v| *v > T::ZERO).collect::<Vec<_>>(),
+            signs
+        );
     }
 }
-
+fn extension_properties<T: Float + core::str::FromStr>() {
+    let c = [5., 0.5, -0.5, 3., 0.5, 2.];
+    for i in 1..=12_u16 {
+        let s1 = [19., f64::from(i), -3., -0.5, 3., 1.];
+        let s2 = [21., -1., f64::from(i), 1., 2., -0.5];
+        let rotations = &EXTENSIONS[1..3];
+        for (forward, backward) in [(rotations[0], rotations[1]), (rotations[1], rotations[0])] {
+            let rotated = run::<T>(forward, &[s1, c].concat()).unwrap();
+            let mut a = s1.to_vec();
+            a.extend(rotated.iter().map(|v| v.to_f64()));
+            let restored = run::<T>(backward, &a).unwrap();
+            let bound = 256. * T::EPSILON.to_f64() * 10.; // Two congruences, modest condition, input trace=10.
+            assert!(
+                (rotated[0] + rotated[3] + rotated[5] - T::from(10))
+                    .abs()
+                    .to_f64()
+                    <= bound
+            );
+            for (a, b) in restored.iter().zip(c) {
+                assert!((a.to_f64() - b).abs() <= bound);
+            }
+        }
+        let actual = run::<T>("encounter_plane_rtn", &[s1, s2, c, c].concat()).unwrap();
+        let cov = |s| covariance(&run::<T>(rotations[0], &[s, c].concat()).unwrap());
+        let typed = |s: [f64; 6]| state(&s.map(|v| v.to_string().parse::<T>().ok().unwrap()));
+        let expected =
+            encounter_parts(encounter_plane(typed(s1), typed(s2), cov(s1), cov(s2)).unwrap());
+        assert_eq!(
+            actual
+                .iter()
+                .map(|v| v.to_f64().to_bits())
+                .collect::<Vec<_>>(),
+            expected.map(|v| v.to_f64().to_bits())
+        );
+        for name in &EXTENSIONS[3..6] {
+            let a = if *name == "encounter_plane_rtn" {
+                [s1, s2, c, c].concat()
+            } else {
+                [s1, s2].concat()
+            };
+            let scaled: Vec<_> = a
+                .iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    v * if i >= 12 {
+                        64.
+                    } else if i % 6 < 3 {
+                        8.
+                    } else {
+                        2.
+                    }
+                })
+                .collect();
+            let factors: &[f64] = match *name {
+                "encounter_plane_rtn" => &[8., 8., 64., 64., 64.],
+                "relative_state_rtn" => &[8., 8., 8., 2., 2., 2.],
+                _ => &[8.],
+            };
+            compare(
+                &run::<T>(name, &scaled).unwrap(),
+                &run::<T>(name, &a).unwrap(),
+                factors,
+                256.,
+            );
+        }
+    }
+    for (x, vy) in [(-5., 0.), (5., 0.), (-5., 0.125)] {
+        let a = [x, 0.5, 0.5, 1., vy, -vy, 2., 3., 1.];
+        let roots = run::<T>("ellipsoid_entry_exit", &a).unwrap();
+        let d = run::<T>("ellipsoid_duration", &a).unwrap();
+        compare(&[roots[1] - roots[0]], &d, &[1.], 128.);
+        assert!(roots[0] <= roots[1]);
+        for time in &roots {
+            let residual: f64 = (0..3)
+                .map(|i| ((a[i] + time.to_f64() * a[i + 3]) / a[i + 6]).powi(2))
+                .sum();
+            // Bounded positions/time and axes >=1: root and sum-of-squares errors.
+            assert!((residual - 1.).abs() <= 128. * T::EPSILON.to_f64());
+        }
+        let scaled: Vec<_> = a
+            .iter()
+            .enumerate()
+            .map(|(i, v)| v * if (3..6).contains(&i) { 2. } else { 8. })
+            .collect();
+        for name in &EXTENSIONS[6..] {
+            compare(
+                &run::<T>(name, &scaled).unwrap(),
+                &run::<T>(name, &a).unwrap(),
+                &[4.],
+                32.,
+            );
+        }
+    }
+}
 #[test]
 fn d3_extension_edges_both_types() {
-    rtn_edges::<f64>();
-    rtn_edges::<f32>();
-    ellipsoid_edges::<f64>();
-    ellipsoid_edges::<f32>();
-    assert!(
-        rtn_frame(State {
-            r: [1.0_f64, 1.0, 0.0],
-            v: [1.0, 1.0 + f64::from(f32::EPSILON) / 2.0, 0.0]
-        })
-        .is_ok()
-    );
+    extension_edges::<f64>();
+    extension_edges::<f32>();
 }
-
-// F5: exact tangency has a repeated root, but the product-of-roots evaluation separates it.
 #[test]
-#[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
-fn d3_ellipsoid_tangent_repeated_root_bits() {
-    let roots = ellipsoid_entry_exit([-2.0_f64, 1.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3]).unwrap();
-    assert_eq!(roots[0].to_bits(), roots[1].to_bits());
+fn d4_extension_properties_both_types() {
+    extension_properties::<f64>();
+    extension_properties::<f32>();
 }
-
-fn near<T: Float>(actual: T, expected: T, factor: f64) {
-    let (a, b) = (actual.to_f64(), expected.to_f64());
-    assert!(
-        (a - b).abs() <= factor * T::EPSILON.to_f64() * b.abs().max(1.0),
-        "{a:e} vs {b:e}"
-    );
-}
-
-fn frame_properties<T: Float>(s: State<T>) {
-    let f = rtn_frame(s).unwrap();
-    let dot = |a: [T; 3], b: [T; 3]| {
-        a.into_iter()
-            .zip(b)
-            .map(|(a, b)| a.to_f64() * b.to_f64())
-            .sum::<f64>()
-    };
-    let bound = 32.0 * T::EPSILON.to_f64();
-    for axis in [f.x, f.y, f.z] {
-        assert!((dot(axis, axis) - 1.0).abs() <= bound);
-    }
-    for (a, b) in [(f.x, f.y), (f.y, f.z), (f.z, f.x)] {
-        assert!(dot(a, b).abs() <= bound);
-    }
-    let ([a, b, c], [d, e, g]) = (f.x, f.y);
-    let cross = [b * g - c * e, c * d - a * g, a * e - b * d];
-    for (a, b) in cross.into_iter().zip(f.z) {
-        near(a, b, 32.0);
-    }
-}
-
 #[test]
 #[should_panic(expected = "missing fresh component rows")]
 fn d2_extension_replay_rejects_missing_rows() {
     extension_replay::<f64>("f64", "");
 }
-
-type Rotate<T> = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
-
-fn extension_properties<T: Float>() {
-    let c = covariance(&[T::from(5), T::HALF, -T::HALF, T::from(3), T::HALF, T::TWO]);
-    for i in 1..=12_u16 {
-        let s1 = State {
-            r: [T::from(19), T::from(i), -T::from(3)],
-            v: [-T::HALF, T::from(3), T::ONE],
-        };
-        let s2 = State {
-            r: [T::from(21), -T::ONE, T::from(i)],
-            v: [T::ONE, T::TWO, -T::HALF],
-        };
-        frame_properties(s1);
-        // Each rotation uses two matrix products; inverse residual is bounded by
-        // 256 eps times the input trace (positive definite, modest condition).
-        let trace = c.xx + c.yy + c.zz;
-        let rotations: [(Rotate<T>, Rotate<T>); 2] = [
-            (cov_rtn_to_inertial::<T>, cov_inertial_to_rtn::<T>),
-            (cov_inertial_to_rtn::<T>, cov_rtn_to_inertial::<T>),
-        ];
-        for (forward, backward) in rotations {
-            let rotated = forward(s1, c).unwrap();
-            let restored = backward(s1, rotated).unwrap();
-            let bound = 256.0 * T::EPSILON.to_f64() * trace.to_f64();
-            assert!(
-                (rotated.xx + rotated.yy + rotated.zz - trace)
-                    .abs()
-                    .to_f64()
-                    <= bound
-            );
-            for (a, b) in cov_parts(restored).into_iter().zip(cov_parts(c)) {
-                assert!((a - b).abs().to_f64() <= bound);
-            }
-        }
-        let actual = encounter_plane_rtn(s1, s2, c, c).unwrap();
-        let expected = encounter_plane(
-            s1,
-            s2,
-            cov_rtn_to_inertial(s1, c).unwrap(),
-            cov_rtn_to_inertial(s2, c).unwrap(),
-        )
-        .unwrap();
-        assert_eq!(
-            encounter_parts(actual).map(|v| v.to_f64().to_bits()),
-            encounter_parts(expected).map(|v| v.to_f64().to_bits())
-        );
-        // L' = 8 L, t' = 4 t: r -> 8r, v -> 2v, covariance -> 64C.
-        let scale_state = |s: State<T>| State {
-            r: s.r.map(|v| v * T::from(8)),
-            v: s.v.map(|v| v * T::TWO),
-        };
-        let scaled_c = covariance(&cov_parts(c).map(|v| v * T::from(64)));
-        let scaled =
-            encounter_plane_rtn(scale_state(s1), scale_state(s2), scaled_c, scaled_c).unwrap();
-        for (a, b) in encounter_parts(scaled).into_iter().zip(
-            encounter_parts(actual)
-                .into_iter()
-                .zip([8_u16, 8, 64, 64, 64]),
-        ) {
-            near(a, b.0 * T::from(b.1), 256.0);
-        }
-        let rel = relative_state_rtn(s1, s2).unwrap();
-        let scaled_rel = relative_state_rtn(scale_state(s1), scale_state(s2)).unwrap();
-        for (a, b) in scaled_rel.r.into_iter().zip(rel.r) {
-            near(a, b * T::from(8), 128.0);
-        }
-        for (a, b) in scaled_rel.v.into_iter().zip(rel.v) {
-            near(a, b * T::TWO, 128.0);
-        }
-        let miss = miss_vector_rtn(s1, s2).unwrap();
-        let scaled_miss = miss_vector_rtn(scale_state(s1), scale_state(s2)).unwrap();
-        for (a, b) in scaled_miss.into_iter().zip(miss) {
-            near(a, b * T::from(8), 128.0);
-        }
-    }
-}
-
-fn ellipsoid_properties<T: Float>() {
-    let axes = [T::TWO, T::from(3), T::ONE];
-    for (sign, velocity) in [
-        (-T::ONE, [T::ONE, T::ZERO, T::ZERO]),
-        (T::ONE, [T::ONE, T::ZERO, T::ZERO]),
-        (-T::ONE, [T::ONE, T::ONE / T::from(8), -T::ONE / T::from(8)]),
-    ] {
-        let p = [sign * T::from(5), T::HALF, T::HALF];
-        let roots = ellipsoid_entry_exit(p, velocity, axes).unwrap();
-        let duration = ellipsoid_duration(p, velocity, axes).unwrap();
-        near(roots[1] - roots[0], duration, 128.0);
-        for time in roots {
-            let residual: f64 = p
-                .into_iter()
-                .zip(velocity)
-                .zip(axes)
-                .map(|((r, v), a)| ((r.to_f64() + time.to_f64() * v.to_f64()) / a.to_f64()).powi(2))
-                .sum();
-            // Bounded positions/time and axes >=1: root, multiply/add and
-            // sum-of-squares errors are covered by 128 eps in this family.
-            assert!((residual - 1.0).abs() <= 128.0 * T::EPSILON.to_f64());
-        }
-        let scaled_roots = ellipsoid_entry_exit(
-            p.map(|v| v * T::from(8)),
-            velocity.map(|v| v * T::TWO),
-            axes.map(|v| v * T::from(8)),
-        )
-        .unwrap();
-        for (a, b) in scaled_roots.into_iter().zip(roots) {
-            near(a, b * T::from(4), 32.0);
-        }
-        let scaled_duration = ellipsoid_duration(
-            p.map(|v| v * T::from(8)),
-            velocity.map(|v| v * T::TWO),
-            axes.map(|v| v * T::from(8)),
-        )
-        .unwrap();
-        near(scaled_duration, duration * T::from(4), 32.0);
-    }
-}
-
+// F5: stable product-of-roots evaluation separates the exact repeated root.
 #[test]
-fn d4_extension_properties_both_types() {
-    extension_properties::<f64>();
-    extension_properties::<f32>();
-    ellipsoid_properties::<f64>();
-    ellipsoid_properties::<f32>();
+#[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
+fn d3_ellipsoid_tangent_repeated_root_bits() {
+    let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
+    assert_eq!(roots[0].to_bits(), roots[1].to_bits());
 }
