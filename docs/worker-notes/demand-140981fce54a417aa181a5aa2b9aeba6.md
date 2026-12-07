@@ -2,3 +2,5 @@ I will address the lint findings in excel-xll/tests/wine_redir.c, the sole allow
 I will read the repository plan and gate flags, reproduce the warnings, and preserve wrapper behavior.
 I will run the focused C check and the repository gate, recording results and any environment limits.
 The broader Go and baseline changes described in the intent are outside this packet's allowed scope.
+Reproduced all 23 C warnings with the gate's strict GCC flags and analyzer before editing; replaced dlsym assignments with representation copies, declared the legacy stat hooks, and selected POSIX declarations for the socket wrappers.
+The focused C99 shared-library build now passes with all v1 warnings as errors and -fanalyzer. The baseline already has no wine_redir entry. The full gate passed fixture integrity/spec/doc checks and is building Rust checks.
