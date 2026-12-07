@@ -496,6 +496,80 @@ def extension_lines() -> list[str]:
                 values = [mp.nstr(v, 60) for v in (ov, sv, mp.mpf(float(xv)), scale)]
                 lines.append("\t".join((tag, name, text, str(j), *values, str(k))))
     return lines
+# Remaining APIs without fresh O/S/X: geometry, screening, encounter plane and small radius.
+# Routes O/S/X, spec k and the condition scale come from tools/oracle (called, not copied).
+OSX_STATES = [
+    [1.3, -0.7, 2.1, 0.11, 0.23, -0.05, 7.9, 3.3, -4.4, -0.62, 0.17, 0.41],
+    [-5.2, 4.1, 0.9, 1.7, -0.3, 0.2, 2.6, -1.9, 3.7, 0.4, 0.9, -1.1],
+    [6871.3, 13.7, -2.9, 0.13, 7.43, 1.07, 6871.9, 12.8, -3.3, -0.09, 1.31, 7.39],
+]
+OSX_COVS = [[0.37, 0.021, -0.013, 0.53, 0.017, 0.29], [2.3, -0.41, 0.19, 1.7, 0.23, 0.91]]
+OSX_ENC = [[1.7, -0.6, 2.2, 0.31, 1.4, 0.07], [-0.23, 3.9, 5.1, -1.3, 0.8, 0.013],
+           [0.41, 0.29, 0.033, 0.0071, 0.019, 0.0023]]
+OSX_CASES = (
+    [("closest_approach", s) for s in OSX_STATES]
+    + [("encounter_frame", s) for s in OSX_STATES]
+    + [("encounter_plane", s + c1 + c2) for s in OSX_STATES
+       for c1, c2 in (OSX_COVS, OSX_COVS[::-1])]
+    + [("principal_2d", p) for p in ([2.3, 0.71, 1.1], [0.37, -0.19, 4.9], [3.1, 0.0, 1.9])]
+    + [("mahalanobis_2d", e[:5]) for e in OSX_ENC]
+    + [("pc_small_radius", e) for e in OSX_ENC]
+    + [("apsis_gap", g) for g in ([7.3, 0.13, 6.1, 0.29], [2.9, 0.61, 3.2, 0.07],
+                                  [1.9, 0.05, 4.7, 0.18])]
+    + [("encounter_duration", d) for d in ([0.37, 1.9, 2.3], [1.1, 0.43, 1.7],
+                                           [0.013, 7.3, 0.11])]
+)
+
+
+def osx_fixture_tuples() -> set[tuple[str, tuple[float, ...]]]:
+    """Full (function, input tuple) of every fixture and data row of both types."""
+    seen = set()
+    for folder in (ROOT / "tests/fixtures", ROOT / "tests/data"):
+        for path in sorted(folder.glob("*.tsv")):
+            for line in path.read_text().splitlines():
+                c = line.split("\t")
+                if line.startswith("#") or len(c) < 3:
+                    continue
+                try:
+                    seen.add((c[0], tuple(float(v) for v in c[2].split())))
+                except ValueError:
+                    continue
+    return seen
+
+
+def osx_lines() -> list[str]:
+    """Exact-input O/S/X rows with spec k and condition scale, one row per field."""
+    generator = importlib.import_module("gen_fixtures")
+    fns = {f.name: f for f in generator.build()}
+    seen = osx_fixture_tuples()
+    lines = ["# osx v1: remaining APIs; columns: type function args field O S X scale k "
+             "fresh osx; O/S 60 digits at exact binary inputs; X float64 numpy/scipy; "
+             "scale and k from tools/oracle/gen_fixtures.py; bound k eps scale"]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, raw in OSX_CASES:
+            fn = fns[name]
+            typed = [float(dtype(v)) for v in raw]
+            assert (name, tuple(typed)) not in seen, f"not fresh: {name} {typed}"
+            assert generator.first_bad(fn, typed, dtype) is None, (name, typed)
+            with mp.workdps(60):
+                a = [mp.mpf(v) for v in typed]  # exact binary input
+                o = generator.as_dict(fn.fields, fn.o(*a))
+                with mp.workdps(70):
+                    s = generator.as_dict(fn.fields, fn.s(*a))
+                scale = generator.scales(fn, a, o)
+            x = generator.x_values(fn, typed)
+            assert x is not None, (name, typed)
+            text = " ".join(repr(v) for v in typed)
+            for f in fn.fields:
+                floor = mp.mpf(10) ** -40
+                assert abs(o[f] - s[f]) <= fn.s_tol * max(scale[f], floor), (name, f)
+                assert abs(mp.mpf(x[f]) - o[f]) <= mp.mpf("1e-6") * scale[f], (name, f)
+                cells = [tag, name, text, f, mp.nstr(o[f], 40), mp.nstr(s[f], 40),
+                         repr(float(x[f])), mp.nstr(scale[f], 17), str(fn.k), "true", "osx"]
+                lines.append("\t".join(cells))
+    return lines
+
+
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -542,6 +616,7 @@ def main() -> None:
                       mp.nstr(abs(o-x), 17), "true", encoded, case]
             lines.append("\t".join(fields))
     lines.extend(extension_lines())
+    lines.extend(osx_lines())
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         seen = fixture_inputs(dtype)
         for name, raw in GEOMETRY:
@@ -554,7 +629,8 @@ def main() -> None:
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     if args.pc_only:
         lines = [line for line in out.read_text().splitlines()
-                 if "\tpc_" not in line and not line.startswith("# Pc")]
+                 if ("\tpc_" not in line or line.endswith("\tosx"))
+                 and not line.startswith("# Pc")]
     lines.extend(pc_rows(args.date))
     out.write_text("\n".join(lines)+"\n")
 
