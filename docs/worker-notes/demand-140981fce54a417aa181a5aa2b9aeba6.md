@@ -13,3 +13,4 @@ The rerun passed the Rust and C stages again and is checking Go with the writabl
 Go staticcheck and golangci-lint passed with zero issues after cache relocation. The gate continues through Go race tests and the remaining bindings.
 Go race tests and benchmark smoke runs passed. Cross builds are running next; no repository source changes beyond the scoped C helper were made.
 Cross-platform Go compilation is still running without a reported failure. I am waiting for the full gate so the Wine harness validates the preload helper in its real use.
+Verified all 17 exported wrapper names against the original source blob (independent of launcher snapshots). The gate is still running its platform checks.
