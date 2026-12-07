@@ -255,9 +255,8 @@ fn d4_normal_properties() {
     }
 }
 
-/// D4.16 asserts a universal ordering that the two distinct maxima do not satisfy.
+/// Given C=I and rho=4, when both maxima run, then both/major equals 2 s1/(rho sqrt(E)) and major is larger.
 #[test]
-#[ignore = "F4 open: D4.16 assumes nested shape maxima; see docs/sverif/report.md"]
 fn d4_orientation_scale_bounds_major_axis() {
     let encounter = Encounter {
         xm: 4.0_f64,
@@ -268,7 +267,18 @@ fn d4_orientation_scale_bounds_major_axis() {
     };
     let both = pc_max_orientation_scale(encounter, 0.1).unwrap();
     let major = pc_max_major_axis(encounter, 0.1).unwrap();
-    assert!(both.pc >= major.pc, "both={both:?}, major={major:?}");
+    let s1 = principal_2d(encounter.sxx, encounter.sxz, encounter.szz)
+        .unwrap()
+        .var_major
+        .sqrt();
+    let rho = encounter.xm.hypot(encounter.zm);
+    let ratio = 2.0 * s1 / (rho * core::f64::consts::E.sqrt());
+    assert!(
+        (both.pc / major.pc - ratio).abs() <= 1e-12 * ratio,
+        "both={both:?}, major={major:?}, ratio={ratio}"
+    );
+    // The universal order fails here: rho=4 exceeds 2 s1/sqrt(E), so ratio < 1.
+    assert!(ratio < 1.0 && both.pc < major.pc);
 }
 
 use ricemath_conjunction::alfano::{
