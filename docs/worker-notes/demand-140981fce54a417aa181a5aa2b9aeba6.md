@@ -24,3 +24,4 @@ All 9074 Perl tests passed. MATLAB generation/style/lint/C checks passed, and th
 The gate is still running the Octave section; completed package and replay checks are green. Waiting for the remaining Excel and XLL integration steps.
 The full Octave replay checked 5065 lines with zero differences. Excel metadata, TypeScript, ESLint, formatting and manifest checks passed; Node custom-function integration tests are running.
 Gate stopped at Excel add-in build-layout test: its child process returned null after about 10 seconds; the other 18 Excel tests passed, including the bit replay. Investigating the timeout with a focused rerun; no Excel source edits are allowed.
+Running the timed-out Excel build-layout test alone and independently executing the gate's exact XLL section, so the changed preload helper gets runtime validation even while the full gate is blocked elsewhere.
