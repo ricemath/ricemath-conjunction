@@ -264,6 +264,14 @@ fn pc_replay<T: Float + core::str::FromStr>(text: &str, tag: &str, eps: f64) {
             .unwrap()
             .1
             .to_f64();
+        if c[1] == "pc_max_orientation_scale" && field == "pc" {
+            let e = pc_encounter(&a);
+            let major = ricemath_conjunction::alfano::pc_max_major_axis(e, a[5]).unwrap();
+            let axes = ricemath_conjunction::principal_2d(e.sxx, e.sxz, e.szz).unwrap();
+            let ratio = T::TWO * axes.var_major.sqrt() / (e.xm.hypot(e.zm) * T::E.sqrt());
+            let observed = y / major.pc.to_f64();
+            assert!((observed-ratio.to_f64()).abs() <= 64.0*eps*ratio.to_f64(), "fresh shape ratio: {line}");
+        }
         let bound = k * eps * scale;
         assert!(
             y.is_finite() && scale.is_finite() && k >= 16.0 && scale > 0.0,
