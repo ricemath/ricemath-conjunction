@@ -76,29 +76,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D4.15 | yes | tests/pc_dilution.rs scale_properties_f64/f32 pass: threshold replay within 64 eps, straddling, widening and k=1 identity were read. |
 | D4.16 | no | F4: d4_orientation_scale_bounds_major_axis fails. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
 | D4.17 | yes | tests/sverif.rs::d4_normal_branch_neighbors_both_types checks inverse monotonicity, sign symmetry and upper/lower round trips on both sides of 1/4, 1/2 and 3/4 for f32/f64; bound is the propagated sum of k=64 inverse and k=32 tail condition bounds. |
-<<<<<<< HEAD
 | D4.18 | SKIPPED | Both-type simultaneous length/time transformations now cover RTN relative/miss/encounter outputs and ellipsoid roots/duration, including position, velocity and projected covariance. Frame and covariance rotations also have separate fresh O/S/X and geometric checks. Whole-library speed/probability transforms remain outside this task. |
-| D5.1 | SKIPPED | C, wasm, Go, cgo and Python sources/replays exist. No pyo3/SIMD surface was established and no repository task-id evidence for pending functions was supplied; no REST/API access is authorized. |
-| D5.2 | yes | Gate compares generated C header to exported symbols and runs C99 smoke test (412 checks); capi/tests/replay.rs compiles both-precision calls against the core API. |
-| D5.3 | yes | Gate C99 smoke test passes 412 checks, including utility/error/version calls; header/symbol comparison passes. |
-| D5.4 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.5 | SKIPPED | Partial: capi/tests/replay.rs compares output bits and detail fields, and concurrent tests pass; complete null-detail/output-on-failure/argument-position matrix was not independently inventoried. |
-| D5.6 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.7 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.8 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.9 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.10 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.11 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.12 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.13 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.14 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.15 | SKIPPED | Partial: go/cgo TestFixtureAgreement and TestExportedFunctions pass in the race run. Exact pending-subset/task-id inventory is unavailable; absence is not classified as a binding defect. |
-| D5.16 | SKIPPED | Partial: cgo invoke maps all three core kinds and preserves field/reason; TestConcurrentCallDetails passes. Real public NoConvergence transport witness remains absent. |
-| D5.17 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.18 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-| D5.19 | SKIPPED | Binding tests are attempted by the gate; wrapper/native agreement alone is not independent O/X. Complete statement-specific ABI/domain/error inventory remains unproven (F1). |
-=======
-| D4.18 | SKIPPED | No complete simultaneous length/time-unit transformation property covers geometry, covariance, speed, duration and probability; isolated scale properties are partial. |
 | D5.1 | SKIPPED | Present inventory: C 30 functions x 2 precisions (header/symbol gate and C smoke); wasm 30 x 2 (replay.mjs and check-types.mjs); pure Go 30 generic functions (TestEveryRustFunctionHasAGoFunction); cgo 17 x 2 (TestExportedFunctions); Python ctypes 30 x 2 (test_every_function_covered). The 13 core additions have no cgo export. Pending task ids and pyo3/SIMD evidence are unavailable; no REST access is authorized. Absence is not a defect. |
 | D5.2 | yes | Gate header/exported-symbol comparison and capi/tests/smoke.c call all 30 functions in both precisions, including extension Pair/Vec3 results. capi/tests/replay.rs::{wide,narrow}::replay additionally compare the original 17-function subset bitwise to core calls. |
 | D5.3 | yes | capi/tests/smoke.c::fixed_exports checks status names and a nonempty version; capi/tests/replay.rs::version_matches_core asserts C version equals core VERSION. |
@@ -118,7 +96,6 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D5.17 | SKIPPED | python/tests/test_replay.py::test_fixture_rows_replay/test_every_function_covered check all 30 APIs and _f32 forms against native status/field/result bits and match the public export set. test_part1.py::test_public_stubs checks declared parameters for its function inventory; full all-60 keyword/signature/type inventory remains unresolved. Existing scalar/dataclass/vector replay verifies flattened results, not every declared return type. |
 | D5.18 | SKIPPED | python/tests/test_part1.py::test_error_details and test_part2.py::test_error_details compare real InvalidInput/NoValue fields to C. test_replay.py::test_concurrent_error_details now compares all public detail attributes for real InvalidInput/NoValue failures across eight workers. test_threads.py::test_concurrent_calls_equal_serial_bits covers the full stream. Public NoConvergence and actual null/panic/unknown transport exception witnesses remain unresolved. |
 | D5.19 | SKIPPED | C/wasm/Python native bit replay is ABI/precision evidence, not an independent O/S/X route. go/cgo::TestFixtureAgreement independently checks stored O bounds for its 17 functions; pure Go replay helpers check stored O/X as cited in D5.11-13. Full all-surface/domain/validation-order coverage and fresh independent mathematical routes remain unresolved. No fixture was changed and no method substitution is inferred from missing evidence. |
->>>>>>> origin/dev-001
 | D6.1 | SKIPPED | Units and covariance domains are described in src/types.rs, module docs and specs; no complete every-item/field/constant documentation inventory was established. |
 | D6.2 | SKIPPED | PROVENANCE.md and the read specs declare no source text read and missing locators; complete item-by-item citation audit remains absent. No external source text was read in this recheck. |
 | D6.3 | SKIPPED | No complete every-function comparison of documented caller-type versus f64-coefficient evaluation paths was established; fixture agreement is not proof of the precision-policy implementation. |
@@ -167,17 +144,15 @@ These are observed audit results, not new fixture values. The audit computes sca
 
 F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape.yaml's P description assert that the orientation-and-scale maximum always bounds the major-axis maximum. Their closed formulas instead give ratio `2 s1 / (rho sqrt(E))`, also explicitly recognized in tests/pc_shape.rs::bounds_enclose_the_pc_and_maxima_order. The new ignored `d4_orientation_scale_bounds_major_axis` proves the universal claim false at C=I, rho=4. It fails in 0.00 s with the values in D4.16. The implementation and formulas are unchanged. A follow-up must reconcile the property with the specified optimization domains and retain this evidence; it must not alter the formulas just to satisfy the invalid ordering.
 
-<<<<<<< HEAD
 RTN/ellipsoid recheck: `d234_extensions_both_types` shares all 294 exact-binary O/S/X component rows for validation faults, round trips, trace, bitwise encounter composition, root residuals and unit transforms. Existing independent RTN and encounter evaluators are reused; S uses Gram-Schmidt/matrices and ellipsoid routes use quadratic/nearest-point/NumPy roots. Scales use mpmath derivatives at 60 digits. Bounds: round trips 256 eps times trace; boundary residuals 128 eps; duration differences 128 eps times absolute root magnitudes (cancellation); unit transforms 256 eps times max(1, magnitude). Approaching/receding/interior samples verify signed roots. No library, dependency, spec or seed-fixture edit.
 
 F5 (OPEN, grade B): `d3_ellipsoid_tangent_repeated_root_bits` reproduces [2, 2.0000000000000004] at dr=[-2,1,0], dv=[1,0,0], axes=[1,1,1], violating exact root coincidence. This sole new ignore awaits an authorized library fix; active tests check roots within 4 eps and zero duration. F3 is closed by the merged normal reference repair; F4 remains open. Validation: focused replay, clippy and ruff pass; full gate exited 0 with `GATE GREEN` using `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/tmp XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`. Historical extension-only focused replay: 7 passed, 3 finding-linked ignores in 0.01 s; the merged normal repair enables F3. Regeneration is deterministic (294 extension rows); explicit F5 replay fails as documented.
-=======
+
 ## Recheck 2: core geometry and screening (closest_approach, encounter_frame, principal_2d, mahalanobis_2d, apsis_gap, encounter_duration)
 
 - Proven in tests/sverif.rs, both types: D3 NoValue/InvalidInput witnesses and precedence (s1 before s2, equal velocities, singular covariance, sphere tangent, equal orbits) in d3_geometry_edges_both_types; D4 frame orthonormality, projection, Pythagoras distance, unit scaling, 1/speed duration, trace/determinant and perturbed-output failures in d4_geometry_properties_both_types.
 - OPEN: D2 fresh O points. tools/sverif/fresh_points.py now calls the repository oracle (tools/oracle/formulas.py) for these functions, but mpmath is absent on this box, so tests/sverif/generated/fresh_points.tsv has no geometry rows. d2_geometry_fresh_points_f64 and _f32 are ignored until the generator is run. No fixture value was typed.
-- OPEN: encounter_plane, cov_rtn_to_inertial and cov_inertial_to_rtn get no new fresh points or properties here; D2.x for them stays unmet.
->>>>>>> origin/dev-001
+- OPEN: encounter_plane gets no new independent fresh points here. The RTN/ellipsoid recheck above supplies fresh cov_rtn_to_inertial and cov_inertial_to_rtn points and properties; the geometry recheck adds no further coverage for these functions.
 
 ## Recheck 2 normal reference repair
 
@@ -255,15 +230,9 @@ The first gate attempt found a lint-only exception-message issue in the new Pyth
 
 | Surface | Grade | Open evidence |
 |---|---|---|
-<<<<<<< HEAD
 | Rust core verification | B | F1 remaining routes/edges and remaining inverse-failure witness; F4 shape-property contradiction; F5 tangent-root mismatch |
-| C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-| MATLAB package gate | pass | Full configured gate passes with writable /tmp staging; historical F2 environment observations retained |
-=======
-| Rust core verification | B | F1 non-normal routes/edges and remaining inverse-failure witness; F4 shape-property contradiction |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | D5 inventory now names assertions and specific remaining gaps; public NoConvergence/transport witnesses and independent coverage remain incomplete |
 | MATLAB package gate | pass | Retained test stages outside checkout while rejecting direct/symlink checkout paths; checkout-local gate recheck recorded above |
->>>>>>> origin/dev-001
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
 
 Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
