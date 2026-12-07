@@ -7,6 +7,7 @@ the built pyo3 library) and in a fresh virtual environment with the installed wh
 """
 
 import inspect
+import json
 import os
 import re
 import subprocess
@@ -70,10 +71,8 @@ BLOCK = "import sys\nsys.modules['pyrmconjunction._native_pyo3'] = None\n"
 
 def _probe(prefix: str) -> dict[str, typing.Any]:
     """Run the probe in a new interpreter after `prefix`, with the package of this checkout."""
-    import json  # noqa: PLC0415 - only this helper reads JSON
-
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
-    result = subprocess.run(  # noqa: S603 - a fixed script under the running interpreter
+    result = subprocess.run(
         [sys.executable, "-c", prefix + PROBE % (ERRORS,)],
         capture_output=True,
         check=False,
