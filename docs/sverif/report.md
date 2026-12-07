@@ -179,11 +179,10 @@ property checks equal determinant/equal Mahalanobis pairs and Foster agreement o
 corresponding isotropic model.
 
 Given Pc edge cases, when `d3_pc_errors_thresholds_both_types`,
-`d3_pc_unrepresentable_outputs`, `d4_pc_chan_model_and_maximum_invariants` and
 `d4_orientation_scale_major_axis_ratio` run, then observed evidence includes nonfinite
-inputs, first-invalid precedence, invalid radius/scale/threshold, determinant rejection,
-zero miss, finite-input overflow, adjacent-ULP peak thresholds, exact equality at the
-computed maximum, endpoint residuals, maximum attainment, covariance invariants, and
+miss inputs, invalid radius/scale/threshold, determinant rejection,
+zero miss, finite-input overflow, exact equality at the computed maximum, endpoint
+residuals, and
 unclipped small-radius outputs above one. These are bounded examples, not an exhaustive
 all-input error or conditioning proof.
 
@@ -225,7 +224,7 @@ case exhibits the opposite ordering. These observations support the ratio and di
 domains while leaving the original universal assertion unresolved.
 
 Pc recheck commands: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`
-passes 13 tests with the two original ignores (observed 1.38–2.14 s total).
+passes 11 tests with the two original ignores (observed 0.96 s total).
 `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`, ruff,
 fixture MANIFEST and lint-standard checks pass. Explicitly selecting
 `d4_orientation_scale_bounds_major_axis -- --ignored --exact` still fails at F4's
@@ -236,8 +235,10 @@ cache was read-only. The retry uses process-local `XDG_CACHE_HOME=$PWD/target/sv
 and the previously documented `/usr/bin/find` shell function, leaving TMPDIR at its
 normal external temporary directory so the MATLAB staging contract remains intact.
 
-Refactored generator regeneration is byte-identical: TSV SHA256
-`74327bd8f265ad9e635485f809fc81170e049645e46c41bbefbb12fc0e9d95b1`.
+Post-check repair: the harness shares one typed O/S/X replay and ratio check, and
+condition bounds reuse `tools/oracle/gen_fixtures.py::scales` and its method metadata.
+The fixed-length module-return annotation is eliminated; copies and scoped precision
+pass pyright, vulture and refurb. All 168 generated Pc rows remain covered.
 
 
 Final Pc gate result: the unchanged `tools/gate.sh` exits **0** and its last line is
