@@ -76,22 +76,22 @@ def _kinds(name: str) -> tuple[str, ...]:
 
 
 def _plain(value: object) -> object:
-    """A result as plain data: floats by their repr, so that NaN equals NaN."""
+    """Return a result as plain data: floats by their repr, so that NaN equals NaN."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = dataclasses.astuple(value)
     if isinstance(value, tuple):
         return tuple(_plain(v) for v in value)
-    return repr(float(typing_float(value)))
+    return repr(_float(value))
 
 
-def typing_float(value: object) -> float:
-    """The value as a float; a result is always a number here."""
+def _float(value: object) -> float:
+    """Return the value as a float; a result is always a number here."""
     _require(isinstance(value, (int, float)), f"not a number: {value!r}")
     return float(value)  # type: ignore[arg-type]
 
 
 def _outcome(function: abc.Callable[..., object], *args: object) -> tuple[object, ...]:
-    """The result, or the error class with its message and fields for a ConjunctionError."""
+    """Return the result, or the error class (with message and fields for a ConjunctionError)."""
     try:
         result = function(*args)
     except (TypeError, ValueError, ArithmeticError, RuntimeError) as e:
@@ -117,6 +117,11 @@ def _args(name: str, **change: object) -> list[object]:
     return args
 
 
+def _signature(function: abc.Callable[..., object]) -> list[tuple[object, ...]]:
+    """Return the name, kind and default of each parameter."""
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
+
+
 def test_every_public_name_has_the_same_signature(pyo3: ModuleType) -> None:
     """Scenario 'every public name has the same signature'."""
     public = _public()
@@ -124,8 +129,9 @@ def test_every_public_name_has_the_same_signature(pyo3: ModuleType) -> None:
     for name, function in public.items():
         ours = getattr(pyo3, name, None)
         _require(callable(ours), f"pyo3 has no function {name}")
-        want = [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
-        got = [(p.name, p.kind, p.default) for p in inspect.signature(ours).parameters.values()]
+        want = _signature(function)
+        got = _signature(ours)
+        _require(all(p[2] is inspect.Parameter.empty for p in want), f"{name} has a default")
         _require(got == want, f"{name}: {got} != {want}")
         # Defaults omitted: no parameter has a default, so a short call fails in both layers.
         _require(
@@ -186,21 +192,21 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
             lambda _v: array.array("i", [1, 2]),
             lambda _v: array.array("u", "ab"),
         ):
-            change = {k: make(typing_tuple(SAMPLES[k])) for k in flat}
+            change = {k: make(_tuple(SAMPLES[k])) for k in flat}
             _same(pyo3, name, *_args(name, **change))
     wrong = array.array("u", "ab")
     with pytest.raises(TypeError):
         pyrmconjunction.pc_foster(wrong, 1.0)
     with pytest.raises(TypeError):
         pyo3.pc_foster(wrong, 1.0)
-    encounter = array.array("d", typing_tuple(SAMPLES["encounter"]))
+    encounter = array.array("d", _tuple(SAMPLES["encounter"]))
     _require(pyo3.pc_foster(encounter, 0.5) == pyrmconjunction.pc_foster(encounter, 0.5))
 
 
-def typing_tuple(value: object) -> tuple[float, ...]:
-    """A sample of a flat kind as a tuple of floats."""
+def _tuple(value: object) -> tuple[float, ...]:
+    """Return a sample of a flat kind as a tuple of floats."""
     _require(isinstance(value, tuple), f"not a tuple: {value!r}")
-    return tuple(typing_float(v) for v in value)  # type: ignore[union-attr]
+    return tuple(_float(v) for v in value)  # type: ignore[union-attr]
 
 
 def test_no_unsafe_and_no_numpy_crate() -> None:
