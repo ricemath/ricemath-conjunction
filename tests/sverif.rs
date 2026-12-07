@@ -716,7 +716,6 @@ fn d234_extensions_both_types() {
     crossing_edges::<f32>();
 }
 #[test]
-#[ignore = "F5 open: tangent roots differ by one ulp; see docs/sverif/report.md"]
 fn d3_ellipsoid_tangent_repeated_root_bits() {
     let roots = ellipsoid_entry_exit([-2.0_f64, 1., 0.], [1., 0., 0.], [1.; 3]).unwrap();
     assert_eq!(roots[0].to_bits(), roots[1].to_bits());
@@ -792,14 +791,12 @@ fn geo_replay<T: Float + core::str::FromStr>(tag: &str, eps: f64) -> (usize, Vec
 }
 
 #[test]
-#[ignore = "open: geometry rows are absent from tracked fresh_points.tsv"]
 fn d2_geometry_fresh_points_f64() {
     let (n, bad) = geo_replay::<f64>("f64", f64::EPSILON);
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
 }
 
 #[test]
-#[ignore = "open: geometry rows are absent from tracked fresh_points.tsv"]
 fn d2_geometry_fresh_points_f32() {
     let (n, bad) = geo_replay::<f32>("f32", f64::from(f32::EPSILON));
     assert!(n > 0 && bad.is_empty(), "{n} rows, failures: {bad:?}");
