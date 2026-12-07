@@ -214,6 +214,9 @@ pub fn ellipsoid_entry_exit<T: Float>(
     let stable = -b - root.copysign(b);
     let (r1, r2) = if stable == T::ZERO {
         (T::ZERO, T::ZERO)
+    } else if root == T::ZERO {
+        // Tangent: the double root is -b / a, so both times share the same bits.
+        (stable / a, stable / a)
     } else {
         let length = norm(p);
         let c = (length - T::ONE) * (length + T::ONE);
