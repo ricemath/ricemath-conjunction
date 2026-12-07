@@ -175,18 +175,22 @@ def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
 
 
 def dot(a: OracleReal, b: OracleReal) -> OracleReal:
+    """Scalar dot product in the active arithmetic."""
     return sum(x*y for x, y in zip(a, b, strict=True))
 
 def cross(a: OracleReal, b: OracleReal) -> OracleReal:
+    """Three-dimensional cross product."""
     x, y, z = a
     u, v, w = b
     return [y*w-z*v, z*u-x*w, x*v-y*u]
 
 def extension_unit(a: OracleReal, route: str) -> list[OracleReal]:
+    """Normalize in oracle precision or NumPy float64."""
     n = (np if route == "X" else mp).sqrt(dot(a, a))
     return [v/n for v in a]
 
 def extension_frame(state: list[OracleReal], route: str) -> OracleReal:
+    """Cross-product frame O/X or independent Gram-Schmidt frame S."""
     r, v = state[:3], state[3:6]
     x = extension_unit(r, route)
     if route == "S":
@@ -198,13 +202,16 @@ def extension_frame(state: list[OracleReal], route: str) -> OracleReal:
     return (np.array if route == "X" else mp.matrix)([x, y, z])
 
 def extension_mul(a: OracleReal, b: OracleReal, route: str) -> OracleReal:
+    """Matrix product in oracle precision or NumPy float64."""
     return a @ b if route == "X" else a*b
 
 def extension_cov(a: list[OracleReal], route: str) -> OracleReal:
+    """Expand the six symmetric covariance components."""
     xx, xy, xz, yy, yz, zz = a
     return (np.array if route == "X" else mp.matrix)([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
 
 def extension_flatten(a: OracleReal, route: str) -> list[OracleReal]:
+    """Flatten all components in row-major order."""
     return list(a.flat) if route == "X" else list(a)
 
 
