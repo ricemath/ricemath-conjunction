@@ -19,3 +19,4 @@ The launcher find shim corrupts NUL-delimited output by inserting display-trunca
 The gate is rerunning with the real find command to preserve binary file lists. All implementation changes are complete; the remaining work is full integration validation.
 The rerun passed prerequisite checks, Clippy, lint self-tests, and C/JavaScript/Python/shell lint. Cargo briefly reported a shared-cache database lock warning; waiting for tests to complete.
 Rust, no_std, C, and Go checks passed again in the corrected-environment run. Continuing toward the Perl and Wine sections that the earlier environment failures prevented.
+Using /usr/bin/find resolved the Perl source-path failure: syntax, POD, perlcritic and perltidy all pass. Perl runtime tests are running; WebAssembly bit replay and 147 Python tests passed again.
