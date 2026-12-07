@@ -76,7 +76,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D4.15 | yes | tests/pc_dilution.rs scale_properties_f64/f32 pass: threshold replay within 64 eps, straddling, widening and k=1 identity were read. |
 | D4.16 | no | F4: d4_orientation_scale_bounds_major_axis fails. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
 | D4.17 | SKIPPED | Partial: sverif round-trip/reflection and quantile exact_midpoint tests pass; full monotonicity and independently justified bounds for both types remain incomplete. |
-| D4.18 | SKIPPED | Both-type simultaneous length/time transformations now cover all eight RTN/ellipsoid extension APIs, including position, velocity, covariance and roots/duration. Whole-library speed/probability transforms remain outside this task. |
+| D4.18 | SKIPPED | Both-type simultaneous length/time transformations now cover RTN relative/miss/encounter outputs and ellipsoid roots/duration, including position, velocity and projected covariance. Frame and covariance rotations also have separate fresh O/S/X and geometric checks. Whole-library speed/probability transforms remain outside this task. |
 | D5.1 | SKIPPED | C, wasm, Go, cgo and Python sources/replays exist. No pyo3/SIMD surface was established and no repository task-id evidence for pending functions was supplied; no REST/API access is authorized. |
 | D5.2 | yes | Gate compares generated C header to exported symbols and runs C99 smoke test (412 checks); capi/tests/replay.rs compiles both-precision calls against the core API. |
 | D5.3 | yes | Gate C99 smoke test passes 412 checks, including utility/error/version calls; header/symbol comparison passes. |
@@ -110,7 +110,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D7.6 | SKIPPED | Partial: omission search in tests, capi/tests, wasm/tests, go and python/tests finds the two sverif ignores, linked to F3/F4. Complete build-feature/platform conditional inventory remains incomplete. |
 | D7.7 | no | F3: fresh normal rows come from mpmath but parse decimal text rather than exact binary input, and omit scale, k, X and actual error columns. Generator excludes a case if any component text matches a fixture cell; this is not a tuple-level freshness proof. |
 | D7.8 | SKIPPED | replay_guard passes injected-result/error-name/cancellation checks. It does not mutate each property assertion for both precisions; complete property sensitivity inventory remains absent. |
-| D7.9 | SKIPPED | Unchanged gate rerun exits 1: MATLAB test_pkg.m reports 0/1 passed, although test_replay.m checks all 5065 records with no differences. See F2; GATE GREEN was not reached. Protected-path comparison is clean. |
+| D7.9 | yes | This revision runs the unchanged full gate with system find and TMPDIR=/tmp; exit 0, final line GATE GREEN. MATLAB test_pkg.m passes 1/1 and all 5065 replay records agree. See the revision command below. |
 
 ## Recheck commands and observations
 
@@ -128,7 +128,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 
 F1 (OPEN, grade B): incomplete verification. The packages are now available and every formerly SKIPPED/no statement was reconsidered above against the existing evidence. Fresh generation now covers five normal APIs plus eight RTN/ellipsoid extensions; the remaining 17 APIs, edge matrices, independent routes, documentation and binding inventories lack some requested proof. Missing upstream/task-id evidence remains SKIPPED, rather than inferred. D3.11/D3.20 retain an unresolved public NoConvergence reachability gap. The statement-specific reasons above replace the obsolete global claim that packages are absent. Follow-ups divide the remaining evidence by module and binding.
 
-F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
+F2 (historical environmental failure; current gate passes): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
 
 F3 (OPEN, grade C, verification defect): `d2_known_upper_quantile_near_half_f64` remains ignored and fails when explicitly enabled. The previous report attributed this to lost quantile digits; that library diagnosis is withdrawn. The generator passes `mp.mpf(text)` a decimal rational while the Rust call parses the nearest binary float, and replay uses 256 eps |O| rather than the specified condition scale. This cannot establish a library defect. Correct references must be generated, never hand-entered, and the replay must enforce each API's actual bound before this finding can close.
 
@@ -158,15 +158,15 @@ F5 (OPEN, grade B, newly demonstrated contract mismatch): `d3_ellipsoid_tangent_
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 10 passed, 3 ignored, 0 failed in 0.01 s. The three new active tests and missing-row regression each run below one minute.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif d3_ellipsoid_tangent_repeated_root_bits -- --ignored`: 1 failed in 0.00 s, confirming F5.
 - Focused clippy with `-D warnings` and Python ruff pass. Early gate runs caught and prompted fixes for helper size and Python formatting; no lint exception was added.
-- Full gate result: pending final run.
+- Full gate: `find() { /usr/bin/find "$@"; }; export -f find; TMPDIR=/tmp XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` exited 0 and ended with `GATE GREEN`. The shell function selects the system find rather than the launcher shim; no repository gate change was made. Standard/no_std tests, target builds, bindings, MATLAB package tests, Excel and XLL checks all passed. In particular, `test_pkg.m` passed 1/1 using the outside-checkout temporary directory; the earlier F2 environmental failure did not recur.
 
 ## Grades and limits
 
 | Surface | Grade | Open evidence |
 |---|---|---|
-| Rust core verification | C | F3; F1 incomplete routes and edges; F4 shape-property contradiction |
+| Rust core verification | C | F3; F1 incomplete routes and edges; F4 shape-property contradiction; F5 tangent-root mismatch |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-| MATLAB package gate | B | F2: required local TMPDIR conflicts with outside-checkout staging guard |
+| MATLAB package gate | Pass | This revision uses TMPDIR=/tmp; package test and full gate pass without a gate edit |
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
 
 Overall grade is C, the lowest open finding grade. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
