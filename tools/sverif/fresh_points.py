@@ -131,7 +131,6 @@ EXTENSION_NAMES = (
     "ellipsoid_entry_exit", "ellipsoid_duration",
 )
 def extension_cases() -> list[tuple[str, list[float]]]:
-    """Fresh complete input tuples, including rounded neighbors and slow crossings."""
     out = []
     c1 = [3.7, 0.13, -0.21, 2.3, 0.17, 1.1]
     c2 = [1.9, -0.07, 0.11, 4.1, -0.23, 2.7]
@@ -203,7 +202,6 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     m = plane @ c @ plane.T
     return [sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
 def extension_lines() -> list[str]:
-    """Emit every component with independent S/X and input-condition bounds."""
     lines = [
         f"# ext v2: py {platform.python_version()} mp {mp.__version__} np {np.__version__}",
         "# O/S exact binary inputs at 60 dps; scale=|O|+sum|a*dO/da| via mp.diff; X=NumPy",
