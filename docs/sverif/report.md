@@ -110,7 +110,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 | D7.6 | SKIPPED | Partial: omission search in tests, capi/tests, wasm/tests, go and python/tests finds the two sverif ignores, linked to F3/F4. Complete build-feature/platform conditional inventory remains incomplete. |
 | D7.7 | no | F3: fresh normal rows come from mpmath but parse decimal text rather than exact binary input, and omit scale, k, X and actual error columns. Generator excludes a case if any component text matches a fixture cell; this is not a tuple-level freshness proof. |
 | D7.8 | SKIPPED | replay_guard passes injected-result/error-name/cancellation checks. It does not mutate each property assertion for both precisions; complete property sensitivity inventory remains absent. |
-| D7.9 | SKIPPED | Unchanged gate rerun exits 1: MATLAB test_pkg.m reports 0/1 passed, although test_replay.m checks all 5065 records with no differences. See F2; GATE GREEN was not reached. Protected-path comparison is clean. |
+| D7.9 | yes | Pc recheck: unchanged tools/gate.sh exits 0 with final line GATE GREEN. Process-local writable XDG cache and system find are documented below. MATLAB package staging and every remaining language gate pass; source/spec/dependency/seed fixture paths remain untouched. |
 
 ## Recheck commands and observations
 
@@ -128,7 +128,7 @@ The default isolated Python import still fails (ModuleNotFoundError: mpmath). Th
 
 F1 (OPEN, grade B): incomplete verification outside the nine Pc APIs. The Pc recheck below supplies fresh per-field O/S/X replay, edges and properties for Foster, Chan, square and all Alfano scale/dilution/shape APIs. The original five normal APIs still have the F3 harness defect, and the remaining 16 APIs lack fresh complete routes. Public Poisson-mixture and composite-quadrature limits are now witnessed; other internal limit branches remain unestablished, not declared unreachable. Wrapper/native agreement is not an independent mathematical route.
 
-F2 (OPEN, grade B): the first recheck gate exited 2 at Perl syntax checks because the launcher find shim injected truncation text into the NUL-separated file list. A process-local `find() { /usr/bin/find "$@"; }; export -f find` supplied the system enumerator to the unchanged gate. That rerun exited 1 at MATLAB: test_pkg.m 0/1 passed; test_replay.m checked 5065 records with zero differences. Direct `test_pkg()` invocation reports child status 1: `Output directory must be outside the checkout`, from build_pkg line 15 called by test_pkg line 30. The required local TMPDIR makes tempname choose checkout-local staging, which the package builder rejects. Thus the original MATLAB finding is reproduced, not closed. A direct test_pkg() control run with external temporary storage exits 0, confirming the local-TMPDIR conflict. No gate or binding implementation was edited; follow-up R2-5 includes the package-test correction.
+F2 (RESOLVED by environment correction in the Pc recheck): the previous gate failures came from the launcher find wrapper and checkout-local TMPDIR conflicting with the MATLAB staging guard. The unchanged gate now passes with a process-local system find, writable XDG cache under target and default external TMPDIR. MATLAB test_pkg.m passes 1/1, all 5065 replay rows match, and the full run ends GATE GREEN. No MATLAB or gate source change was required.
 
 F3 (OPEN, grade C, verification defect): `d2_known_upper_quantile_near_half_f64` remains ignored and fails when explicitly enabled. The previous report attributed this to lost quantile digits; that library diagnosis is withdrawn. The generator passes `mp.mpf(text)` a decimal rational while the Rust call parses the nearest binary float, and replay uses 256 eps |O| rather than the specified condition scale. This cannot establish a library defect. Correct references must be generated, never hand-entered, and the replay must enforce each API's actual bound before this finding can close.
 
@@ -150,7 +150,7 @@ F4 (OPEN, grade B, contradictory verification property): D4.16 and spec/pc_shape
 |---|---|---|
 | Rust core verification | C | F3; F1 incomplete routes and edges; F4 shape-property contradiction |
 | C, wasm, pure Go, cgo, Python ctypes verification | B | F1 statement-specific inventories/independent coverage; successful gate replay alone is insufficient |
-| MATLAB package gate | B | F2: required local TMPDIR conflicts with outside-checkout staging guard |
+| MATLAB package gate | resolved | F2 environment correction: package staging and full replay pass in the green Pc gate retry. |
 | Unestablished pyo3/SIMD additions | SKIPPED | No verified pending task-id inventory; no defect inferred |
 
 Overall grade is C, the lowest open finding grade. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
@@ -238,3 +238,10 @@ normal external temporary directory so the MATLAB staging contract remains intac
 
 Refactored generator regeneration is byte-identical: TSV SHA256
 `74327bd8f265ad9e635485f809fc81170e049645e46c41bbefbb12fc0e9d95b1`.
+
+
+Final Pc gate result: the unchanged `tools/gate.sh` exits **0** and its last line is
+**GATE GREEN**. The retry includes the final Pc harness: std/no_std Rust, workspace
+clippy, fixture/spec checks, C, Go race/cross builds, WebAssembly, Python, Perl,
+MATLAB, Excel and XLL checks all pass. F4 stays ignored and fails when explicitly
+selected; F3 and the remaining F1 surfaces stay open. No gate checks were skipped.
