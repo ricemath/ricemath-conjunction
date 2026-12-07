@@ -41,7 +41,15 @@ def test_example_matches_python_and_c_documents() -> None:
 def test_document_sections_and_api_table() -> None:
     """Given the guide, when inspected, then its sections and API table cover the exports."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for section in ("Status", "Why pyo3, and the ctypes fallback", "Setup", "API", "Threads", "Equal bits", "Example"):
+    for section in (
+        "Status",
+        "Why pyo3, and the ctypes fallback",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ):
         assert f"## {section}\n" in text
     api = text.split("## API\n", 1)[1].split("\n## ", 1)[0]
     table = api.split("| Python names |", 1)[1].split("\n\n", 1)[0]
