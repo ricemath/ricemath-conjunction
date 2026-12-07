@@ -25,3 +25,5 @@ The gate is still running the Octave section; completed package and replay check
 The full Octave replay checked 5065 lines with zero differences. Excel metadata, TypeScript, ESLint, formatting and manifest checks passed; Node custom-function integration tests are running.
 Gate stopped at Excel add-in build-layout test: its child process returned null after about 10 seconds; the other 18 Excel tests passed, including the bit replay. Investigating the timeout with a focused rerun; no Excel source edits are allowed.
 Running the timed-out Excel build-layout test alone and independently executing the gate's exact XLL section, so the changed preload helper gets runtime validation even while the full gate is blocked elsewhere.
+The Excel build-layout test passes alone in 8.5 seconds, confirming a timing-sensitive failure under concurrent test load. XLL Windows static library and strict cross compilation are running successfully.
+XLL strict Windows cross build, clang-tidy and cppcheck passed. The actual Wine UDF harness is now running with the changed wine_redir preload.
