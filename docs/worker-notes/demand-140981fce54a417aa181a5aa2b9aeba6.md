@@ -20,3 +20,4 @@ The gate is rerunning with the real find command to preserve binary file lists. 
 The rerun passed prerequisite checks, Clippy, lint self-tests, and C/JavaScript/Python/shell lint. Cargo briefly reported a shared-cache database lock warning; waiting for tests to complete.
 Rust, no_std, C, and Go checks passed again in the corrected-environment run. Continuing toward the Perl and Wine sections that the earlier environment failures prevented.
 Using /usr/bin/find resolved the Perl source-path failure: syntax, POD, perlcritic and perltidy all pass. Perl runtime tests are running; WebAssembly bit replay and 147 Python tests passed again.
+All 9074 Perl tests passed. MATLAB generation/style/lint/C checks passed, and the Octave fixture replay reports zero differences so far.
