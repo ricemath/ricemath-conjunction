@@ -293,15 +293,15 @@ fn d2_extensions_fresh_osx_both_types() {
     extension_replay::<f32>("f32");
 }
 
-fn invalid<T>(result: Result<T, Error>, expected: &str) {
+fn invalid<T: Copy>(result: Result<T, Error>, expected: &str) {
     assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
 }
 
-fn no_value<T>(result: Result<T, Error>) {
+fn no_value<T: Copy>(result: Result<T, Error>) {
     assert!(matches!(result, Err(Error::NoValue { .. })));
 }
 
-fn extension_edges<T: Float>() {
+fn rtn_edges<T: Float>() {
     let s = State {
         r: [T::ONE, T::ZERO, T::ZERO],
         v: [T::ZERO, T::TWO, T::ZERO],
@@ -347,7 +347,8 @@ fn extension_edges<T: Float>() {
     invalid(encounter_plane_rtn(s, zero, bad_c, bad_c), "c");
     invalid(encounter_plane_rtn(s, s2, indefinite, c), "c1");
     invalid(encounter_plane_rtn(s, s2, c, indefinite), "c2");
-    for project in [relative_state_rtn::<T>] {
+    {
+        let project = relative_state_rtn::<T>;
         invalid(project(bad, bad), "s1");
         invalid(project(zero, bad), "s2");
         no_value(project(zero, s));
@@ -375,9 +376,13 @@ fn extension_edges<T: Float>() {
         r: [T::ONE, T::ONE, T::ZERO],
         v: [T::ONE, r, T::ZERO],
     }));
+}
+
+fn ellipsoid_edges<T: Float>() {
     let axes = [T::ONE; 3];
     let velocity = [T::ONE, T::ZERO, T::ZERO];
-    for evaluate in [ellipsoid_entry_exit::<T>] {
+    {
+        let evaluate = ellipsoid_entry_exit::<T>;
         invalid(evaluate([T::NAN; 3], [T::NAN; 3], [T::ZERO; 3]), "dr");
         invalid(evaluate([T::ZERO; 3], [T::NAN; 3], [T::ZERO; 3]), "dv");
         invalid(evaluate([T::ZERO; 3], [T::ZERO; 3], [T::ZERO; 3]), "axes");
@@ -427,8 +432,10 @@ fn extension_edges<T: Float>() {
 
 #[test]
 fn d3_extension_edges_both_types() {
-    extension_edges::<f64>();
-    extension_edges::<f32>();
+    rtn_edges::<f64>();
+    rtn_edges::<f32>();
+    ellipsoid_edges::<f64>();
+    ellipsoid_edges::<f32>();
     assert!(
         rtn_frame(State {
             r: [1.0_f64, 1.0, 0.0],
@@ -454,6 +461,8 @@ fn near<T: Float>(actual: T, expected: T, factor: f64) {
     );
 }
 
+type Rotate<T> = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
+
 fn extension_properties<T: Float>() {
     let c = covariance(&[T::from(5), T::HALF, -T::HALF, T::from(3), T::HALF, T::TWO]);
     for i in 1..=12_u16 {
@@ -468,7 +477,6 @@ fn extension_properties<T: Float>() {
         // Each rotation uses two matrix products; inverse residual is bounded by
         // 256 eps times the input trace (positive definite, modest condition).
         let trace = c.xx + c.yy + c.zz;
-        type Rotate<T> = fn(State<T>, Cov3<T>) -> Result<Cov3<T>, Error>;
         let rotations: [(Rotate<T>, Rotate<T>); 2] = [
             (cov_rtn_to_inertial::<T>, cov_inertial_to_rtn::<T>),
             (cov_inertial_to_rtn::<T>, cov_rtn_to_inertial::<T>),
@@ -528,6 +536,9 @@ fn extension_properties<T: Float>() {
             near(a, b * T::from(8), 128.0);
         }
     }
+}
+
+fn ellipsoid_properties<T: Float>() {
     let axes = [T::TWO, T::from(3), T::ONE];
     let velocity = [T::ONE, T::ZERO, T::ZERO];
     for sign in [-T::ONE, T::ONE] {
@@ -569,4 +580,6 @@ fn extension_properties<T: Float>() {
 fn d4_extension_properties_both_types() {
     extension_properties::<f64>();
     extension_properties::<f32>();
+    ellipsoid_properties::<f64>();
+    ellipsoid_properties::<f32>();
 }
