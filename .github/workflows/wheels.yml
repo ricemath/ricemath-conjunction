@@ -1,0 +1,56 @@
+# Builds the pyrmconjunction platform wheels (the C library of capi/ inside, loaded by ctypes).
+# It uploads the wheels as a workflow artifact only: no publish step and no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, archs: x86_64 }
+          - { os: ubuntu-24.04-arm, archs: aarch64 }
+          - { os: macos-13, archs: x86_64 }
+          - { os: macos-14, archs: arm64 }
+          - { os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install cibuildwheel
+        # Owner: replace this version pin with a commit pin (git+https://github.com/pypa/cibuildwheel@<sha>).
+        run: python3 -m pip install cibuildwheel==3.1.4
+      - name: Build and test wheels
+        run: python3 -m cibuildwheel --output-dir wheelhouse python
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # One py3-none-<platform> wheel per platform: build it with one CPython.
+          CIBW_BUILD: "cp312-*"
+          CIBW_BUILD_FRONTEND: "pip"
+          CIBW_BEFORE_ALL_LINUX: >
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1
+          CIBW_BEFORE_ALL_MACOS: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+          CIBW_BEFORE_ALL_WINDOWS: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+          # musl targets link statically by default and then make no cdylib.
+          CIBW_ENVIRONMENT_LINUX: >
+            PATH="$HOME/.cargo/bin:$PATH"
+            RUSTFLAGS="-C target-feature=-crt-static"
+            RICEMATH_CONJUNCTION_RESULTS=fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: RICEMATH_CONJUNCTION_RESULTS=fixture_results.tsv
+          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_CONJUNCTION_RESULTS=fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test: every native fixture record through the installed wheel.
+          CIBW_TEST_COMMAND: >
+            cargo run --manifest-path {project}/Cargo.toml --locked --quiet
+            -p ricemath-conjunction-wasm --example fixture_results > fixture_results.tsv &&
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
