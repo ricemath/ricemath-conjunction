@@ -206,8 +206,6 @@ The first gate attempt found a lint-only exception-message issue in the new Pyth
 
 Overall grade is B, the lowest open finding grade after closing F3. This is a verification grade, not a claim that every library algorithm is incorrect. Follow-ups are in docs/sverif/followups.md. No implementation fix is made in this recheck.
 
-SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
-
 ## Pc recheck: collision methods and shape domains
 
 F1 remains open outside the five normal APIs and these nine Pc methods. Given fresh typed inputs, when `tests/sverif.rs::d4_orientation_scale_major_axis_ratio` runs, then all 14 result fields meet their own spec bounds on six geometries per precision (168 O/S/X rows). The geometries cover ordinary correlation, thin covariance, correlation 0.997, small/large radii and F4. Inputs are independently rounded to f32/f64 and converted exactly to mpmath; full input tuples differ from seed fixtures and extension data.
@@ -233,3 +231,5 @@ Budget repair validation: the unchanged full gate exits 0 with last line `GATE G
 The combined generator retains 112 exact-input normal rows and 168 Pc rows. All normal rows and all Pc O/S references, scales and k values reproduce unchanged; regeneration on this environment refreshes seven float64 route X values by a few last-place digits within the existing X agreement bound. The TSV is generated output, with separate normal and Pc column headers retained.
 
 The combined `tests/sverif.rs` passes 13 tests in each of std and no_std modes; the existing F4 universal-order assertion remains ignored. All 105 statement IDs are retained and F3 stays closed. Formatting, clippy, Python lint, fixture MANIFEST and lint-standard checks pass. The unchanged full gate exits 0 and ends `GATE GREEN` with process-local system find and writable `/tmp` staging. The refreshed X rows are also checked by the final focused std/no_std replay.
+
+SVERIF: B 2026-12-06 db41acdf7af51db46e69ceff1482415b3acd53e3
