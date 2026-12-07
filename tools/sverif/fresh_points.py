@@ -130,7 +130,6 @@ EXTENSION_NAMES = (
     "relative_state_rtn", "miss_vector_rtn", "encounter_plane_rtn",
     "ellipsoid_entry_exit", "ellipsoid_duration",
 )
-
 def extension_cases() -> list[tuple[str, list[float]]]:
     """Fresh complete input tuples, including rounded neighbors and slow crossings."""
     out = []
@@ -141,7 +140,6 @@ def extension_cases() -> list[tuple[str, list[float]]]:
         s2 = [19.1, offset, 3.2, -0.27, 1.71, 0.63]
         tails = [[], c1, c1, s2, s2, s2+c1+c2]
         out.extend((name,s1+tail) for name,tail in zip(EXTENSION_NAMES[:6], tails, strict=True))
-        # Distinct, defined near-collinear frame in both caller types.
         out.append(("rtn_frame", [1.0, 0.0, 0.0, 1.0, 2.0 ** -20, offset * 2.0 ** -20]))
     for p, v, axes in (
         ([-3.7, 0.31, -0.27], [0.83, -0.07, 0.11], [2.3, 1.7, 1.1]),
@@ -152,16 +150,12 @@ def extension_cases() -> list[tuple[str, list[float]]]:
     ):
         out.extend((name, p + v + axes) for name in EXTENSION_NAMES[6:])
     return out
-
-# These independent oracle modules call no Rust code.
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 RTN = importlib.import_module("gen_rtn")
 ENCOUNTER = importlib.import_module("gen_encounter_rtn")
-
 def dot(a: OracleReal, b: OracleReal) -> OracleReal:
     """Scalar defining inner product."""
     return sum(x*y for x, y in zip(a, b, strict=True))
-
 def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Quadratic O, closest-point half-chord S, NumPy polynomial roots X."""
     a = np.array(args)
@@ -178,7 +172,6 @@ def ellipsoid_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
         root = sqrt(bb*bb-aa*cc)
         roots = [(-bb-root)/aa, (-bb+root)/aa]
     return [roots[1]-roots[0]] if name.endswith("duration") else roots
-
 def extension_value(name: str, args: list[OracleReal], route: str) -> list[OracleReal]:
     """Independent O/S/X defining relations, with every result component returned."""
     sqrt = np.sqrt if route == "X" else mp.sqrt
@@ -211,7 +204,6 @@ def extension_value(name: str, args: list[OracleReal], route: str) -> list[Oracl
     plane = np.array([x, z])
     m = plane @ c @ plane.T
     return [sqrt(dot(miss, miss)), 0, m[0, 0], m[0, 1], m[1, 1]]
-
 def extension_lines() -> list[str]:
     """Emit every component with independent S/X and input-condition bounds."""
     lines = [
@@ -230,7 +222,6 @@ def extension_lines() -> list[str]:
             if tuple(float(t) for t in texts) in existing:
                 message = f"not fresh: {name} {text}"
                 raise ValueError(message)
-            # mp.mpf(float) imports the exact binary caller input, not its decimal printout.
             a = [mp.mpf(float(t)) for t in texts]
             o = extension_value(name, a, "O")
             s = extension_value(name, a, "S")
@@ -244,7 +235,6 @@ def extension_lines() -> list[str]:
             for j, (ov, sv, xv, scale) in enumerate(zip(o, s, x, scales, strict=True)):
                 k = 32 if name.startswith("ellipsoid_") else 64
                 if name in EXTENSION_NAMES[3:6]:
-                    # Spec: power-of-two k >=16, >=4 times independent X error / eps scale.
                     ratio = 4*abs(mp.mpf(float(xv))-ov)/(mp.mpf(2)**-52*scale) if scale else 0
                     k = max(16, 2**int(mp.ceil(mp.log(max(1, ratio), 2))))
                 assert abs(ov-sv) <= mp.mpf("1e-45")*max(1, scale)
@@ -252,7 +242,6 @@ def extension_lines() -> list[str]:
                 values = [mp.nstr(v, 60) for v in (ov, sv, mp.mpf(float(xv)), scale)]
                 lines.append("\t".join((tag, name, text, str(j), *values, str(k))))
     return lines
-
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     parser = argparse.ArgumentParser(description=__doc__)
