@@ -60,7 +60,9 @@ def references(name: str, a: list[OracleReal]) -> tuple[OracleReal, ...]:
     v = a[0]
     if name in ("normal_upper_quantile", "normal_quantile"):
         q = min(v, 1-v)
-        o = mp.sqrt(2)*mp.erfinv(1-2*q)
+        # Guard digits retain 60 result digits when 1-2*q is close to one.
+        with mp.workdps(max(60, int(-mp.log10(q))+65)):
+            o = mp.sqrt(2)*mp.erfinv(1-2*q)
         start = mp.sqrt(-2*mp.log(q))
         s = mp.findroot(lambda z: mp.log(mp.erfc(z/mp.sqrt(2))/2)-mp.log(q),
                         (start, start+1))
