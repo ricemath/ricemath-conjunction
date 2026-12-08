@@ -21,17 +21,30 @@ pip install pyrmathconjunction
 import pyrmathconjunction
 ```
 
+The package needs CPython 3.11 or later.
 A wheel is `cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later.
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux x86_64 and aarch64
-(manylinux), macOS x86_64 and arm64, and Windows AMD64, and runs the replay test on each.
-It has no publish step. To build a wheel from the checkout:
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+The workflow runs the replay test on each wheel.
+
+### Build from source
+
+You need a Rust toolchain, maturin and a checkout of the repository.
+Build a wheel from the repository root:
 
 ```sh
 cd python && maturin build --release --locked --out ../target/wheels
 ```
 
-The gate builds this wheel, installs it in a fresh virtual environment, checks that
-`pyrmathconjunction._native_pyo3` is the module in use, and runs the fixture replay through it.
+Then install the wheel file from `target/wheels` with `pip install`.
+
+The gate builds this wheel and installs it in a fresh virtual environment.
+It checks that `pyrmathconjunction._native_pyo3` is the module in use.
+It then runs the fixture replay through it.
 
 ## Why pyo3, and the ctypes fallback
 
