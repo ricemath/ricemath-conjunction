@@ -145,13 +145,19 @@ def test_both_routes_have_the_same_public_names() -> None:
     assert set(pyo3_route["errors"].values()) == {"pyrmathconjunction._native_pyo3"}
 
 
-def test_wheel_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds the same platforms."""
+def test_wheel_workflow_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds the same platforms and only the publish job publishes, on a py-v tag, with no secret."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     for os_name, arch in PLATFORMS:
         assert re.search(rf"\{{ os: {re.escape(os_name)}, archs?: {arch} ", text), (os_name, arch)
-    assert "publish" not in text.lower().replace("no publish", "")
+    build_part, _, publish_part = text.partition("\n  publish:\n")
+    assert publish_part, "wheels.yml has a publish job"
+    assert "pypa/gh-action-pypi-publish@" not in build_part
+    assert "pypa/gh-action-pypi-publish@" in publish_part
+    assert "if: startsWith(github.ref, 'refs/tags/py-v')" in publish_part
+    assert 'tags: ["py-v*"]' in text
+    assert text.count("id-token: write") == 1 and "id-token: write" in publish_part
     assert "secrets." not in text
     assert "cibuildwheel" not in text
 
