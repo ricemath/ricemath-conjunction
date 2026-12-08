@@ -4,7 +4,7 @@
 //! `1/4` is the fixture value, and the principal axes of the zero matrix are zero.
 use ricemath_conjunction::normal::normal_upper_quantile;
 use ricemath_conjunction::{
-    normal_centred, pc_equal_area_square, pc_foster, principal_2d, Encounter, Error, Float,
+    Encounter, Error, Float, normal_centred, pc_equal_area_square, pc_foster, principal_2d,
 };
 
 /// Half widths and centres at the branch limits of `normal::mass`: `h = 1/8`,
@@ -20,7 +20,16 @@ fn grid<T: Float>() -> Vec<(T, T)> {
         T::ONE,
         T::from(3),
     ] {
-        for c in [T::ZERO, h, T::ONE / h, T::HALF, T::ONE, T::TWO, T::from(8), h * T::TWO] {
+        for c in [
+            T::ZERO,
+            h,
+            T::ONE / h,
+            T::HALF,
+            T::ONE,
+            T::TWO,
+            T::from(8),
+            h * T::TWO,
+        ] {
             out.push((c, h));
         }
     }
@@ -65,14 +74,40 @@ fn mirrored_miss_gives_the_same_bits() {
             (T::ONE, T::HALF, T::from(3), T::ZERO, T::ONE, T::TWO),
             (T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ONE, T::ONE),
         ] {
-            let e = Encounter { xm, zm, sxx, sxz, szz };
-            let z = Encounter { xm, zm: -zm, sxx, sxz, szz };
-            let x = Encounter { xm: -xm, zm, sxx, sxz, szz };
+            let e = Encounter {
+                xm,
+                zm,
+                sxx,
+                sxz,
+                szz,
+            };
+            let z = Encounter {
+                xm,
+                zm: -zm,
+                sxx,
+                sxz,
+                szz,
+            };
+            let x = Encounter {
+                xm: -xm,
+                zm,
+                sxx,
+                sxz,
+                szz,
+            };
             let f = pc_foster(e, r).unwrap();
             assert_eq!(bits(f), bits(pc_foster(z, r).unwrap()), "foster zm, r={r}");
             let s = pc_equal_area_square(e, r).unwrap();
-            assert_eq!(bits(s), bits(pc_equal_area_square(z, r).unwrap()), "square zm");
-            assert_eq!(bits(s), bits(pc_equal_area_square(x, r).unwrap()), "square xm");
+            assert_eq!(
+                bits(s),
+                bits(pc_equal_area_square(z, r).unwrap()),
+                "square zm"
+            );
+            assert_eq!(
+                bits(s),
+                bits(pc_equal_area_square(x, r).unwrap()),
+                "square xm"
+            );
             assert!(f > T::ZERO && f < T::ONE && s > T::ZERO && s < T::ONE);
         }
     }
