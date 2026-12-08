@@ -154,6 +154,16 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+retired_line=
+for wf in .github/workflows/*.yml; do
+  while IFS= read -r retired_line || [ -n "$retired_line" ]; do
+    if [[ $retired_line == *macos-13* || $retired_line == *macos-14* ]]; then
+      fail "$wf names a retired macOS runner (use macos-15-intel or macos-15): $retired_line"
+    fi
+  done < "$wf"
+done
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json

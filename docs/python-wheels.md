@@ -8,8 +8,8 @@ The workflow [`wheels.yml`](../.github/workflows/wheels.yml) builds these wheels
 | --- | --- | --- | --- | --- |
 | Linux | x86_64 | manylinux, `x86_64` | `cp311-abi3` | `ubuntu-24.04` |
 | Linux | aarch64 | manylinux, `aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
-| macOS | x86_64 | macosx, `x86_64` | `cp311-abi3` | `macos-13` |
-| macOS | arm64 | macosx, `arm64` | `cp311-abi3` | `macos-14` |
+| macOS | x86_64 | macosx, `x86_64` | `cp311-abi3` | `macos-15-intel` |
+| macOS | arm64 | macosx, `arm64` | `cp311-abi3` | `macos-15` |
 | Windows | AMD64 | `win_amd64` | `cp311-abi3` | `windows-2022` |
 
 The workflow builds no musllinux wheel.
