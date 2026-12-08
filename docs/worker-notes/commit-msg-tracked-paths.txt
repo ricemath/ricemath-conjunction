@@ -1,0 +1,6 @@
+CONJ-TRACKED-FILES-NAME-NO-MACHINE-OR-HOME-PATH: replace home venv path with <oracle-venv>
+
+Line 159 of docs/sverif/report.md and tools/sverif/_r_t.md named a home-folder
+virtual environment path. It now names <oracle-venv>/bin/python. No other line changed.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
