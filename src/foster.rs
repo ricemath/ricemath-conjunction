@@ -531,7 +531,10 @@ mod tests {
         let (mut low, mut high) = (0.5_f64, 0.7_f64);
         let sign_at = |c: f64| ChordSeries::new(c).even.get(2).unwrap().0 > 0.0;
         let low_sign = sign_at(low);
-        assert!(low_sign != sign_at(high), "He_6 changes sign in the bracket");
+        assert!(
+            low_sign != sign_at(high),
+            "He_6 changes sign in the bracket"
+        );
         for _ in 0..60 {
             let middle = 0.5 * (low + high);
             if sign_at(middle) == low_sign {
