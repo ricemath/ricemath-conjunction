@@ -87,15 +87,6 @@ The exception has the fields `status`, `kind`, `kind_name`, `name`, `reason` and
 The field `position` is the index of the rejected argument, from zero, or `None`.
 A wrong argument type can raise `TypeError` or another Python error instead.
 
-```python
-import pyrmathconjunction as rc
-
-try:
-    rc.pc_foster((0, 0, 1, 0, 1), -1)
-except ValueError as error:
-    print(error.name, error.position)
-```
-
 ## Keyword arguments
 
 You can give each argument by position or by name.
@@ -134,9 +125,5 @@ print(rc.__version__)
 - Rust returns a `Result`. Python returns the value or raises an exception.
 - A Rust pair of numbers is a `Pair` with the fields `lo` and `hi`.
 - A Rust array of three numbers is a `Vec3` with the fields `x`, `y` and `z`.
-
-## Units
-
-The package does not convert units.
-Use one length unit and one time unit in all inputs of a call.
-Angles are in radians.
+- The package does not convert units. Use one length unit and one time unit in each call.
+- Angles are in radians.
