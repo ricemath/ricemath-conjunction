@@ -146,7 +146,7 @@ def test_both_routes_have_the_same_public_names() -> None:
 
 
 def test_wheel_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds the same platforms and only the publish job publishes, on a py-v tag, with no secret."""
+    """Given wheels.yml, when it is read, then only the publish job publishes, on a py-v tag, with no secret."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     for os_name, arch in PLATFORMS:
@@ -157,7 +157,8 @@ def test_wheel_workflow_publishes_only_on_py_tag() -> None:
     assert "pypa/gh-action-pypi-publish@" in publish_part
     assert "if: startsWith(github.ref, 'refs/tags/py-v')" in publish_part
     assert 'tags: ["py-v*"]' in text
-    assert text.count("id-token: write") == 1 and "id-token: write" in publish_part
+    assert text.count("id-token: write") == 1
+    assert "id-token: write" in publish_part
     assert "secrets." not in text
     assert "cibuildwheel" not in text
 
