@@ -4,7 +4,7 @@
 //! `1/4` is the fixture value, and the principal axes of the zero matrix are zero.
 use ricemath_conjunction::normal::normal_upper_quantile;
 use ricemath_conjunction::{
-    normal_centred, pc_equal_area_square, pc_foster, principal_2d, Encounter, Float,
+    normal_centred, pc_equal_area_square, pc_foster, principal_2d, Encounter, Error, Float,
 };
 
 /// Half widths and centres at the branch limits of `normal::mass`: `h = 1/8`,
@@ -60,7 +60,7 @@ fn mirrored_miss_gives_the_same_bits() {
         for (xm, zm, sxx, sxz, szz, r) in [
             // Small radius: the Foster chord cache is made.
             (T::HALF, T::ONE, T::TWO, T::ZERO, T::ONE, tenth),
-            (T::ZERO, T::TWO, T::ONE, T::ZERO, T::from(4), tenth),
+            (T::ZERO, T::TWO, T::from(4), T::ZERO, T::ONE, tenth),
             // Large radius: no cache; the disk crosses the axes.
             (T::ONE, T::HALF, T::from(3), T::ZERO, T::ONE, T::TWO),
             (T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ONE, T::ONE),
@@ -69,7 +69,6 @@ fn mirrored_miss_gives_the_same_bits() {
             let z = Encounter { xm, zm: -zm, sxx, sxz, szz };
             let x = Encounter { xm: -xm, zm, sxx, sxz, szz };
             let f = pc_foster(e, r).unwrap();
-            eprintln!("{} {xm} {zm} {sxx} {szz} {r} {:?}", core::any::type_name::<T>(), pc_foster(z, r));
             assert_eq!(bits(f), bits(pc_foster(z, r).unwrap()), "foster zm, r={r}");
             let s = pc_equal_area_square(e, r).unwrap();
             assert_eq!(bits(s), bits(pc_equal_area_square(z, r).unwrap()), "square zm");
@@ -120,4 +119,27 @@ fn principal_axes_of_the_zero_matrix_are_zero() {
     }
     let p = principal_2d(0.0_f32, 0.0, 0.0).unwrap();
     assert_eq!((p.var_major.to_bits(), p.var_minor.to_bits()), (0, 0));
+}
+
+/// Given an `f32` encounter whose major axis is the `z` axis (angle `pi/2`) and a radius small
+/// enough for the chord cache, when `pc_foster` runs, then it gives the documented
+/// `InvalidInput` named `"half"`: `cos t` is negative at a node next to the rounded `pi/2`
+/// endpoint, and `Disk::integrand` must send that negative width to `normal_centred`, not to
+/// the cache (kills `foster.rs` line 155, col 21 `>=` to `<`, col 32 and col 63 `&&` to `||`).
+#[test]
+fn negative_chord_width_near_the_endpoint_is_an_error_in_f32() {
+    for r in [0.1_f32, 0.05] {
+        let e = Encounter {
+            xm: 0.0_f32,
+            zm: 2.0,
+            sxx: 1.0,
+            sxz: 0.0,
+            szz: 4.0,
+        };
+        let got = pc_foster(e, r);
+        assert!(
+            matches!(got, Err(Error::InvalidInput { name: "half", .. })),
+            "r={r}: {got:?}"
+        );
+    }
 }

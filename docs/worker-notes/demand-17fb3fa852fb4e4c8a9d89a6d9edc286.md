@@ -5,3 +5,4 @@ write docs/mutants/6-foster-normal.md, run cargo mutants and tools/gate.sh.
 - normal_upper_quantile 218 `>` to `>=` by hand: f32 and f64 bits at q=1/4, 3/4 unchanged -> equivalent.
 - normal::mass branches mirror exactly under c -> -c (lo'=-hi, hi'=-lo exact), so square 94/95 are equivalent.
 - next: write pinning tests, then the doc, then run cargo mutants in the background.
+- found: f32 pc_foster(xm 0, zm 2, sxx 1, szz 4, r .1) gives InvalidInput half (cos t < 0 near rounded pi/2); test pins it; should kill 155:21/32/63. Running cargo mutants next.
