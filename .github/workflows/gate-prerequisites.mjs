@@ -371,7 +371,7 @@ test('CI setup installs gate prerequisites and fetches locked dependencies', () 
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /apt-get install -y binutils build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64/);
+  assert.match(result.stdout, /apt-get install -y binutils build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64/);
   assert.match(result.stdout, /target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/);
   assert.match(result.stdout, /typescript@5\.9\.3/);
   assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
