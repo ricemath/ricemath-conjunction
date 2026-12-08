@@ -22,7 +22,10 @@ fn first_line_is_crate_name() {
 // Given README.md, when the second block is read, then it is a plain description and not a heading.
 #[test]
 fn description_follows_title() {
-    let mut blocks = README.split("\n\n").map(str::trim).filter(|b| !b.is_empty());
+    let mut blocks = README
+        .split("\n\n")
+        .map(str::trim)
+        .filter(|b| !b.is_empty());
     assert_eq!(blocks.next(), Some("# ricemath-conjunction"));
     let description = blocks.next().unwrap_or_default();
     assert!(!description.starts_with('#'), "no description after title");
@@ -85,17 +88,24 @@ fn each_language_has_header_status_and_link() {
     let mut previous = 0;
     for (title, document) in expected {
         let start = heading(title).unwrap_or_else(|| panic!("missing {title}"));
-        assert!(start > languages && start > previous, "{title} is out of order");
+        assert!(
+            start > languages && start > previous,
+            "{title} is out of order"
+        );
         previous = start;
         let body = README[start + title.len()..]
             .split("\n#")
             .next()
             .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "no status under {title}"
         );
-        assert!(body.contains(&format!("]({document})")), "no link under {title}");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "no link under {title}"
+        );
     }
     assert!(section.contains("### MATLAB and Octave"));
 }
