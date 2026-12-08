@@ -16,7 +16,9 @@ def test_example_output_matches() -> None:
     match = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", README, re.DOTALL)
     assert match is not None
     result = subprocess.run(  # The checked-in example runs with the current interpreter.
-        [sys.executable, "-c", match[1]],
+        [sys.executable, "-"],
+        input=match[1],
+        cwd=PACKAGE.parent,
         check=True,
         capture_output=True,
         text=True,

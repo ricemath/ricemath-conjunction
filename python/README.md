@@ -43,7 +43,7 @@ Output:
 ```text
 time of closest approach: 0.0338136 s
 miss distance: 0.214616 km
-collision probability: 0
+collision probability: 0.0219969
 ```
 
 ## What you can calculate
