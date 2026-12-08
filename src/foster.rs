@@ -536,7 +536,7 @@ mod tests {
             "He_6 changes sign in the bracket"
         );
         for _ in 0..60 {
-            let middle = 0.5 * (low + high);
+            let middle = f64::midpoint(low, high);
             if sign_at(middle) == low_sign {
                 low = middle;
             } else {
