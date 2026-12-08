@@ -7,3 +7,4 @@ write docs/mutants/6-foster-normal.md, run cargo mutants and tools/gate.sh.
 - next: write pinning tests, then the doc, then run cargo mutants in the background.
 - found: f32 pc_foster(xm 0, zm 2, sxx 1, szz 4, r .1) gives InvalidInput half (cos t < 0 near rounded pi/2); test pins it; should kill 155:21/32/63. Running cargo mutants next.
 - hand mutation: 155:21, 155:32, 155:63 killed. Doc written. Running gate.
+- 2026-12-08T05:51:51Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-17fb3fa852fb4e4c8a9d89a6d9edc286.md, tests/mutants_6_foster_normal.rs.
