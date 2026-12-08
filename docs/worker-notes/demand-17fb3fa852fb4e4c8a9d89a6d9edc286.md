@@ -1,0 +1,7 @@
+# Worker notes: CONJ-MUTANTS-6-FOSTER-NORMAL-SQUARE-GAUSS2
+Plan: the same 27 mutants were listed as equivalent by row 5 (docs/mutants/5-foster-normal.md).
+Check each claim again (hand mutation where cheap), add tests that pin the code facts that make them equal,
+write docs/mutants/6-foster-normal.md, run cargo mutants and tools/gate.sh.
+- normal_upper_quantile 218 `>` to `>=` by hand: f32 and f64 bits at q=1/4, 3/4 unchanged -> equivalent.
+- normal::mass branches mirror exactly under c -> -c (lo'=-hi, hi'=-lo exact), so square 94/95 are equivalent.
+- next: write pinning tests, then the doc, then run cargo mutants in the background.
