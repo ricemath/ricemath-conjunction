@@ -23,6 +23,8 @@ function sandbox(run) {
     mkdirSync(join(dir, 'bin'));
     mkdirSync(join(dir, 'tools'));
     copyFileSync(join(root, 'tools/gate.sh'), join(dir, 'tools/gate.sh'));
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    copyFileSync(join(root, '.github/workflows/wheels.yml'), join(dir, '.github/workflows/wheels.yml'));
     return run(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
