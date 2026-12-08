@@ -5,3 +5,4 @@ Plan: run cargo mutants on the four files, write tests for the missed mutants, l
 - 22 listed as equivalent; doc written; cargo fmt applied. Next: gate.
 - 2026-12-08T21:16:48Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/8-foster-normal.md, docs/worker-notes/demand-05dcb05e62f246c4abd0bd7d62dec113.md, src/foster.rs.
 - 2026-12-08T21:17:49Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/mutants/8-foster-normal.md, docs/worker-notes/demand-05dcb05e62f246c4abd0bd7d62dec113.md, src/foster.rs.
+- 2026-12-08T21:18:49Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/mutants/8-foster-normal.md, docs/worker-notes/demand-05dcb05e62f246c4abd0bd7d62dec113.md, src/foster.rs.
