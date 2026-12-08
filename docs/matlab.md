@@ -29,7 +29,7 @@ pkg('load', 'ricemath-conjunction');
 ricemath.conjunction.version()
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute archive path `ricemath-conjunction-0.1.0.tar.gz`. Use an output directory outside the checkout (also through symlinks); `onCleanup` removes staging. Contents: wrappers, namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`, both licences and combined COPYING. Rebuild for each Octave ABI, operating system and architecture; no package dependencies. Nothing is published. Set `pkg('prefix', prefix, arch_prefix)` and `pkg('local_list', list_file)` before installing privately.
+`build_pkg(out_dir, mex_file)` returns the absolute archive path `ricemath-conjunction-0.1.1.tar.gz`. Use an output directory outside the checkout (also through symlinks); `onCleanup` removes staging. Contents: wrappers, namespace, MEX, DESCRIPTION, INDEX from `gen_mex.py --list`, both licences and combined COPYING. Rebuild for each Octave ABI, operating system and architecture; no package dependencies. Nothing is published. Set `pkg('prefix', prefix, arch_prefix)` and `pkg('local_list', list_file)` before installing privately.
 
 ## Build with MATLAB
 

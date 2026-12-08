@@ -164,6 +164,10 @@ for wf in .github/workflows/*.yml; do
   done < "$wf"
 done
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -434,7 +438,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathconjunction wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
   case "$(basename "$WHEEL")" in
-    pyrmathconjunction-0.1.0-cp311-abi3-*.whl) ;;
+    pyrmathconjunction-0.1.1-cp311-abi3-*.whl) ;;
     *) fail "the wheel is not an abi3 (cp311) wheel: $WHEEL" ;;
   esac
   python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathconjunction/_native_pyo3\.abi3\.so' \
