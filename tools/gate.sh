@@ -140,18 +140,19 @@ check_publish_workflow() {
 
 step "wheels.yml publishes to PyPI on py-v* tags only (standard-library check)"
 check_publish_workflow .github/workflows/wheels.yml || fail "wheels.yml publish rules are broken"
-bad_wf=$(mktemp)
-trap 'rm -f "$bad_wf"' EXIT
+# Builtins only (no mktemp, no rm): the gate tests run this step with a stub-only PATH.
+no_pub_wf=
+unpinned_wf=
 line=
 while IFS= read -r line || [ -n "$line" ]; do
   [[ $line == '  publish:' ]] && break
-  printf '%s\n' "$line"
-done < .github/workflows/wheels.yml > "$bad_wf"
-if check_publish_workflow "$bad_wf" 2>/dev/null; then fail "publish check accepted a wheels.yml without the publish job"; fi
+  no_pub_wf+="$line"$'\n'
+done < .github/workflows/wheels.yml
+if check_publish_workflow <(printf '%s' "$no_pub_wf") 2>/dev/null; then fail "publish check accepted a wheels.yml without the publish job"; fi
 while IFS= read -r line || [ -n "$line" ]; do
-  printf '%s\n' "${line/pypa\/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3/pypa\/gh-action-pypi-publish@v1}"
-done < .github/workflows/wheels.yml > "$bad_wf"
-if check_publish_workflow "$bad_wf" 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
+  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
+done < .github/workflows/wheels.yml
+if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
