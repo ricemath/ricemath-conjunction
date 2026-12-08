@@ -69,6 +69,7 @@ fn mirrored_miss_gives_the_same_bits() {
             let z = Encounter { xm, zm: -zm, sxx, sxz, szz };
             let x = Encounter { xm: -xm, zm, sxx, sxz, szz };
             let f = pc_foster(e, r).unwrap();
+            eprintln!("{} {xm} {zm} {sxx} {szz} {r} {:?}", core::any::type_name::<T>(), pc_foster(z, r));
             assert_eq!(bits(f), bits(pc_foster(z, r).unwrap()), "foster zm, r={r}");
             let s = pc_equal_area_square(e, r).unwrap();
             assert_eq!(bits(s), bits(pc_equal_area_square(z, r).unwrap()), "square zm");
