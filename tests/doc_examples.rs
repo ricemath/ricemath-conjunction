@@ -90,11 +90,11 @@ fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::E
         .ok_or("missing question map")?;
     let readme = include_str!("../README.md");
     let (_, groups) = readme
-        .split_once("## What you can compute")
+        .split_once("## What you can calculate")
         .ok_or("missing task groups")?;
     let (groups, _) = groups
-        .split_once("## Install")
-        .ok_or("missing install heading")?;
+        .split_once("\n## ")
+        .ok_or("missing heading after task groups")?;
     for group in groups.lines().filter(|line| line.starts_with("- [")) {
         let (_, tail) = group
             .split_once("](docs/guide/")
