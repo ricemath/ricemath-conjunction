@@ -1,7 +1,7 @@
 //! Tests that pin the code facts which make the mutants of `docs/mutants/7-foster-normal.md`
 //! equivalent and that were not yet pinned by `tests/mutants_6_foster_normal.rs`: `asin(1)`
 //! has the bits of `pi / 2`, `Float::max` drops a NaN receiver, the upper quantile is odd about
-//! `q = 1/2`, and a disk edge exactly on a break-point limit gives mirrored bits.
+//! `q = 1/2`, and a miss exactly on a break-point limit gives mirrored bits.
 use ricemath_conjunction::normal::normal_upper_quantile;
 use ricemath_conjunction::{Encounter, Float, pc_foster};
 
@@ -41,7 +41,8 @@ fn upper_quantile_is_odd_about_one_half() {
     fn check<T: Float>() {
         assert_eq!(bits(normal_upper_quantile(T::HALF).unwrap()), bits(T::ZERO));
         let quarter = T::ONE / T::from(4);
-        for q in [quarter, T::ONE / T::from(8), T::ONE / T::from(3)] {
+        // Dyadic `q` only, so that `1 - q` and the tail are exact.
+        for q in [quarter, T::ONE / T::from(8), T::from(3) / T::from(8)] {
             let low = normal_upper_quantile(q).unwrap();
             let high = normal_upper_quantile(T::ONE - q).unwrap();
             assert!(low > T::ZERO);
@@ -52,11 +53,12 @@ fn upper_quantile_is_odd_about_one_half() {
     check::<f32>();
 }
 
-/// `src/foster.rs` `Disk::break_points`: with a unit covariance and the miss at `+r` or `-r`,
-/// the break-point abscissa `x` is exactly `+1` or `-1`; the probability must not change when
-/// the miss is mirrored, which holds only if the point at `x = +-1` adds nothing.
+/// `src/foster.rs` `pc_foster` (`-zp`) and `Disk::break_points` (`abs(zp)`): with a unit
+/// covariance and the minor-axis miss at `+r` or `-r`, the limit `z = 1` is met exactly, and the
+/// probability must not change when the miss is mirrored across the major axis. (A mirror
+/// across the minor axis is not a bit symmetry: the quadrature nodes are not mirrored.)
 #[test]
-fn miss_on_the_disk_edge_gives_mirrored_bits() {
+fn minor_miss_on_the_disk_edge_gives_mirrored_bits() {
     fn check<T: Float>() {
         for r in [T::ONE, T::HALF, T::ONE / T::from(16)] {
             let at = |xm: T, zm: T| {
@@ -69,11 +71,11 @@ fn miss_on_the_disk_edge_gives_mirrored_bits() {
                 };
                 pc_foster(e, r).unwrap()
             };
-            let plus = at(r, T::ZERO);
-            assert!(plus > T::ZERO && plus < T::ONE);
-            assert_eq!(bits(at(-r, T::ZERO)), bits(plus));
             let up = at(T::ZERO, r);
+            assert!(up > T::ZERO && up < T::ONE);
             assert_eq!(bits(at(T::ZERO, -r)), bits(up));
+            let side = at(r, r);
+            assert_eq!(bits(at(r, -r)), bits(side));
         }
     }
     check::<f64>();
