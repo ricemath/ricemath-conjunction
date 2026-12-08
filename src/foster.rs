@@ -522,4 +522,41 @@ mod tests {
         let points = disk(1.0, 8.0, 0.0, 1.0, 1.0).break_points();
         assert!(same_bits(&points, &expected(&[0.0])));
     }
+
+    /// Near a root of `He_6` the third series term is about `EPSILON`, while the sum is below
+    /// one and the fourth term is far larger. A stop limit that is not `EPSILON * sum` drops
+    /// that term, so the mass bits differ from the normal series.
+    #[test]
+    fn cached_chord_series_stops_by_a_limit_relative_to_the_sum() {
+        let (mut low, mut high) = (0.5_f64, 0.7_f64);
+        let sign_at = |c: f64| ChordSeries::new(c).even.get(2).unwrap().0 > 0.0;
+        let low_sign = sign_at(low);
+        assert!(low_sign != sign_at(high), "He_6 changes sign in the bracket");
+        for _ in 0..60 {
+            let middle = 0.5 * (low + high);
+            if sign_at(middle) == low_sign {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        for k in -2000_i16..=2000 {
+            let centre = low + f64::from(k) * 1e-11;
+            let actual = ChordSeries::new(centre).mass(0.125).to_bits();
+            let expected = normal_centred(centre, 0.125).unwrap().to_bits();
+            assert_eq!(actual, expected, "centre={centre}");
+        }
+    }
+
+    /// A subnormal major deviation on a large disk underflows the nine `asin` arguments to
+    /// signed zeros. The negative offsets come first, so the points are also in IEEE total
+    /// order: every `-0` before every `+0`.
+    #[test]
+    fn break_points_underflowed_offsets_keep_negative_zero_first() {
+        let points = disk(1e10, 0.0, 0.0, f64::from_bits(1), 1e11).break_points();
+        let negative = (-0.0_f64).to_bits();
+        assert_eq!(points.iter().filter(|x| x.to_bits() == negative).count(), 4);
+        assert_eq!(points.iter().filter(|x| x.to_bits() == 0).count(), 5);
+        assert!(points.is_sorted_by(|a, b| a.total_cmp(b) != Ordering::Greater));
+    }
 }
