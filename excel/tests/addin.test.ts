@@ -53,7 +53,7 @@ await test("manifest validates namespace, resources, version and XML", (): void 
     ['DefaultValue="CONJUNCTION"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ['id="Functions.Page"', 'id="Missing.Page"'],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["</ProviderName>", "</Wrong>"],
     ["ricemath</ProviderName>", "rice]]>math</ProviderName>"],
     ["ProviderName", "1ProviderName"],

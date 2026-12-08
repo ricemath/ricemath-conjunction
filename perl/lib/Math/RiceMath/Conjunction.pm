@@ -4,7 +4,7 @@ use warnings;
 use Exporter 'import';
 use Symbol qw(qualify_to_ref);
 use Math::RiceMath::Conjunction::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = (
     [ principal_2d             => 'rm_conjunction_principal_2d', [qw(sxx sxy syy)], 'Principal' ],

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathconjunction"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate the closest approach and the collision probability of a spacecraft conjunction."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
