@@ -69,9 +69,6 @@ jobs:
           merge-multiple: true
           path: dist
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: python/pyproject.toml
-          sparse-checkout-cone-mode: false
       - name: Check the version against the tag
         shell: bash
         run: |
