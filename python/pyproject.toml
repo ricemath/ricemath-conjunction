@@ -29,6 +29,10 @@ Homepage = "https://github.com/ricemath/ricemath-conjunction"
 Documentation = "https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-conjunction"
 Issues = "https://github.com/ricemath/ricemath-conjunction/issues"
+Install = "https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md"
 
 # The wheel holds the abi3 pyo3 module pyrmathconjunction/_native_pyo3 and the Python files of the package
 # (the ctypes layer among them). __init__.py imports the pyo3 module, else the ctypes layer.

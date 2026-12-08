@@ -16,6 +16,8 @@ pip install pyrmathconjunction
 - Wheels: Linux x86_64 and aarch64 (manylinux), macOS x86_64 and arm64, and Windows AMD64.
 - A wheel has no runtime dependency.
 
+For more, read the [install guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-notes.md).
+
 To build from source, read the [install instructions](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python.md#install).
 
 ## Example
