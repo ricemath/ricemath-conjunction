@@ -335,6 +335,14 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The two halves are split so that this file does not name the old prefix itself.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -353,17 +361,17 @@ step "Python: maturin wheel build (pyo3 module and ctypes layer), install and re
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   mkdir -p target/wheels
-  find target/wheels -maxdepth 1 -name 'pyrmconjunction-*.whl' -delete
+  find target/wheels -maxdepth 1 -name 'pyrmathconjunction-*.whl' -delete
   (cd python && maturin build --quiet --release --locked --offline --out ../target/wheels --target-dir ../target/pyo3-wheel)
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmconjunction-*.whl' | sort)
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmconjunction wheel, found ${#WHEELS[@]}"
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathconjunction-*.whl' | sort)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathconjunction wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
   case "$(basename "$WHEEL")" in
-    pyrmconjunction-0.1.0-cp311-abi3-*.whl) ;;
+    pyrmathconjunction-0.1.0-cp311-abi3-*.whl) ;;
     *) fail "the wheel is not an abi3 (cp311) wheel: $WHEEL" ;;
   esac
-  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmconjunction/_native_pyo3\.abi3\.so' \
-    || fail "the wheel has no pyrmconjunction/_native_pyo3 module"
+  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathconjunction/_native_pyo3\.abi3\.so' \
+    || fail "the wheel has no pyrmathconjunction/_native_pyo3 module"
   # A fresh virtual environment each run: nothing of an earlier install stays.
   find target/wheel-venv -delete 2>/dev/null || true
   python3 -m venv --system-site-packages target/wheel-venv
@@ -372,7 +380,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   (
     cd target/wheel-run
     unset RICEMATH_CONJUNCTION_LIB RICEMATH_CONJUNCTION_PYO3 PYTHONPATH
-    "$OLDPWD/target/wheel-venv/bin/python" -c 'import pathlib, pyrmconjunction as rc; assert "wheel-venv" in pathlib.Path(rc.__file__).as_posix(); assert rc._compiled is not None and rc._compiled.__name__ == "pyrmconjunction._native_pyo3", "the installed wheel does not use the pyo3 module"'
+    "$OLDPWD/target/wheel-venv/bin/python" -c 'import pathlib, pyrmathconjunction as rc; assert "wheel-venv" in pathlib.Path(rc.__file__).as_posix(); assert rc._compiled is not None and rc._compiled.__name__ == "pyrmathconjunction._native_pyo3", "the installed wheel does not use the pyo3 module"'
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_CONJUNCTION_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
       RICEMATH_CONJUNCTION_WHEEL="$WHEEL" \
       "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \

@@ -2,23 +2,23 @@
 
 ## Status
 
-`python/pyrmconjunction` is the Python package. It exposes all 30 C calculations in f64 and f32.
-The wheel uses the compiled pyo3 module `pyrmconjunction._native_pyo3` (built from `python/pyo3` by
+`python/pyrmathconjunction` is the Python package. It exposes all 30 C calculations in f64 and f32.
+The wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3` (built from `python/pyo3` by
 maturin, abi3 for CPython 3.11 or later). The wheel also holds the ctypes layer (`_native.py`,
-`_functions.py`, `_errors.py`). `import pyrmconjunction` imports the pyo3 module when it is present;
+`_functions.py`, `_errors.py`). `import pyrmathconjunction` imports the pyo3 module when it is present;
 else it uses the ctypes layer over the C library of `capi/` (see Setup). The public names, signatures,
-result dataclasses and error class names are the same on both routes; `pyrmconjunction._compiled` is
+result dataclasses and error class names are the same on both routes; `pyrmathconjunction._compiled` is
 the pyo3 module in use, or `None` on the ctypes route.
 Its runtime uses only the Python standard library; pytest and ruff are development tools.
 
 ## Install
 
 ```sh
-pip install pyrmconjunction
+pip install pyrmathconjunction
 ```
 
 ```python
-import pyrmconjunction
+import pyrmathconjunction
 ```
 
 A wheel is `cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later.
@@ -31,7 +31,7 @@ cd python && maturin build --release --locked --out ../target/wheels
 ```
 
 The gate builds this wheel, installs it in a fresh virtual environment, checks that
-`pyrmconjunction._native_pyo3` is the module in use, and runs the fixture replay through it.
+`pyrmathconjunction._native_pyo3` is the module in use, and runs the fixture replay through it.
 
 ## Why pyo3, and the ctypes fallback
 

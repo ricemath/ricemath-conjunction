@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The public functions over the compiled module `pyrmconjunction._native_pyo3`.
+"""The public functions over the compiled module `pyrmathconjunction._native_pyo3`.
 
 Each function calls the compiled function of the same name and gives its result as the same
 dataclass that the ctypes layer gives. The signature is the signature of the compiled function.

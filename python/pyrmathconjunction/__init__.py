@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Conjunction geometry and collision probability.
 
-The package uses the compiled pyo3 module `pyrmconjunction._native_pyo3` when it can be imported
+The package uses the compiled pyo3 module `pyrmathconjunction._native_pyo3` when it can be imported
 (the installed wheel holds it). Otherwise it uses the ctypes layer over the C library. The public
 names, signatures, result dataclasses and error class names are the same on both routes.
 """
@@ -117,7 +117,7 @@ else:
     ):
         globals()[_name] = getattr(_compiled, _name)
     try:
-        __version__ = metadata.version("pyrmconjunction")
+        __version__ = metadata.version("pyrmathconjunction")
     except metadata.PackageNotFoundError:
         # A checkout with the pyo3 module but no installed distribution: ask the C library.
         from ._native import LIB

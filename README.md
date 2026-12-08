@@ -130,7 +130,7 @@ It does not compare the results with another conjunction tool.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmconjunction`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathconjunction`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C

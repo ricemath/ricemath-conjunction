@@ -1,4 +1,4 @@
-# Builds the pyrmconjunction abi3 wheels with maturin: the pyo3 module pyrmconjunction._native_pyo3 and
+# Builds the pyrmathconjunction abi3 wheels with maturin: the pyo3 module pyrmathconjunction._native_pyo3 and
 # the ctypes layer. It uploads the wheels as a workflow artifact only: no publish step and no secret.
 name: wheels
 on:

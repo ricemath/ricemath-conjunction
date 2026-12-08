@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
-import pyrmconjunction as rc
+import pyrmathconjunction as rc
 
 # In Rust FUNCTION_NAMES order: public callable, flat argument kinds, integer positions.
 # This catalog currently has no integer arguments; retain the positions for thread replay.

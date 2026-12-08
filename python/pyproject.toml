@@ -3,7 +3,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmconjunction"
+name = "pyrmathconjunction"
 version = "0.1.0"
 description = "Satellite conjunction screening and collision probability: a compiled pyo3 module, with a ctypes fallback."
 readme = "README.md"
@@ -27,13 +27,13 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-conjunction-rust"
 
-# The wheel holds the abi3 pyo3 module pyrmconjunction/_native_pyo3 and the Python files of the package
+# The wheel holds the abi3 pyo3 module pyrmathconjunction/_native_pyo3 and the Python files of the package
 # (the ctypes layer among them). __init__.py imports the pyo3 module, else the ctypes layer.
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmconjunction._native_pyo3"
+module-name = "pyrmathconjunction._native_pyo3"
 python-source = "."
-python-packages = ["pyrmconjunction"]
+python-packages = ["pyrmathconjunction"]
 features = ["pyo3/extension-module", "pyo3/abi3-py311"]
-include = ["pyrmconjunction/py.typed", "pyrmconjunction/*.pyi"]
+include = ["pyrmathconjunction/py.typed", "pyrmathconjunction/*.pyi"]

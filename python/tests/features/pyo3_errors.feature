@@ -1,5 +1,5 @@
 Feature: pyo3 module errors
-  The PyO3 module pyrmconjunction._native_pyo3 raises the same exception classes as the ctypes layer.
+  The PyO3 module pyrmathconjunction._native_pyo3 raises the same exception classes as the ctypes layer.
   The scenarios are proved by the tests of the same name in python/tests/test_pyo3_errors.py
   (this project runs plain pytest; there is no pytest-bdd).
 
@@ -9,8 +9,8 @@ Feature: pyo3 module errors
     Then it exits 0 and the root workspace build does not include python/pyo3
 
   Scenario: pyo3 exception classes match the ctypes error classes
-    Given the built module pyrmconjunction._native_pyo3
-    When its exception classes are compared with python/pyrmconjunction/_errors.py
+    Given the built module pyrmathconjunction._native_pyo3
+    When its exception classes are compared with python/pyrmathconjunction/_errors.py
     Then each class has the same name, base classes, fields and status number
 
   Scenario: each status maps to the same error class
