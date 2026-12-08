@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Types of the PyO3 module pyrmconjunction._native_pyo3 (built from python/pyo3).
+# Types of the PyO3 module pyrmathconjunction._native_pyo3 (built from python/pyo3).
 #
 # Each function has the name and parameters of the ctypes function of the same name. A scalar input
 # is converted with float(); a struct input is a dataclass of the package or a tuple of its fields

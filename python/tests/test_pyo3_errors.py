@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Check the exception classes of pyrmconjunction._native_pyo3 against the ctypes layer.
+"""Check the exception classes of pyrmathconjunction._native_pyo3 against the ctypes layer.
 
 Each test proves the scenario of the same name in python/tests/features/pyo3_errors.feature. The
 gate builds python/pyo3 and gives the path of the built library in RICEMATH_CONJUNCTION_PYO3.
@@ -14,10 +14,10 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmconjunction import _errors, _native
+from pyrmathconjunction import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "pyrmconjunction._native_pyo3"
+NAME = "pyrmathconjunction._native_pyo3"
 CLASS_NAMES = (
     "ConjunctionError",
     "InvalidInputError",

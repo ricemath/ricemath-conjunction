@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The `PyO3` module `pyrmconjunction._native_pyo3`.
+//! The `PyO3` module `pyrmathconjunction._native_pyo3`.
 //!
-//! It defines the exception classes of `python/pyrmconjunction/_errors.py` with the same names, base
+//! It defines the exception classes of `python/pyrmathconjunction/_errors.py` with the same names, base
 //! classes, fields and status kinds, and maps each core [`Error`] to the class that the ctypes layer
 //! raises for the same C status.
 
@@ -24,7 +24,7 @@ use ricemath_conjunction_capi::{
 };
 
 /// The full name of this module.
-const MODULE: &str = "pyrmconjunction._native_pyo3";
+const MODULE: &str = "pyrmathconjunction._native_pyo3";
 
 /// The name of the base class.
 const BASE: &str = "ConjunctionError";
@@ -597,7 +597,7 @@ functions! {
     }
 }
 
-/// The module `pyrmconjunction._native_pyo3`.
+/// The module `pyrmathconjunction._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

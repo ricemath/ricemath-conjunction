@@ -1,11 +1,11 @@
 [package]
-name = "pyrmconjunction-pyo3"
+name = "pyrmathconjunction-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "PyO3 module pyrmconjunction._native_pyo3: the conjunction library errors as Python exception classes."
+description = "PyO3 module pyrmathconjunction._native_pyo3: the conjunction library errors as Python exception classes."
 
 [lib]
 name = "_native_pyo3"

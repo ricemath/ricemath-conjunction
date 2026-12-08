@@ -1,5 +1,5 @@
 Feature: pyo3 module functions
-  The PyO3 module pyrmconjunction._native_pyo3 has every public function of the ctypes layer.
+  The PyO3 module pyrmathconjunction._native_pyo3 has every public function of the ctypes layer.
   The scenarios are proved by the tests of the same name in python/tests/test_pyo3_api_parity.py
   (this project runs plain pytest; there is no pytest-bdd).
 

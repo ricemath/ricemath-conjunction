@@ -16,7 +16,7 @@ import typing
 import zipfile
 from pathlib import Path
 
-import pyrmconjunction as rc
+import pyrmathconjunction as rc
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,7 +41,7 @@ PLATFORMS = (
 # Prints the route, the public names with their signatures, and the module of each error class.
 PROBE = """
 import inspect, json, sys
-import pyrmconjunction as rc
+import pyrmathconjunction as rc
 out = {
     "route": None if rc._compiled is None else rc._compiled.__name__,
     "names": sorted(rc.__all__),
@@ -58,7 +58,7 @@ json.dump(out, sys.stdout)
 PRELOAD = """
 import importlib.machinery, importlib.util, os, sys
 path = os.environ["RICEMATH_CONJUNCTION_PYO3"]
-name = "pyrmconjunction._native_pyo3"
+name = "pyrmathconjunction._native_pyo3"
 loader = importlib.machinery.ExtensionFileLoader(name, path)
 spec = importlib.util.spec_from_file_location(name, path, loader=loader)
 module = importlib.util.module_from_spec(spec)
@@ -66,7 +66,7 @@ spec.loader.exec_module(module)
 sys.modules[name] = module
 """
 
-BLOCK = "import sys\nsys.modules['pyrmconjunction._native_pyo3'] = None\n"
+BLOCK = "import sys\nsys.modules['pyrmathconjunction._native_pyo3'] = None\n"
 
 
 def _probe(prefix: str) -> dict[str, typing.Any]:
@@ -98,7 +98,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     compiled = vars(rc)["_compiled"]
     assert "wheel-venv" in Path(rc.__file__).as_posix(), rc.__file__
     assert compiled is not None, "the installed wheel fell back to the ctypes layer"
-    assert compiled.__name__ == "pyrmconjunction._native_pyo3"
+    assert compiled.__name__ == "pyrmathconjunction._native_pyo3"
     assert compiled.__file__.endswith((".abi3.so", ".pyd")), compiled.__file__
     for name in ERRORS:
         assert getattr(rc, name) is getattr(compiled, name), name
@@ -113,9 +113,9 @@ def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     with zipfile.ZipFile(_wheel()) as wheel:
         names = set(wheel.namelist())
-    assert any(re.fullmatch(r"pyrmconjunction/_native_pyo3\.abi3\.(so|pyd)", n) for n in names)
+    assert any(re.fullmatch(r"pyrmathconjunction/_native_pyo3\.abi3\.(so|pyd)", n) for n in names)
     for layer in ("__init__", "_errors", "_functions", "_native", "_pyo3", "_types"):
-        assert f"pyrmconjunction/{layer}.py" in names, layer
+        assert f"pyrmathconjunction/{layer}.py" in names, layer
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
@@ -126,7 +126,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_LIB")
     ctypes_route = _probe(BLOCK)
     assert ctypes_route["route"] is None
-    assert set(ctypes_route["errors"].values()) == {"pyrmconjunction._errors"}
+    assert set(ctypes_route["errors"].values()) == {"pyrmathconjunction._errors"}
     assert ctypes_route["names"] == sorted(rc.__all__)
 
 
@@ -138,11 +138,11 @@ def test_both_routes_have_the_same_public_names() -> None:
         pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_PYO3")
     ctypes_route = _probe(BLOCK)
     pyo3_route = _probe(PRELOAD)
-    assert pyo3_route["route"] == "pyrmconjunction._native_pyo3"
+    assert pyo3_route["route"] == "pyrmathconjunction._native_pyo3"
     assert pyo3_route["names"] == ctypes_route["names"]
     assert pyo3_route["signatures"] == ctypes_route["signatures"]
     assert set(pyo3_route["errors"]) == set(ctypes_route["errors"])
-    assert set(pyo3_route["errors"].values()) == {"pyrmconjunction._native_pyo3"}
+    assert set(pyo3_route["errors"].values()) == {"pyrmathconjunction._native_pyo3"}
 
 
 def test_wheel_workflow_builds_without_publish() -> None:
@@ -159,4 +159,4 @@ def test_wheel_workflow_builds_without_publish() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it says the wheel uses the pyo3 module."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower()
-    assert "the wheel uses the compiled pyo3 module `pyrmconjunction._native_pyo3`" in text
+    assert "the wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3`" in text

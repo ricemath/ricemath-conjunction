@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Check the functions of pyrmconjunction._native_pyo3 against the ctypes layer.
+"""Check the functions of pyrmathconjunction._native_pyo3 against the ctypes layer.
 
 Each test proves the scenario of the same name in python/tests/features/pyo3_api_parity.feature.
 The inputs are arbitrary; every expected value comes from the ctypes layer, not from this file.
@@ -21,13 +21,13 @@ from collections import abc
 from pathlib import Path
 from types import ModuleType
 
-import pyrmconjunction
+import pyrmathconjunction
 import pytest
-from pyrmconjunction import _errors, _native
+from pyrmathconjunction import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "pyrmconjunction._native_pyo3"
-STUB = ROOT / "python/pyrmconjunction/_native_pyo3.pyi"
+NAME = "pyrmathconjunction._native_pyo3"
+STUB = ROOT / "python/pyrmathconjunction/_native_pyo3.pyi"
 CLASS_NAMES = {
     c.__name__
     for c in vars(_errors).values()
@@ -69,9 +69,9 @@ def pyo3() -> ModuleType:
 def _public() -> dict[str, abc.Callable[..., object]]:
     """Every public function of the ctypes layer."""
     return {
-        n: getattr(pyrmconjunction, n)
-        for n in pyrmconjunction.__all__
-        if inspect.isfunction(getattr(pyrmconjunction, n))
+        n: getattr(pyrmathconjunction, n)
+        for n in pyrmathconjunction.__all__
+        if inspect.isfunction(getattr(pyrmathconjunction, n))
     }
 
 
@@ -107,7 +107,7 @@ def _outcome(function: abc.Callable[..., object], *args: object) -> tuple[object
 
 
 def _same(pyo3: ModuleType, name: str, *args: object) -> tuple[object, ...]:
-    want = _outcome(getattr(pyrmconjunction, name), *args)
+    want = _outcome(getattr(pyrmathconjunction, name), *args)
     got = _outcome(getattr(pyo3, name), *args)
     _require(got == want, f"{name}{args}: pyo3 {got} != ctypes {want}")
     return want
@@ -176,7 +176,7 @@ def test_f64_and_f32_forms_exist_in_both(pyo3: ModuleType) -> None:
     """Scenario 'f64 and f32 forms exist in both'."""
     for name, _inputs, _result in _native.PROTOTYPES:
         for full in (name, f"{name}_f32"):
-            _require(full in pyrmconjunction.__all__, f"ctypes has no {full}")
+            _require(full in pyrmathconjunction.__all__, f"ctypes has no {full}")
             _require(callable(getattr(pyo3, full, None)), f"pyo3 has no {full}")
 
 
@@ -201,11 +201,11 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
             _same(pyo3, name, *_args(name, **change))
     wrong = array.array("u", "ab")
     with pytest.raises(TypeError):
-        pyrmconjunction.pc_foster(wrong, 1.0)
+        pyrmathconjunction.pc_foster(wrong, 1.0)
     with pytest.raises(TypeError):
         pyo3.pc_foster(wrong, 1.0)
     encounter = array.array("d", _tuple(SAMPLES["encounter"]))
-    _require(pyo3.pc_foster(encounter, 0.5) == pyrmconjunction.pc_foster(encounter, 0.5))
+    _require(pyo3.pc_foster(encounter, 0.5) == pyrmathconjunction.pc_foster(encounter, 0.5))
 
 
 def _tuple(value: object) -> tuple[float, ...]:
