@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-conjunction"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Spacecraft conjunction geometry and collision probability: closest approach, encounter covariance, Foster integration, Chan series, and Alfano small-radius maximum. Supports f32, f64, and no_std."

@@ -10,21 +10,21 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "ricemath-conjunction"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ricemath-conjunction-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-conjunction",
 ]
 
 [[package]]
 name = "ricemath-conjunction-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-conjunction",
  "ricemath-conjunction-capi",
