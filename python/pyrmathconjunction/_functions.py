@@ -9,18 +9,10 @@ from collections import abc
 
 from ._errors import check
 from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
+from ._types import (
+    RESULTS,
+)
 
-
-def _dataclass(kind: str) -> type:
-    name = "".join(part.capitalize() for part in kind.split("_"))
-    fields = [(n, float if k is None else tuple[float, ...]) for n, k in STRUCTS[kind]]
-    cls = dataclasses.make_dataclass(name, fields, frozen=True)
-    cls.__module__ = __package__ or "ricemath_conjunction"
-    return cls
-
-
-RESULTS = {kind: _dataclass(kind) for kind in STRUCTS}
-State, Cov3, Approach, Frame, Encounter, Principal2, PcMax, Pair, Vec3 = RESULTS.values()
 _SPECS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
 
 

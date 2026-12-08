@@ -108,3 +108,39 @@ The generated `Cargo.toml.orig` and `.cargo_vcs_info.json` entries are Cargo pac
 - `tools/oracle/README.md`
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
+
+## crates.io package
+
+The `include` list of `Cargo.toml` sets the files of `cargo package`. The gate step
+`crates.io package: file list and size` fails on a path outside the list, on a missing required file,
+on a failing `cargo`, and on an archive larger than 5000000 bytes. Output line of the step on this
+repository:
+
+    crates.io package: 102 files, archive 344909 bytes
+
+Extra paths (outside `src/`, `tests/`, `examples/` and the release files), with the test that reads each:
+
+- `docs/guide/**`: `tests/doc_examples.rs` (guide blocks, index and links).
+- `docs/sverif/report.md`: `tests/sverif.rs`.
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+- `PLAN.md`, `spec/**`, `docs/validation-report.json`, `docs/c-api.md`, `docs/excel.md`,
+  `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`, `docs/python.md`,
+  `docs/wasm.md`: `tests/doc_examples.rs`, test `readme_and_guide_links_resolve` (each link target of
+  `README.md` and of the guide pages must exist).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: crate `ricemath-conjunction`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-conjunction-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` publishes nothing for a version that is on crates.io.
+
+Proof (run once, not a gate step). Last line of `cargo package --allow-dirty --offline`:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+
+Last line of `cargo test --offline` in a copy of the packed folder
+`package/ricemath-conjunction-0.1.0/` outside the repository (the temporary folder was removed):
+
+    test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s

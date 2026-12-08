@@ -4,7 +4,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_conjunction as rc
+import pyrmathconjunction as rc
 from test_replay import FUNCTIONS, Record, call_arguments, load_records, result_bits
 
 

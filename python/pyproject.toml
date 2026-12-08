@@ -1,0 +1,42 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathconjunction"
+version = "0.1.0"
+description = "Calculate the closest approach and the collision probability of a spacecraft conjunction."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-conjunction"
+Documentation = "https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-conjunction"
+Issues = "https://github.com/ricemath/ricemath-conjunction/issues"
+
+# The wheel holds the abi3 pyo3 module pyrmathconjunction/_native_pyo3 and the Python files of the package
+# (the ctypes layer among them). __init__.py imports the pyo3 module, else the ctypes layer.
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmathconjunction._native_pyo3"
+python-source = "."
+python-packages = ["pyrmathconjunction"]
+features = ["pyo3/extension-module", "pyo3/abi3-py311"]
+include = ["pyrmathconjunction/py.typed", "pyrmathconjunction/*.pyi"]

@@ -15,7 +15,8 @@ assert.ok(body, 'Functions declaration missing');
 assert.deepEqual(names(body[1], /^\s+(\w+)\(/gm), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+// The package is published to npm (wasm/build-npm.sh, .github/workflows/npm.yml): no "private" key.
+assert.equal(pkg.private, undefined);
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.deepEqual(Object.keys(pkg[key] ?? {}), [], key);
 }

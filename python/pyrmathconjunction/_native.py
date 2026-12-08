@@ -98,23 +98,37 @@ CTYPES = {
 }
 
 
-def _library_path() -> Path:
+def _library_name() -> str:
     if sys.platform == "win32":
-        default = "ricemath_conjunction_capi.dll"
-    elif sys.platform == "darwin":
-        default = "libricemath_conjunction_capi.dylib"
-    else:
-        default = "libricemath_conjunction_capi.so"
-    return ROOT / "target" / "release" / default
+        return "ricemath_conjunction_capi.dll"
+    if sys.platform == "darwin":
+        return "libricemath_conjunction_capi.dylib"
+    return "libricemath_conjunction_capi.so"
+
+
+def _library_path() -> Path:
+    return ROOT / "target" / "release" / _library_name()
+
+
+def _bundled_path() -> Path:
+    return Path(__file__).resolve().parent / "_lib" / _library_name()
 
 
 def load() -> ctypes.CDLL:
     """Return the C library with every prototype set."""
     given = os.environ.get(ENV)
+    bundled = _bundled_path()
     default = _library_path()
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        message = f"C library not found: {ENV}={given!r}; default: {default}"
+        message = (
+            f"C library not found: {ENV}={given!r}; installed wheel: {bundled}; checkout: {default}"
+        )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     for name, inputs, result in PROTOTYPES:
@@ -136,4 +150,11 @@ def load() -> ctypes.CDLL:
     return lib
 
 
-LIB = load()
+def __getattr__(name: str) -> object:
+    """Load the C library on first use of LIB, so that the pyo3 route never needs it."""
+    if name == "LIB":
+        lib = load()
+        globals()["LIB"] = lib
+        return lib
+    message = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(message)

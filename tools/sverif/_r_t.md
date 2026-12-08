@@ -156,7 +156,7 @@ F5 (OPEN, grade B): `d3_ellipsoid_tangent_repeated_root_bits` reproduces [2, 2.0
 
 ## Recheck 2 normal reference repair
 
-The generator was run with `/home/kevin/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py --date 2026-12-06`. The normal portion writes 57 f64 and 55 f32 rows; the merged generator also appends 294 RTN/ellipsoid component rows. Each input is rounded independently to its own type, then converted directly from its binary value to mpmath. Decimal text is only the round-trip API transport. The generated `input_bits` column records big-endian IEEE bits and Rust checks it against the parsed API inputs.
+The generator was run with `<oracle-venv>/bin/python -I tools/sverif/fresh_points.py --date 2026-12-06`. The normal portion writes 57 f64 and 55 f32 rows; the merged generator also appends 294 RTN/ellipsoid component rows. Each input is rounded independently to its own type, then converted directly from its binary value to mpmath. Decimal text is only the round-trip API transport. The generated `input_bits` column records big-endian IEEE bits and Rust checks it against the parsed API inputs.
 
 Every normal row in [fresh_points.tsv](../../tests/sverif/generated/fresh_points.tsv) records 60-digit O, the residual O-f64(O), S, X, absolute O/S and O/X discrepancies, scale, k, the complete input tuple and its freshness. O uses erfc/erfinv; S uses density quadrature (normalized near tiny masses) or a log-erfc root independent of erfinv; X uses SciPy ndtr/ndtri, or float64 density quadrature in centre/half coordinates for short widths. These routes never call the Rust library. Analytic derivatives evaluate the specified condition scale without a finite-difference truncation error:
 

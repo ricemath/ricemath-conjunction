@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_conjunction as rc
+import pyrmathconjunction as rc
 
 s1 = rc.State((7000, 0, 0), (0, 7.5, 0))
 s2 = rc.State((7000.1, 0.5, -0.2), (0, -7.4, 0.3))

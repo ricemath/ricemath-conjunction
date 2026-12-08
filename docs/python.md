@@ -2,15 +2,55 @@
 
 ## Status
 
-`python/ricemath_conjunction` is a private, unpublished package. There is no wheel
-and nothing to install from PyPI. It exposes all 30 C calculations in f64 and f32.
+`python/pyrmathconjunction` is the Python package. It exposes all 30 C calculations in f64 and f32.
+The wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3` (built from `python/pyo3` by
+maturin, abi3 for CPython 3.11 or later). The wheel also holds the ctypes layer (`_native.py`,
+`_functions.py`, `_errors.py`). `import pyrmathconjunction` imports the pyo3 module when it is present;
+else it uses the ctypes layer over the C library of `capi/` (see Setup). The public names, signatures,
+result dataclasses and error class names are the same on both routes; `pyrmathconjunction._compiled` is
+the pyo3 module in use, or `None` on the ctypes route.
 Its runtime uses only the Python standard library; pytest and ruff are development tools.
 
-## Why ctypes
+## Install
 
-The package calls the existing C ABI with `ctypes.CDLL`, so Python uses the same
-Rust core and libm operations as C. It does not reimplement numerical methods and
-needs no compiled Python extension or third-party runtime dependency.
+```sh
+pip install pyrmathconjunction
+```
+
+```python
+import pyrmathconjunction
+```
+
+The package needs CPython 3.11 or later.
+A wheel is `cp311-abi3-<platform>`: one wheel per platform for every CPython 3.11 or later.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+The workflow runs the replay test on each wheel.
+
+### Build from source
+
+You need a Rust toolchain, maturin and a checkout of the repository.
+Build a wheel from the repository root:
+
+```sh
+cd python && maturin build --release --locked --out ../target/wheels
+```
+
+Then install the wheel file from `target/wheels` with `pip install`.
+
+The gate builds this wheel and installs it in a fresh virtual environment.
+It checks that `pyrmathconjunction._native_pyo3` is the module in use.
+It then runs the fixture replay through it.
+
+## Why pyo3, and the ctypes fallback
+
+The pyo3 module calls the Rust core directly, with less call overhead than ctypes. The ctypes layer
+calls the existing C ABI with `ctypes.CDLL`. Both use the same Rust core and libm operations as C;
+neither reimplements a numerical method, and neither has a third-party runtime dependency.
 See [the C API](c-api.md) for input checks, status encoding and ABI details.
 
 ## Setup
@@ -22,8 +62,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release --manifest-path capi/Ca
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes the source package importable. At import time it loads
-`target/release/libricemath_conjunction_capi.so` on Linux,
+`PYTHONPATH=python` makes the source package importable. At import time it loads the
+library named by `RICEMATH_CONJUNCTION_LIB`, else `_lib/` next to `_native.py` (installed wheel),
+else `target/release/libricemath_conjunction_capi.so` on Linux,
 `target/release/libricemath_conjunction_capi.dylib` on macOS, or
 `target/release/ricemath_conjunction_capi.dll` on Windows, relative to the checkout.
 To choose another library file, set `RICEMATH_CONJUNCTION_LIB` before importing:
@@ -33,7 +74,7 @@ PYTHONPATH=python RICEMATH_CONJUNCTION_LIB=/absolute/path/libricemath_conjunctio
 ```
 
 The library override chooses the native library; it does not set Python's import path.
-A missing file raises `LibraryNotFoundError` with the requested and default paths.
+A missing file raises `LibraryNotFoundError` with the requested, installed-wheel and checkout paths.
 Build the C library from this checkout so that all required symbols are present.
 
 ## API

@@ -12,9 +12,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmathconjunction as rc
 import pytest
-import ricemath_conjunction as rc
-from ricemath_conjunction import _native
+from pyrmathconjunction import _native
 
 MIN_VALID = 2
 ROOT = Path(__file__).resolve().parents[2]
@@ -141,7 +141,7 @@ def test_error_details(name: str, args: tuple, error: type, *, f32: bool) -> Non
 
 def test_public_stubs() -> None:
     """Given exports, when inspecting the stub, then names and parameters match."""
-    tree = ast.parse((ROOT / "python/ricemath_conjunction/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmathconjunction/__init__.pyi").read_text())
     functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
     names.update(
@@ -167,7 +167,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     env = os.environ | {"RICEMATH_CONJUNCTION_LIB": str(missing)}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_conjunction"],
+        [sys.executable, "-c", "import pyrmathconjunction"],
         env=env,
         capture_output=True,
         text=True,

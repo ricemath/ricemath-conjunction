@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-conjunction"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Spacecraft conjunction geometry and collision probability: closest approach, encounter covariance, Foster integration, Chan series, and Alfano small-radius maximum. Supports f32, f64, and no_std."
@@ -9,19 +9,16 @@ readme = "README.md"
 keywords = ["conjunction", "collision", "probability", "space-debris", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conjunction-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Read by tests/doc_examples.rs (guide pages and the targets of their links),
+    # tests/sverif.rs (report.md) and tests/fn_docs.rs (check_fn_docs.py).
+    "/docs/guide/**", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
+    "/PLAN.md", "/spec/**", "/docs/validation-report.json", "/docs/c-api.md",
+    "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
 ]
 [lib]
 name = "ricemath_conjunction"
@@ -40,6 +37,7 @@ workspace = true
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
