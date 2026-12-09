@@ -38,8 +38,15 @@ test('package.json is publishable', () => {
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
   assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/m)[1]);
   const repo = cargo.match(/^repository = "([^"]+)"/m)[1];
-  assert.equal(pkg.repository.url, `git+${repo}.git`);
-  assert.equal(pkg.repository.directory, 'wasm/js');
+  assert.equal(pkg.repository.url, `git+${repo}.git`,
+    `package.json "repository.url" must be "git+" + Cargo.toml repository + ".git"`);
+  assert.equal(pkg.repository.directory, 'wasm/js', 'package.json "repository.directory" must be "wasm/js"');
+  assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"/m)[1],
+    'package.json "version" must equal the root Cargo.toml version');
+  assert.ok(pkg.homepage?.startsWith(repo), `package.json "homepage" must start with ${repo}`);
+  assert.ok(pkg.bugs?.url?.startsWith(repo), `package.json "bugs.url" must start with ${repo}`);
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('webassembly') && pkg.keywords.includes('wasm'),
+    'package.json "keywords" must include "webassembly" and "wasm"');
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
   assert.equal(pkg.engines.node, '>=22');
   for (const f of ['conjunction.js', 'conjunction.d.ts', 'conjunction.wasm', 'README.md',
@@ -69,6 +76,12 @@ test('npm pack tarball installs and load() reads the packaged module', async () 
     const allowed = new Set([...pkg.files, 'package.json']);
     assert.ok(listed.includes('conjunction.wasm'), 'tarball lists conjunction.wasm');
     for (const f of listed) assert.ok(allowed.has(f), `tarball file ${f} is in "files"`);
+    // npm pack reads the files of wasm/js/, so each listed file is read from there.
+    for (const f of listed) {
+      const bytes = readFileSync(join(jsDir, f));
+      assert.ok(!bytes.includes('ricemath-conjunction-rust'),
+        `tarball file ${f} must not contain "ricemath-conjunction-rust"`);
+    }
     console.log(`npm pack files: ${listed.join(', ')}`);
 
     // And installed into a temporary project.
