@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The crate `wasm/` (`ricemath-conjunction-wasm`, not published) builds a WebAssembly module with a plain
+The crate `wasm/` (`ricemath-conjunction-wasm`) builds a WebAssembly module with a plain
 C ABI. It has no import and no wasm-bindgen. It calls the core crate directly and uses the error codes and
 the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L and times use t.
 
@@ -12,6 +12,16 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 | 2 | JavaScript wrapper | done |
 | 3 | gate step: types check and fixture replay | done |
 | 4 | document and example | done |
+
+## Install from npm
+
+Install the package from npm:
+
+```sh
+npm install @ricemath/conjunction
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/conjunction.
 
 ## Build
 
@@ -62,7 +72,6 @@ numbers, arrays, or frozen records. Catch `ConjunctionError` to inspect `status`
   Wrong argument counts and unknown function names also give `bad_call`.
 - A panic traps and appears in JavaScript as `WebAssembly.RuntimeError`; it is not a
   `ConjunctionError`. Core input and numerical errors use the status and detail fields instead.
-- The package `@ricemath/conjunction` is private and not published. Use the local wrapper and module.
 
 ## Module ABI
 
@@ -139,7 +148,7 @@ directly. A later C row adds the missing C exports at the end in the same order.
 ## JavaScript wrapper
 
 The files are `wasm/js/conjunction.js` (ES module, JSDoc types, no import), `wasm/js/conjunction.d.ts`
-(hand-written declarations) and `wasm/js/package.json` (`@ricemath/conjunction`, private). The wrapper
+(hand-written declarations) and `wasm/js/package.json` (`@ricemath/conjunction`). The wrapper
 computes nothing: every number comes from the module.
 
 Exports:
