@@ -1,9 +1,9 @@
 """Check the npm publish workflow (standard library only, no network).
 
 Rules for .github/workflows/npm.yml:
-  1. A step that runs `npm publish` without `--dry-run` runs only in a job that
-     is limited to a tag (`github.ref_type == 'tag'`), so it never runs on
-     workflow_dispatch.
+  1. A step that runs `npm publish` without `--dry-run` runs only in a job
+     that is limited to a tag (`github.ref_type == 'tag'`), so it never runs
+     on workflow_dispatch.
   2. Such a publish job names `environment: npm`.
   3. The tag trigger is `npm-v*`.
   4. The workflow checks that the tag is `npm-v` plus the version of
@@ -15,6 +15,7 @@ Usage:
   python3 -I tools/check_npm_workflow.py --self-test
 """
 
+import pathlib
 import re
 import sys
 
@@ -23,64 +24,103 @@ PIN = re.compile(r"@[0-9a-f]{40}(\s|$)")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH = re.compile(r"\bnpm publish\b")
 DRY = re.compile(r"--dry-run")
-TAG_TRIGGER = re.compile(r"^\s*tags:\s*\[\s*['\"]?([^'\"\]]*)['\"]?\s*\]")
+TAG_TRIGGER = re.compile(r"""^\s*tags:\s*\[\s*['"]?([^'"\]]*)['"]?\s*\]""")
 TAG_TYPE = "github.ref_type == 'tag'"
+ENV_NPM = re.compile(r"^    environment:\s*npm\s*$")
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one error string per broken rule, each with file and line."""
-    errors: list[str] = []
-    lines = text.splitlines()
+def _job_index(lines: list[str]) -> tuple[list[str], dict[str, int]]:
+    """Return the job name of each line and the line index where each job starts."""
     job_of: list[str] = []
     job_start: dict[str, int] = {}
     current = ""
-    for number, line in enumerate(lines, 1):
+    for index, line in enumerate(lines):
         found = JOB.match(line)
-        if found and line.startswith("  ") and not line.startswith("   "):
+        if found:
             current = found.group(1)
-            job_start[current] = number - 1
+            job_start[current] = index
         job_of.append(current)
+    return job_of, job_start
 
-    def job_lines(job: str) -> list[str]:
-        start = job_start.get(job, 0)
-        out: list[str] = []
-        for line in lines[start + 1:]:
-            if JOB.match(line):
-                break
-            out.append(line)
-        return out
 
-    tag_trigger_ok = False
-    tag_check = False
+def _job_body(lines: list[str], job_start: dict[str, int], job: str) -> list[str]:
+    """Return the lines of one job, below its name line."""
+    out: list[str] = []
+    for line in lines[job_start.get(job, 0) + 1:]:
+        if JOB.match(line):
+            break
+        out.append(line)
+    return out
+
+
+def _publish_errors(
+    name: str, lines: list[str], job_of: list[str], job_start: dict[str, int]
+) -> list[str]:
+    """Return the errors of each npm publish that has no --dry-run."""
+    errors: list[str] = []
+    for number, line in enumerate(lines, 1):
+        if not PUBLISH.search(line) or DRY.search(line):
+            continue
+        job = job_of[number - 1]
+        body = _job_body(lines, job_start, job)
+        limited = any(
+            TAG_TYPE in b and b.lstrip().startswith("if:") for b in body
+        )
+        if not limited:
+            errors.append(
+                f"{name}:{number}: npm publish can run on workflow_dispatch "
+                f"(the job {job} is not limited to tags)"
+            )
+        if not any(ENV_NPM.match(b) for b in body):
+            errors.append(f"{name}:{number}: the publish has no environment: npm")
+    return errors
+
+
+def _tag_errors(name: str, lines: list[str], text: str) -> list[str]:
+    """Return the errors of the tag trigger and of the tag/version check."""
+    errors: list[str] = []
+    trigger_ok = False
+    check_ok = "package.json" in text and any("npm-v" in line for line in lines)
     for number, line in enumerate(lines, 1):
         trig = TAG_TRIGGER.match(line)
         if trig:
             if trig.group(1).strip() == "npm-v*":
-                tag_trigger_ok = True
+                trigger_ok = True
             else:
-                errors.append(f"{name}:{number}: the tag pattern must be npm-v*")
-        if "npm-v" in line and "package.json" in text:
-            tag_check = True
-        if PUBLISH.search(line) and not DRY.search(line):
-            job = job_of[number - 1]
-            body = job_lines(job)
-            limited = any(TAG_TYPE in b and b.lstrip().startswith("if:") for b in body)
-            if not limited:
                 errors.append(
-                    f"{name}:{number}: npm publish can run on workflow_dispatch "
-                    f"(the job {job} is not limited to tags)"
+                    f"{name}:{number}: the tag pattern must be npm-v*"
                 )
-            env_ok = any(re.match(r"^    environment:\s*npm\s*$", b) for b in body)
-            if not env_ok:
-                errors.append(f"{name}:{number}: the publish has no environment: npm")
-        m = USES.match(line)
-        if m and not PIN.search(line):
-            errors.append(f"{name}:{number}: action is not pinned by a 40-character sha: {line.strip()}")
-    if not tag_trigger_ok:
+    if not trigger_ok:
         errors.append(f"{name}: the tag trigger npm-v* is missing")
-    if not tag_check:
-        errors.append(f"{name}: the tag/version check (npm-v plus package.json) is missing")
+    if not check_ok:
+        errors.append(
+            f"{name}: the tag/version check (npm-v plus package.json) is missing"
+        )
     return errors
+
+
+def _pin_errors(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of each uses: line without a 40-character sha."""
+    errors: list[str] = []
+    for number, line in enumerate(lines, 1):
+        match = USES.match(line)
+        if match and not PIN.search(line):
+            errors.append(
+                f"{name}:{number}: action is not pinned by a 40-character sha: "
+                f"{line.strip()}"
+            )
+    return errors
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one error string per broken rule, each with file and line."""
+    lines = text.splitlines()
+    job_of, job_start = _job_index(lines)
+    return (
+        _publish_errors(name, lines, job_of, job_start)
+        + _tag_errors(name, lines, text)
+        + _pin_errors(name, lines)
+    )
 
 
 GOOD = """name: npm
@@ -126,7 +166,11 @@ def self_test() -> int:
         failures.append("good file was refused")
     cases = {
         "publish without dry-run on dispatch": (
-            GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
+            GOOD.replace(
+                "    if: github.ref_type == 'tag' && "
+                "startsWith(github.ref_name, 'npm-v')\n",
+                "",
+            ),
             "can run on workflow_dispatch",
         ),
         "publish without environment npm": (
@@ -138,7 +182,9 @@ def self_test() -> int:
             "tag pattern must be npm-v*",
         ),
         "tag/version check missing": (
-            GOOD.replace("require('./wasm/js/package.json')", "require('./x.json')").replace("npm-v$v", "x"),
+            GOOD.replace("./wasm/js/package.json", "./x.json").replace(
+                'npm-v$v', 'x'
+            ),
             "tag/version check",
         ),
         "unpinned action": (
@@ -165,10 +211,9 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
-    path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    errors = check_text(path, text)
+    path = pathlib.Path(argv[0])
+    text = path.read_text(encoding="utf-8")
+    errors = check_text(str(path), text)
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0
