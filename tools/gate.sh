@@ -150,9 +150,13 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$no_pub_wf") 2>/dev/null; then fail "publish check accepted a wheels.yml without the publish job"; fi
 while IFS= read -r line || [ -n "$line" ]; do
-  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
+  unpinned_wf+="${line/pypa\/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3/pypa\/gh-action-pypi-publish@v1}"$'\n'
 done < .github/workflows/wheels.yml
 if check_publish_workflow <(printf '%s' "$unpinned_wf") 2>/dev/null; then fail "publish check accepted an unpinned action"; fi
+
+step "action pins: no known-bad publish pin, every uses: line has a full commit hash (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
 
 step "workflows name no retired macOS runner (macos-13, macos-14)"
 retired_line=
