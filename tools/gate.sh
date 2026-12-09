@@ -158,6 +158,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm workflow: publish only on npm-v tags from environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflows name no retired macOS runner (macos-13, macos-14)"
 retired_line=
 for wf in .github/workflows/*.yml; do
