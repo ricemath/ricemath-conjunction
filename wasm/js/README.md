@@ -31,7 +31,7 @@ try {
 
 ## Documentation
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-conjunction-rust/blob/HEAD/docs/wasm.md) for the
+See [docs/wasm.md](https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/wasm.md) for the
 functions, arguments, records, errors and rules.
 
 ## Licence
