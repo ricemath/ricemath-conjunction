@@ -9,3 +9,4 @@ Run node --test and tools/gate.sh.
 - 2026-12-09T05:12:36Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-6f56eeba307f42a29d73e2bfff4bf17b.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T05:13:36Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-6f56eeba307f42a29d73e2bfff4bf17b.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
 - 2026-12-09T05:14:38Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-6f56eeba307f42a29d73e2bfff4bf17b.md, tools/check_npm_workflow.py, tools/gate.sh, wasm/js/README.md.
+- gate: GATE GREEN (exit 0). node test: 2 pass. Done.
