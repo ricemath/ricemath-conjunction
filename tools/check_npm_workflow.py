@@ -183,7 +183,7 @@ def self_test() -> int:
         ),
         "tag/version check missing": (
             GOOD.replace("./wasm/js/package.json", "./x.json").replace(
-                'npm-v$v', 'x'
+                "npm-v$v", "x"
             ),
             "tag/version check",
         ),

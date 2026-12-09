@@ -1,0 +1,1 @@
+- Start: fixing gate failure (ruff Q000 in tools/check_npm_workflow.py vs lint baseline); inspect state first.
