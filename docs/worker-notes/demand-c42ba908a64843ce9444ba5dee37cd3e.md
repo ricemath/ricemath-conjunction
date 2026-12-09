@@ -1,0 +1,2 @@
+- Plan: change repository/homepage/bugs/keywords/author in root and member Cargo.toml and wasm/js/package.json; add checks to wasm/tests/package.mjs; run gate.
+- Edits done in Cargo.toml, package.json, package.mjs. Running node --test then gate.
