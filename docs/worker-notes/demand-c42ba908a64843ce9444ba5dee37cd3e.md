@@ -1,3 +1,0 @@
-- Plan: change repository/homepage/bugs/keywords/author in root and member Cargo.toml and wasm/js/package.json; add checks to wasm/tests/package.mjs; run gate.
-- Edits done in Cargo.toml, package.json, package.mjs. Running node --test then gate.
-- Tarball check fails only on wasm/js/README.md line 34 (old repo link, owned by README row). Asked owner via NEEDS_OWNER.json. Stopping.
