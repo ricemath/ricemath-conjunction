@@ -147,7 +147,7 @@ Install it from npm with `npm install @ricemath/conjunction`. See [docs/wasm.md]
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `conjunction`, standard library only).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Status: complete, not yet published. Install it with `go get ricemath.com/conjunction@latest`. See https://pkg.go.dev/ricemath.com/conjunction and [docs/go.md](docs/go.md).
 
 ### Perl
 
