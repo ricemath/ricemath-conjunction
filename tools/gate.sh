@@ -377,6 +377,10 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
 (cd go && go build ./... && go vet -tags ricemath_capi ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/$(basename "$copy")"
+  cmp -s "$copy" "$original" || fail "$copy differs from $original"
+done
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -396,6 +400,21 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+go_alone=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+(
+  cd "$go_alone/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/conjunction
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+test -n "$go_alone" && find "$go_alone" -delete
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
