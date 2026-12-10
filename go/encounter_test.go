@@ -1,9 +1,7 @@
 package conjunction
 
 import (
-	"errors"
-	"io"
-	"os"
+	"io/fs"
 	"regexp"
 	"strings"
 	"testing"
