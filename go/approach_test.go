@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func geometryState[T Float](a []T) State[T] {
@@ -62,7 +62,7 @@ func geometryReplay[T Float](t *testing.T) {
 		suffix = "_f32.tsv"
 	}
 	for _, path := range []string{"fixtures/values", "data/rtn", "data/encounter_rtn"} {
-		table := must[*fixture.Table](t)(fixture.Read("../tests/" + path + suffix))
+		table := replayTable(t, path+suffix)
 		report := replayReport{}
 		for _, row := range table.Rows {
 			cell := func(key string) string { return row[table.Col(key)] }

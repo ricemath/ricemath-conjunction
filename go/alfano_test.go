@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func must[V any](t *testing.T) func(V, error) V {
@@ -55,8 +55,7 @@ func probabilityReplay[T Float](t *testing.T) {
 		suffix, counts = "_f32.tsv", []int{95, 56, 273}
 	}
 	for i, path := range []string{"fixtures/values", "data/pc_dilution", "data/pc_shape"} {
-		table, err := fixture.Read("../tests/" + path + suffix)
-		check(t, err == nil, err)
+		table := replayTable(t, path+suffix)
 		report := replayReport{}
 		for _, row := range table.Rows {
 			cell := func(col string) string { return row[table.Col(col)] }

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func replayScreenAndSquare[T Float](t *testing.T) {

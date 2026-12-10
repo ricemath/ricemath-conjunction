@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func TestStateTypesArePlainData(t *testing.T) {

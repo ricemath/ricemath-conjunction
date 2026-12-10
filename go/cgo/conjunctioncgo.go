@@ -12,7 +12,7 @@ import "C"
 import (
 	"fmt"
 
-	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
+	conjunction "ricemath.com/conjunction"
 )
 
 // invoke owns the output and detail for one synchronous C call. C retains no pointers.

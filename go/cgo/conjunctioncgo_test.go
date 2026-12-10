@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	conjunction "ricemath.com/conjunction"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 type api struct {

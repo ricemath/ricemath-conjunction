@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func normalReplay[T Float](t *testing.T, intervalRows int) {
@@ -27,8 +27,7 @@ func quantileReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix, want = "_f32.tsv", 106
 	}
-	table, err := fixture.Read("../tests/data/quantile" + suffix)
-	check(t, err == nil, err)
+	table := replayTable(t, "data/quantile"+suffix)
 	report := replayReport{}
 	for _, row := range table.Rows {
 		cell := func(col string) string { return row[table.Col(col)] }
