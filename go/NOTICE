@@ -1,0 +1,28 @@
+ricemath-conjunction
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical relations.
+
+1. The formulas are the relations of linear relative motion and of the bivariate normal
+   distribution (its principal axes, the Mahalanobis distance, its integral over a disk, the
+   noncentral chi-square series of the isotropic case). No text source was read for the seed.
+   The plan of the crate names the Foster method, the Chan series and the Alfano maximum
+   probability; the report of Foster, the book of Chan, the paper of Alfano and the book of
+   Vallado are cited in spec/*.yaml as not read.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator, for the route X values (float64 of the textbook forms). No
+   code of it is in this repository.
+
+4. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only for route X values (scipy.special.ndtr, scipy.integrate.quad,
+   scipy.stats.ncx2). No code of it is in this repository; its source was not read.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
