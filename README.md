@@ -141,7 +141,8 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for JavaScript.
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published.
+Install it from npm with `npm install @ricemath/conjunction`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

@@ -3,6 +3,19 @@
   "version": "0.1.1",
   "type": "module",
   "description": "JavaScript wrapper of the conjunction WebAssembly module",
+  "homepage": "https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-conjunction/issues"
+  },
+  "keywords": [
+    "conjunction",
+    "collision",
+    "probability",
+    "space-debris",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "main": "conjunction.js",
   "types": "conjunction.d.ts",
   "exports": {
@@ -25,7 +38,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-conjunction-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-conjunction.git",
     "directory": "wasm/js"
   },
   "engines": {

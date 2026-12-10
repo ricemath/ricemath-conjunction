@@ -1,7 +1,7 @@
 package conjunction
 
 func approachRelative[T Float](s1, s2 State[T]) (dr, dv [3]T, speed T, err error) {
-	if err := checkStates(s1, s2); err != nil {
+	if err = checkStates(s1, s2); err != nil {
 		return [3]T{}, [3]T{}, 0, err
 	}
 	dr, dv = sub(s2.R, s1.R), sub(s2.V, s1.V)
