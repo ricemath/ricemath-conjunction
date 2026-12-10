@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
+	conjunction "ricemath.com/conjunction"
 )
 
 func ExamplePrincipal2d() {

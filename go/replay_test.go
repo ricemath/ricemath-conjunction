@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 type replayReport struct {
@@ -37,7 +37,7 @@ func replayRows[T Float](function string, f func(string, string, []T) (T, error)
 		name = "values_f32.tsv"
 	}
 	report = replayReport{}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		return report, err.Error()
 	}

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package conjunctioncgo
 
@@ -7,14 +7,17 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"math"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
 
-	conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	conjunction "ricemath.com/conjunction"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 type api struct {
@@ -102,6 +105,27 @@ func must[T any](value T, err error) T {
 	}
 	return value
 }
+
+// readTable reads a table of tests/: fixtures come from testdata, other tables from the repository.
+func readTable(tb testing.TB, path string) *fixture.Table {
+	tb.Helper()
+	if name, ok := strings.CutPrefix(path, "fixtures/"); ok {
+		return must(fixture.Read("../testdata/fixtures/" + name))
+	}
+	file, err := os.OpenInRoot(filepath.Join("..", "..", "tests"), filepath.FromSlash(path))
+	var data []byte
+	if err == nil {
+		tb.Cleanup(func() { _ = file.Close() })
+		data, err = io.ReadAll(file)
+	}
+	if err != nil {
+		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
+			tb.Fatalf("tests/%s: missing file of the repository", path)
+		}
+		tb.Skipf("tests/%s: not in a clone of the repository", path)
+	}
+	return must(fixture.Parse(data))
+}
 func numbers(cell string) []float64 { return must(fixture.Floats(cell, " ")) }
 
 func errorIdentity(err error) string {
@@ -129,7 +153,7 @@ func TestFixtureAgreement(t *testing.T) {
 		}
 		remaining, equal, count := apis(single), 0, 0
 		for _, path := range []string{"fixtures/values" + suffix, "data/rtn" + suffix} {
-			table := must(fixture.Read("../../tests/" + path))
+			table := readTable(t, path)
 			for _, row := range table.Rows {
 				cell := func(key string) string { return row[table.Col(key)] }
 				f, ok := remaining[cell("function")]
@@ -190,7 +214,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 }
 
 func benchmark[A, B, O any](b *testing.B, name string, f func(A, B) (O, error)) {
-	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
+	table := readTable(b, "fixtures/values.tsv")
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue

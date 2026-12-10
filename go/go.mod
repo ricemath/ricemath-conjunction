@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-conjunction-rust/go
+module ricemath.com/conjunction
 
 go 1.24

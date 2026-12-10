@@ -10,7 +10,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := string(must[[]byte](t)(os.ReadFile("../docs/go.md")))
+	document := string(repoFile(t, "docs/go.md"))
 	source := string(must[[]byte](t)(os.ReadFile("example_test.go")))
 	files := token.NewFileSet()
 	file := must[*ast.File](t)(parser.ParseFile(files, "example_test.go", source, parser.ParseComments))
@@ -75,7 +75,7 @@ func checkDocsOutput(t *testing.T, document string, outputs []string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := string(must[[]byte](t)(os.ReadFile("../docs/go.md")))
+	document := string(repoFile(t, "docs/go.md"))
 	source := must[[]byte](t)(os.ReadFile("encounter_test.go"))
 	file := must[*ast.File](t)(parser.ParseFile(token.NewFileSet(), "encounter_test.go", source, 0))
 	count := 0

@@ -2,13 +2,12 @@ package conjunction
 
 import (
 	"errors"
-	"io"
+	"io/fs"
 	"math"
-	"os"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func replayScreenAndSquare[T Float](t *testing.T) {
@@ -66,10 +65,7 @@ func TestApsisGapEncounterDurationInvalidInputs(t *testing.T) {
 
 func replayEllipsoid[T Float](t *testing.T, name string) {
 	t.Helper()
-	file, err := os.OpenInRoot("../tests/data", name)
-	failScreenIf(t, err != nil, "%s", err)
-	data, readErr := io.ReadAll(file)
-	err = errors.Join(readErr, file.Close())
+	data, err := fs.ReadFile(repoDir(t, "tests/data"), name)
 	failScreenIf(t, err != nil, "%s", err)
 	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {

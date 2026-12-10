@@ -10,14 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conjunction-rust/go/internal/fixture"
+	"ricemath.com/conjunction/internal/fixture"
 )
 
 func TestVersionAndModule(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
+	var err error
 	if !strings.Contains(string(data), "version = \""+Version+"\"") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -25,7 +23,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-conjunction-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/conjunction\n\ngo 1.24\n" {
 		t.Fatal("unexpected module declaration")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -65,7 +63,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	for name, count := range map[string]int{"values.tsv": 757, "values_f32.tsv": 743} {
 		t.Run(name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+			table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 			if err != nil {
 				t.Fatal(err)
 			}
