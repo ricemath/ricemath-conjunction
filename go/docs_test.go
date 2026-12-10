@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -12,7 +13,7 @@ import (
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	return string(must[[]byte](t)(os.ReadFile(name)))
+	return string(must[[]byte](t)(os.ReadFile(filepath.Clean(name))))
 }
 
 func TestPackageReadmeSections(t *testing.T) {
@@ -66,7 +67,7 @@ func TestPackageReadmeExample(t *testing.T) {
 	if !ok || !end {
 		t.Fatal("README.md: missing go block")
 	}
-	var kept []string
+	kept := make([]string, 0, 16)
 	skip := false
 	for _, line := range strings.Split(block, "\n") {
 		switch {
