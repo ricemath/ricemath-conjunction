@@ -390,7 +390,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners -j 2 ./...)
+(cd go && golangci-lint run --allow-serial-runners -j 2 ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
