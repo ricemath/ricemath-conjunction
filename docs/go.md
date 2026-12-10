@@ -1,6 +1,6 @@
 # Go library
 
-`go/` ports every public Rust function to package `conjunction`, using only the standard library. It is not published.
+`go/` ports every public Rust function to package `conjunction`, using only the standard library. The module path is `ricemath.com/conjunction`.
 See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Status
@@ -20,13 +20,13 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 ## Use
 
 Use Go 1.24 or newer. The module is `ricemath.com/conjunction`, package `conjunction`.
-Until publication, use a local clone. Add these lines to your application's `go.mod`, replacing `/path/to/clone` with your local path:
+Install it from the module proxy:
 
-```go
-require ricemath.com/conjunction v0.0.0
-
-replace ricemath.com/conjunction => /path/to/clone/go
+```sh
+go get ricemath.com/conjunction@latest
 ```
+
+See [go/README.md](../go/README.md) for the package guide.
 
 Import it with:
 
