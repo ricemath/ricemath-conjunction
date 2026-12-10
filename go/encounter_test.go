@@ -25,10 +25,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	check(t, len(ports) == 30, len(ports))
 	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
-		file, err := os.OpenInRoot("../src", module+".rs")
+		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		check(t, err == nil, err)
-		data, readErr := io.ReadAll(file)
-		check(t, errors.Join(readErr, file.Close()) == nil, readErr)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
