@@ -19,19 +19,19 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Use
 
-Use Go 1.24 or newer. The module is `github.com/ricemath/ricemath-conjunction-rust/go`, package `conjunction`.
+Use Go 1.24 or newer. The module is `ricemath.com/conjunction`, package `conjunction`.
 Until publication, use a local clone. Add these lines to your application's `go.mod`, replacing `/path/to/clone` with your local path:
 
 ```go
-require github.com/ricemath/ricemath-conjunction-rust/go v0.0.0
+require ricemath.com/conjunction v0.0.0
 
-replace github.com/ricemath/ricemath-conjunction-rust/go => /path/to/clone/go
+replace ricemath.com/conjunction => /path/to/clone/go
 ```
 
 Import it with:
 
 ```go
-import conjunction "github.com/ricemath/ricemath-conjunction-rust/go"
+import conjunction "ricemath.com/conjunction"
 ```
 
 ## API
@@ -208,7 +208,7 @@ reason: the relative velocity is zero
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-conjunction-rust/go/cgo` as `conjunctioncgo`.
+Import `ricemath.com/conjunction/cgo` as `conjunctioncgo`.
 It requires cgo and a C compiler. Build the static library from the repository root first:
 
 ```sh

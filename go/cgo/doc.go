@@ -6,4 +6,9 @@
 // PcOrientationBounds, PcMaxMajorAxis, PcMaxOrientationScale, PcSmallRadiusScaled,
 // PcDilutionScales, NormalUpperTail, NormalUpperQuantile, NormalQuantile,
 // EllipsoidEntryExit, EllipsoidDuration. With CGO_ENABLED=0 only this doc is built.
+//
+// This package is for tests in a clone of this repository. Build the C library first
+// (cargo build --release of the capi crate, as tools/gate.sh does). Then run
+// go test -tags ricemath_capi ./cgo/... in go/. Without the tag ricemath_capi only this doc
+// is built. The package does not work from the module cache.
 package conjunctioncgo
