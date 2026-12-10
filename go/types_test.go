@@ -167,7 +167,7 @@ func TestStateEncounterFixtureReplay(t *testing.T) {
 
 func replayChecks[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+	table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 	if err != nil {
 		t.Fatal(err)
 	}
