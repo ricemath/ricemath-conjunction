@@ -115,7 +115,7 @@ func readTable(tb testing.TB, path string) *fixture.Table {
 	file, err := os.OpenInRoot(filepath.Join("..", "..", "tests"), filepath.FromSlash(path))
 	var data []byte
 	if err == nil {
-		defer file.Close()
+		tb.Cleanup(func() { _ = file.Close() })
 		data, err = io.ReadAll(file)
 	}
 	if err != nil {
