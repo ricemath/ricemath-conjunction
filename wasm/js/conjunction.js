@@ -151,7 +151,7 @@ async function packagedBytes() {
  */
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
   const x = /** @type {any} */ (instance.exports);
   // The memory can grow in a call: make a new view each time.
