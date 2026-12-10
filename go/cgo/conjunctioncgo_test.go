@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -111,8 +112,12 @@ func readTable(tb testing.TB, path string) *fixture.Table {
 	if name, ok := strings.CutPrefix(path, "fixtures/"); ok {
 		return must(fixture.Read("../testdata/fixtures/" + name))
 	}
-	file := filepath.Join("..", "..", "tests", filepath.FromSlash(path))
-	data, err := os.ReadFile(file)
+	file, err := os.OpenInRoot(filepath.Join("..", "..", "tests"), filepath.FromSlash(path))
+	var data []byte
+	if err == nil {
+		defer file.Close()
+		data, err = io.ReadAll(file)
+	}
 	if err != nil {
 		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
 			tb.Fatalf("tests/%s: missing file of the repository", path)
