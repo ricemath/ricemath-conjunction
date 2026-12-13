@@ -6,14 +6,16 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"testing"
 )
 
 // goTool returns the go command that built this test.
 func goTool() string {
-	return filepath.Join(runtime.GOROOT(), "bin", "go")
+	if path, err := exec.LookPath("go"); err == nil {
+		return path
+	}
+	return "go"
 }
 
 // runDocProgram runs one main package in a temporary folder of the module and returns its output.
