@@ -14,10 +14,10 @@ ITEMS = (
     "MATLAB and Octave|docs/matlab.md;C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;"
     "Swift|#swift;Visual Basic|#vb"
 )
-LANG_ITEMS = []
-for _item in ITEMS.split(";"):
-    _n, _p = _item.split("|")
-    LANG_ITEMS.append((_n + " (under construction)", U + _p[1:]) if _p[0] == "#" else (_n, B + _p))
+LANG_ITEMS = [
+    (f"{n} (under construction)", U + p[1:]) if p[0] == "#" else (n, B + p)
+    for n, p in (i.split("|") for i in ITEMS.split(";"))
+]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANG_ITEMS)
 FOOTER = (
     "---\n"
@@ -28,10 +28,8 @@ FOOTER = (
     "at your option."
 )
 MARKER = "<!-- user-page -->"
-BANNED = (
-    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-    "route O", "route X", "not yet published", "names no overlap"
-)
+_BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
+BANNED = (*_BAN.split("|"), "not yet published", "names no overlap")
 EXEMPT_NOTES = ("functions.md", "under-construction.md")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NOTES = "\n## Technical notes"
@@ -55,12 +53,18 @@ def root_functions(root: Path) -> list[str]:
 def sections(text: str) -> dict[str, str]:
     """Map each `###` header text to its body."""
     parts = re.split(r"^(#{2,3}) (.*)$", text, flags=M)
-    return {parts[i + 1]: parts[i + 2] for i in range(1, len(parts) - 2, 3) if parts[i] == "###"}
+    return {
+        parts[i + 1]: parts[i + 2]
+        for i in range(1, len(parts) - 2, 3)
+        if parts[i] == "###"
+    }
 
 
 def plain(body: str) -> str | None:
     """Return the 'In plain words' paragraph of a section."""
-    m = re.search(r"\*\*In plain words:\*\*[ \t]*\n?(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+    m = re.search(
+        r"\*\*In plain words:\*\*[ \t]*\n?(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL
+    )
     return m.group(1).strip() if m else None
 
 
@@ -108,7 +112,9 @@ def check_frame(rel: str, text: str, errs: list[str]) -> None:
     errs += [f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in body]
 
 
-def check_page(root: Path, rel: str, words: dict[str, str], fkeys: dict[str, str]) -> list[str]:
+def check_page(
+    root: Path, rel: str, words: dict[str, str], fkeys: dict[str, str]
+) -> list[str]:
     """All faults of one page that has the user-page line."""
     text = (root / rel).read_text()
     errs: list[str] = []
@@ -123,12 +129,18 @@ def check_page(root: Path, rel: str, words: dict[str, str], fkeys: dict[str, str
         if k and k in words:
             seen.add(k)
             if words[k] not in sec:
-                errs.append(f"{rel}: plain words of {fkeys[k]} differ from functions.md")
+                errs.append(
+                    f"{rel}: plain words of {fkeys[k]} differ from functions.md"
+                )
     skipped: set[str] = set()
     for m in re.finditer(r"^Not in this language: (.*)$", text, M):
         skipped |= {norm(t).strip(" .`") for t in m.group(1).split(",")}
     msg = "is not documented and not in a 'Not in this language' line"
-    errs += [f"{rel}: function {n} {msg}" for k, n in fkeys.items() if k not in seen | skipped]
+    errs += [
+        f"{rel}: function {n} {msg}"
+        for k, n in fkeys.items()
+        if k not in seen | skipped
+    ]
     return errs
 
 
@@ -156,22 +168,30 @@ def self_test() -> int:
     rn = "## Release notes\n\nok\n"
     good = head + beta + rn + tail
     left_out = head + "Not in this language: Beta\n\n" + rn + tail
+    m0, g = fm + tail, good
     cases = [  # (name, master page, user page, fault expected, word in message)
-        ("good", fm + tail, good, False, ""),
-        ("missing function section", fm.split("### beta")[0] + tail, good, True, "beta"),
-        ("changed plain words", fm + tail, good.replace("Says two.", "Other."), True, "differ"),
-        ("missing footer", fm + tail, good.replace(FOOTER, ""), True, "footer"),
-        ("banned text", fm + tail, good.replace("ok", "see PLAN.md"), True, "banned"),
-        ("function left out", fm + tail, left_out, False, ""),
-        ("left out, not named", fm + tail, head + rn + tail, True, "beta"),
-        ("notes exempt", fm + tail, head + beta + rn + NOTES + "\n\nPLAN.md\n" + tail, False, ""),
+        ("good", m0, g, False, ""),
+        ("no section", fm.split("### beta")[0] + tail, g, True, "beta"),
+        ("changed words", m0, g.replace("Says two.", "Other."), True, "differ"),
+        ("no footer", m0, g.replace(FOOTER, ""), True, "footer"),
+        ("banned", m0, g.replace("ok", "see PLAN.md"), True, "banned"),
+        ("left out", m0, left_out, False, ""),
+        ("left out, not named", m0, head + rn + tail, True, "beta"),
+        (
+            "notes exempt",
+            m0,
+            head + beta + rn + NOTES + "\n\nPLAN.md\n" + tail,
+            False,
+            "",
+        ),
     ]
+    lib = "pub use a::alpha_one;\npub use b::{beta, Thing};\n"
     for name, fn, pg, fault, word in cases:
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
             for sub in ("src", "docs/pages", "go"):
                 (r / sub).mkdir(parents=True)
-            (r / "src/lib.rs").write_text("pub use a::alpha_one;\npub use b::{beta, Thing};\n")
+            (r / "src/lib.rs").write_text(lib)
             (r / "docs/pages/functions.md").write_text(fn)
             (r / "go/README.md").write_text(pg)
             errs = check(r)
