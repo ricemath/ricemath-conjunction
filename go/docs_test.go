@@ -32,7 +32,7 @@ func TestPackageReadmeSections(t *testing.T) {
 }
 
 // firstExample returns the first docs:start code and the Output lines of its example.
-func firstExample(t *testing.T) (string, []string) {
+func firstExample(t *testing.T) (code string, output []string) {
 	t.Helper()
 	source := goFile(t, "example_test.go")
 	_, rest, ok := strings.Cut(source, "// docs:start\n")
@@ -123,7 +123,7 @@ func TestPackageLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	changelog := goFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(changelog)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Errorf("CHANGELOG.md top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(changelog, "go/v<version>") {
