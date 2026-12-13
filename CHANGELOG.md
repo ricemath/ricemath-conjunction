@@ -4,17 +4,23 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
-- The C library `capi/` (static and shared) has 17 functions in f64 and f32. It returns status codes and a caller-owned error detail. The header is `capi/include/ricemath_conjunction.h`.
-- The Python package (ctypes) has 30 functions in f64 and f32. `docs/python.md` has a checked example.
-- The WebAssembly module and the JavaScript wrapper have 30 functions in f64 and f32. `docs/wasm.md` has a checked Node example.
+- The C library `capi/` (static and shared) has 17 functions in f64 and f32. It returns status codes and a caller-owned error detail. The header is `capi/include/ricemath_conjunction.h`. Build it from a checkout.
 
-## 0.1.1 (Rust 2026-12-08, JavaScript 2026-12-10, Python 2026-12-12)
+## Python 0.1.1 (2026-12-12)
 
-- Rust: crate `ricemath-conjunction` on crates.io, version 0.1.1.
-- JavaScript and TypeScript: npm package `@ricemath/conjunction`, version 0.1.1.
-- Python: PyPI package `pyrmathconjunction`, version 0.1.1.
+- PyPI package `pyrmathconjunction`.
+- 30 functions in f64 and f32, called through ctypes. `docs/python.md` has a checked example.
 
-## 0.1.0 (2026-12-07)
+## JavaScript and TypeScript 0.1.1 (2026-12-10)
+
+- npm package `@ricemath/conjunction`.
+- A WebAssembly module with a JavaScript wrapper: 30 functions in f64 and f32. `docs/wasm.md` has a checked Node example.
+
+## Rust 0.1.1 (2026-12-08)
+
+- Crate `ricemath-conjunction` on crates.io, version 0.1.1.
+
+## Rust 0.1.0 (2026-12-07)
 
 First release of the Rust crate on crates.io.
 
