@@ -19,7 +19,7 @@ func goFile(t *testing.T, name string) string {
 func TestPackageReadmeSections(t *testing.T) {
 	readme := goFile(t, "README.md")
 	last := -1
-	for _, heading := range []string{"# conjunction\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n"} {
+	for _, heading := range []string{"# conjunction, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n"} {
 		at := strings.Index(readme, heading)
 		if at < 0 || at <= last {
 			t.Errorf("README.md: heading %q missing or out of order", strings.TrimSpace(heading))
