@@ -29,9 +29,9 @@ FOOTER = (
 )
 MARKER = "<!-- user-page -->"
 BANNED = (
-    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
-).split("|")
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X", "not yet published", "names no overlap"
+)
 EXEMPT_NOTES = ("functions.md", "under-construction.md")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NOTES = "\n## Technical notes"
