@@ -24,12 +24,15 @@ macro_rules! println {
     };
 }
 
-/// Returns the Rust blocks of README.md, each with the text block that follows it.
+/// Returns the Rust programs (blocks with `fn main`) of README.md, each with the text block that follows it.
 fn readme_examples() -> Vec<(String, String)> {
     let readme = include_str!("../README.md");
     let mut found = Vec::new();
     for tail in readme.split("```rust\n").skip(1) {
         let (code, rest) = tail.split_once("```").unwrap_or((tail, ""));
+        if !code.contains("fn main") {
+            continue;
+        }
         let output = rest
             .trim_start()
             .strip_prefix("```text\n")
@@ -782,23 +785,4 @@ mod readme_example_17 {
     pub(crate) fn run() -> Result<(), Error> {
         main()
     }
-}
-
-#[test]
-fn zz_dump() {
-    let runs: [fn() -> Result<(), ricemath_conjunction::Error>; 17] = [
-        readme_example_01::run, readme_example_02::run, readme_example_03::run, readme_example_04::run,
-        readme_example_05::run, readme_example_06::run, readme_example_07::run, readme_example_08::run,
-        readme_example_09::run, readme_example_10::run, readme_example_11::run, readme_example_12::run,
-        readme_example_13::run, readme_example_14::run, readme_example_15::run, readme_example_16::run,
-        readme_example_17::run,
-    ];
-    let mut all = String::new();
-    for run in runs {
-        OUT.with(|o| o.borrow_mut().clear());
-        let _ = run();
-        all.push_str("=====\n");
-        all.push_str(&OUT.with(|o| o.borrow().clone()));
-    }
-    std::fs::write("target/gen/out.txt", all).unwrap_or_default();
 }
