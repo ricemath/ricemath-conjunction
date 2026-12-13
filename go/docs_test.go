@@ -39,7 +39,7 @@ func firstExample(t *testing.T) (code string, output []string) {
 	if !ok {
 		t.Fatal("example_test.go: no docs:start")
 	}
-	code, rest, ok := strings.Cut(rest, "\t// docs:end")
+	code, rest, ok = strings.Cut(rest, "\t// docs:end")
 	if !ok {
 		t.Fatal("example_test.go: no docs:end")
 	}
