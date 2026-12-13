@@ -44,27 +44,22 @@ def norm(s: str) -> str:
 def root_functions(root: Path) -> list[str]:
     """Public function names re-exported at the crate root (lower-case names)."""
     text = (root / "src/lib.rs").read_text()
-    names: list[str] = []
-    for m in re.finditer(r"^pub use \w+::(\{[^}]*\}|\w+);", text, M):
-        names += [n.strip() for n in m.group(1).strip("{}").split(",")]
+    groups = re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", text, M)
+    names = [n.strip() for g in groups for n in g.strip("{}").split(",")]
     return [n for n in names if n and n[0].islower()]
 
 
 def sections(text: str) -> dict[str, str]:
     """Map each `###` header text to its body."""
     parts = re.split(r"^(#{2,3}) (.*)$", text, flags=M)
-    return {
-        parts[i + 1]: parts[i + 2]
-        for i in range(1, len(parts) - 2, 3)
-        if parts[i] == "###"
-    }
+    idx = range(1, len(parts) - 2, 3)
+    return {parts[i + 1]: parts[i + 2] for i in idx if parts[i] == "###"}
 
 
 def plain(body: str) -> str | None:
     """Return the 'In plain words' paragraph of a section."""
-    m = re.search(
-        r"\*\*In plain words:\*\*[ \t]*\n?(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL
-    )
+    rx = r"\*\*In plain words:\*\*[ \t]*\n?(.+?)(?:\n\s*\n|\Z)"
+    m = re.search(rx, body, re.DOTALL)
     return m.group(1).strip() if m else None
 
 
@@ -82,16 +77,11 @@ def master(root: Path, errs: list[str]) -> dict[str, str]:
     """Check functions.md; return the plain words of each function key."""
     page = "docs/pages/functions.md"
     fkeys = {norm(n): n for n in root_functions(root)}
-    try:
-        secs = sections((root / page).read_text())
-    except OSError:
+    if not (root / page).is_file():
         errs.append(f"{page}: missing file")
         return {}
-    found = {}
-    for head, body in secs.items():
-        k = key_of(head, fkeys)
-        if k:
-            found[k] = plain(body)
+    secs = sections((root / page).read_text())
+    found = {k: plain(b) for h, b in secs.items() if (k := key_of(h, fkeys))}
     for k, n in fkeys.items():
         if k not in found:
             errs.append(f"{page}: no ### header for function {n}")
@@ -102,19 +92,18 @@ def master(root: Path, errs: list[str]) -> dict[str, str]:
 
 def check_frame(rel: str, text: str, errs: list[str]) -> None:
     """Languages line, footer, release notes and banned text of one user page."""
-    if LANGUAGES not in text:
-        errs.append(f"{rel}: Languages line is missing or changed")
-    if FOOTER not in text:
-        errs.append(f"{rel}: footer text is missing or changed")
+    errs += [
+        f"{rel}: {w} is missing or changed"
+        for w, t in (("Languages line", LANGUAGES), ("footer text", FOOTER))
+        if t not in text
+    ]
     if Path(rel).name not in EXEMPT_NOTES and "## Release notes" not in text:
         errs.append(f"{rel}: no '## Release notes' section")
     body = text.split(NOTES, maxsplit=1)[0].lower()
     errs += [f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in body]
 
 
-def check_page(
-    root: Path, rel: str, words: dict[str, str], fkeys: dict[str, str]
-) -> list[str]:
+def check_page(root: Path, rel: str, words: dict, fkeys: dict) -> list[str]:
     """All faults of one page that has the user-page line."""
     text = (root / rel).read_text()
     errs: list[str] = []
@@ -123,18 +112,15 @@ def check_page(
     check_frame(rel, text, errs)
     if Path(rel).name in EXEMPT_NOTES:
         return errs
-    seen = set()
+    seen: set[str] = set()
     for head, sec in sections(text.split(NOTES, maxsplit=1)[0]).items():
         k = key_of(head, fkeys)
         if k and k in words:
             seen.add(k)
             if words[k] not in sec:
-                errs.append(
-                    f"{rel}: plain words of {fkeys[k]} differ from functions.md"
-                )
-    skipped: set[str] = set()
-    for m in re.finditer(r"^Not in this language: (.*)$", text, M):
-        skipped |= {norm(t).strip(" .`") for t in m.group(1).split(",")}
+                errs.append(f"{rel}: plain words of {fkeys[k]} differ")
+    lines = re.findall(r"^Not in this language: (.*)$", text, M)
+    skipped = {norm(t).strip(" .`") for ln in lines for t in ln.split(",")}
     msg = "is not documented and not in a 'Not in this language' line"
     errs += [
         f"{rel}: function {n} {msg}"
@@ -149,9 +135,8 @@ def check(root: Path) -> list[str]:
     errs: list[str] = []
     fkeys = {norm(n): n for n in root_functions(root)}
     words = master(root, errs)
-    rels = PAGES.copy()
-    for d in ("docs", "docs/pages"):
-        rels += sorted(str(p.relative_to(root)) for p in (root / d).glob("*.md"))
+    rels = PAGES + [str(p.relative_to(root)) for p in sorted(root.glob("docs/*.md"))]
+    rels += [str(p.relative_to(root)) for p in sorted(root.glob("docs/pages/*.md"))]
     for rel in rels:
         if (root / rel).is_file():
             errs += check_page(root, rel, words, fkeys)
@@ -160,11 +145,11 @@ def check(root: Path) -> list[str]:
 
 def self_test() -> int:
     """Run each fault case in a temporary tree; return 1 on a wrong answer."""
-    fm = "# t\n\n### alpha_one\n\n**In plain words:** Says one.\n\n### beta\n\n"
-    fm += "**In plain words:** Says two.\n\n"
+    iw = "**In plain words:**"
+    fm = f"# t\n\n### alpha_one\n\n{iw} Says one.\n\n### beta\n\n{iw} Says two.\n\n"
     tail = f"\n{LANGUAGES}\n\n{FOOTER}\n\n{MARKER}\n"
-    head = "# R\n\n### AlphaOne\n\n**In plain words:** Says one.\n\n"
-    beta = "### beta\n\n**In plain words:** Says two.\n\n"
+    head = f"# R\n\n### AlphaOne\n\n{iw} Says one.\n\n"
+    beta = f"### beta\n\n{iw} Says two.\n\n"
     rn = "## Release notes\n\nok\n"
     good = head + beta + rn + tail
     left_out = head + "Not in this language: Beta\n\n" + rn + tail
@@ -207,10 +192,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     errs = check(Path(__file__).resolve().parent.parent)
-    for e in errs:
-        print("check_pages:", e)
-    if not errs:
-        print("check_pages ok")
+    print("\n".join(f"check_pages: {e}" for e in errs) or "check_pages ok")
     return 1 if errs else 0
 
 
