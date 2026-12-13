@@ -20,7 +20,7 @@ fn emit(args: core::fmt::Arguments<'_>) {
 /// In the README example modules, `println!` collects the output so that a test can compare it.
 macro_rules! println {
     ($($arg:tt)*) => {
-        emit(format_args!($($arg)*))
+        crate::emit(format_args!($($arg)*))
     };
 }
 
@@ -427,7 +427,7 @@ mod readme_example_01 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -451,7 +451,7 @@ mod readme_example_02 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), ricemath_conjunction::Error> {
         main();
         Ok(())
     }
@@ -479,7 +479,7 @@ mod readme_example_03 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -505,7 +505,7 @@ mod readme_example_04 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -542,7 +542,7 @@ mod readme_example_05 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -561,7 +561,7 @@ mod readme_example_06 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -584,7 +584,7 @@ mod readme_example_07 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -607,7 +607,7 @@ mod readme_example_08 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -630,7 +630,7 @@ mod readme_example_09 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -653,7 +653,7 @@ mod readme_example_10 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -676,7 +676,7 @@ mod readme_example_11 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -699,7 +699,7 @@ mod readme_example_12 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -715,7 +715,7 @@ mod readme_example_13 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -731,7 +731,7 @@ mod readme_example_14 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -747,7 +747,7 @@ mod readme_example_15 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -763,7 +763,7 @@ mod readme_example_16 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
@@ -779,7 +779,7 @@ mod readme_example_17 {
     }
     // END
 
-    pub fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() -> Result<(), Error> {
         main()
     }
 }
