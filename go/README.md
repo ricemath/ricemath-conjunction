@@ -1174,7 +1174,7 @@ if errors.Is(err, conjunction.ErrInvalidInput) {
 
 ## Number types
 
-- `Float` is the type set `~float32 | ~float64`. Every function is generic over it. Go finds `T` from the arguments. Write `PcFoster[float32](e, r)` to choose single precision.
+- `Float` is the type set `~float32 | ~float64`. Every function is generic over it. Go finds `T` from the arguments. Write `PcFoster[float32]` with the same arguments to choose single precision.
 - `State[T]` has `R` and `V`, each `[3]T`. `Cov3[T]` has `Xx`, `Xy`, `Xz`, `Yy`, `Yz`, `Zz`. `Encounter[T]` has `Xm`, `Zm`, `Sxx`, `Sxz`, `Szz`.
 - `Approach[T]` has `T`, `Miss`, `Speed`. `Frame[T]` has `X`, `Y`, `Z`, each `[3]T`. `Principal2[T]` has `VarMajor`, `VarMinor`, `Angle`. `PcMax[T]` has `Pc`, `K`.
 - A struct does no check when you fill it. The function checks the numbers when you call it.

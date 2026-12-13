@@ -62,8 +62,8 @@ func firstExample(t *testing.T) (code string, output []string) {
 func TestPackageReadmeExample(t *testing.T) {
 	readme := goFile(t, "README.md")
 	code, want := firstExample(t)
-	_, rest, ok := strings.Cut(readme, "```go\n")
-	block, _, end := strings.Cut(rest, "```\n")
+	_, rest, ok := strings.Cut(readme, "```go\npackage main")
+	block, _, end := strings.Cut("package main"+rest, "```\n")
 	if !ok || !end {
 		t.Fatal("README.md: missing go block")
 	}
