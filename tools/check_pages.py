@@ -7,25 +7,17 @@ from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-conjunction/blob/main/"
 U = B + "docs/pages/under-construction.md#"
-LANG_ITEMS = [
-    ("Rust", B + "README.md"),
-    ("Go", B + "go/README.md"),
-    ("Python", B + "python/README.md"),
-    ("JavaScript and TypeScript", B + "wasm/js/README.md"),
-    ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
-    ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
-    ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"),
-    ("Fortran (under construction)", U + "fortran"),
-    ("MATLAB and Octave", B + "docs/matlab.md"),
-    ("C# and .NET (under construction)", U + "csharp"),
-    ("Excel", B + "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
-]
+ITEMS = (
+    "Rust|README.md;Go|go/README.md;Python|python/README.md;"
+    "JavaScript and TypeScript|wasm/js/README.md;"
+    "C|docs/c-api.md;R|#r;Perl|docs/perl.md;Java|#java;Ada|#ada;Kotlin|#kotlin;Fortran|#fortran;"
+    "MATLAB and Octave|docs/matlab.md;C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;"
+    "Swift|#swift;Visual Basic|#vb"
+)
+LANG_ITEMS = []
+for _item in ITEMS.split(";"):
+    _n, _p = _item.split("|")
+    LANG_ITEMS.append((_n + " (under construction)", U + _p[1:]) if _p[0] == "#" else (_n, B + _p))
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANG_ITEMS)
 FOOTER = (
     "---\n"
@@ -36,18 +28,11 @@ FOOTER = (
     "at your option."
 )
 MARKER = "<!-- user-page -->"
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = re.split(
+    r"\|",
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
+    "not yet published|names no overlap",
+)
 EXEMPT_NOTES = ("functions.md", "under-construction.md")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NOTES = "\n## Technical notes"
@@ -75,13 +60,13 @@ def sections(text: str) -> dict[str, str]:
 
 
 def plain(body: str) -> str | None:
-    """The 'In plain words' paragraph of a section."""
+    """Return the 'In plain words' paragraph of a section."""
     m = re.search(r"\*\*In plain words:\*\*[ \t]*\n?(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
     return m.group(1).strip() if m else None
 
 
 def key_of(header: str, fkeys: dict[str, str]) -> str | None:
-    """The function key that a header names (a `New` prefix is allowed), or None."""
+    """Return the function key that a header names (a `New` prefix is allowed), or None."""
     for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", header):
         k = norm(tok)
         for cand in (k, k.removeprefix("new")):
