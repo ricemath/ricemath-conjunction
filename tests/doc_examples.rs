@@ -1,7 +1,7 @@
 //! Executable README and guide examples, with checks that the published blocks match.
 
+use core::cell::RefCell;
 use core::fmt::Write as _;
-use std::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -58,7 +58,10 @@ fn example_source(number: usize) -> String {
 fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conjunction::Error> {
     let runs: [fn() -> Result<(), ricemath_conjunction::Error>; 17] = [
         readme_example_01::run,
-        readme_example_02::run,
+        || {
+            readme_example_02::run();
+            Ok(())
+        },
         readme_example_03::run,
         readme_example_04::run,
         readme_example_05::run,
@@ -162,9 +165,7 @@ fn readme_links_are_absolute_or_anchors() {
         if let Some(path) = target.strip_prefix(base) {
             let path = path.split('#').next().unwrap_or_default();
             assert!(root.join(path).exists(), "link target missing: {target}");
-        } else if target.starts_with("https://") {
-            continue;
-        } else {
+        } else if !target.starts_with("https://") {
             assert!(target.starts_with('#'), "relative link: {target}");
         }
     }
@@ -454,9 +455,8 @@ mod readme_example_02 {
     }
     // END
 
-    pub(crate) fn run() -> Result<(), ricemath_conjunction::Error> {
+    pub(crate) fn run() {
         main();
-        Ok(())
     }
 }
 
