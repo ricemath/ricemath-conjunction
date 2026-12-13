@@ -28,11 +28,10 @@ FOOTER = (
     "at your option."
 )
 MARKER = "<!-- user-page -->"
-BANNED = re.split(
-    r"\|",
+BANNED = (
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap",
-)
+    "not yet published|names no overlap"
+).split("|")
 EXEMPT_NOTES = ("functions.md", "under-construction.md")
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 NOTES = "\n## Technical notes"
@@ -138,7 +137,7 @@ def check(root: Path) -> list[str]:
     errs: list[str] = []
     fkeys = {norm(n): n for n in root_functions(root)}
     words = master(root, errs)
-    rels = list(PAGES)
+    rels = PAGES.copy()
     for d in ("docs", "docs/pages"):
         rels += sorted(str(p.relative_to(root)) for p in (root / d).glob("*.md"))
     for rel in rels:
