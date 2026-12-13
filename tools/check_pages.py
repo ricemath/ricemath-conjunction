@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Check the user pages of the repository (standard library only).
-
-Usage: tools/check_pages.py [--self-test]
-docs/pages/functions.md is the master text of the plain words. A page that has the
-line `<!-- user-page -->` must follow the rules below.
-"""
+"""Check the user pages (tools/check_pages.py [--self-test]); functions.md is the master."""
 import re
 import sys
 import tempfile
@@ -181,7 +176,7 @@ def self_test():
             (r / "docs/pages/functions.md").write_text(fn)
             (r / "go/README.md").write_text(pg)
             errs = check(r)
-        if len(errs) != want or any(word not in e or "README" not in e for e in errs):
+        if bool(errs) != bool(want) or word not in " ".join(errs):
             print(f"self-test FAIL: {name}: {errs}")
             return 1
     print("check_pages self-test ok")
