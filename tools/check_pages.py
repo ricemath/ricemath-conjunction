@@ -156,7 +156,7 @@ def self_test() -> int:
     m0, g = fm + tail, good
     cases = [  # (name, master page, user page, fault expected, word in message)
         ("good", m0, g, False, ""),
-        ("no section", fm.split("### beta")[0] + tail, g, True, "beta"),
+        ("no section", fm.partition("### beta")[0] + tail, g, True, "beta"),
         ("changed words", m0, g.replace("Says two.", "Other."), True, "differ"),
         ("no footer", m0, g.replace(FOOTER, ""), True, "footer"),
         ("banned", m0, g.replace("ok", "see PLAN.md"), True, "banned"),
