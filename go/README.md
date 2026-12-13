@@ -17,18 +17,27 @@ This package, `conjunction`, is the Go version of the library. It is a port of t
 
 ## Install
 
-Go has no release today, so `go get ricemath.com/conjunction` does not work yet. Build from a checkout of the repository:
+Go has no release today, so `go get ricemath.com/conjunction` does not work yet. Build from a checkout of the repository. Put your program in a folder inside the module `go/` of the checkout, then run it:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-conjunction.git
-cd your-project
-go mod edit -replace ricemath.com/conjunction=../ricemath-conjunction/go
-go mod tidy
+cd ricemath-conjunction/go
+mkdir myprogram
+# put main.go (a copy of a program below) in myprogram/
+go run ./myprogram
 ```
 
 - **Go version:** Go 1.24 or newer (the `go` line of [go.mod](https://github.com/ricemath/ricemath-conjunction/blob/main/go/go.mod)).
 - **Platforms:** all platforms that Go supports. The package is pure Go.
 - **Import line:**
+
+```go
+import conjunction "ricemath.com/conjunction"
+```
+
+## Quick start
+
+This program gets a result. It finds the principal axes of a 2D covariance:
 
 ```go
 import conjunction "ricemath.com/conjunction"
@@ -133,7 +142,7 @@ The types are `Float`, `State`, `Cov3`, `Approach`, `Frame`, `Encounter`, `Princ
 ### `ClosestApproach`
 
 - **In plain words:** Tells you when two objects come closest and how close they get. Use it first, to find out if a close pass is worth a deeper look. It also gives the speed of one object as seen from the other.
-- **Call:** `v, err := conjunction.ClosestApproach(s1, s2)`. Signature: `func ClosestApproach[T Float](s1 State[T], s2 State[T]) (result, error)`. Use `ClosestApproach[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.ClosestApproach(s1, s2)`. Signature: `func ClosestApproach[T Float]` with parameters `(s1 State[T], s2 State[T])` that returns `(result, error)`. Write `ClosestApproach[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -166,7 +175,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v.T, v.Miss, v.Speed)
 ### `EncounterFrame`
 
 - **In plain words:** Gives you three axes that fit the close pass: one along the relative velocity, one along the miss direction and one at right angles to both. Use it when you must look at the pass from the side of the encounter.
-- **Call:** `v, err := conjunction.EncounterFrame(s1, s2)`. Signature: `func EncounterFrame[T Float](s1 State[T], s2 State[T]) (result, error)`. Use `EncounterFrame[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EncounterFrame(s1, s2)`. Signature: `func EncounterFrame[T Float]` with parameters `(s1 State[T], s2 State[T])` that returns `(result, error)`. Write `EncounterFrame[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -203,7 +212,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v.Z[0], v.Z[1], v.Z[2])
 ### `RtnFrame`
 
 - **In plain words:** Gives you three axes that move with one object: one points away from the centre of the planet, one points along the track, and one is at right angles to the orbit plane. Use it to read an uncertainty in the terms that operators know: radial, transverse and normal (RTN).
-- **Call:** `v, err := conjunction.RtnFrame(s)`. Signature: `func RtnFrame[T Float](s State[T]) (result, error)`. Use `RtnFrame[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.RtnFrame(s)`. Signature: `func RtnFrame[T Float]` with parameters `(s State[T])` that returns `(result, error)`. Write `RtnFrame[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -238,7 +247,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v.Z[0], v.Z[1], v.Z[2])
 ### `CovRtnToInertial`
 
 - **In plain words:** Turns an uncertainty that is given on the radial, transverse and normal axes of one object into the fixed (inertial) axes. Use it when a covariance comes in RTN form and the rest of your data is inertial.
-- **Call:** `v, err := conjunction.CovRtnToInertial(s, c)`. Signature: `func CovRtnToInertial[T Float](s State[T], c Cov3[T]) (result, error)`. Use `CovRtnToInertial[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.CovRtnToInertial(s, c)`. Signature: `func CovRtnToInertial[T Float]` with parameters `(s State[T], c Cov3[T])` that returns `(result, error)`. Write `CovRtnToInertial[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -271,7 +280,7 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g %.10g\n", v.Xx, v.Xy, v.Xz, v.Yy, v.Yz
 ### `CovInertialToRtn`
 
 - **In plain words:** Turns an uncertainty in the fixed (inertial) axes into the radial, transverse and normal axes of one object. Use it to compare your covariance with a report in RTN form.
-- **Call:** `v, err := conjunction.CovInertialToRtn(s, c)`. Signature: `func CovInertialToRtn[T Float](s State[T], c Cov3[T]) (result, error)`. Use `CovInertialToRtn[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.CovInertialToRtn(s, c)`. Signature: `func CovInertialToRtn[T Float]` with parameters `(s State[T], c Cov3[T])` that returns `(result, error)`. Write `CovInertialToRtn[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -304,7 +313,7 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g %.10g\n", v.Xx, v.Xy, v.Xz, v.Yy, v.Yz
 ### `EncounterPlaneRtn`
 
 - **In plain words:** Does the same work as `EncounterPlane`, but the two covariances are given on the radial, transverse and normal axes of each object. Use it when your data come from RTN reports.
-- **Call:** `v, err := conjunction.EncounterPlaneRtn(s1, s2, c1_rtn, c2_rtn)`. Signature: `func EncounterPlaneRtn[T Float](s1 State[T], s2 State[T], c1_rtn Cov3[T], c2_rtn Cov3[T]) (result, error)`. Use `EncounterPlaneRtn[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EncounterPlaneRtn(s1, s2, c1_rtn, c2_rtn)`. Signature: `func EncounterPlaneRtn[T Float]` with parameters `(s1 State[T], s2 State[T], c1_rtn Cov3[T], c2_rtn Cov3[T])` that returns `(result, error)`. Write `EncounterPlaneRtn[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -341,7 +350,7 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Xm, v.Zm, v.Sxx, v.Sxz, v.Szz)
 ### `RelativeStateRtn`
 
 - **In plain words:** Shows where object 2 is, and how it moves, as seen from object 1 on the radial, transverse and normal axes. Use it to see on which side an object passes.
-- **Call:** `v, err := conjunction.RelativeStateRtn(s1, s2)`. Signature: `func RelativeStateRtn[T Float](s1 State[T], s2 State[T]) (result, error)`. Use `RelativeStateRtn[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.RelativeStateRtn(s1, s2)`. Signature: `func RelativeStateRtn[T Float]` with parameters `(s1 State[T], s2 State[T])` that returns `(result, error)`. Write `RelativeStateRtn[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -376,7 +385,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v.V[0], v.V[1], v.V[2])
 ### `MissVectorRtn`
 
 - **In plain words:** Gives the vector from object 1 to object 2 at the moment of closest approach, on the radial, transverse and normal axes of object 1. Use it to see in which direction a miss happens.
-- **Call:** `v, err := conjunction.MissVectorRtn(s1, s2)`. Signature: `func MissVectorRtn[T Float](s1 State[T], s2 State[T]) (result, error)`. Use `MissVectorRtn[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.MissVectorRtn(s1, s2)`. Signature: `func MissVectorRtn[T Float]` with parameters `(s1 State[T], s2 State[T])` that returns `(result, error)`. Write `MissVectorRtn[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -409,7 +418,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v[0], v[1], v[2])
 ### `EncounterPlane`
 
 - **In plain words:** Turns the states and the uncertainties of two objects into the flat picture that the probability functions need. Use it before any `pc_` function when you start with raw states and 3 x 3 covariances.
-- **Call:** `v, err := conjunction.EncounterPlane(s1, s2, c1, c2)`. Signature: `func EncounterPlane[T Float](s1 State[T], s2 State[T], c1 Cov3[T], c2 Cov3[T]) (result, error)`. Use `EncounterPlane[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EncounterPlane(s1, s2, c1, c2)`. Signature: `func EncounterPlane[T Float]` with parameters `(s1 State[T], s2 State[T], c1 Cov3[T], c2 Cov3[T])` that returns `(result, error)`. Write `EncounterPlane[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -446,7 +455,7 @@ fmt.Printf("%.10g %.10g %.10g %.10g %.10g\n", v.Xm, v.Zm, v.Sxx, v.Sxz, v.Szz)
 ### `Principal2d`
 
 - **In plain words:** Finds the longest and the shortest direction of an uncertainty in a plane, and how large the uncertainty is in each. Use it when you want to see the shape of the uncertainty.
-- **Call:** `v, err := conjunction.Principal2d(sxx, sxy, syy)`. Signature: `func Principal2d[T Float](sxx T, sxy T, syy T) (result, error)`. Use `Principal2d[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.Principal2d(sxx, sxy, syy)`. Signature: `func Principal2d[T Float]` with parameters `(sxx T, sxy T, syy T)` that returns `(result, error)`. Write `Principal2d[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -481,7 +490,7 @@ fmt.Printf("%.10g %.10g %.10g\n", v.VarMajor, v.VarMinor, v.Angle)
 ### `Mahalanobis2d`
 
 - **In plain words:** Tells you how far the miss point is from the centre, counted in units of the uncertainty. Use it to judge if a miss is big or small, given how well the positions are known.
-- **Call:** `v, err := conjunction.Mahalanobis2d(e)`. Signature: `func Mahalanobis2d[T Float](e Encounter[T]) (result, error)`. Use `Mahalanobis2d[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.Mahalanobis2d(e)`. Signature: `func Mahalanobis2d[T Float]` with parameters `(e Encounter[T])` that returns `(result, error)`. Write `Mahalanobis2d[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -512,7 +521,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcSmallRadius`
 
 - **In plain words:** Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. Use it for a quick check of many conjunctions.
-- **Call:** `v, err := conjunction.PcSmallRadius(e, r)`. Signature: `func PcSmallRadius[T Float](e Encounter[T], r T) (result, error)`. Use `PcSmallRadius[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcSmallRadius(e, r)`. Signature: `func PcSmallRadius[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcSmallRadius[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -545,7 +554,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcFoster`
 
 - **In plain words:** Gives the chance of a hit by adding up the uncertainty over the whole disk of the hard body. Use it when you need the most exact answer for one conjunction.
-- **Call:** `v, err := conjunction.PcFoster(e, r)`. Signature: `func PcFoster[T Float](e Encounter[T], r T) (result, error)`. Use `PcFoster[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcFoster(e, r)`. Signature: `func PcFoster[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcFoster[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -578,7 +587,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcChan`
 
 - **In plain words:** Gives the chance of a hit with a series. Use it as a second answer to compare with `pc_foster`, or when the uncertainty is nearly round.
-- **Call:** `v, err := conjunction.PcChan(e, r)`. Signature: `func PcChan[T Float](e Encounter[T], r T) (result, error)`. Use `PcChan[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcChan(e, r)`. Signature: `func PcChan[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcChan[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -611,7 +620,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcEqualAreaSquare`
 
 - **In plain words:** Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. Use it when you need a cheap answer with a simple form.
-- **Call:** `v, err := conjunction.PcEqualAreaSquare(e, r)`. Signature: `func PcEqualAreaSquare[T Float](e Encounter[T], r T) (result, error)`. Use `PcEqualAreaSquare[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcEqualAreaSquare(e, r)`. Signature: `func PcEqualAreaSquare[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcEqualAreaSquare[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -644,7 +653,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcMaxSmallRadius`
 
 - **In plain words:** Tells you the worst chance of a hit that you can get when you do not trust the size of the uncertainty. Use it to see if a conjunction is safe for every plausible uncertainty.
-- **Call:** `v, err := conjunction.PcMaxSmallRadius(e, r)`. Signature: `func PcMaxSmallRadius[T Float](e Encounter[T], r T) (result, error)`. Use `PcMaxSmallRadius[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcMaxSmallRadius(e, r)`. Signature: `func PcMaxSmallRadius[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcMaxSmallRadius[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -677,7 +686,7 @@ fmt.Printf("%.10g %.10g\n", v.Pc, v.K)
 ### `PcOrientationBounds`
 
 - **In plain words:** Gives the lowest and the highest chance of a hit that you can get when the uncertainty turns in the plane and keeps its size. Use it when the direction of the uncertainty is not well known.
-- **Call:** `v, err := conjunction.PcOrientationBounds(e, r)`. Signature: `func PcOrientationBounds[T Float](e Encounter[T], r T) (result, error)`. Use `PcOrientationBounds[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcOrientationBounds(e, r)`. Signature: `func PcOrientationBounds[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcOrientationBounds[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -710,7 +719,7 @@ fmt.Printf("%.10g %.10g\n", v[0], v[1])
 ### `PcMaxMajorAxis`
 
 - **In plain words:** Finds the largest chance of a hit when only the long axis of the uncertainty grows or shrinks. Use it to see the worst case for an error in the long axis.
-- **Call:** `v, err := conjunction.PcMaxMajorAxis(e, r)`. Signature: `func PcMaxMajorAxis[T Float](e Encounter[T], r T) (result, error)`. Use `PcMaxMajorAxis[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcMaxMajorAxis(e, r)`. Signature: `func PcMaxMajorAxis[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcMaxMajorAxis[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -743,7 +752,7 @@ fmt.Printf("%.10g %.10g\n", v.Pc, v.K)
 ### `PcMaxOrientationScale`
 
 - **In plain words:** Finds the largest chance of a hit when the uncertainty can turn and can also grow or shrink. Use it for the worst case when you doubt both the direction and the size of the uncertainty.
-- **Call:** `v, err := conjunction.PcMaxOrientationScale(e, r)`. Signature: `func PcMaxOrientationScale[T Float](e Encounter[T], r T) (result, error)`. Use `PcMaxOrientationScale[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcMaxOrientationScale(e, r)`. Signature: `func PcMaxOrientationScale[T Float]` with parameters `(e Encounter[T], r T)` that returns `(result, error)`. Write `PcMaxOrientationScale[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -776,7 +785,7 @@ fmt.Printf("%.10g %.10g\n", v.Pc, v.K)
 ### `PcSmallRadiusScaled`
 
 - **In plain words:** Gives the small-radius chance of a hit when you make the standard deviations `k` times larger or smaller. Use it to see how sensitive the answer is to the size of the uncertainty.
-- **Call:** `v, err := conjunction.PcSmallRadiusScaled(e, r, k)`. Signature: `func PcSmallRadiusScaled[T Float](e Encounter[T], r T, k T) (result, error)`. Use `PcSmallRadiusScaled[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcSmallRadiusScaled(e, r, k)`. Signature: `func PcSmallRadiusScaled[T Float]` with parameters `(e Encounter[T], r T, k T)` that returns `(result, error)`. Write `PcSmallRadiusScaled[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -811,7 +820,7 @@ fmt.Printf("%.10g\n", v)
 ### `PcDilutionScales`
 
 - **In plain words:** Finds the range of uncertainty sizes for which the chance of a hit stays above a level. The chance of a hit falls when the uncertainty is very large (dilution). Use it to see if a low probability comes from a large uncertainty.
-- **Call:** `v, err := conjunction.PcDilutionScales(e, r, threshold)`. Signature: `func PcDilutionScales[T Float](e Encounter[T], r T, threshold T) (result, error)`. Use `PcDilutionScales[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.PcDilutionScales(e, r, threshold)`. Signature: `func PcDilutionScales[T Float]` with parameters `(e Encounter[T], r T, threshold T)` that returns `(result, error)`. Write `PcDilutionScales[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -846,7 +855,7 @@ fmt.Printf("%.10g %.10g\n", v[0], v[1])
 ### `NormalInterval`
 
 - **In plain words:** Tells you how much of a bell curve lies between two values. Use it when you need the chance that a normal random value falls in a range.
-- **Call:** `v, err := conjunction.NormalInterval(lo, hi)`. Signature: `func NormalInterval[T Float](lo T, hi T) (result, error)`. Use `NormalInterval[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.NormalInterval(lo, hi)`. Signature: `func NormalInterval[T Float]` with parameters `(lo T, hi T)` that returns `(result, error)`. Write `NormalInterval[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -879,7 +888,7 @@ fmt.Printf("%.10g\n", v)
 ### `NormalCentred`
 
 - **In plain words:** Tells you how much of a bell curve lies within a given distance of a centre. Use it when you know the middle and the half width of the range.
-- **Call:** `v, err := conjunction.NormalCentred(centre, half)`. Signature: `func NormalCentred[T Float](centre T, half T) (result, error)`. Use `NormalCentred[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.NormalCentred(centre, half)`. Signature: `func NormalCentred[T Float]` with parameters `(centre T, half T)` that returns `(result, error)`. Write `NormalCentred[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -912,7 +921,7 @@ fmt.Printf("%.10g\n", v)
 ### `NormalUpperTail`
 
 - **In plain words:** Gives the chance that a normal value is larger than `x`, counted in standard deviations. Use it to turn a distance in standard deviations into a probability.
-- **Call:** `v, err := conjunction.NormalUpperTail(x)`. Signature: `func NormalUpperTail[T Float](x T) (result, error)`. Use `NormalUpperTail[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.NormalUpperTail(x)`. Signature: `func NormalUpperTail[T Float]` with parameters `(x T)` that returns `(result, error)`. Write `NormalUpperTail[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -943,7 +952,7 @@ fmt.Printf("%.10g\n", v)
 ### `NormalUpperQuantile`
 
 - **In plain words:** Does the reverse of `NormalUpperTail`: you give a small probability, and it gives the distance in standard deviations that has this chance of being exceeded.
-- **Call:** `v, err := conjunction.NormalUpperQuantile(q)`. Signature: `func NormalUpperQuantile[T Float](q T) (result, error)`. Use `NormalUpperQuantile[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.NormalUpperQuantile(q)`. Signature: `func NormalUpperQuantile[T Float]` with parameters `(q T)` that returns `(result, error)`. Write `NormalUpperQuantile[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -974,7 +983,7 @@ fmt.Printf("%.10g\n", v)
 ### `NormalQuantile`
 
 - **In plain words:** Gives the distance in standard deviations that a normal value stays below with the chance `p`. Use it to find the size of a confidence interval.
-- **Call:** `v, err := conjunction.NormalQuantile(p)`. Signature: `func NormalQuantile[T Float](p T) (result, error)`. Use `NormalQuantile[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.NormalQuantile(p)`. Signature: `func NormalQuantile[T Float]` with parameters `(p T)` that returns `(result, error)`. Write `NormalQuantile[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1005,7 +1014,7 @@ fmt.Printf("%.10g\n", v)
 ### `ApsisGap`
 
 - **In plain words:** Tells you if the orbits of two objects can be at the same height at all. Use it to drop pairs that can never meet, before you do more work.
-- **Call:** `v, err := conjunction.ApsisGap(a1, e1, a2, e2)`. Signature: `func ApsisGap[T Float](a1 T, e1 T, a2 T, e2 T) (result, error)`. Use `ApsisGap[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.ApsisGap(a1, e1, a2, e2)`. Signature: `func ApsisGap[T Float]` with parameters `(a1 T, e1 T, a2 T, e2 T)` that returns `(result, error)`. Write `ApsisGap[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1042,7 +1051,7 @@ fmt.Printf("%.10g\n", v)
 ### `EncounterDuration`
 
 - **In plain words:** Tells you how long two objects stay inside a screening sphere around one of them. Use it to see how long a close pass lasts.
-- **Call:** `v, err := conjunction.EncounterDuration(miss, speed, d)`. Signature: `func EncounterDuration[T Float](miss T, speed T, d T) (result, error)`. Use `EncounterDuration[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EncounterDuration(miss, speed, d)`. Signature: `func EncounterDuration[T Float]` with parameters `(miss T, speed T, d T)` that returns `(result, error)`. Write `EncounterDuration[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1077,7 +1086,7 @@ fmt.Printf("%.10g\n", v)
 ### `EllipsoidEntryExit`
 
 - **In plain words:** Tells when one object enters and leaves an ellipsoid (a stretched sphere) around the other object. Use it for a screening volume that is longer in one direction.
-- **Call:** `v, err := conjunction.EllipsoidEntryExit(dr, dv, axes)`. Signature: `func EllipsoidEntryExit[T Float](dr [3]T, dv [3]T, axes [3]T) (result, error)`. Use `EllipsoidEntryExit[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EllipsoidEntryExit(dr, dv, axes)`. Signature: `func EllipsoidEntryExit[T Float]` with parameters `(dr [3]T, dv [3]T, axes [3]T)` that returns `(result, error)`. Write `EllipsoidEntryExit[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1112,7 +1121,7 @@ fmt.Printf("%.10g %.10g\n", v[0], v[1])
 ### `EllipsoidDuration`
 
 - **In plain words:** Tells how long a moving object stays inside an ellipsoid (a stretched sphere) around the other object. Use it to see how long a screening volume is in use.
-- **Call:** `v, err := conjunction.EllipsoidDuration(dr, dv, axes)`. Signature: `func EllipsoidDuration[T Float](dr [3]T, dv [3]T, axes [3]T) (result, error)`. Use `EllipsoidDuration[float32](...)` for single precision.
+- **Call:** `v, err := conjunction.EllipsoidDuration(dr, dv, axes)`. Signature: `func EllipsoidDuration[T Float]` with parameters `(dr [3]T, dv [3]T, axes [3]T)` that returns `(result, error)`. Write `EllipsoidDuration[float32]` for single precision.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
