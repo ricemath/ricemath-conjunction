@@ -99,7 +99,7 @@ def check_frame(rel: str, text: str, errs: list[str]) -> None:
     ]
     if Path(rel).name not in EXEMPT_NOTES and "## Release notes" not in text:
         errs.append(f"{rel}: no '## Release notes' section")
-    body = text.split(NOTES, maxsplit=1)[0].lower()
+    body = text.partition(NOTES)[0].lower()
     errs += [f"{rel}: banned text '{b}'" for b in BANNED if b.lower() in body]
 
 
@@ -113,7 +113,7 @@ def check_page(root: Path, rel: str, words: dict, fkeys: dict) -> list[str]:
     if Path(rel).name in EXEMPT_NOTES:
         return errs
     seen: set[str] = set()
-    for head, sec in sections(text.split(NOTES, maxsplit=1)[0]).items():
+    for head, sec in sections(text.partition(NOTES)[0]).items():
         k = key_of(head, fkeys)
         if k and k in words:
             seen.add(k)
