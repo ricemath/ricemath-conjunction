@@ -1269,6 +1269,27 @@ The largest error is 0.7193 in f64 and 0.8101 in f32.
 The C library gives the same results as the Rust core.
 The report does not give an error bound for every input. It does not compare the results with another conjunction tool.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-conjunction/releases).
+A release has one archive for each target.
+The name is `ricemath-conjunction-capi-<version>-<target>.tar.gz`.
+On Windows, the name ends in `.zip`.
+Each archive holds the header, the shared library, the static library and the licence files.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release also has a `SHA256SUMS.txt` file.
+Put it in the same folder as the archives.
+Then run `sha256sum -c SHA256SUMS.txt`.
+Use the archive only if the check says OK.
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are here. The C library is not in a package registry. Build it from a checkout.
