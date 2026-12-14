@@ -12,3 +12,4 @@ Fixed the manifest filter delimiter and removed formatter artifacts. The extract
 Standalone tarball tests and focused metadata/discovery tests pass. The first full gate exited nonzero; rerunning with direct output to identify the failing check without reading logfiles.
 Full gate failure is environmental: staticcheck tried writing its cache under a read-only home directory. Rerun with XDG_CACHE_HOME in a temporary writable directory; no repository gate rule changes are needed.
 All Perl syntax/POD/format/critic checks and bare-CPAN checks pass. Cached the checkout path at module load so later chdir calls cannot change repo fallback discovery; the gate rerun uses a writable cache location.
+Final review confirms the runtime dependency remains only FFI::Platypus, native filenames cover all three platforms, and package additions stay under perl/. Gate has passed Rust and C checks and reached Go lint.
