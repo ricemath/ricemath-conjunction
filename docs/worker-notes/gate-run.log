@@ -927,3 +927,201 @@ test no_repository_work_text ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/replay_guard.rs (target/debug/build/ricemath-conjunction/9cffb5df97328d7a/out/replay_guard-9cffb5df97328d7a)
+
+running 5 tests
+test a_value_for_an_error_row_fails ... ok
+test the_textbook_erf_difference_fails ... ok
+test a_wrong_input_name_fails ... ok
+test a_relative_error_of_1e_12_fails ... ok
+test the_textbook_minor_eigenvalue_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/rtn.rs (target/debug/build/ricemath-conjunction/39dcfea712c299cc/out/rtn-39dcfea712c299cc)
+
+running 3 tests
+test frame_and_covariance_properties ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/screen.rs (target/debug/build/ricemath-conjunction/e96dbe26b3533a6c/out/screen-e96dbe26b3533a6c)
+
+running 5 tests
+test apsis_gap_symmetry_and_crossing ... ok
+test invalid_eccentricity_and_speed ... ok
+test encounter_duration_limits_and_scaling ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/square.rs (target/debug/build/ricemath-conjunction/d64b6f88f11fb3dc/out/square-d64b6f88f11fb3dc)
+
+running 8 tests
+test diagonal_is_the_product_of_two_masses ... ok
+test nan_radius_is_invalid_input ... ok
+test quarter_turn_keeps_the_probability ... ok
+test f32_agrees_with_f64 ... ok
+test probability_rises_with_radius ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test probability_is_in_unit_interval ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-conjunction/9f4bd327f0a4e2c9/out/sverif-9f4bd327f0a4e2c9)
+
+running 24 tests
+test d2_geometry_fresh_points_f64 ... ok
+test d1_root_types_fields_and_traits_both_types ... ok
+test d2_geometry_fresh_points_f32 ... ok
+test d3_ellipsoid_tangent_repeated_root_bits ... ok
+test d3_geometry_edges_both_types ... ok
+test d3_normal_endpoints_both_types ... ok
+test d3_normal_error_variants ... ok
+test d3_normal_special_values ... ok
+test d1_normal_signatures_both_types ... ok
+test d3_pc_errors_thresholds_both_types ... ok
+test d2_fresh_points_f32 ... ok
+test d4_geometry_properties_both_types ... ok
+test d4_normal_branch_neighbors_both_types ... ok
+test d4_orientation_scale_bounds_major_axis ... ok
+test d4_normal_properties ... ok
+test d6_omissions_stay_inventoried_in_report ... ok
+test d7_report_claims_no_grade_a_or_full_coverage ... ok
+test d2_remaining_apis_fresh_osx_both_types ... ok
+test d2_known_upper_quantile_near_half_f64 ... ok
+test d2_fresh_points_f64 ... ok
+test d234_extensions_both_types ... ok
+test d4_orientation_scale_major_axis_ratio ... ok
+test d3_pc_foster_bounded_convergence_search ... ok
+test d3_pc_chan_public_convergence_limit ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-conjunction-capi/daebf1047821bfb2/out/ricemath_conjunction_capi-daebf1047821bfb2)
+
+running 26 tests
+test tests::double2::status_codes ... ok
+test tests::detail_layout ... ok
+test tests::double2::details_and_layout ... ok
+test tests::double2::values ... ok
+test tests::double2::null_pointers ... ok
+test tests::core_fault_details ... ok
+test tests::double::error_details ... ok
+test tests::double::closest ... ok
+test tests::single2::details_and_layout ... ok
+test tests::field_position_rule ... ok
+test tests::single2::null_pointers ... ok
+test tests::double::rotations ... ok
+test tests::double::frames ... ok
+test tests::panic_preserves_output ... ok
+test tests::double::layout ... ok
+test tests::single2::status_codes ... ok
+test tests::single2::values ... ok
+test tests::single::closest ... ok
+test tests::single::error_details ... ok
+test tests::single::frames ... ok
+test tests::double::independent_threads ... ok
+test tests::single::rotations ... ok
+test tests::status_and_version ... ok
+test tests::single::layout ... ok
+test tests::utf8_truncation ... ok
+test tests::single::independent_threads ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-conjunction-capi/0e9a7e6447370868/out/c_release_workflow-0e9a7e6447370868)
+
+running 4 tests
+test check_fails_when_a_pin_is_removed ... ok
+test check_fails_when_release_can_run_on_dispatch ... ok
+test workflow_passes_the_check ... ok
+test docs_have_the_prebuilt_section ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-conjunction-capi/57fbae48db3f9758/out/replay-57fbae48db3f9758)
+
+running 5 tests
+test tests::version_matches_core ... ok
+test tests::narrow::nan_gives_the_position ... ok
+test tests::wide::nan_gives_the_position ... ok
+test tests::narrow::replay ... ok
+test tests::wide::replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-conjunction-wasm/99d18be79bd3c987/out/ricemath_conjunction_wasm-99d18be79bd3c987)
+
+running 7 tests
+test tests::narrow_matches_hardware_rounding ... ok
+test tests::exports_report_status ... ok
+test tests::core_errors_give_c_codes ... ok
+test tests::function_names_follow_c_exports ... ok
+test tests::f64_calls_give_core_bits ... ok
+test tests::f32_calls_give_core_bits ... ok
+test tests::wrong_calls_give_bad_call_and_empty_result ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_conjunction
+
+running 32 tests
+test src/alfano.rs - alfano::pc_dilution_scales (line 193) ... ok
+test src/approach.rs - approach::encounter_plane_rtn (line 308) ... ok
+test src/approach.rs - approach::encounter_frame (line 116) ... ok
+test src/alfano.rs - alfano (line 8) ... ok
+test src/approach.rs - approach::cov_rtn_to_inertial (line 215) ... ok
+test src/approach.rs - approach::relative_state_rtn (line 343) ... ok
+test src/batch.rs - batch::encounter_duration_batch (line 115) ... ok
+test src/approach.rs - approach::closest_approach (line 75) ... ok
+test src/approach.rs - approach::cov_inertial_to_rtn (line 240) ... ok
+test src/approach.rs - approach::miss_vector_rtn (line 376) ... ok
+test src/approach.rs - approach::rtn_frame (line 168) ... ok
+test src/batch.rs - batch::batch_kernel (line 49) ... ok
+test src/chan.rs - chan::pc_chan (line 62) ... ok
+test src/foster.rs - foster::pc_foster (line 254) ... ok
+test src/alfano.rs - alfano::pc_small_radius_scaled (line 132) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/batch.rs - batch::apsis_gap_batch (line 69) ... ok
+test src/lib.rs - (line 18) ... ok
+test src/gauss2.rs - gauss2::pc_small_radius (line 156) ... ok
+test src/normal.rs - normal::normal_centred (line 140) ... ok
+test src/normal.rs - normal::normal_upper_tail (line 173) ... ok
+test src/normal.rs - normal::normal_quantile (line 256) ... ok
+test src/encounter.rs - encounter::encounter_plane (line 90) ... ok
+test src/normal.rs - normal::normal_interval (line 87) ... ok
+test src/normal.rs - normal::normal_upper_quantile (line 202) ... ok
+test src/screen.rs - screen::ellipsoid_entry_exit (line 194) ... ok
+test src/gauss2.rs - gauss2::mahalanobis_2d (line 118) ... ok
+test src/screen.rs - screen::apsis_gap (line 65) ... ok
+test src/square.rs - square::pc_equal_area_square (line 58) ... ok
+test src/screen.rs - screen::ellipsoid_duration (line 236) ... ok
+test src/screen.rs - screen::encounter_duration (line 116) ... ok
+test src/gauss2.rs - gauss2::principal_2d (line 58) ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 0.99s; merged doctests compilation took 0.90s
+   Doc-tests ricemath_conjunction_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests ricemath_conjunction_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-conjunction v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work)
