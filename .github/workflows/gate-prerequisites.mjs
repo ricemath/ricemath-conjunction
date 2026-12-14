@@ -360,19 +360,18 @@ test('CI runs setup, prerequisites and the gate on pushes and pull requests', ()
 
 // Given each gate requirement, when setup runs, then its provider must be present.
 const providers = {
-  'c++': 'build-essential', cargo: 'rustup', cc: 'build-essential',
+  'c++': 'build-essential', cargo: 'toolchain', cc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'g++': 'build-essential',
-  gcc: 'build-essential', go: 'setup-go', gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
+  gcc: 'build-essential', go: 'actions/setup-go', gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
   goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
   mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
-  mkoctfile: 'octave-dev', nm: 'binutils', node: 'setup-node', octave: 'octave',
-  perl: 'perl', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prove: 'perl',
-  python3: 'python3', ruff: 'ruff==0.17.6', rustup: 'rustup',
+  mkoctfile: 'octave-dev', nm: 'binutils', node: 'actions/setup-node', octave: 'octave',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  ruff: 'ruff==0.17.6',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
   wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
-  podchecker: 'perl',
 };
 const modules = {
   pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip',
@@ -381,7 +380,7 @@ const modules = {
 };
 // These programs are supplied by ubuntu-24.04. They need no extra installer.
 const imageTools = ['bash', 'awk', 'basename', 'cmp', 'cp', 'diff', 'dirname', 'find',
-  'git', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
+  'perl', 'prove', 'podchecker', 'python3', 'rustup', 'git', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
 
 function repositoryLocks() {
   const result = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
@@ -410,10 +409,13 @@ function checkSetup(setup, workflows, locks = repositoryLocks()) {
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const installed = result.stdout + workflows;
+  const missing = [];
   for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
-    assert.ok(installed.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}@`)),
-      `setup is missing ${name} (provider ${provider})`);
+    if (!installed.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}@`))) {
+      missing.push(`missing ${name} (provider ${provider})`);
+    }
   }
+  assert.equal(missing.length, 0, missing.join('\n'));
   for (const target of targets) assert.ok(installed.includes(target), `setup is missing ${target}`);
   for (const component of ['clippy', 'rustfmt']) {
     assert.ok(workflows.includes(component), `setup is missing ${component}`);
