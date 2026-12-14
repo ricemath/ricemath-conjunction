@@ -40,22 +40,42 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
     Ok(())
 }
 
-/// The active batch kernel: `"scalar"`.
+/// The active batch kernel: `"scalar"`, or `"avx2"` with the feature `simd`, `std` and AVX2.
 /// # Usage
 ///
 /// Call this to see which kernel the batch functions use.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_conjunction::batch_kernel()));
 /// ```
 ///
 /// # See also
 ///
 /// - [`crate::apsis_gap_batch`]: a batch function that uses this kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
-    "scalar"
+pub fn batch_kernel() -> &'static str {
+    kernel::name()
+}
+
+/// Force the scalar kernel (`true`) or allow the run-time choice (`false`). For tests.
+/// # Usage
+///
+/// Call this in a test to compare the scalar kernel with the SIMD kernel.
+///
+/// # Examples
+/// ```
+/// ricemath_conjunction::batch::batch_force_scalar(true);
+/// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
+/// ricemath_conjunction::batch::batch_force_scalar(false);
+/// ```
+///
+/// # See also
+///
+/// - [`batch_kernel`]: the active kernel.
+#[cfg(feature = "simd")]
+pub fn batch_force_scalar(force: bool) {
+    kernel::force_scalar(force);
 }
 
 /// Apply [`crate::apsis_gap`] to corresponding lanes. Units and domains are unchanged.
@@ -92,6 +112,9 @@ pub fn apsis_gap_batch<T: Float>(
             ("out", out.len()),
         ],
     )?;
+    if kernel::simd_apsis([a1, e1, a2, e2], out) {
+        return Ok(());
+    }
     kernel::apply(
         a1.iter()
             .zip(e1)
@@ -132,6 +155,9 @@ pub fn encounter_duration_batch<T: Float>(
         miss.len(),
         &[("speed", speed.len()), ("d", d.len()), ("out", out.len())],
     )?;
+    if kernel::simd_duration([miss, speed, d], out) {
+        return Ok(());
+    }
     kernel::apply(
         miss.iter()
             .zip(speed)

@@ -6,6 +6,26 @@ use ricemath_conjunction::{
     encounter_duration_batch,
 };
 
+#[cfg(feature = "simd")]
+static KERNEL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Run `body` once with the scalar kernel forced (with the feature) and once with the run-time kernel.
+fn both_kernels(body: impl Fn()) {
+    #[cfg(feature = "simd")]
+    {
+        let _guard = KERNEL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        ricemath_conjunction::batch::batch_force_scalar(true);
+        assert_eq!(batch_kernel(), "scalar");
+        body();
+        ricemath_conjunction::batch::batch_force_scalar(false);
+        body();
+    }
+    #[cfg(not(feature = "simd"))]
+    body();
+}
+
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
     assert_eq!(
         a.map(|x| x.to_f64().to_bits()),
@@ -49,9 +69,22 @@ fn replay<T: Float + core::str::FromStr>() {
 
 #[test]
 fn fixture_bits_f64_and_f32() {
-    replay::<f64>();
-    replay::<f32>();
-    assert_eq!(batch_kernel(), "scalar");
+    both_kernels(|| {
+        replay::<f64>();
+        replay::<f32>();
+    });
+    let expected = if cfg!(all(feature = "simd", target_arch = "x86_64"))
+        && std::arch::is_x86_feature_detected!("avx2")
+    {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    #[cfg(feature = "simd")]
+    let _guard = KERNEL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    assert_eq!(batch_kernel(), expected);
 }
 
 fn isolated<T: Float>() {
@@ -75,8 +108,10 @@ fn isolated<T: Float>() {
 
 #[test]
 fn invalid_lane_does_not_affect_neighbors() {
-    isolated::<f64>();
-    isolated::<f32>();
+    both_kernels(|| {
+        isolated::<f64>();
+        isolated::<f32>();
+    });
 }
 
 fn lengths<T: Float>() {
@@ -116,6 +151,8 @@ fn lengths<T: Float>() {
 
 #[test]
 fn length_errors_write_nothing() {
-    lengths::<f64>();
-    lengths::<f32>();
+    both_kernels(|| {
+        lengths::<f64>();
+        lengths::<f32>();
+    });
 }

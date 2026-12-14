@@ -36,7 +36,9 @@
 //! assert_eq!(mahalanobis_2d(e).unwrap(), 1.0);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+// Without the feature `simd` the crate has `#![forbid(unsafe_code)]`. With it, only the module
+// `src/simd/x86_64.rs` has unsafe code (AVX2 intrinsics need it); no other file has any.
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod error;
 mod float;
