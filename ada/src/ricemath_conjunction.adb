@@ -33,17 +33,19 @@ is
       return (Kind => No_Convergence, Reason => To_Text (Reason));
    end No_Convergence_Error;
 
-   function Error_Text (E : Error) return String
-   with SPARK_Mode => Off
-   is
+   function Error_Text (E : Error) return String with SPARK_Mode => Off is
    begin
       case E.Kind is
-         when Invalid_Input =>
+         when Invalid_Input  =>
             return
-              "invalid input " & To_String (E.Name) & ": "
+              "invalid input "
+              & To_String (E.Name)
+              & ": "
               & To_String (E.Reason);
-         when No_Value =>
+
+         when No_Value       =>
             return "no value: " & To_String (E.Reason);
+
          when No_Convergence =>
             return "no convergence: " & To_String (E.Reason);
       end case;

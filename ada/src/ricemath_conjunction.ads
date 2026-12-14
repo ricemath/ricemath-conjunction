@@ -1,4 +1,5 @@
 --  Conjunction analysis. Errors are values, not exceptions.
+
 package Ricemath_Conjunction
   with SPARK_Mode => On
 is
@@ -28,6 +29,7 @@ is
       case Kind is
          when Invalid_Input =>
             Name : Text;
+
          when others =>
             null;
       end case;
