@@ -7,3 +7,5 @@ Focused tests and lint are running after reducing duplicate error checks. The fu
 Focused Perl tests exposed perltidy backup files; removed those generated files. The gate stopped because the default staticcheck cache is read-only; rerun with writable cache paths.
 All 9,094 focused Perl checks pass. Licence wording matches the original exactly. Reused a common URL in metadata assertions and simplified native archive selection to reduce duplication further.
 Metadata checks pass. Replaced the Cargo version scan with one text match to reduce repeated control flow; the complete gate is progressing with writable caches.
+The gate now uses writable npm and Go lint caches. Final focused checks retain platform filenames, overrides, optional providers, share and system scans, metadata validation, and two live FFI calls.
+Final focused run: all 9,096 Perl checks pass in five seconds. The change has 390 nonblank changed lines outside the required worker notes, below the 400-line budget. The gate has passed Go and WebAssembly checks.
