@@ -68,7 +68,10 @@ my $meta    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } );
 my $data    = $meta->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
-is( $data->{license},              [qw(mit apache_2_0)],                  'dual licence' );
+
+# MakeMaker appends META_MERGE licences to the primary LICENSE value.
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence identifiers' );
 is( $data->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/perl.md',
         repository => {
