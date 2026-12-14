@@ -1,6 +1,4 @@
 //! Slice APIs with scalar lane results. All lengths are checked before any write.
-//! Each lane calls the scalar function. Operation order and errors are unchanged.
-//! Scalar definitions: `spec/screen.yaml` and `spec/gauss2.yaml`.
 
 mod kernel;
 

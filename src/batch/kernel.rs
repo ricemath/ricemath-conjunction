@@ -1,4 +1,4 @@
-//! Scalar lane kernel. Call the scalar definition to preserve its operation order.
+//! Scalar lane kernel.
 use crate::{Error, Float};
 
 pub(super) fn apply<A, T: Float>(

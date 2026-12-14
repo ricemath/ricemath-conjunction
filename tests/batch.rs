@@ -19,21 +19,14 @@ fn replay<T: Float + core::str::FromStr>() {
             let mut result = Ok(T::ZERO);
             for n in [0, 1, 63, 64, 65, 200] {
                 let mut out = vec![Ok(T::NAN); n];
+                let v = |x: T| vec![x; n];
                 let scalar = match (name, args) {
                     ("apsis_gap", &[a, b, c, d]) => {
-                        apsis_gap_batch(
-                            &vec![a; n],
-                            &vec![b; n],
-                            &vec![c; n],
-                            &vec![d; n],
-                            &mut out,
-                        )
-                        .unwrap();
+                        apsis_gap_batch(&v(a), &v(b), &v(c), &v(d), &mut out).unwrap();
                         apsis_gap(a, b, c, d)
                     }
                     ("encounter_duration", &[a, b, c]) => {
-                        encounter_duration_batch(&vec![a; n], &vec![b; n], &vec![c; n], &mut out)
-                            .unwrap();
+                        encounter_duration_batch(&v(a), &v(b), &v(c), &mut out).unwrap();
                         encounter_duration(a, b, c)
                     }
                     _ => {
@@ -70,12 +63,11 @@ fn isolated<T: Float>() {
             let c = [T::TWO; 200];
             let mut out = [Ok(T::NAN); 200];
             apsis_gap_batch(&a, &b, &c, &b, &mut out).unwrap();
-            for (&x, &y) in a.iter().zip(&out) {
+            let mut out2 = out;
+            encounter_duration_batch(&a, &c, &c, &mut out2).unwrap();
+            for ((&x, &y), &z) in a.iter().zip(&out).zip(&out2) {
                 same(y, apsis_gap(x, T::ZERO, T::TWO, T::ZERO));
-            }
-            encounter_duration_batch(&a, &c, &c, &mut out).unwrap();
-            for (&x, &y) in a.iter().zip(&out) {
-                same(y, encounter_duration(x, T::TWO, T::TWO));
+                same(z, encounter_duration(x, T::TWO, T::TWO));
             }
         }
     }
