@@ -7,7 +7,10 @@ use ricemath_conjunction::{
 };
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
-    assert_eq!(a.map(|x| x.to_f64().to_bits()), b.map(|x| x.to_f64().to_bits()));
+    assert_eq!(
+        a.map(|x| x.to_f64().to_bits()),
+        b.map(|x| x.to_f64().to_bits())
+    );
 }
 
 fn replay<T: Float + core::str::FromStr>() {
@@ -18,19 +21,37 @@ fn replay<T: Float + core::str::FromStr>() {
                 let mut out = vec![Ok(T::NAN); n];
                 let scalar = match (name, args) {
                     ("apsis_gap", &[a, b, c, d]) => {
-                        apsis_gap_batch(&vec![a; n], &vec![b; n], &vec![c; n], &vec![d; n], &mut out).unwrap();
+                        apsis_gap_batch(
+                            &vec![a; n],
+                            &vec![b; n],
+                            &vec![c; n],
+                            &vec![d; n],
+                            &mut out,
+                        )
+                        .unwrap();
                         apsis_gap(a, b, c, d)
                     }
                     ("encounter_duration", &[a, b, c]) => {
-                        encounter_duration_batch(&vec![a; n], &vec![b; n], &vec![c; n], &mut out).unwrap();
+                        encounter_duration_batch(&vec![a; n], &vec![b; n], &vec![c; n], &mut out)
+                            .unwrap();
                         encounter_duration(a, b, c)
                     }
                     ("mahalanobis_2d", &[xm, zm, sxx, sxz, szz]) => {
-                        let e = Encounter { xm, zm, sxx, sxz, szz };
+                        let e = Encounter {
+                            xm,
+                            zm,
+                            sxx,
+                            sxz,
+                            szz,
+                        };
                         mahalanobis_2d_batch(&vec![e; n], &mut out).unwrap();
                         mahalanobis_2d(e)
                     }
-                    _ => return Err(Error::NoValue { reason: "fixture arguments" }),
+                    _ => {
+                        return Err(Error::NoValue {
+                            reason: "fixture arguments",
+                        });
+                    }
                 };
                 for actual in out {
                     same(actual, scalar);
@@ -38,7 +59,8 @@ fn replay<T: Float + core::str::FromStr>() {
                 }
             }
             result
-        }).unwrap();
+        })
+        .unwrap();
         assert!(report.rows > 0 && report.error_rows > 0 && report.x_rows > 0);
     }
 }
@@ -66,7 +88,13 @@ fn isolated<T: Float>() {
             for (&x, &y) in a.iter().zip(&out) {
                 same(y, encounter_duration(x, T::TWO, T::TWO));
             }
-            let e = a.map(|sxx| Encounter { xm: T::ONE, zm: T::ZERO, sxx, sxz: T::ZERO, szz: T::ONE });
+            let e = a.map(|sxx| Encounter {
+                xm: T::ONE,
+                zm: T::ZERO,
+                sxx,
+                sxz: T::ZERO,
+                szz: T::ONE,
+            });
             mahalanobis_2d_batch(&e, &mut out).unwrap();
             for (&x, &y) in e.iter().zip(&out) {
                 same(y, mahalanobis_2d(x));
@@ -83,27 +111,65 @@ fn invalid_lane_does_not_affect_neighbors() {
 
 #[test]
 fn length_errors_write_nothing() {
-    let sentinel = Err(Error::NoValue { reason: "untouched" });
+    let sentinel = Err(Error::NoValue {
+        reason: "untouched",
+    });
     for n in [0, 1, 3] {
         let wrong = vec![1.0_f64; n];
         let right = [1.0; 2];
         for position in 0..5 {
             let mut out = vec![sentinel; if position == 4 { n } else { 2 }];
-            let inputs = core::array::from_fn::<_, 4, _>(|i| if i == position { wrong.as_slice() } else { &right });
+            let inputs = core::array::from_fn::<_, 4, _>(|i| {
+                if i == position {
+                    wrong.as_slice()
+                } else {
+                    &right
+                }
+            });
             let [a, b, c, d] = inputs;
             let error = apsis_gap_batch(a, b, c, d, &mut out).unwrap_err();
-            assert_eq!(error, BatchError { argument: if position == 4 { "out" } else { ["a1", "e1", "a2", "e2"].get(position).unwrap() }, expected: a.len(), actual: if position == 0 { 2 } else { n } });
+            assert_eq!(
+                error,
+                BatchError {
+                    argument: if position == 4 {
+                        "out"
+                    } else {
+                        ["a1", "e1", "a2", "e2"].get(position).unwrap()
+                    },
+                    expected: a.len(),
+                    actual: if position == 0 { 2 } else { n }
+                }
+            );
             assert!(out.iter().all(|x| *x == sentinel));
         }
         for position in 0..4 {
             let mut out = vec![sentinel; if position == 3 { n } else { 2 }];
-            let [a, b, c] = core::array::from_fn::<_, 3, _>(|i| if i == position { wrong.as_slice() } else { &right });
+            let [a, b, c] = core::array::from_fn::<_, 3, _>(|i| {
+                if i == position {
+                    wrong.as_slice()
+                } else {
+                    &right
+                }
+            });
             assert!(encounter_duration_batch(a, b, c, &mut out).is_err());
             assert!(out.iter().all(|x| *x == sentinel));
         }
-        let e = Encounter { xm: 1.0, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
+        let e = Encounter {
+            xm: 1.0,
+            zm: 0.0,
+            sxx: 1.0,
+            sxz: 0.0,
+            szz: 1.0,
+        };
         let mut out = vec![sentinel; n];
-        assert_eq!(mahalanobis_2d_batch(&[e; 2], &mut out), Err(BatchError { argument: "out", expected: 2, actual: n }));
+        assert_eq!(
+            mahalanobis_2d_batch(&[e; 2], &mut out),
+            Err(BatchError {
+                argument: "out",
+                expected: 2,
+                actual: n
+            })
+        );
         assert!(out.iter().all(|x| *x == sentinel));
     }
 }
