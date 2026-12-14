@@ -229,23 +229,11 @@ Finds the longest and the shortest direction of an uncertainty in a plane, and h
 
 Call: C<< principal_2d($sxx, $sxy, $syy) >> from C<< Math::RiceMath::Conjunction >>. Use C<< principal_2d_f32($sxx, $sxy, $syy) >> for single precision.
 
-Inputs:
+Input C<< sxx >>: Type: number. Unit: L². Variance on the first axis. Limits: Finite and at least 0.
 
-=over 4
+Input C<< sxy >>: Type: number. Unit: L². Covariance of the two axes. Limits: Finite. C<< sxy² >> must not be more than C<< sxx * syy >>.
 
-=item C<< sxx >>
-
-Type: number. Unit: L². Variance on the first axis. Limits: Finite and at least 0.
-
-=item C<< sxy >>
-
-Type: number. Unit: L². Covariance of the two axes. Limits: Finite. C<< sxy² >> must not be more than C<< sxx * syy >>.
-
-=item C<< syy >>
-
-Type: number. Unit: L². Variance on the second axis. Limits: Finite and at least 0.
-
-=back
+Input C<< syy >>: Type: number. Unit: L². Variance on the second axis. Limits: Finite and at least 0.
 
 Result: Hash reference with C<< var_major >> (the larger eigenvalue, in L²), C<< var_minor >> (the smaller eigenvalue, at least 0, in L²) and C<< angle >> (direction of the long axis, in radians, above −π/2 and up to π/2).
 
@@ -275,15 +263,7 @@ Tells you how far the miss point is from the centre, counted in units of the unc
 
 Call: C<< mahalanobis_2d($e) >> from C<< Math::RiceMath::Conjunction >>. Use C<< mahalanobis_2d_f32($e) >> for single precision.
 
-Inputs:
-
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=back
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
 Result: Number: the distance in standard deviations, no unit.
 
@@ -311,19 +291,9 @@ Gives a fast estimate of the chance of a hit when the hard body is small, compar
 
 Call: C<< pc_small_radius($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_small_radius_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Number: the probability of collision, no unit.
 
@@ -352,19 +322,9 @@ Tells you the worst chance of a hit that you can get when you do not trust the s
 
 Call: C<< pc_max_small_radius($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_max_small_radius_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Hash reference with C<< pc >> (the largest probability, no unit) and C<< k >> (the scale of the standard deviations where it happens, no unit).
 
@@ -393,19 +353,9 @@ Gives the lowest and the highest chance of a hit that you can get when the uncer
 
 Call: C<< pc_orientation_bounds($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_orientation_bounds_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Hash reference with C<< lo >> and C<< hi >>: the lowest probability (C<< lo >>) and the highest probability (C<< hi >>) over all turns of the covariance, no unit.
 
@@ -434,19 +384,9 @@ Finds the largest chance of a hit when only the long axis of the uncertainty gro
 
 Call: C<< pc_max_major_axis($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_max_major_axis_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Hash reference with C<< pc >> (the largest probability, no unit) and C<< k >> (the scale of the standard deviations where it happens, no unit).
 
@@ -475,19 +415,9 @@ Finds the largest chance of a hit when the uncertainty can turn and can also gro
 
 Call: C<< pc_max_orientation_scale($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_max_orientation_scale_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Hash reference with C<< pc >> (the largest probability, no unit) and C<< k >> (the scale of the standard deviations where it happens, no unit).
 
@@ -516,23 +446,11 @@ Gives the small-radius chance of a hit when you make the standard deviations C<<
 
 Call: C<< pc_small_radius_scaled($e, $r, $k) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_small_radius_scaled_f32($e, $r, $k) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=item C<< k >>
-
-Type: number. Unit: none. Scale of the standard deviations. The covariance scales by C<< k² >>. Limits: Finite and greater than 0.
-
-=back
+Input C<< k >>: Type: number. Unit: none. Scale of the standard deviations. The covariance scales by C<< k² >>. Limits: Finite and greater than 0.
 
 Result: Number: the small-radius probability of collision for the scaled covariance, no unit.
 
@@ -562,23 +480,11 @@ Finds the range of uncertainty sizes for which the chance of a hit stays above a
 
 Call: C<< pc_dilution_scales($e, $r, $threshold) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_dilution_scales_f32($e, $r, $threshold) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=item C<< threshold >>
-
-Type: number. Unit: none. Probability level. Limits: Finite and greater than 0. It must not be more than the largest probability.
-
-=back
+Input C<< threshold >>: Type: number. Unit: none. Probability level. Limits: Finite and greater than 0. It must not be more than the largest probability.
 
 Result: Hash reference with C<< lo >> and C<< hi >>: the lower scale (C<< lo >>) and the upper scale (C<< hi >>) of the standard deviations where the probability equals C<< threshold >>.
 
@@ -608,19 +514,9 @@ Gives the chance of a hit with a series. Use it as a second answer to compare wi
 
 Call: C<< pc_chan($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_chan_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Number: the probability of collision, from 0 to 1, no unit.
 
@@ -649,19 +545,9 @@ Tells you how much of a bell curve lies between two values. Use it when you need
 
 Call: C<< normal_interval($lo, $hi) >> from C<< Math::RiceMath::Conjunction >>. Use C<< normal_interval_f32($lo, $hi) >> for single precision.
 
-Inputs:
+Input C<< lo >>: Type: number. Unit: standard deviations. Lower bound of the interval. Limits: Not NaN. Can be C<< -Inf >>.
 
-=over 4
-
-=item C<< lo >>
-
-Type: number. Unit: standard deviations. Lower bound of the interval. Limits: Not NaN. Can be C<< -Inf >>.
-
-=item C<< hi >>
-
-Type: number. Unit: standard deviations. Upper bound of the interval. Limits: Not NaN. Can be C<< +Inf >>. Must not be less than C<< lo >>.
-
-=back
+Input C<< hi >>: Type: number. Unit: standard deviations. Upper bound of the interval. Limits: Not NaN. Can be C<< +Inf >>. Must not be less than C<< lo >>.
 
 Result: Number: the probability mass of the standard normal curve between C<< lo >> and C<< hi >>, from 0 to 1.
 
@@ -690,19 +576,9 @@ Tells you how much of a bell curve lies within a given distance of a centre. Use
 
 Call: C<< normal_centred($centre, $half) >> from C<< Math::RiceMath::Conjunction >>. Use C<< normal_centred_f32($centre, $half) >> for single precision.
 
-Inputs:
+Input C<< centre >>: Type: number. Unit: standard deviations. Centre of the interval. Limits: Finite.
 
-=over 4
-
-=item C<< centre >>
-
-Type: number. Unit: standard deviations. Centre of the interval. Limits: Finite.
-
-=item C<< half >>
-
-Type: number. Unit: standard deviations. Half width of the interval. Limits: At least 0.
-
-=back
+Input C<< half >>: Type: number. Unit: standard deviations. Half width of the interval. Limits: At least 0.
 
 Result: Number: the probability mass of the standard normal curve between C<< centre - half >> and C<< centre + half >>, from 0 to 1.
 
@@ -731,15 +607,7 @@ Gives the chance that a normal value is larger than C<< x >>, counted in standar
 
 Call: C<< normal_upper_tail($x) >> from C<< Math::RiceMath::Conjunction >>. Use C<< normal_upper_tail_f32($x) >> for single precision.
 
-Inputs:
-
-=over 4
-
-=item C<< x >>
-
-Type: number. Unit: standard deviations. Point on the standard normal curve. Limits: Not NaN.
-
-=back
+Input C<< x >>: Type: number. Unit: standard deviations. Point on the standard normal curve. Limits: Not NaN.
 
 Result: Number: the probability that a standard normal value is more than C<< x >>, from 0 to 1.
 
@@ -767,15 +635,7 @@ Does the reverse of C<< NormalUpperTail >>: you give a small probability, and it
 
 Call: C<< normal_upper_quantile($q) >> from C<< Math::RiceMath::Conjunction >>. Use C<< normal_upper_quantile_f32($q) >> for single precision.
 
-Inputs:
-
-=over 4
-
-=item C<< q >>
-
-Type: number. Unit: none. Upper-tail probability. Limits: Greater than 0 and less than 1.
-
-=back
+Input C<< q >>: Type: number. Unit: none. Upper-tail probability. Limits: Greater than 0 and less than 1.
 
 Result: Number: the value C<< x >>, in standard deviations, for which the upper-tail probability is C<< q >>.
 
@@ -803,15 +663,7 @@ Gives the distance in standard deviations that a normal value stays below with t
 
 Call: C<< normal_quantile($p) >> from C<< Math::RiceMath::Conjunction >>. Use C<< normal_quantile_f32($p) >> for single precision.
 
-Inputs:
-
-=over 4
-
-=item C<< p >>
-
-Type: number. Unit: none. Cumulative probability. Limits: Greater than 0 and less than 1.
-
-=back
+Input C<< p >>: Type: number. Unit: none. Cumulative probability. Limits: Greater than 0 and less than 1.
 
 Result: Number: the value C<< x >>, in standard deviations, for which the probability of a smaller value is C<< p >>.
 
@@ -839,19 +691,9 @@ Gives the chance of a hit by adding up the uncertainty over the whole disk of th
 
 Call: C<< pc_foster($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_foster_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Number: the probability of collision, from 0 to 1, no unit.
 
@@ -880,27 +722,13 @@ Tells you if the orbits of two objects can be at the same height at all. Use it 
 
 Call: C<< apsis_gap($a1, $e1, $a2, $e2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< apsis_gap_f32($a1, $e1, $a2, $e2) >> for single precision.
 
-Inputs:
+Input C<< a1 >>: Type: number. Unit: L. Semi-major axis of orbit 1. Limits: Finite and greater than 0.
 
-=over 4
+Input C<< e1 >>: Type: number. Unit: none. Eccentricity of orbit 1. Limits: Finite, at least 0 and less than 1.
 
-=item C<< a1 >>
+Input C<< a2 >>: Type: number. Unit: L. Semi-major axis of orbit 2. Limits: Finite and greater than 0.
 
-Type: number. Unit: L. Semi-major axis of orbit 1. Limits: Finite and greater than 0.
-
-=item C<< e1 >>
-
-Type: number. Unit: none. Eccentricity of orbit 1. Limits: Finite, at least 0 and less than 1.
-
-=item C<< a2 >>
-
-Type: number. Unit: L. Semi-major axis of orbit 2. Limits: Finite and greater than 0.
-
-=item C<< e2 >>
-
-Type: number. Unit: none. Eccentricity of orbit 2. Limits: Finite, at least 0 and less than 1.
-
-=back
+Input C<< e2 >>: Type: number. Unit: none. Eccentricity of orbit 2. Limits: Finite, at least 0 and less than 1.
 
 Result: Number: the signed gap between the apsis distances of the two orbits, in L.
 
@@ -931,23 +759,11 @@ Tells you how long two objects stay inside a screening sphere around one of them
 
 Call: C<< encounter_duration($miss, $speed, $d) >> from C<< Math::RiceMath::Conjunction >>. Use C<< encounter_duration_f32($miss, $speed, $d) >> for single precision.
 
-Inputs:
+Input C<< miss >>: Type: number. Unit: L. Miss distance. Limits: Finite and at least 0.
 
-=over 4
+Input C<< speed >>: Type: number. Unit: L/t. Relative speed. Limits: Finite and greater than 0.
 
-=item C<< miss >>
-
-Type: number. Unit: L. Miss distance. Limits: Finite and at least 0.
-
-=item C<< speed >>
-
-Type: number. Unit: L/t. Relative speed. Limits: Finite and greater than 0.
-
-=item C<< d >>
-
-Type: number. Unit: L. Radius of the screening sphere. Limits: Finite and greater than 0.
-
-=back
+Input C<< d >>: Type: number. Unit: L. Radius of the screening sphere. Limits: Finite and greater than 0.
 
 Result: Number: the time that the path stays inside the sphere, in t. It is 0 when the path does not enter the sphere.
 
@@ -977,23 +793,11 @@ Tells when one object enters and leaves an ellipsoid (a stretched sphere) around
 
 Call: C<< ellipsoid_entry_exit($dr, $dv, $axes) >> from C<< Math::RiceMath::Conjunction >>. Use C<< ellipsoid_entry_exit_f32($dr, $dv, $axes) >> for single precision.
 
-Inputs:
+Input C<< dr >>: Type: array of 3 numbers. Unit: L. Relative position of the two objects. Limits: All three numbers finite.
 
-=over 4
+Input C<< dv >>: Type: array of 3 numbers. Unit: L/t. Relative velocity of the two objects. Limits: All three numbers finite. Not all 0.
 
-=item C<< dr >>
-
-Type: array of 3 numbers. Unit: L. Relative position of the two objects. Limits: All three numbers finite.
-
-=item C<< dv >>
-
-Type: array of 3 numbers. Unit: L/t. Relative velocity of the two objects. Limits: All three numbers finite. Not all 0.
-
-=item C<< axes >>
-
-Type: array of 3 numbers. Unit: L. Semi-axes of the ellipsoid. Limits: All three finite and greater than 0.
-
-=back
+Input C<< axes >>: Type: array of 3 numbers. Unit: L. Semi-axes of the ellipsoid. Limits: All three finite and greater than 0.
 
 Result: Hash reference with C<< lo >> and C<< hi >>: the time of entry (C<< lo >>) and the time of exit (C<< hi >>), in t, counted from the common time.
 
@@ -1023,23 +827,11 @@ Tells how long a moving object stays inside an ellipsoid (a stretched sphere) ar
 
 Call: C<< ellipsoid_duration($dr, $dv, $axes) >> from C<< Math::RiceMath::Conjunction >>. Use C<< ellipsoid_duration_f32($dr, $dv, $axes) >> for single precision.
 
-Inputs:
+Input C<< dr >>: Type: array of 3 numbers. Unit: L. Relative position of the two objects. Limits: All three numbers finite.
 
-=over 4
+Input C<< dv >>: Type: array of 3 numbers. Unit: L/t. Relative velocity of the two objects. Limits: All three numbers finite. Not all 0.
 
-=item C<< dr >>
-
-Type: array of 3 numbers. Unit: L. Relative position of the two objects. Limits: All three numbers finite.
-
-=item C<< dv >>
-
-Type: array of 3 numbers. Unit: L/t. Relative velocity of the two objects. Limits: All three numbers finite. Not all 0.
-
-=item C<< axes >>
-
-Type: array of 3 numbers. Unit: L. Semi-axes of the ellipsoid. Limits: All three finite and greater than 0.
-
-=back
+Input C<< axes >>: Type: array of 3 numbers. Unit: L. Semi-axes of the ellipsoid. Limits: All three finite and greater than 0.
 
 Result: Number: the time inside the ellipsoid, in t. It is 0 for a miss or a tangent path.
 
@@ -1069,19 +861,9 @@ Gives a quick estimate of the chance of a hit, with a square that has the same a
 
 Call: C<< pc_equal_area_square($e, $r) >> from C<< Math::RiceMath::Conjunction >>. Use C<< pc_equal_area_square_f32($e, $r) >> for single precision.
 
-Inputs:
+Input C<< e >>: Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
 
-=over 4
-
-=item C<< e >>
-
-Type: hash C<< {xm, zm, sxx, sxz, szz} >>. Unit: C<< xm >>, C<< zm >> in L; C<< sxx >>, C<< sxz >>, C<< szz >> in L². Miss point and covariance in the encounter plane. Limits: All fields finite. C<< sxx >> and C<< szz >> greater than 0. C<< Sxx * Szz - Sxz² >> greater than 0.
-
-=item C<< r >>
-
-Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
-
-=back
+Input C<< r >>: Type: number. Unit: L. Hard-body radius. Limits: Finite and greater than 0.
 
 Result: Number: the probability of collision, from 0 to 1, no unit.
 
@@ -1110,19 +892,9 @@ Tells you when two objects come closest and how close they get. Use it first, to
 
 Call: C<< closest_approach($s1, $s2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< closest_approach_f32($s1, $s2) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
-
-=item C<< s1 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=back
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
 Result: Hash reference with C<< t >> (time of closest approach after the common time, in t; negative when the objects move apart), C<< miss >> (smallest distance, in L) and C<< speed >> (relative speed, in L/t).
 
@@ -1151,19 +923,9 @@ Gives you three axes that fit the close pass: one along the relative velocity, o
 
 Call: C<< encounter_frame($s1, $s2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< encounter_frame_f32($s1, $s2) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
-
-=item C<< s1 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=back
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
 Result: Hash reference with C<< x >> (along the miss vector), C<< y >> (along the relative velocity) and C<< z >> (C<< x >> cross C<< y >>). Each is an array reference of 3 numbers, no unit.
 
@@ -1196,15 +958,7 @@ Gives you three axes that move with one object: one points away from the centre 
 
 Call: C<< rtn_frame($s) >> from C<< Math::RiceMath::Conjunction >>. Use C<< rtn_frame_f32($s) >> for single precision.
 
-Inputs:
-
-=over 4
-
-=item C<< s >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
-
-=back
+Input C<< s >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
 
 Result: Hash reference with C<< x >> (radial), C<< y >> (transverse) and C<< z >> (normal). Each is an array reference of 3 numbers, no unit.
 
@@ -1236,19 +990,9 @@ Turns an uncertainty that is given on the radial, transverse and normal axes of 
 
 Call: C<< cov_rtn_to_inertial($s, $c) >> from C<< Math::RiceMath::Conjunction >>. Use C<< cov_rtn_to_inertial_f32($s, $c) >> for single precision.
 
-Inputs:
+Input C<< s >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
 
-=over 4
-
-=item C<< s >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
-
-=item C<< c >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of the object, on the axes that the function names. Limits: All parts finite. The diagonal is at least 0.
-
-=back
+Input C<< c >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of the object, on the axes that the function names. Limits: All parts finite. The diagonal is at least 0.
 
 Result: Hash reference with C<< xx >>, C<< xy >>, C<< xz >>, C<< yy >>, C<< yz >> and C<< zz >>, in L².
 
@@ -1277,19 +1021,9 @@ Turns an uncertainty in the fixed (inertial) axes into the radial, transverse an
 
 Call: C<< cov_inertial_to_rtn($s, $c) >> from C<< Math::RiceMath::Conjunction >>. Use C<< cov_inertial_to_rtn_f32($s, $c) >> for single precision.
 
-Inputs:
+Input C<< s >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
 
-=over 4
-
-=item C<< s >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of one object. Limits: All six numbers finite. The position and the velocity must not be parallel.
-
-=item C<< c >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of the object, on the axes that the function names. Limits: All parts finite. The diagonal is at least 0.
-
-=back
+Input C<< c >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of the object, on the axes that the function names. Limits: All parts finite. The diagonal is at least 0.
 
 Result: Hash reference with C<< xx >>, C<< xy >>, C<< xz >>, C<< yy >>, C<< yz >> and C<< zz >>, in L².
 
@@ -1318,27 +1052,13 @@ Does the same work as C<< EncounterPlane >>, but the two covariances are given o
 
 Call: C<< encounter_plane_rtn($s1, $s2, $c1_rtn, $c2_rtn) >> from C<< Math::RiceMath::Conjunction >>. Use C<< encounter_plane_rtn_f32($s1, $s2, $c1_rtn, $c2_rtn) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
-=item C<< s1 >>
+Input C<< c1_rtn >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 1 on the RTN axes of its own state. Limits: All parts finite. The diagonal is at least 0.
 
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=item C<< c1_rtn >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 1 on the RTN axes of its own state. Limits: All parts finite. The diagonal is at least 0.
-
-=item C<< c2_rtn >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 2 on the RTN axes of its own state. Limits: All parts finite. The diagonal is at least 0.
-
-=back
+Input C<< c2_rtn >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 2 on the RTN axes of its own state. Limits: All parts finite. The diagonal is at least 0.
 
 Result: Hash reference with C<< xm >>, C<< zm >> (the miss point, in L) and C<< sxx >>, C<< sxz >>, C<< szz >> (the covariance in the encounter plane, in L²).
 
@@ -1369,19 +1089,9 @@ Shows where object 2 is, and how it moves, as seen from object 1 on the radial, 
 
 Call: C<< relative_state_rtn($s1, $s2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< relative_state_rtn_f32($s1, $s2) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
-
-=item C<< s1 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=back
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
 Result: Hash reference with C<< r >> (position of object 2 relative to object 1, in L) and C<< v >> (relative velocity, in L/t), both on the RTN axes of C<< s1 >>. Each is an array reference of 3 numbers.
 
@@ -1412,19 +1122,9 @@ Gives the vector from object 1 to object 2 at the moment of closest approach, on
 
 Call: C<< miss_vector_rtn($s1, $s2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< miss_vector_rtn_f32($s1, $s2) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
-
-=item C<< s1 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=back
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
 Result: Array reference of 3 numbers: the vector from object 1 to object 2 at the closest approach, on the RTN axes of C<< s1 >>, in L.
 
@@ -1453,27 +1153,13 @@ Turns the states and the uncertainties of two objects into the flat picture that
 
 Call: C<< encounter_plane($s1, $s2, $c1, $c2) >> from C<< Math::RiceMath::Conjunction >>. Use C<< encounter_plane_f32($s1, $s2, $c1, $c2) >> for single precision.
 
-Inputs:
+Input C<< s1 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
 
-=over 4
+Input C<< s2 >>: Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
 
-=item C<< s1 >>
+Input C<< c1 >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 1, in the frame of its state. Limits: All parts finite. The diagonal is at least 0.
 
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 1. Limits: All six numbers finite.
-
-=item C<< s2 >>
-
-Type: hash C<< {r, v} >>. Unit: C<< r >> in L, C<< v >> in L/t. Position and velocity of object 2, at the same time and in the same frame as C<< s1 >>. Limits: All six numbers finite. C<< v >> must not equal the C<< v >> of C<< s1 >>.
-
-=item C<< c1 >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 1, in the frame of its state. Limits: All parts finite. The diagonal is at least 0.
-
-=item C<< c2 >>
-
-Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 2, in the frame of its state. Limits: All parts finite. The diagonal is at least 0.
-
-=back
+Input C<< c2 >>: Type: hash C<< {xx, xy, xz, yy, yz, zz} >>. Unit: L². Position covariance of object 2, in the frame of its state. Limits: All parts finite. The diagonal is at least 0.
 
 Result: Hash reference with C<< xm >>, C<< zm >> (the miss point, in L) and C<< sxx >>, C<< sxz >>, C<< szz >> (the covariance in the encounter plane, in L²).
 
