@@ -386,3 +386,46 @@ test('CI setup installs gate prerequisites and fetches locked dependencies', () 
   }
   assert.match(result.stdout, /cargo\nfetch --locked\ncargo\nfetch --locked --manifest-path capi\/Cargo.toml/);
 });
+
+function wheelModuleCheck(member) {
+  const step = gate.indexOf('step "Python: maturin wheel build');
+  const marker = '\n  esac\n';
+  const start = gate.indexOf(marker, step) + marker.length;
+  const end = gate.indexOf('  # A fresh virtual environment', start);
+  assert.ok(step >= 0 && start >= marker.length && end > start, 'wheel module check is present');
+  return sandbox((dir) => {
+    const wheel = join(dir, 'test.whl');
+    const built = spawnSync('python3', ['-I', '-c', `
+import sys
+from zipfile import ZipFile
+with ZipFile(sys.argv[1], 'w') as archive:
+    archive.writestr(sys.argv[2], '')
+    for index in range(2000):
+        archive.writestr(f'pyrmathconjunction/data/{index:05d}.txt', '')
+`, wheel, member], { encoding: 'utf8', timeout: 3000 });
+    assert.ifError(built.error);
+    assert.equal(built.status, 0, built.stderr);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `WHEEL="$1"\nfail() { printf '%s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`,
+      'wheel-check', wheel], { encoding: 'utf8', timeout: 3000 });
+  });
+}
+
+test('wheel with the native module and a large directory passes without a broken pipe', () => {
+  // Given a wheel with the native module before a large directory, when checked, then it passes.
+  const result = wheelModuleCheck('pyrmathconjunction/_native_pyo3.abi3.so');
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stderr, '');
+});
+
+for (const member of ['pyrmathconjunction/other.so', 'pyrmathconjunction/_native_pyo3Xabi3Xso']) {
+  test(`wheel without the exact native module rejects ${member}`, () => {
+    // Given a wheel without the exact module, when checked, then it reports the missing module.
+    const result = wheelModuleCheck(member);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /the wheel has no pyrmathconjunction\/_native_pyo3 module/);
+  });
+}
+
