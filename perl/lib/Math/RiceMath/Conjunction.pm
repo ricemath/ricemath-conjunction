@@ -10,7 +10,7 @@ our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 
 # Discovery is separate from loading so an absent native library does not prevent import.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)
         if $platform eq 'MSWin32';
@@ -49,8 +49,8 @@ sub _check_library {
     return;
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names = library_names($^O);
     my $root  = File::Spec->rel2abs(__FILE__);
     $root = dirname($root) for 1 .. 5;
     my $default  = File::Spec->catfile( $root, 'target', 'release', $names[0] );
@@ -82,7 +82,7 @@ sub _library_path {
 
 sub _library_missing {
     my ( $override, $default, @names ) = @_;
-    Math::RiceMath::Conjunction::Error::LibraryNotFound->throw(
+    return Math::RiceMath::Conjunction::Error::LibraryNotFound->throw(
               message => 'Library not found: RICEMATH_CONJUNCTION_LIB='
             . ( $override // '(unset)' )
             . '; filenames='

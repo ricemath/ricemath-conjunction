@@ -3,6 +3,8 @@ use strict;
 use warnings;
 use Test2::V0;
 use File::Spec;
+use File::Path                  qw(make_path);
+use Carp                        qw(croak);
 use File::Temp                  qw(tempdir tempfile);
 use Math::RiceMath::Conjunction ();
 use version                     ();
@@ -11,41 +13,82 @@ use version                     ();
 ok( version::is_strict($Math::RiceMath::Conjunction::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::Conjunction::VERSION, 'v0.1.1', 'release version' );
 
-# Given each platform, When selecting filenames, Then its native suffix is used.
-for my $case (
-    [ MSWin32 => [qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)] ],
-    [ darwin  => ['libricemath_conjunction_capi.dylib'] ],
-    [ linux   => ['libricemath_conjunction_capi.so'] ]
-    )
-{
-    is( [ Math::RiceMath::Conjunction::_library_names( $case->[0] ) ],
-        $case->[1], "$case->[0] filenames" );
-}
+sub check_discovery {
 
-# Given an explicit missing override, When resolving, Then fallback is forbidden.
-{
-    local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
-    my $error = dies { Math::RiceMath::Conjunction::_library_path() };
-    isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
-    like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override named' );
-    like(
-        "$error",
-        qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
-        'prebuilt archives named'
+    # Given each platform, When selecting filenames, Then its native suffix is used.
+    for my $case (
+        [ MSWin32 => [qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)] ],
+        [ darwin  => ['libricemath_conjunction_capi.dylib'] ],
+        [ linux   => ['libricemath_conjunction_capi.so'] ]
+        )
+    {
+        is( [ Math::RiceMath::Conjunction::library_names( $case->[0] ) ],
+            $case->[1], "$case->[0] filenames" );
+    }
+
+    # Given an explicit missing override, When resolving, Then fallback is forbidden.
+    {
+        local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
+        my $error = dies { Math::RiceMath::Conjunction::library_path() };
+        isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
+        like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override named' );
+        like(
+            "$error",
+            qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
+            'prebuilt archives named'
+        );
+    }
+
+    # Given an existing override, When resolving, Then it wins over other sources.
+    {
+        my ( $fh, $path ) = tempfile();
+        close $fh or croak "Cannot close temporary library: $!";
+        local $ENV{RICEMATH_CONJUNCTION_LIB} = $path;
+        is( Math::RiceMath::Conjunction::library_path(), $path, 'existing override wins' );
+    }
+
+    return;
+}
+check_discovery();
+
+# Given competing sources, When resolving, Then the first existing source wins.
+subtest 'discovery order' => sub {
+    my $temp  = tempdir( TMPDIR => 1, CLEANUP => 1 );
+    my @names = Math::RiceMath::Conjunction::library_names($^O);
+    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Conjunction' );
+    make_path($share);
+    my $shared = File::Spec->catfile( $share, $names[0] );
+    open my $fh, '>', $shared or croak "Cannot create share library: $!";
+    close $fh or croak "Cannot close share library: $!";
+    local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
+    local @INC = ( $temp, @INC );
+    my ( $alien, $checked );
+    my $mock = mock 'Math::RiceMath::Conjunction' => (
+        override => [
+            _alien_library => sub { return $alien; },
+            _check_library => sub { return $checked; },
+        ],
     );
-}
-
-# Given an existing override, When resolving, Then it wins over other sources.
-{
-    my ( $fh, $path ) = tempfile();
-    close $fh or die "Cannot close temporary library: $!";
-    local $ENV{RICEMATH_CONJUNCTION_LIB} = $path;
-    is( Math::RiceMath::Conjunction::_library_path(), $path, 'existing override wins' );
-}
+    $alien   = __FILE__;
+    $checked = $shared;
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'Alien wins over share' );
+    $alien   = undef;
+    $checked = __FILE__;
+    is( Math::RiceMath::Conjunction::library_path(), $shared, 'share wins over CheckLib' );
+    local @INC = ();
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'CheckLib wins over system' );
+    $checked = undef;
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
+    local $ENV{$variable} = $share;
+    is( Math::RiceMath::Conjunction::library_path(), $shared, 'core platform path scan' );
+};
 
 # Given a native library, When calling the public API, Then exact geometric cases agree.
 subtest 'live FFI' => sub {
-    my $path = eval { Math::RiceMath::Conjunction::_library_path() };
+    my $path = eval { Math::RiceMath::Conjunction::library_path() };
     if ( !$path ) {
         diag "$@";
         plan skip_all => 'native C library is not installed';

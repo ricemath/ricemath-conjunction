@@ -110,7 +110,7 @@ my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $path   = Math::RiceMath::Conjunction::_library_path();
+    my $path   = Math::RiceMath::Conjunction::library_path();
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;
