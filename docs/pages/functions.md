@@ -260,6 +260,40 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It finds the length of the chord of the sphere on a straight path and divides it by the speed.
 
+### apsis_gap_batch
+
+**In plain words:** Height gap of many orbit pairs in one call.
+
+**Inputs:** The slices of `apsis_gap`, of the length of `out`. `out` gets one result for each lane.
+
+**Result:** Each lane holds the result or error of `apsis_gap`, with the same bits.
+
+**It fails when:** a slice length differs (`BatchError`, nothing is written).
+
+**Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
+
+### encounter_duration_batch
+
+**In plain words:** Time inside a screening sphere for many passes in one call.
+
+**Inputs:** The slices of `encounter_duration`, of the length of `out`. `out` gets one result for each lane.
+
+**Result:** Each lane holds the result or error of `encounter_duration`, with the same bits.
+
+**It fails when:** a slice length differs (`BatchError`, nothing is written).
+
+**Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
+
+### batch_kernel
+
+**In plain words:** The name of the batch kernel.
+
+**Result:** The text `scalar`.
+
+**It fails when:** it never fails.
+
+**Method:** It returns a fixed text.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
