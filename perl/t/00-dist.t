@@ -66,9 +66,8 @@ if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     );
     like( $workflow_text, qr/^\s{2}workflow_dispatch:/xms,   'workflow supports manual test runs' );
     like( $workflow_text, qr/^\s{4}environment:\s+cpan$/xms, 'publish job uses cpan environment' );
-    like(
-        $workflow_text,
-        qr{https://fastapi\.metacpan\.org/v1/release/Math-RiceMath-Conjunction-}xms,
+    ok( index( $workflow_text,
+            'https://fastapi.metacpan.org/v1/release/Math-RiceMath-Conjunction-' ) >= 0,
         'publish job checks MetaCPAN for duplicate releases'
     );
     like(
