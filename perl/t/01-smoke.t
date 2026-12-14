@@ -51,6 +51,27 @@ sub check_discovery {
 }
 check_discovery();
 
+# Given optional providers, When they return absent files or fail, Then discovery continues.
+subtest 'optional provider adapters' => sub {
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my $path       = __FILE__;
+    my $alien_mode = Alien::RiceMath->can('dynamic_libs') ? 'override' : 'add';
+    my $check_mode = FFI::CheckLib->can('find_lib')       ? 'override' : 'add';
+    my $alien      = mock 'Alien::RiceMath' =>
+        ( $alien_mode => [ dynamic_libs => sub { return ( undef, $path ); } ], );
+    my $check = mock 'FFI::CheckLib' => ( $check_mode => [ find_lib => sub { return $path; } ], );
+    local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
+    local @INC = ();
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'Alien dynamic library' );
+    $path = __FILE__ . '.missing';
+    my $alien_failure = mock 'Alien::RiceMath' =>
+        ( override => [ dynamic_libs => sub { croak 'optional provider failed'; } ], );
+    my $check_found
+        = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return __FILE__; } ], );
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'CheckLib after Alien failure' );
+};
+
 # Given competing sources, When resolving, Then the first existing source wins.
 subtest 'discovery order' => sub {
     my $temp  = tempdir( TMPDIR => 1, CLEANUP => 1 );
