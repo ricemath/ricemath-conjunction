@@ -10,3 +10,4 @@ Kept the exact requested MakeMaker metadata fields. MakeMaker appends the primar
 Standalone execution exposed MakeMaker-generated MANIFEST entries with descriptions. Replaced line parsing with core ExtUtils::Manifest and filtered generated metadata on both sides; rerunning the actual extraction test.
 Fixed the manifest filter delimiter and removed formatter artifacts. The extracted tarball now passes make test with live FFI calls; added deterministic coverage for the exhausted-search error. Full gate continues.
 Standalone tarball tests and focused metadata/discovery tests pass. The first full gate exited nonzero; rerunning with direct output to identify the failing check without reading logfiles.
+Full gate failure is environmental: staticcheck tried writing its cache under a read-only home directory. Rerun with XDG_CACHE_HOME in a temporary writable directory; no repository gate rule changes are needed.
