@@ -13,7 +13,7 @@ BEGIN {
 use Carp       qw(croak);
 use File::Find qw(find);
 use File::Spec;
-use ExtUtils::Manifest qw(maniread);
+use ExtUtils::Manifest          qw(maniread);
 use FindBin                     qw($Bin);
 use Math::RiceMath::Conjunction ();
 
@@ -34,7 +34,7 @@ find(
 );
 
 my $manifest = maniread( File::Spec->catfile( $dist, 'MANIFEST' ) );
-my @manifest = grep { !/\A(?:META\.(?:yml|json)|MYMETA\.[^/]+)\z/xms }
+my @manifest = grep { !m{\A(?:META\.(?:yml|json)|MYMETA\.[^/]+)\z}xms }
     keys %{$manifest};
 is( [ sort @files ], [ sort @manifest ], 'MANIFEST lists exactly the distribution files' );
 for my $file (@manifest) {
