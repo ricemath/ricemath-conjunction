@@ -77,6 +77,8 @@ fn fixture_bits_f64_and_f32() {
         && std::arch::is_x86_feature_detected!("avx2")
     {
         "avx2"
+    } else if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
     } else {
         "scalar"
     };
