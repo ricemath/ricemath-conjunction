@@ -23,3 +23,4 @@ Ran every Perl test with the Rust-generated WebAssembly replay stream and built 
 All seven Perl test files pass with live FFI and generated replay data. The final gate run is in progress with writable tool caches and system git.
 Full gate has passed WebAssembly packaging and reached Python binding checks. The complete Perl suite passed 9,095 checks in five seconds.
 Python binding tests passed; the full gate is building and installing its wheel before replaying the native results. Implementation and focused Perl validation remain complete.
+Full gate passed Python wheel checks and all Perl static checks, then entered the Perl test and standalone tarball stages.
