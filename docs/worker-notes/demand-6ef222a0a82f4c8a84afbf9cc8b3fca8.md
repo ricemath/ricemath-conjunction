@@ -25,3 +25,4 @@ Full gate has passed WebAssembly packaging and reached Python binding checks. Th
 Python binding tests passed; the full gate is building and installing its wheel before replaying the native results. Implementation and focused Perl validation remain complete.
 Full gate passed Python wheel checks and all Perl static checks, then entered the Perl test and standalone tarball stages.
 Full gate passed the Perl suite and new outside-checkout CPAN tarball test, then passed MATLAB checks and reached Excel validation.
+Full gate passed Excel checks and XLL compilation/lint. The Windows UDF harness under Wine is the remaining active check.
