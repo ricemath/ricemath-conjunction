@@ -7,13 +7,9 @@ use FindBin                     qw($Bin);
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
 
-sub check_repository {
-    plan skip_all => 'repository fixture results required'
-        if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
-        && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
-    return;
-}
-check_repository();
+plan skip_all => 'repository fixture results required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
 
 # Given a missing override, When loading, Then both search places are named.
 {

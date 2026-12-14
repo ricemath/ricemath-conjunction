@@ -5,7 +5,7 @@ use Test2::V0;
 use File::Spec;
 use File::Path                  qw(make_path);
 use Carp                        qw(croak);
-use File::Temp                  qw(tempdir tempfile);
+use File::Temp                  qw(tempdir);
 use Math::RiceMath::Conjunction ();
 use version                     ();
 
@@ -13,98 +13,73 @@ use version                     ();
 ok( version::is_strict($Math::RiceMath::Conjunction::VERSION), 'strict CPAN version' );
 is( $Math::RiceMath::Conjunction::VERSION, 'v0.1.1', 'release version' );
 
-sub check_discovery {
-
-    # Given each platform, When selecting filenames, Then its native suffix is used.
-    for my $case (
-        [ MSWin32 => [qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)] ],
-        [ darwin  => ['libricemath_conjunction_capi.dylib'] ],
-        [ linux   => ['libricemath_conjunction_capi.so'] ]
-        )
-    {
-        is( [ Math::RiceMath::Conjunction::library_names( $case->[0] ) ],
-            $case->[1], "$case->[0] filenames" );
-    }
-
-    # Given an explicit missing override, When resolving, Then fallback is forbidden.
-    {
-        local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
-        my $error = dies { Math::RiceMath::Conjunction::library_path() };
-        isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
-        like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override named' );
-        like(
-            "$error",
-            qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
-            'prebuilt archives named'
-        );
-    }
-
-    # Given an existing override, When resolving, Then it wins over other sources.
-    {
-        my ( $fh, $path ) = tempfile( UNLINK => 1 );
-        close $fh or croak "Cannot close temporary library: $!";
-        local $ENV{RICEMATH_CONJUNCTION_LIB} = $path;
-        is( Math::RiceMath::Conjunction::library_path(), $path, 'existing override wins' );
-    }
-
-    return;
+# Given each platform, When selecting filenames, Then its native suffix is used.
+for my $case (
+    [ MSWin32 => [qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)] ],
+    [ darwin  => ['libricemath_conjunction_capi.dylib'] ],
+    [ linux   => ['libricemath_conjunction_capi.so'] ]
+    )
+{
+    is( [ Math::RiceMath::Conjunction::library_names( $case->[0] ) ],
+        $case->[1], "$case->[0] filenames" );
 }
-check_discovery();
 
-# Given optional providers, When they return absent files or fail, Then discovery continues.
-subtest 'optional provider adapters' => sub {
+# Given an explicit override, When resolving, Then it wins or fails without fallback.
+{
+    local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__;
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'existing override wins' );
+    $ENV{RICEMATH_CONJUNCTION_LIB} .= '.missing';
+    my $error = dies { Math::RiceMath::Conjunction::library_path() };
+    isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
+    like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override named' );
+    like(
+        "$error",
+        qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
+        'prebuilt archives named'
+    );
+}
+
+# Given competing sources, When resolving, Then providers, share and system paths are ordered.
+subtest 'discovery order and optional providers' => sub {
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    my $path       = __FILE__;
-    my $alien_mode = Alien::RiceMath->can('dynamic_libs') ? 'override' : 'add';
-    my $check_mode = FFI::CheckLib->can('find_lib')       ? 'override' : 'add';
-    my $alien      = mock 'Alien::RiceMath' =>
-        ( $alien_mode => [ dynamic_libs => sub { return ( undef, $path ); } ], );
-    my $check = mock 'FFI::CheckLib' => ( $check_mode => [ find_lib => sub { return $path; } ], );
-    local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
-    local @INC = ();
-    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'Alien dynamic library' );
-    $path = __FILE__ . '.missing';
-    my $alien_failure = mock 'Alien::RiceMath' =>
-        ( override => [ dynamic_libs => sub { croak 'optional provider failed'; } ], );
-    my $check_found
-        = mock 'FFI::CheckLib' => ( override => [ find_lib => sub { return __FILE__; } ], );
-    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'CheckLib after Alien failure' );
-};
-
-# Given competing sources, When resolving, Then the first existing source wins.
-subtest 'discovery order' => sub {
-    my $temp  = tempdir( TMPDIR => 1, CLEANUP => 1 );
-    my @names = Math::RiceMath::Conjunction::library_names($^O);
-    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Conjunction' );
+    my $temp   = tempdir( TMPDIR => 1, CLEANUP => 1 );
+    my ($name) = Math::RiceMath::Conjunction::library_names($^O);
+    my $share  = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Conjunction' );
     make_path($share);
-    my $shared = File::Spec->catfile( $share, $names[0] );
+    my $shared = File::Spec->catfile( $share, $name );
     open my $fh, '>', $shared or croak "Cannot create share library: $!";
     close $fh or croak "Cannot close share library: $!";
-    local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
-    local @INC = ( $temp, @INC );
-    my ( $alien, $checked );
-    my $mock = mock 'Math::RiceMath::Conjunction' => (
-        override => [
-            _alien_library => sub { return $alien; },
-            _check_library => sub { return $checked; },
-        ],
+    my ( $alien, $checked ) = ( __FILE__, __FILE__ );
+    my $alien_mode = Alien::RiceMath->can('dynamic_libs') ? 'override' : 'add';
+    my $check_mode = FFI::CheckLib->can('find_lib')       ? 'override' : 'add';
+    my $alien_mock = mock 'Alien::RiceMath' => (
+        $alien_mode => [
+            dynamic_libs => sub {
+                croak 'optional provider failed' if !defined $alien;
+                return ( undef, $alien );
+            }
+        ]
     );
-    $alien   = __FILE__;
-    $checked = $shared;
+    my $check_mock
+        = mock 'FFI::CheckLib' => ( $check_mode => [ find_lib => sub { return $checked; } ] );
+    local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
+    local @INC = ($temp);
     is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'Alien wins over share' );
-    $alien   = undef;
-    $checked = __FILE__;
-    is( Math::RiceMath::Conjunction::library_path(), $shared, 'share wins over CheckLib' );
+    $alien .= '.missing';
+    is( Math::RiceMath::Conjunction::library_path(),
+        $shared, 'absent Alien file falls through to share' );
+    $alien = undef;
+    is( Math::RiceMath::Conjunction::library_path(),
+        $shared, 'provider failure falls through to share' );
     local @INC = ();
-    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'CheckLib wins over system' );
-    $checked = undef;
+    is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'CheckLib after share' );
+    $checked .= '.missing';
     my $variable
-        = $^O eq 'MSWin32' ? 'PATH'
-        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
-        :                    'LD_LIBRARY_PATH';
+        = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
     local $ENV{$variable} = $share;
-    is( Math::RiceMath::Conjunction::library_path(), $shared, 'core platform path scan' );
+    is( Math::RiceMath::Conjunction::library_path(),
+        $shared, 'absent CheckLib file falls through to platform path' );
 };
 
 # Given exhausted discovery, When resolving, Then the error names the platform and remedy.
