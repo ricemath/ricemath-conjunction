@@ -1829,3 +1829,36 @@ tests/test_pyo3_api_parity.py::test_buffer_inputs_are_accepted_and_checked
 == Perl: perl -c and podchecker (perl/)
 perl/examples/example.pl syntax OK
 perl/lib/Math/RiceMath/Conjunction/Error.pm syntax OK
+perl/lib/Math/RiceMath/Conjunction/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Conjunction.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Conjunction/Error.pm source OK
+perl/lib/Math/RiceMath/Conjunction/FFI.pm source OK
+perl/lib/Math/RiceMath/Conjunction.pm source OK
+perl/Makefile.PL source OK
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 61, column 23.  (Severity: 3)
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 62, column 23.  (Severity: 3)
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 63, column 23.  (Severity: 3)
+[RegularExpressions::ProhibitComplexRegexes] Split long regexps into smaller qr// chunks at line 64, column 23.  (Severity: 3)
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 64, column 23.  (Severity: 3)
+[RegularExpressions::ProhibitComplexRegexes] Split long regexps into smaller qr// chunks at line 68, column 5.  (Severity: 3)
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 68, column 5.  (Severity: 3)
+[RegularExpressions::RequireExtendedFormatting] Regular expression without "/x" flag at line 71, column 23.  (Severity: 3)
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
