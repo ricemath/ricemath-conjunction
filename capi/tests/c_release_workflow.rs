@@ -54,13 +54,21 @@ fn workflow_passes_the_check() {
 
 #[test]
 fn check_fails_when_a_pin_is_removed() {
-    let w = read(WORKFLOW).replacen("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7", 1);
+    let w = read(WORKFLOW).replacen(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v7",
+        1,
+    );
     assert!(check_workflow(&w).is_some());
 }
 
 #[test]
 fn check_fails_when_release_can_run_on_dispatch() {
-    let w = read(WORKFLOW).replacen("github.event_name == 'push'", "github.event_name == 'workflow_dispatch'", 1);
+    let w = read(WORKFLOW).replacen(
+        "github.event_name == 'push'",
+        "github.event_name == 'workflow_dispatch'",
+        1,
+    );
     assert!(check_workflow(&w).is_some());
 }
 
