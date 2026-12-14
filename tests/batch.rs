@@ -152,7 +152,18 @@ fn lengths<T: Float>() {
                     &right
                 }
             });
-            assert!(encounter_duration_batch(a, b, c, &mut out).is_err());
+            assert_eq!(
+                encounter_duration_batch(a, b, c, &mut out),
+                Err(BatchError {
+                    argument: if position == 0 {
+                        "speed"
+                    } else {
+                        ["miss", "speed", "d", "out"].get(position).unwrap()
+                    },
+                    expected: a.len(),
+                    actual: if position == 0 { 2 } else { n }
+                })
+            );
             assert!(out.iter().all(|x| *x == sentinel));
         }
         let e = Encounter {
