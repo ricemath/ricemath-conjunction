@@ -1186,6 +1186,10 @@ The library was compared with 1500 reference values. Independent software made t
 
 The Go functions take the same steps as the Rust code. The `math` functions of Go are not the Rust `libm` algorithms. Go results are not bit-identical to Rust results and can differ in the last bits. The Go tests hold each reference result within the tolerance of its case. These checks cover the cases that were tested. They are not an error bound for every input.
 
+The batch functions are in the Rust library only.
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
+
 ## Release notes
 
 Newest first. Only what a Go user can see.

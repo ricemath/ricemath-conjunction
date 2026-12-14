@@ -151,7 +151,7 @@ fn readme_function_sections_have_all_parts() {
             from += at;
         }
     }
-    assert_eq!(count, 14, "function section count");
+    assert_eq!(count, 17, "function section count");
 }
 
 // Given the README, when its links are read, then each one is absolute in the repository or a `#` link to a heading of the page.

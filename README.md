@@ -136,6 +136,9 @@ The list below is the index. Each name links to its section.
 - [`normal_centred`](#normal_centred): the mass of a bell curve around a centre.
 - [`apsis_gap`](#apsis_gap): can two orbits share a height?.
 - [`encounter_duration`](#encounter_duration): how long a pass stays inside a screening sphere.
+- [`apsis_gap_batch`](#apsis_gap_batch): `apsis_gap` for many lanes in one call.
+- [`encounter_duration_batch`](#encounter_duration_batch): `encounter_duration` for many lanes in one call.
+- [`batch_kernel`](#batch_kernel): the name of the batch kernel.
 
 ### `closest_approach`
 
@@ -877,6 +880,54 @@ time inside the sphere = 0.1400 s
 ```
 
 **Method:** It finds the length of the chord of the sphere on a straight path and divides it by the speed.
+
+### `apsis_gap_batch`
+
+**In plain words:** Height gap of many orbit pairs in one call.
+
+**Call:** `apsis_gap_batch(a1, e1, a2, e2, out) -> Result<(), BatchError>`
+
+**Inputs:** slices as in `apsis_gap`, all of the length of `out`.
+
+**Result:** Each lane holds the result or error of `apsis_gap`, with the same bits.
+
+**Errors:** `BatchError` if a slice length differs. Nothing is written.
+
+**Example:** See the Rust docs of `apsis_gap_batch`.
+
+**Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
+
+### `encounter_duration_batch`
+
+**In plain words:** Time inside a screening sphere for many passes in one call.
+
+**Call:** `encounter_duration_batch(miss, speed, d, out) -> Result<(), BatchError>`
+
+**Inputs:** slices as in `encounter_duration`, all of the length of `out`.
+
+**Result:** Each lane holds the result or error of `encounter_duration`, with the same bits.
+
+**Errors:** `BatchError` if a slice length differs. Nothing is written.
+
+**Example:** See the Rust docs of `encounter_duration_batch`.
+
+**Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
+
+### `batch_kernel`
+
+**In plain words:** The name of the batch kernel.
+
+**Call:** `batch_kernel() -> &'static str`
+
+**Inputs:** none.
+
+**Result:** The text `scalar`.
+
+**Errors:** none.
+
+**Example:** See the Rust docs of `batch_kernel`.
+
+**Method:** It returns a fixed text.
 
 ## Errors
 
