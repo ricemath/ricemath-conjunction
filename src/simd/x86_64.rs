@@ -151,11 +151,14 @@ fn duration_f32(i: [[f32; 8]; 3]) -> ([f32; 8], u32) {
     unsafe { f32x8::duration(i) }
 }
 
+/// A vector kernel: lanes in, lanes out and a bit mask of the lanes it computed.
+type Vector<U, const W: usize, const K: usize> = fn([[U; W]; K]) -> ([U; W], u32);
+
 /// Run `vec` on full blocks of `W` lanes; the rest, and each lane `vec` rejects, use `scalar`.
 fn drive<T: Float, U: Copy, const W: usize, const K: usize>(
     ins: [&[T]; K],
     out: &mut [Result<T, Error>],
-    vec: fn([[U; W]; K]) -> ([U; W], u32),
+    vec: Vector<U, W, K>,
     scalar: fn([T; K]) -> Result<T, Error>,
 ) {
     let mut start = 0;
