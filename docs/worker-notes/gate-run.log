@@ -1782,3 +1782,18 @@ All checks passed!
    Compiling pyo3-macros-backend v0.30.1
    Compiling syn v3.0.10
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-conjunction v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work)
+   Compiling once_cell v1.21.4
+   Compiling ricemath-conjunction-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/capi)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathconjunction-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 39.30s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking ricemath-conjunction v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work)
+    Checking pyo3-ffi v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-conjunction-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/capi)
+    Checking pyo3 v0.30.1
+    Checking pyrmathconjunction-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/python/pyo3)
