@@ -1820,3 +1820,12 @@ tests/test_pyo3_api_parity.py::test_buffer_inputs_are_accepted_and_checked
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathconjunction/py.typed"
+📦 Including files matching "pyrmathconjunction/*.pyi"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathconjunction-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+......ss..                                                               [100%]
+8 passed, 2 skipped in 0.76s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Conjunction/Error.pm syntax OK
