@@ -58,15 +58,33 @@ ok( -f $workflow, 'CPAN workflow exists' ) or bail_out('Missing .github/workflow
 open my $workflow_fh, '<', $workflow or croak "Cannot open $workflow: $!";
 my $workflow_text = do { local $/ = undef; <$workflow_fh> };
 close $workflow_fh or croak "Cannot close $workflow: $!";
-like( $workflow_text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on v* and perl-v* tags' );
-like( $workflow_text, qr/^\s{2}workflow_dispatch:/xms, 'workflow supports manual test runs' );
+like(
+    $workflow_text,
+    qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms,
+    'workflow triggers on v* and perl-v* tags'
+);
+like( $workflow_text, qr/^\s{2}workflow_dispatch:/xms,   'workflow supports manual test runs' );
 like( $workflow_text, qr/^\s{4}environment:\s+cpan$/xms, 'publish job uses cpan environment' );
-like( $workflow_text, qr{https://fastapi\.metacpan\.org/v1/release/Math-RiceMath-Conjunction-}xms,
-    'publish job checks MetaCPAN for duplicate releases' );
-like( $workflow_text, qr/^\s{4}if:\s+github\.event_name\ ==\ 'push'/xms, 'publish job runs on push events only' );
-like( $workflow_text, qr/startsWith\(github\.ref,\ 'refs\/tags\//xms, 'publish job is gated on tag pushes' );
-like( $workflow_text, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
-    'workflow uploads with the configured PAUSE credentials' );
+like(
+    $workflow_text,
+    qr{https://fastapi\.metacpan\.org/v1/release/Math-RiceMath-Conjunction-}xms,
+    'publish job checks MetaCPAN for duplicate releases'
+);
+like(
+    $workflow_text,
+    qr/^\s{4}if:\s+github\.event_name\ ==\ 'push'/xms,
+    'publish job runs on push events only'
+);
+like(
+    $workflow_text,
+    qr/startsWith\(github\.ref,\ 'refs\/tags\//xms,
+    'publish job is gated on tag pushes'
+);
+like(
+    $workflow_text,
+    qr/cpan-upload\s+-u\s+"\$PAUSE_USER"\s+-p\s+"\$PAUSE_PASSWORD"/xms,
+    'workflow uploads with the configured PAUSE credentials'
+);
 
 done_testing;
 
