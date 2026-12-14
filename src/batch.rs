@@ -45,16 +45,28 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
 }
 
 /// The active batch kernel: `"scalar"`.
+/// # Usage
+///
+/// Call this to see which kernel the batch functions use.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// - [`crate::apsis_gap_batch`]: a batch function that uses this kernel.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
 /// Apply [`crate::apsis_gap`] to corresponding lanes. Units and domains are unchanged.
+/// # Usage
+///
+/// Use this for many apsis pairs at once. Each lane has the bits of the scalar function.
+///
 /// # Errors
 /// Returns [`BatchError`] for the first length mismatch, before writing any output.
 /// # Examples
@@ -64,6 +76,10 @@ pub const fn batch_kernel() -> &'static str {
 /// apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(3.0)]);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::apsis_gap`]: the scalar function.
 pub fn apsis_gap_batch<T: Float>(
     a1: &[T],
     e1: &[T],
@@ -93,6 +109,10 @@ pub fn apsis_gap_batch<T: Float>(
 }
 
 /// Apply [`crate::encounter_duration`] to corresponding lanes. Units and domains are unchanged.
+/// # Usage
+///
+/// Use this for many encounters at once. Each lane has the bits of the scalar function.
+///
 /// # Errors
 /// Returns [`BatchError`] for the first length mismatch, before writing any output.
 /// # Examples
@@ -102,6 +122,10 @@ pub fn apsis_gap_batch<T: Float>(
 /// encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(2.0)]);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::encounter_duration`]: the scalar function.
 pub fn encounter_duration_batch<T: Float>(
     miss: &[T],
     speed: &[T],
@@ -124,6 +148,10 @@ pub fn encounter_duration_batch<T: Float>(
 }
 
 /// Apply [`crate::mahalanobis_2d`] to encounters. Units and domains are unchanged.
+/// # Usage
+///
+/// Use this for many encounters at once. Each lane has the bits of the scalar function.
+///
 /// # Errors
 /// Returns [`BatchError`] if `out.len() != e.len()`, before writing any output.
 /// # Examples
@@ -134,6 +162,10 @@ pub fn encounter_duration_batch<T: Float>(
 /// mahalanobis_2d_batch(&[e], &mut out).unwrap();
 /// assert_eq!(out, [Ok(5.0)]);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::mahalanobis_2d`]: the scalar function.
 pub fn mahalanobis_2d_batch<T: Float>(
     e: &[Encounter<T>],
     out: &mut [Result<T, Error>],
