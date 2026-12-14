@@ -47,7 +47,7 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_conjunction::batch_kernel()));
 /// ```
 ///
 /// # See also
