@@ -14,6 +14,9 @@ use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $make         = $Config{make} || 'make';
 my @dirs         = File::Spec->path();
 my ($executable) = grep { -f $_ && -x $_ }
@@ -55,7 +58,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
     );
 }
 my @archives = glob 'Math-RiceMath-Conjunction-*.tar.gz';
-is( scalar @archives, 1, 'make dist creates one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Conjunction-v0.1.1.tar.gz'], 'release tarball name' );
 chdir $original or croak "Cannot restore working directory: $!";
 done_testing;
 1;

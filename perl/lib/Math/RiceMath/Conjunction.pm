@@ -3,9 +3,90 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Symbol qw(qualify_to_ref);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::Conjunction::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+# Discovery is separate from loading so an absent native library does not prevent import.
+sub _library_names {
+    my ($platform) = @_;
+    return qw(ricemath_conjunction_capi.dll libricemath_conjunction_capi.dll)
+        if $platform eq 'MSWin32';
+    return ('libricemath_conjunction_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_conjunction_capi.so');
+}
+
+sub _find_library {
+    my ( $names, @dirs ) = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || !length $dir || ref $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_library {
+    my $path = eval {
+        require Alien::RiceMath;
+        my @paths = Alien::RiceMath->dynamic_libs;
+        my ($found) = grep { defined $_ && !ref $_ && -f $_ } @paths;
+        $found;
+    };
+    return $path;
+}
+
+sub _check_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_conjunction_capi' );
+    };
+    return $path if defined $path && -f $path;
+    return;
+}
+
+sub _library_path {
+    my @names = _library_names($^O);
+    my $root = File::Spec->rel2abs(__FILE__);
+    $root = dirname($root) for 1 .. 5;
+    my $default = File::Spec->catfile( $root, 'target', 'release', $names[0] );
+    my $override = $ENV{RICEMATH_CONJUNCTION_LIB};
+    if ( defined $override && length $override ) {
+        return $override if -f $override;
+        return _library_missing( $override, $default, @names );
+    }
+    my $alien = _alien_library();
+    return $alien if defined $alien;
+    my $share = _find_library( \@names,
+        map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Conjunction' ) }
+            grep { !ref $_ } @INC );
+    return $share if defined $share;
+    my $checked = _check_library();
+    return $checked if defined $checked;
+    my $variable = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @dirs = split $separator, $ENV{$variable} // q{};
+    my $system = _find_library( \@names, @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
+    return $system if defined $system;
+    my $repo = _find_library( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
+    return $repo if defined $repo;
+    return _library_missing( $override, $default, @names );
+}
+
+sub _library_missing {
+    my ( $override, $default, @names ) = @_;
+    Math::RiceMath::Conjunction::Error::LibraryNotFound->throw(
+        message => 'Library not found: RICEMATH_CONJUNCTION_LIB='
+            . ( $override // '(unset)' )
+            . '; filenames=' . join( q{,}, @names )
+            . "; default=$default; get prebuilt C archives from "
+            . 'https://github.com/ricemath/ricemath-conjunction/releases' );
+}
+
 my @functions = (
     [ principal_2d             => 'rm_conjunction_principal_2d', [qw(sxx sxy syy)], 'Principal' ],
     [ mahalanobis_2d           => 'rm_conjunction_mahalanobis_2d',           [qw(e)] ],
@@ -136,7 +217,14 @@ C<encounter_plane(s1, s2, c1, c2) / encounter_plane_f32(s1, s2, c1, c2)>: Return
 =head1 ERRORS
 
 Calls throw L<Math::RiceMath::Conjunction::Error> subclasses with caller-owned C details.
-LibraryNotFound names both search paths. Set RICEMATH_CONJUNCTION_LIB to select a library.
+Set C<RICEMATH_CONJUNCTION_LIB> to select a native library. A missing explicit path
+throws C<LibraryNotFound> immediately. Otherwise the loader checks optional
+C<Alien::RiceMath>, installed C<auto/share/dist/Math-RiceMath-Conjunction> folders,
+optional C<FFI::CheckLib>, the platform library path, standard library folders,
+and the repository release folder, in that order. Optional helpers are not required.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Get prebuilt C archives from
+L<https://github.com/ricemath/ricemath-conjunction/releases>.
 
 =head1 LICENSE
 

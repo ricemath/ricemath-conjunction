@@ -2,8 +2,14 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use File::Spec;
+use FindBin qw($Bin);
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
+
+plan skip_all => 'repository fixture results required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
 
 my @names = qw(closest_approach encounter_frame rtn_frame cov_rtn_to_inertial
     cov_inertial_to_rtn encounter_plane principal_2d mahalanobis_2d pc_small_radius
@@ -155,7 +161,7 @@ sub check_module_errors {
     return;
 }
 check_module_errors();
-open my $pod_fh, '<', 'perl/lib/Math/RiceMath/Conjunction.pm' or croak "Cannot open POD: $!";
+open my $pod_fh, '<', File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'Conjunction.pm' ) or croak "Cannot open POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
 $pod =~ s/\A.*?__END__//xms;
