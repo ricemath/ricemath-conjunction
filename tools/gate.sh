@@ -473,8 +473,15 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
     pyrmathconjunction-0.1.1-cp311-abi3-*.whl) ;;
     *) fail "the wheel is not an abi3 (cp311) wheel: $WHEEL" ;;
   esac
-  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathconjunction/_native_pyo3\.abi3\.so' \
-    || fail "the wheel has no pyrmathconjunction/_native_pyo3 module"
+  # Inspect the directory directly: an early-closing grep can break the writer under pipefail.
+  python3 -I - "$WHEEL" <<'PY'
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as wheel:
+    if "pyrmathconjunction/_native_pyo3.abi3.so" not in wheel.namelist():
+        raise SystemExit("the wheel has no pyrmathconjunction/_native_pyo3 module")
+PY
   # A fresh virtual environment each run: nothing of an earlier install stays.
   find target/wheel-venv -delete 2>/dev/null || true
   python3 -m venv --system-site-packages target/wheel-venv
