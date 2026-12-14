@@ -17,3 +17,5 @@ Writable-cache gate has passed Go lint and reached Go race tests and benchmarks.
 The gate next failed at the existing Go git-archive check. Investigating the launcher-provided git shim versus /usr/bin/git; the failure is outside the Perl implementation.
 Confirmed the git shim returns a different archive stream from /usr/bin/git. Rerunning the unchanged gate with /usr/bin first on PATH and the writable cache. Final focused tests remain green.
 Gate rerun is using the system git binary and writable caches. No code changes since the final focused Perl pass; awaiting the complete repository validation result.
+System git fixed the standalone Go check. Gate reached WebAssembly packaging, where npm tried writing its read-only default cache; adding a writable npm_config_cache environment value for the next run.
+Ran every Perl test with the Rust-generated WebAssembly replay stream and built C library while the full gate reruns. Cache workarounds are command environment values only.
