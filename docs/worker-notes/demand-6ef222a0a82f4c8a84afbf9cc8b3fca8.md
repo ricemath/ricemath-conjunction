@@ -26,3 +26,5 @@ Python binding tests passed; the full gate is building and installing its wheel 
 Full gate passed Python wheel checks and all Perl static checks, then entered the Perl test and standalone tarball stages.
 Full gate passed the Perl suite and new outside-checkout CPAN tarball test, then passed MATLAB checks and reached Excel validation.
 Full gate passed Excel checks and XLL compilation/lint. The Windows UDF harness under Wine is the remaining active check.
+Wine harness is still running without a failure diagnostic. All earlier full-gate stages, including the new standalone CPAN check, passed.
+COMPLETE: full tools/gate.sh exited 0 with final line GATE GREEN, using system git plus writable XDG/npm caches. All Perl tests (9,095 checks), strict metadata checks, standalone tarball live FFI, and bare-install skip behavior passed. No publish or git write was performed.
