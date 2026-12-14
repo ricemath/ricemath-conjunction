@@ -361,6 +361,7 @@ test('CI runs setup, prerequisites and the gate on pushes and pull requests', ()
 // Given each gate requirement, when setup runs, then its provider must be present.
 const providers = {
   'c++': 'build-essential', cargo: 'toolchain', cc: 'build-essential',
+  make: 'build-essential', rustc: 'toolchain',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'g++': 'build-essential',
   gcc: 'build-essential', go: 'actions/setup-go', gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
   goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
@@ -380,7 +381,7 @@ const modules = {
 };
 // These programs are supplied by ubuntu-24.04. They need no extra installer.
 const imageTools = ['bash', 'awk', 'basename', 'cmp', 'cp', 'diff', 'dirname', 'find',
-  'perl', 'prove', 'podchecker', 'python3', 'rustup', 'git', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
+  'perl', 'prove', 'podchecker', 'python3', 'rustup', 'git', 'gzip', 'sh', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
 
 function repositoryLocks() {
   const result = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
@@ -438,7 +439,7 @@ test('new gate tool must have a provider or belong to the image', () => {
   const required = gate.match(/for tool in ([\s\S]+?); do\n  require_tool/)[1]
     .replaceAll('\\', '').split(/\s+/).filter(Boolean);
   required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
-  required.push('maturin', 'podchecker');
+  required.push('maturin', 'podchecker', 'make', 'rustc');
   for (const tool of required) assert.ok(tool in providers || imageTools.includes(tool), tool);
   for (const target of gate.match(/TARGETS=\(([^)]+)\)/)[1].split(/\s+/)) {
     assert.ok(targets.includes(target), `uncovered Rust target ${target}`);
@@ -513,3 +514,12 @@ for (const member of ['pyrmathconjunction/other.so', 'pyrmathconjunction/_native
   });
 }
 
+
+test('apt installs use the runner packages without recommendations', () => {
+  // Given runner packages, when setup installs them, then it omits recommendations.
+  const result = runSetup(readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'));
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /sudo\napt-get update\n/);
+  assert.match(result.stdout, /sudo\napt-get install -y --no-install-recommends /);
+});
