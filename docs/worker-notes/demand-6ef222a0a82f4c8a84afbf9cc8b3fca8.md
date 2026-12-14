@@ -24,3 +24,4 @@ All seven Perl test files pass with live FFI and generated replay data. The fina
 Full gate has passed WebAssembly packaging and reached Python binding checks. The complete Perl suite passed 9,095 checks in five seconds.
 Python binding tests passed; the full gate is building and installing its wheel before replaying the native results. Implementation and focused Perl validation remain complete.
 Full gate passed Python wheel checks and all Perl static checks, then entered the Perl test and standalone tarball stages.
+Full gate passed the Perl suite and new outside-checkout CPAN tarball test, then passed MATLAB checks and reached Excel validation.
