@@ -26,11 +26,13 @@ fn same_bits<A: Copy, B: Copy>(a: &A) -> B {
 }
 
 /// Bit `j` of the result is set when lane `j` of the 64-bit mask is set.
+#[target_feature(enable = "neon")]
 fn bits64(m: uint64x2_t) -> u32 {
     u32::from(vgetq_lane_u64::<0>(m) != 0) | (u32::from(vgetq_lane_u64::<1>(m) != 0) << 1)
 }
 
 /// Bit `j` of the result is set when lane `j` of the 32-bit mask is set.
+#[target_feature(enable = "neon")]
 fn bits32(m: uint32x4_t) -> u32 {
     u32::from(vgetq_lane_u32::<0>(m) != 0)
         | (u32::from(vgetq_lane_u32::<1>(m) != 0) << 1)
@@ -46,10 +48,12 @@ macro_rules! kernels {
         mod $m {
             use super::*;
 
+            #[target_feature(enable = "neon")]
             fn load(a: &[$t; $w]) -> $v {
                 // SAFETY: `a` holds exactly one full vector; the load is unaligned.
                 unsafe { $ld(a.as_ptr()) }
             }
+            #[target_feature(enable = "neon")]
             fn finish(r: $v, valid: $u) -> ([$t; $w], u32) {
                 let fin = $lt($abs(r), $dup(<$t>::INFINITY));
                 let mut out = [0.0; $w];
@@ -58,10 +62,12 @@ macro_rules! kernels {
                 (out, $bits($and(valid, fin)))
             }
             /// Lanes that are finite and greater than 0.
+            #[target_feature(enable = "neon")]
             fn positive(x: $v) -> $u {
                 $and($gt(x, $dup(0.0)), $lt(x, $dup(<$t>::INFINITY)))
             }
 
+            #[target_feature(enable = "neon")]
             pub(super) fn apsis(i: [[$t; $w]; 4]) -> ([$t; $w], u32) {
                 let [a1, e1, a2, e2] = i.map(|x| load(&x));
                 let (zero, one, two) = ($dup(0.0), $dup(1.0), $dup(2.0));
@@ -77,6 +83,7 @@ macro_rules! kernels {
                 finish($bsl(inner1, g1, $bsl(inner2, g2, g3)), valid)
             }
 
+            #[target_feature(enable = "neon")]
             pub(super) fn duration(i: [[$t; $w]; 3]) -> ([$t; $w], u32) {
                 let [miss, speed, d] = i.map(|x| load(&x));
                 let zero = $dup(0.0);
@@ -91,15 +98,75 @@ macro_rules! kernels {
 }
 
 kernels!(
-    f64x2, f64, float64x2_t, uint64x2_t, 2, vld1q_f64, vst1q_f64, vdupq_n_f64, vaddq_f64,
-    vsubq_f64, vmulq_f64, vdivq_f64, vsqrtq_f64, vmaxq_f64, vminq_f64, vcgeq_f64, vcgtq_f64,
-    vcleq_f64, vcltq_f64, vandq_u64, vabsq_f64, vnegq_f64, vbslq_f64, bits64
+    f64x2,
+    f64,
+    float64x2_t,
+    uint64x2_t,
+    2,
+    vld1q_f64,
+    vst1q_f64,
+    vdupq_n_f64,
+    vaddq_f64,
+    vsubq_f64,
+    vmulq_f64,
+    vdivq_f64,
+    vsqrtq_f64,
+    vmaxq_f64,
+    vminq_f64,
+    vcgeq_f64,
+    vcgtq_f64,
+    vcleq_f64,
+    vcltq_f64,
+    vandq_u64,
+    vabsq_f64,
+    vnegq_f64,
+    vbslq_f64,
+    bits64
 );
 kernels!(
-    f32x4, f32, float32x4_t, uint32x4_t, 4, vld1q_f32, vst1q_f32, vdupq_n_f32, vaddq_f32,
-    vsubq_f32, vmulq_f32, vdivq_f32, vsqrtq_f32, vmaxq_f32, vminq_f32, vcgeq_f32, vcgtq_f32,
-    vcleq_f32, vcltq_f32, vandq_u32, vabsq_f32, vnegq_f32, vbslq_f32, bits32
+    f32x4,
+    f32,
+    float32x4_t,
+    uint32x4_t,
+    4,
+    vld1q_f32,
+    vst1q_f32,
+    vdupq_n_f32,
+    vaddq_f32,
+    vsubq_f32,
+    vmulq_f32,
+    vdivq_f32,
+    vsqrtq_f32,
+    vmaxq_f32,
+    vminq_f32,
+    vcgeq_f32,
+    vcgtq_f32,
+    vcleq_f32,
+    vcltq_f32,
+    vandq_u32,
+    vabsq_f32,
+    vnegq_f32,
+    vbslq_f32,
+    bits32
 );
+
+// The wrappers below turn the NEON kernels into plain function pointers.
+fn apsis_f64(i: [[f64; 2]; 4]) -> ([f64; 2], u32) {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { f64x2::apsis(i) }
+}
+fn apsis_f32(i: [[f32; 4]; 4]) -> ([f32; 4], u32) {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { f32x4::apsis(i) }
+}
+fn duration_f64(i: [[f64; 2]; 3]) -> ([f64; 2], u32) {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { f64x2::duration(i) }
+}
+fn duration_f32(i: [[f32; 4]; 3]) -> ([f32; 4], u32) {
+    // SAFETY: NEON is part of every ARM64 processor.
+    unsafe { f32x4::duration(i) }
+}
 
 /// A vector kernel: lanes in, lanes out and a bit mask of the lanes it computed.
 type Vector<U, const W: usize, const K: usize> = fn([[U; W]; K]) -> ([U; W], u32);
@@ -143,8 +210,8 @@ fn drive<T: Float, U: Copy, const W: usize, const K: usize>(
 pub(crate) fn apsis<T: Float>(ins: [&[T]; 4], out: &mut [Result<T, Error>]) -> bool {
     let scalar = |[a, b, c, d]: [T; 4]| crate::apsis_gap(a, b, c, d);
     match size_of::<T>() {
-        8 => drive::<T, f64, 2, 4>(ins, out, f64x2::apsis, scalar),
-        4 => drive::<T, f32, 4, 4>(ins, out, f32x4::apsis, scalar),
+        8 => drive::<T, f64, 2, 4>(ins, out, apsis_f64, scalar),
+        4 => drive::<T, f32, 4, 4>(ins, out, apsis_f32, scalar),
         _ => return false,
     }
     true
@@ -154,8 +221,8 @@ pub(crate) fn apsis<T: Float>(ins: [&[T]; 4], out: &mut [Result<T, Error>]) -> b
 pub(crate) fn duration<T: Float>(ins: [&[T]; 3], out: &mut [Result<T, Error>]) -> bool {
     let scalar = |[a, b, c]: [T; 3]| crate::encounter_duration(a, b, c);
     match size_of::<T>() {
-        8 => drive::<T, f64, 2, 3>(ins, out, f64x2::duration, scalar),
-        4 => drive::<T, f32, 4, 3>(ins, out, f32x4::duration, scalar),
+        8 => drive::<T, f64, 2, 3>(ins, out, duration_f64, scalar),
+        4 => drive::<T, f32, 4, 3>(ins, out, duration_f32, scalar),
         _ => return false,
     }
     true
