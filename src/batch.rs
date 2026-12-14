@@ -4,7 +4,7 @@
 
 mod kernel;
 
-use crate::{Encounter, Error, Float};
+use crate::{Error, Float};
 use core::fmt;
 
 /// A slice length differs from the first input length. No output was written.
@@ -142,33 +142,5 @@ pub fn encounter_duration_batch<T: Float>(
         out,
         |(a, b, c)| crate::encounter_duration(a, b, c),
     );
-    Ok(())
-}
-
-/// Apply [`crate::mahalanobis_2d`] to encounters. Units and domains are unchanged.
-/// # Usage
-///
-/// Use this for many encounters at once. Each lane has the bits of the scalar function.
-///
-/// # Errors
-/// Returns [`BatchError`] if `out.len() != e.len()`, before writing any output.
-/// # Examples
-/// ```
-/// use ricemath_conjunction::{Encounter, mahalanobis_2d_batch};
-/// let e = Encounter { xm: 3.0_f64, zm: 4.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
-/// let mut out = [Ok(0.0)];
-/// mahalanobis_2d_batch(&[e], &mut out).unwrap();
-/// assert_eq!(out, [Ok(5.0)]);
-/// ```
-///
-/// # See also
-///
-/// - [`crate::mahalanobis_2d`]: the scalar function.
-pub fn mahalanobis_2d_batch<T: Float>(
-    e: &[Encounter<T>],
-    out: &mut [Result<T, Error>],
-) -> Result<(), BatchError> {
-    lengths(e.len(), &[("out", out.len())])?;
-    kernel::apply(e.iter().copied(), out, crate::mahalanobis_2d);
     Ok(())
 }

@@ -1292,7 +1292,7 @@ Use the archive only if the check says OK.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, mahalanobis_2d_batch, batch_kernel
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 ## Release notes
 

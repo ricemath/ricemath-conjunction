@@ -2,8 +2,8 @@
 mod common;
 
 use ricemath_conjunction::{
-    BatchError, Encounter, Error, Float, apsis_gap, apsis_gap_batch, batch_kernel,
-    encounter_duration, encounter_duration_batch, mahalanobis_2d, mahalanobis_2d_batch,
+    Error, Float, apsis_gap, apsis_gap_batch, batch_kernel, encounter_duration,
+    encounter_duration_batch,
 };
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
@@ -35,17 +35,6 @@ fn replay<T: Float + core::str::FromStr>() {
                         encounter_duration_batch(&vec![a; n], &vec![b; n], &vec![c; n], &mut out)
                             .unwrap();
                         encounter_duration(a, b, c)
-                    }
-                    ("mahalanobis_2d", &[xm, zm, sxx, sxz, szz]) => {
-                        let e = Encounter {
-                            xm,
-                            zm,
-                            sxx,
-                            sxz,
-                            szz,
-                        };
-                        mahalanobis_2d_batch(&vec![e; n], &mut out).unwrap();
-                        mahalanobis_2d(e)
                     }
                     _ => {
                         return Err(Error::NoValue {
@@ -87,18 +76,6 @@ fn isolated<T: Float>() {
             encounter_duration_batch(&a, &c, &c, &mut out).unwrap();
             for (&x, &y) in a.iter().zip(&out) {
                 same(y, encounter_duration(x, T::TWO, T::TWO));
-            }
-            let (one, zero) = (T::ONE, T::ZERO);
-            let e = a.map(|sxx| Encounter {
-                xm: one,
-                zm: zero,
-                sxx,
-                sxz: zero,
-                szz: one,
-            });
-            mahalanobis_2d_batch(&e, &mut out).unwrap();
-            for (&x, &y) in e.iter().zip(&out) {
-                same(y, mahalanobis_2d(x));
             }
         }
     }
@@ -142,21 +119,6 @@ fn lengths<T: Float>() {
             );
             assert!(out.iter().all(|x| *x == sentinel));
         }
-        let e = Encounter {
-            xm: T::ONE,
-            zm: T::ZERO,
-            sxx: T::ONE,
-            sxz: T::ZERO,
-            szz: T::ONE,
-        };
-        let mut out = vec![sentinel; n];
-        let want = BatchError {
-            argument: "out",
-            expected: 2,
-            actual: n,
-        };
-        assert_eq!(mahalanobis_2d_batch(&[e; 2], &mut out), Err(want));
-        assert!(out.iter().all(|x| *x == sentinel));
     }
 }
 

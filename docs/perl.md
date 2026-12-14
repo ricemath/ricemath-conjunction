@@ -1060,7 +1060,7 @@ The Perl module calls the C library, and the C library calls the Rust code. Perl
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, mahalanobis_2d_batch, batch_kernel
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 ## Release notes
 

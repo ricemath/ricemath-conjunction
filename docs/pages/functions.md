@@ -284,18 +284,6 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
 
-### mahalanobis_2d_batch
-
-**In plain words:** Miss distance in standard deviations for many encounters in one call.
-
-**Inputs:** A slice of encounters, of the length of `out`. `out` gets one result for each lane.
-
-**Result:** Each lane holds the result or error of `mahalanobis_2d`, with the same bits.
-
-**It fails when:** a slice length differs (`BatchError`, nothing is written).
-
-**Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
-
 ### batch_kernel
 
 **In plain words:** The name of the batch kernel.

@@ -138,7 +138,6 @@ The list below is the index. Each name links to its section.
 - [`encounter_duration`](#encounter_duration): how long a pass stays inside a screening sphere.
 - [`apsis_gap_batch`](#apsis_gap_batch): `apsis_gap` for many lanes in one call.
 - [`encounter_duration_batch`](#encounter_duration_batch): `encounter_duration` for many lanes in one call.
-- [`mahalanobis_2d_batch`](#mahalanobis_2d_batch): `mahalanobis_2d` for many lanes in one call.
 - [`batch_kernel`](#batch_kernel): the name of the batch kernel.
 
 ### `closest_approach`
@@ -913,22 +912,6 @@ time inside the sphere = 0.1400 s
 **Example:** See the Rust docs of `encounter_duration_batch`.
 
 **Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
-
-### `mahalanobis_2d_batch`
-
-**In plain words:** Miss distance in standard deviations for many encounters in one call.
-
-**Call:** `mahalanobis_2d_batch(e, out) -> Result<(), BatchError>`
-
-**Inputs:** a slice of encounters, of the length of `out`.
-
-**Result:** Each lane holds the result or error of `mahalanobis_2d`, with the same bits.
-
-**Errors:** `BatchError` if a slice length differs. Nothing is written.
-
-**Example:** See the Rust docs of `mahalanobis_2d_batch`.
-
-**Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
 
 ### `batch_kernel`
 
