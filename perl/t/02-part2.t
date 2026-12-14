@@ -2,8 +2,18 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use File::Spec;
+use FindBin                     qw($Bin);
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
+
+sub check_repository {
+    plan skip_all => 'repository fixture results required'
+        if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+        && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
+    return;
+}
+check_repository();
 
 # Given a missing override, When loading, Then both search places are named.
 {
@@ -104,7 +114,8 @@ while ( my $line = shift @lines ) {
     );
     $seen{$sub}{$input} = 1;
 }
-open my $pod_fh, '<', 'perl/lib/Math/RiceMath/Conjunction.pm' or croak "Cannot open POD: $!";
+open my $pod_fh, '<', File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'Conjunction.pm' )
+    or croak "Cannot open POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 $pod =~ s/\A.*?__END__//xms;
 close $pod_fh or croak "Cannot close POD: $!";
