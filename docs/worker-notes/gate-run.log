@@ -1797,3 +1797,26 @@ All checks passed!
     Checking ricemath-conjunction-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/capi)
     Checking pyo3 v0.30.1
     Checking pyrmathconjunction-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.50s
+
+== Python: package tests under pytest (ctypes over the C library, and the pyo3 errors)
+........................................................................ [ 39%]
+........................................................................ [ 78%]
+..........ss...........................                                  [100%]
+=============================== warnings summary ===============================
+tests/test_pyo3_api_parity.py: 46 warnings
+  /home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/python/tests/test_pyo3_api_parity.py:198: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    lambda _v: array.array("u", "ab"),
+
+tests/test_pyo3_api_parity.py::test_buffer_inputs_are_accepted_and_checked
+  /home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/python/tests/test_pyo3_api_parity.py:202: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    wrong = array.array("u", "ab")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+181 passed, 2 skipped, 47 warnings in 15.46s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
