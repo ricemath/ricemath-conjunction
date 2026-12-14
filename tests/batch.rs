@@ -109,14 +109,13 @@ fn invalid_lane_does_not_affect_neighbors() {
     isolated::<f32>();
 }
 
-#[test]
-fn length_errors_write_nothing() {
+fn lengths<T: Float>() {
     let sentinel = Err(Error::NoValue {
         reason: "untouched",
     });
     for n in [0, 1, 3] {
-        let wrong = vec![1.0_f64; n];
-        let right = [1.0; 2];
+        let wrong = vec![T::ONE; n];
+        let right = [T::ONE; 2];
         for position in 0..5 {
             let mut out = vec![sentinel; if position == 4 { n } else { 2 }];
             let inputs = core::array::from_fn::<_, 4, _>(|i| {
@@ -131,7 +130,9 @@ fn length_errors_write_nothing() {
             assert_eq!(
                 error,
                 BatchError {
-                    argument: if position == 4 {
+                    argument: if position == 0 {
+                        "e1"
+                    } else if position == 4 {
                         "out"
                     } else {
                         ["a1", "e1", "a2", "e2"].get(position).unwrap()
@@ -155,11 +156,11 @@ fn length_errors_write_nothing() {
             assert!(out.iter().all(|x| *x == sentinel));
         }
         let e = Encounter {
-            xm: 1.0,
-            zm: 0.0,
-            sxx: 1.0,
-            sxz: 0.0,
-            szz: 1.0,
+            xm: T::ONE,
+            zm: T::ZERO,
+            sxx: T::ONE,
+            sxz: T::ZERO,
+            szz: T::ONE,
         };
         let mut out = vec![sentinel; n];
         assert_eq!(
@@ -172,4 +173,10 @@ fn length_errors_write_nothing() {
         );
         assert!(out.iter().all(|x| *x == sentinel));
     }
+}
+
+#[test]
+fn length_errors_write_nothing() {
+    lengths::<f64>();
+    lengths::<f32>();
 }
