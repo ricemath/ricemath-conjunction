@@ -19,7 +19,7 @@ func goFile(t *testing.T, name string) string {
 func TestPackageReadmeSections(t *testing.T) {
 	readme := goFile(t, "README.md")
 	last := -1
-	for _, heading := range []string{"# conjunction\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n"} {
+	for _, heading := range []string{"# conjunction, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n"} {
 		at := strings.Index(readme, heading)
 		if at < 0 || at <= last {
 			t.Errorf("README.md: heading %q missing or out of order", strings.TrimSpace(heading))
@@ -62,8 +62,8 @@ func firstExample(t *testing.T) (code string, output []string) {
 func TestPackageReadmeExample(t *testing.T) {
 	readme := goFile(t, "README.md")
 	code, want := firstExample(t)
-	_, rest, ok := strings.Cut(readme, "```go\n")
-	block, _, end := strings.Cut(rest, "```\n")
+	_, rest, ok := strings.Cut(readme, "```go\npackage main")
+	block, _, end := strings.Cut("package main"+rest, "```\n")
 	if !ok || !end {
 		t.Fatal("README.md: missing go block")
 	}
@@ -106,7 +106,7 @@ func TestPackageLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
