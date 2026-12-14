@@ -5,6 +5,7 @@ use Test2::V0;
 use Carp qw(croak);
 use Config;
 use CPAN::Meta;
+use Archive::Tar;
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
@@ -60,8 +61,11 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
 }
 
 # Given generated metadata, When parsed strictly, Then CPAN metadata v2 is valid.
-my $meta = CPAN::Meta->load_file( 'META.json', { lazy_validation => 0 } );
-my $data = $meta->as_struct;
+my $archive = 'Math-RiceMath-Conjunction-v0.1.1.tar.gz';
+my $tar     = Archive::Tar->new( $archive, 1 );
+my $json    = $tar->get_content('Math-RiceMath-Conjunction-v0.1.1/META.json');
+my $meta    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } );
+my $data    = $meta->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
 is( $data->{license},              [qw(mit apache_2_0)],                  'dual licence' );

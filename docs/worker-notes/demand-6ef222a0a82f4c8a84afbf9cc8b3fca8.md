@@ -5,3 +5,4 @@ Run focused Perl checks and the configured gate; record results and limitations 
 Found the loader in FFI.pm and checkout dependencies in all replay tests; will route discovery through the public module and skip fixture-only checks outside a checkout.
 The new smoke test failed on the old version and absent discovery helper, then passed after implementation. Added metadata, licences, standalone skips, and the outside-checkout gate check; next expand discovery tests and lint.
 Discovery precedence smoke tests pass. Perl lint exposed the existing part-2 test's main complexity limit after adding standalone detection; extracting that check preserves the limit without an exception. Full gate is running.
+Focused distribution testing found MakeMaker puts META.json in the tarball rather than the staging root. Changed the metadata test to validate the shipped archive member with core Archive::Tar and CPAN::Meta.
