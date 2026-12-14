@@ -1,24 +1,109 @@
 //! Executable README and guide examples, with checks that the published blocks match.
 
-#[test]
-fn readme_quick_start_block_1() {
-    use ricemath_conjunction::{Encounter, pc_foster};
-    let encounter = Encounter {
-        xm: 3.0_f64,
-        zm: 0.0,
-        sxx: 4.0,
-        sxz: 0.0,
-        szz: 1.0,
-    };
-    let pc = pc_foster(encounter, 0.01);
-    assert!(matches!(pc, Ok(value) if value > 0.0 && value < 1.0));
+use core::cell::RefCell;
+use core::fmt::Write as _;
+
+thread_local! {
+    static OUT: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
-// Given the crate-root exports, when reading the README, then every function has an index row.
-#[test]
-fn readme_indexes_every_root_function() {
+/// Appends one printed line to the output of the running README example.
+fn emit(args: core::fmt::Arguments<'_>) {
+    OUT.with(|out| {
+        let mut out = out.borrow_mut();
+        // Writing to a `String` cannot fail.
+        let _ = out.write_fmt(args);
+        out.push('\n');
+    });
+}
+
+/// In the README example modules, `println!` collects the output so that a test can compare it.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        crate::emit(format_args!($($arg)*))
+    };
+}
+
+/// Returns the Rust programs (blocks with `fn main`) of README.md, each with the text block that follows it.
+fn readme_examples() -> Vec<(String, String)> {
     let readme = include_str!("../README.md");
-    assert!(readme.contains("## Find a function by its inputs and result"));
+    let mut found = Vec::new();
+    for tail in readme.split("```rust\n").skip(1) {
+        let (code, rest) = tail.split_once("```").unwrap_or((tail, ""));
+        if !code.contains("fn main") {
+            continue;
+        }
+        let output = rest
+            .trim_start()
+            .strip_prefix("```text\n")
+            .and_then(|text| text.split_once("```"))
+            .map_or("", |(text, _)| text);
+        found.push((code.to_string(), output.to_string()));
+    }
+    found
+}
+
+/// Returns the program text of the example module with this number.
+fn example_source(number: usize) -> String {
+    let source = include_str!("doc_examples.rs");
+    let start = format!("mod readme_example_{number:02} {{");
+    let (_, tail) = source.split_once(&start).unwrap_or_default();
+    let (_, tail) = tail.split_once("// BEGIN").unwrap_or_default();
+    let (program, _) = tail.split_once("// END").unwrap_or_default();
+    program.to_string()
+}
+
+// Given each Rust block of README.md, when the tests run, then the block equals a tested program and its printed result equals the text block after it.
+#[test]
+fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conjunction::Error> {
+    let runs: [fn() -> Result<(), ricemath_conjunction::Error>; 17] = [
+        readme_example_01::run,
+        || {
+            readme_example_02::run();
+            Ok(())
+        },
+        readme_example_03::run,
+        readme_example_04::run,
+        readme_example_05::run,
+        readme_example_06::run,
+        readme_example_07::run,
+        readme_example_08::run,
+        readme_example_09::run,
+        readme_example_10::run,
+        readme_example_11::run,
+        readme_example_12::run,
+        readme_example_13::run,
+        readme_example_14::run,
+        readme_example_15::run,
+        readme_example_16::run,
+        readme_example_17::run,
+    ];
+    let blocks = readme_examples();
+    assert_eq!(blocks.len(), 17, "README example count");
+    let normalize = |text: &str| text.split_whitespace().collect::<String>();
+    for (index, ((code, shown), run)) in blocks.iter().zip(runs).enumerate() {
+        let number = index + 1;
+        assert_eq!(
+            normalize(code),
+            normalize(&example_source(number)),
+            "README example {number} differs from its tested copy"
+        );
+        OUT.with(|out| out.borrow_mut().clear());
+        run()?;
+        let printed = OUT.with(|out| out.borrow().clone());
+        assert_eq!(
+            printed.trim_end(),
+            shown.trim_end(),
+            "output of example {number}"
+        );
+    }
+    Ok(())
+}
+
+// Given the crate-root exports, when reading the README, then every function has its own section and an index link.
+#[test]
+fn readme_has_a_section_for_every_root_function() {
+    let readme = include_str!("../README.md");
     for export in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let Some((declaration, _)) = export.split_once(';') else {
             continue;
@@ -28,8 +113,60 @@ fn readme_indexes_every_root_function() {
         };
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                let section = format!("\n### `{name}`\n");
+                assert!(readme.contains(&section), "no section {name}");
+                let link = format!("(#{name})");
+                assert!(readme.contains(&link), "no index link {name}");
             }
+        }
+    }
+}
+
+// Given each function section, when it is read, then it has the seven parts in order.
+#[test]
+fn readme_function_sections_have_all_parts() {
+    let readme = include_str!("../README.md");
+    let (_, functions) = readme.split_once("\n## Functions\n").unwrap_or_default();
+    let (functions, _) = functions.split_once("\n## Errors\n").unwrap_or_default();
+    let parts = [
+        "**In plain words:**",
+        "**Call:**",
+        "**Inputs:**",
+        "**Result:**",
+        "**Errors:**",
+        "**Example:**",
+        "**Method:**",
+    ];
+    let mut count = 0;
+    for section in functions.split("\n### `").skip(1) {
+        count += 1;
+        let mut from = 0;
+        for part in parts {
+            let Some(at) = section[from..].find(part) else {
+                panic!(
+                    "missing {part} in the section of {}",
+                    section.lines().next().unwrap_or_default()
+                );
+            };
+            from += at;
+        }
+    }
+    assert_eq!(count, 14, "function section count");
+}
+
+// Given the README, when its links are read, then each one is absolute in the repository or a `#` link to a heading of the page.
+#[test]
+fn readme_links_are_absolute_or_anchors() {
+    let readme = include_str!("../README.md");
+    let base = "https://github.com/ricemath/ricemath-conjunction/blob/main/";
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for tail in readme.split("](").skip(1) {
+        let target = tail.split(')').next().unwrap_or_default();
+        if let Some(path) = target.strip_prefix(base) {
+            let path = path.split('#').next().unwrap_or_default();
+            assert!(root.join(path).exists(), "link target missing: {target}");
+        } else if !target.starts_with("https://") {
+            assert!(target.starts_with('#'), "relative link: {target}");
         }
     }
 }
@@ -80,37 +217,6 @@ fn guide_blocks_match_executable_examples() -> Result<(), Box<dyn core::error::E
     Ok(())
 }
 
-// Given README task groups, when opening the index, then each has a page and a question mapping.
-#[test]
-fn readme_task_groups_have_indexed_guides() -> Result<(), Box<dyn core::error::Error>> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
-    let (_, questions) = index
-        .split_once("## Which function do I need?")
-        .ok_or("missing question map")?;
-    let readme = include_str!("../README.md");
-    let (_, groups) = readme
-        .split_once("## What you can calculate")
-        .ok_or("missing task groups")?;
-    let (groups, _) = groups
-        .split_once("\n## ")
-        .ok_or("missing heading after task groups")?;
-    for group in groups.lines().filter(|line| line.starts_with("- [")) {
-        let (_, tail) = group
-            .split_once("](docs/guide/")
-            .ok_or("missing task guide link")?;
-        let (page, _) = tail.split_once(')').ok_or("unclosed guide link")?;
-        assert!(
-            root.join("docs/guide").join(page).is_file(),
-            "missing {page}"
-        );
-        let link = format!("]({page})");
-        assert!(index.contains(&link), "unindexed {page}");
-        assert!(questions.contains(&link), "no question mapping for {page}");
-    }
-    Ok(())
-}
-
 // Given README and all guides, when resolving Markdown links, then every target stays in the repository and exists.
 #[test]
 fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
@@ -127,6 +233,9 @@ fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
         for tail in text.split("](").skip(1) {
             let (target, _) = tail.split_once(')').ok_or("unclosed Markdown link")?;
             let target = target.split('#').next().ok_or("missing link target")?;
+            if target.starts_with("https://") {
+                continue;
+            }
             let resolved = page
                 .parent()
                 .ok_or("missing page directory")?
@@ -302,4 +411,378 @@ fn orbit_screening_and_encounter_duration_block_1() -> Result<(), Box<dyn core::
         0.0_f64.to_bits()
     );
     Ok(())
+}
+
+mod readme_example_01 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_foster};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let pc = pc_foster(encounter, 10.0)?;
+        println!("Pc = {pc:.4e}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_02 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, pc_foster};
+
+    fn main() {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        match pc_foster(encounter, -1.0) {
+            Ok(pc) => println!("Pc = {pc:.4e}"),
+            Err(error) => println!("error: {error}"),
+        }
+    }
+    // END
+
+    pub(crate) fn run() {
+        main();
+    }
+}
+
+mod readme_example_03 {
+    // BEGIN
+    use ricemath_conjunction::{Error, State, closest_approach};
+
+    fn main() -> Result<(), Error> {
+        let s1 = State {
+            r: [7_000_000.0_f64, 0.0, 0.0],
+            v: [0.0, 7_500.0, 0.0],
+        };
+        let s2 = State {
+            r: [7_000_200.0, 3_000.0, 100.0],
+            v: [0.0, -7_500.0, 0.0],
+        };
+        let a = closest_approach(s1, s2)?;
+        println!(
+            "t = {:.3} s, miss = {:.3} m, speed = {:.1} m/s",
+            a.t, a.miss, a.speed
+        );
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_04 {
+    // BEGIN
+    use ricemath_conjunction::{Error, State, encounter_frame};
+
+    fn main() -> Result<(), Error> {
+        let s1 = State {
+            r: [7_000_000.0_f64, 0.0, 0.0],
+            v: [0.0, 7_500.0, 0.0],
+        };
+        let s2 = State {
+            r: [7_000_200.0, 3_000.0, 100.0],
+            v: [0.0, -7_500.0, 0.0],
+        };
+        let f = encounter_frame(s1, s2)?;
+        println!("x = {:.4?}", f.x);
+        println!("y = {:.4?}", f.y);
+        println!("z = {:.4?}", f.z);
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_05 {
+    // BEGIN
+    use ricemath_conjunction::{Cov3, Error, State, encounter_plane};
+
+    fn main() -> Result<(), Error> {
+        let s1 = State {
+            r: [7_000_000.0_f64, 0.0, 0.0],
+            v: [0.0, 7_500.0, 0.0],
+        };
+        let s2 = State {
+            r: [7_000_200.0, 3_000.0, 100.0],
+            v: [0.0, -7_500.0, 0.0],
+        };
+        let c1 = Cov3 {
+            xx: 2_500.0,
+            xy: 0.0,
+            xz: 0.0,
+            yy: 40_000.0,
+            yz: 0.0,
+            zz: 2_500.0,
+        };
+        let c2 = c1;
+        let e = encounter_plane(s1, s2, c1, c2)?;
+        println!("miss point: xm = {:.3} m, zm = {:.3} m", e.xm, e.zm);
+        println!(
+            "covariance: sxx = {:.1}, sxz = {:.1}, szz = {:.1} m^2",
+            e.sxx, e.sxz, e.szz
+        );
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_06 {
+    // BEGIN
+    use ricemath_conjunction::{Error, principal_2d};
+
+    fn main() -> Result<(), Error> {
+        let p = principal_2d(10_000.0_f64, 2_000.0, 6_000.0)?;
+        println!(
+            "major = {:.1}, minor = {:.1}, angle = {:.4} rad",
+            p.var_major, p.var_minor, p.angle
+        );
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_07 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, mahalanobis_2d};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let d = mahalanobis_2d(encounter)?;
+        println!("distance = {d:.4} standard deviations");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_08 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_small_radius};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let pc = pc_small_radius(encounter, 10.0)?;
+        println!("Pc = {pc:.4e}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_09 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_foster};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let pc = pc_foster(encounter, 10.0)?;
+        println!("Pc = {pc:.4e}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_10 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_chan};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let pc = pc_chan(encounter, 10.0)?;
+        println!("Pc = {pc:.4e}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_11 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_equal_area_square};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let pc = pc_equal_area_square(encounter, 10.0)?;
+        println!("Pc = {pc:.4e}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_12 {
+    // BEGIN
+    use ricemath_conjunction::{Encounter, Error, pc_max_small_radius};
+
+    fn main() -> Result<(), Error> {
+        let encounter = Encounter {
+            xm: 150.0_f64,
+            zm: 80.0,
+            sxx: 10_000.0,
+            sxz: 2_000.0,
+            szz: 6_000.0,
+        };
+        let m = pc_max_small_radius(encounter, 10.0)?;
+        println!("largest Pc = {:.4e} at k = {:.4}", m.pc, m.k);
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_13 {
+    // BEGIN
+    use ricemath_conjunction::{Error, normal_interval};
+
+    fn main() -> Result<(), Error> {
+        let p = normal_interval(-1.0_f64, 1.0)?;
+        println!("P(-1 <= Z <= 1) = {p:.6}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_14 {
+    // BEGIN
+    use ricemath_conjunction::{Error, normal_centred};
+
+    fn main() -> Result<(), Error> {
+        let p = normal_centred(0.5_f64, 1.5)?;
+        println!("P(-1 <= Z <= 2) = {p:.6}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_15 {
+    // BEGIN
+    use ricemath_conjunction::{Error, apsis_gap};
+
+    fn main() -> Result<(), Error> {
+        let gap = apsis_gap(7_000_000.0_f64, 0.001, 7_400_000.0, 0.01)?;
+        println!("gap = {gap:.1} m");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_16 {
+    // BEGIN
+    use ricemath_conjunction::{Error, encounter_duration};
+
+    fn main() -> Result<(), Error> {
+        let t = encounter_duration(200.0_f64, 14_000.0, 1_000.0)?;
+        println!("time inside the sphere = {t:.4} s");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_17 {
+    // BEGIN
+    use ricemath_conjunction::{Error, normal_interval};
+
+    fn main() -> Result<(), Error> {
+        let p = normal_interval(-1.0_f32, 1.0)?;
+        println!("P(-1 <= Z <= 1) = {p:.6}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
 }

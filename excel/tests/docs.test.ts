@@ -66,16 +66,11 @@ await test("document covers every id, required sections and owner steps", (): vo
       `missing ${match[1] ?? "id"}`,
     );
   }
-  for (const title of [
-    "Status",
-    "Functions",
-    "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
-  ]) {
+  for (const title of ["Install", "Quick start", "Functions", "Errors", "Technical notes"]) {
     assert.ok(document.includes(`## ${title}\n`), `missing section ${title}`);
+  }
+  for (const title of ["How it works", "Build and sideload", "Lint and tests"]) {
+    assert.ok(document.includes(`### ${title}\n`), `missing section ${title}`);
   }
   assert.match(document, /owner steps[\s\S]*not run by the gate/i);
   assert.ok(!document.includes("TO" + "DO"));
