@@ -7,24 +7,33 @@ use FindBin                     qw($Bin);
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
 
-plan skip_all => 'repository fixture results required'
-    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
-    && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
+sub check_repository {
+    plan skip_all => 'repository fixture results required'
+        if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+        && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
 
-sub check_missing_override {
+    sub check_missing_override {
 
-    # Given a missing override, When loading, Then both search places are named.
-    {
-        local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
-        my $error = dies { Math::RiceMath::Conjunction::FFI::library() };
-        isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
-        like( "$error", qr/\Q$ENV{RICEMATH_CONJUNCTION_LIB}\E/xms,          'override in message' );
-        like( "$error", qr{target/release/libricemath_conjunction_capi}xms, 'default in message' );
+        # Given a missing override, When loading, Then both search places are named.
+        {
+            local $ENV{RICEMATH_CONJUNCTION_LIB} = __FILE__ . '.missing';
+            my $error = dies { Math::RiceMath::Conjunction::FFI::library() };
+            isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
+            like( "$error", qr/\Q$ENV{RICEMATH_CONJUNCTION_LIB}\E/xms, 'override in message' );
+            like(
+                "$error",
+                qr{target/release/libricemath_conjunction_capi}xms,
+                'default in message'
+            );
+        }
+
+        return;
     }
+    check_missing_override();
 
     return;
 }
-check_missing_override();
+check_repository();
 
 # Given numeric validity bits, When constructing an error, Then only marked numbers survive.
 sub check_numeric_flags {
