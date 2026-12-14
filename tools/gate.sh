@@ -447,7 +447,7 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_conjunction.gpr -rules -from=ada/gnatcheck.rules
+  gnatcheck -q -P ada/ricemath_conjunction.gpr
 else
   echo "SKIPPED: gnatcheck"
 fi

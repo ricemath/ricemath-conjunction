@@ -133,4 +133,4 @@ Each call in progress uses its own struct; no error state is stored between call
 
 ## Ada library
 
-An Ada row edits only `ada/` and its own files; `tools/gate.sh` already holds every Ada step. An error is a value, not an exception. Lint exception: add `pragma Warnings (Off, "text", Reason => "why")` or `pragma Annotate (GNATcheck, Exempt_On, "Rule", "why")` around the smallest item, with a reason. Never weaken `ada/gnatcheck.rules` or the switches of the project file. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
+An Ada row edits only `ada/` and its own files; `tools/gate.sh` already holds every Ada step. An error is a value, not an exception. Lint exception: add `pragma Warnings (Off, "text", Reason => "why")` or `pragma Annotate (GNATcheck, Exempt_On, "Rule", "why")` around the smallest item, with a reason. Never weaken the `Check` package or the switches of the project file. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
