@@ -14,3 +14,4 @@ Excluded: pc_foster uses adaptive integration, trigonometry and normal masses. p
 The sealed Float methods are scalar arithmetic infrastructure, not standalone conjunction workloads. VERSION is a constant. The new batch_kernel function reports the active scalar kernel.
 Commit validation: tests/batch.rs was written first and failed because the batch API did not exist. Its fixtures use routes O and X through tests/common, with bit and error equivalence as route P.
 The gate passed fixtures, specs and function docs, then failed because new root exports require edits to docs/pages/functions.md and nine language/readme pages outside the task scope. I will finish Rust validation and request the required documentation scope.
+The no_std batch test passes in 0.09 seconds. The final implementation and test files total 367 lines; full workspace and no_std regression suites are running before the owner question is saved.
