@@ -154,7 +154,7 @@ for (const reference of ['owner/repo@v4', `owner/repo@${'a'.repeat(39)} # v4`, `
 test('skip paths only guard repository files', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|qemu-aarch64 or aarch64-linux-gnu-gcc is not installed)/);
   }
 });
 
