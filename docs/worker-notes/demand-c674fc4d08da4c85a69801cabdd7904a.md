@@ -13,3 +13,4 @@ Excluded: pc_small_radius and pc_small_radius_scaled use exp. pc_orientation_bou
 Excluded: pc_foster uses adaptive integration, trigonometry and normal masses. pc_chan sums a series to convergence. pc_equal_area_square uses principal-axis angles and normal masses.
 The sealed Float methods are scalar arithmetic infrastructure, not standalone conjunction workloads. VERSION is a constant. The new batch_kernel function reports the active scalar kernel.
 Commit validation: tests/batch.rs was written first and failed because the batch API did not exist. Its fixtures use routes O and X through tests/common, with bit and error equivalence as route P.
+The gate passed fixtures, specs and function docs, then failed because new root exports require edits to docs/pages/functions.md and nine language/readme pages outside the task scope. I will finish Rust validation and request the required documentation scope.
