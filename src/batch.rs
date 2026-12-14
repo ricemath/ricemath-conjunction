@@ -45,22 +45,16 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
 }
 
 /// The active batch kernel: `"scalar"`.
-/// # Usage
-/// Use this to identify the selected lane kernel.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
 /// ```
-/// # See also
-/// [`apsis_gap_batch`].
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
 /// Apply [`crate::apsis_gap`] to corresponding lanes. Units and domains are unchanged.
-/// # Usage
-/// Each output holds the scalar value or its error. Empty slices are valid.
 /// # Errors
 /// Returns [`BatchError`] for the first length mismatch, before writing any output.
 /// # Examples
@@ -70,8 +64,6 @@ pub const fn batch_kernel() -> &'static str {
 /// apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(3.0)]);
 /// ```
-/// # See also
-/// [`crate::apsis_gap`].
 pub fn apsis_gap_batch<T: Float>(
     a1: &[T],
     e1: &[T],
@@ -101,8 +93,6 @@ pub fn apsis_gap_batch<T: Float>(
 }
 
 /// Apply [`crate::encounter_duration`] to corresponding lanes. Units and domains are unchanged.
-/// # Usage
-/// Each output holds the scalar value or its error. Empty slices are valid.
 /// # Errors
 /// Returns [`BatchError`] for the first length mismatch, before writing any output.
 /// # Examples
@@ -112,8 +102,6 @@ pub fn apsis_gap_batch<T: Float>(
 /// encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(2.0)]);
 /// ```
-/// # See also
-/// [`crate::encounter_duration`].
 pub fn encounter_duration_batch<T: Float>(
     miss: &[T],
     speed: &[T],
@@ -136,8 +124,6 @@ pub fn encounter_duration_batch<T: Float>(
 }
 
 /// Apply [`crate::mahalanobis_2d`] to encounters. Units and domains are unchanged.
-/// # Usage
-/// Each output holds the scalar value or its error. Empty slices are valid.
 /// # Errors
 /// Returns [`BatchError`] if `out.len() != e.len()`, before writing any output.
 /// # Examples
@@ -148,8 +134,6 @@ pub fn encounter_duration_batch<T: Float>(
 /// mahalanobis_2d_batch(&[e], &mut out).unwrap();
 /// assert_eq!(out, [Ok(5.0)]);
 /// ```
-/// # See also
-/// [`crate::mahalanobis_2d`].
 pub fn mahalanobis_2d_batch<T: Float>(
     e: &[Encounter<T>],
     out: &mut [Result<T, Error>],
