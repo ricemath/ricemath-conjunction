@@ -510,3 +510,420 @@ All checks passed!
    Compiling ricemath-conjunction v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work)
    Compiling ricemath-conjunction-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/capi)
    Compiling ricemath-conjunction-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.73s
+     Running unittests src/lib.rs (target/debug/build/ricemath-conjunction/c4f6364d7370057d/out/ricemath_conjunction-c4f6364d7370057d)
+
+running 36 tests
+test approach::tests::fallback_uses_the_smallest_part ... ok
+test error::tests::scalar_checks ... ok
+test approach::tests::zero_relative_velocity_has_no_value ... ok
+test alfano::tests::half_ratio_matches_inversion_series ... ok
+test error::tests::errors_display ... ok
+test float::tests::inverse_and_hyperbolic_functions_use_libm ... ok
+test error::tests::struct_checks ... ok
+test alfano::tests::binary_root_rounding ... ok
+test alfano::tests::binary_roots ... ok
+test foster::tests::break_points_underflowed_offsets_keep_negative_zero_first ... ok
+test foster::tests::break_points_zero_offset_preserves_positive_zero ... ok
+test foster::tests::break_points_off_centre ... ok
+test foster::tests::cached_chord_series_preserves_normal_mass_bits ... ok
+test chan::tests::lower_gamma_integer_shape_recurrence ... ok
+test alfano::tests::half_root_residual_rounding ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test foster::tests::break_points_centred_with_limit_arguments ... ok
+test foster::tests::rule_integrates_even_powers_exactly ... ok
+test float::tests::libm_functions_are_used ... ok
+test foster::tests::break_points_eighth_negative_offset_reaches_centre ... ok
+test foster::tests::integrand_exponent_is_zero_at_the_peak ... ok
+test foster::tests::cached_chord_series_stops_by_a_limit_relative_to_the_sum ... ok
+test foster::tests::rotated_frame_matches_principal_frame ... ok
+test gauss2::tests::encounter_functions_check_their_inputs ... ok
+test gauss2::tests::principal_rules ... ok
+test normal::tests::series_and_erfc_forms_join ... ok
+test normal::tests::input_rules ... ok
+test foster::tests::single_precision_rule_has_distinct_positive_nodes ... ok
+test vector::tests::arithmetic ... ok
+test vector::tests::norm_zero_and_infinity_preserve_bits ... ok
+test vector::tests::norm_nan_dominates_infinity_in_every_position ... ok
+test vector::tests::norm_scales ... ok
+test types::tests::types_are_plain_data ... ok
+test tests::version_is_set ... ok
+test foster::tests::piece_matches_fine_composite_rule ... ok
+test foster::tests::cached_chord_series_matches_normal_mass_on_a_dense_grid ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/alfano.rs (target/debug/build/ricemath-conjunction/f6d2b5d32041d74f/out/alfano-f6d2b5d32041d74f)
+
+running 8 tests
+test zero_miss_has_no_value ... ok
+test float_types_agree ... ok
+test doubled_radius ... ok
+test maximum_bounds_f64 ... ok
+test maximum_bounds_f32 ... ok
+test covariance_scaling ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/approach.rs (target/debug/build/ricemath-conjunction/5d824c24cf018210/out/approach-5d824c24cf018210)
+
+running 5 tests
+test minimum_f32_and_frame_rule ... ok
+test frame_is_orthonormal_and_holds_the_miss_vector ... ok
+test shift_and_swap_keep_the_approach ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/batch.rs (target/debug/build/ricemath-conjunction/468988d47a12b80c/out/batch-468988d47a12b80c)
+
+running 3 tests
+test length_errors_write_nothing ... ok
+test invalid_lane_does_not_affect_neighbors ... ok
+test fixture_bits_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/chan.rs (target/debug/build/ricemath-conjunction/cd4170f1c3facae8/out/chan-cd4170f1c3facae8)
+
+running 8 tests
+test zero_miss_closed_form ... ok
+test radius_and_miss_monotonicity ... ok
+test fixture_probabilities_in_range ... ok
+test rotation_invariance ... ok
+test invalid_radius_and_input_order ... ok
+test f32_agrees_with_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-conjunction/f92f6d75a315b3bc/out/doc_examples-f92f6d75a315b3bc)
+
+running 12 tests
+small-radius Pc=0.000008116311683958745; maximum=0.00000817509869269872, scale k=1.0606601717798214
+TCA=5 s, miss=3 m, speed=2 m/s
+frame=Frame { x: [0.0, 1.0, 0.0], y: [-1.0, 0.0, 0.0], z: [0.0, -0.0, 1.0] }; encounter (m, m²)=Encounter { xm: 3.0, zm: 0.0, sxx: 2.0, sxz: 0.0, szz: 2.0 }
+test maximum_small_radius_collision_probability_block_1 ... ok
+test closest_approach_and_encounter_plane_block_1 ... ok
+Pc: Foster=0.000008116241935265514, Chan=0.000008116324365173952, square=0.000008116238643072336
+test collision_probability_foster_chan_square_block_1 ... ok
+mass: bounds=0.682689492137086, centred=0.682689492137086, upper half=0.5
+radial gap=100000 m; time inside sphere=4 s
+axes (m², rad)=Principal2 { var_major: 4.0, var_minor: 1.0, angle: 0.0 }; Mahalanobis distance=1.5
+test readme_has_a_section_for_every_root_function ... ok
+test normal_interval_probability_block_1 ... ok
+test orbit_screening_and_encounter_duration_block_1 ... ok
+test covariance_principal_axes_and_mahalanobis_distance_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_function_sections_have_all_parts ... ok
+test readme_examples_run_and_print_the_shown_result ... ok
+test readme_links_are_absolute_or_anchors ... ok
+test guide_blocks_match_executable_examples ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ellipsoid.rs (target/debug/build/ricemath-conjunction/03693d0d49beea31/out/ellipsoid-03693d0d49beea31)
+
+running 2 tests
+test equal_axes_and_float_agreement ... ok
+test replay_oracles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/encounter.rs (target/debug/build/ricemath-conjunction/eb15572660ba6b9b/out/encounter-eb15572660ba6b9b)
+
+running 8 tests
+test bad_covariance_and_zero_velocity ... ok
+test isotropic_sum_is_twice_the_scalar ... ok
+test rotation_about_z_keeps_the_plane ... ok
+test swap_of_covariances_keeps_the_bits ... ok
+test f32_agrees_with_f64 ... ok
+test combined_plane_is_positive_semidefinite ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/encounter_rtn.rs (target/debug/build/ricemath-conjunction/5862a015d7a2f7f8/out/encounter_rtn-5862a015d7a2f7f8)
+
+running 6 tests
+test edge_cases_f64 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test edge_cases_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-conjunction/6946b215d6aa96d3/out/fixtures-6946b215d6aa96d3)
+
+running 3 tests
+test the_hard_cases_have_rows ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-conjunction/358b90bd269da332/out/fn_docs-358b90bd269da332)
+
+running 2 tests
+test given_checker_when_self_test_then_missing_sections_are_rejected ... ok
+test given_crate_when_docs_checked_then_all_sections_exist ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/foster.rs (target/debug/build/ricemath-conjunction/52bb261663d48a2c/out/foster-52bb261663d48a2c)
+
+running 6 tests
+test small_disk_matches_density_limit ... ok
+test probability_decreases_with_miss_and_increases_with_radius ... ok
+test zero_miss_isotropic_closed_form ... ok
+test zero_radius_and_input_check_order ... ok
+test replay_f64_and_probability_bounds ... ok
+test replay_f32_and_agreement_with_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gauss2.rs (target/debug/build/ricemath-conjunction/3b1fc0bc2a1ddaee/out/gauss2-3b1fc0bc2a1ddaee)
+
+running 5 tests
+test scaling_rules ... ok
+test symmetry_and_f32 ... ok
+test eigenvalues_and_rotation ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_10_foster_normal.rs (target/debug/build/ricemath-conjunction/efe7eee85dc146d9/out/mutants_10_foster_normal-efe7eee85dc146d9)
+
+running 4 tests
+test quantile_quarter_is_odd_in_bits ... ok
+test square_mass_is_bit_even_in_the_miss ... ok
+test subnormal_diagonal_gives_zero_minor_variance ... ok
+test foster_is_even_in_the_chord_centre ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_chan_square.rs (target/debug/build/ricemath-conjunction/f68cb0c35fab3200/out/mutants_2_chan_square-f68cb0c35fab3200)
+
+running 11 tests
+test chan_gamma_switch_preserves_the_rounded_central_limit ... ok
+test chan_saturated_disk_rounds_to_one ... ok
+test upper_quantile_preserves_near_midpoint_thresholds ... ok
+test chan_small_probability_matches_rounded_fixture ... ok
+test contained_circular_shell_has_negative_zero_gap ... ok
+test normal_short_interval_does_not_stop_at_a_nearly_zero_coefficient ... ok
+test upper_quantile_quarter_tail_rounds_to_the_nearest_f32 ... ok
+test encounter_xz_minor_boundary_is_checked_for_both_objects ... ok
+test contained_eccentric_shell_gap_is_its_negative_width ... ok
+test chan_large_disks_agree_with_disk_quadrature ... ok
+test chan_iteration_cap_precedes_a_late_stop_boundary ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/mutants_3_alfano.rs (target/debug/build/ricemath-conjunction/0f00358731e7ae21/out/mutants_3_alfano-0f00358731e7ae21)
+
+running 23 tests
+test dilution_regressions::edges_f32 ... ok
+test dilution_regressions::scale_properties_f32 ... ok
+test dilution_regressions::scale_properties_f64 ... ok
+test dilution_regressions::edges_f64 ... ok
+test dilution_regressions::replay_f32 ... ok
+test dilution_regressions::tiny_thresholds ... ok
+test dilution_regressions::replay_f64 ... ok
+test epsilon_ratio_boundary ... ok
+test maximum_regressions::covariance_scaling ... ok
+test maximum_regressions::doubled_radius ... ok
+test maximum_regressions::maximum_bounds_f32 ... ok
+test maximum_regressions::float_types_agree ... ok
+test shape_regressions::isotropic_covariance_has_equal_bounds ... ok
+test shape_regressions::bounds_enclose_the_pc_and_maxima_order ... ok
+test maximum_regressions::maximum_bounds_f64 ... ok
+test maximum_regressions::zero_miss_has_no_value ... ok
+test near_maximum_preserves_branch_separation ... ok
+test shape_regressions::zero_miss_has_equal_bounds_and_no_maximum ... ok
+test underflowed_ratio_preserves_finite_endpoints ... ok
+test shape_regressions::replay_f64 ... ok
+test maximum_regressions::replay_f32 ... ok
+test maximum_regressions::replay_f64 ... ok
+test shape_regressions::replay_f32 ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_4_foster_normal.rs (target/debug/build/ricemath-conjunction/a0df23a0f24594f4/out/mutants_4_foster_normal-a0df23a0f24594f4)
+
+running 3 tests
+test zero_covariance_has_exact_zero_axes ... ok
+test quarter_tail_boundary_and_reflection ... ok
+test isotropic_disk_matches_closed_form_within_two_ulps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_foster_normal.rs (target/debug/build/ricemath-conjunction/5a4cd8e4de8fadd8/out/mutants_5_foster_normal-5a4cd8e4de8fadd8)
+
+running 3 tests
+test scaled_tangent_path_has_double_root_one ... ok
+test quantile_at_the_start_point_switch ... ok
+test tangent_path_with_diagonal_velocity_has_double_root_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_foster_normal.rs (target/debug/build/ricemath-conjunction/e13c4b6e9ae1b1e5/out/mutants_6_foster_normal-e13c4b6e9ae1b1e5)
+
+running 5 tests
+test centred_mass_is_even_in_the_centre ... ok
+test quantile_at_a_quarter_tail_has_the_fixture_bits ... ok
+test principal_axes_of_the_zero_matrix_are_zero ... ok
+test negative_chord_width_near_the_endpoint_is_an_error_in_f32 ... ok
+test mirrored_miss_gives_the_same_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_foster_normal.rs (target/debug/build/ricemath-conjunction/8e790572ef95ea2c/out/mutants_7_foster_normal-8e790572ef95ea2c)
+
+running 4 tests
+test upper_quantile_is_odd_about_one_half ... ok
+test asin_of_one_has_the_bits_of_the_padding ... ok
+test max_of_nan_and_zero_is_zero ... ok
+test minor_miss_on_the_disk_edge_gives_mirrored_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_9_foster_normal.rs (target/debug/build/ricemath-conjunction/2134c464d2f55935/out/mutants_9_foster_normal-2134c464d2f55935)
+
+running 2 tests
+test quantile_is_odd_near_the_tail_switch ... ok
+test rotated_covariance_point_mirror_is_stable ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normal.rs (target/debug/build/ricemath-conjunction/310cf154a04bc2ba/out/normal-310cf154a04bc2ba)
+
+running 5 tests
+test masses_add_up ... ok
+test centred_form_agrees ... ok
+test mirror_symmetry ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/pc_cross_checks.rs (target/debug/build/ricemath-conjunction/9225893f9202e91e/out/pc_cross_checks-9225893f9202e91e)
+
+running 60 tests
+test double_precision::nested_disks::aspect_10000_positive ... ok
+test double_precision::nested_disks::aspect_10000_zero ... ok
+test double_precision::nested_disks::aspect_100_negative ... ok
+test double_precision::inverse_tails ... ok
+test double_precision::frame_axes ... ok
+test double_precision::nested_disks::aspect_10000_negative ... ok
+test double_precision::maximum ... ok
+test double_precision::chan_and_foster ... ok
+test double_precision::nested_disks::aspect_100_positive ... ok
+test double_precision::nested_disks::aspect_100_zero ... ok
+test double_precision::nested_disks::aspect_10_negative ... ok
+test double_precision::nested_disks::aspect_10_positive ... ok
+test double_precision::nested_disks::aspect_10_zero ... ok
+test double_precision::nested_disks::aspect_1_negative ... ok
+test double_precision::nested_disks::aspect_1_positive ... ok
+test double_precision::nested_disks::aspect_1_zero ... ok
+test double_precision::square_bounds::aspect_10_negative ... ok
+test double_precision::square_bounds::aspect_10000_negative ... ok
+test double_precision::small_radius ... ok
+test double_precision::square_bounds::aspect_10000_zero ... ok
+test double_precision::square_bounds::aspect_100_negative ... ok
+test double_precision::square_bounds::aspect_100_positive ... ok
+test double_precision::square_bounds::aspect_100_zero ... ok
+test double_precision::square_bounds::aspect_10000_positive ... ok
+test double_precision::square_bounds::aspect_10_zero ... ok
+test double_precision::square_bounds::aspect_10_positive ... ok
+test double_precision::square_bounds::aspect_1_negative ... ok
+test double_precision::square_bounds::aspect_1_positive ... ok
+test double_precision::square_bounds::aspect_1_zero ... ok
+test double_precision::swapped_objects ... ok
+test single_precision::chan_and_foster ... ok
+test single_precision::frame_axes ... ok
+test single_precision::maximum ... ok
+test single_precision::inverse_tails ... ok
+test single_precision::nested_disks::aspect_10000_negative ... ok
+test single_precision::nested_disks::aspect_10000_positive ... ok
+test single_precision::nested_disks::aspect_10000_zero ... ok
+test single_precision::nested_disks::aspect_100_zero ... ok
+test single_precision::nested_disks::aspect_100_positive ... ok
+test single_precision::nested_disks::aspect_100_negative ... ok
+test single_precision::nested_disks::aspect_10_negative ... ok
+test single_precision::nested_disks::aspect_10_positive ... ok
+test single_precision::square_bounds::aspect_10000_zero ... ok
+test single_precision::nested_disks::aspect_1_negative ... ok
+test single_precision::square_bounds::aspect_10000_negative ... ok
+test single_precision::small_radius ... ok
+test single_precision::nested_disks::aspect_1_zero ... ok
+test single_precision::nested_disks::aspect_1_positive ... ok
+test single_precision::square_bounds::aspect_10000_positive ... ok
+test single_precision::nested_disks::aspect_10_zero ... ok
+test single_precision::square_bounds::aspect_100_negative ... ok
+test single_precision::square_bounds::aspect_1_zero ... ok
+test single_precision::square_bounds::aspect_10_zero ... ok
+test single_precision::square_bounds::aspect_10_negative ... ok
+test single_precision::square_bounds::aspect_1_positive ... ok
+test single_precision::square_bounds::aspect_10_positive ... ok
+test single_precision::square_bounds::aspect_100_zero ... ok
+test single_precision::square_bounds::aspect_1_negative ... ok
+test single_precision::swapped_objects ... ok
+test single_precision::square_bounds::aspect_100_positive ... ok
+
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/pc_dilution.rs (target/debug/build/ricemath-conjunction/dd0291c727390ffd/out/pc_dilution-dd0291c727390ffd)
+
+running 7 tests
+test edges_f64 ... ok
+test edges_f32 ... ok
+test scale_properties_f32 ... ok
+test replay_f64 ... ok
+test tiny_thresholds ... ok
+test replay_f32 ... ok
+test scale_properties_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/pc_shape.rs (target/debug/build/ricemath-conjunction/dafd1137496d99e5/out/pc_shape-dafd1137496d99e5)
+
+running 5 tests
+test zero_miss_has_equal_bounds_and_no_maximum ... ok
+test bounds_enclose_the_pc_and_maxima_order ... ok
+test isotropic_covariance_has_equal_bounds ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/quantile.rs (target/debug/build/ricemath-conjunction/72b25500079c669a/out/quantile-72b25500079c669a)
+
+running 3 tests
+test exact_midpoint ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-conjunction/e3fa1fa839191384/out/readme_for_users-e3fa1fa839191384)
+
+running 7 tests
+test first_line_is_crate_name ... ok
+test languages_line_and_description_come_before_install ... ok
+test release_notes_have_dates_newest_first ... ok
+test install_uses_cargo_add ... ok
+test main_headings_are_in_order ... ok
+test footer_has_home_page_copyright_and_licence ... ok
+test no_repository_work_text ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-conjunction/9cffb5df97328d7a/out/replay_guard-9cffb5df97328d7a)
