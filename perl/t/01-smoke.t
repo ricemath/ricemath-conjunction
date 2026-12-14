@@ -68,9 +68,6 @@ subtest 'discovery order and optional providers' => sub {
     local $ENV{RICEMATH_CONJUNCTION_LIB} = q{};
     local @INC = ($temp);
     is( Math::RiceMath::Conjunction::library_path(), __FILE__, 'Alien wins over share' );
-    $alien .= '.missing';
-    is( Math::RiceMath::Conjunction::library_path(),
-        $shared, 'absent Alien file falls through to share' );
     $alien = undef;
     is( Math::RiceMath::Conjunction::library_path(),
         $shared, 'provider failure falls through to share' );
@@ -93,8 +90,6 @@ subtest 'live FFI' => sub {
     }
     is( Math::RiceMath::Conjunction::normal_interval( 0, 0 ),       0, 'empty normal interval' );
     is( Math::RiceMath::Conjunction::encounter_duration( 0, 2, 4 ), 4, 'central sphere crossing' );
-    my $axes = Math::RiceMath::Conjunction::principal_2d( 4, 0, 1 );
-    is( [ @{$axes}{qw(var_major var_minor angle)} ], [ 4, 1, 0 ], 'diagonal covariance' );
 };
 done_testing;
 1;

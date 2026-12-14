@@ -1,10 +1,9 @@
 # Math::RiceMath::Conjunction
 
-Calculate spacecraft conjunction geometry and collision probability.
-Use Perl 5.20 or newer and FFI::Platypus.
+Calculate spacecraft conjunction geometry and collision probability with Perl 5.20 or newer.
+The module uses FFI::Platypus.
 Get the C library from the [release page](https://github.com/ricemath/ricemath-conjunction/releases).
 Set `RICEMATH_CONJUNCTION_LIB` to its full path (`.so`, `.dylib`, or `.dll`).
-The Perl tarball does not include the C library.
 
 ```sh
 cpanm Math::RiceMath::Conjunction

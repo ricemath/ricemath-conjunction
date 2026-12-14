@@ -64,8 +64,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
 my $archive = 'Math-RiceMath-Conjunction-v0.1.1.tar.gz';
 my $tar     = Archive::Tar->new( $archive, 1 );
 my $json    = $tar->get_content('Math-RiceMath-Conjunction-v0.1.1/META.json');
-my $meta    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } );
-my $data    = $meta->as_struct;
+my $data    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } )->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
 
