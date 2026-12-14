@@ -1,1 +1,2 @@
 Dropped mahalanobis_2d_batch (mostly arithmetic but fewest gain) to meet 400-line budget; kept apsis_gap and encounter_duration batches; trimmed docs/tests.
+- 2026-12-14T20:45:38Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/perl.md, docs/worker-notes/demand-c6e22f7f523847be8fd219d7b6c4aafe.md, go/README.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL.
