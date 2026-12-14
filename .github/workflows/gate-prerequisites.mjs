@@ -358,33 +358,105 @@ test('CI runs setup, prerequisites and the gate on pushes and pull requests', ()
   assert.equal(workflowCheck(workflow).status, 0);
 });
 
-test('CI setup installs gate prerequisites and fetches locked dependencies', () => {
-  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  const result = sandbox((dir) => {
-    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+// Given each gate requirement, when setup runs, then its provider must be present.
+const providers = {
+  'c++': 'build-essential', cargo: 'rustup', cc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'g++': 'build-essential',
+  gcc: 'build-essential', go: 'setup-go', gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
+  goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
+  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+  mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
+  mkoctfile: 'octave-dev', nm: 'binutils', node: 'setup-node', octave: 'octave',
+  perl: 'perl', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', prove: 'perl',
+  python3: 'python3', ruff: 'ruff==0.17.6', rustup: 'rustup',
+  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
+  wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
+  podchecker: 'perl',
+};
+const modules = {
+  pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip',
+  'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
+  'typescript-eslint': 'typescript-eslint@8.74.0', '@types/node': '@types/node@22.20.7',
+};
+// These programs are supplied by ubuntu-24.04. They need no extra installer.
+const imageTools = ['bash', 'awk', 'basename', 'cmp', 'cp', 'diff', 'dirname', 'find',
+  'git', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
+
+function repositoryLocks() {
+  const result = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
+    { cwd: root, encoding: 'utf8', timeout: 3000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout.split('\0').filter(Boolean);
+}
+
+function runSetup(setup, locks = repositoryLocks()) {
+  return sandbox((dir) => {
     writeFileSync(join(dir, '.github/workflows/gate-setup.sh'), setup);
     for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
       stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
     }
+    stub(dir, 'git', `printf '%s\\0' ${locks.map((path) => `'${path}'`).join(' ')}`);
     return spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
       encoding: 'utf8', timeout: 3000,
     });
   });
+}
+
+function checkSetup(setup, workflows, locks = repositoryLocks()) {
+  const result = runSetup(setup, locks);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /apt-get install -y binutils build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64/);
-  assert.match(result.stdout, /target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/);
-  assert.match(result.stdout, /typescript@5\.9\.3/);
-  assert.match(result.stdout, /ruff==0\.17\.6 pytest==9\.2\.0 miss_hit==0\.9\.44/);
-  for (const tool of ['mvdan.cc/gofumpt@v0.8.0', 'golang.org/x/tools/cmd/goimports@v0.31.0',
-    'honnef.co/go/tools/cmd/staticcheck@v0.8.2', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0']) {
-    assert.ok(result.stdout.includes(`install ${tool}`), tool);
+  const installed = result.stdout + workflows;
+  for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
+    assert.ok(installed.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}@`)),
+      `setup is missing ${name} (provider ${provider})`);
   }
-  for (const tool of ['eslint@9.39.5', 'typescript-eslint@8.74.0', 'prettier@3.10.1', '@types/node@22.20.7']) {
-    assert.ok(result.stdout.includes(tool), tool);
+  for (const target of targets) assert.ok(installed.includes(target), `setup is missing ${target}`);
+  for (const component of ['clippy', 'rustfmt']) {
+    assert.ok(workflows.includes(component), `setup is missing ${component}`);
   }
-  assert.match(result.stdout, /cargo\nfetch --locked\ncargo\nfetch --locked --manifest-path capi\/Cargo.toml/);
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    assert.ok(result.stdout.includes(`cargo\nfetch --locked --manifest-path ${manifest}\n`),
+      `setup does not fetch ${lock}`);
+  }
+}
+
+for (const workflow of ['ci.yml', 'release.yml']) {
+  test(`${workflow} setup covers every gate prerequisite and lockfile`, () => {
+    checkSetup(readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'),
+      readFileSync(join(root, '.github/workflows', workflow), 'utf8'));
+  });
+}
+
+test('new gate tool must have a provider or belong to the image', () => {
+  const required = gate.match(/for tool in ([\s\S]+?); do\n  require_tool/)[1]
+    .replaceAll('\\', '').split(/\s+/).filter(Boolean);
+  required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
+  required.push('maturin', 'podchecker');
+  for (const tool of required) assert.ok(tool in providers || imageTools.includes(tool), tool);
+  for (const target of gate.match(/TARGETS=\(([^)]+)\)/)[1].split(/\s+/)) {
+    assert.ok(targets.includes(target), `uncovered Rust target ${target}`);
+  }
+});
+
+for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
+  test(`removing the setup provider fails and names ${name}`, () => {
+    // Given a removed provider, when prerequisites are checked, then the tool is named.
+    const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    assert.throws(() => checkSetup(setup.replaceAll(provider, 'removed'),
+      workflow.replaceAll(provider, 'removed')), (error) => error.message.includes(`missing ${name} (`));
+  });
+}
+
+test('setup fetches an added lockfile with spaces in its path', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  checkSetup(setup, readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8'),
+    [...repositoryLocks(), 'extra crate/Cargo.lock']);
 });
 
 function wheelModuleCheck(member) {
