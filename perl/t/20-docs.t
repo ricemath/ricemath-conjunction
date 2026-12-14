@@ -16,6 +16,9 @@ sub read_text {
     return $text;
 }
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
