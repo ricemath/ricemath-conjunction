@@ -424,6 +424,49 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
 )
 test -n "$go_alone" && find "$go_alone" -delete
 
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -p -P ada/ricemath_conjunction.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: version of ada/alire.toml and the Ada constant equal Cargo.toml"
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -qx "version = \"$cargo_version\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+grep -q "Version : constant String := \"$cargo_version\";" ada/src/ricemath_conjunction.ads || fail "Ada Version differs from Cargo.toml"
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_conjunction.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_conjunction.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_conjunction.gpr --level=2 --mode=silver --warnings=error -j2
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  gprbuild -q -p -P ada/tests/tests.gpr
+  "$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
 mkdir -p target/wasm
