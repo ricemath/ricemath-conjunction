@@ -262,49 +262,43 @@ Each function in this group takes the same `e` and `r`:
 
 ### apsis_gap_batch
 
-**In plain words:** Tells you the height gap of many orbit pairs in one call. Use it to screen a long list of pairs.
+**In plain words:** Height gap of many orbit pairs in one call.
 
-**Inputs:**
-- The slices of the semi-major axes and eccentricities of both orbits, all of the same length as `out`.
-- `out`: the slice that gets one result for each lane.
+**Inputs:** The slices of `apsis_gap`, of the length of `out`. `out` gets one result for each lane.
 
-**Result:** Each lane of `out` holds the result or the error of `apsis_gap`. The bits are the same as the scalar function.
+**Result:** Each lane holds the result or error of `apsis_gap`, with the same bits.
 
-**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `apsis_gap`.
+**It fails when:** a slice length differs (`BatchError`, nothing is written).
 
 **Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
 
 ### encounter_duration_batch
 
-**In plain words:** Tells you how long many passes stay inside a screening sphere, in one call. Use it to screen a long list of passes.
+**In plain words:** Time inside a screening sphere for many passes in one call.
 
-**Inputs:**
-- The slices of miss distances, speeds and sphere radii, all of the same length as `out`.
-- `out`: the slice that gets one result for each lane.
+**Inputs:** The slices of `encounter_duration`, of the length of `out`. `out` gets one result for each lane.
 
-**Result:** Each lane of `out` holds the result or the error of `encounter_duration`. The bits are the same as the scalar function.
+**Result:** Each lane holds the result or error of `encounter_duration`, with the same bits.
 
-**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `encounter_duration`.
+**It fails when:** a slice length differs (`BatchError`, nothing is written).
 
 **Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
 
 ### mahalanobis_2d_batch
 
-**In plain words:** Tells you the miss distance in standard deviations for many encounters, in one call. Use it to judge a long list of misses.
+**In plain words:** Miss distance in standard deviations for many encounters in one call.
 
-**Inputs:**
-- The slice of encounters, all of the same length as `out`.
-- `out`: the slice that gets one result for each lane.
+**Inputs:** A slice of encounters, of the length of `out`. `out` gets one result for each lane.
 
-**Result:** Each lane of `out` holds the result or the error of `mahalanobis_2d`. The bits are the same as the scalar function.
+**Result:** Each lane holds the result or error of `mahalanobis_2d`, with the same bits.
 
-**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `mahalanobis_2d`.
+**It fails when:** a slice length differs (`BatchError`, nothing is written).
 
 **Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
 
 ### batch_kernel
 
-**In plain words:** Tells you the name of the code that runs the batch functions. Use it to see which kernel is active.
+**In plain words:** The name of the batch kernel.
 
 **Result:** The text `scalar`.
 

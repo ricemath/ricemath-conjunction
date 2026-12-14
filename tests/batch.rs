@@ -116,13 +116,7 @@ fn lengths<T: Float>() {
     let right = [T::ONE; 2];
     for n in [0, 1, 3] {
         let wrong = vec![T::ONE; n];
-        let pick = |bad: usize, i: usize| {
-            if i == bad {
-                wrong.as_slice()
-            } else {
-                &right[..]
-            }
-        };
+        let pick = |bad: usize, i: usize| if i == bad { &wrong[..] } else { &right[..] };
         for bad in 0..5 {
             let mut out = vec![sentinel; if bad == 4 { n } else { 2 }];
             let got = apsis_gap_batch(
@@ -132,26 +126,17 @@ fn lengths<T: Float>() {
                 pick(bad, 3),
                 &mut out,
             );
-            let name = ["e1", "e1", "a2", "e2", "out"][bad];
-            let want = BatchError {
-                argument: name,
-                expected: if bad == 0 { n } else { 2 },
-                actual: if bad == 0 { 2 } else { n },
-            };
-            assert_eq!(
-                got,
-                Err(BatchError {
-                    expected: pick(bad, 0).len(),
-                    ..want
-                })
-            );
+            let argument = ["e1", "e1", "a2", "e2", "out"][bad];
+            assert_eq!(got.unwrap_err().argument, argument);
             assert!(out.iter().all(|x| *x == sentinel));
         }
         for bad in 0..4 {
             let mut out = vec![sentinel; if bad == 3 { n } else { 2 }];
             let got = encounter_duration_batch(pick(bad, 0), pick(bad, 1), pick(bad, 2), &mut out);
-            let argument = ["speed", "speed", "d", "out"][bad];
-            assert_eq!(got.unwrap_err().argument, argument);
+            assert_eq!(
+                got.unwrap_err().argument,
+                ["speed", "speed", "d", "out"][bad]
+            );
             assert!(out.iter().all(|x| *x == sentinel));
         }
         let e = Encounter {

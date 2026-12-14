@@ -884,100 +884,57 @@ time inside the sphere = 0.1400 s
 
 ### `apsis_gap_batch`
 
-**In plain words:** Tells you the height gap of many orbit pairs in one call. Use it to screen a long list of pairs.
+**In plain words:** Height gap of many orbit pairs in one call.
 
-**Call:**
+**Call:** `apsis_gap_batch(a1, e1, a2, e2, out) -> Result<(), BatchError>`
 
-```rust
-pub fn apsis_gap_batch<T: Float>(a1: &[T], e1: &[T], a2: &[T], e2: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
-```
+**Inputs:** slices as in `apsis_gap`, all of the length of `out`.
 
-**Inputs:**
+**Result:** Each lane holds the result or error of `apsis_gap`, with the same bits.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| inputs | `&[T]` | as `apsis_gap` | The slices of the semi-major axes and eccentricities of both orbits. | All of the same length as `out`. |
-| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+**Errors:** `BatchError` if a slice length differs. Nothing is written.
 
-**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `apsis_gap`, with the same bits.
-
-**Errors:**
-
-- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
-
-**Example:**
-
-See the example in the Rust docs of `apsis_gap_batch`.
+**Example:** See the Rust docs of `apsis_gap_batch`.
 
 **Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
 
 ### `encounter_duration_batch`
 
-**In plain words:** Tells you how long many passes stay inside a screening sphere, in one call. Use it to screen a long list of passes.
+**In plain words:** Time inside a screening sphere for many passes in one call.
 
-**Call:**
+**Call:** `encounter_duration_batch(miss, speed, d, out) -> Result<(), BatchError>`
 
-```rust
-pub fn encounter_duration_batch<T: Float>(miss: &[T], speed: &[T], d: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
-```
+**Inputs:** slices as in `encounter_duration`, all of the length of `out`.
 
-**Inputs:**
+**Result:** Each lane holds the result or error of `encounter_duration`, with the same bits.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| inputs | `&[T]` | as `encounter_duration` | The slices of miss distances, speeds and sphere radii. | All of the same length as `out`. |
-| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+**Errors:** `BatchError` if a slice length differs. Nothing is written.
 
-**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `encounter_duration`, with the same bits.
-
-**Errors:**
-
-- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
-
-**Example:**
-
-See the example in the Rust docs of `encounter_duration_batch`.
+**Example:** See the Rust docs of `encounter_duration_batch`.
 
 **Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
 
 ### `mahalanobis_2d_batch`
 
-**In plain words:** Tells you the miss distance in standard deviations for many encounters, in one call. Use it to judge a long list of misses.
+**In plain words:** Miss distance in standard deviations for many encounters in one call.
 
-**Call:**
+**Call:** `mahalanobis_2d_batch(e, out) -> Result<(), BatchError>`
 
-```rust
-pub fn mahalanobis_2d_batch<T: Float>(e: &[Encounter<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
-```
+**Inputs:** a slice of encounters, of the length of `out`.
 
-**Inputs:**
+**Result:** Each lane holds the result or error of `mahalanobis_2d`, with the same bits.
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| inputs | `&[T]` | as `mahalanobis_2d` | The slice of encounters. | All of the same length as `out`. |
-| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+**Errors:** `BatchError` if a slice length differs. Nothing is written.
 
-**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `mahalanobis_2d`, with the same bits.
-
-**Errors:**
-
-- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
-
-**Example:**
-
-See the example in the Rust docs of `mahalanobis_2d_batch`.
+**Example:** See the Rust docs of `mahalanobis_2d_batch`.
 
 **Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
 
 ### `batch_kernel`
 
-**In plain words:** Tells you the name of the code that runs the batch functions. Use it to see which kernel is active.
+**In plain words:** The name of the batch kernel.
 
-**Call:**
-
-```rust
-pub const fn batch_kernel() -> &'static str
-```
+**Call:** `batch_kernel() -> &'static str`
 
 **Inputs:** none.
 
@@ -985,9 +942,7 @@ pub const fn batch_kernel() -> &'static str
 
 **Errors:** none.
 
-**Example:**
-
-See the example in the Rust docs of `batch_kernel`.
+**Example:** See the Rust docs of `batch_kernel`.
 
 **Method:** It returns a fixed text.
 
