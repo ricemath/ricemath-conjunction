@@ -16,10 +16,10 @@ fn both_kernels(body: impl Fn()) {
         let _guard = KERNEL
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        ricemath_conjunction::batch_force_scalar(true);
+        ricemath_conjunction::batch::batch_force_scalar(true);
         assert_eq!(batch_kernel(), "scalar");
         body();
-        ricemath_conjunction::batch_force_scalar(false);
+        ricemath_conjunction::batch::batch_force_scalar(false);
         body();
     }
     #[cfg(not(feature = "simd"))]

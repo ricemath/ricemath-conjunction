@@ -63,8 +63,6 @@ pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
 // Root-level re-exports of the public functions.
 pub use alfano::pc_max_small_radius;
 pub use approach::{closest_approach, encounter_frame};
-#[cfg(feature = "simd")]
-pub use batch::batch_force_scalar;
 pub use batch::{BatchError, apsis_gap_batch, batch_kernel, encounter_duration_batch};
 pub use chan::pc_chan;
 pub use encounter::encounter_plane;

@@ -65,9 +65,9 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # Examples
 /// ```
-/// ricemath_conjunction::batch_force_scalar(true);
+/// ricemath_conjunction::batch::batch_force_scalar(true);
 /// assert_eq!(ricemath_conjunction::batch_kernel(), "scalar");
-/// ricemath_conjunction::batch_force_scalar(false);
+/// ricemath_conjunction::batch::batch_force_scalar(false);
 /// ```
 ///
 /// # See also
