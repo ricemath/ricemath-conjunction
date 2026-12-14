@@ -16,3 +16,4 @@ Final review confirms the runtime dependency remains only FFI::Platypus, native 
 Writable-cache gate has passed Go lint and reached Go race tests and benchmarks. No implementation changes remain; waiting for the remaining binding checks and final GATE GREEN.
 The gate next failed at the existing Go git-archive check. Investigating the launcher-provided git shim versus /usr/bin/git; the failure is outside the Perl implementation.
 Confirmed the git shim returns a different archive stream from /usr/bin/git. Rerunning the unchanged gate with /usr/bin first on PATH and the writable cache. Final focused tests remain green.
+Gate rerun is using the system git binary and writable caches. No code changes since the final focused Perl pass; awaiting the complete repository validation result.
