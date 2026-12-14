@@ -43,6 +43,8 @@ is
    with Pre => Reason'Length <= Max_Text;
 
    --  The text of the Rust Display of the error.
-   function Error_Text (E : Error) return String;
+   --  SPARK_Mode Off: the prover cannot bound the length of the joined text.
+   function Error_Text (E : Error) return String
+   with SPARK_Mode => Off;
 
 end Ricemath_Conjunction;

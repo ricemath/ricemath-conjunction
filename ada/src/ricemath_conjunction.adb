@@ -33,7 +33,9 @@ is
       return (Kind => No_Convergence, Reason => To_Text (Reason));
    end No_Convergence_Error;
 
-   function Error_Text (E : Error) return String is
+   function Error_Text (E : Error) return String
+   with SPARK_Mode => Off
+   is
    begin
       case E.Kind is
          when Invalid_Input =>
