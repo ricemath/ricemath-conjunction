@@ -50,7 +50,8 @@ def test_examples_output_matches() -> None:
     for pair in pairs:
         indent = pair["ind"]
         code = textwrap.dedent(pair["code"])
-        expected = "".join(line.removeprefix(indent) for line in pair["out"].splitlines(True))
+        out_lines = pair["out"].splitlines(keepends=True)
+        expected = "".join(line.removeprefix(indent) for line in out_lines)
         result = subprocess.run(  # The checked-in example runs with the current interpreter.
             [sys.executable, "-"],
             input=code,
@@ -74,7 +75,8 @@ def test_sections() -> None:
 
 def test_each_function_has_a_section() -> None:
     """Given the type stubs, when compared with the README, then each function has its parts."""
-    sections = dict(re.findall(r"^### `(\w+)`\n(.*?)(?=^#{2,3} |\Z)", README, re.DOTALL | re.MULTILINE))
+    pattern = r"^### `(\w+)`\n(.*?)(?=^#{2,3} |\Z)"
+    sections = dict(re.findall(pattern, README, re.DOTALL | re.MULTILINE))
     assert sorted(sections) == sorted(functions())
     for name, body in sections.items():
         for part in PARTS:
@@ -90,9 +92,10 @@ def test_links_are_absolute_and_text_is_for_users() -> None:
     assert links
     base = "https://github.com/ricemath/ricemath-conjunction/"
     assert all(link.startswith(("https://", "#")) for link in links)
-    anchors = {name for name in functions()}
+    anchors = set(functions())
     assert all(link[1:] in anchors for link in links if link.startswith("#"))
-    assert all(link.startswith(base) for link in links if "justanyone" not in link and "#" != link[0])
+    external = [x for x in links if "justanyone" not in x and x[0] != "#"]
+    assert all(link.startswith(base) for link in external)
     for text in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3"):
         assert text not in README
 
@@ -103,5 +106,6 @@ def test_metadata() -> None:
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
     assert project["keywords"]
-    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= set(project["urls"])
+    wanted = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    assert wanted <= set(project["urls"])
     assert not any(c.startswith("License ::") for c in project["classifiers"])
