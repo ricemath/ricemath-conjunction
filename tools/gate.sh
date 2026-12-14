@@ -536,14 +536,8 @@ import subprocess
 import tempfile
 
 root = Path.cwd()
-native = next(
-    path for name in (
-        "libricemath_conjunction_capi.so",
-        "libricemath_conjunction_capi.dylib",
-        "ricemath_conjunction_capi.dll",
-        "libricemath_conjunction_capi.dll",
-    ) if (path := root / "target" / "release" / name).is_file()
-)
+native = next(path for path in sorted((root / "target" / "release").glob("*ricemath_conjunction_capi.*"))
+              if path.suffix in {".so", ".dylib", ".dll"})
 with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as staging, \
         tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as outside:
     source = Path(staging) / "source"

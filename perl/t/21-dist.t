@@ -72,17 +72,13 @@ is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN 
 # MakeMaker appends META_MERGE licences to the primary LICENSE value.
 my %licenses = map { $_ => 1 } @{ $data->{license} };
 is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence identifiers' );
-is( $data->{resources},
-    {   homepage   => 'https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/perl.md',
-        repository => {
-            type => 'git',
-            url  => 'https://github.com/ricemath/ricemath-conjunction.git',
-            web  => 'https://github.com/ricemath/ricemath-conjunction',
-        },
-        bugtracker => { web => 'https://github.com/ricemath/ricemath-conjunction/issues' },
-    },
-    'CPAN resources'
+my $base = 'https://github.com/ricemath/ricemath-conjunction';
+is( $data->{resources}{homepage}, "$base/blob/HEAD/docs/perl.md", 'CPAN homepage' );
+is( $data->{resources}{repository},
+    { type => 'git', url => "$base.git", web => $base },
+    'CPAN repository'
 );
+is( $data->{resources}{bugtracker}, { web => "$base/issues" }, 'CPAN bugtracker' );
 my @archives = glob 'Math-RiceMath-Conjunction-*.tar.gz';
 is( \@archives, ['Math-RiceMath-Conjunction-v0.1.1.tar.gz'], 'release tarball name' );
 chdir $original or croak "Cannot restore working directory: $!";
