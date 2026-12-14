@@ -41,13 +41,19 @@ macro_rules! kernels {
             fn finish(r: $v, valid: $v) -> ([$t; $w], u32) {
                 let inf = $set1(<$t>::INFINITY);
                 let fin = $cmp::<_CMP_LT_OQ>($andnot($set1(-0.0), r), inf);
-                (same_bits(&r), u32::try_from($mm($and(valid, fin))).unwrap_or(0))
+                (
+                    same_bits(&r),
+                    u32::try_from($mm($and(valid, fin))).unwrap_or(0),
+                )
             }
             /// Lanes that are finite and greater than 0.
             #[target_feature(enable = "avx2")]
             fn positive(x: $v) -> $v {
                 let inf = $set1(<$t>::INFINITY);
-                $and($cmp::<_CMP_GT_OQ>(x, $set1(0.0)), $cmp::<_CMP_LT_OQ>(x, inf))
+                $and(
+                    $cmp::<_CMP_GT_OQ>(x, $set1(0.0)),
+                    $cmp::<_CMP_LT_OQ>(x, inf),
+                )
             }
 
             #[target_feature(enable = "avx2")]
@@ -84,13 +90,48 @@ macro_rules! kernels {
     };
 }
 
-kernels!(f64x4, f64, __m256d, 4, _mm256_loadu_pd, _mm256_set1_pd, _mm256_add_pd, _mm256_sub_pd,
-    _mm256_mul_pd, _mm256_div_pd, _mm256_sqrt_pd, _mm256_max_pd, _mm256_min_pd, _mm256_cmp_pd,
-    _mm256_and_pd, _mm256_andnot_pd, _mm256_xor_pd, _mm256_blendv_pd, _mm256_movemask_pd);
-kernels!(f32x8, f32, __m256, 8, _mm256_loadu_ps, _mm256_set1_ps, _mm256_add_ps, _mm256_sub_ps,
-    _mm256_mul_ps, _mm256_div_ps, _mm256_sqrt_ps, _mm256_max_ps, _mm256_min_ps, _mm256_cmp_ps,
-    _mm256_and_ps, _mm256_andnot_ps, _mm256_xor_ps, _mm256_blendv_ps, _mm256_movemask_ps);
-
+kernels!(
+    f64x4,
+    f64,
+    __m256d,
+    4,
+    _mm256_loadu_pd,
+    _mm256_set1_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_sqrt_pd,
+    _mm256_max_pd,
+    _mm256_min_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_andnot_pd,
+    _mm256_xor_pd,
+    _mm256_blendv_pd,
+    _mm256_movemask_pd
+);
+kernels!(
+    f32x8,
+    f32,
+    __m256,
+    8,
+    _mm256_loadu_ps,
+    _mm256_set1_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_sqrt_ps,
+    _mm256_max_ps,
+    _mm256_min_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_andnot_ps,
+    _mm256_xor_ps,
+    _mm256_blendv_ps,
+    _mm256_movemask_ps
+);
 
 // The four wrappers below are called only after `available()` returned true.
 fn apsis_f64(i: [[f64; 4]; 4]) -> ([f64; 4], u32) {
