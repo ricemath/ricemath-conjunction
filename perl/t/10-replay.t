@@ -2,9 +2,15 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
-use lib 'perl/t/lib';
+use File::Spec;
+use FindBin qw($Bin);
+use Carp    qw(croak);
+use lib "$Bin/lib";
 use Replay ();
+
+plan skip_all => 'repository fixture results required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_CONJUNCTION_RESULTS};
 
 # Given no result path, When loading records, Then the error names the required variable.
 {
