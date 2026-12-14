@@ -13,3 +13,5 @@ Standalone tarball tests and focused metadata/discovery tests pass. The first fu
 Full gate failure is environmental: staticcheck tried writing its cache under a read-only home directory. Rerun with XDG_CACHE_HOME in a temporary writable directory; no repository gate rule changes are needed.
 All Perl syntax/POD/format/critic checks and bare-CPAN checks pass. Cached the checkout path at module load so later chdir calls cannot change repo fallback discovery; the gate rerun uses a writable cache location.
 Final review confirms the runtime dependency remains only FFI::Platypus, native filenames cover all three platforms, and package additions stay under perl/. Gate has passed Rust and C checks and reached Go lint.
+Writable-cache gate has passed Go lint and reached Go race tests and benchmarks. No implementation changes remain; waiting for the remaining binding checks and final GATE GREEN.
+The gate next failed at the existing Go git-archive check. Investigating the launcher-provided git shim versus /usr/bin/git; the failure is outside the Perl implementation.
