@@ -91,8 +91,6 @@ kernels!(f32x8, f32, __m256, 8, _mm256_loadu_ps, _mm256_set1_ps, _mm256_add_ps, 
     _mm256_mul_ps, _mm256_div_ps, _mm256_sqrt_ps, _mm256_max_ps, _mm256_min_ps, _mm256_cmp_ps,
     _mm256_and_ps, _mm256_andnot_ps, _mm256_xor_ps, _mm256_blendv_ps, _mm256_movemask_ps);
 
-type Apsis<U, const W: usize> = fn([[U; W]; 4]) -> ([U; W], u32);
-type Duration<U, const W: usize> = fn([[U; W]; 3]) -> ([U; W], u32);
 
 // The four wrappers below are called only after `available()` returned true.
 fn apsis_f64(i: [[f64; 4]; 4]) -> ([f64; 4], u32) {
@@ -151,8 +149,8 @@ fn drive<T: Float, U: Copy, const W: usize, const K: usize>(
 pub(crate) fn apsis<T: Float>(ins: [&[T]; 4], out: &mut [Result<T, Error>]) -> bool {
     let scalar = |[a, b, c, d]: [T; 4]| crate::apsis_gap(a, b, c, d);
     match size_of::<T>() {
-        8 if available() => drive::<T, f64, 4, 4>(ins, out, apsis_f64 as Apsis<f64, 4>, scalar),
-        4 if available() => drive::<T, f32, 8, 4>(ins, out, apsis_f32 as Apsis<f32, 8>, scalar),
+        8 if available() => drive::<T, f64, 4, 4>(ins, out, apsis_f64, scalar),
+        4 if available() => drive::<T, f32, 8, 4>(ins, out, apsis_f32, scalar),
         _ => return false,
     }
     true
@@ -163,10 +161,10 @@ pub(crate) fn duration<T: Float>(ins: [&[T]; 3], out: &mut [Result<T, Error>]) -
     let scalar = |[a, b, c]: [T; 3]| crate::encounter_duration(a, b, c);
     match size_of::<T>() {
         8 if available() => {
-            drive::<T, f64, 4, 3>(ins, out, duration_f64 as Duration<f64, 4>, scalar);
+            drive::<T, f64, 4, 3>(ins, out, duration_f64, scalar);
         }
         4 if available() => {
-            drive::<T, f32, 8, 3>(ins, out, duration_f32 as Duration<f32, 8>, scalar);
+            drive::<T, f32, 8, 3>(ins, out, duration_f32, scalar);
         }
         _ => return false,
     }
