@@ -15,7 +15,15 @@ The library can tell you that the chance of a hit is small, for example 1 in 10 
 
 ## Install
 
-The module is in this repository only. It is not on CPAN. Build the C library, then run Perl with `-Iperl/lib`. From the repository root:
+Install the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-conjunction/releases) page. Set `RICEMATH_CONJUNCTION_LIB` to its full path, or install the library in a system library path.
+
+Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Conjunction):
+
+```sh
+cpanm Math::RiceMath::Conjunction
+```
+
+To build the C library from source, run these commands from the repository root:
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi

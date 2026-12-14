@@ -23,7 +23,9 @@ You supply the states and the covariances. The crate does not propagate orbits.
 
 ## Install
 
-Run this command in your project:
+For Perl, run `cpanm Math::RiceMath::Conjunction`. See the [Perl guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md).
+
+For Rust, run this command in your project:
 
 ```sh
 cargo add ricemath-conjunction
