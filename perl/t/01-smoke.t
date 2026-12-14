@@ -32,6 +32,8 @@ for my $case (
     my $error = dies { Math::RiceMath::Conjunction::library_path() };
     isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
     like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override named' );
+    my ($name) = Math::RiceMath::Conjunction::library_names($^O);
+    like( "$error", qr/\Q$name\E/xms, 'platform filename named' );
     like(
         "$error",
         qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
@@ -80,28 +82,6 @@ subtest 'discovery order and optional providers' => sub {
     local $ENV{$variable} = $share;
     is( Math::RiceMath::Conjunction::library_path(),
         $shared, 'absent CheckLib file falls through to platform path' );
-};
-
-# Given exhausted discovery, When resolving, Then the error names the platform and remedy.
-subtest 'missing native library' => sub {
-    local $ENV{RICEMATH_CONJUNCTION_LIB} = undef;
-    my $mock = mock 'Math::RiceMath::Conjunction' => (
-        override => [
-            _alien_library => sub { return; },
-            _check_library => sub { return; },
-            _find_library  => sub { return; },
-        ],
-    );
-    my $error = dies { Math::RiceMath::Conjunction::library_path() };
-    isa_ok( $error, 'Math::RiceMath::Conjunction::Error::LibraryNotFound' );
-    my ($filename) = Math::RiceMath::Conjunction::library_names($^O);
-    like( "$error", qr/\Q$filename\E/xms,            'native platform filename' );
-    like( "$error", qr/RICEMATH_CONJUNCTION_LIB/xms, 'override remedy' );
-    like(
-        "$error",
-        qr{https://github.com/ricemath/ricemath-conjunction/releases}xms,
-        'archive remedy'
-    );
 };
 
 # Given a native library, When calling the public API, Then exact geometric cases agree.
