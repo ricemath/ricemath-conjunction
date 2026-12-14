@@ -9,3 +9,4 @@ Focused distribution testing found MakeMaker puts META.json in the tarball rathe
 Kept the exact requested MakeMaker metadata fields. MakeMaker appends the primary MIT licence to META_MERGE, so metadata validation checks the set of licence identifiers. Optional-provider adapter and discovery-order tests pass; all changed Perl files pass perlcritic.
 Standalone execution exposed MakeMaker-generated MANIFEST entries with descriptions. Replaced line parsing with core ExtUtils::Manifest and filtered generated metadata on both sides; rerunning the actual extraction test.
 Fixed the manifest filter delimiter and removed formatter artifacts. The extracted tarball now passes make test with live FFI calls; added deterministic coverage for the exhausted-search error. Full gate continues.
+Standalone tarball tests and focused metadata/discovery tests pass. The first full gate exited nonzero; rerunning with direct output to identify the failing check without reading logfiles.
