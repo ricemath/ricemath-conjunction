@@ -428,3 +428,29 @@ for (const member of ['pyrmathconjunction/other.so', 'pyrmathconjunction/_native
     assert.match(result.stderr, /the wheel has no pyrmathconjunction\/_native_pyo3 module/);
   });
 }
+
+test('standalone Go check extracts the archive file without a binary stdout pipe', () => {
+  // Given Git writes an archive file, when the standalone Go check runs, then it tests that copy.
+  const marker = 'step "Go: the module alone (a copy of go/ outside the repository)"';
+  const start = gate.indexOf(marker);
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.ok(start >= 0 && end > start);
+  const result = sandbox((dir) => {
+    mkdirSync(join(dir, 'go'));
+    writeFileSync(join(dir, 'go/go.mod'), 'module ricemath.com/conjunction\n');
+    stub(dir, 'git', `for arg in "$@"; do
+  case "$arg" in
+    --output=*) exec tar -cf "\${arg#--output=}" go ;;
+  esac
+done
+printf 'binary stdout transport unavailable\\n'`);
+    stub(dir, 'go', `[[ -f go.mod ]] || exit 1
+if [[ "$*" == 'list -m' ]]; then printf 'ricemath.com/conjunction\\n'; fi`);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', gate.slice(start + marker.length, end)], {
+      cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
+      encoding: 'utf8', timeout: 3000,
+    });
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
