@@ -8,6 +8,8 @@ use File::Spec;
 use Math::RiceMath::Conjunction::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 5;
 
 # Discovery is separate from loading so an absent native library does not prevent import.
 sub library_names {
@@ -50,9 +52,7 @@ sub _check_library {
 }
 
 sub library_path {
-    my @names = library_names($^O);
-    my $root  = File::Spec->rel2abs(__FILE__);
-    $root = dirname($root) for 1 .. 5;
+    my @names    = library_names($^O);
     my $default  = File::Spec->catfile( $root, 'target', 'release', $names[0] );
     my $override = $ENV{RICEMATH_CONJUNCTION_LIB};
     if ( defined $override && length $override ) {

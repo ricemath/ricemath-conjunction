@@ -41,7 +41,7 @@ sub check_discovery {
 
     # Given an existing override, When resolving, Then it wins over other sources.
     {
-        my ( $fh, $path ) = tempfile();
+        my ( $fh, $path ) = tempfile( UNLINK => 1 );
         close $fh or croak "Cannot close temporary library: $!";
         local $ENV{RICEMATH_CONJUNCTION_LIB} = $path;
         is( Math::RiceMath::Conjunction::library_path(), $path, 'existing override wins' );
