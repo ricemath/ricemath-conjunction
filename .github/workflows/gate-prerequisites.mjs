@@ -374,7 +374,7 @@ const providers = {
   maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
 };
 const modules = {
-  pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip',
+  pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip', 'Python headers': 'python3-dev',
   'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
   'typescript-eslint': 'typescript-eslint@8.74.0', '@types/node': '@types/node@22.20.7',
 };
@@ -396,7 +396,7 @@ function runSetup(setup, locks = repositoryLocks()) {
     for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
       stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
     }
-    stub(dir, 'git', `printf '%s\\0' ${locks.map((path) => `'${path}'`).join(' ')}`);
+    stub(dir, 'git', `printf '%s\\0' ${locks.map((path) => `'${path.replaceAll("'", "'\\''")}'`).join(' ')}`);
     return spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
       encoding: 'utf8', timeout: 3000,
@@ -454,6 +454,16 @@ for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
       workflow.replaceAll(provider, 'removed')), (error) => error.message.includes(`missing ${name} (`));
   });
 }
+
+test('setup check rejects a missing fetch for the independent pyo3 package', () => {
+  // Given an unfetched pyo3 lock, when setup is checked, then its lockfile is named.
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const omitted = setup.replace('  cargo fetch --locked --manifest-path',
+    '  [[ "$lock" != python/pyo3/Cargo.lock ]] || continue\n  cargo fetch --locked --manifest-path');
+  assert.throws(() => checkSetup(omitted,
+    readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')),
+  /setup does not fetch python\/pyo3\/Cargo.lock/);
+});
 
 test('setup fetches an added lockfile with spaces in its path', () => {
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
