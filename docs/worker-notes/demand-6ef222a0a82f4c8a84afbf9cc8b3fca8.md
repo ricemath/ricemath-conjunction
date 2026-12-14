@@ -3,3 +3,4 @@ Read repository rules and current Perl tests before changing the implementation.
 Add failing Perl coverage, then implement discovery, metadata, and tarball checks.
 Run focused Perl checks and the configured gate; record results and limitations here.
 Found the loader in FFI.pm and checkout dependencies in all replay tests; will route discovery through the public module and skip fixture-only checks outside a checkout.
+The new smoke test failed on the old version and absent discovery helper, then passed after implementation. Added metadata, licences, standalone skips, and the outside-checkout gate check; next expand discovery tests and lint.

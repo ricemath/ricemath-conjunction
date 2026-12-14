@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin                     qw($Bin);
 use Carp                        qw(croak);
 use Math::RiceMath::Conjunction ();
 
@@ -161,7 +161,8 @@ sub check_module_errors {
     return;
 }
 check_module_errors();
-open my $pod_fh, '<', File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'Conjunction.pm' ) or croak "Cannot open POD: $!";
+open my $pod_fh, '<', File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath', 'Conjunction.pm' )
+    or croak "Cannot open POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
 $pod =~ s/\A.*?__END__//xms;

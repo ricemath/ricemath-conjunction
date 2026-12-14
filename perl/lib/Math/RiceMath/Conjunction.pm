@@ -2,12 +2,13 @@ package Math::RiceMath::Conjunction;
 use strict;
 use warnings;
 use Exporter 'import';
-use Symbol qw(qualify_to_ref);
+use Symbol         qw(qualify_to_ref);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Conjunction::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+
 # Discovery is separate from loading so an absent native library does not prevent import.
 sub _library_names {
     my ($platform) = @_;
@@ -50,9 +51,9 @@ sub _check_library {
 
 sub _library_path {
     my @names = _library_names($^O);
-    my $root = File::Spec->rel2abs(__FILE__);
+    my $root  = File::Spec->rel2abs(__FILE__);
     $root = dirname($root) for 1 .. 5;
-    my $default = File::Spec->catfile( $root, 'target', 'release', $names[0] );
+    my $default  = File::Spec->catfile( $root, 'target', 'release', $names[0] );
     my $override = $ENV{RICEMATH_CONJUNCTION_LIB};
     if ( defined $override && length $override ) {
         return $override if -f $override;
@@ -62,14 +63,16 @@ sub _library_path {
     return $alien if defined $alien;
     my $share = _find_library( \@names,
         map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Conjunction' ) }
-            grep { !ref $_ } @INC );
+        grep { !ref $_ } @INC );
     return $share if defined $share;
     my $checked = _check_library();
     return $checked if defined $checked;
-    my $variable = $^O eq 'MSWin32' ? 'PATH'
-        : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
     my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-    my @dirs = split $separator, $ENV{$variable} // q{};
+    my @dirs      = split $separator, $ENV{$variable} // q{};
     my $system = _find_library( \@names, @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
     return $system if defined $system;
     my $repo = _find_library( \@names, File::Spec->catdir( $root, 'target', 'release' ) );
@@ -80,9 +83,10 @@ sub _library_path {
 sub _library_missing {
     my ( $override, $default, @names ) = @_;
     Math::RiceMath::Conjunction::Error::LibraryNotFound->throw(
-        message => 'Library not found: RICEMATH_CONJUNCTION_LIB='
+              message => 'Library not found: RICEMATH_CONJUNCTION_LIB='
             . ( $override // '(unset)' )
-            . '; filenames=' . join( q{,}, @names )
+            . '; filenames='
+            . join( q{,}, @names )
             . "; default=$default; get prebuilt C archives from "
             . 'https://github.com/ricemath/ricemath-conjunction/releases' );
 }

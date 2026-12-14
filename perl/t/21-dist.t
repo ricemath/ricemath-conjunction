@@ -4,6 +4,7 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Config;
+use CPAN::Meta;
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
@@ -57,6 +58,24 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
         'distribution has no missing or unlisted files'
     );
 }
+
+# Given generated metadata, When parsed strictly, Then CPAN metadata v2 is valid.
+my $meta = CPAN::Meta->load_file( 'META.json', { lazy_validation => 0 } );
+my $data = $meta->as_struct;
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual licence' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-conjunction.git',
+            web  => 'https://github.com/ricemath/ricemath-conjunction',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-conjunction/issues' },
+    },
+    'CPAN resources'
+);
 my @archives = glob 'Math-RiceMath-Conjunction-*.tar.gz';
 is( \@archives, ['Math-RiceMath-Conjunction-v0.1.1.tar.gz'], 'release tarball name' );
 chdir $original or croak "Cannot restore working directory: $!";
