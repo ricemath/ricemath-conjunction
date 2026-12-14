@@ -21,3 +21,4 @@ System git fixed the standalone Go check. Gate reached WebAssembly packaging, wh
 Ran every Perl test with the Rust-generated WebAssembly replay stream and built C library while the full gate reruns. Cache workarounds are command environment values only.
 - 2026-12-14T19:04:20Z launcher: no commit for 60 s; 872 s elapsed. Files changed so far: docs/worker-notes/demand-6ef222a0a82f4c8a84afbf9cc8b3fca8.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Conjunction.pm, perl/lib/Math/RiceMath/Conjunction/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t.
 All seven Perl test files pass with live FFI and generated replay data. The final gate run is in progress with writable tool caches and system git.
+Full gate has passed WebAssembly packaging and reached Python binding checks. The complete Perl suite passed 9,095 checks in five seconds.
