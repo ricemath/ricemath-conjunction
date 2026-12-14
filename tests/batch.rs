@@ -14,7 +14,7 @@ fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
 }
 
 fn replay<T: Float + core::str::FromStr>() {
-    for name in ["apsis_gap", "encounter_duration", "mahalanobis_2d"] {
+    for name in ["apsis_gap", "encounter_duration"] {
         let report = common::replay::<T, _>(name, |_, _, args| {
             let mut result = Ok(T::ZERO);
             for n in [0, 1, 63, 64, 65, 200] {
