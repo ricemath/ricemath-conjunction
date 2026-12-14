@@ -1713,3 +1713,13 @@ ok  	ricemath.com/conjunction/cgo	0.028s
 ?   	ricemath.com/conjunction/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/conjunction	1.768s
+?   	ricemath.com/conjunction/cgo	[no test files]
+?   	ricemath.com/conjunction/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-conjunction v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work)
+   Compiling ricemath-conjunction-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126825-475d278fa7d54b2fb764d45aa8493ed1/demand-103c81b8ed6743b4887fec6310532315-20261214-154122/work/capi)
