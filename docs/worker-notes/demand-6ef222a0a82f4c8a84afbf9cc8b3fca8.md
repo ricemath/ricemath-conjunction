@@ -10,3 +10,4 @@ Metadata checks pass. Replaced the Cargo version scan with one text match to red
 The gate now uses writable npm and Go lint caches. Final focused checks retain platform filenames, overrides, optional providers, share and system scans, metadata validation, and two live FFI calls.
 Final focused run: all 9,096 Perl checks pass in five seconds. The change has 390 nonblank changed lines outside the required worker notes, below the 400-line budget. The gate has passed Go and WebAssembly checks.
 The full gate passed Python package tests (181 passed, 2 skipped) and is validating the built wheel before the Perl tarball checks.
+Standalone tarball passed outside the repository: 33 checks passed, and repository-only tests skipped as intended. Perl syntax, POD, critic, tidy and all 9,096 repository checks passed in the full gate.
