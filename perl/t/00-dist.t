@@ -44,18 +44,12 @@ for my $file (@manifest) {
 my $cargo = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 if ( -f $cargo ) {
     open my $cargo_fh, '<', $cargo or croak "Cannot open Cargo.toml: $!";
-    my $version;
-    while ( my $line = <$cargo_fh> ) {
-        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-            $version = $1;
-            last;
-        }
-    }
+    my $text = do { local $/ = undef; <$cargo_fh> };
+    my ($version) = $text =~ /^ version \s* = \s* " ([^"]+) " /xms;
     close $cargo_fh or croak "Cannot close Cargo.toml: $!";
     ok( defined $version, 'Cargo.toml declares a version' );
-    my $perl_version = $Math::RiceMath::Conjunction::VERSION;
-    $perl_version =~ s/\Av//xms;
-    is( $perl_version, $version, 'Perl and Cargo versions match' );
+    is( $Math::RiceMath::Conjunction::VERSION =~ s/\Av//xmsr,
+        $version, 'Perl and Cargo versions match' );
 }
 is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 60, 'Parts 2 and 3 export sixty functions' );
 

@@ -6,3 +6,4 @@ Smoke tests pass with the native C library. Licence whitespace is reflowed witho
 Focused tests and lint are running after reducing duplicate error checks. The full repository gate has passed its initial lint, Rust tests and documentation checks.
 Focused Perl tests exposed perltidy backup files; removed those generated files. The gate stopped because the default staticcheck cache is read-only; rerun with writable cache paths.
 All 9,094 focused Perl checks pass. Licence wording matches the original exactly. Reused a common URL in metadata assertions and simplified native archive selection to reduce duplication further.
+Metadata checks pass. Replaced the Cargo version scan with one text match to reduce repeated control flow; the complete gate is progressing with writable caches.
