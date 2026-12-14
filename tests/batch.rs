@@ -73,10 +73,14 @@ fn fixture_bits_f64_and_f32() {
         replay::<f64>();
         replay::<f32>();
     });
-    let expected = if cfg!(all(feature = "simd", target_arch = "x86_64"))
-        && std::arch::is_x86_feature_detected!("avx2")
-    {
+    #[cfg(target_arch = "x86_64")]
+    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    #[cfg(not(target_arch = "x86_64"))]
+    let avx2 = false;
+    let expected = if cfg!(all(feature = "simd", target_arch = "x86_64")) && avx2 {
         "avx2"
+    } else if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
     } else {
         "scalar"
     };

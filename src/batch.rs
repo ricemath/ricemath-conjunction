@@ -40,14 +40,14 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
     Ok(())
 }
 
-/// The active batch kernel: `"scalar"`, or `"avx2"` with the feature `simd`, `std` and AVX2.
+/// The active batch kernel: `"scalar"`, or `"avx2"` with the feature `simd`, `std` and AVX2, or `"neon"` with `simd` on ARM64.
 /// # Usage
 ///
 /// Call this to see which kernel the batch functions use.
 ///
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_conjunction::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_conjunction::batch_kernel()));
 /// ```
 ///
 /// # See also
