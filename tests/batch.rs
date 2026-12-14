@@ -88,12 +88,13 @@ fn isolated<T: Float>() {
             for (&x, &y) in a.iter().zip(&out) {
                 same(y, encounter_duration(x, T::TWO, T::TWO));
             }
+            let (one, zero) = (T::ONE, T::ZERO);
             let e = a.map(|sxx| Encounter {
-                xm: T::ONE,
-                zm: T::ZERO,
+                xm: one,
+                zm: zero,
                 sxx,
-                sxz: T::ZERO,
-                szz: T::ONE,
+                sxz: zero,
+                szz: one,
             });
             mahalanobis_2d_batch(&e, &mut out).unwrap();
             for (&x, &y) in e.iter().zip(&out) {
@@ -126,8 +127,10 @@ fn lengths<T: Float>() {
                 pick(bad, 3),
                 &mut out,
             );
-            let argument = ["e1", "e1", "a2", "e2", "out"][bad];
-            assert_eq!(got.unwrap_err().argument, argument);
+            assert_eq!(
+                got.unwrap_err().argument,
+                ["e1", "e1", "a2", "e2", "out"][bad]
+            );
             assert!(out.iter().all(|x| *x == sentinel));
         }
         for bad in 0..4 {

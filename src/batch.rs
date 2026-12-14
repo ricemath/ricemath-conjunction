@@ -1,8 +1,6 @@
 //! Slice APIs with scalar lane results. All lengths are checked before any write.
 //! Each lane calls the scalar function. Operation order and errors are unchanged.
 //! Scalar definitions: `spec/screen.yaml` and `spec/gauss2.yaml`.
-//! Tests: `tests/batch.rs` replays their O and X fixtures and checks bit equality (P).
-//! Inputs and outputs are processed in chunks of at most 64 lanes, without allocation.
 
 mod kernel;
 
