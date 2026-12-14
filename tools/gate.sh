@@ -504,7 +504,7 @@ PY
   )
 }
 
-mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -d '' -t PERL_FILES < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
