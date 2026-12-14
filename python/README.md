@@ -1277,6 +1277,10 @@ The largest value in the report is 0.81, for `normal_centred` with `f32`.
 The report does not cover all functions of this package, and it gives no error bound for every input.
 It does not compare the results with another conjunction tool.
 
+The batch functions are in the Rust library only.
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, mahalanobis_2d_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The full list is in the [changelog](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).

@@ -1058,6 +1058,10 @@ The library was compared with 1500 reference values. Independent software made t
 
 The Perl module calls the C library, and the C library calls the Rust code. Perl results have the same bits as Rust results. The Perl tests check this on the reference cases. These checks cover the cases that were tested. They are not an error bound for every input.
 
+The batch functions are in the Rust library only.
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, mahalanobis_2d_batch, batch_kernel
+
 ## Release notes
 
 Newest first. Only what a Perl user can see.

@@ -136,6 +136,10 @@ The list below is the index. Each name links to its section.
 - [`normal_centred`](#normal_centred): the mass of a bell curve around a centre.
 - [`apsis_gap`](#apsis_gap): can two orbits share a height?.
 - [`encounter_duration`](#encounter_duration): how long a pass stays inside a screening sphere.
+- [`apsis_gap_batch`](#apsis_gap_batch): `apsis_gap` for many lanes in one call.
+- [`encounter_duration_batch`](#encounter_duration_batch): `encounter_duration` for many lanes in one call.
+- [`mahalanobis_2d_batch`](#mahalanobis_2d_batch): `mahalanobis_2d` for many lanes in one call.
+- [`batch_kernel`](#batch_kernel): the name of the batch kernel.
 
 ### `closest_approach`
 
@@ -877,6 +881,115 @@ time inside the sphere = 0.1400 s
 ```
 
 **Method:** It finds the length of the chord of the sphere on a straight path and divides it by the speed.
+
+### `apsis_gap_batch`
+
+**In plain words:** Tells you the height gap of many orbit pairs in one call. Use it to screen a long list of pairs.
+
+**Call:**
+
+```rust
+pub fn apsis_gap_batch<T: Float>(a1: &[T], e1: &[T], a2: &[T], e2: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `&[T]` | as `apsis_gap` | The slices of the semi-major axes and eccentricities of both orbits. | All of the same length as `out`. |
+| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+
+**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `apsis_gap`, with the same bits.
+
+**Errors:**
+
+- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
+
+**Example:**
+
+See the example in the Rust docs of `apsis_gap_batch`.
+
+**Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
+
+### `encounter_duration_batch`
+
+**In plain words:** Tells you how long many passes stay inside a screening sphere, in one call. Use it to screen a long list of passes.
+
+**Call:**
+
+```rust
+pub fn encounter_duration_batch<T: Float>(miss: &[T], speed: &[T], d: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `&[T]` | as `encounter_duration` | The slices of miss distances, speeds and sphere radii. | All of the same length as `out`. |
+| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+
+**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `encounter_duration`, with the same bits.
+
+**Errors:**
+
+- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
+
+**Example:**
+
+See the example in the Rust docs of `encounter_duration_batch`.
+
+**Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
+
+### `mahalanobis_2d_batch`
+
+**In plain words:** Tells you the miss distance in standard deviations for many encounters, in one call. Use it to judge a long list of misses.
+
+**Call:**
+
+```rust
+pub fn mahalanobis_2d_batch<T: Float>(e: &[Encounter<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| inputs | `&[T]` | as `mahalanobis_2d` | The slice of encounters. | All of the same length as `out`. |
+| `out` | `&mut [Result<T, Error>]` | none | One result for each lane. | Same length as the inputs. |
+
+**Result:** `Ok(())`. Each lane of `out` holds the result or the error of `mahalanobis_2d`, with the same bits.
+
+**Errors:**
+
+- `BatchError`: a slice length differs from the first one. Nothing is written. Give slices of one length.
+
+**Example:**
+
+See the example in the Rust docs of `mahalanobis_2d_batch`.
+
+**Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
+
+### `batch_kernel`
+
+**In plain words:** Tells you the name of the code that runs the batch functions. Use it to see which kernel is active.
+
+**Call:**
+
+```rust
+pub const fn batch_kernel() -> &'static str
+```
+
+**Inputs:** none.
+
+**Result:** The text `scalar`.
+
+**Errors:** none.
+
+**Example:**
+
+See the example in the Rust docs of `batch_kernel`.
+
+**Method:** It returns a fixed text.
 
 ## Errors
 

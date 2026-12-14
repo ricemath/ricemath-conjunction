@@ -1380,6 +1380,10 @@ The report covers the 14 functions of the Rust crate root. It does not give an e
 The gateway keeps the bits of the Rust results: its test compares each native result with the Rust stream.
 The report does not compare the results with another conjunction tool.
 
+The batch functions are in the Rust library only.
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, mahalanobis_2d_batch, batch_kernel
+
 ## Release notes
 
 This language has no release in a package registry. Its notes are:

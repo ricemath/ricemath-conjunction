@@ -260,6 +260,58 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It finds the length of the chord of the sphere on a straight path and divides it by the speed.
 
+### apsis_gap_batch
+
+**In plain words:** Tells you the height gap of many orbit pairs in one call. Use it to screen a long list of pairs.
+
+**Inputs:**
+- The slices of the semi-major axes and eccentricities of both orbits, all of the same length as `out`.
+- `out`: the slice that gets one result for each lane.
+
+**Result:** Each lane of `out` holds the result or the error of `apsis_gap`. The bits are the same as the scalar function.
+
+**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `apsis_gap`.
+
+**Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
+
+### encounter_duration_batch
+
+**In plain words:** Tells you how long many passes stay inside a screening sphere, in one call. Use it to screen a long list of passes.
+
+**Inputs:**
+- The slices of miss distances, speeds and sphere radii, all of the same length as `out`.
+- `out`: the slice that gets one result for each lane.
+
+**Result:** Each lane of `out` holds the result or the error of `encounter_duration`. The bits are the same as the scalar function.
+
+**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `encounter_duration`.
+
+**Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
+
+### mahalanobis_2d_batch
+
+**In plain words:** Tells you the miss distance in standard deviations for many encounters, in one call. Use it to judge a long list of misses.
+
+**Inputs:**
+- The slice of encounters, all of the same length as `out`.
+- `out`: the slice that gets one result for each lane.
+
+**Result:** Each lane of `out` holds the result or the error of `mahalanobis_2d`. The bits are the same as the scalar function.
+
+**It fails when:** a slice length differs from the first one (`BatchError`, and nothing is written). A lane with a bad input holds the error of `mahalanobis_2d`.
+
+**Method:** It calls `mahalanobis_2d` for each lane, in chunks of at most 64 lanes.
+
+### batch_kernel
+
+**In plain words:** Tells you the name of the code that runs the batch functions. Use it to see which kernel is active.
+
+**Result:** The text `scalar`.
+
+**It fails when:** it never fails.
+
+**Method:** It returns a fixed text.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
