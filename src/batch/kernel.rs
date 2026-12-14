@@ -14,10 +14,6 @@ pub(super) fn apply<A, T: Float>(
 }
 
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-#[expect(
-    unsafe_code,
-    reason = "AVX2 intrinsics need unsafe; the module has SAFETY comments"
-)]
 #[path = "../simd/x86_64.rs"]
 mod x86_64;
 

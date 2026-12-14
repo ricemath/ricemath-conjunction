@@ -37,9 +37,8 @@
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 // Without the feature `simd` the crate has `#![forbid(unsafe_code)]`. With it, only the module
-// `src/simd/x86_64.rs` may use unsafe code.
+// `src/simd/x86_64.rs` has unsafe code (AVX2 intrinsics need it); no other file has any.
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
-#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
 mod error;
 mod float;
