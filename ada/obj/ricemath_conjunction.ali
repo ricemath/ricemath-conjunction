@@ -49,8 +49,8 @@ U ricemath_conjunction%s  ricemath_conjunction.ads  4170fa16 EE NE OO PK
 D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_conjunction.ads  20261215025239 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction.adb  20261215025239 7c8b7dd7 ricemath_conjunction%b
+D ricemath_conjunction.ads  20261215055529 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction.adb  20261215055529 7c8b7dd7 ricemath_conjunction%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

@@ -19,7 +19,7 @@ RV NO_STANDARD_STORAGE_POOLS
 RV NO_DEFAULT_INITIALIZATION
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U test_main%b		test_main.adb		e4b881f4 NE OO SU
+U test_main%b		test_main.adb		209ef5f9 NE OO SU
 W ada%s			ada.ads			ada.ali
 W ada.command_line%s	a-comlin.adb		a-comlin.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -33,10 +33,10 @@ Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
 Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
 Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
 W test_alfano_chan%s	test_alfano_chan.adb	test_alfano_chan.ali
+W test_approach_encounter%s  test_approach_encounter.adb  test_approach_encounter.ali
 W test_errors%s		test_errors.adb		test_errors.ali
 W test_fixture%s	test_fixture.adb	test_fixture.ali
 W test_float_ops%s	test_float_ops.adb	test_float_ops.ali
-W test_gauss2%s		test_gauss2.adb		test_gauss2.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
 D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
@@ -96,12 +96,12 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_alfano_chan.ads	20261215025307 bf6eb493 test_alfano_chan%s
-D test_errors.ads	20261215025029 99ae6b4d test_errors%s
-D test_fixture.ads	20261215025029 d3a5bdc7 test_fixture%s
-D test_float_ops.ads	20261215025029 df665577 test_float_ops%s
-D test_gauss2.ads	20261215025029 bafc5985 test_gauss2%s
-D test_main.adb		20261215025307 580b6404 test_main%b
+D test_alfano_chan.ads	20261215055529 bf6eb493 test_alfano_chan%s
+D test_approach_encounter.ads  20261215055714 52e7cdd7 test_approach_encounter%s
+D test_errors.ads	20261215055529 99ae6b4d test_errors%s
+D test_fixture.ads	20261215055529 d3a5bdc7 test_fixture%s
+D test_float_ops.ads	20261215055529 df665577 test_float_ops%s
+D test_main.adb		20261215055714 7436845b test_main%b
 G a e
 G c Z b b [test_main standard 12 11 none]
 G r i none [test_main standard 12 11 none] [test_runner_with_status aunit__run 60 13 none]
@@ -111,10 +111,10 @@ G r c none [test_main standard 12 11 none] [clear aunit__test_results 133 14 non
 G r s test_suite [test_main standard 12 11 none] [test_suiteIP aunit__test_suites 82 9 none]
 G r c none [test_main standard 12 11 none] [suite test_alfano_chan 13 13 none]
 G r c none [test_main standard 12 11 none] [add_test aunit__test_suites 46 14 none]
+G r c none [test_main standard 12 11 none] [suite test_approach_encounter 8 13 none]
 G r c none [test_main standard 12 11 none] [suite test_errors 12 13 none]
 G r c none [test_main standard 12 11 none] [suite test_fixture 12 13 none]
 G r c none [test_main standard 12 11 none] [suite test_float_ops 12 13 none]
-G r c none [test_main standard 12 11 none] [suite test_gauss2 13 13 none]
 G r c none [test_main standard 12 11 none] [run aunit__run 37 14 none]
 X 1 ada.ads
 16K9*Ada 20e8 64|4r6 29r7 29r41
@@ -143,18 +143,18 @@ X 30 aunit-test_suites.ads
 X 59 test_alfano_chan.ads
 5K9*Test_Alfano_Chan 15e21 64|5w6 17r24
 13V13*Suite{30|44P9} 64|17s41
-X 60 test_errors.ads
-4K9*Test_Errors 14e16 64|6w6 18r24
-12V13*Suite{30|44P9} 64|18s36
-X 61 test_fixture.ads
-4K9*Test_Fixture 14e17 64|7w6 19r24
-12V13*Suite{30|44P9} 64|19s37
-X 62 test_float_ops.ads
-4K9*Test_Float_Ops 14e19 64|8w6 20r24
-12V13*Suite{30|44P9} 64|20s39
-X 63 test_gauss2.ads
-5K9*Test_Gauss2 15e16 64|9w6 21r24
-13V13*Suite{30|44P9} 64|21s36
+X 60 test_approach_encounter.ads
+4K9*Test_Approach_Encounter 9e28 64|6w6 18r24
+8V13*Suite{30|44P9} 64|18s48
+X 61 test_errors.ads
+4K9*Test_Errors 14e16 64|7w6 19r24
+12V13*Suite{30|44P9} 64|19s36
+X 62 test_fixture.ads
+4K9*Test_Fixture 14e17 64|8w6 20r24
+12V13*Suite{30|44P9} 64|20s37
+X 63 test_float_ops.ads
+4K9*Test_Float_Ops 14e19 64|9w6 21r24
+12V13*Suite{30|44P9} 64|21s39
 X 64 test_main.adb
 12U11*Test_Main 12b11 31l5 31t14
 13V13 All_Tests{30|44P9} 13b13 23l8 23t17 24r62
