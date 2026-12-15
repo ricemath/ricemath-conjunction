@@ -31,6 +31,7 @@ package body Test_Alfano_Chan is
 
    package Math renames Ada.Numerics.Long_Elementary_Functions;
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
+   package Sq64 is new Ricemath_Conjunction.Square (Long_Float, Ty64, G64, N64);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
 
    type Numbers is array (1 .. 9) of Long_Float;
@@ -142,11 +143,25 @@ package body Test_Alfano_Chan is
          Q : Nrm.Real_Result;
          E : constant Ty.Encounter := (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
          H, Want : Real;
+         Wide : N64.Real_Result;
+         Pair : Scr.Pair_Result;
       begin
          if Fn = "apsis_gap" then
             Q := Scr.Apsis_Gap (Real (N (3)), Real (N (4)), Real (N (1)), Real (N (2)));
             Assert (Q.Ok and then Q.Value = P.Value, "gap symmetry");
+            Assert (abs (Scr.Apsis_Gap (1.0, 0.1, 1.2, 0.3).Value + 0.2) <= 8.0 * Real'Model_Epsilon, "crossing");
+         elsif Fn = "encounter_duration" then
+            Assert (Scr.Encounter_Duration (1.0, 1.0, 1.0).Value = 0.0 and then Scr.Encounter_Duration (2.0, 3.0, 1.0).Value = 0.0, "outside");
+            Assert (Scr.Encounter_Duration (0.0, 4.0, 4.0).Value = Scr.Encounter_Duration (0.0, 2.0, 4.0).Value / 2.0, "speed scaling");
+            Assert (Scr.Encounter_Duration (0.0, 1.0, 2.0).Value > Scr.Encounter_Duration (0.5, 1.0, 2.0).Value and then Scr.Encounter_Duration (0.5, 1.0, 2.0).Value > Scr.Encounter_Duration (1.5, 1.0, 2.0).Value, "miss monotonicity");
+         elsif Fn = "ellipsoid_duration" and then N (7) = N (8) and then N (8) = N (9) and then N (5) = 0.0 and then N (6) = 0.0 and then N (1) /= 0.0 and then abs N (7) <= 10000.0 then
+            Q := Scr.Encounter_Duration (Real (Math.Sqrt (N (2) * N (2) + N (3) * N (3))), abs Real (N (4)), Real (N (7)));
+            Assert (Q.Ok and then abs (P.Value - Q.Value) <= 32.0 * Real'Model_Epsilon * Real (N (7)), "sphere reduction");
+            Pair := Scr.Ellipsoid_Entry_Exit ([Real (N (1)), Real (N (2)), Real (N (3))], [Real (N (4)), 0.0, 0.0], [others => Real (N (7))]);
+            Assert (not Pair.Ok or else abs (Pair.Value (2) - Pair.Value (1) - P.Value) <= 256.0 * Real'Model_Epsilon * Real (N (7)), "boundary duration");
          elsif Fn = "pc_equal_area_square" and then N (3) < 100.0 and then N (5) < 100.0 and then N (6) < 100.0 then
+            Wide := Sq64.Pc_Equal_Area_Square ((N (1), N (2), N (3), N (4), N (5)), N (6));
+            Assert (Wide.Ok and then (Wide.Value <= 1.0e-20 or else abs (Long_Float (P.Value) - Wide.Value) <= 1.0e-3 * Wide.Value), "width agreement");
             Q := Sq.Pc_Equal_Area_Square ((-E.ZM, E.XM, E.SZZ, -E.SXZ, E.SXX), Real (N (6)));
             Assert (Q.Ok and then abs (Q.Value - P.Value) <= 512.0 * Real'Model_Epsilon * P.Value, "quarter turn");
             Q := Sq.Pc_Equal_Area_Square (E, Real (N (6)) * 2.0);
@@ -247,17 +262,11 @@ package body Test_Alfano_Chan is
                   begin
                      for J in 2 .. Parts.Last_Index loop
                         declare
-                           Fields : String := To_String (Parts (J));
-                        begin
-                           for C of Fields loop
-                              if C = ' ' then C := Tab; end if;
-                           end loop;
-                           declare
-                              T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
-                                Integer'Image (J - 1) & Tab & To_String (Parts (1)) & Tab & Fields & Tab & "32" & ASCII.LF);
+                           Fields : constant Field_Vectors.Vector := Tokens (To_String (Parts (J)), ' ');
+                           T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
+                                Integer'Image (J - 1) & Tab & To_String (Parts (1)) & Tab & To_String (Fields (1)) & Tab & To_String (Fields (2)) & Tab & To_String (Fields (3)) & Tab & To_String (Fields (4)) & Tab & "32" & ASCII.LF);
                            begin
-                              Check (T, T.Rows (1), Bad);
-                           end;
+                           Check (T, T.Rows (1), Bad);
                         end;
                      end loop;
                   end;
