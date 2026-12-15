@@ -12,26 +12,30 @@ is
    type Rule is (Finite, Positive, Nonnegative, Eccentric);
    type Check_Item is record
       Name : Text;
-      V : Real;
+      V    : Real;
       Test : Rule;
    end record;
    type Checks is array (Positive range <>) of Check_Item;
    function Validate (Items : Checks) return Nrm.Real_Result is
    begin
       for C of Items loop
-         if not Sup.Is_Finite (C.V) or else
-           (case C.Test is
-               when Finite => False,
-               when Positive => C.V <= 0.0,
-               when Nonnegative => C.V < 0.0,
-               when Eccentric => C.V < 0.0 or else C.V >= 1.0)
+         if not Sup.Is_Finite (C.V)
+           or else (case C.Test is
+                      when Finite      => False,
+                      when Positive    => C.V <= 0.0,
+                      when Nonnegative => C.V < 0.0,
+                      when Eccentric   => C.V < 0.0 or else C.V >= 1.0)
          then
-            return (False, Invalid (To_String (C.Name),
-              (case C.Test is
-                  when Finite => "must be finite",
-                  when Positive => "must be finite and greater than 0",
-                  when Nonnegative => "must be finite and at least 0",
-                  when Eccentric => "must be finite, at least 0 and less than 1")));
+            return
+              (False,
+               Invalid
+                 (To_String (C.Name),
+                  (case C.Test is
+                     when Finite      => "must be finite",
+                     when Positive    => "must be finite and greater than 0",
+                     when Nonnegative => "must be finite and at least 0",
+                     when Eccentric   =>
+                       "must be finite, at least 0 and less than 1")));
          end if;
       end loop;
       return (True, 0.0);
@@ -40,9 +44,12 @@ is
    is (No_Value_Error (Sup.Overflow_Text));
 
    function Apsis_Gap (A1, E1, A2, E2 : Real) return Nrm.Real_Result is
-      Valid : constant Nrm.Real_Result := Validate
-        ([(To_Text ("a1"), A1, Positive), (To_Text ("e1"), E1, Eccentric),
-          (To_Text ("a2"), A2, Positive), (To_Text ("e2"), E2, Eccentric)]);
+      Valid                   : constant Nrm.Real_Result :=
+        Validate
+          ([(To_Text ("a1"), A1, Positive),
+            (To_Text ("e1"), E1, Eccentric),
+            (To_Text ("a2"), A2, Positive),
+            (To_Text ("e2"), E2, Eccentric)]);
       Q1, Apo1, Q2, Apo2, Gap : Real;
    begin
       if not Valid.Ok then
@@ -64,9 +71,11 @@ is
 
    function Encounter_Duration (Miss, Speed, D : Real) return Nrm.Real_Result
    is
-      Valid : constant Nrm.Real_Result := Validate
-        ([(To_Text ("miss"), Miss, Nonnegative),
-          (To_Text ("speed"), Speed, Positive), (To_Text ("d"), D, Positive)]);
+      Valid : constant Nrm.Real_Result :=
+        Validate
+          ([(To_Text ("miss"), Miss, Nonnegative),
+            (To_Text ("speed"), Speed, Positive),
+            (To_Text ("d"), D, Positive)]);
    begin
       if not Valid.Ok then
          return Valid;
@@ -114,15 +123,23 @@ is
       end case;
    end record;
    function Make_Path (Dr, Dv, Axes : Ty.Vector3) return Path_Result is
-      Valid : Nrm.Real_Result;
+      Valid                          : Nrm.Real_Result;
+      Vectors                        : constant array (1 .. 3) of Ty.Vector3 :=
+        [Dr, Dv, Axes];
       P, Q                           : Ty.Vector3;
       Speed, Length, Magnitude, Root : Real;
    begin
-      for Group in 1 .. 3 loop
-         for V of (case Group is when 1 => Dr, when 2 => Dv, when others => Axes) loop
-            Valid := Validate ([(To_Text ((case Group is when 1 => "dr",
-              when 2 => "dv", when others => "axes")), V,
-              (if Group = 3 then Positive else Finite))]);
+      for Group in Vectors'Range loop
+         for V of Vectors (Group) loop
+            Valid :=
+              Validate
+                ([(To_Text
+                     ((case Group is
+                         when 1      => "dr",
+                         when 2      => "dv",
+                         when others => "axes")),
+                   V,
+                   (if Group = 3 then Positive else Finite))]);
             if not Valid.Ok then
                return (False, Valid.Err);
             end if;
