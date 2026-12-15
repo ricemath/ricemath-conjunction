@@ -24,3 +24,5 @@ Python binding tests passed (181 passed, 2 skipped). The gate is checking the bu
 The built Python wheel passed its tests (8 passed, 2 skipped). Perl syntax and lint checks passed; the gate continues.
 Perl passed 9183 repository checks and standalone package tests. MATLAB lint and its initial Octave tests passed; the gate continues through remaining bindings.
 MATLAB completed all 5065 fixture comparisons with zero differences. The full gate is now checking the Excel bindings.
+Excel passed all 19 tests and add-in build. XLL static-library and cross builds passed; native XLL analysis and tests remain in progress.
+Complete: tools/gate.sh exited 0 and ended with GATE GREEN using writable Go/npm caches. All 12 direct AUnit tests passed, including f64/f32 gauss2 fixture replay. The final changes fix gauss2 formatting and permit nonfinite fixtures to reach input validation.
