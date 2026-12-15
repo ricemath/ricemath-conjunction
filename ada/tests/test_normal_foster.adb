@@ -22,12 +22,12 @@ package body Test_Normal_Foster is
    package N32 is new Ricemath_Conjunction.Normal (Float);
    package F32 is new Ricemath_Conjunction.Foster (Float, Ty32, G32, N32);
    type Numbers is array (1 .. 6) of Long_Float;
-   procedure Split (Text : String; N : out Numbers; Count : out Natural) is
+   procedure Split (Text : String; N : out Numbers) is
       pragma Suppress (Validity_Check);
       First : Positive := Text'First;
+      Count : Natural := 0;
    begin
       N := [others => 0.0];
-      Count := 0;
       for I in Text'First .. Text'Last + 1 loop
          if I > Text'Last or else Text (I) = ' ' then
             if I > First then
@@ -105,14 +105,13 @@ package body Test_Normal_Foster is
             declare
                Fn : constant String := Field (R, Column (Tab, "function"));
                N : Numbers;
-               Count : Natural;
                P : Nrm.Real_Result;
             begin
                if Fn in "pc_foster" | "normal_interval" | "normal_centred"
                  | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
                then
                   Seen := Seen + 1;
-                  Split (Field (R, Column (Tab, "args")), N, Count);
+                  Split (Field (R, Column (Tab, "args")), N);
                   P := Evaluate (Fn, N);
                   if Is_Absent (Field (R, Column (Tab, "error"))) then
                      Assert (P.Ok, "line" & R.Line'Image & " " & Fn);

@@ -17,3 +17,4 @@ Checked overflow paths: local IEEE validity suppression lets normal and Foster c
 The extreme-centre test exposed Ada Exp rejecting negative infinity. Mapped that exact limit to zero before calling Exp, while keeping the final Rust-style nonfinite error.
 The large-centre regression now returns No_Value, and all 22 AUnit cases pass. Gate has passed no_std and C checks and is running the Go checks.
 Gate stopped at the existing Go lint step. Ada and prior gate checks pass; reproducing the lint failure directly to identify the blocker.
+Gate failure was environmental: Staticcheck cache is read-only. Rerunning the unchanged gate with writable temporary XDG and golangci caches; no Go source changes.
