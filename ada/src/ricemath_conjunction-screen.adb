@@ -9,8 +9,6 @@ is
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Ops is new Ricemath_Conjunction.Float_Ops (Real);
-   function Fail (E : Error) return Nrm.Real_Result
-   is (False, E);
    function Overflow return Error
    is (No_Value_Error (Sup.Overflow_Text));
 
@@ -21,16 +19,16 @@ is
       Q1, Apo1, Q2, Apo2, Gap : Real;
    begin
       if not (Sup.Is_Finite (A1) and then A1 > 0.0) then
-         return Fail (Invalid ("a1", "must be finite and greater than 0"));
+         return (False, Invalid ("a1", "must be finite and greater than 0"));
       end if;
       if not (Sup.Is_Finite (E1) and then E1 >= 0.0 and then E1 < 1.0) then
-         return Fail (Eccentricity ("e1"));
+         return (False, Eccentricity ("e1"));
       end if;
       if not (Sup.Is_Finite (A2) and then A2 > 0.0) then
-         return Fail (Invalid ("a2", "must be finite and greater than 0"));
+         return (False, Invalid ("a2", "must be finite and greater than 0"));
       end if;
       if not (Sup.Is_Finite (E2) and then E2 >= 0.0 and then E2 < 1.0) then
-         return Fail (Eccentricity ("e2"));
+         return (False, Eccentricity ("e2"));
       end if;
       Q1 := A1 * (1.0 - E1);
       Apo1 := A1 * (1.0 + E1);
@@ -50,13 +48,14 @@ is
    is
    begin
       if not (Sup.Is_Finite (Miss) and then Miss >= 0.0) then
-         return Fail (Invalid ("miss", "must be finite and at least 0"));
+         return (False, Invalid ("miss", "must be finite and at least 0"));
       end if;
       if not (Sup.Is_Finite (Speed) and then Speed > 0.0) then
-         return Fail (Invalid ("speed", "must be finite and greater than 0"));
+         return
+           (False, Invalid ("speed", "must be finite and greater than 0"));
       end if;
       if not (Sup.Is_Finite (D) and then D > 0.0) then
-         return Fail (Invalid ("d", "must be finite and greater than 0"));
+         return (False, Invalid ("d", "must be finite and greater than 0"));
       end if;
       return
         Nrm.Value
@@ -103,16 +102,12 @@ is
          return (False, No_Value_Error ("the path misses the ellipsoid"));
       end if;
       Stable := -B - Ops.Copysign (Root, B);
-      if Stable = 0.0 then
-         R1 := 0.0;
-         R2 := 0.0;
-      elsif Root = 0.0 then
-         R1 := Stable / A;
-         R2 := Stable / A;
+      R1 := (if Stable = 0.0 then 0.0 else Stable / A);
+      if Stable = 0.0 or else Root = 0.0 then
+         R2 := R1;
       else
          Length := Norm (P);
          C := (Length - 1.0) * (Length + 1.0);
-         R1 := Stable / A;
          R2 := C / Stable;
       end if;
       Lo := Nrm.Value (Real'Min (R1, R2) / Speed);
