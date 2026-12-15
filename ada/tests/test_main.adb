@@ -1,11 +1,27 @@
 with AUnit.Reporter.Text;
 with AUnit.Run;
+with AUnit.Test_Suites;
+with Ada.Command_Line;
 with Test_Errors;
+with Test_Fixture;
+with Test_Float_Ops;
 
---  Runs the suite. Exit status 1 when a test fails.
+--  Runs the suites. Exit status 1 when a test fails.
 procedure Test_Main is
-   procedure Runner is new AUnit.Run.Test_Runner (Test_Errors.Suite);
+   function All_Tests return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (Test_Errors.Suite);
+      Result.Add_Test (Test_Fixture.Suite);
+      Result.Add_Test (Test_Float_Ops.Suite);
+      return Result;
+   end All_Tests;
+   function Runner is new AUnit.Run.Test_Runner_With_Status (All_Tests);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   use type AUnit.Status;
 begin
-   Runner (Reporter);
+   if Runner (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Main;
