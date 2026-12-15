@@ -7,6 +7,9 @@ with Ricemath_Conjunction.Gauss2;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Foster;
 with Fixture_Replay;
+with Ricemath_Conjunction.Screen;
+with Ricemath_Conjunction.Square;
+with Ada.Text_IO;
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Test_Alfano_Chan is
@@ -28,10 +31,19 @@ package body Test_Alfano_Chan is
 
    package Math renames Ada.Numerics.Long_Elementary_Functions;
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
+   package Sq64 is new Ricemath_Conjunction.Square (Long_Float, Ty64, G64, N64);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
 
-   type Numbers is array (1 .. 6) of Long_Float;
+   type Numbers is array (1 .. 9) of Long_Float;
 
+   function Tokens (Text : String; Sep : Character) return Field_Vectors.Vector is
+      Copy : String := Text;
+   begin
+      for C of Copy loop
+         if C = Sep then C := ASCII.HT; end if;
+      end loop;
+      return Parse (Copy).Columns;
+   end Tokens;
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
       --  Nonfinite inputs must reach the public input checks.
       pragma Suppress (Validity_Check);
@@ -66,11 +78,14 @@ package body Test_Alfano_Chan is
       Eps : Long_Float;
    package Replay_For is
       procedure Replay (Path : String);
+      procedure Ellipsoids (Path : String);
    end Replay_For;
    package body Replay_For is
       pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
       package Nrm is new Ricemath_Conjunction.Normal (Real);
       package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
+      package Scr is new Ricemath_Conjunction.Screen (Real, Ty, Nrm);
+      package Sq is new Ricemath_Conjunction.Square (Real, Ty, G, Nrm);
       function Evaluate (Fn, Var : String; N : Numbers) return Nrm.Real_Result is
          E : constant Ty.Encounter :=
            (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
@@ -78,8 +93,23 @@ package body Test_Alfano_Chan is
          M : A.Pc_Max_Result;
          S : G.Real_Result;
          Q : C.Real_Result;
+         Dr : constant Ty.Vector3 := [Real (N (1)), Real (N (2)), Real (N (3))];
+         Dv : constant Ty.Vector3 := [Real (N (4)), Real (N (5)), Real (N (6))];
+         Ax : constant Ty.Vector3 := [Real (N (7)), Real (N (8)), Real (N (9))];
+         Pair : Scr.Pair_Result;
       begin
-         if Fn = "principal_2d" then
+         if Fn = "apsis_gap" then
+            return Scr.Apsis_Gap (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)));
+         elsif Fn = "encounter_duration" then
+            return Scr.Encounter_Duration (Real (N (1)), Real (N (2)), Real (N (3)));
+         elsif Fn = "pc_equal_area_square" then
+            return Sq.Pc_Equal_Area_Square (E, Real (N (6)));
+         elsif Fn = "ellipsoid_duration" then
+            return Scr.Ellipsoid_Duration (Dr, Dv, Ax);
+         elsif Fn = "ellipsoid_entry_exit" then
+            Pair := Scr.Ellipsoid_Entry_Exit (Dr, Dv, Ax);
+            return (if Pair.Ok then (True, Pair.Value (Positive'Value (Var))) else (False, Pair.Err));
+         elsif Fn = "principal_2d" then
             P := G.Principal_2D (Real (N (1)), Real (N (2)), Real (N (3)));
             return (if not P.Ok then (False, P.Err) else (True,
               (if Var = "var_major" then P.Value.Var_Major
@@ -95,7 +125,7 @@ package body Test_Alfano_Chan is
             S := (if Fn = "mahalanobis_2d" then G.Mahalanobis_2D (E)
                   else G.Pc_Small_Radius (E, Real (N (6))));
             return (if S.Ok then (True, S.Value) else (False, S.Err));
-         elsif Fn = "pc_foster" then
+         elsif Fn in "pc_foster" | "pc_equal_area_square" then
             return F.Pc_Foster (E, Real (N (6)));
          elsif Fn = "normal_interval" then
             return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
@@ -111,8 +141,39 @@ package body Test_Alfano_Chan is
       procedure Property (Fn : String; N : Numbers; P : Nrm.Real_Result) is
          Got : constant Long_Float := Long_Float (P.Value);
          Q : Nrm.Real_Result;
+         E : constant Ty.Encounter := (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
+         H, Want : Real;
+         Wide : N64.Real_Result;
+         Pair : Scr.Pair_Result;
       begin
-         if Fn = "pc_foster" then
+         if Fn = "apsis_gap" then
+            Q := Scr.Apsis_Gap (Real (N (3)), Real (N (4)), Real (N (1)), Real (N (2)));
+            Assert (Q.Ok and then Q.Value = P.Value, "gap symmetry");
+            Assert (abs (Scr.Apsis_Gap (1.0, 0.1, 1.2, 0.3).Value + 0.2) <= 8.0 * Real'Model_Epsilon, "crossing");
+         elsif Fn = "encounter_duration" then
+            Assert (Scr.Encounter_Duration (1.0, 1.0, 1.0).Value = 0.0 and then Scr.Encounter_Duration (2.0, 3.0, 1.0).Value = 0.0, "outside");
+            Assert (Scr.Encounter_Duration (0.0, 4.0, 4.0).Value = Scr.Encounter_Duration (0.0, 2.0, 4.0).Value / 2.0, "speed scaling");
+            Assert (Scr.Encounter_Duration (0.0, 1.0, 2.0).Value > Scr.Encounter_Duration (0.5, 1.0, 2.0).Value and then Scr.Encounter_Duration (0.5, 1.0, 2.0).Value > Scr.Encounter_Duration (1.5, 1.0, 2.0).Value, "miss monotonicity");
+         elsif Fn = "ellipsoid_duration" and then N (7) = N (8) and then N (8) = N (9) and then N (5) = 0.0 and then N (6) = 0.0 and then N (1) /= 0.0 and then abs N (7) <= 10000.0 then
+            Q := Scr.Encounter_Duration (Real (Math.Sqrt (N (2) * N (2) + N (3) * N (3))), abs Real (N (4)), Real (N (7)));
+            Assert (Q.Ok and then abs (P.Value - Q.Value) <= 32.0 * Real'Model_Epsilon * Real (N (7)), "sphere reduction");
+            Pair := Scr.Ellipsoid_Entry_Exit ([Real (N (1)), Real (N (2)), Real (N (3))], [Real (N (4)), 0.0, 0.0], [others => Real (N (7))]);
+            Assert (not Pair.Ok or else abs (Pair.Value (2) - Pair.Value (1) - P.Value) <= 256.0 * Real'Model_Epsilon * Real (N (7)), "boundary duration");
+         elsif Fn = "pc_equal_area_square" and then N (3) < 100.0 and then N (5) < 100.0 and then N (6) < 100.0 then
+            Wide := Sq64.Pc_Equal_Area_Square ((N (1), N (2), N (3), N (4), N (5)), N (6));
+            Assert (Wide.Ok and then (Wide.Value <= 1.0e-20 or else abs (Long_Float (P.Value) - Wide.Value) <= 1.0e-3 * Wide.Value), "width agreement");
+            Q := Sq.Pc_Equal_Area_Square ((-E.ZM, E.XM, E.SZZ, -E.SXZ, E.SXX), Real (N (6)));
+            Assert (Q.Ok and then abs (Q.Value - P.Value) <= 512.0 * Real'Model_Epsilon * P.Value, "quarter turn");
+            Q := Sq.Pc_Equal_Area_Square (E, Real (N (6)) * 2.0);
+            Assert (Q.Ok and then Q.Value >= P.Value, "radius monotonicity");
+            if E.SXZ = 0.0 then
+               H := Real (N (6)) * Real (Math.Sqrt (Ada.Numerics.Pi)) * 0.5;
+               Want := Nrm.Normal_Centred (-E.XM / Real (Math.Sqrt (N (3))), H / Real (Math.Sqrt (N (3)))).Value *
+                 Nrm.Normal_Centred (-E.ZM / Real (Math.Sqrt (N (5))), H / Real (Math.Sqrt (N (5)))).Value;
+               Assert (abs (P.Value - Want) <= 64.0 * Real'Model_Epsilon * Want, "diagonal product");
+            end if;
+         end if;
+         if Fn in "pc_foster" | "pc_equal_area_square" then
             Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
          elsif Fn in "normal_quantile" | "normal_upper_quantile" then
             Q := (if Fn = "normal_quantile" then
@@ -162,7 +223,7 @@ package body Test_Alfano_Chan is
               "pc_chan" | "pc_max_small_radius" | "pc_foster" | "principal_2d" |
               "mahalanobis_2d" | "pc_small_radius" | "normal_interval" |
               "normal_centred" | "normal_upper_tail" | "normal_quantile" |
-              "normal_upper_quantile"
+              "normal_upper_quantile" | "apsis_gap" | "encounter_duration" | "pc_equal_area_square"
             then
                Check (Tab, R, Is_Error);
                Seen := Seen + 1;
@@ -170,14 +231,52 @@ package body Test_Alfano_Chan is
             end if;
          end loop;
          if Path = "tests/fixtures/values.tsv" then
-            Assert (Seen = 316 and then Errors = 133, "f64 rows");
+            Assert (Seen = 401 and then Errors = 183, "f64 rows");
          elsif Path = "tests/fixtures/values_f32.tsv" then
-            Assert (Seen = 309 and then Errors = 133, "f32 rows");
+            Assert (Seen = 392 and then Errors = 184, "f32 rows");
          else
             Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
                     and then Errors = 15, "quantile rows");
          end if;
       end Replay;
+      procedure Ellipsoids (Path : String) is
+         File : Ada.Text_IO.File_Type;
+         Count : Natural := 0;
+         Bad : Boolean;
+         Tab : constant Character := ASCII.HT;
+         Header : constant String := "function" & Tab & "variant" & Tab & "args" & Tab &
+           "error" & Tab & "o" & Tab & "scale" & Tab & "x" & Tab & "k" & ASCII.LF;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Cells : Table;
+            begin
+               if Line'Length > 0 and then Line (1) /= '#' then
+                  Cells := Parse (Line);
+               end if;
+               for I in 2 .. Cells.Columns.Last_Index loop
+                  declare
+                     Parts : constant Field_Vectors.Vector := Tokens (To_String (Cells.Columns (I)), '|');
+                  begin
+                     for J in 2 .. Parts.Last_Index loop
+                        declare
+                           Fields : constant Field_Vectors.Vector := Tokens (To_String (Parts (J)), ' ');
+                           T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
+                                Integer'Image (J - 1) & Tab & To_String (Parts (1)) & Tab & To_String (Fields (1)) & Tab & To_String (Fields (2)) & Tab & To_String (Fields (3)) & Tab & To_String (Fields (4)) & Tab & "32" & ASCII.LF);
+                           begin
+                           Check (T, T.Rows (1), Bad);
+                        end;
+                     end loop;
+                  end;
+                  Count := Count + 1;
+               end loop;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Count >= 116, "ellipsoid fixture count");
+      end Ellipsoids;
    end Replay_For;
    package Replay_64 is new Replay_For
      (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52));
@@ -189,6 +288,7 @@ package body Test_Alfano_Chan is
    begin
       Replay_64.Replay ("tests/fixtures/values.tsv");
       Replay_64.Replay ("tests/data/quantile.tsv");
+      Replay_64.Ellipsoids ("tests/data/ellipsoid.tsv");
    end Test_Replay_64;
 
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -196,6 +296,7 @@ package body Test_Alfano_Chan is
    begin
       Replay_32.Replay ("tests/fixtures/values_f32.tsv");
       Replay_32.Replay ("tests/data/quantile_f32.tsv");
+      Replay_32.Ellipsoids ("tests/data/ellipsoid_f32.tsv");
    end Test_Replay_32;
 
    Unit : constant Ty64.Encounter := (1.0, 0.0, 1.0, 0.0, 1.0);
