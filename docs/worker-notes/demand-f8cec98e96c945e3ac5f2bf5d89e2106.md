@@ -10,3 +10,4 @@ The full gate has passed Rust tests, fixture integrity, and lint checks so far; 
 The gate continues through no_std checks after passing ARM64 tests and the generated validation-report comparison; no new failure has appeared.
 The gate passed no_std tests, documentation, microcontroller builds, and the C smoke test (420 checks). It has reached the Go and Ada stages.
 The full gate stopped at staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
+The gate rerun is using writable build caches. The Ada code and tests are unchanged since the successful focused run.
