@@ -923,7 +923,7 @@ time inside the sphere = 0.1400 s
 
 **Inputs:** none.
 
-**Result:** The text `scalar`.
+**Result:** The text `scalar`, `avx2` or `neon`.
 
 **Errors:** none.
 
@@ -963,6 +963,21 @@ fn main() -> Result<(), Error> {
 ```text
 P(-1 <= Z <= 1) = 0.682689
 ```
+
+## SIMD batch kernels
+
+The batch functions can use SIMD code. Turn it on with the cargo feature `simd`:
+
+```text
+cargo build --features simd
+```
+
+The feature is off by default. Without it, the crate has no `unsafe` code. With it, the batch functions use
+AVX2 on x86-64 (with `std`) or NEON on ARM64. They check the processor at run time. `batch_kernel()` tells
+which kernel runs.
+
+Results do not change. Each lane has the same bits as the scalar function. The gain depends on the function
+and on the number of elements. See `docs/benchmarks.md` for measured times and the command to repeat them.
 
 ## Accuracy
 

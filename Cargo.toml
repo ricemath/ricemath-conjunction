@@ -10,7 +10,7 @@ keywords = ["conjunction", "collision", "probability", "space-debris", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conjunction"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/benches/**", "/docs/benchmarks.md", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Read by tests/doc_examples.rs (guide pages and the targets of their links),
@@ -22,6 +22,10 @@ include = [
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
+
+[[bench]]
+name = "batch"
+harness = false
 
 [lib]
 name = "ricemath_conjunction"
