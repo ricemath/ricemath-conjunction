@@ -30,3 +30,4 @@ Gate now passes Go, Ada, and WebAssembly, including npm package examples. Python
 Python tests passed. Gate is building and testing the installed wheel, then will check the remaining bindings.
 Gate passed the Python wheel and Perl checks and is running the Octave tests. The Ada implementation and direct test results are final.
 MATLAB/Octave and Excel checks passed. Gate is running the final XLL harness under Wine.
+Finished: Ada normal and Foster ports are complete. All 383 reference rows and all 22 direct AUnit tests pass (0.12 s). The full gate exited 0 with last line GATE GREEN, using writable temporary caches; optional gnatcheck/AUnit gate steps were skipped, so AUnit was verified directly. Final changes are only the Ada packages, test suite registration, tests, and this required record.
