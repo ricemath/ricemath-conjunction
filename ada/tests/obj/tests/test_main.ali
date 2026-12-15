@@ -95,11 +95,11 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_errors.ads	20261215011929 99ae6b4d test_errors%s
-D test_fixture.ads	20261215011929 d3a5bdc7 test_fixture%s
-D test_float_ops.ads	20261215011929 df665577 test_float_ops%s
-D test_gauss2.ads	20261215012045 bafc5985 test_gauss2%s
-D test_main.adb		20261215012104 3e14185e test_main%b
+D test_errors.ads	20261215013433 99ae6b4d test_errors%s
+D test_fixture.ads	20261215013433 d3a5bdc7 test_fixture%s
+D test_float_ops.ads	20261215013433 df665577 test_float_ops%s
+D test_gauss2.ads	20261215013433 bafc5985 test_gauss2%s
+D test_main.adb		20261215013433 3e14185e test_main%b
 G a e
 G c Z b b [test_main standard 11 11 none]
 G r i none [test_main standard 11 11 none] [test_runner_with_status aunit__run 60 13 none]
