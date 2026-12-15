@@ -1,0 +1,218 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics.Long_Elementary_Functions;
+
+package body Ricemath_Conjunction.Normal with
+    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+is
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Lf renames Ada.Numerics.Long_Elementary_Functions;
+   S64 : constant Long_Float := 0.70710678118654752440;
+   F64 : constant Long_Float := 1.12837916709551257390;
+   S : constant Real := Real (S64);
+   F : constant Real := Real (F64);
+
+   function Finite (X : Real) return Boolean is
+      pragma Suppress (Validity_Check);  --  IEEE nonfinite inputs are checked
+   begin
+      return X - X = 0.0;
+   end Finite;
+
+   function Value (X : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
+   begin
+      if Finite (X) then
+         return (Ok => True, Value => X);
+      end if;
+      return (Ok => False, Err => No_Value_Error
+              ("the result is not a finite value of the type"));
+   end Value;
+
+   --  erf integral: integrate the power series of exp(-t*t) near zero.
+   --  Evaluate in Long_Float and round once for Float, as a math function.
+   function Erf_Small (X : Long_Float) return Long_Float is
+      Term : Long_Float := X;
+      Sum : Long_Float := X;
+      Add : Long_Float;
+   begin
+      for N in 1 .. 100 loop
+         Term := Term * (-(X * X)) / Long_Float (N);
+         Add := Term / Long_Float (2 * N + 1);
+         Sum := Sum + Add;
+         exit when abs Add <= Long_Float'Model_Epsilon * abs Sum * 0.25;
+      end loop;
+      return F64 * Sum;
+   end Erf_Small;
+
+   --  erfc(x) = exp(-x*x) x / sqrt(pi) times the continued fraction
+   --  for the upper incomplete gamma at a = 1/2. Here x >= 1.5.
+   function Erfc_Positive (X : Long_Float) return Long_Float is
+      Z : constant Long_Float := X * X;
+      B : Long_Float := Z + 0.5;
+      C : Long_Float := 1.0e300;
+      D : Long_Float := 1.0 / B;
+      H : Long_Float := D;
+      A, Delta : Long_Float;
+   begin
+      for N in 1 .. 512 loop
+         A := -Long_Float (N) * (Long_Float (N) - 0.5);
+         B := B + 2.0;
+         D := 1.0 / (A * D + B);
+         C := B + A / C;
+         Delta := D * C;
+         H := H * Delta;
+         exit when abs (Delta - 1.0) <= Long_Float'Model_Epsilon;
+      end loop;
+      return Lf.Exp (-Z) * X * (F64 * 0.5) * H;
+   end Erfc_Positive;
+
+   function Erf (X : Real) return Real is
+      pragma Suppress (Validity_Check);  --  infinities have exact limits
+      A : constant Long_Float := abs Long_Float (X);
+      V : Long_Float;
+   begin
+      if A < 1.5 then
+         V := Erf_Small (A);
+      elsif A > 28.0 then
+         V := 1.0;
+      else
+         V := 1.0 - Erfc_Positive (A);
+      end if;
+      return Real (if X < 0.0 then -V else V);
+   end Erf;
+
+   function Erfc (X : Real) return Real is
+      pragma Suppress (Validity_Check);  --  infinities have exact limits
+      A : constant Long_Float := abs Long_Float (X);
+      V : Long_Float;
+   begin
+      if A < 1.5 then
+         V := 1.0 - Erf_Small (A);
+      elsif A > 28.0 then
+         V := 0.0;
+      else
+         V := Erfc_Positive (A);
+      end if;
+      return Real (if X < 0.0 then 2.0 - V else V);
+   end Erfc;
+
+   function Series (C, H : Real) return Real is
+      Previous : Real := 1.0;
+      He : Real := C;
+      Factor : Real := H * 0.5;
+      Sum : Real := 1.0;
+      Next, Term : Real;
+   begin
+      for N in 1 .. 59 loop
+         Next := C * He - Real (N) * Previous;
+         Previous := He;
+         He := Next;
+         Factor := Factor * H / Real (N + 2);
+         if N mod 2 = 1 then
+            Term := He * Factor;
+            Sum := Sum + Term;
+            exit when abs Term <= Real'Model_Epsilon * abs Sum;
+         end if;
+      end loop;
+      return H * S * F * Fn.Exp (-(C * C) * 0.5) * Sum;
+   end Series;
+
+   function Mass (Lo, Hi, C, H : Real) return Real_Result is
+      P : Real;
+   begin
+      if Finite (C) and then Finite (H) and then H * 8.0 <= 1.0
+        and then abs C * H <= 1.0
+      then
+         return Value (Series (C, H));
+      elsif Lo >= 0.0 then
+         P := Erfc (Lo * S) - Erfc (Hi * S);
+      elsif Hi <= 0.0 then
+         P := Erfc (-(Hi * S)) - Erfc (-(Lo * S));
+      else
+         P := Erf (Hi * S) - Erf (Lo * S);
+      end if;
+      return Value (P * 0.5);
+   end Mass;
+
+   function Normal_Interval (Lo, Hi : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
+   begin
+      if Lo /= Lo then
+         return (Ok => False, Err => Invalid ("lo", "must not be NaN"));
+      elsif Hi /= Hi then
+         return (Ok => False, Err => Invalid ("hi", "must not be NaN"));
+      elsif Hi < Lo then
+         return (Ok => False, Err => Invalid ("hi", "must be at least lo"));
+      elsif Hi = Lo then
+         return (Ok => True, Value => 0.0);
+      end if;
+      return Mass (Lo, Hi, Lo * 0.5 + Hi * 0.5, Hi * 0.5 - Lo * 0.5);
+   end Normal_Interval;
+
+   function Normal_Centred (Centre, Half : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  check IEEE nonfinite inputs
+   begin
+      if not Finite (Centre) then
+         return (Ok => False, Err => Invalid ("centre", "must be finite"));
+      elsif not (Finite (Half) and then Half >= 0.0) then
+         return (Ok => False, Err => Invalid
+                 ("half", "must be finite and at least 0"));
+      elsif Half = 0.0 then
+         return (Ok => True, Value => 0.0);
+      end if;
+      return Mass (Centre - Half, Centre + Half, Centre, Half);
+   end Normal_Centred;
+
+   function Normal_Upper_Tail (X : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
+   begin
+      if X /= X then
+         return (Ok => False, Err => Invalid ("x", "must not be NaN"));
+      end if;
+      return (Ok => True, Value => Erfc (X * S) * 0.5);
+   end Normal_Upper_Tail;
+
+   function Normal_Upper_Quantile (Q : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  NaN must fail the domain check
+      Tail, X, Z, Residual, Derivative, Ratio, Step : Real;
+   begin
+      if not (Q > 0.0 and then Q < 1.0) then
+         return (Ok => False, Err => Invalid
+                 ("q", "must be strictly between 0 and 1"));
+      elsif Q = 0.5 then
+         return (Ok => True, Value => 0.0);
+      end if;
+      Tail := Real'Min (Q, 1.0 - Q);
+      X := (if Tail > 0.25 then 0.0 else Fn.Sqrt (-2.0 * Fn.Log (Tail)));
+      for N in 1 .. 8 loop
+         Z := X * S;
+         Residual := (if Tail > 0.25 then (0.5 - Tail) * 2.0 - Erf (Z)
+                      else Erfc (Z) - 2.0 * Tail);
+         Derivative := S * F * Fn.Exp (-(X * X) * 0.5);
+         Ratio := Residual / Derivative;
+         Step := Ratio / (1.0 - X * Ratio * 0.5);
+         X := X + Step;
+         if abs Step <= 2.0 * Real'Model_Epsilon * Real'Max (abs X, 1.0) then
+            return Value (if Q > 0.5 then -X else X);
+         end if;
+      end loop;
+      return (Ok => False, Err => No_Value_Error
+              ("normal upper quantile did not converge in eight steps"));
+   end Normal_Upper_Quantile;
+
+   function Normal_Quantile (P : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  NaN must fail the domain check
+      R : Real_Result;
+   begin
+      if not (P > 0.0 and then P < 1.0) then
+         return (Ok => False, Err => Invalid
+                 ("p", "must be strictly between 0 and 1"));
+      elsif P = 0.5 then
+         return (Ok => True, Value => 0.0);
+      end if;
+      R := Normal_Upper_Quantile (P);
+      if R.Ok then
+         R.Value := -R.Value;
+      end if;
+      return R;
+   end Normal_Quantile;
+end Ricemath_Conjunction.Normal;
