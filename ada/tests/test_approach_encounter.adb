@@ -14,6 +14,8 @@ package body Test_Approach_Encounter is
    package Checks is
       procedure Replay (Path : String);
       procedure Properties;
+      procedure Rust_Properties;
+      procedure Errors;
    end Checks;
    package body Checks is
       pragma Suppress (Validity_Check); --  Exercise IEEE nonfinite inputs.
@@ -22,6 +24,7 @@ package body Test_Approach_Encounter is
       package E is new Ricemath_Conjunction.Encounter (Real, Ty, A);
       use type Ty.Vector3;
       use type Ty.Encounter;
+      use type Ty.Approach;
       use type Fixture_Replay.Outcome;
       type Numbers is array (1 .. 24) of Real;
       function Evaluate (Fn, Var : String; N : Numbers) return A.Real_Result is
@@ -142,6 +145,80 @@ package body Test_Approach_Encounter is
          R := A.Relative_State_Rtn (S1, S1);
          Assert (R.Ok and then R.Value.R = [0.0, 0.0, 0.0] and then R.Value.V = [0.0, 0.0, 0.0], "equal states");
       end Properties;
+      procedure Rust_Properties is
+         function Dot (U, V : Ty.Vector3) return Real is
+           (U (1) * V (1) + U (2) * V (2) + U (3) * V (3));
+         function Cross (U, V : Ty.Vector3) return Ty.Vector3 is
+           ([U (2) * V (3) - U (3) * V (2), U (3) * V (1) - U (1) * V (3), U (1) * V (2) - U (2) * V (1)]);
+         function Rot (V : Ty.Vector3) return Ty.Vector3 is ([-V (2), V (1), V (3)]);
+         function Shift (S : Ty.State) return Ty.State is
+           ([S.R (1) + 16.0, S.R (2) - 8.0, S.R (3) + 0.5], [S.V (1) + 2.0, S.V (2) + 0.25, S.V (3) - 4.0]);
+         S1 : constant Ty.State := ([1.0, 2.0, 3.0], [1.0, 0.0, 0.0]);
+         S2 : constant Ty.State := ([4.0, -2.0, 3.5], [0.0, 1.0, 1.0]);
+         C : constant Ty.Cov3 := (4.0, 0.2, -0.1, 2.0, 0.3, 1.0);
+         D : constant Ty.Cov3 := (2.0, -0.3, 0.1, 3.0, -0.2, 1.0);
+         Eye : constant Ty.Cov3 := (4.0, 0.0, 0.0, 4.0, 0.0, 4.0);
+         F : Ty.Frame := A.Encounter_Frame (S1, S2).Value;
+         P : constant Ty.Approach := A.Closest_Approach (S1, S2).Value;
+         Q, R : Ty.Encounter;
+         V, DV : Ty.Vector3;
+         Cov : Ty.Cov3;
+         Tol : constant Real := 128.0 * Real'Model_Epsilon;
+         DT : constant Real := 0.001 * (1.0 + abs P.T);
+      begin
+         Assert (abs (Dot (F.X, F.X) - 1.0) <= Tol and then abs (Dot (F.Y, F.Y) - 1.0) <= Tol and then
+           abs (Dot (F.Z, F.Z) - 1.0) <= Tol, "unit encounter axes");
+         Assert (abs Dot (F.X, F.Y) <= Tol and then abs Dot (F.X, F.Z) <= Tol and then
+           abs Dot (F.Y, F.Z) <= Tol and then abs (Dot (Cross (F.X, F.Y), F.Z) - 1.0) <= Tol, "right handed frame");
+         Assert (A.Closest_Approach (S2, S1).Value = P and then A.Closest_Approach (Shift (S1), Shift (S2)).Value = P, "swap and shift");
+         for Sign in -1 .. 1 loop
+            for I in 1 .. 3 loop
+               DV (I) := S2.V (I) - S1.V (I);
+               V (I) := S2.R (I) - S1.R (I) + (P.T + Real (Sign) * DT) * DV (I);
+               if Sign = 0 then Assert (abs (V (I) - P.Miss * F.X (I)) <= Tol * P.Miss, "miss direction"); end if;
+            end loop;
+            if Sign /= 0 then Assert (Dot (V, V) > P.Miss * P.Miss, "minimum separation"); end if;
+         end loop;
+         Assert (abs (Dot (DV, F.Y) - P.Speed) <= Tol * P.Speed, "velocity axis");
+         Q := E.Encounter_Plane (S1, S2, C, D).Value;
+         Assert (Q.SXX >= 0.0 and then Q.SZZ >= 0.0 and then Q.SXX * Q.SZZ - Q.SXZ * Q.SXZ >= 0.0, "plane PSD");
+         Assert (Q = E.Encounter_Plane (S1, S2, D, C).Value, "covariance swap");
+         R := E.Encounter_Plane (S1, S2, Eye, Eye).Value;
+         Assert (abs (R.SXX - 8.0) <= Tol and then abs (R.SZZ - 8.0) <= Tol and then abs R.SXZ <= Tol, "isotropic sum");
+         R := E.Encounter_Plane ((Rot (S1.R), Rot (S1.V)), (Rot (S2.R), Rot (S2.V)),
+           (C.YY, -C.XY, -C.YZ, C.XX, C.XZ, C.ZZ), (D.YY, -D.XY, -D.YZ, D.XX, D.XZ, D.ZZ)).Value;
+         Assert (abs (Q.XM - R.XM) <= Tol and then abs (Q.SXX - R.SXX) <= Tol and then
+           abs (Q.SXZ - R.SXZ) <= Tol and then abs (Q.SZZ - R.SZZ) <= Tol, "rotation invariance");
+         Cov := A.Cov_Rtn_To_Inertial (S1, C).Value;
+         Assert (abs (Cov.XX + Cov.YY + Cov.ZZ - C.XX - C.YY - C.ZZ) <= Tol, "trace");
+         Cov := A.Cov_Inertial_To_Rtn (S1, Cov).Value;
+         Assert (abs (Cov.XX - C.XX) <= Tol and then abs (Cov.XY - C.XY) <= Tol and then abs (Cov.XZ - C.XZ) <= Tol and then
+           abs (Cov.YY - C.YY) <= Tol and then abs (Cov.YZ - C.YZ) <= Tol and then abs (Cov.ZZ - C.ZZ) <= Tol, "covariance round trip");
+         F := A.Rtn_Frame (S1).Value;
+         Assert (abs (Dot (Cross (F.X, F.Y), F.Z) - 1.0) <= Tol, "RTN handedness");
+         for Axis in 1 .. 3 loop
+            V := [others => 0.0]; V (Integer (Axis)) := 1.0;
+            F := A.Encounter_Frame ((V, V), (V, [2.0 * V (1), 2.0 * V (2), 2.0 * V (3)])).Value;
+            Assert (F.X = (if Axis = 1 then Ty.Vector3'[0.0, 1.0, 0.0] else Ty.Vector3'[1.0, 0.0, 0.0]), "fallback first smallest axis");
+         end loop;
+      end Rust_Properties;
+      procedure Errors is
+         Zero : constant Ty.State := ([others => 0.0], [others => 0.0]);
+         Good : constant Ty.State := ([7000.0, 0.0, 0.0], [0.0, 2.0, 0.0]);
+         Bad : constant Ty.State := ([Real (To_Long ("nan")), 0.0, 0.0], [others => 0.0]);
+         C : constant Ty.Cov3 := (1.0, 0.0, 0.0, 1.0, 0.0, 1.0);
+         Huge : constant Ty.State := ([Real'Last, 0.0, 0.0], Good.V);
+         Opposite : constant Ty.State := ([-Real'Last, 0.0, 0.0], [0.0, 1.0, 0.0]);
+         R : A.Encounter_Result;
+      begin
+         R := A.Encounter_Plane_Rtn (Zero, Bad, C, C);
+         Assert (not R.Ok and then Error_Text (R.Err) = "invalid input s2: must be finite", "state order and text");
+         Assert (A.Relative_State_Rtn (Good, Zero).Ok and then A.Miss_Vector_Rtn (Good, Zero).Ok and then
+           not A.Encounter_Plane_Rtn (Good, Zero, C, C).Ok, "only object one defines relative axes");
+         Assert (not A.Relative_State_Rtn (Huge, Opposite).Ok and then not A.Miss_Vector_Rtn (Huge, Opposite).Ok, "finite differences overflow");
+         Assert (not A.Closest_Approach (Good, Good).Ok and then not A.Encounter_Frame (Good, Good).Ok, "zero relative velocity");
+         Assert (Error_Text (A.Closest_Approach (Good, Good).Err) = "no value: the relative velocity is zero", "zero velocity text");
+      end Errors;
    end Checks;
    package C64 is new Checks (Long_Float);
    package C32 is new Checks (Float);
@@ -152,6 +229,7 @@ package body Test_Approach_Encounter is
       C64.Replay ("tests/data/rtn.tsv"); C32.Replay ("tests/data/rtn_f32.tsv");
       C64.Replay ("tests/data/encounter_rtn.tsv"); C32.Replay ("tests/data/encounter_rtn_f32.tsv");
       C64.Properties; C32.Properties;
+      C64.Rust_Properties; C32.Rust_Properties; C64.Errors; C32.Errors;
    end Run;
    overriding procedure Register_Tests (T : in out Geometry_Case) is
    begin
