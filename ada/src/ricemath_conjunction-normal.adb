@@ -18,13 +18,12 @@ is
    function Value (X : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
    begin
-      if Finite (X) then
-         return (Ok => True, Value => X);
-      end if;
       return
-        (Ok  => False,
-         Err =>
-           No_Value_Error ("the result is not a finite value of the type"));
+        (if Finite (X)
+         then (True, X)
+         else
+           (False,
+            No_Value_Error ("the result is not a finite value of the type")));
    end Value;
    --  Integrate the exp(-t*t) series in Long_Float; round once for Float.
    function Erf_Small (X : Long_Float) return Long_Float is
@@ -69,14 +68,10 @@ is
    begin
       if A < 1.5 then
          V := Erf_Small (A);
-         if Complement then
-            V := 1.0 - V;
-         end if;
+         V := (if Complement then 1.0 - V else V);
       else
          V := (if A > 28.0 then 0.0 else Erfc_Positive (A));
-         if not Complement then
-            V := 1.0 - V;
-         end if;
+         V := (if Complement then V else 1.0 - V);
       end if;
       return Real (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
    end Error_Function;
@@ -162,14 +157,16 @@ is
       end if;
       return (Ok => True, Value => Error_Function (X * S, True) * 0.5);
    end Normal_Upper_Tail;
-   function Normal_Upper_Quantile (Q : Real) return Real_Result is
+   function Quantile
+     (Q : Real; Name : String; Lower : Boolean) return Real_Result
+   is
       pragma Suppress (Validity_Check);  --  NaN must fail the domain check
       Tail, X, Z, Residual, Derivative, Ratio, Step : Real;
    begin
       if not (Q > 0.0 and then Q < 1.0) then
          return
            (Ok  => False,
-            Err => Invalid ("q", "must be strictly between 0 and 1"));
+            Err => Invalid (Name, "must be strictly between 0 and 1"));
       elsif Q = 0.5 then
          return (Ok => True, Value => 0.0);
       end if;
@@ -186,7 +183,8 @@ is
          Step := Ratio / (1.0 - X * Ratio * 0.5);
          X := X + Step;
          if abs Step <= 2.0 * Real'Model_Epsilon * Real'Max (abs X, 1.0) then
-            return Value (if Q > 0.5 then -X else X);
+            X := (if Q > 0.5 then -X else X);
+            return Value (if Lower then -X else X);
          end if;
       end loop;
       return
@@ -194,22 +192,9 @@ is
          Err =>
            No_Value_Error
              ("normal upper quantile did not converge in eight steps"));
-   end Normal_Upper_Quantile;
-   function Normal_Quantile (P : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  NaN must fail the domain check
-      R : Real_Result;
-   begin
-      if not (P > 0.0 and then P < 1.0) then
-         return
-           (Ok  => False,
-            Err => Invalid ("p", "must be strictly between 0 and 1"));
-      elsif P = 0.5 then
-         return (Ok => True, Value => 0.0);
-      end if;
-      R := Normal_Upper_Quantile (P);
-      if R.Ok then
-         R.Value := -R.Value;
-      end if;
-      return R;
-   end Normal_Quantile;
+   end Quantile;
+   function Normal_Upper_Quantile (Q : Real) return Real_Result
+   is (Quantile (Q, "q", False));
+   function Normal_Quantile (P : Real) return Real_Result
+   is (Quantile (P, "p", True));
 end Ricemath_Conjunction.Normal;
