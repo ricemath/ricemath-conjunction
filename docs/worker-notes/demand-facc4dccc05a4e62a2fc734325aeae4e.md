@@ -6,3 +6,4 @@ Run focused Ada checks and tools/gate.sh, then report the observed result.
 Tests written first; build fails because Normal and Foster packages do not exist yet. Next implement their public APIs.
 Implemented normal masses, tails and quantiles with Ada math, plus Foster quadrature. Running the first compile and fixture replays.
 First compile found an Ada reserved identifier; corrected it. Formatting and fixture validation are next.
+Property tests pass. Fixed validity checks for infinite interval bounds; rebuilding into /tmp to leave repository build artifacts unchanged.
