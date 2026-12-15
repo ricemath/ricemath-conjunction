@@ -17,3 +17,4 @@ The exact diff is 737 added source/test lines and 365 removed, for 372 net; note
 I will report the unresolved gross-line budget rather than claim that net growth satisfies the post-check. The final gate is still running.
 The gate has passed Rust, Go, SPARK proof, WebAssembly, Python, and Perl. MATLAB tests are in progress; no code changes remain pending validation.
 The gate has passed the Excel checks and is running the XLL checks. The 400-added-line budget remains open; gnatcheck is unavailable.
+Final: tools/gate.sh exited 0 with GATE GREEN; 19 AUnit tests pass. The gross added-line budget still needs reduction (737 source/test additions, 372 net); this attempt is partial.
