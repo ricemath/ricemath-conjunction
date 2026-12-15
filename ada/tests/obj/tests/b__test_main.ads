@@ -544,7 +544,7 @@ package ada_main is
    pragma Export (C, u00251, "ricemath_conjunctionB");
    u00252 : constant Version_32 := 16#4170fa16#;
    pragma Export (C, u00252, "ricemath_conjunctionS");
-   u00253 : constant Version_32 := 16#fe9ab278#;
+   u00253 : constant Version_32 := 16#532a20db#;
    pragma Export (C, u00253, "ricemath_conjunction__alfanoB");
    u00254 : constant Version_32 := 16#3a3da789#;
    pragma Export (C, u00254, "ricemath_conjunction__alfanoS");
