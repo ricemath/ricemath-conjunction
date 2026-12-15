@@ -140,7 +140,24 @@ package body Test_Alfano_Chan is
       procedure Property (Fn : String; N : Numbers; P : Nrm.Real_Result) is
          Got : constant Long_Float := Long_Float (P.Value);
          Q : Nrm.Real_Result;
+         E : constant Ty.Encounter := (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
+         H, Want : Real;
       begin
+         if Fn = "apsis_gap" then
+            Q := Scr.Apsis_Gap (Real (N (3)), Real (N (4)), Real (N (1)), Real (N (2)));
+            Assert (Q.Ok and then Q.Value = P.Value, "gap symmetry");
+         elsif Fn = "pc_equal_area_square" and then N (3) < 100.0 and then N (5) < 100.0 and then N (6) < 100.0 then
+            Q := Sq.Pc_Equal_Area_Square ((-E.ZM, E.XM, E.SZZ, -E.SXZ, E.SXX), Real (N (6)));
+            Assert (Q.Ok and then abs (Q.Value - P.Value) <= 512.0 * Real'Model_Epsilon * P.Value, "quarter turn");
+            Q := Sq.Pc_Equal_Area_Square (E, Real (N (6)) * 2.0);
+            Assert (Q.Ok and then Q.Value >= P.Value, "radius monotonicity");
+            if E.SXZ = 0.0 then
+               H := Real (N (6)) * Real (Math.Sqrt (Ada.Numerics.Pi)) * 0.5;
+               Want := Nrm.Normal_Centred (-E.XM / Real (Math.Sqrt (N (3))), H / Real (Math.Sqrt (N (3)))).Value *
+                 Nrm.Normal_Centred (-E.ZM / Real (Math.Sqrt (N (5))), H / Real (Math.Sqrt (N (5)))).Value;
+               Assert (abs (P.Value - Want) <= 64.0 * Real'Model_Epsilon * Want, "diagonal product");
+            end if;
+         end if;
          if Fn in "pc_foster" | "pc_equal_area_square" then
             Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
          elsif Fn in "normal_quantile" | "normal_upper_quantile" then
@@ -219,8 +236,11 @@ package body Test_Alfano_Chan is
          while not Ada.Text_IO.End_Of_File (File) loop
             declare
                Line : constant String := Ada.Text_IO.Get_Line (File);
-               Cells : constant Table := Parse (Line);
+               Cells : Table;
             begin
+               if Line'Length > 0 and then Line (1) /= '#' then
+                  Cells := Parse (Line);
+               end if;
                for I in 2 .. Cells.Columns.Last_Index loop
                   declare
                      Parts : constant Field_Vectors.Vector := Tokens (To_String (Cells.Columns (I)), '|');

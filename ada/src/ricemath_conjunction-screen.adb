@@ -87,18 +87,48 @@ is
       Z := A (3) / M;
       return M * Fn.Sqrt (X * X + Y * Y + Z * Z);
    end Norm;
-   type Path_Result (Ok : Boolean := False) is record
-      case Ok is
-         when True =>
-            P, Q        : Ty.Vector3;
-            Speed, Root : Real;
-            Intersects  : Boolean;
+   function Roots
+     (P, Q : Ty.Vector3; Speed, Root : Real; Intersects : Boolean)
+      return Pair_Result
+   is
+      A, B, Stable, Length, C, R1, R2 : Real;
+      Lo, Hi                          : Nrm.Real_Result;
+   begin
+      A := Dot (Q, Q);
+      B := Dot (P, Q);
+      if not Sup.Is_Finite (B) then
+         return (False, Overflow);
+      end if;
+      if not Intersects then
+         return (False, No_Value_Error ("the path misses the ellipsoid"));
+      end if;
+      Stable := -B - Ops.Copysign (Root, B);
+      if Stable = 0.0 then
+         R1 := 0.0;
+         R2 := 0.0;
+      elsif Root = 0.0 then
+         R1 := Stable / A;
+         R2 := Stable / A;
+      else
+         Length := Norm (P);
+         C := (Length - 1.0) * (Length + 1.0);
+         R1 := Stable / A;
+         R2 := C / Stable;
+      end if;
+      Lo := Nrm.Value (Real'Min (R1, R2) / Speed);
+      if not Lo.Ok then
+         return (False, Lo.Err);
+      end if;
+      Hi := Nrm.Value (Real'Max (R1, R2) / Speed);
+      if not Hi.Ok then
+         return (False, Hi.Err);
+      end if;
+      return (True, [Lo.Value, Hi.Value]);
+   end Roots;
 
-         when False =>
-            Err : Error;
-      end case;
-   end record;
-   function Make_Path (Dr, Dv, Axes : Ty.Vector3) return Path_Result is
+   function Solve
+     (Dr, Dv, Axes : Ty.Vector3; Duration : Boolean) return Pair_Result
+   is
       P, Q                           : Ty.Vector3;
       Speed, Length, Magnitude, Root : Real;
    begin
@@ -135,63 +165,24 @@ is
       if not Sup.Is_Finite (Root) then
          return (False, Overflow);
       end if;
-      return (True, P, Q, Speed, Root, Length <= Magnitude);
-   end Make_Path;
+      if Duration then
+         declare
+            D : constant Nrm.Real_Result :=
+              Nrm.Value ((2.0 * Root / Dot (Q, Q)) / Speed);
+         begin
+            return (if D.Ok then (True, [D.Value, 0.0]) else (False, D.Err));
+         end;
+      end if;
+      return Roots (P, Q, Speed, Root, Length <= Magnitude);
+   end Solve;
 
    function Ellipsoid_Entry_Exit (Dr, Dv, Axes : Ty.Vector3) return Pair_Result
-   is
-      Path                            : constant Path_Result :=
-        Make_Path (Dr, Dv, Axes);
-      A, B, Stable, Length, C, R1, R2 : Real;
-      Lo, Hi                          : Nrm.Real_Result;
-   begin
-      if not Path.Ok then
-         return (False, Path.Err);
-      end if;
-      A := Dot (Path.Q, Path.Q);
-      B := Dot (Path.P, Path.Q);
-      if not Sup.Is_Finite (B) then
-         return (False, Overflow);
-      end if;
-      if not Path.Intersects then
-         return (False, No_Value_Error ("the path misses the ellipsoid"));
-      end if;
-      Stable := -B - Ops.Copysign (Path.Root, B);
-      if Stable = 0.0 then
-         R1 := 0.0;
-         R2 := 0.0;
-      elsif Path.Root = 0.0 then
-         R1 := Stable / A;
-         R2 := Stable / A;
-      else
-         Length := Norm (Path.P);
-         C := (Length - 1.0) * (Length + 1.0);
-         R1 := Stable / A;
-         R2 := C / Stable;
-      end if;
-      Lo := Nrm.Value (Real'Min (R1, R2) / Path.Speed);
-      if not Lo.Ok then
-         return (False, Lo.Err);
-      end if;
-      Hi := Nrm.Value (Real'Max (R1, R2) / Path.Speed);
-      if not Hi.Ok then
-         return (False, Hi.Err);
-      end if;
-      return (True, [Lo.Value, Hi.Value]);
-   end Ellipsoid_Entry_Exit;
-
+   is (Solve (Dr, Dv, Axes, False));
    function Ellipsoid_Duration
      (Dr, Dv, Axes : Ty.Vector3) return Nrm.Real_Result
    is
-      Path : constant Path_Result := Make_Path (Dr, Dv, Axes);
+      P : constant Pair_Result := Solve (Dr, Dv, Axes, True);
    begin
-      if not Path.Ok then
-         return Fail (Path.Err);
-      end if;
-      return
-        Nrm.Value
-          (if Path.Intersects
-           then (2.0 * Path.Root / Dot (Path.Q, Path.Q)) / Path.Speed
-           else 0.0);
+      return (if P.Ok then (True, P.Value (1)) else (False, P.Err));
    end Ellipsoid_Duration;
 end Ricemath_Conjunction.Screen;
