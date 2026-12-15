@@ -14,3 +14,4 @@ The gate rerun is using writable build caches. The Ada code and tests are unchan
 The cached gate rerun remains green through Rust tests; waiting for the Ada stage and final gate result.
 The gate rerun reached Go lint with the writable cache and is still running. No source changes are needed while validation continues.
 Go static analysis reports zero issues. The gate is running race-detector tests and the remaining language checks.
+Go race-detector tests passed. The gate is building the Go cross-platform targets before Ada validation.
