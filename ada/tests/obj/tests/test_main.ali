@@ -19,7 +19,9 @@ RV NO_STANDARD_STORAGE_POOLS
 RV NO_DEFAULT_INITIALIZATION
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U test_main%b		test_main.adb		c9718691 NE OO SU
+U test_main%b		test_main.adb		3dc9493d NE OO SU
+W ada%s			ada.ads			ada.ali
+W ada.command_line%s	a-comlin.adb		a-comlin.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
 W aunit%s		aunit.adb		aunit.ali
 W aunit.reporter%s	aunit-reporter.adb	aunit-reporter.ali
@@ -32,9 +34,12 @@ Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
 Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
 W test_errors%s		test_errors.adb		test_errors.ali
 W test_fixture%s	test_fixture.adb	test_fixture.ali
+W test_float_ops%s	test_float_ops.adb	test_float_ops.ali
+W test_gauss2%s		test_gauss2.adb		test_gauss2.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
 D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-comlin.ads		20250523110204 4aa66568 ada.command_line%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
 D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
@@ -90,45 +95,64 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_errors.ads	20261215002322 99ae6b4d test_errors%s
-D test_fixture.ads	20261215002322 d3a5bdc7 test_fixture%s
-D test_main.adb		20261215002322 e590be68 test_main%b
+D test_errors.ads	20261215013433 99ae6b4d test_errors%s
+D test_fixture.ads	20261215013433 d3a5bdc7 test_fixture%s
+D test_float_ops.ads	20261215013433 df665577 test_float_ops%s
+D test_gauss2.ads	20261215013433 bafc5985 test_gauss2%s
+D test_main.adb		20261215013433 3e14185e test_main%b
 G a e
-G c Z b b [test_main standard 8 11 none]
-G r i none [test_main standard 8 11 none] [test_runner aunit__run 42 14 none]
-G r s text_reporter [test_main standard 8 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
-G r s result [test_main standard 8 11 none] [resultIP aunit__test_results 140 9 none]
-G r c none [test_main standard 8 11 none] [clear aunit__test_results 133 14 none]
-G r s test_suite [test_main standard 8 11 none] [test_suiteIP aunit__test_suites 82 9 none]
-G r c none [test_main standard 8 11 none] [suite test_errors 12 13 none]
-G r c none [test_main standard 8 11 none] [add_test aunit__test_suites 46 14 none]
-G r c none [test_main standard 8 11 none] [suite test_fixture 12 13 none]
-G r c none [test_main standard 8 11 none] [run aunit__run 37 14 none]
-X 17 aunit.ads
-34K9*AUnit 48e10 60|1r6 2r6 3r6 9r30 10r25 11r13 17r28 18r15
-X 21 aunit-reporter.ads
-36K15*Reporter 58e19 60|1r12 18r21
-X 22 aunit-reporter-text.ads
-33K24*Text 66e24 60|1w21 18r30
-35R9*Text_Reporter<21|38R9> 64e14 60|18r35
-X 23 aunit-run.ads
-38K15*Run 65e14 60|2w12 17r34
-42u14*Test_Runner 60|17r38
-X 29 aunit-test_suites.ads
-41K15*Test_Suites 86e22 60|3w12 9r36 10r31 11r19
-43R9*Test_Suite<30|38R9> 84e14 60|11r31
-44P9*Access_Test_Suite(43R9) 60|9r48 10r43
-46U14*Add_Test 60|13s14 14s14
-X 58 test_errors.ads
-4K9*Test_Errors 14e16 60|4w6 13r24
-12V13*Suite{29|44P9} 60|13s36
-X 59 test_fixture.ads
-4K9*Test_Fixture 14e17 60|5w6 14r24
-12V13*Suite{29|44P9} 60|14s37
-X 60 test_main.adb
-8U11*Test_Main 8b11 21l5 21t14
-9V13 All_Tests{29|44P9} 9b13 16l8 16t17 17r51
-10p7 Result{29|44P9} 13r7 14r7 15r14
-17U14 Runner[23|42] 24|79b14 60|20s4
-18r4 Reporter{22|35R9} 20r12
+G c Z b b [test_main standard 11 11 none]
+G r i none [test_main standard 11 11 none] [test_runner_with_status aunit__run 60 13 none]
+G r s text_reporter [test_main standard 11 11 none] [text_reporterIP aunit__reporter__text 62 9 none]
+G r s result [test_main standard 11 11 none] [resultIP aunit__test_results 140 9 none]
+G r c none [test_main standard 11 11 none] [clear aunit__test_results 133 14 none]
+G r s test_suite [test_main standard 11 11 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r c none [test_main standard 11 11 none] [suite test_errors 12 13 none]
+G r c none [test_main standard 11 11 none] [add_test aunit__test_suites 46 14 none]
+G r c none [test_main standard 11 11 none] [suite test_fixture 12 13 none]
+G r c none [test_main standard 11 11 none] [suite test_float_ops 12 13 none]
+G r c none [test_main standard 11 11 none] [suite test_gauss2 13 13 none]
+G r c none [test_main standard 11 11 none] [run aunit__run 37 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 63|4r6 27r7 27r41
+X 3 a-comlin.ads
+36K13*Command_Line 144e21 63|4w10 27r11 27r45
+70I9*Exit_Status<integer>
+73i4*Failure{70I9} 63|27r58
+75U14*Set_Exit_Status 63|27s24
+X 18 aunit.ads
+34K9*AUnit 48e10 63|1r6 2r6 3r6 12r30 13r25 14r13 22r27 23r15 24r13 26r28
+40E9*Status 40e37 63|24r19
+40n20*Success{40E9} 63|26r34
+X 22 aunit-reporter.ads
+36K15*Reporter 58e19 63|1r12 23r21
+X 23 aunit-reporter-text.ads
+33K24*Text 66e24 63|1w21 23r30
+35R9*Text_Reporter<22|38R9> 64e14 63|23r35
+X 24 aunit-run.ads
+38K15*Run 65e14 63|2w12 22r33
+60v13*Test_Runner_With_Status 63|22r37
+X 30 aunit-test_suites.ads
+41K15*Test_Suites 86e22 63|3w12 12r36 13r31 14r19
+43R9*Test_Suite<31|38R9> 84e14 63|14r31
+44P9*Access_Test_Suite(43R9) 63|12r48 13r43
+46U14*Add_Test 63|16s14 17s14 18s14 19s14
+X 59 test_errors.ads
+4K9*Test_Errors 14e16 63|5w6 16r24
+12V13*Suite{30|44P9} 63|16s36
+X 60 test_fixture.ads
+4K9*Test_Fixture 14e17 63|6w6 17r24
+12V13*Suite{30|44P9} 63|17s37
+X 61 test_float_ops.ads
+4K9*Test_Float_Ops 14e19 63|7w6 18r24
+12V13*Suite{30|44P9} 63|18s39
+X 62 test_gauss2.ads
+5K9*Test_Gauss2 15e16 63|8w6 19r24
+13V13*Suite{30|44P9} 63|19s36
+X 63 test_main.adb
+11U11*Test_Main 11b11 29l5 29t14
+12V13 All_Tests{30|44P9} 12b13 21l8 21t17 22r62
+13p7 Result{30|44P9} 16r7 17r7 18r7 19r7 20r14
+22V13 Runner[24|60]{18|40E9} 25|94b13 63|26s7
+23r4 Reporter{23|35R9} 26r15
 
