@@ -1,0 +1,31 @@
+[GENERATED OBJECT FILE]
+b__test_main.o
+[PROJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/tests.gpr
+20261215002322 13b939fa718932bb97d3940330d26eab
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/ricemath_conjunction.gpr
+20261215002322 0150b557a5fe44070e5846b561df7dc3
+/usr/share/gpr/aunit.gpr
+20260206201045 ca3362494a21997db4a9658b2703195f
+[BOUND OBJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/fixture_reader.o
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/obj/ricemath_conjunction.o
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_errors.o
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_fixture.o
+/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_main.o
+[GENERATED SOURCE FILES]
+b__test_main.ads
+b__test_main.adb
+b__test_main.ali
+[RESULTING OPTIONS]
+-L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/
+-L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/obj/
+-L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+-shared
+-lgnat-14
+-ldl
+[RUN PATH OPTION]
+/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+/usr/lib

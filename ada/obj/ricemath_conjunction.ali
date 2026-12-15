@@ -1,0 +1,136 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyu
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_conjunction%b  ricemath_conjunction.adb  3dfb87c1 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_conjunction%s  ricemath_conjunction.ads  4170fa16 EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_conjunction.ads  20261215002322 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction.adb  20261215002322 7c8b7dd7 ricemath_conjunction%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_text ricemath_conjunction 17 13 none]
+G c Z s b [to_string ricemath_conjunction 20 13 none]
+G c Z s b [invalid ricemath_conjunction 38 13 none]
+G c Z s b [no_value_error ricemath_conjunction 41 13 none]
+G c Z s b [no_convergence_error ricemath_conjunction 44 13 none]
+G c Z s b [error_text ricemath_conjunction 49 13 none]
+G c Z s s [textIP ricemath_conjunction 12 9 none]
+G c Z s s [errorIP ricemath_conjunction 27 9 none]
+X 4 ricemath_conjunction.ads
+3K9*Ricemath_Conjunction 89l5 89e25 5|1b14 54l5 54t25
+7a4*Version{string}
+9N4*Max_Text 13r35 14r29 18r28 39r31 39r66 42r33 45r33
+12R9*Text 15e14 17r41 20r28 28r16 31r20 5|5r41 6r16 13r28
+13i7*Length{integer} 5|8m14 15r29
+14a7*Data{string} 5|9m14 15r16
+17V13*To_Text{12R9} 17>22 5|5b13 11l8 11t15 22s20 23s20 28s43 33s49
+17a22 S{string} 18r16 5|5b22 8r24 9r25 9r38
+20V13*To_String{string} 20>24 5|13b13 16l8 16t17 42s17 44s17 47s35 50s41
+20r24 T{12R9} 5|13b24 15r14 15r27
+22E9*Status_Kind 22e69 24r26
+22n25*Ok{22E9}
+22n29*Invalid_Input{22E9} 24r44 27r37 30r15 5|21r20 39r15
+22n44*No_Value{22E9} 5|28r23 46r15
+22n54*No_Convergence{22E9} 24r61 5|33r23 49r15
+24E12*Error_Kind{22E9} 27r23
+27R9*Error 27d16 36e14 38r52 41r53 44r59 49r29 5|18r52 26r53 31r59 36r29
+27e16*Kind{24E12} 29r12 5|21m10 28m15 33m15 38r14
+28r7*Reason{12R9} 5|22m10 28m33 33m39 44r30 47r48 50r54
+31r13*Name{12R9} 5|23m10 42r30
+38V13*Invalid{27R9} 38>22 38>28 5|18b13 24l8 24t15
+38a22 Name{string} 39r16 5|18b22 23r29
+38a28 Reason{string} 39r49 5|18b28 22r29
+41V13*No_Value_Error{27R9} 41>29 5|26b13 29l8 29t22
+41a29 Reason{string} 42r16 5|26b29 28r52
+44V13*No_Convergence_Error{27R9} 44>35 5|31b13 34l8 34t28
+44a35 Reason{string} 45r16 5|31b35 33r58
+49V13*Error_Text{string} 49>25 5|36b13 52l8 52t18
+49r25 E{27R9} 5|36b25 38r12 42r28 44r28 47r46 50r52
+54F12 Real 57r41 64r35 68r27 76r34 80r40 84r18
+55k12*Types 54z12 87l8 87e13
+57A12*Vector3(54F12)<integer> 60r17 72r20
+59R12*State 61e17
+60a10 R{57A12}
+60a13 V{57A12}
+63R12*Cov3 65e17
+64*10 XX{54F12}
+64*14 XY{54F12}
+64*18 XZ{54F12}
+64*22 YY{54F12}
+64*26 YZ{54F12}
+64*30 ZZ{54F12}
+67R12*Approach 69e17
+68*10 T{54F12}
+68*13 Miss{54F12}
+68*19 Speed{54F12}
+71R12*Frame 73e17
+72a10 X{57A12}
+72a13 Y{57A12}
+72a16 Z{57A12}
+75R12*Encounter 77e17
+76*10 XM{54F12}
+76*14 ZM{54F12}
+76*18 SXX{54F12}
+76*23 SXZ{54F12}
+76*28 SZZ{54F12}
+79R12*Principal2 81e17
+80*10 Var_Major{54F12}
+80*21 Var_Minor{54F12}
+80*32 Angle{54F12}
+83R12*Pc_Max 85e17
+84*10 Pc{54F12}
+84*14 K{54F12}
+X 5 ricemath_conjunction.adb
+6r7 Result{4|12R9} 8m7 9m7 10r14
+
