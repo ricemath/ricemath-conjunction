@@ -35,6 +35,14 @@ package body Test_Alfano_Chan is
 
    type Numbers is array (1 .. 9) of Long_Float;
 
+   function Tokens (Text : String; Sep : Character) return Field_Vectors.Vector is
+      Copy : String := Text;
+   begin
+      for C of Copy loop
+         if C = Sep then C := ASCII.HT; end if;
+      end loop;
+      return Parse (Copy).Columns;
+   end Tokens;
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
       --  Nonfinite inputs must reach the public input checks.
       pragma Suppress (Validity_Check);
@@ -70,62 +78,6 @@ package body Test_Alfano_Chan is
    package Replay_For is
       procedure Replay (Path : String);
       procedure Ellipsoids (Path : String);
-      --  Adapt the ellipsoid cells to the common replay columns.
-      procedure Ellipsoids (Path : String) is
-         File : Ada.Text_IO.File_Type;
-         Count : Natural := 0;
-         Bad : Boolean;
-         Tab : constant Character := ASCII.HT;
-         Header : constant String := "function" & Tab & "variant" & Tab & "args" & Tab &
-           "error" & Tab & "o" & Tab & "scale" & Tab & "x" & Tab & "k" & ASCII.LF;
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-               Cells : Table;
-            begin
-               if Line'Length > 0 and then Line (1) /= '#' then
-                  Cells := Parse (Line);
-                  for Cell in 2 .. Cells.Columns.Last_Index loop
-                     declare
-                        Text : constant String := To_String (Cells.Columns (Cell)) & '|';
-                        First : Positive := Text'First;
-                        Args : Unbounded_String;
-                        Variant : Positive := 1;
-                     begin
-                        for I in Text'Range loop
-                           if Text (I) = '|' then
-                              if First = Text'First then
-                                 Args := To_Unbounded_String (Text (First .. I - 1));
-                              else
-                                 declare
-                                    Fields : String := Text (First .. I - 1);
-                                 begin
-                                    for C of Fields loop
-                                       if C = ' ' then C := Tab; end if;
-                                    end loop;
-                                    declare
-                                       T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
-                                         Variant'Image & Tab & To_String (Args) & Tab & Fields & Tab & "32" & ASCII.LF);
-                                    begin
-                                       Check (T, T.Rows (1), Bad);
-                                    end;
-                                 end;
-                                 Variant := Variant + 1;
-                              end if;
-                              First := I + 1;
-                           end if;
-                        end loop;
-                     end;
-                     Count := Count + 1;
-                  end loop;
-               end if;
-            end;
-         end loop;
-         Ada.Text_IO.Close (File);
-         Assert (Count >= 116, "ellipsoid fixture count");
-      end Ellipsoids;
    end Replay_For;
    package body Replay_For is
       pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
@@ -255,6 +207,47 @@ package body Test_Alfano_Chan is
                     and then Errors = 15, "quantile rows");
          end if;
       end Replay;
+      procedure Ellipsoids (Path : String) is
+         File : Ada.Text_IO.File_Type;
+         Count : Natural := 0;
+         Bad : Boolean;
+         Tab : constant Character := ASCII.HT;
+         Header : constant String := "function" & Tab & "variant" & Tab & "args" & Tab &
+           "error" & Tab & "o" & Tab & "scale" & Tab & "x" & Tab & "k" & ASCII.LF;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Cells : constant Table := Parse (Line);
+            begin
+               for I in 2 .. Cells.Columns.Last_Index loop
+                  declare
+                     Parts : constant Field_Vectors.Vector := Tokens (To_String (Cells.Columns (I)), '|');
+                  begin
+                     for J in 2 .. Parts.Last_Index loop
+                        declare
+                           Fields : String := To_String (Parts (J));
+                        begin
+                           for C of Fields loop
+                              if C = ' ' then C := Tab; end if;
+                           end loop;
+                           declare
+                              T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
+                                Integer'Image (J - 1) & Tab & To_String (Parts (1)) & Tab & Fields & Tab & "32" & ASCII.LF);
+                           begin
+                              Check (T, T.Rows (1), Bad);
+                           end;
+                        end;
+                     end loop;
+                  end;
+                  Count := Count + 1;
+               end loop;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Count >= 116, "ellipsoid fixture count");
+      end Ellipsoids;
    end Replay_For;
    package Replay_64 is new Replay_For
      (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52));
