@@ -12,3 +12,5 @@ I restored exact replay counts and the original density-scaled quantile round-tr
 The merged quantile wrapper exposed a GNAT validity check on NaN before the domain check; I moved IEEE validity suppression to the Normal body and kept explicit checks. Replay helpers are now each under 80 lines.
 The gate passed Ada and reached WebAssembly, then npm hit its default read-only cache. I will rerun with npm cache in target as well; the source and test net change is below 400 lines.
 All 19 AUnit cases pass in 0.04 seconds. I restored generated artifacts to the dependency revision; formatting and whitespace checks pass.
+The git output shim truncated artifact blobs during restoration. I restored exact blobs with the system git read command; generated paths now match the dependency revision.
+The exact diff is 737 added source/test lines and 365 removed, for 372 net; notes add 15 lines. The gross additions still exceed 400, so the bloat finding remains unresolved if it counts additions.
