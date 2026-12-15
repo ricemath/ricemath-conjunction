@@ -103,7 +103,7 @@ package body Test_Screen_Square is
                      P : constant Nrm.Real_Result := Evaluate (Fn, Parse_Args (Col ("args")));
                   begin
                      Check (P, Col ("error"), Col ("o"), Col ("scale"), Col ("x"),
-                            To_Long (Col ("k")), Fn & R.Line'Image);
+                            (if Col ("k") = "-" then 32.0 else To_Long (Col ("k"))), Fn & R.Line'Image);
                      if P.Ok and then I = 3 then
                         Assert (P.Value >= 0.0 and then P.Value <= 1.0, "Pc bounds");
                      end if;

@@ -1,3 +1,0 @@
-ricemath_conjunction-screen.adb:15:42: warning: formal parameter "E" is not referenced [-gnatwf]
-ricemath_conjunction-screen.adb:76:06: warning: array aggregate using () is an obsolescent syntax, use [] instead [-gnatwj]
-ricemath_conjunction-screen.adb:206:21: warning: array aggregate using () is an obsolescent syntax, use [] instead [-gnatwj]

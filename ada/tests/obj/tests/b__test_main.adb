@@ -52,22 +52,26 @@ package body ada_main is
    E161 : Short_Integer; pragma Import (Ada, E161, "aunit__simple_test_cases_E");
    E123 : Short_Integer; pragma Import (Ada, E123, "aunit__reporter_E");
    E206 : Short_Integer; pragma Import (Ada, E206, "aunit__reporter__text_E");
-   E269 : Short_Integer; pragma Import (Ada, E269, "aunit__test_cases_E");
+   E271 : Short_Integer; pragma Import (Ada, E271, "aunit__test_cases_E");
    E214 : Short_Integer; pragma Import (Ada, E214, "aunit__test_suites_E");
    E212 : Short_Integer; pragma Import (Ada, E212, "aunit__run_E");
    E238 : Short_Integer; pragma Import (Ada, E238, "fixture_reader_E");
-   E277 : Short_Integer; pragma Import (Ada, E277, "fixture_replay_E");
-   E252 : Short_Integer; pragma Import (Ada, E252, "ricemath_conjunction_E");
-   E256 : Short_Integer; pragma Import (Ada, E256, "ricemath_conjunction__float_ops_E");
-   E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_conjunction__gauss2_E");
-   E258 : Short_Integer; pragma Import (Ada, E258, "ricemath_conjunction__support_E");
-   E254 : Short_Integer; pragma Import (Ada, E254, "ricemath_conjunction__alfano_E");
-   E262 : Short_Integer; pragma Import (Ada, E262, "ricemath_conjunction__chan_E");
+   E252 : Short_Integer; pragma Import (Ada, E252, "fixture_replay_E");
+   E254 : Short_Integer; pragma Import (Ada, E254, "ricemath_conjunction_E");
+   E258 : Short_Integer; pragma Import (Ada, E258, "ricemath_conjunction__float_ops_E");
+   E268 : Short_Integer; pragma Import (Ada, E268, "ricemath_conjunction__normal_E");
+   E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_conjunction__support_E");
+   E264 : Short_Integer; pragma Import (Ada, E264, "ricemath_conjunction__chan_E");
+   E262 : Short_Integer; pragma Import (Ada, E262, "ricemath_conjunction__gauss2_E");
+   E256 : Short_Integer; pragma Import (Ada, E256, "ricemath_conjunction__alfano_E");
+   E266 : Short_Integer; pragma Import (Ada, E266, "ricemath_conjunction__foster_E");
+   E281 : Short_Integer; pragma Import (Ada, E281, "ricemath_conjunction__screen_E");
+   E283 : Short_Integer; pragma Import (Ada, E283, "ricemath_conjunction__square_E");
    E220 : Short_Integer; pragma Import (Ada, E220, "test_alfano_chan_E");
-   E271 : Short_Integer; pragma Import (Ada, E271, "test_errors_E");
-   E273 : Short_Integer; pragma Import (Ada, E273, "test_fixture_E");
-   E275 : Short_Integer; pragma Import (Ada, E275, "test_float_ops_E");
-   E279 : Short_Integer; pragma Import (Ada, E279, "test_gauss2_E");
+   E273 : Short_Integer; pragma Import (Ada, E273, "test_errors_E");
+   E275 : Short_Integer; pragma Import (Ada, E275, "test_fixture_E");
+   E277 : Short_Integer; pragma Import (Ada, E277, "test_float_ops_E");
+   E279 : Short_Integer; pragma Import (Ada, E279, "test_screen_square_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -80,14 +84,14 @@ package body ada_main is
    begin
       declare
          procedure F1;
-         pragma Import (Ada, F1, "test_gauss2__finalize_body");
+         pragma Import (Ada, F1, "test_screen_square__finalize_body");
       begin
          E279 := E279 - 1;
          F1;
       end;
       declare
          procedure F2;
-         pragma Import (Ada, F2, "test_gauss2__finalize_spec");
+         pragma Import (Ada, F2, "test_screen_square__finalize_spec");
       begin
          F2;
       end;
@@ -95,7 +99,7 @@ package body ada_main is
          procedure F3;
          pragma Import (Ada, F3, "test_float_ops__finalize_body");
       begin
-         E275 := E275 - 1;
+         E277 := E277 - 1;
          F3;
       end;
       declare
@@ -108,7 +112,7 @@ package body ada_main is
          procedure F5;
          pragma Import (Ada, F5, "test_fixture__finalize_body");
       begin
-         E273 := E273 - 1;
+         E275 := E275 - 1;
          F5;
       end;
       declare
@@ -117,7 +121,7 @@ package body ada_main is
       begin
          F6;
       end;
-      E271 := E271 - 1;
+      E273 := E273 - 1;
       declare
          procedure F7;
          pragma Import (Ada, F7, "test_errors__finalize_spec");
@@ -151,7 +155,7 @@ package body ada_main is
       begin
          F11;
       end;
-      E269 := E269 - 1;
+      E271 := E271 - 1;
       declare
          procedure F12;
          pragma Import (Ada, F12, "aunit__test_cases__finalize_spec");
@@ -435,33 +439,37 @@ package body ada_main is
       Aunit.Reporter.Text'Elab_Spec;
       E206 := E206 + 1;
       Aunit.Test_Cases'Elab_Spec;
-      E269 := E269 + 1;
+      E271 := E271 + 1;
       Aunit.Test_Suites'Elab_Spec;
       E214 := E214 + 1;
       E212 := E212 + 1;
       Fixture_Reader'Elab_Spec;
       E238 := E238 + 1;
-      E277 := E277 + 1;
       E252 := E252 + 1;
-      E256 := E256 + 1;
-      E260 := E260 + 1;
-      E258 := E258 + 1;
       E254 := E254 + 1;
+      E258 := E258 + 1;
+      E268 := E268 + 1;
+      E260 := E260 + 1;
+      E264 := E264 + 1;
       E262 := E262 + 1;
+      E256 := E256 + 1;
+      E266 := E266 + 1;
+      E281 := E281 + 1;
+      E283 := E283 + 1;
       Test_Alfano_Chan'Elab_Spec;
       Test_Alfano_Chan'Elab_Body;
       E220 := E220 + 1;
       Test_Errors'Elab_Spec;
       Test_Errors'Elab_Body;
-      E271 := E271 + 1;
+      E273 := E273 + 1;
       Test_Fixture'Elab_Spec;
       Test_Fixture'Elab_Body;
-      E273 := E273 + 1;
+      E275 := E275 + 1;
       Test_Float_Ops'Elab_Spec;
       Test_Float_Ops'Elab_Body;
-      E275 := E275 + 1;
-      Test_Gauss2'Elab_Spec;
-      Test_Gauss2'Elab_Body;
+      E277 := E277 + 1;
+      Test_Screen_Square'Elab_Spec;
+      Test_Screen_Square'Elab_Body;
       E279 := E279 + 1;
    end adainit;
 
@@ -500,24 +508,28 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/fixture_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction-float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction-gauss2.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction-support.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction-alfano.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/ricemath_conjunction-chan.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_alfano_chan.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_errors.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_fixture.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_gauss2.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/tests/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/fixture_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-float_ops.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-normal.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-support.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-chan.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-gauss2.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-alfano.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-foster.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-screen.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/ricemath_conjunction-square.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_alfano_chan.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_errors.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_fixture.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_float_ops.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_screen_square.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/tests/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128400-a1e8951cb49542e8893ce13afc704553/demand-34f165b1cf5e483a8789d6d1a87e0f0d-20261214-205026/work/ada/obj/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-128980-a0f1b6301fe143a5a4526d0dfbc22450/demand-55064a6f1a2e4e0995351220af2e028e-20261214-223737/work/ada/obj/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

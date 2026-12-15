@@ -76,8 +76,8 @@ D ricemath_conjunction-float_ops.ads  20261215044015 22657377 ricemath_conjuncti
 D ricemath_conjunction-float_ops.adb  20261215044015 933f42df ricemath_conjunction.float_ops%b
 D ricemath_conjunction-gauss2.ads  20261215044015 0b113c6b ricemath_conjunction.gauss2%s
 D ricemath_conjunction-normal.ads  20261215044015 a27bf967 ricemath_conjunction.normal%s
-D ricemath_conjunction-square.ads  20261215044451 d1f8e7f0 ricemath_conjunction.square%s
-D ricemath_conjunction-square.adb  20261215044451 59d93644 ricemath_conjunction.square%b
+D ricemath_conjunction-square.ads  20261215044608 d1f8e7f0 ricemath_conjunction.square%s
+D ricemath_conjunction-square.adb  20261215044608 59d93644 ricemath_conjunction.square%b
 D ricemath_conjunction-support.ads  20261215044015 0e116a30 ricemath_conjunction.support%s
 D ricemath_conjunction-support.adb  20261215044015 736587a7 ricemath_conjunction.support%b
 D system.ads		20250523110204 14286b0f system%s
@@ -91,64 +91,64 @@ X 2 a-numeri.ads
 16K13*Numerics 35e17 19|1r10 9r26
 X 9 a-ngelfu.ads
 39k22*Generic_Elementary_Functions 208e46 19|1w19 9r35
-53V13 Sqrt 19|33s16[9] 34s16[9] 43s19[9]
-95V13 Sin 19|40s19[9]
-105V13 Cos 19|39s19[9]
+53V13 Sqrt 19|33s16[9] 34s16[9] 42s19[9]
+95V13 Sin 19|39s19[9]
+105V13 Cos 19|38s19[9]
 X 13 ricemath_conjunction.ads
 3K9*Ricemath_Conjunction 89e25 18|1r6 2r6 7r26 8r28 9r9 19r5 19|2r6 4r14
-. 8r23 54r5
-27R9*Error 36e14 19|16r13
-41V13*No_Value_Error{27R9} 19|37s20
+. 8r23 53r5
+27R9*Error 36e14 19|16r41
+41V13*No_Value_Error{27R9} 19|36s25
 55k12*Types 87e13 18|6r27
 75R12 Encounter 18|18r14[6] 19|13r14[18|6]
-76*10 XM{18|5F9} 19|41r15[18|6] 42r16[18|6]
-76*14 ZM{18|5F9} 19|41r30[18|6] 42r31[18|6]
+76*10 XM{18|5F9} 19|40r15[18|6] 41r16[18|6]
+76*14 ZM{18|5F9} 19|40r30[18|6] 41r31[18|6]
 76*18 SXX{18|5F9} 19|29r33[18|6]
 76*23 SXZ{18|5F9} 19|29r40[18|6]
 76*28 SZZ{18|5F9} 19|29r47[18|6]
 79R12 Principal2
 80*10 Var_Major{18|5F9} 19|33r33[18|6]
 80*21 Var_Minor{18|5F9} 19|34r33[18|6]
-80*32 Angle{18|5F9} 19|39r35[18|6] 40r35[18|6]
+80*32 Angle{18|5F9} 19|38r35[18|6] 39r35[18|6]
 X 16 ricemath_conjunction-gauss2.ads
 6k30*Gauss2 53e32 18|1w27 7r47
-11R9 Principal_Result 19|17r16[18|7]
+11R9 Principal_Result 19|17r43[18|7]
 11b27 Ok{boolean} 19|30r19[18|7]
-14r13 Value{13|79R12[18|6]} 19|33r27[18|7] 34r27[18|7] 39r29[18|7] 40r29[18|7]
+14r13 Value{13|79R12[18|6]} 19|33r27[18|7] 34r27[18|7] 38r29[18|7] 39r29[18|7]
 17r13 Err{13|27R9} 19|31r30[18|7]
 39V13 Principal_2D{11R9[18|7]} 19|29s17[18|7]
 X 17 ricemath_conjunction-normal.ads
 3k30*Normal 34e32 18|2w27 8r49
-6R9 Real_Result 18|18r46[8] 19|13r46[18|8] 19r26[18|8]
-6b22 Ok{boolean} 19|45r20[18|8] 49r20[18|8]
-9*13 Value{18|5F9} 19|52r31[18|8] 52r45[18|8]
-16V13 Value{6R9[18|8]} 19|52s18[18|8]
-24V13 Normal_Centred{6R9[18|8]} 19|44s20[18|8] 48s20[18|8]
+6R9 Real_Result 18|18r46[8] 19|13r46[18|8] 19r45[18|8]
+6b22 Ok{boolean} 19|44r20[18|8] 48r20[18|8]
+9*13 Value{18|5F9} 19|51r31[18|8] 51r45[18|8]
+16V13 Value{6R9[18|8]} 19|51s18[18|8]
+24V13 Normal_Centred{6R9[18|8]} 19|43s20[18|8] 47s20[18|8]
 X 18 ricemath_conjunction-square.ads
-5F9 Real 6r34 7r55 8r57 18r29 19|8r53 9r65 13r29 18r41 43r25
+5F9 Real 6r34 7r55 8r57 18r29 19|8r53 9r65 13r29 18r41 42r25
 6K17 Ty[13|55] 7r61 18r11 19|8r59 13r11
-7K17 G[16|6] 19|17r14 29r15
-8K17 Nrm[17|3] 18r42 19|13r42 19r22 44r16 48r16 52r14
-9k30*Square 13|3k9 18|5z9 6z17 7z17 8z17 19l26 19e32 19|4b35 54l26 54t32
-17V13*Pc_Equal_Area_Square{17|6R9[8]} 18>7 18>25 19|12b13 53l8 53t28
-18r7 E{13|75R12[6]} 19|13b7 21r28 29r31 29r38 29r45 41r13 41r28 42r14 42r29
-18*25 R{5F9} 19|13b25 25r32 43r12
+7K17 G[16|6] 19|17r41 29r15
+8K17 Nrm[17|3] 18r42 19|13r42 19r41 43r16 47r16 51r14
+9k30*Square 13|3k9 18|5z9 6z17 7z17 8z17 19l26 19e32 19|4b35 53l26 53t32
+17V13*Pc_Equal_Area_Square{17|6R9[8]} 18>7 18>25 19|12b13 52l8 52t28
+18r7 E{13|75R12[6]} 19|13b7 21r28 29r31 29r38 29r45 40r13 40r28 41r14 41r29
+18*25 R{5F9} 19|13b25 25r32 42r12
 X 19 ricemath_conjunction-square.adb
 8K12 Sup[20|8] 21r7 25r7
-9K12 Fn[9|39] 33r13 34r13 39r16 40r16 43r16
-10f4 Pi64{long_float} 43r31
+9K12 Fn[9|39] 33r13 34r13 38r16 39r16 42r16
+10f4 Pi64{long_float} 42r31
 15b7 Ok{boolean} 21m31 22r14 25m35 26r14
 16r7 Err{13|27R9} 21m35 23r25 25m39 27r25
-17r7 Axes{16|11R9[18|7]} 29m7 30r14 31r25 33r22 34r22 39r24 40r24
-18*7 S1{18|5F9} 33m7 44r42 44r50
-18*11 S2{18|5F9} 34m7 35r10 48r42 48r50
-18*15 Cos_A{18|5F9} 39m7 41r20 42r36
-18*22 Sin_A{18|5F9} 40m7 41r35 42r21
-18*29 Xp{18|5F9} 41m7 44r37
-18*33 Zp{18|5F9} 42m7 48r37
-18*37 A{18|5F9} 43m7 44r46 48r46
-19r7 Major{17|6R9[18|8]} 44m7 45r14 46r17 52r25
-19r14 Minor{17|6R9[18|8]} 48m7 49r14 50r17 52r39
+17r7 Axes{16|11R9[18|7]} 29m7 30r14 31r25 33r22 34r22 38r24 39r24
+18*7 S1{18|5F9} 33m7 43r42 43r50
+18*11 S2{18|5F9} 34m7 35r10 47r42 47r50
+18*15 Cos_A{18|5F9} 38m7 40r20 41r36
+18*22 Sin_A{18|5F9} 39m7 40r35 41r21
+18*29 Xp{18|5F9} 40m7 43r37
+18*33 Zp{18|5F9} 41m7 47r37
+18*37 A{18|5F9} 42m7 43r46 47r46
+19r7 Major{17|6R9[18|8]} 43m7 44r14 45r17 51r25
+19r14 Minor{17|6R9[18|8]} 47m7 48r14 49r17 51r39
 X 20 ricemath_conjunction-support.ads
 8k30*Support 19|2w27 8r44 20|39e33
 21U14 Check_Encounter 19|21s11[8]

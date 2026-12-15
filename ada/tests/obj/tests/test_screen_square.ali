@@ -33,7 +33,7 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U test_screen_square%b	test_screen_square.adb	19acffc3 OO PF PK
+U test_screen_square%b	test_screen_square.adb	08e7ffc3 OO PF PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -146,10 +146,10 @@ D ricemath_conjunction-gauss2.ads  20261215044015 0b113c6b ricemath_conjunction.
 D ricemath_conjunction-gauss2.adb  20261215044015 509b27f6 ricemath_conjunction.gauss2%b
 D ricemath_conjunction-normal.ads  20261215044015 a27bf967 ricemath_conjunction.normal%s
 D ricemath_conjunction-normal.adb  20261215044015 1f82f9ae ricemath_conjunction.normal%b
-D ricemath_conjunction-screen.ads  20261215044513 bd1276fc ricemath_conjunction.screen%s
-D ricemath_conjunction-screen.adb  20261215044600 6e21cdf7 ricemath_conjunction.screen%b
-D ricemath_conjunction-square.ads  20261215044513 d1f8e7f0 ricemath_conjunction.square%s
-D ricemath_conjunction-square.adb  20261215044513 59d93644 ricemath_conjunction.square%b
+D ricemath_conjunction-screen.ads  20261215044608 bd1276fc ricemath_conjunction.screen%s
+D ricemath_conjunction-screen.adb  20261215044608 6e21cdf7 ricemath_conjunction.screen%b
+D ricemath_conjunction-square.ads  20261215044608 d1f8e7f0 ricemath_conjunction.square%s
+D ricemath_conjunction-square.adb  20261215044608 59d93644 ricemath_conjunction.square%b
 D ricemath_conjunction-support.ads  20261215044015 0e116a30 ricemath_conjunction.support%s
 D ricemath_conjunction-support.adb  20261215044015 736587a7 ricemath_conjunction.support%b
 D system.ads		20250523110204 14286b0f system%s
@@ -191,7 +191,7 @@ D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D test_screen_square.ads  20261215044317 db17606a test_screen_square%s
-D test_screen_square.adb  20261215044600 9f339758 test_screen_square%b
+D test_screen_square.adb  20261215044640 8e789758 test_screen_square%b
 G a e
 G c b b b [b test_screen_square 12 1 none]
 G c Z s b [register_tests test_screen_square 6 25 none]
@@ -1305,12 +1305,12 @@ G c Z b b [input_properties test_screen_square__f32 207 17 290_4]
 G c Z b b [screen_properties test_screen_square__f32 225 17 290_4]
 G c Z b b [width_agreement test_screen_square 291 14 none]
 G c Z b b [run test_screen_square 310 14 none]
+G r i none [b test_screen_square 12 1 none] [float_ops ricemath_conjunction 7 30 none]
+G r i none [b test_screen_square 12 1 none] [types ricemath_conjunction 55 12 none]
+G r i none [b test_screen_square 12 1 none] [gauss2 ricemath_conjunction 6 30 none]
 G r i none [b test_screen_square 12 1 none] [normal ricemath_conjunction 3 30 none]
 G r i none [b test_screen_square 12 1 none] [screen ricemath_conjunction 7 30 none]
 G r i none [b test_screen_square 12 1 none] [square ricemath_conjunction 9 30 none]
-G r i none [b test_screen_square 12 1 none] [types ricemath_conjunction 55 12 none]
-G r i none [b test_screen_square 12 1 none] [gauss2 ricemath_conjunction 6 30 none]
-G r i none [b test_screen_square 12 1 none] [float_ops ricemath_conjunction 7 30 none]
 G r i none [b test_screen_square 12 1 none] [support ricemath_conjunction 8 30 none]
 G r c none [register_tests test_screen_square 6 25 none] [register_routine aunit__test_cases__registration 65 17 none]
 G r c none [name test_screen_square 7 24 none] [format aunit 44 13 none]
@@ -1667,13 +1667,13 @@ X 44 aunit-test_suites.ads
 X 47 fixture_reader.ads
 6K9*Fixture_Reader 49e19 106|5w6 16r8
 12K12*Field_Vectors[8|74] 106|19r63 20r11 35r20 122r27 141r29 160r39
-16i7*Line{positive} 106|106r57
+16i7*Line{positive} 106|106r93
 22R9*Table 25e14 106|91r25
 24r7*Rows{8|91R9[20]} 106|95r23
 31V13*Read{22R9} 106|91s34
 34V13*Column{natural} 106|97s70
 36V13*Field{string} 106|97s60
-42V13*To_Long{long_float} 106|39s19 83s32 83s53 86s22 86s35 86s56 106s29
+42V13*To_Long{long_float} 106|39s19 83s32 83s53 86s22 86s35 86s56 106s64
 . 222s72
 46V13*Within{boolean} 106|83s21
 X 48 fixture_replay.ads
@@ -1806,10 +1806,11 @@ X 106 test_screen_square.adb
 92a10 Counts(natural) 111m19 111r33 116r18 116r43 117r12
 92a18 Errors(natural) 112m19 112r33 118r18 119r21 119r46
 93i10 I{positive} 101m19 107r39 111r27 111r41 112r27 112r41
-95r14 R{47|15R9} 97r67 106r55
-97V25 Col{string} 97>30 98s40 103s80 105s32 105s47 105s58 105s73 106s38 112s59
+95r14 R{47|15R9} 97r67 106r91
+97V25 Col{string} 97>30 98s40 103s80 105s32 105s47 105s58 105s73 106s33 106s73
+. 112s59
 97a30 C{string} 97r83
-98a16 Fn{string} 100r19 101r28 101r58 103r64 106r50
+98a16 Fn{string} 100r19 101r28 101r58 103r64 106r86
 103r22 P{59|6R9[59]} 105r29 107r25 108r33 108r57
 121U17 Ellipsoid_Cell 121b17 121>33 121>37 148l11 148t25 165s25
 121a33 Fn{string} 130r13 135r47 137r16 145r48
