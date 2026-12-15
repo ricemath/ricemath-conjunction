@@ -6,12 +6,14 @@ is
 
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Fabs (X : Real) return Real is (abs X);
+   function Fabs (X : Real) return Real
+   is (abs X);
 
    function Copysign (X, Sign : Real) return Real
    is (Real'Copy_Sign (X, Sign));
 
-   function Round (X : Real) return Real is (Real'Rounding (X));
+   function Round (X : Real) return Real
+   is (Real'Rounding (X));
 
    function Sqrt (X : Real) return Real is
       Big : Real := Real'Last;
