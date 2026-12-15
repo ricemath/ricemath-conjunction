@@ -594,7 +594,7 @@ package ada_main is
    pragma Export (C, u00276, "test_float_opsB");
    u00277 : constant Version_32 := 16#88f0fcd7#;
    pragma Export (C, u00277, "test_float_opsS");
-   u00278 : constant Version_32 := 16#19acffc3#;
+   u00278 : constant Version_32 := 16#08e7ffc3#;
    pragma Export (C, u00278, "test_screen_squareB");
    u00279 : constant Version_32 := 16#8c81c9ca#;
    pragma Export (C, u00279, "test_screen_squareS");
