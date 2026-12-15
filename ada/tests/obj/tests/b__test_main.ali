@@ -20,12 +20,12 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U ada_main%b		b__test_main.adb	a3a0cd52 OO PK IL
+U ada_main%b		b__test_main.adb	05689bc3 OO PK IL
 W ada%s			ada.ads			ada.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
 Z system%s		system.ads		system.ali
 
-U ada_main%s		b__test_main.ads	07aff54d EE NE OO PK IL
+U ada_main%s		b__test_main.ads	db9d9807 EE NE OO PK IL
 W system%s		system.ads		system.ali
 W system.parameters%s	s-parame.adb		s-parame.ali
 W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -33,8 +33,8 @@ W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D b__test_main.ads	20261215005238 e5ab4ceb ada_main%s
-D b__test_main.adb	20261215005238 a19c8d60 ada_main%b
+D b__test_main.ads	20261215005300 399921a1 ada_main%s
+D b__test_main.adb	20261215005300 db66b6bb ada_main%b
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
@@ -353,59 +353,59 @@ X 4 b__test_main.ads
 561m4*u00260{42M9} 562r22
 563m4*u00261{42M9} 564r22
 X 5 b__test_main.adb
-10i4 E069{short_integer} 10m46 10r46 339m7 339r15
-11i4 E016{short_integer} 11m46 11r46 345m7 345r15
-12i4 E012{short_integer} 12m46 12r46 342m7 342r15
-13i4 E010{short_integer} 13m46 13r46 317m7 317r15
-14i4 E035{short_integer} 14m46 14r46 319m7 319r15
-15i4 E064{short_integer} 15m46 15r46 321m7 321r15
-16i4 E025{short_integer} 16m46 16r46 323m7 323r15
-17i4 E007{short_integer} 17m46 17r46 325m7 325r15
-18i4 E053{short_integer} 18m46 18r46 327m7 327r15
-19i4 E056{short_integer} 19m46 19r46 329m7 329r15
-20i4 E040{short_integer} 20m46 20r46 331m7 331r15
-21i4 E019{short_integer} 21m46 21r46 333m7 333r15
-22i4 E080{short_integer} 22m46 22r46 335m7 335r15
-23i4 E047{short_integer} 23m46 23r46 337m7 337r15
-24i4 E099{short_integer} 24m46 24r46 341m7 341r15
-25i4 E034{short_integer} 25m46 25r46 344m7 344r15
+10i4 E073{short_integer} 10m46 10r46 339m7 339r15
+11i4 E011{short_integer} 11m46 11r46 345m7 345r15
+12i4 E015{short_integer} 12m46 12r46 342m7 342r15
+13i4 E024{short_integer} 13m46 13r46 317m7 317r15
+14i4 E040{short_integer} 14m46 14r46 319m7 319r15
+15i4 E068{short_integer} 15m46 15r46 321m7 321r15
+16i4 E031{short_integer} 16m46 16r46 323m7 323r15
+17i4 E055{short_integer} 17m46 17r46 325m7 325r15
+18i4 E057{short_integer} 18m46 18r46 327m7 327r15
+19i4 E060{short_integer} 19m46 19r46 329m7 329r15
+20i4 E045{short_integer} 20m46 20r46 331m7 331r15
+21i4 E025{short_integer} 21m46 21r46 333m7 333r15
+22i4 E084{short_integer} 22m46 22r46 335m7 335r15
+23i4 E050{short_integer} 23m46 23r46 337m7 337r15
+24i4 E017{short_integer} 24m46 24r46 341m7 341r15
+25i4 E039{short_integer} 25m46 25r46 344m7 344r15
 26i4 E226{short_integer} 26m46 26r46 347m7 347r15
-27i4 E103{short_integer} 27m46 27r46 349m7 349r15
-28i4 E111{short_integer} 28m46 28r46 352m7 352r15
-29i4 E005{short_integer} 29m46 29r46 354m7 354r15
-30i4 E191{short_integer} 30m46 30r46 356m7 356r15
-31i4 E123{short_integer} 31m46 31r46 358m7 358r15
-32i4 E140{short_integer} 32m46 32r46 360m7 360r15
-33i4 E139{short_integer} 33m46 33r46 362m7 362r15
-34i4 E137{short_integer} 34m46 34r46 364m7 364r15
-35i4 E136{short_integer} 35m46 35r46 210m10 210r18 366m7 366r15
-36i4 E186{short_integer} 36m46 36r46 368m7 368r15
-37i4 E184{short_integer} 37m46 37r46 199m7 199r15 371m7 371r15
-38i4 E214{short_integer} 38m46 38r46 192m7 192r15 373m7 373r15
+27i4 E105{short_integer} 27m46 27r46 349m7 349r15
+28i4 E113{short_integer} 28m46 28r46 352m7 352r15
+29i4 E103{short_integer} 29m46 29r46 354m7 354r15
+30i4 E193{short_integer} 30m46 30r46 356m7 356r15
+31i4 E125{short_integer} 31m46 31r46 358m7 358r15
+32i4 E142{short_integer} 32m46 32r46 360m7 360r15
+33i4 E141{short_integer} 33m46 33r46 362m7 362r15
+34i4 E139{short_integer} 34m46 34r46 364m7 364r15
+35i4 E138{short_integer} 35m46 35r46 210m10 210r18 366m7 366r15
+36i4 E188{short_integer} 36m46 36r46 368m7 368r15
+37i4 E186{short_integer} 37m46 37r46 199m7 199r15 371m7 371r15
+38i4 E216{short_integer} 38m46 38r46 192m7 192r15 373m7 373r15
 39i4 E243{short_integer} 39m46 39r46 185m7 185r15 375m7 375r15
-40i4 E176{short_integer} 40m46 40r46 378m7 378r15
-41i4 E132{short_integer} 41m46 41r46 178m7 178r15 381m7 381r15
-42i4 E188{short_integer} 42m46 42r46 171m7 171r15 383m7 383r15
-43i4 E117{short_integer} 43m46 43r46 385m7 385r15
-44i4 E119{short_integer} 44m46 44r46 384m7 384r15
-45i4 E166{short_integer} 45m46 45r46 386m7 386r15
-46i4 E163{short_integer} 46m46 46r46 387m7 387r15
-47i4 E182{short_integer} 47m46 47r46 168m10 168r18 389m7 389r15
-48i4 E170{short_integer} 48m46 48r46 391m7 391r15
-49i4 E168{short_integer} 49m46 49r46 157m7 157r15 393m7 393r15
-50i4 E161{short_integer} 50m46 50r46 150m7 150r15 396m7 396r15
-51i4 E157{short_integer} 51m46 51r46 136m7 136r15 400m7 400r15
-52i4 E159{short_integer} 52m46 52r46 137m7 137r15 399m7 399r15
-53i4 E121{short_integer} 53m46 53r46 402m7 402r15
-54i4 E204{short_integer} 54m46 54r46 129m7 129r15 404m7 404r15
+40i4 E178{short_integer} 40m46 40r46 378m7 378r15
+41i4 E134{short_integer} 41m46 41r46 178m7 178r15 381m7 381r15
+42i4 E190{short_integer} 42m46 42r46 171m7 171r15 383m7 383r15
+43i4 E119{short_integer} 43m46 43r46 385m7 385r15
+44i4 E121{short_integer} 44m46 44r46 384m7 384r15
+45i4 E168{short_integer} 45m46 45r46 386m7 386r15
+46i4 E165{short_integer} 46m46 46r46 387m7 387r15
+47i4 E184{short_integer} 47m46 47r46 168m10 168r18 389m7 389r15
+48i4 E172{short_integer} 48m46 48r46 391m7 391r15
+49i4 E170{short_integer} 49m46 49r46 157m7 157r15 393m7 393r15
+50i4 E163{short_integer} 50m46 50r46 150m7 150r15 396m7 396r15
+51i4 E159{short_integer} 51m46 51r46 136m7 136r15 400m7 400r15
+52i4 E161{short_integer} 52m46 52r46 137m7 137r15 399m7 399r15
+53i4 E123{short_integer} 53m46 53r46 402m7 402r15
+54i4 E206{short_integer} 54m46 54r46 129m7 129r15 404m7 404r15
 55i4 E228{short_integer} 55m46 55r46 122m7 122r15 406m7 406r15
-56i4 E212{short_integer} 56m46 56r46 115m7 115r15 408m7 408r15
-57i4 E210{short_integer} 57m46 57r46 409m7 409r15
+56i4 E214{short_integer} 56m46 56r46 115m7 115r15 408m7 408r15
+57i4 E212{short_integer} 57m46 57r46 409m7 409r15
 58i4 E232{short_integer} 58m46 58r46 108m7 108r15 411m7 411r15
 59i4 E258{short_integer} 59m46 59r46 412m7 412r15
 60i4 E222{short_integer} 60m46 60r46 413m7 413r15
 61i4 E260{short_integer} 61m46 61r46 414m7 414r15
-62i4 E218{short_integer} 62m46 62r46 101m7 101r15 417m7 417r15
+62i4 E220{short_integer} 62m46 62r46 101m7 101r15 417m7 417r15
 63i4 E230{short_integer} 63m46 63r46 92m10 92r18 420m7 420r15
 64i4 E251{short_integer} 64m46 64r46 79m10 79r18 423m7 423r15
 66a4 Sec_Default_Sized_Stacks(8|43R9) 308m32 308r32
