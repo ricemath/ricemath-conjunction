@@ -27,3 +27,4 @@ Gate passed Ada build, formatting and SPARK proof (20 checks), then npm hit anot
 Full gate retry is running with writable Go and npm caches. Ada code is unchanged; focused replay, property and overflow tests remain green.
 Gate now passes Go, Ada, and WebAssembly, including npm package examples. Python binding checks are in progress; no code changes are needed.
 - 2026-12-15T03:56:23Z launcher: no commit for 61 s; 1271 s elapsed. Files changed so far: ada/src/ricemath_conjunction-foster.adb, ada/src/ricemath_conjunction-foster.ads, ada/src/ricemath_conjunction-normal.adb, ada/src/ricemath_conjunction-normal.ads, ada/tests/test_main.adb, ada/tests/test_normal_foster.adb, ada/tests/test_normal_foster.ads, docs/worker-notes/demand-facc4dccc05a4e62a2fc734325aeae4e.md.
+Python tests passed. Gate is building and testing the installed wheel, then will check the remaining bindings.
