@@ -87,6 +87,8 @@ package body Test_Screen_Square is
             end if;
          end if;
       end Check;
+      --  Given every screen/square fixture row, when replayed at each width,
+      --  then O/X bounds and the error kind and input name must match.
       procedure Replay (Path : String) is
          Tab : constant Table := Read (Path);
          Counts, Errors : array (1 .. 3) of Natural := [others => 0];
@@ -249,6 +251,8 @@ package body Test_Screen_Square is
         ((1.0, -2.0, 4.0, -1.5, 2.0), (0.3, 0.8, 2.0, 0.0, 0.4));
       Radii : constant array (1 .. 2) of Real := (0.15, 0.7);
       Growth_Radii : constant array (1 .. 3) of Real := (0.05, 0.25, 1.0);
+      --  Given valid geometry and covariance, when inputs are transformed,
+      --  then the Rust symmetry, limit and scaling properties must hold.
       procedure Properties is
          type Five is array (1 .. 5) of Real;
          Cases : constant array (1 .. 3) of Five :=
@@ -267,14 +271,14 @@ package body Test_Screen_Square is
             H := A (5) * Math.Sqrt (Real (Long_Float'(Ada.Numerics.Pi))) * 0.5;
             Want := Nrm.Normal_Centred (-A (1) / Math.Sqrt (A (3)), H / Math.Sqrt (A (3))).Value *
                     Nrm.Normal_Centred (-A (2) / Math.Sqrt (A (4)), H / Math.Sqrt (A (4))).Value;
-            Assert (P.Ok and then abs (P.Value - Want) <= 64.0 * Real'Model_Epsilon * Want, "diagonal");
+            Assert (P.Ok and then abs (P.Value - Want) <= (if Real'Digits = Float'Digits then 64.0 * Real'Model_Epsilon else 1.0e-14) * Want, "diagonal");
          end loop;
          for E0 of Ty_Encounters loop
             for R of Radii loop
                P := Q.Pc_Equal_Area_Square (E0, R);
                V := Q.Pc_Equal_Area_Square ((-E0.ZM, E0.XM, E0.SZZ, -E0.SXZ, E0.SXX), R);
                Assert (P.Ok and then V.Ok and then abs (P.Value - V.Value) <=
-                       512.0 * Real'Model_Epsilon * P.Value, "quarter turn");
+                       (if Real'Digits = Float'Digits then 512.0 * Real'Model_Epsilon else 1.0e-13) * P.Value, "quarter turn");
             end loop;
          end loop;
          E := (0.5, -0.25, 1.0, 0.2, 0.8);

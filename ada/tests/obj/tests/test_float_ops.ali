@@ -103,14 +103,14 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_replay.ads	20261215044015 564ead0b fixture_replay%s
+D fixture_replay.ads	20261215025029 564ead0b fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_conjunction.ads  20261215044015 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction-float_ops.ads  20261215044015 22657377 ricemath_conjunction.float_ops%s
-D ricemath_conjunction-float_ops.adb  20261215044015 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction.ads  20261215025239 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-float_ops.ads  20261215025239 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215025239 933f42df ricemath_conjunction.float_ops%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -140,8 +140,8 @@ D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
 D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
-D test_float_ops.ads	20261215044015 df665577 test_float_ops%s
-D test_float_ops.adb	20261215044015 8080d227 test_float_ops%b
+D test_float_ops.ads	20261215025029 df665577 test_float_ops%s
+D test_float_ops.adb	20261215025029 8080d227 test_float_ops%b
 G a e
 G c b b b [b test_float_ops 5 1 none]
 G c Z s b [register_tests test_float_ops 8 25 none]
@@ -224,112 +224,5 @@ G c Z b b [arccot test_float_ops__ops32__fn 163 13 7_4_11_4]
 G c Z b b [arccot test_float_ops__ops32__fn 170 13 7_4_11_4]
 G c Z b b [sinh test_float_ops__ops32__fn 178 13 7_4_11_4]
 G c Z b b [cosh test_float_ops__ops32__fn 181 13 7_4_11_4]
-G c Z b b [tanh test_float_ops__ops32__fn 185 13 7_4_11_4]
-G c Z b b [coth test_float_ops__ops32__fn 189 13 7_4_11_4]
-G c Z b b [arcsinh test_float_ops__ops32__fn 193 13 7_4_11_4]
-G c Z b b [arccosh test_float_ops__ops32__fn 196 13 7_4_11_4]
-G c Z b b [arctanh test_float_ops__ops32__fn 201 13 7_4_11_4]
-G c Z b b [arccoth test_float_ops__ops32__fn 205 13 7_4_11_4]
-G c Z b b [sin test_float_ops__ops32__fn__aux 54 13 45_4_7_4_11_4]
-G c Z b b [cos test_float_ops__ops32__fn__aux 63 13 45_4_7_4_11_4]
-G c Z b b [tan test_float_ops__ops32__fn__aux 72 13 45_4_7_4_11_4]
-G c Z b b [exp test_float_ops__ops32__fn__aux 81 13 45_4_7_4_11_4]
-G c Z b b [sqrt test_float_ops__ops32__fn__aux 90 13 45_4_7_4_11_4]
-G c Z b b [log test_float_ops__ops32__fn__aux 99 13 45_4_7_4_11_4]
-G c Z b b [acos test_float_ops__ops32__fn__aux 108 13 45_4_7_4_11_4]
-G c Z b b [asin test_float_ops__ops32__fn__aux 117 13 45_4_7_4_11_4]
-G c Z b b [atan test_float_ops__ops32__fn__aux 126 13 45_4_7_4_11_4]
-G c Z b b [sinh test_float_ops__ops32__fn__aux 135 13 45_4_7_4_11_4]
-G c Z b b [cosh test_float_ops__ops32__fn__aux 144 13 45_4_7_4_11_4]
-G c Z b b [tanh test_float_ops__ops32__fn__aux 153 13 45_4_7_4_11_4]
-G c Z b b [pow test_float_ops__ops32__fn__aux 162 13 45_4_7_4_11_4]
-G c Z b b [exp_strict test_float_ops__ops32__fn 65 13 7_4_11_4]
-G c Z b b [local_atan test_float_ops__ops32__fn 69 13 7_4_11_4]
-G c Z b b [test_exact test_float_ops 13 14 none]
-G c Z b b [test_replay test_float_ops 33 14 none]
-G r i none [b test_float_ops 5 1 none] [float_ops ricemath_conjunction 7 30 none]
-G r c none [register_tests test_float_ops 8 25 none] [register_routine aunit__test_cases__registration 65 17 none]
-G r c none [name test_float_ops 10 24 none] [format aunit 44 13 none]
-G r s test_suite [suite test_float_ops 12 13 none] [test_suiteIP aunit__test_suites 82 9 none]
-G r s test_case [suite test_float_ops 12 13 none] [test_caseIP aunit__test_cases 116 9 none]
-G r c none [suite test_float_ops 12 13 none] [add_test aunit__test_suites 48 14 none]
-G r s test_case [ops_caseIP test_float_ops 6 9 none] [test_caseIP aunit__test_cases 116 9 none]
-G r c none [test_exact test_float_ops 13 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_replay test_float_ops 33 14 none] [route_o fixture_replay 8 13 none]
-G r c none [test_replay test_float_ops 33 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_replay test_float_ops 33 14 none] [route_x fixture_replay 11 13 none]
-X 26 ada_containers-aunit_lists.ads
-53R9*Cursor
-X 27 aunit.ads
-34K9*AUnit 48e10 75|1r6 2r6 6r25 10r51 12r26 76|1r6 7r8 8r8 13r37 33r38 50r51
-. 51r8 53r26 54r25 55r13
-36P9*Message_String(string) 75|10r57 76|50r57
-44V13*Format{36P9} 76|51s14
-X 28 aunit-assertions.ads
-44K15*Assertions 155e21 76|1w12 7r14
-48U14*Assert 76|18s7 19s7 20s7 21s7 22s7 23s7 24s7 25s7 29s10 37s7 38s7 39s7
-. 40s7 41s7
-101U14*Init_Test
-104U14*Clear_Failures
-107V13*Has_Failures{boolean}
-110R9*Failure_Iter<26|53R9[145]>
-113V13*First_Failure{110R9}
-X 31 aunit-simple_test_cases.ads
-57U14*Set_Up
-60U14*Tear_Down
-X 32 aunit-test_cases.ads
-39K15*Test_Cases 121e21 75|1w12 6r31 76|8r14 13r43 33r44
-41H9*Test_Case<31|44R9> 119e14 75|6r42 76|13r54 33r55
-57U14*Set_Up_Case
-60U14*Tear_Down_Case
-63K12*Registration 74e20 76|8r25
-65U17*Register_Routine 76|46s7 47s7
-91U14*Run<31|67p14>
-98U14*Run_Test<31|53p14>
-101V13*Routine_Name{27|36P9}<31|50p13>
-X 35 aunit-test_suites.ads
-41K15*Test_Suites 86e22 75|2w12 12r32 76|53r32 54r31 55r19
-43R9*Test_Suite<36|38R9> 84e14 76|55r31
-44P9*Access_Test_Suite(43R9) 75|12r44 76|53r44 54r43
-48U14*Add_Test 76|57s14
-X 38 fixture_replay.ads
-2K9*Fixture_Replay 13e19 76|2w6 35r11
-4n21*Pass{4E9} 76|37r51 39r54
-4n27*Fail_Route_O{4E9} 76|38r52
-8V13*Route_O{4E9} 76|37s15 38s15 39s15
-11V13*Route_X{boolean} 76|40s15 41s19
-X 43 ricemath_conjunction.ads
-3K9*Ricemath_Conjunction 89e25 76|3r6 10r25 11r25
-X 44 ricemath_conjunction-float_ops.ads
-7k30*Float_Ops 21e35 76|3w27 10r46 11r46
-11V13*Fabs{long_float} 76|23s21[10]
-13V13*Copysign{long_float} 76|22s21[10]
-16V13*Round{long_float} 76|18s21[10] 19s21[10] 20s21[10] 21s21[11]
-19V13*Sqrt{long_float} 76|24s21[10] 25s21[11] 27s43[10]
-X 46 system.ads
-67M9*Address
-X 60 s-memory.ads
-51V13*Alloc{46|67M9} 101i<c,__gnat_malloc>22
-66U14*Free 102i<c,__gnat_free>22
-74V13*Realloc{46|67M9} 103i<c,__gnat_realloc>22
-X 68 s-stalib.adb
-87U14 Break_Start 88i<c,__gnat_break_start>22
-X 75 test_float_ops.ads
-4K9*Test_Float_Ops 14l5 14e19 76|5b14 61l5 61t19
-6R9*Ops_Case<32|41R9> 28|101p14 104p14 107p13 113p13 31|57p14 60p14 32|57p14
-. 60p14 91P14 98P14 101P13 75|6e68 8P25 8r52 10P24 10r34 76|44r52 50r34 57r28
-8U25*Register_Tests<32|54p14> 8=41 76|44b25 48l8 48t22
-8r41 T{6R9} 76|44b41 46m25 47m25
-10V24*Name{27|36P9}<31|47p13> 10>30 76|50b24
-10r30 T{6R9}
-12V13*Suite{35|44P9} 76|53b13 59l8 59t13
-X 76 test_float_ops.adb
-10K12 Ops64[44|7] 18r15 19r15 20r15 22r15 23r15 24r15 27r37
-11K12 Ops32[44|7] 21r15 25r15
-13U14 Test_Exact 13b14 13=26 31l8 31t18 46r28
-13c26 T<32|41R9> 14r28
-27f10 N{long_float} 29r18 29r23
-33U14 Test_Replay 33b14 33=27 42l8 42t19 47r28
-33c27 T<32|41R9> 34r28
-54p7 Result{35|44P9} 57r7 58r14
-
+G c Z b b [tanh test_float_ops__op
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5077 bytes)
