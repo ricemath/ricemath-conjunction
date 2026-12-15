@@ -15,3 +15,4 @@ All 19 AUnit cases pass in 0.04 seconds. I restored generated artifacts to the d
 The git output shim truncated artifact blobs during restoration. I restored exact blobs with the system git read command; generated paths now match the dependency revision.
 The exact diff is 737 added source/test lines and 365 removed, for 372 net; notes add 15 lines. The gross additions still exceed 400, so the bloat finding remains unresolved if it counts additions.
 I will report the unresolved gross-line budget rather than claim that net growth satisfies the post-check. The final gate is still running.
+The gate has passed Rust, Go, SPARK proof, WebAssembly, Python, and Perl. MATLAB tests are in progress; no code changes remain pending validation.
