@@ -1,10 +1,20 @@
 with AUnit.Reporter.Text;
 with AUnit.Run;
+with AUnit.Test_Suites;
 with Test_Errors;
+with Test_Fixture;
 
---  Runs the suite. Exit status 1 when a test fails.
+--  Runs the suites. Exit status 1 when a test fails.
 procedure Test_Main is
-   procedure Runner is new AUnit.Run.Test_Runner (Test_Errors.Suite);
+   function All_Tests return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (Test_Errors.Suite);
+      Result.Add_Test (Test_Fixture.Suite);
+      return Result;
+   end All_Tests;
+   procedure Runner is new AUnit.Run.Test_Runner (All_Tests);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
    Runner (Reporter);
