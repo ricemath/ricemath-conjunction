@@ -70,14 +70,14 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-nlelfu.ads		20250523110204 7620113d ada.numerics.long_elementary_functions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_conjunction.ads  20261215033504 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction-alfano.ads  20261215033504 705c61f4 ricemath_conjunction.alfano%s
-D ricemath_conjunction-alfano.adb  20261215033504 5a042906 ricemath_conjunction.alfano%b
-D ricemath_conjunction-float_ops.ads  20261215033504 22657377 ricemath_conjunction.float_ops%s
-D ricemath_conjunction-float_ops.adb  20261215033504 933f42df ricemath_conjunction.float_ops%b
-D ricemath_conjunction-gauss2.ads  20261215033504 0b113c6b ricemath_conjunction.gauss2%s
-D ricemath_conjunction-support.ads  20261215033504 0e116a30 ricemath_conjunction.support%s
-D ricemath_conjunction-support.adb  20261215033504 736587a7 ricemath_conjunction.support%b
+D ricemath_conjunction.ads  20261215025239 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-alfano.ads  20261215025239 705c61f4 ricemath_conjunction.alfano%s
+D ricemath_conjunction-alfano.adb  20261215025430 5a042906 ricemath_conjunction.alfano%b
+D ricemath_conjunction-float_ops.ads  20261215025239 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215025239 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-gauss2.ads  20261215025239 0b113c6b ricemath_conjunction.gauss2%s
+D ricemath_conjunction-support.ads  20261215025239 0e116a30 ricemath_conjunction.support%s
+D ricemath_conjunction-support.adb  20261215025240 736587a7 ricemath_conjunction.support%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -272,23 +272,5 @@ X 15 ricemath_conjunction-alfano.adb
 341*17 Hi{14|10F9} 349m16 358m19 361r50 364r47
 352r19 Uh{14|17R9} 355r26 356r37 358r48
 X 16 ricemath_conjunction-float_ops.ads
-7k30*Float_Ops 15|2w27 11r44 16|21e35
-19V13 Sqrt{14|10F9} 15|70s39[11] 111s36[11] 112s36[11] 178s53[11] 238s31[11]
-. 258s19[11] 346s36[11] 358s42[11]
-X 18 ricemath_conjunction-gauss2.ads
-6k30*Gauss2 14|7w27 12r47 18|53e32
-11R9 Principal_Result 15|105r22[14|12]
-11b27 Ok{boolean} 15|107r16[14|12]
-14r13 Value{13|79R12[14|11]} 15|111r44[14|12] 112r44[14|12]
-17r13 Err{13|27R9} 15|108r40[14|12]
-39V13 Principal_2D{11R9[14|12]} 15|105s44[14|12]
-X 19 ricemath_conjunction-support.ads
-8k30*Support 15|3w27 12r44 19|39e33
-12a4 Overflow_Text{string} 15|34r28[12]
-15V13 Is_Finite{boolean} 15|48s12[12]
-17V13 Hypot{14|10F9} 15|120s56[12]
-21U14 Check_Encounter 15|40s11[12]
-25U14 Check_Positive 15|42s14[12] 228s14[12] 316s14[12]
-29V13 Mahalanobis{14|10F9} 15|61s37[12] 234s37[12]
-37V13 Ln_1P{14|10F9} 15|285s32[12]
-
+7k30*Float_
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 795 bytes)

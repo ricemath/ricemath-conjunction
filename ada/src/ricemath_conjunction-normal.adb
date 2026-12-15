@@ -119,6 +119,7 @@ is
    end Series;
 
    function Mass (Lo, Hi, C, H : Real) return Real_Result is
+      pragma Suppress (Validity_Check);  --  infinite bounds form NaN centres
       P : Real;
    begin
       if Finite (C)
