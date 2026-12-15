@@ -19,12 +19,12 @@ package body Test_Normal_Foster is
    package G64 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty64);
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
-   
+
    package Ty32 is new Ricemath_Conjunction.Types (Float);
    package G32 is new Ricemath_Conjunction.Gauss2 (Float, Ty32);
    package N32 is new Ricemath_Conjunction.Normal (Float);
    package F32 is new Ricemath_Conjunction.Foster (Float, Ty32, G32, N32);
-   
+
 
    type Numbers is array (1 .. 6) of Long_Float;
 
@@ -61,112 +61,117 @@ package body Test_Normal_Foster is
       with package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
       Eps : Long_Float;
       Path : String;
-   procedure Replay;
+   package Harness is
+      procedure Run;
+   end Harness;
 
-   procedure Replay is
-      --  The fixtures include IEEE NaN and infinity for input errors.
-      pragma Suppress (Validity_Check);
-      Tab : constant Table := Read (Path);
-      C_Fn : constant Natural := Column (Tab, "function");
-      C_Var : constant Natural := Column (Tab, "variant");
-      C_Args : constant Natural := Column (Tab, "args");
-      C_Err : constant Natural := Column (Tab, "error");
-      C_O : constant Natural := Column (Tab, "o");
-      C_Sc : constant Natural := Column (Tab, "scale");
-      C_K : constant Natural := Column (Tab, "k");
-      Seen : Natural := 0;
-   begin
-      for R of Tab.Rows loop
-         declare
-            Fn : constant String := Field (R, C_Fn);
-            Var : constant String := Field (R, C_Var);
-            N : Numbers;
-            Count : Natural;
-            Got : Long_Float := 0.0;
-            Err : Unbounded_String := Null_Unbounded_String;
-         begin
-            if Fn in "pc_foster" | "normal_interval" | "normal_centred"
-              | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
-            then
-               Seen := Seen + 1;
-               Split (Field (R, C_Args), N, Count);
-               declare
-                  P : Nrm.Real_Result;
-               begin
+   package body Harness is
+      function Evaluate (Fn : String; N : Numbers) return Nrm.Real_Result is
+         pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
+      begin
                   if Fn = "pc_foster" then
                      declare
                         E : constant Ty.Encounter :=
                           (Real (N (1)), Real (N (2)), Real (N (3)),
                            Real (N (4)), Real (N (5)));
                      begin
-                        P := F.Pc_Foster (E, Real (N (6)));
+                        return F.Pc_Foster (E, Real (N (6)));
                      end;
                   elsif Fn = "normal_interval" then
-                     P := Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
+                     return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
                   elsif Fn = "normal_centred" then
-                     P := Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
+                     return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
                   elsif Fn = "normal_upper_tail" then
-                     P := Nrm.Normal_Upper_Tail (Real (N (1)));
+                     return Nrm.Normal_Upper_Tail (Real (N (1)));
                   elsif Fn = "normal_upper_quantile" then
-                     P := Nrm.Normal_Upper_Quantile (Real (N (1)));
+                     return Nrm.Normal_Upper_Quantile (Real (N (1)));
                   else
-                     P := Nrm.Normal_Quantile (Real (N (1)));
+                     return Nrm.Normal_Quantile (Real (N (1)));
                   end if;
-                  if P.Ok then
-                     Got := Long_Float (P.Value);
-                  else
-                     Err := Err_Text (P.Err);
-                  end if;
-               end;
-               if Is_Absent (Field (R, C_Err)) then
-                  Assert (Err = Null_Unbounded_String,
-                          "line" & R.Line'Image & " error " & To_String (Err));
-                  Assert
-                    (Within
-                       (Got, To_Long (Field (R, C_O)),
-                        To_Long (Field (R, C_K)), Eps,
-                        To_Long (Field (R, C_Sc))),
-                     "line" & R.Line'Image & " " & Fn & " " & Var
-                     & " got" & Got'Image);
-                  if not Is_Absent (Field (R, Column (Tab, "x"))) then
-                     Assert (Fixture_Replay.Route_X
-                       (Got, To_Long (Field (R, Column (Tab, "x"))),
-                        To_Long (Field (R, C_O)), To_Long (Field (R, C_K)),
-                        Eps, To_Long (Field (R, C_Sc))), "route X");
-                  end if;
-               else
-                  Assert (To_String (Err) = Field (R, C_Err),
-                          "line" & R.Line'Image & " want "
-                          & Field (R, C_Err) & " got " & To_String (Err));
-               end if;
-            end if;
-         end;
-      end loop;
-      Assert (Seen > 0, "rows replayed");
-   end Replay;
+      end Evaluate;
 
-   procedure Replay_64 is new Replay
+      procedure Run is
+         pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
+         Tab : constant Table := Read (Path);
+         Seen, Errors : Natural := 0;
+         Got : Long_Float;
+      begin
+         for R of Tab.Rows loop
+            declare
+               Fn : constant String := Field (R, Column (Tab, "function"));
+               N : Numbers;
+               Count : Natural;
+               P : Nrm.Real_Result;
+            begin
+               if Fn in "pc_foster" | "normal_interval" | "normal_centred"
+                 | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
+               then
+                  Seen := Seen + 1;
+                  Split (Field (R, Column (Tab, "args")), N, Count);
+                  Assert (Count = (if Fn = "pc_foster" then 6
+                          elsif Fn in "normal_interval" | "normal_centred"
+                          then 2 else 1), "argument count");
+                  P := Evaluate (Fn, N);
+                  if Is_Absent (Field (R, Column (Tab, "error"))) then
+                     Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
+                     Got := Long_Float (P.Value);
+                     Assert (Within (Got,
+                       To_Long (Field (R, Column (Tab, "o"))),
+                       To_Long (Field (R, Column (Tab, "k"))), Eps,
+                       To_Long (Field (R, Column (Tab, "scale")))),
+                       "route O line" & R.Line'Image & " got" & Got'Image);
+                     if not Is_Absent (Field (R, Column (Tab, "x"))) then
+                        Assert (Fixture_Replay.Route_X (Got,
+                          To_Long (Field (R, Column (Tab, "x"))),
+                          To_Long (Field (R, Column (Tab, "o"))),
+                          To_Long (Field (R, Column (Tab, "k"))), Eps,
+                          To_Long (Field (R, Column (Tab, "scale")))),
+                          "route X line" & R.Line'Image);
+                     end if;
+                     if Fn = "pc_foster" then
+                        Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+                     end if;
+                  else
+                     Errors := Errors + 1;
+                     Assert (not P.Ok and then To_String (Err_Text (P.Err)) =
+                       Field (R, Column (Tab, "error")),
+                       "error line" & R.Line'Image);
+                  end if;
+               end if;
+            end;
+         end loop;
+         if Path = "tests/fixtures/values.tsv" then
+            Assert (Seen = 117 and then Errors = 33, "f64 row counts");
+         elsif Path = "tests/fixtures/values_f32.tsv" then
+            Assert (Seen = 114 and then Errors = 33, "f32 row counts");
+         else
+            Assert (Seen >= 75 and then Errors > 0, "quantile rows");
+         end if;
+      end Run;
+   end Harness;
+
+   package Replay_64 is new Harness
      (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/fixtures/values.tsv");
-   procedure Replay_32 is new Replay
+   package Replay_32 is new Harness
      (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/fixtures/values_f32.tsv");
 
-   procedure Quantile_64 is new Replay
+   package Quantile_64 is new Harness
      (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/data/quantile.tsv");
-   procedure Quantile_32 is new Replay
+   package Quantile_32 is new Harness
      (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/data/quantile_f32.tsv");
 
    procedure Test_Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_64;
-      Quantile_64;
+      Replay_64.Run;
+      Quantile_64.Run;
    end Test_Replay_64;
 
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_32;
-      Quantile_32;
+      Replay_32.Run;
+      Quantile_32.Run;
    end Test_Replay_32;
 
    --  Given exact bounds, centred masses agree, mirror and add.

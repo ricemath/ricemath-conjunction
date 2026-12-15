@@ -8,3 +8,4 @@ Implemented normal masses, tails and quantiles with Ada math, plus Foster quadra
 First compile found an Ada reserved identifier; corrected it. Formatting and fixture validation are next.
 Property tests pass. Fixed validity checks for infinite interval bounds; rebuilding into /tmp to leave repository build artifacts unchanged.
 Focused AUnit replay now runs from an isolated build directory. Restored pre-existing generated artifacts to avoid unrelated changes.
+All fixture replays passed in both precisions. Added route X checks and explicit row-count assertions; full gate started.
