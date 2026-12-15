@@ -10,13 +10,11 @@ is
    F64 : constant Long_Float := 1.12837916709551257390;
    S   : constant Real := Real (S64);
    F   : constant Real := Real (F64);
-
    function Finite (X : Real) return Boolean is
       pragma Suppress (Validity_Check);  --  IEEE nonfinite inputs are checked
    begin
       return X - X = 0.0;
    end Finite;
-
    function Value (X : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
    begin
@@ -28,7 +26,6 @@ is
          Err =>
            No_Value_Error ("the result is not a finite value of the type"));
    end Value;
-
    --  erf integral: integrate the power series of exp(-t*t) near zero.
    --  Evaluate in Long_Float and round once for Float, as a math function.
    function Erf_Small (X : Long_Float) return Long_Float is
@@ -44,7 +41,6 @@ is
       end loop;
       return F64 * Sum;
    end Erf_Small;
-
    --  erfc(x) = exp(-x*x) x / sqrt(pi) times the continued fraction
    --  for the upper incomplete gamma at a = 1/2. Here x >= 1.5.
    function Erfc_Positive (X : Long_Float) return Long_Float is
@@ -66,7 +62,6 @@ is
       end loop;
       return Lf.Exp (-Z) * X * (F64 * 0.5) * H;
    end Erfc_Positive;
-
    function Erf (X : Real) return Real is
       pragma Suppress (Validity_Check);  --  infinities have exact limits
       A : constant Long_Float := abs Long_Float (X);
@@ -81,7 +76,6 @@ is
       end if;
       return Real (if X < 0.0 then -V else V);
    end Erf;
-
    function Erfc (X : Real) return Real is
       pragma Suppress (Validity_Check);  --  infinities have exact limits
       A : constant Long_Float := abs Long_Float (X);
@@ -96,7 +90,6 @@ is
       end if;
       return Real (if X < 0.0 then 2.0 - V else V);
    end Erfc;
-
    function Series (C, H : Real) return Real is
       Previous   : Real := 1.0;
       He         : Real := C;
@@ -117,7 +110,6 @@ is
       end loop;
       return H * S * F * Fn.Exp (-(C * C) * 0.5) * Sum;
    end Series;
-
    function Mass (Lo, Hi, C, H : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  infinite bounds form NaN centres
       P : Real;
@@ -137,7 +129,6 @@ is
       end if;
       return Value (P * 0.5);
    end Mass;
-
    function Normal_Interval (Lo, Hi : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
    begin
@@ -152,7 +143,6 @@ is
       end if;
       return Mass (Lo, Hi, Lo * 0.5 + Hi * 0.5, Hi * 0.5 - Lo * 0.5);
    end Normal_Interval;
-
    function Normal_Centred (Centre, Half : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite inputs
    begin
@@ -167,7 +157,6 @@ is
       end if;
       return Mass (Centre - Half, Centre + Half, Centre, Half);
    end Normal_Centred;
-
    function Normal_Upper_Tail (X : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
    begin
@@ -176,7 +165,6 @@ is
       end if;
       return (Ok => True, Value => Erfc (X * S) * 0.5);
    end Normal_Upper_Tail;
-
    function Normal_Upper_Quantile (Q : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  NaN must fail the domain check
       Tail, X, Z, Residual, Derivative, Ratio, Step : Real;
@@ -210,7 +198,6 @@ is
            No_Value_Error
              ("normal upper quantile did not converge in eight steps"));
    end Normal_Upper_Quantile;
-
    function Normal_Quantile (P : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  NaN must fail the domain check
       R : Real_Result;

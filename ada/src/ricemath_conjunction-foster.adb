@@ -20,7 +20,6 @@ is
    type Disk is record
       Radius, XP, ZP, S1, S2, Centre : Real;
    end record;
-
    function Value (X : Real) return Nrm.Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
    begin
@@ -29,7 +28,6 @@ is
       end if;
       return (Ok => False, Err => No_Value_Error (Sup.Overflow_Text));
    end Value;
-
    procedure Legendre (X : Real; P, Derivative : out Real) is
       Previous : Real := 1.0;
       Current  : Real := X;
@@ -45,7 +43,6 @@ is
       P := Current;
       Derivative := 20.0 * (X * Current - Previous) / (X * X - 1.0);
    end Legendre;
-
    function Quadrature (Rule : out Rule_Type) return Nrm.Real_Result is
       X, P, D, Step : Real;
       Converged     : Boolean;
@@ -72,7 +69,6 @@ is
       end loop;
       return (Ok => True, Value => 0.0);
    end Quadrature;
-
    function Integrand (D : Disk; T : Real) return Nrm.Real_Result is
       H       : constant Real := D.Radius * Fn.Cos (T);
       X       : constant Real := (D.Radius * Fn.Sin (T) - D.XP) / D.S1;
@@ -86,7 +82,6 @@ is
       Density := Fn.Exp (-(X * X) * 0.5) * S * F * 0.5;
       return Value ((H / D.S1) * Density * Chord.Value);
    end Integrand;
-
    function Break_Points (D : Disk) return Points_Type is
       Points            : Points_Type := [others => Pi * 0.5];
       Slot              : Positive := 2;
@@ -121,7 +116,6 @@ is
       end loop;
       return Points;
    end Break_Points;
-
    function Composite
      (D : Disk; A, B : Real; Panels : Positive; Rule : Rule_Type)
       return Nrm.Real_Result
@@ -149,7 +143,6 @@ is
       end loop;
       return Value (Half * Sum);
    end Composite;
-
    function Piece
      (D : Disk; A, B : Real; Rule : Rule_Type) return Nrm.Real_Result
    is
@@ -174,7 +167,6 @@ is
         (Ok  => False,
          Err => No_Convergence_Error ("Foster composite quadrature"));
    end Piece;
-
    function Pc_Foster (E : Ty.Encounter; R : Real) return Nrm.Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite inputs
       Ok                        : Boolean;

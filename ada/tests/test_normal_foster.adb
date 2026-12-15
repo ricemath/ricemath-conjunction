@@ -6,28 +6,21 @@ with Ricemath_Conjunction.Foster;
 with Fixture_Replay;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Conjunction.Gauss2;
-
 package body Test_Normal_Foster is
-
    use AUnit.Assertions;
    use AUnit.Test_Cases.Registration;
    use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use Ricemath_Conjunction;
-
    package Ty64 is new Ricemath_Conjunction.Types (Long_Float);
    package G64 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty64);
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
-
    package Ty32 is new Ricemath_Conjunction.Types (Float);
    package G32 is new Ricemath_Conjunction.Gauss2 (Float, Ty32);
    package N32 is new Ricemath_Conjunction.Normal (Float);
    package F32 is new Ricemath_Conjunction.Foster (Float, Ty32, G32, N32);
-
-
    type Numbers is array (1 .. 6) of Long_Float;
-
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
       --  Nonfinite inputs must reach the public input checks.
       pragma Suppress (Validity_Check);
@@ -45,14 +38,12 @@ package body Test_Normal_Foster is
          end if;
       end loop;
    end Split;
-
    function Err_Text (E : Error) return Unbounded_String
    is (To_Unbounded_String
          ((if E.Kind = Invalid_Input
            then "InvalidInput:" & To_String (E.Name)
            elsif E.Kind = No_Value then "NoValue"
            else "NoConvergence")));
-
    generic
       type Real is digits <>;
       with package Ty is new Ricemath_Conjunction.Types (Real);
@@ -64,7 +55,6 @@ package body Test_Normal_Foster is
    package Harness is
       procedure Run;
    end Harness;
-
    package body Harness is
       function Evaluate (Fn : String; N : Numbers) return Nrm.Real_Result is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
@@ -89,7 +79,34 @@ package body Test_Normal_Foster is
                      return Nrm.Normal_Quantile (Real (N (1)));
                   end if;
       end Evaluate;
-
+      procedure Check_Property
+        (Name : String; Args : Numbers; P : Nrm.Real_Result)
+      is
+         pragma Suppress (Validity_Check);  --  inverse uses an infinite bound
+         Fn : constant String := Name;
+         N : constant Numbers := Args;
+         Got : constant Long_Float := Long_Float (P.Value);
+      begin
+                     if Fn = "pc_foster" then
+                        Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+                     elsif Fn in "normal_quantile" | "normal_upper_quantile" then
+                        declare
+                           Q : constant Nrm.Real_Result :=
+                             (if Fn = "normal_quantile" then
+                              Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
+                              else Nrm.Normal_Upper_Tail (P.Value));
+                           Density : constant Long_Float :=
+                             Ada.Numerics.Long_Elementary_Functions.Exp
+                               (-Got * Got / 2.0) /
+                             Ada.Numerics.Long_Elementary_Functions.Sqrt
+                               (2.0 * Ada.Numerics.Pi);
+                        begin
+                           Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
+                             <= 64.0 * Eps * (N (1) + abs Got * Density),
+                             "quantile round trip");
+                        end;
+                     end if;
+      end Check_Property;
       procedure Run is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
          Tab : constant Table := Read (Path);
@@ -128,25 +145,7 @@ package body Test_Normal_Foster is
                           To_Long (Field (R, Column (Tab, "scale")))),
                           "route X line" & R.Line'Image);
                      end if;
-                     if Fn = "pc_foster" then
-                        Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
-                     elsif Fn in "normal_quantile" | "normal_upper_quantile" then
-                        declare
-                           Q : constant Nrm.Real_Result :=
-                             (if Fn = "normal_quantile" then
-                              Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
-                              else Nrm.Normal_Upper_Tail (P.Value));
-                           Density : constant Long_Float :=
-                             Ada.Numerics.Long_Elementary_Functions.Exp
-                               (-Got * Got / 2.0) /
-                             Ada.Numerics.Long_Elementary_Functions.Sqrt
-                               (2.0 * Ada.Numerics.Pi);
-                        begin
-                           Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
-                             <= 64.0 * Eps * (N (1) + abs Got * Density),
-                             "quantile round trip");
-                        end;
-                     end if;
+                     Check_Property (Fn, N, P);
                   else
                      Errors := Errors + 1;
                      Assert (not P.Ok and then To_String (Err_Text (P.Err)) =
@@ -166,33 +165,29 @@ package body Test_Normal_Foster is
          end if;
       end Run;
    end Harness;
-
    package Replay_64 is new Harness
      (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/fixtures/values.tsv");
    package Replay_32 is new Harness
      (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/fixtures/values_f32.tsv");
-
    package Quantile_64 is new Harness
      (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/data/quantile.tsv");
    package Quantile_32 is new Harness
      (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/data/quantile_f32.tsv");
-
    procedure Test_Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Replay_64.Run;
       Quantile_64.Run;
    end Test_Replay_64;
-
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Replay_32.Run;
       Quantile_32.Run;
    end Test_Replay_32;
-
    --  Given exact bounds, centred masses agree, mirror and add.
    procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Suppress (Validity_Check);  --  test infinite interval bounds
       pragma Unreferenced (T);
       A, B, C : N64.Real_Result;
       type Pair is array (1 .. 2) of Long_Float;
@@ -223,7 +218,6 @@ package body Test_Normal_Foster is
       end loop;
       Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
    end Test_Normal;
-
    --  Given isotropic disks, compare the closed form and monotonic limits.
    procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -275,7 +269,6 @@ package body Test_Normal_Foster is
       Assert (P.Ok and then Q.Ok and then
               abs (P.Value - Q.Value) <= 1.0e-10 * Q.Value, "rotation");
    end Test_Foster;
-
    overriding procedure Register_Tests (T : in out Normal_Foster_Case) is
    begin
       Register_Routine (T, Test_Replay_64'Access, "replay f64");
@@ -283,14 +276,12 @@ package body Test_Normal_Foster is
       Register_Routine (T, Test_Normal'Access, "normal properties");
       Register_Routine (T, Test_Foster'Access, "Foster properties");
    end Register_Tests;
-
    overriding function Name (T : Normal_Foster_Case) return AUnit.Message_String
    is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Normal and Foster");
    end Name;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -298,5 +289,4 @@ package body Test_Normal_Foster is
       Result.Add_Test (new Normal_Foster_Case);
       return Result;
    end Suite;
-
 end Test_Normal_Foster;
