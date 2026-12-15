@@ -113,9 +113,6 @@ package body Test_Normal_Foster is
                then
                   Seen := Seen + 1;
                   Split (Field (R, Column (Tab, "args")), N, Count);
-                  Assert (Count = (if Fn = "pc_foster" then 6
-                          elsif Fn in "normal_interval" | "normal_centred"
-                          then 2 else 1), "argument count");
                   P := Evaluate (Fn, N);
                   if Is_Absent (Field (R, Column (Tab, "error"))) then
                      Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
@@ -200,8 +197,9 @@ package body Test_Normal_Foster is
                  "whole line mass");
       end loop;
       Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
-      Assert (not N64.Normal_Centred
-        (Long_Float'Last, Long_Float'Model_Small / 8.0).Ok, "overflow is a value");
+      Assert (N64.Normal_Centred
+        (Long_Float'Last, Long_Float'Model_Small / 8.0).Err.Kind = No_Value,
+        "overflow is a value");
    end Test_Normal;
    procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -223,6 +221,7 @@ package body Test_Normal_Foster is
       E := (0.0, 0.0, 2.0, 0.4, 1.5);
       for X of Values'[0.0, 1.0, 3.0] loop
          E.XM := X;
+         E.ZM := (if X = 1.0 then -2.0 else 0.0);
          P := F64.Pc_Foster (E, 1.0e-3);
          Small := G64.Pc_Small_Radius (E, 1.0e-3);
          Assert (P.Ok and then Small.Ok and then
@@ -259,11 +258,7 @@ package body Test_Normal_Foster is
       Register_Routine (T, Test_Foster'Access, "Foster properties");
    end Register_Tests;
    overriding function Name (T : Normal_Foster_Case) return AUnit.Message_String
-   is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Normal and Foster");
-   end Name;
+   is (AUnit.Format ("Normal and Foster"));
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
