@@ -33,8 +33,7 @@ is
       return Big * Ops.Sqrt (1.0 + Q * Q);
    end Hypot;
 
-   procedure Fail (Name, Reason : String; Ok : out Boolean; Err : out Error)
-   is
+   procedure Fail (Name, Reason : String; Ok : out Boolean; Err : out Error) is
    begin
       Ok := False;
       Err := Invalid (Name, Reason);
@@ -85,15 +84,22 @@ is
 
    --  Stirling series for Z >= 20 (error below 1e-20 relative).
    function Stirling (Z : Long_Float) return Long_Float is
-      I  : constant Long_Float := 1.0 / Z;
-      I2 : constant Long_Float := I * I;
+      I      : constant Long_Float := 1.0 / Z;
+      I2     : constant Long_Float := I * I;
       Series : constant Long_Float :=
-        I * (1.0 / 12.0
-             - I2 * (1.0 / 360.0
-                     - I2 * (1.0 / 1260.0
-                             - I2 * (1.0 / 1680.0
-                                     - I2 * (1.0 / 1188.0
-                                             - I2 * (691.0 / 360360.0))))));
+        I
+        * (1.0
+           / 12.0
+           - I2
+             * (1.0
+                / 360.0
+                - I2
+                  * (1.0
+                     / 1260.0
+                     - I2
+                       * (1.0
+                          / 1680.0
+                          - I2 * (1.0 / 1188.0 - I2 * (691.0 / 360360.0))))));
    begin
       return (Z - 0.5) * Lf.Log (Z) - Z + 0.918938533204672742 + Series;
    end Stirling;

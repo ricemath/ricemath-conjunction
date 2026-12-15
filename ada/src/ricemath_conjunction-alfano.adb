@@ -10,12 +10,12 @@ is
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   E_64      : constant Long_Float := 2.718281828459045;
-   Inv_Sqrt2 : constant Long_Float := 0.7071067811865476;
-   Const_E   : constant Real := Real (E_64);
+   E_64          : constant Long_Float := 2.718281828459045;
+   Inv_Sqrt2     : constant Long_Float := 0.7071067811865476;
+   Const_E       : constant Real := Real (E_64);
    Frac_1_Sqrt_2 : constant Real := Real (Inv_Sqrt2);
-   Half      : constant Real := 0.5;
-   Eps       : constant Real := Real'Model_Epsilon;
+   Half          : constant Real := 0.5;
+   Eps           : constant Real := Real'Model_Epsilon;
 
    function Fail_R (E : Error) return Real_Result
    is (Ok => False, Err => E);
@@ -28,11 +28,12 @@ is
 
    Zero_Miss : constant String := "zero miss distance has no maximum";
 
-   function No_Val return Error is (No_Value_Error (Sup.Overflow_Text));
+   function No_Val return Error
+   is (No_Value_Error (Sup.Overflow_Text));
 
    --  The checks of the encounter, then of r.
-   procedure Check (E : Ty.Encounter; R : Real; Ok : out Boolean;
-                    Err : out Error) is
+   procedure Check
+     (E : Ty.Encounter; R : Real; Ok : out Boolean; Err : out Error) is
    begin
       Sup.Check_Encounter (E, Ok, Err);
       if Ok then
@@ -41,10 +42,11 @@ is
    end Check;
 
    --  value (): the result must be finite.
-   function Finite (V : Real) return Boolean is (Sup.Is_Finite (V));
+   function Finite (V : Real) return Boolean
+   is (Sup.Is_Finite (V));
 
-   function Pc_Max_Small_Radius (E : Ty.Encounter; R : Real)
-     return Pc_Max_Result
+   function Pc_Max_Small_Radius
+     (E : Ty.Encounter; R : Real) return Pc_Max_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -112,12 +114,13 @@ is
               (Ok  => False,
                Err => No_Value_Error ("a covariance eigenvalue is zero"));
          end if;
-         return (Ok => True, S1 => S1, S2 => S2, Rho => Sup.Hypot (E.XM, E.ZM));
+         return
+           (Ok => True, S1 => S1, S2 => S2, Rho => Sup.Hypot (E.XM, E.ZM));
       end;
    end Shape_Axes;
 
-   function Pc_Orientation_Bounds (E : Ty.Encounter; R : Real)
-     return Pair_Result
+   function Pc_Orientation_Bounds
+     (E : Ty.Encounter; R : Real) return Pair_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -151,8 +154,7 @@ is
       end;
    end Pc_Orientation_Bounds;
 
-   function Pc_Max_Major_Axis (E : Ty.Encounter; R : Real)
-     return Pc_Max_Result
+   function Pc_Max_Major_Axis (E : Ty.Encounter; R : Real) return Pc_Max_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -182,8 +184,8 @@ is
       end;
    end Pc_Max_Major_Axis;
 
-   function Pc_Max_Orientation_Scale (E : Ty.Encounter; R : Real)
-     return Pc_Max_Result
+   function Pc_Max_Orientation_Scale
+     (E : Ty.Encounter; R : Real) return Pc_Max_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -213,8 +215,8 @@ is
       end;
    end Pc_Max_Orientation_Scale;
 
-   function Pc_Small_Radius_Scaled (E : Ty.Encounter; R, K : Real)
-     return Real_Result
+   function Pc_Small_Radius_Scaled
+     (E : Ty.Encounter; R, K : Real) return Real_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -241,14 +243,14 @@ is
    end Pc_Small_Radius_Scaled;
 
    --  u = -W (-ratio / e) on the lower or upper real branch, by Halley.
-   function Lambert_U (Ratio, Log_Ratio : Real; Lower : Boolean)
-     return Real_Result
+   function Lambert_U
+     (Ratio, Log_Ratio : Real; Lower : Boolean) return Real_Result
    is
       Gap : constant Real := 1.0 - Ratio;
-      B     : constant Real := Ratio / Const_E;
-      U     : Real;
-      P     : Real;
-      L     : Real;
+      B   : constant Real := Ratio / Const_E;
+      U   : Real;
+      P   : Real;
+      L   : Real;
    begin
       if Gap < Half then
          P := Ops.Sqrt (2.0 * Gap);
@@ -301,8 +303,8 @@ is
         Fail_R (No_Convergence_Error ("Lambert W iteration did not converge"));
    end Lambert_U;
 
-   function Pc_Dilution_Scales (E : Ty.Encounter; R, Threshold : Real)
-     return Pair_Result
+   function Pc_Dilution_Scales
+     (E : Ty.Encounter; R, Threshold : Real) return Pair_Result
    is
       Ok  : Boolean;
       Err : Error;
@@ -327,12 +329,14 @@ is
             return (Ok => True, Value => [Mx.Value.K, Mx.Value.K]);
          end if;
          declare
-            Ratio : constant Real := Threshold / Mx.Value.Pc;
+            Ratio     : constant Real := Threshold / Mx.Value.Pc;
             Log_Ratio : constant Real :=
-              (if Ratio > 0.0 then Fn.Log (Ratio)
+              (if Ratio > 0.0
+               then Fn.Log (Ratio)
                else Fn.Log (Threshold) - Fn.Log (Mx.Value.Pc));
-            Ul : constant Real_Result := Lambert_U (Ratio, Log_Ratio, True);
-            Lo, Hi : Real;
+            Ul        : constant Real_Result :=
+              Lambert_U (Ratio, Log_Ratio, True);
+            Lo, Hi    : Real;
          begin
             if not Ul.Ok then
                return Fail_P (Ul.Err);

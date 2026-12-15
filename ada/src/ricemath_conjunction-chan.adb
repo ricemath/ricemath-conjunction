@@ -39,22 +39,21 @@ is
          end if;
       end loop;
       return
-        Fail
-          (No_Convergence_Error ("the Chan lower incomplete gamma series"));
+        Fail (No_Convergence_Error ("the Chan lower incomplete gamma series"));
    end Lower_Gamma;
 
    function Pc_Chan (E : Ty.Encounter; R : Real) return Real_Result is
       pragma Suppress (Validity_Check);
-      Ok     : Boolean;
-      Err    : Error;
-      Det    : Real;
-      D      : Real;
-      X, Y   : Real;
-      Log_X  : Real;
-      Log_Y  : Real;
-      Sum    : Real := 0.0;
-      Upper  : Real := 0.0;
-      M      : Real := 0.0;
+      Ok    : Boolean;
+      Err   : Error;
+      Det   : Real;
+      D     : Real;
+      X, Y  : Real;
+      Log_X : Real;
+      Log_Y : Real;
+      Sum   : Real := 0.0;
+      Upper : Real := 0.0;
+      M     : Real := 0.0;
    begin
       Sup.Check_Encounter (E, Ok, Err);
       if not Ok then
@@ -89,8 +88,8 @@ is
       Log_Y := Fn.Log (Y);
       for Unused in 1 .. 1_048_576 loop
          declare
-            Shape : constant Real := M + 1.0;
-            Gamma : Real;
+            Shape        : constant Real := M + 1.0;
+            Gamma        : Real;
             Weight, Term : Real;
          begin
             if Y < M + 2.0 then
