@@ -1,0 +1,841 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnata
+A -gnatVa
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_PARAMETER_ALLOCATORS
+RV NO_ALLOCATORS
+RV NO_ANONYMOUS_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+
+U test_normal_foster%b	test_normal_foster.adb	99863e10 OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.containers%s	a-contai.ads		a-contai.ali
+Z ada.containers.generic_array_sort%s
+Z ada.containers.generic_constrained_array_sort%s
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ada.numerics.long_elementary_functions%s  a-nlelfu.ads  a-nlelfu.ali
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.strings.unbounded%s  a-strunb.adb		a-strunb.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+W fixture_replay%s	fixture_replay.adb	fixture_replay.ali
+W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
+Z ricemath_conjunction.float_ops%s  ricemath_conjunction-float_ops.adb  ricemath_conjunction-float_ops.ali  ED
+W ricemath_conjunction.foster%s  ricemath_conjunction-foster.adb  ricemath_conjunction-foster.ali  ED
+W ricemath_conjunction.gauss2%s  ricemath_conjunction-gauss2.adb  ricemath_conjunction-gauss2.ali  ED
+W ricemath_conjunction.normal%s  ricemath_conjunction-normal.adb  ricemath_conjunction-normal.ali  ED
+Z ricemath_conjunction.support%s  ricemath_conjunction-support.adb  ricemath_conjunction-support.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.fat_llf%s	s-fatllf.ads		s-fatllf.ali
+Z system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.pool_global%s	s-pooglo.adb		s-pooglo.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+
+U test_normal_foster%s	test_normal_foster.ads	03b44702 EE OO PF PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+W aunit.test_suites%s	aunit-test_suites.adb	aunit-test_suites.ali
+Z system%s		system.ads		system.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-cgarso.ads		20250523110204 9129bfa8 ada.containers.generic_array_sort%s
+D a-cgarso.adb		20250523110204 59f5315a ada.containers.generic_array_sort%b
+D a-cgcaso.ads		20250523110204 9f1e835c ada.containers.generic_constrained_array_sort%s
+D a-cgcaso.adb		20250523110204 21f0752d ada.containers.generic_constrained_array_sort%b
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-nlelfu.ads		20250523110204 7620113d ada.numerics.long_elementary_functions%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_reader.ads	20261215033504 8090281d fixture_reader%s
+D fixture_replay.ads	20261215033504 564ead0b fixture_replay%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_conjunction.ads  20261215033504 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction.adb  20261215033504 7c8b7dd7 ricemath_conjunction%b
+D ricemath_conjunction-float_ops.ads  20261215033504 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215033504 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-foster.ads  20261215034251 dc522e4c ricemath_conjunction.foster%s
+D ricemath_conjunction-foster.adb  20261215040327 7231efea ricemath_conjunction.foster%b
+D ricemath_conjunction-gauss2.ads  20261215033504 0b113c6b ricemath_conjunction.gauss2%s
+D ricemath_conjunction-gauss2.adb  20261215033504 acfe6dae ricemath_conjunction.gauss2%b
+D ricemath_conjunction-normal.ads  20261215034251 2beea919 ricemath_conjunction.normal%s
+D ricemath_conjunction-normal.adb  20261215040326 e9eabe34 ricemath_conjunction.normal%b
+D ricemath_conjunction-support.ads  20261215033504 0e116a30 ricemath_conjunction.support%s
+D ricemath_conjunction-support.adb  20261215033504 736587a7 ricemath_conjunction.support%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-fatllf.ads		20250523110204 4d5c1475 system.fat_llf%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+D test_normal_foster.ads  20261215034455 5422eea2 test_normal_foster%s
+D test_normal_foster.adb  20261215040223 bec810f0 test_normal_foster%b
+G a e
+G c b b b [b test_normal_foster 9 1 none]
+G c Z s b [register_tests test_normal_foster 5 25 none]
+G c Z s b [name test_normal_foster 6 24 none]
+G c Z s b [suite test_normal_foster 7 13 none]
+G c Z s s [normal_foster_caseDF test_normal_foster 4 9 none]
+G c Z s s [normal_foster_caseIP test_normal_foster 4 9 none]
+G c Z b b [Tvector3BIP test_normal_foster__ty64 57 7 16_4]
+G c Z b b [stateIP test_normal_foster__ty64 59 12 16_4]
+G c Z b b [cov3IP test_normal_foster__ty64 63 12 16_4]
+G c Z b b [approachIP test_normal_foster__ty64 67 12 16_4]
+G c Z b b [frameIP test_normal_foster__ty64 71 12 16_4]
+G c Z b b [encounterIP test_normal_foster__ty64 75 12 16_4]
+G c Z b b [principal2IP test_normal_foster__ty64 79 12 16_4]
+G c Z b b [pc_maxIP test_normal_foster__ty64 83 12 16_4]
+G c Z b b [principal_2d test_normal_foster__g64 39 13 17_4]
+G c Z b b [mahalanobis_2d test_normal_foster__g64 46 13 17_4]
+G c Z b b [pc_small_radius test_normal_foster__g64 51 13 17_4]
+G c Z b b [principal_resultIP test_normal_foster__g64 11 9 17_4]
+G c Z b b [real_resultIP test_normal_foster__g64 21 9 17_4]
+G c Z b b [fabs test_normal_foster__g64__ops 11 13 8_4_17_4]
+G c Z b b [copysign test_normal_foster__g64__ops 13 13 8_4_17_4]
+G c Z b b [round test_normal_foster__g64__ops 16 13 8_4_17_4]
+G c Z b b [sqrt test_normal_foster__g64__ops 19 13 8_4_17_4]
+G c Z b b [sqrt test_normal_foster__g64__ops__fn 53 13 7_4_8_4_17_4]
+G c Z b b [log test_normal_foster__g64__ops__fn 76 13 7_4_8_4_17_4]
+G c Z b b [log test_normal_foster__g64__ops__fn 80 13 7_4_8_4_17_4]
+G c Z b b [exp test_normal_foster__g64__ops__fn 84 13 7_4_8_4_17_4]
+G c Z b b [Oexpon test_normal_foster__g64__ops__fn 87 13 7_4_8_4_17_4]
+G c Z b b [sin test_normal_foster__g64__ops__fn 95 13 7_4_8_4_17_4]
+G c Z b b [sin test_normal_foster__g64__ops__fn 100 13 7_4_8_4_17_4]
+G c Z b b [cos test_normal_foster__g64__ops__fn 105 13 7_4_8_4_17_4]
+G c Z b b [cos test_normal_foster__g64__ops__fn 110 13 7_4_8_4_17_4]
+G c Z b b [tan test_normal_foster__g64__ops__fn 115 13 7_4_8_4_17_4]
+G c Z b b [tan test_normal_foster__g64__ops__fn 118 13 7_4_8_4_17_4]
+G c Z b b [cot test_normal_foster__g64__ops__fn 123 13 7_4_8_4_17_4]
+G c Z b b [cot test_normal_foster__g64__ops__fn 126 13 7_4_8_4_17_4]
+G c Z b b [arcsin test_normal_foster__g64__ops__fn 132 13 7_4_8_4_17_4]
+G c Z b b [arcsin test_normal_foster__g64__ops__fn 136 13 7_4_8_4_17_4]
+G c Z b b [arccos test_normal_foster__g64__ops__fn 140 13 7_4_8_4_17_4]
+G c Z b b [arccos test_normal_foster__g64__ops__fn 144 13 7_4_8_4_17_4]
+G c Z b b [arctan test_normal_foster__g64__ops__fn 148 13 7_4_8_4_17_4]
+G c Z b b [arctan test_normal_foster__g64__ops__fn 155 13 7_4_8_4_17_4]
+G c Z b b [arccot test_normal_foster__g64__ops__fn 163 13 7_4_8_4_17_4]
+G c Z b b [arccot test_normal_foster__g64__ops__fn 170 13 7_4_8_4_17_4]
+G c Z b b [sinh test_normal_foster__g64__ops__fn 178 13 7_4_8_4_17_4]
+G c Z b b [cosh test_normal_foster__g64__ops__fn 181 13 7_4_8_4_17_4]
+G c Z b b [tanh test_normal_foster__g64__ops__fn 185 13 7_4_8_4_17_4]
+G c Z b b [coth test_normal_foster__g64__ops__fn 189 13 7_4_8_4_17_4]
+G c Z b b [arcsinh test_normal_foster__g64__ops__fn 193 13 7_4_8_4_17_4]
+G c Z b b [arccosh test_normal_foster__g64__ops__fn 196 13 7_4_8_4_17_4]
+G c Z b b [arctanh test_normal_foster__g64__ops__fn 201 13 7_4_8_4_17_4]
+G c Z b b [arccoth test_normal_foster__g64__ops__fn 205 13 7_4_8_4_17_4]
+G c Z b b [sin test_normal_foster__g64__ops__fn__aux 54 13 45_4_7_4_8_4_17_4]
+G c Z b b [cos test_normal_foster__g64__ops__fn__aux 63 13 45_4_7_4_8_4_17_4]
+G c Z b b [tan test_normal_foster__g64__ops__fn__aux 72 13 45_4_7_4_8_4_17_4]
+G c Z b b [exp test_normal_foster__g64__ops__fn__aux 81 13 45_4_7_4_8_4_17_4]
+G c Z b b [sqrt test_normal_foster__g64__ops__fn__aux 90 13 45_4_7_4_8_4_17_4]
+G c Z b b [log test_normal_foster__g64__ops__fn__aux 99 13 45_4_7_4_8_4_17_4]
+G c Z b b [acos test_normal_foster__g64__ops__fn__aux 108 13 45_4_7_4_8_4_17_4]
+G c Z b b [asin test_normal_foster__g64__ops__fn__aux 117 13 45_4_7_4_8_4_17_4]
+G c Z b b [atan test_normal_foster__g64__ops__fn__aux 126 13 45_4_7_4_8_4_17_4]
+G c Z b b [sinh test_normal_foster__g64__ops__fn__aux 135 13 45_4_7_4_8_4_17_4]
+G c Z b b [cosh test_normal_foster__g64__ops__fn__aux 144 13 45_4_7_4_8_4_17_4]
+G c Z b b [tanh test_normal_foster__g64__ops__fn__aux 153 13 45_4_7_4_8_4_17_4]
+G c Z b b [pow test_normal_foster__g64__ops__fn__aux 162 13 45_4_7_4_8_4_17_4]
+G c Z b b [exp_strict test_normal_foster__g64__ops__fn 65 13 7_4_8_4_17_4]
+G c Z b b [local_atan test_normal_foster__g64__ops__fn 69 13 7_4_8_4_17_4]
+G c Z b b [sqrt test_normal_foster__g64__fn 53 13 9_4_17_4]
+G c Z b b [log test_normal_foster__g64__fn 76 13 9_4_17_4]
+G c Z b b [log test_normal_foster__g64__fn 80 13 9_4_17_4]
+G c Z b b [exp test_normal_foster__g64__fn 84 13 9_4_17_4]
+G c Z b b [Oexpon test_normal_foster__g64__fn 87 13 9_4_17_4]
+G c Z b b [sin test_normal_foster__g64__fn 95 13 9_4_17_4]
+G c Z b b [sin test_normal_foster__g64__fn 100 13 9_4_17_4]
+G c Z b b [cos test_normal_foster__g64__fn 105 13 9_4_17_4]
+G c Z b b [cos test_normal_foster__g64__fn 110 13 9_4_17_4]
+G c Z b b [tan test_normal_foster__g64__fn 115 13 9_4_17_4]
+G c Z b b [tan test_normal_foster__g64__fn 118 13 9_4_17_4]
+G c Z b b [cot test_normal_foster__g64__fn 123 13 9_4_17_4]
+G c Z b b [cot test_normal_foster__g64__fn 126 13 9_4_17_4]
+G c Z b b [arcsin test_normal_foster__g64__fn 132 13 9_4_17_4]
+G c Z b b [arcsin test_normal_foster__g64__fn 136 13 9_4_17_4]
+G c Z b b [arccos test_normal_foster__g64__fn 140 13 9_4_17_4]
+G c Z b b [arccos test_normal_foster__g64__fn 144 13 9_4_17_4]
+G c Z b b [arctan test_normal_foster__g64__fn 148 13 9_4_17_4]
+G c Z b b [arctan test_normal_foster__g64__fn 155 13 9_4_17_4]
+G c Z b b [arccot test_normal_foster__g64__fn 163 13 9_4_17_4]
+G c Z b b [arccot test_normal_foster__g64__fn 170 13 9_4_17_4]
+G c Z b b [sinh test_normal_foster__g64__fn 178 13 9_4_17_4]
+G c Z b b [cosh test_normal_foster__g64__fn 181 13 9_4_17_4]
+G c Z b b [tanh test_normal_foster__g64__fn 185 13 9_4_17_4]
+G c Z b b [coth test_normal_foster__g64__fn 189 13 9_4_17_4]
+G c Z b b [arcsinh test_normal_foster__g64__fn 193 13 9_4_17_4]
+G c Z b b [arccosh test_normal_foster__g64__fn 196 13 9_4_17_4]
+G c Z b b [arctanh test_normal_foster__g64__fn 201 13 9_4_17_4]
+G c Z b b [arccoth test_normal_foster__g64__fn 205 13 9_4_17_4]
+G c Z b b [sin test_normal_foster__g64__fn__aux 54 13 45_4_9_4_17_4]
+G c Z b b [cos test_normal_foster__g64__fn__aux 63 13 45_4_9_4_17_4]
+G c Z b b [tan test_normal_foster__g64__fn__aux 72 13 45_4_9_4_17_4]
+G c Z b b [exp test_normal_foster__g64__fn__aux 81 13 45_4_9_4_17_4]
+G c Z b b [sqrt test_normal_foster__g64__fn__aux 90 13 45_4_9_4_17_4]
+G c Z b b [log test_normal_foster__g64__fn__aux 99 13 45_4_9_4_17_4]
+G c Z b b [acos test_normal_foster__g64__fn__aux 108 13 45_4_9_4_17_4]
+G c Z b b [asin test_normal_foster__g64__fn__aux 117 13 45_4_9_4_17_4]
+G c Z b b [atan test_normal_foster__g64__fn__aux 126 13 45_4_9_4_17_4]
+G c Z b b [sinh test_normal_foster__g64__fn__aux 135 13 45_4_9_4_17_4]
+G c Z b b [cosh test_normal_foster__g64__fn__aux 144 13 45_4_9_4_17_4]
+G c Z b b [tanh test_normal_foster__g64__fn__aux 153 13 45_4_9_4_17_4]
+G c Z b b [pow test_normal_foster__g64__fn__aux 162 13 45_4_9_4_17_4]
+G c Z b b [exp_strict test_normal_foster__g64__fn 65 13 9_4_17_4]
+G c Z b b [local_atan test_normal_foster__g64__fn 69 13 9_4_17_4]
+G c Z b b [is_finite test_normal_foster__g64 18 13 17_4]
+G c Z b b [hypot test_normal_foster__g64 26 13 17_4]
+G c Z b b [fail_invalid test_normal_foster__g64 43 13 17_4]
+G c Z b b [value test_normal_foster__g64 46 13 17_4]
+G c Z b b [check_encounter test_normal_foster__g64 56 13 17_4]
+G c Z b b [mahalanobis test_normal_foster__g64 76 13 17_4]
+G c Z b b [bad test_normal_foster__g64 85 13 17_4]
+G c Z b b [normal_interval test_normal_foster__n64 21 13 18_4]
+G c Z b b [normal_centred test_normal_foster__n64 25 13 18_4]
+G c Z b b [normal_upper_tail test_normal_foster__n64 28 13 18_4]
+G c Z b b [normal_upper_quantile test_normal_foster__n64 32 13 18_4]
+G c Z b b [normal_quantile test_normal_foster__n64 36 13 18_4]
+G c Z b b [real_resultIP test_normal_foster__n64 8 9 18_4]
+G c Z b b [sqrt test_normal_foster__n64__fn 53 13 7_4_18_4]
+G c Z b b [log test_normal_foster__n64__fn 76 13 7_4_18_4]
+G c Z b b [log test_normal_foster__n64__fn 80 13 7_4_18_4]
+G c Z b b [exp test_normal_foster__n64__fn 84 13 7_4_18_4]
+G c Z b b [Oexpon test_normal_foster__n64__fn 87 13 7_4_18_4]
+G c Z b b [sin test_normal_foster__n64__fn 95 13 7_4_18_4]
+G c Z b b [sin test_normal_foster__n64__fn 100 13 7_4_18_4]
+G c Z b b [cos test_normal_foster__n64__fn 105 13 7_4_18_4]
+G c Z b b [cos test_normal_foster__n64__fn 110 13 7_4_18_4]
+G c Z b b [tan test_normal_foster__n64__fn 115 13 7_4_18_4]
+G c Z b b [tan test_normal_foster__n64__fn 118 13 7_4_18_4]
+G c Z b b [cot test_normal_foster__n64__fn 123 13 7_4_18_4]
+G c Z b b [cot test_normal_foster__n64__fn 126 13 7_4_18_4]
+G c Z b b [arcsin test_normal_foster__n64__fn 132 13 7_4_18_4]
+G c Z b b [arcsin test_normal_foster__n64__fn 136 13 7_4_18_4]
+G c Z b b [arccos test_normal_foster__n64__fn 140 13 7_4_18_4]
+G c Z b b [arccos test_normal_foster__n64__fn 144 13 7_4_18_4]
+G c Z b b [arctan test_normal_foster__n64__fn 148 13 7_4_18_4]
+G c Z b b [arctan test_normal_foster__n64__fn 155 13 7_4_18_4]
+G c Z b b [arccot test_normal_foster__n64__fn 163 13 7_4_18_4]
+G c Z b b [arccot test_normal_foster__n64__fn 170 13 7_4_18_4]
+G c Z b b [sinh test_normal_foster__n64__fn 178 13 7_4_18_4]
+G c Z b b [cosh test_normal_foster__n64__fn 181 13 7_4_18_4]
+G c Z b b [tanh test_normal_foster__n64__fn 185 13 7_4_18_4]
+G c Z b b [coth test_normal_foster__n64__fn 189 13 7_4_18_4]
+G c Z b b [arcsinh test_normal_foster__n64__fn 193 13 7_4_18_4]
+G c Z b b [arccosh test_normal_foster__n64__fn 196 13 7_4_18_4]
+G c Z b b [arctanh test_normal_foster__n64__fn 201 13 7_4_18_4]
+G c Z b b [arccoth test_normal_foster__n64__fn 205 13 7_4_18_4]
+G c Z b b [sin test_normal_foster__n64__fn__aux 54 13 45_4_7_4_18_4]
+G c Z b b [cos test_normal_foster__n64__fn__aux 63 13 45_4_7_4_18_4]
+G c Z b b [tan test_normal_foster__n64__fn__aux 72 13 45_4_7_4_18_4]
+G c Z b b [exp test_normal_foster__n64__fn__aux 81 13 45_4_7_4_18_4]
+G c Z b b [sqrt test_normal_foster__n64__fn__aux 90 13 45_4_7_4_18_4]
+G c Z b b [log test_normal_foster__n64__fn__aux 99 13 45_4_7_4_18_4]
+G c Z b b [acos test_normal_foster__n64__fn__aux 108 13 45_4_7_4_18_4]
+G c Z b b [asin test_normal_foster__n64__fn__aux 117 13 45_4_7_4_18_4]
+G c Z b b [atan test_normal_foster__n64__fn__aux 126 13 45_4_7_4_18_4]
+G c Z b b [sinh test_normal_foster__n64__fn__aux 135 13 45_4_7_4_18_4]
+G c Z b b [cosh test_normal_foster__n64__fn__aux 144 13 45_4_7_4_18_4]
+G c Z b b [tanh test_normal_foster__n64__fn__aux 153 13 45_4_7_4_18_4]
+G c Z b b [pow test_normal_foster__n64__fn__aux 162 13 45_4_7_4_18_4]
+G c Z b b [exp_strict test_normal_foster__n64__fn 65 13 7_4_18_4]
+G c Z b b [local_atan test_normal_foster__n64__fn 69 13 7_4_18_4]
+G c Z b b [finite test_normal_foster__n64 13 13 18_4]
+G c Z b b [value test_normal_foster__n64 18 13 18_4]
+G c Z b b [erf_small test_normal_foster__n64 30 13 18_4]
+G c Z b b [erfc_positive test_normal_foster__n64 45 13 18_4]
+G c Z b b [error_function test_normal_foster__n64 65 13 18_4]
+G c Z b b [series test_normal_foster__n64 83 13 18_4]
+G c Z b b [mass test_normal_foster__n64 109 13 18_4]
+G c Z b b [pc_foster test_normal_foster__f64 19 13 19_4]
+G c Z b b [sqrt test_normal_foster__f64__fn 53 13 8_4_19_4]
+G c Z b b [log test_normal_foster__f64__fn 76 13 8_4_19_4]
+G c Z b b [log test_normal_foster__f64__fn 80 13 8_4_19_4]
+G c Z b b [exp test_normal_foster__f64__fn 84 13 8_4_19_4]
+G c Z b b [Oexpon test_normal_foster__f64__fn 87 13 8_4_19_4]
+G c Z b b [sin test_normal_foster__f64__fn 95 13 8_4_19_4]
+G c Z b b [sin test_normal_foster__f64__fn 100 13 8_4_19_4]
+G c Z b b [cos test_normal_foster__f64__fn 105 13 8_4_19_4]
+G c Z b b [cos test_normal_foster__f64__fn 110 13 8_4_19_4]
+G c Z b b [tan test_normal_foster__f64__fn 115 13 8_4_19_4]
+G c Z b b [tan test_normal_foster__f64__fn 118 13 8_4_19_4]
+G c Z b b [cot test_normal_foster__f64__fn 123 13 8_4_19_4]
+G c Z b b [cot test_normal_foster__f64__fn 126 13 8_4_19_4]
+G c Z b b [arcsin test_normal_foster__f64__fn 132 13 8_4_19_4]
+G c Z b b [arcsin test_normal_foster__f64__fn 136 13 8_4_19_4]
+G c Z b b [arccos test_normal_foster__f64__fn 140 13 8_4_19_4]
+G c Z b b [arccos test_normal_foster__f64__fn 144 13 8_4_19_4]
+G c Z b b [arctan test_normal_foster__f64__fn 148 13 8_4_19_4]
+G c Z b b [arctan test_normal_foster__f64__fn 155 13 8_4_19_4]
+G c Z b b [arccot test_normal_foster__f64__fn 163 13 8_4_19_4]
+G c Z b b [arccot test_normal_foster__f64__fn 170 13 8_4_19_4]
+G c Z b b [sinh test_normal_foster__f64__fn 178 13 8_4_19_4]
+G c Z b b [cosh test_normal_foster__f64__fn 181 13 8_4_19_4]
+G c Z b b [tanh test_normal_foster__f64__fn 185 13 8_4_19_4]
+G c Z b b [coth test_normal_foster__f64__fn 189 13 8_4_19_4]
+G c Z b b [arcsinh test_normal_foster__f64__fn 193 13 8_4_19_4]
+G c Z b b [arccosh test_normal_foster__f64__fn 196 13 8_4_19_4]
+G c Z b b [arctanh test_normal_foster__f64__fn 201 13 8_4_19_4]
+G c Z b b [arccoth test_normal_foster__f64__fn 205 13 8_4_19_4]
+G c Z b b [sin test_normal_foster__f64__fn__aux 54 13 45_4_8_4_19_4]
+G c Z b b [cos test_normal_foster__f64__fn__aux 63 13 45_4_8_4_19_4]
+G c Z b b [tan test_normal_foster__f64__fn__aux 72 13 45_4_8_4_19_4]
+G c Z b b [exp test_normal_foster__f64__fn__aux 81 13 45_4_8_4_19_4]
+G c Z b b [sqrt test_normal_foster__f64__fn__aux 90 13 45_4_8_4_19_4]
+G c Z b b [log test_normal_foster__f64__fn__aux 99 13 45_4_8_4_19_4]
+G c Z b b [acos test_normal_foster__f64__fn__aux 108 13 45_4_8_4_19_4]
+G c Z b b [asin test_normal_foster__f64__fn__aux 117 13 45_4_8_4_19_4]
+G c Z b b [atan test_normal_foster__f64__fn__aux 126 13 45_4_8_4_19_4]
+G c Z b b [sinh test_normal_foster__f64__fn__aux 135 13 45_4_8_4_19_4]
+G c Z b b [cosh test_normal_foster__f64__fn__aux 144 13 45_4_8_4_19_4]
+G c Z b b [tanh test_normal_foster__f64__fn__aux 153 13 45_4_8_4_19_4]
+G c Z b b [pow test_normal_foster__f64__fn__aux 162 13 45_4_8_4_19_4]
+G c Z b b [exp_strict test_normal_foster__f64__fn 65 13 8_4_19_4]
+G c Z b b [local_atan test_normal_foster__f64__fn 69 13 8_4_19_4]
+G c Z b b [is_finite test_normal_foster__f64__sup 15 13 9_4_19_4]
+G c Z b b [hypot test_normal_foster__f64__sup 17 13 9_4_19_4]
+G c Z b b [check_encounter test_normal_foster__f64__sup 21 14 9_4_19_4]
+G c Z b b [check_positive test_normal_foster__f64__sup 25 14 9_4_19_4]
+G c Z b b [mahalanobis test_normal_foster__f64__sup 29 13 9_4_19_4]
+G c Z b b [ln_gamma test_normal_foster__f64__sup 32 13 9_4_19_4]
+G c Z b b [exp_m1 test_normal_foster__f64__sup 35 13 9_4_19_4]
+G c Z b b [ln_1p test_normal_foster__f64__sup 37 13 9_4_19_4]
+G c Z b b [fabs test_normal_foster__f64__sup__ops 11 13 8_4_9_4_19_4]
+G c Z b b [copysign test_normal_foster__f64__sup__ops 13 13 8_4_9_4_19_4]
+G c Z b b [round test_normal_foster__f64__sup__ops 16 13 8_4_9_4_19_4]
+G c Z b b [sqrt test_normal_foster__f64__sup__ops 19 13 8_4_9_4_19_4]
+G c Z b b [sqrt test_normal_foster__f64__sup__ops__fn 53 13 7_4_8_4_9_4_19_4]
+G c Z b b [log test_normal_foster__f64__sup__ops__fn 76 13 7_4_8_4_9_4_19_4]
+G c Z b b [log test_normal_foster__f64__sup__ops__fn 80 13 7_4_8_4_9_4_19_4]
+G c Z b b [exp test_normal_foster__f64__sup__ops__fn 84 13 7_4_8_4_9_4_19_4]
+G c Z b b [Oexpon test_normal_foster__f64__sup__ops__fn 87 13 7_4_8_4_9_4_19_4]
+G c Z b b [sin test_normal_foster__f64__sup__ops__fn 95 13 7_4_8_4_9_4_19_4]
+G c Z b b [sin test_normal_foster__f64__sup__ops__fn 100 13 7_4_8_4_9_4_19_4]
+G c Z b b [cos test_normal_foster__f64__sup__ops__fn 105 13 7_4_8_4_9_4_19_4]
+G c Z b b [cos test_normal_foster__f64__sup__ops__fn 110 13 7_4_8_4_9_4_19_4]
+G c Z b b [tan test_normal_foster__f64__sup__ops__fn 115 13 7_4_8_4_9_4_19_4]
+G c Z b b [tan test_normal_foster__f64__sup__ops__fn 118 13 7_4_8_4_9_4_19_4]
+G c Z b b [cot test_normal_foster__f64__sup__ops__fn 123 13 7_4_8_4_9_4_19_4]
+G c Z b b [cot test_normal_foster__f64__sup__ops__fn 126 13 7_4_8_4_9_4_19_4]
+G c Z b b [arcsin test_normal_foster__f64__sup__ops__fn 132 13 7_4_8_4_9_4_19_4]
+G c Z b b [arcsin test_normal_foster__f64__sup__ops__fn 136 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccos test_normal_foster__f64__sup__ops__fn 140 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccos test_normal_foster__f64__sup__ops__fn 144 13 7_4_8_4_9_4_19_4]
+G c Z b b [arctan test_normal_foster__f64__sup__ops__fn 148 13 7_4_8_4_9_4_19_4]
+G c Z b b [arctan test_normal_foster__f64__sup__ops__fn 155 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccot test_normal_foster__f64__sup__ops__fn 163 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccot test_normal_foster__f64__sup__ops__fn 170 13 7_4_8_4_9_4_19_4]
+G c Z b b [sinh test_normal_foster__f64__sup__ops__fn 178 13 7_4_8_4_9_4_19_4]
+G c Z b b [cosh test_normal_foster__f64__sup__ops__fn 181 13 7_4_8_4_9_4_19_4]
+G c Z b b [tanh test_normal_foster__f64__sup__ops__fn 185 13 7_4_8_4_9_4_19_4]
+G c Z b b [coth test_normal_foster__f64__sup__ops__fn 189 13 7_4_8_4_9_4_19_4]
+G c Z b b [arcsinh test_normal_foster__f64__sup__ops__fn 193 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccosh test_normal_foster__f64__sup__ops__fn 196 13 7_4_8_4_9_4_19_4]
+G c Z b b [arctanh test_normal_foster__f64__sup__ops__fn 201 13 7_4_8_4_9_4_19_4]
+G c Z b b [arccoth test_normal_foster__f64__sup__ops__fn 205 13 7_4_8_4_9_4_19_4]
+G c Z b b [sin test_normal_foster__f64__sup__ops__fn__aux 54 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [cos test_normal_foster__f64__sup__ops__fn__aux 63 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [tan test_normal_foster__f64__sup__ops__fn__aux 72 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [exp test_normal_foster__f64__sup__ops__fn__aux 81 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [sqrt test_normal_foster__f64__sup__ops__fn__aux 90 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [log test_normal_foster__f64__sup__ops__fn__aux 99 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [acos test_normal_foster__f64__sup__ops__fn__aux 108 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [asin test_normal_foster__f64__sup__ops__fn__aux 117 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [atan test_normal_foster__f64__sup__ops__fn__aux 126 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [sinh test_normal_foster__f64__sup__ops__fn__aux 135 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [cosh test_normal_foster__f64__sup__ops__fn__aux 144 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [tanh test_normal_foster__f64__sup__ops__fn__aux 153 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [pow test_normal_foster__f64__sup__ops__fn__aux 162 13 45_4_7_4_8_4_9_4_19_4]
+G c Z b b [exp_strict test_normal_foster__f64__sup__ops__fn 65 13 7_4_8_4_9_4_19_4]
+G c Z b b [local_atan test_normal_foster__f64__sup__ops__fn 69 13 7_4_8_4_9_4_19_4]
+G c Z b b [fail test_normal_foster__f64__sup 36 14 9_4_19_4]
+G c Z b b [stirling test_normal_foster__f64__sup 86 13 9_4_19_4]
+G c Z b b [ln_gamma_64 test_normal_foster__f64__sup 107 13 9_4_19_4]
+G c Z b b [node_weightIP test_normal_foster__f64 16 9 19_4]
+G c Z b b [Trule_typeBIP test_normal_foster__f64 19 4 19_4]
+G c Z b b [points_arrayIP test_normal_foster__f64 20 9 19_4]
+G c Z b b [diskIP test_normal_foster__f64 22 9 19_4]
+G c Z b b [value test_normal_foster__f64 25 13 19_4]
+G c Z b b [legendre test_normal_foster__f64 33 14 19_4]
+G c Z b b [quadrature test_normal_foster__f64 48 13 19_4]
+G c Z b b [integrand test_normal_foster__f64 70 13 19_4]
+G c Z b b [break_points test_normal_foster__f64 88 13 19_4]
+G c Z b b [composite test_normal_foster__f64 116 13 19_4]
+G c Z b b [piece test_normal_foster__f64 143 13 19_4]
+G c Z b b [TnumbersBIP test_normal_foster 20 4 none]
+G c Z b b [split test_normal_foster 21 14 none]
+G c Z b b [err_text test_normal_foster 37 13 none]
+G c Z b b [replay_64R test_normal_foster__replay_64GP6015 141 14 none]
+G c Z b b [replay_64 test_normal_foster 141 14 none]
+G c Z b b [replay_32R test_normal_foster__replay_32GP6080 142 14 none]
+G c Z b b [replay_32 test_normal_foster 142 14 none]
+G c Z b b [test_replays test_normal_foster 143 14 none]
+G c Z b b [test_normal test_normal_foster 151 14 none]
+G c Z b b [test_foster test_normal_foster 186 14 none]
+G r i none [b test_normal_foster 9 1 none] [float_ops ricemath_conjunction 7 30 none]
+G r i none [b test_normal_foster 9 1 none] [support ricemath_conjunction 8 30 none]
+G r i none [b test_normal_foster 9 1 none] [types ricemath_conjunction 55 12 none]
+G r i none [b test_normal_foster 9 1 none] [gauss2 ricemath_conjunction 6 30 none]
+G r i none [b test_normal_foster 9 1 none] [normal ricemath_conjunction 5 30 none]
+G r i none [b test_normal_foster 9 1 none] [foster ricemath_conjunction 9 30 none]
+G r c none [register_tests test_normal_foster 5 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r c none [name test_normal_foster 6 24 none] [format aunit 44 13 none]
+G r s test_suite [suite test_normal_foster 7 13 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [suite test_normal_foster 7 13 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [suite test_normal_foster 7 13 none] [add_test aunit__test_suites 48 14 none]
+G r s test_case [normal_foster_caseIP test_normal_foster 4 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [principal_2d test_normal_foster__g64 39 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [principal_2d test_normal_foster__g64 39 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [mahalanobis_2d test_normal_foster__g64 46 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [mahalanobis_2d test_normal_foster__g64 46 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [pc_small_radius test_normal_foster__g64 51 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [pc_small_radius test_normal_foster__g64 51 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [principal_resultIP test_normal_foster__g64 11 9 17_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [real_resultIP test_normal_foster__g64 21 9 17_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [fail_invalid test_normal_foster__g64 43 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [value test_normal_foster__g64 46 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_normal_foster__g64 56 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [bad test_normal_foster__g64 85 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_interval test_normal_foster__n64 21 13 18_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_interval test_normal_foster__n64 21 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [normal_centred test_normal_foster__n64 25 13 18_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_centred test_normal_foster__n64 25 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [normal_upper_tail test_normal_foster__n64 28 13 18_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_upper_quantile test_normal_foster__n64 32 13 18_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_upper_quantile test_normal_foster__n64 32 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [normal_quantile test_normal_foster__n64 36 13 18_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [normal_quantile test_normal_foster__n64 36 13 18_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [normal_quantile test_normal_foster__n64 36 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [real_resultIP test_normal_foster__n64 8 9 18_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [value test_normal_foster__n64 18 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [mass test_normal_foster__n64 109 13 18_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [pc_foster test_normal_foster__f64 19 13 19_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [pc_foster test_normal_foster__f64 19 13 19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [pc_foster test_normal_foster__f64 19 13 19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [pc_foster test_normal_foster__f64 19 13 19_4] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [check_encounter test_normal_foster__f64__sup 21 14 9_4_19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_normal_foster__f64__sup 21 14 9_4_19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_positive test_normal_foster__f64__sup 25 14 9_4_19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_positive test_normal_foster__f64__sup 25 14 9_4_19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [fail test_normal_foster__f64__sup 36 14 9_4_19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [value test_normal_foster__f64 25 13 19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [quadrature test_normal_foster__f64 48 13 19_4] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [integrand test_normal_foster__f64 70 13 19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [integrand test_normal_foster__f64 70 13 19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [composite test_normal_foster__f64 116 13 19_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [composite test_normal_foster__f64 116 13 19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [composite test_normal_foster__f64 116 13 19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [piece test_normal_foster__f64 143 13 19_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [piece test_normal_foster__f64 143 13 19_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [piece test_normal_foster__f64 143 13 19_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [piece test_normal_foster__f64 143 13 19_4] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [split test_normal_foster 21 14 none] [to_long fixture_reader 42 13 none]
+G r c none [err_text test_normal_foster 37 13 none] [to_string ricemath_conjunction 20 13 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [types ricemath_conjunction 55 12 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [float_ops ricemath_conjunction 7 30 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [gauss2 ricemath_conjunction 6 30 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [normal ricemath_conjunction 5 30 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [support ricemath_conjunction 8 30 none]
+G r i none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [foster ricemath_conjunction 9 30 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [read fixture_reader 31 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [column fixture_reader 34 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [field fixture_reader 36 13 none]
+G r s error [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [to_long fixture_reader 42 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [within fixture_reader 46 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [route_x fixture_replay 11 13 none]
+G r c none [replay_64R test_normal_foster__replay_64GP6015 141 14 none] [to_string ricemath_conjunction 20 13 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [types ricemath_conjunction 55 12 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [float_ops ricemath_conjunction 7 30 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [gauss2 ricemath_conjunction 6 30 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [normal ricemath_conjunction 5 30 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [support ricemath_conjunction 8 30 none]
+G r i none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [foster ricemath_conjunction 9 30 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [read fixture_reader 31 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [column fixture_reader 34 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [field fixture_reader 36 13 none]
+G r s error [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [to_long fixture_reader 42 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [within fixture_reader 46 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [route_x fixture_replay 11 13 none]
+G r c none [replay_32R test_normal_foster__replay_32GP6080 142 14 none] [to_string ricemath_conjunction 20 13 none]
+G r i none [test_replays test_normal_foster 143 14 none] [types ricemath_conjunction 55 12 none]
+G r i none [test_replays test_normal_foster 143 14 none] [float_ops ricemath_conjunction 7 30 none]
+G r i none [test_replays test_normal_foster 143 14 none] [gauss2 ricemath_conjunction 6 30 none]
+G r i none [test_replays test_normal_foster 143 14 none] [normal ricemath_conjunction 5 30 none]
+G r i none [test_replays test_normal_foster 143 14 none] [support ricemath_conjunction 8 30 none]
+G r i none [test_replays test_normal_foster 143 14 none] [foster ricemath_conjunction 9 30 none]
+G r c none [test_replays test_normal_foster 143 14 none] [read fixture_reader 31 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [column fixture_reader 34 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [field fixture_reader 36 13 none]
+G r s error [test_replays test_normal_foster 143 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [test_replays test_normal_foster 143 14 none] [to_long fixture_reader 42 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_replays test_normal_foster 143 14 none] [within fixture_reader 46 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [route_x fixture_replay 11 13 none]
+G r c none [test_replays test_normal_foster 143 14 none] [to_string ricemath_conjunction 20 13 none]
+G r s error [test_normal test_normal_foster 151 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [test_normal test_normal_foster 151 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_normal test_normal_foster 151 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_normal test_normal_foster 151 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_normal test_normal_foster 151 14 none] [to_long fixture_reader 42 13 none]
+G r s error [test_foster test_normal_foster 186 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [test_foster test_normal_foster 186 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_foster test_normal_foster 186 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_foster test_normal_foster 186 14 none] [no_convergence_error ricemath_conjunction 44 13 none]
+G r c none [test_foster test_normal_foster 186 14 none] [assert aunit__assertions 48 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 109|1r6 7r6 12r8 15r25 83r65
+X 7 a-cgarso.ads
+23u26*Generic_Array_Sort 6|16k13
+X 8 a-cgarso.adb
+41U14 Sort[9|24] 10|32b26[62|94[109|19]]
+X 9 a-cgcaso.ads
+24u26*Generic_Constrained_Array_Sort 6|16k13
+X 12 a-convec.ads
+91R9*Vector<14|43R9>
+X 17 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[12|119]>
+X 18 a-numeri.ads
+16K13*Numerics 35e17 109|7r10 15r29 83r69
+21N4*Pi 109|83r78
+X 25 a-ngelfu.ads
+53V13*Sqrt{long_float} 109|83s53[27|18] 230s20[27|18]
+84V13*Exp{long_float} 109|83s23[27|18] 198s32[27|18]
+X 27 a-nlelfu.ads
+18K22*Long_Elementary_Functions[25|39] 109|7w19 15r38
+X 29 a-string.ads
+16K13*Strings 35e16 109|1r10 12r12
+X 32 a-strunb.ads
+85K21*Unbounded 772e26 109|1w18 12r20
+246V14*"="{boolean} 12|65i19
+X 39 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 40 aunit.ads
+34K9*AUnit 48e10 108|1r6 2r6 4r35 6r61 7r26 109|2r6 10r8 11r8 143r39 151r38
+. 186r38 242r61 243r8 244r26 245r25 246r13
+36P9*Message_String(string) 108|6r67 109|242r67
+44V13*Format{36P9} 109|243s14
+X 41 aunit-assertions.ads
+44K15*Assertions 155e21 109|2w12 10r14
+48U14*Assert 109|75s13 85s16 113s19 115s19 118s22 125s19 133s10 135s10 137s10
+. 163s10 164s10 166s10 172s10 178s10 181s7 182s7 199s13 209s10 218s10 225s10
+. 233s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<39|53R9[145]>
+113V13*First_Failure{110R9}
+X 44 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 45 aunit-test_cases.ads
+39K15*Test_Cases 121e21 108|1w12 4r41 109|11r14 143r45 151r44 186r44
+41H9*Test_Case<44|44R9> 119e14 108|4r52 109|143r56 151r55 186r55
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 109|11r25
+65U17*Register_Routine 109|238s7 239s7 240s7
+91U14*Run<44|67p14>
+98U14*Run_Test<44|53p14>
+101V13*Routine_Name{40|36P9}<44|50p13>
+X 48 aunit-test_suites.ads
+41K15*Test_Suites 86e22 108|2w12 7r32 109|244r32 245r31 246r19
+43R9*Test_Suite<49|38R9> 84e14 109|246r31
+44P9*Access_Test_Suite(43R9) 108|7r44 109|244r44 245r43
+48U14*Add_Test 109|248s14
+X 51 fixture_reader.ads
+6K9*Fixture_Reader 49e19 109|3w6 13r8
+16i7*Line{positive} 109|113r44 116r56 120r43 127r38
+22R9*Table 25e14 109|92r22
+24r7*Rows{12|91R9[20]} 109|96r20
+31V13*Read{22R9} 109|92s31
+34V13*Column{natural} 109|99s26
+36V13*Field{string} 109|99s16
+39V13*Is_Absent{boolean} 109|112s19 117s26
+42V13*To_Long{long_float} 109|31s29 80s46 101s16 176s36 177s52
+46V13*Within{boolean} 109|115s27
+X 52 fixture_replay.ads
+2K9*Fixture_Replay 13e19 109|6w6 118r30
+11V13*Route_X{boolean} 109|118s45
+X 57 ricemath_conjunction.ads
+3K9*Ricemath_Conjunction 89e25 109|4r6 5r6 8r6 14r8 16r24 17r23 18r23 19r23
+. 45r25 46r24 47r26 48r24
+20V13*To_String{string} 109|38s56
+22n29*Invalid_Input{22E9} 109|38r19
+22n44*No_Value{22E9} 109|39r22 183r68
+27R9*Error 36e14 109|37r27
+27e16*Kind{24E12} 109|38r12 39r15 183r61
+31r13*Name{12R9} 109|38r69
+55k12*Types 87e13 109|16r45 45r46
+75R12*Encounter 109|189r16[16]
+76f10*XM{long_float} 109|205m12[16] 216m12[16] 221m9[16]
+76f14*ZM{long_float} 109|206m12[16]
+X 61 ricemath_conjunction-foster.ads
+9k30*Foster 20e32 109|5w27 19r44 48r45
+19V13 Pc_Foster{65|8R9[109|47]} 109|53s22[48] 197s22[19] 207s19[19] 214s23[19]
+. 217s19[19] 222s23[19] 224s19[19] 229s16[19] 232s16[19]
+X 62 ricemath_conjunction-foster.adb
+94U17 Sort[7|23] 8|32b26[109|48[142]]
+X 63 ricemath_conjunction-gauss2.ads
+6k30*Gauss2 53e32 109|8w27 17r44 46r45
+21R9*Real_Result 109|191r19[17]
+21b22*Ok{boolean} 109|209r38[17]
+24f13*Value{long_float} 109|210r39[17] 210r64[17]
+51V13*Pc_Small_Radius{21R9[109|17]} 109|208s23[17]
+X 65 ricemath_conjunction-normal.ads
+5k30*Normal 37e32 109|4w27 18r44 47r47
+8R9 Real_Result 109|49r63[47] 69r44[47] 78r33[47] 104r21[47] 154r21[18] 190r18[18]
+8b22 Ok{boolean} 109|85r26[47] 113r29[47] 125r33[47] 163r20[18] 163r34[18]
+. 163r48[18] 199r23[18] 209r20[18] 218r20[18] 225r20[18] 233r17[18] 233r31[18]
+11*13 Value{109|41F12} 109|72r53[47] 80r67[47] 81r49[47] 85r57[47] 114r40[47]
+. 164r25[18] 164r35[18] 164r68[18] 166r20[18] 166r30[18] 172r25[18] 172r35[18]
+. 172r45[18] 173r42[18] 178r25[18] 178r35[18] 181r41[18] 199r42[18] 210r25[18]
+. 214r42[18] 218r34[18] 219r24[18] 222r42[18] 225r34[18] 226r24[18] 234r22[18]
+. 234r32[18] 234r54[18]
+14r13 Err{57|27R9} 109|125r57[47] 183r57[18]
+21V13 Normal_Interval{8R9[109|47]} 109|57s24[47] 80s23[47] 161s19[18] 162s19[18]
+. 170s19[18] 171s19[18] 176s19[18] 177s19[18]
+25V13 Normal_Centred{8R9[109|47]} 109|59s24[47] 160s19[18] 169s19[18] 182s19[18]
+28V13 Normal_Upper_Tail{8R9[109|47]} 109|61s24[47] 81s28[47]
+32V13 Normal_Upper_Quantile{8R9[109|47]} 109|63s24[47]
+36V13 Normal_Quantile{8R9[109|47]} 109|65s24[47] 181s19[18]
+X 69 system.ads
+67M9*Address
+X 86 s-memory.ads
+51V13*Alloc{69|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{69|67M9} 103i<c,__gnat_realloc>22
+X 95 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+X 108 test_normal_foster.ads
+3K9*Test_Normal_Foster 8l5 8e23 109|9b14 251l5 251t23
+4R9*Normal_Foster_Case<45|41R9> 41|101p14 104p14 107p13 113p13 44|57p14 60p14
+. 45|57p14 60p14 91P14 98P14 101P13 108|4e78 5P25 5r52 6P24 6r34 109|236r52
+. 242r34 248r28
+5U25*Register_Tests<45|54p14> 5=41 109|236b25 241l8 241t22
+5r41 T{4R9} 109|236b41 238m25 239m25 240m25
+6V24*Name{40|36P9}<44|47p13> 6>30 109|242b24
+6r30 T{4R9}
+7V13*Suite{48|44P9} 109|244b13 250l8 250t13
+X 109 test_normal_foster.adb
+15K12 Math=15:38 83r18 83r48 198r27 230r15
+16K12 Ty64[57|55] 17r64 19r64 189r11
+17K12 G64[63|6] 19r70 191r15 208r19
+18K12 N64[65|5] 19r75 154r17 160r15 161r15 162r15 169r15 170r15 171r15 176r15
+. 177r15 181r15 182r15 190r14
+19K12 F64[61|9] 197r18 207r15 214r19 217r15 222r19 224r15 229r12 232r12
+20A9 Numbers(long_float)<integer> 21r44 49r43 69r27 103r17
+21U14 Split 21b14 21>21 21<36 36l8 36t13 110s16
+21a21 Text{string} 23r27 27r16 27r30 28r17 28r35 31r38
+21a36 N{20A9} 26m7 31m16
+23i7 First{positive} 29r20 31r44 33m13
+24i7 Count{natural} 30m16 30r25 31r19
+27i11 I{integer} 28r13 28r41 29r16 31r53 33r22
+37V13 Err_Text{string} 37>23 125s45
+37r23 E{57|27R9} 38r10 38r67 39r13
+41F12 Real 45r53 46r53 47r55 48r53 54r17 54r31 54r45 55r17 55r31 55r46 57r41
+. 57r55 59r40 59r54 61r43 63r47 65r41 80r40 137r29
+42f7 Eps{long_float} 86r28 115r62 119r46
+43u14 Replay 43>22 44b14 140l8 140t14 141r31 142r31
+43a22 Path{string} 44b22 92r37 132r10 134r13
+45K15 Ty[57|55] 46r59 48r59
+46K15 G[63|6] 48r63
+47K15 Nrm[65|5] 48r66 49r59 57r20 59r20 61r20 63r20 65r20 69r40 78r29 80r19
+. 81r24 104r17
+48K15 F[61|9] 53r20
+49V16 Evaluate{65|8R9[47]} 49b16 49>26 49>39 67l11 67t19 111s21
+49a26 Fn{string} 52r13 56r16 58r16 60r16 62r16
+49a39 N{20A9} 54r23 54r37 54r51 55r23 55r37 55r52 57r47 57r61 59r46 59r60
+. 61r49 63r53 65r47
+68U17 Check_Property 68b17 69>10 69>23 69>36 90l11 90t25 122s19
+69a10 Fn{string} 74r13 76r16 79r22
+69a23 N{20A9} 85r66 86r35
+69r36 P{65|8R9[47]} 72r51 80r65 81r47
+72f10 Got{long_float} 75r21 75r41 83r29 83r35 86r47
+78r16 Q{65|8R9[47]} 85r24 85r55
+82f16 Density{long_float} 86r53
+92r7 Tab{51|22R9} 96r16 99r34
+93i7 Seen{natural} 109m16 109r24 133r18 135r18 137r18
+93i13 Errors{natural} 124m19 124r29 133r37 135r37 138r27
+94f7 Got{long_float} 114m19 115r35 118r54
+96r11 R{51|15R9} 99r23 113r42 116r54 120r41 127r36
+98V22 Col{string} 98>27 101s25 102s37 110s23 112s30 117s37 126s21
+98a27 Name{string} 99r39
+100V22 Num{long_float} 100>27 115s40 115s51 116s21 118s59 119s24 119s35 119s51
+100a27 Name{string} 101r30
+102a13 Fn{string} 106r16 111r31 113r63 122r35
+103a13 N{20A9} 110m37 111r35 122r39
+104r13 P{65|8R9[47]} 111m16 113r27 114r38 122r42 125r31 125r55
+141U14 Replay_64[43] 44b14 146s7 147s7
+142U14 Replay_32[43] 44b14 148s7 149s7
+143U14 Test_Replays 143b14 143=28 150l8 150t20 238r28
+143c28 T<45|41R9> 144r28
+151U14 Test_Normal 151b14 151=27 185l8 185t19 239r28
+151c27 T<45|41R9> 153r28
+154r7 A{65|8R9[18]} 160m10 163r18 164r23 169m10 172r43 173r40 176m10 178r23
+154r10 B{65|8R9[18]} 161m10 163r32 164r33 164r66 166r18 170m10 172r23 177m10
+. 178r33
+154r13 C{65|8R9[18]} 162m10 163r46 166r28 171m10 172r33
+155A12 Pair(long_float)<integer> 156r50
+156A12 Pairs(155A12)<integer> 158r16 168r16
+158a11 P=158:11{155A12} 160r35 160r42 161r36 161r44 161r51 161r59 162r37
+. 162r45 162r53 162r61
+168a11 P=168:11{155A12} 169r35 169r42 170r36 170r44 170r51 171r36 171r43
+. 171r51
+175i11 X{integer} 176r66 177r48
+186U14 Test_Foster 186b14 186=27 235l8 235t19 240r28
+186c27 T<45|41R9> 187r28
+188A12 Values(long_float)<integer> 194r16 196r19 204r16 215r16 223r16
+189r7 E{57|75R12[16]} 195m10 197r33 203m7 205m10 206m10 207r30 208r40 213m7
+. 214r34 216m10 217r30 221m7 222r34 224r30 228m7 229r27 231m7 232r27
+190r7 P{65|8R9[18]} 197m13 199r21 199r40 207m10 209r18 210r23 217m10 218r18
+. 218r32 219r22 224m10 225r18 225r32 226r22 229m7 233r15 234r20
+190r10 Q{65|8R9[18]} 232m7 233r29 234r30 234r52
+191r7 Small{63|21R9[17]} 208m10 209r32 210r33 210r58
+192f7 Previous{long_float} 214m7 218r42 219m10 222m7 225r42 226m10
+192f17 Want{long_float} 198m13 199r50 199r69 230m7 231r19 231r25
+194f11 S=194:11{long_float} 195r26 195r30 195r38 195r42 197r36
+196f14 R=196:14{long_float} 197r40 198r38 198r42
+204f11 X=204:11{long_float} 205r18 206r22
+215f11 X=215:11{long_float} 216r18
+223f11 R=223:11{long_float} 224r33
+245p7 Result{48|44P9} 248r7 249r14
+
