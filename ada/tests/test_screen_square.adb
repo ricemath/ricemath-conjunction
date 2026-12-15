@@ -50,6 +50,7 @@ package body Test_Screen_Square is
       procedure Replay (Path : String);
       procedure Ellipsoids (Path : String);
       procedure Properties;
+      function Square_Value (A : Numbers) return Long_Float;
    end For_Real;
    package body For_Real is
       pragma Suppress (Validity_Check); -- IEEE nonfinite fixture inputs
@@ -171,6 +172,56 @@ package body Test_Screen_Square is
          Ada.Text_IO.Close (File);
          Assert (Counts (1) >= 58 and then Counts (2) >= 58, "ellipsoid counts");
       end Ellipsoids;
+      function Square_Value (A : Numbers) return Long_Float is
+         P : constant Nrm.Real_Result := Evaluate ("pc_equal_area_square", A);
+      begin
+         Assert (P.Ok, "cross-width input");
+         return Long_Float (P.Value);
+      end Square_Value;
+      procedure Sphere_Properties is
+         Rs : constant array (1 .. 3) of Real := (1.0, 4.0, 10000.0);
+         Fractions : constant array (1 .. 5) of Real := (0.0, 0.25, 0.75, 1.0, 1.5);
+         Dr : Ty.Vector3;
+         Dv : constant Ty.Vector3 := [2.0, 0.0, 0.0];
+         D, Sphere : Nrm.Real_Result;
+         P : S.Pair_Result;
+      begin
+         for R of Rs loop
+            for F of Fractions loop
+               Dr := [-3.0 * R, R * F, 0.0];
+               D := S.Ellipsoid_Duration (Dr, Dv, [R, R, R]);
+               Sphere := S.Encounter_Duration (R * F, 2.0, R);
+               Assert (D.Ok and then Sphere.Ok and then
+                 abs (D.Value - Sphere.Value) <= 32.0 * Real'Model_Epsilon * R, "sphere");
+               if F <= 1.0 then
+                  P := S.Ellipsoid_Entry_Exit (Dr, Dv, [R, R, R]);
+                  Assert (P.Ok and then abs (P.Value (2) - P.Value (1) - D.Value) <=
+                    256.0 * Real'Model_Epsilon * R, "entry exit duration");
+                  if F = 1.0 then
+                     Assert (P.Value (1) = P.Value (2), "tangent double root");
+                  end if;
+               end if;
+            end loop;
+         end loop;
+      end Sphere_Properties;
+      procedure Input_Properties is
+         P : Nrm.Real_Result;
+         Cases : constant array (1 .. 4) of Numbers :=
+           ([0.0, 1.0, 0.0, 1.0, others => 0.0],
+            [1.0, 1.0, 0.0, 1.0, others => 0.0],
+            [1.0, 0.0, 0.0, 1.0, others => 0.0],
+            [1.0, 0.0, 2.0, 1.0, others => 0.0]);
+         Names : constant array (1 .. 4) of String (1 .. 2) := ("a1", "e1", "a2", "e2");
+      begin
+         for I in Cases'Range loop
+            P := Evaluate ("apsis_gap", Cases (I));
+            Assert (not P.Ok and then Error_Name (P.Err) = "InvalidInput:" & Names (I), "gap order");
+         end loop;
+         P := S.Encounter_Duration (0.0, 0.0, 1.0);
+         Assert (not P.Ok and then Error_Name (P.Err) = "InvalidInput:speed", "speed error");
+         P := Q.Pc_Equal_Area_Square ((0.0, 0.0, 1.0, 0.0, 1.0), Real (To_Long ("nan")));
+         Assert (not P.Ok and then Error_Name (P.Err) = "InvalidInput:r", "NaN radius");
+      end Input_Properties;
       procedure Screen_Properties is
          type Four is array (1 .. 4) of Real;
          Cases : constant array (1 .. 4) of Four :=
@@ -208,6 +259,8 @@ package body Test_Screen_Square is
          H, Want, Previous : Real;
       begin
          Screen_Properties;
+         Sphere_Properties;
+         Input_Properties;
          for A of Cases loop
             E := (A (1), A (2), A (3), 0.0, A (4));
             P := Q.Pc_Equal_Area_Square (E, A (5));
@@ -235,6 +288,25 @@ package body Test_Screen_Square is
    end For_Real;
    package F64 is new For_Real (Long_Float);
    package F32 is new For_Real (Float);
+   procedure Width_Agreement is
+      Cases : constant array (1 .. 7) of Numbers :=
+        ([0.3, -0.4, 0.09, -0.05, 0.16, 0.6, others => 0.0],
+         [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, others => 0.0],
+         [0.5, -0.2, 4.0, 0.0, 1.0, 0.4, others => 0.0],
+         [1.0, -2.0, 4.0, -1.5, 2.0, 0.5, others => 0.0],
+         [0.0, 0.0, 1.0e-4, 0.0, 1.0e-4, 1.0, others => 0.0],
+         [8.0, 0.0, 1.0, 0.0, 1.0, 0.5, others => 0.0],
+         [30.0, 0.0, 1.0, 0.0, 1.0, 0.01, others => 0.0]);
+      P64, P32 : Long_Float;
+   begin
+      for A of Cases loop
+         P64 := F64.Square_Value (A);
+         P32 := F32.Square_Value (A);
+         if P64 > 1.0e-20 then
+            Assert (abs (P32 - P64) <= 1.0e-3 * P64, "width agreement");
+         end if;
+      end loop;
+   end Width_Agreement;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -242,6 +314,7 @@ package body Test_Screen_Square is
       F32.Replay ("tests/fixtures/values_f32.tsv");
       F64.Ellipsoids ("tests/data/ellipsoid.tsv");
       F32.Ellipsoids ("tests/data/ellipsoid_f32.tsv");
+      Width_Agreement;
       F64.Properties;
       F32.Properties;
    end Run;
