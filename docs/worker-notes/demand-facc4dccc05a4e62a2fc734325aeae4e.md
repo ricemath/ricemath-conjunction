@@ -18,3 +18,4 @@ The extreme-centre test exposed Ada Exp rejecting negative infinity. Mapped that
 The large-centre regression now returns No_Value, and all 22 AUnit cases pass. Gate has passed no_std and C checks and is running the Go checks.
 Gate stopped at the existing Go lint step. Ada and prior gate checks pass; reproducing the lint failure directly to identify the blocker.
 Gate failure was environmental: Staticcheck cache is read-only. Rerunning the unchanged gate with writable temporary XDG and golangci caches; no Go source changes.
+Final Ada files are within the row line limit; subprograms are under 80 lines. Focused tests and formatting pass. The clean gate rerun uses temporary caches.
