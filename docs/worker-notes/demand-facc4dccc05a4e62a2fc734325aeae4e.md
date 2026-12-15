@@ -9,3 +9,4 @@ First compile found an Ada reserved identifier; corrected it. Formatting and fix
 Property tests pass. Fixed validity checks for infinite interval bounds; rebuilding into /tmp to leave repository build artifacts unchanged.
 Focused AUnit replay now runs from an isolated build directory. Restored pre-existing generated artifacts to avoid unrelated changes.
 All fixture replays passed in both precisions. Added route X checks and explicit row-count assertions; full gate started.
+Corrected row-count assertions to include error rows once. Added inverse round trips and infinite-bound properties; numerical replay remains unchanged.

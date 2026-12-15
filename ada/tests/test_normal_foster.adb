@@ -59,25 +59,25 @@ package body Test_Normal_Foster is
       function Evaluate (Fn : String; N : Numbers) return Nrm.Real_Result is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
       begin
-                  if Fn = "pc_foster" then
-                     declare
-                        E : constant Ty.Encounter :=
-                          (Real (N (1)), Real (N (2)), Real (N (3)),
-                           Real (N (4)), Real (N (5)));
-                     begin
-                        return F.Pc_Foster (E, Real (N (6)));
-                     end;
-                  elsif Fn = "normal_interval" then
-                     return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
-                  elsif Fn = "normal_centred" then
-                     return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
-                  elsif Fn = "normal_upper_tail" then
-                     return Nrm.Normal_Upper_Tail (Real (N (1)));
-                  elsif Fn = "normal_upper_quantile" then
-                     return Nrm.Normal_Upper_Quantile (Real (N (1)));
-                  else
-                     return Nrm.Normal_Quantile (Real (N (1)));
-                  end if;
+         if Fn = "pc_foster" then
+            declare
+               E : constant Ty.Encounter :=
+                 (Real (N (1)), Real (N (2)), Real (N (3)),
+                  Real (N (4)), Real (N (5)));
+            begin
+               return F.Pc_Foster (E, Real (N (6)));
+            end;
+         elsif Fn = "normal_interval" then
+            return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
+         elsif Fn = "normal_centred" then
+            return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
+         elsif Fn = "normal_upper_tail" then
+            return Nrm.Normal_Upper_Tail (Real (N (1)));
+         elsif Fn = "normal_upper_quantile" then
+            return Nrm.Normal_Upper_Quantile (Real (N (1)));
+         else
+            return Nrm.Normal_Quantile (Real (N (1)));
+         end if;
       end Evaluate;
       procedure Check_Property
         (Name : String; Args : Numbers; P : Nrm.Real_Result)
@@ -87,25 +87,25 @@ package body Test_Normal_Foster is
          N : constant Numbers := Args;
          Got : constant Long_Float := Long_Float (P.Value);
       begin
-                     if Fn = "pc_foster" then
-                        Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
-                     elsif Fn in "normal_quantile" | "normal_upper_quantile" then
-                        declare
-                           Q : constant Nrm.Real_Result :=
-                             (if Fn = "normal_quantile" then
-                              Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
-                              else Nrm.Normal_Upper_Tail (P.Value));
-                           Density : constant Long_Float :=
-                             Ada.Numerics.Long_Elementary_Functions.Exp
-                               (-Got * Got / 2.0) /
-                             Ada.Numerics.Long_Elementary_Functions.Sqrt
-                               (2.0 * Ada.Numerics.Pi);
-                        begin
-                           Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
-                             <= 64.0 * Eps * (N (1) + abs Got * Density),
-                             "quantile round trip");
-                        end;
-                     end if;
+         if Fn = "pc_foster" then
+            Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+         elsif Fn in "normal_quantile" | "normal_upper_quantile" then
+            declare
+               Q : constant Nrm.Real_Result :=
+                 (if Fn = "normal_quantile" then
+                  Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
+                  else Nrm.Normal_Upper_Tail (P.Value));
+               Density : constant Long_Float :=
+                 Ada.Numerics.Long_Elementary_Functions.Exp
+                   (-Got * Got / 2.0) /
+                 Ada.Numerics.Long_Elementary_Functions.Sqrt
+                   (2.0 * Ada.Numerics.Pi);
+            begin
+               Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
+                 <= 64.0 * Eps * (N (1) + abs Got * Density),
+                 "quantile round trip");
+            end;
+         end if;
       end Check_Property;
       procedure Run is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
