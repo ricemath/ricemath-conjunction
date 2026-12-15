@@ -2,3 +2,5 @@ I will inspect the existing normal and Foster Ada port and its tests.
 I will reduce the changed line count to the 400-line post-check budget by reusing existing helpers.
 I will preserve fixture coverage, error behavior, and the numerical operation order.
 I will run the focused Ada tests and the declared project gate.
+The prior port has 800 added lines, including its replay and property tests; the baseline Ada suite passes. I am consolidating repeated error and replay paths before measuring the reduction.
+I combined erf and erfc range reduction without changing their small-argument or tail evaluation. The remaining reduction needs shared result handling and a smaller replay harness.

@@ -61,34 +61,28 @@ is
       end loop;
       return Lf.Exp (-Z) * X * (F64 * 0.5) * H;
    end Erfc_Positive;
-   function Erf (X : Real) return Real is
+   --  Share the range reduction; retain erf near zero and erfc in the tail.
+   function Error_Function (X : Real; Complement : Boolean) return Real is
       pragma Suppress (Validity_Check);  --  infinities have exact limits
       A : constant Long_Float := abs Long_Float (X);
       V : Long_Float;
    begin
       if A < 1.5 then
          V := Erf_Small (A);
-      elsif A > 28.0 then
-         V := 1.0;
+         if Complement then
+            V := 1.0 - V;
+         end if;
       else
-         V := 1.0 - Erfc_Positive (A);
+         V := (if A > 28.0 then 0.0 else Erfc_Positive (A));
+         if not Complement then
+            V := 1.0 - V;
+         end if;
       end if;
-      return Real (if X < 0.0 then -V else V);
-   end Erf;
-   function Erfc (X : Real) return Real is
-      pragma Suppress (Validity_Check);  --  infinities have exact limits
-      A : constant Long_Float := abs Long_Float (X);
-      V : Long_Float;
-   begin
-      if A < 1.5 then
-         V := 1.0 - Erf_Small (A);
-      elsif A > 28.0 then
-         V := 0.0;
-      else
-         V := Erfc_Positive (A);
-      end if;
-      return Real (if X < 0.0 then 2.0 - V else V);
-   end Erfc;
+      return Real
+        (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
+   end Error_Function;
+   function Erf (X : Real) return Real is (Error_Function (X, False));
+   function Erfc (X : Real) return Real is (Error_Function (X, True));
    function Series (C, H : Real) return Real is
       pragma Suppress (Validity_Check);  --  Value checks overflow at the end
       Previous   : Real := 1.0;
