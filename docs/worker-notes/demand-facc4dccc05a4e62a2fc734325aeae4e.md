@@ -25,3 +25,4 @@ Gate reached its final result; reviewing the terminal result and the final scope
 Gate passed Ada build, formatting and SPARK proof (20 checks), then npm hit another read-only cache. Retrying with npm cache in /tmp as well. Direct AUnit run passes all 22 tests.
 - 2026-12-15T03:53:49Z launcher: no commit for 60 s; 1117 s elapsed. Files changed so far: ada/src/ricemath_conjunction-foster.adb, ada/src/ricemath_conjunction-foster.ads, ada/src/ricemath_conjunction-normal.adb, ada/src/ricemath_conjunction-normal.ads, ada/tests/test_main.adb, ada/tests/test_normal_foster.adb, ada/tests/test_normal_foster.ads, docs/worker-notes/demand-facc4dccc05a4e62a2fc734325aeae4e.md.
 Full gate retry is running with writable Go and npm caches. Ada code is unchanged; focused replay, property and overflow tests remain green.
+Gate now passes Go, Ada, and WebAssembly, including npm package examples. Python binding checks are in progress; no code changes are needed.
