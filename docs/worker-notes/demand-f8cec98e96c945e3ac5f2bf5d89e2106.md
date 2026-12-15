@@ -7,3 +7,6 @@ Formatting passes. Focused AUnit replay exposed validity checks rejecting nonfin
 The fixture parser now accepts nonfinite inputs. Replay then found the same validity trap in Is_Finite; gave that check a local suppression so it can return Invalid_Input. Rebuilding and replaying both float types.
 All 12 focused AUnit tests pass, including all gauss2 fixture rows in f64 and f32. Formatting passes; the full gate is running.
 The full gate has passed Rust tests, fixture integrity, and lint checks so far; it is checking cross-platform builds next.
+The gate continues through no_std checks after passing ARM64 tests and the generated validation-report comparison; no new failure has appeared.
+The gate passed no_std tests, documentation, microcontroller builds, and the C smoke test (420 checks). It has reached the Go and Ada stages.
+The full gate stopped at staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
