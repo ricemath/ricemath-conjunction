@@ -2,8 +2,6 @@ package Math::RiceMath::Conjunction::FFI;
 use strict;
 use warnings;
 use FFI::Platypus 2.00;
-use File::Basename qw(dirname);
-use File::Spec;
 use Carp qw(croak);
 use Math::RiceMath::Conjunction::Error;
 {
@@ -109,21 +107,10 @@ use Math::RiceMath::Conjunction::Error;
     );
 }
 my $ffi;
-my $root = File::Spec->rel2abs(__FILE__);
-$root = dirname($root) for 1 .. 6;
 
 sub library {
     return $ffi if $ffi;
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_conjunction_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-    my $override = $ENV{RICEMATH_CONJUNCTION_LIB};
-    my $path     = $override // $default;
-    if ( !-f $path ) {
-        Math::RiceMath::Conjunction::Error::LibraryNotFound->throw(
-                  message => 'Library not found: RICEMATH_CONJUNCTION_LIB='
-                . ( $override // '(unset)' )
-                . "; default=$default" );
-    }
+    my $path   = Math::RiceMath::Conjunction::library_path();
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;
@@ -195,7 +182,7 @@ Math::RiceMath::Conjunction::FFI - Internal C library loader and records
 
 =head1 DESCRIPTION
 
-Uses RICEMATH_CONJUNCTION_LIB when set, otherwise the repository release library.
+Uses the native library discovery in Math::RiceMath::Conjunction.
 Records follow the C header. Each call owns its output and error detail.
 
 MIT OR Apache-2.0. Copyright Kevin J. Rice.

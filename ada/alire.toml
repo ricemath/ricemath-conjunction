@@ -1,0 +1,5 @@
+name = "ricemath_conjunction"
+description = "Conjunction analysis: miss distance and collision probability"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_conjunction.gpr"]

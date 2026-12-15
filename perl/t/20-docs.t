@@ -16,14 +16,18 @@ sub read_text {
     return $text;
 }
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $root     = File::Spec->catdir( $Bin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
 # Given a source checkout, When checking the guide, Then the document must exist.
 ok( -f $doc_path, 'Perl guide exists' ) or bail_out('Missing docs/perl.md');
-my $doc            = read_text($doc_path);
-my $script         = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
-my ($shown_script) = $doc =~ /```perl \n (.*?) ^```/xmsg;
+my $doc    = read_text($doc_path);
+my $script = File::Spec->catfile( $Bin, '..', 'examples', 'example.pl' );
+my ($shown_script)
+    = $doc =~ /```perl \n ((?:(?!^```).)*?) ^``` \s* <!-- \s expected \s output \s of/xms;
 
 # Given the example, When reading the Perl block, Then it equals the complete script.
 is( $shown_script, read_text($script), 'document Perl block equals example.pl' );

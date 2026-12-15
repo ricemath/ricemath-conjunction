@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/conjunction",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "JavaScript wrapper of the conjunction WebAssembly module",
   "homepage": "https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/wasm.md",

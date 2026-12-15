@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-conjunction"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Spacecraft conjunction geometry and collision probability: closest approach, encounter covariance, Foster integration, Chan series, and Alfano small-radius maximum. Supports f32, f64, and no_std."
@@ -10,7 +10,7 @@ keywords = ["conjunction", "collision", "probability", "space-debris", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conjunction"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/benches/**", "/docs/benchmarks.md", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Read by tests/doc_examples.rs (guide pages and the targets of their links),
@@ -20,8 +20,10 @@ include = [
     "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
     "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
+
+[[bench]]
+name = "batch"
+harness = false
 
 [lib]
 name = "ricemath_conjunction"
@@ -29,6 +31,8 @@ name = "ricemath_conjunction"
 [features]
 default = ["std"]
 std = []
+# AVX2 batch kernels (x86_64 only). Off by default; the crate then has no unsafe code.
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.

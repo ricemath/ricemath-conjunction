@@ -233,12 +233,13 @@ ROOT_FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-PREFIXES = ("src/", "tests/", "examples/")
+PREFIXES = ("src/", "tests/", "examples/", "benches/")
 # The extra paths of the include list in Cargo.toml; a path that ends in "/" is a folder.
 EXTRA = (
     "docs/guide/", "docs/sverif/report.md", "tools/lint/check_fn_docs.py", "PLAN.md", "spec/",
     "docs/validation-report.json", "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md",
     "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md", "docs/wasm.md",
+    "docs/benchmarks.md",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
@@ -290,6 +291,10 @@ python3 -I tools/check_specs.py
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -325,6 +330,20 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "cargo clippy and test --features simd (AVX2 kernels)"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd --test batch
+
+step "ARM64 NEON kernels: clippy and batch tests under qemu-aarch64"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+else
+  echo "SKIPPED: qemu-aarch64 or aarch64-linux-gnu-gcc is not installed"
+fi
 
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
@@ -403,7 +422,9 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_alone=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
+go_archive=$(mktemp)
+git archive --format=tar HEAD go > "$go_archive"
+tar -xf "$go_archive" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
@@ -415,6 +436,49 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_alone"
   go mod tidy -diff
 )
 test -n "$go_alone" && find "$go_alone" -delete
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -p -P ada/ricemath_conjunction.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: version of ada/alire.toml and the Ada constant equal Cargo.toml"
+cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+grep -qx "version = \"$cargo_version\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+grep -q "Version : constant String := \"$cargo_version\";" ada/src/ricemath_conjunction.ads || fail "Ada Version differs from Cargo.toml"
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_conjunction.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_conjunction.gpr
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_conjunction.gpr --level=2 --mode=silver --warnings=error -j2
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  gprbuild -q -p -P ada/tests/tests.gpr
+  "$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version"
+else
+  echo "SKIPPED: aunit"
+fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
@@ -466,11 +530,18 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathconjunction wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
   case "$(basename "$WHEEL")" in
-    pyrmathconjunction-0.1.1-cp311-abi3-*.whl) ;;
+    pyrmathconjunction-0.1.2-cp311-abi3-*.whl) ;;
     *) fail "the wheel is not an abi3 (cp311) wheel: $WHEEL" ;;
   esac
-  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmathconjunction/_native_pyo3\.abi3\.so' \
-    || fail "the wheel has no pyrmathconjunction/_native_pyo3 module"
+  # Inspect the directory directly: an early-closing grep can break the writer under pipefail.
+  python3 -I - "$WHEEL" <<'PY'
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as wheel:
+    if "pyrmathconjunction/_native_pyo3.abi3.so" not in wheel.namelist():
+        raise SystemExit("the wheel has no pyrmathconjunction/_native_pyo3 module")
+PY
   # A fresh virtual environment each run: nothing of an earlier install stays.
   find target/wheel-venv -delete 2>/dev/null || true
   python3 -m venv --system-site-packages target/wheel-venv
@@ -487,7 +558,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   )
 }
 
-mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+mapfile -d '' -t PERL_FILES < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
@@ -515,6 +586,33 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the checkout"
+python3 - <<'PY_PERL_DIST'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+root = Path.cwd()
+native = next(path for path in sorted((root / "target" / "release").glob("*ricemath_conjunction_capi.*"))
+              if path.suffix in {".so", ".dylib", ".dll"})
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as staging, \
+        tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as outside:
+    source = Path(staging) / "source"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, check=True)
+    archive = source / "Math-RiceMath-Conjunction-v0.1.2.tar.gz"
+    shutil.unpack_archive(archive, outside)
+    unpacked = Path(outside) / "Math-RiceMath-Conjunction-v0.1.2"
+    env = {key: value for key, value in os.environ.items()
+           if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+    env["RICEMATH_CONJUNCTION_LIB"] = str(native)
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True)
+PY_PERL_DIST
 
 step "MATLAB: generated files match the C header"
 SECONDS=0

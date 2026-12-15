@@ -31,5 +31,17 @@ the source as read in the table above first.
 Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
 GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
 
+## Citations named in the README
+
+The README names these sources. The column "Read" tells what the authors read. The value `none` means that no text of the source was read.
+
+| Source | Named for | Read | Locator |
+|---|---|---|---|
+| J. L. Foster (1992), NASA report on numerical integration of two-dimensional collision probability | the Foster method | none | missing |
+| F. K. Chan, Spacecraft Collision Probability (2008) | the Chan series | none | missing |
+| S. Alfano (2005), maximum collision probability over covariance size | the small-radius maximum over scale | none | missing |
+| D. A. Vallado, Fundamentals of Astrodynamics and Applications | encounter frames | none | missing |
+| mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (BSD-3-Clause) | reference values for the tests | none (source code not read; called for values only) | not applicable |
+
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of another conjunction tool while writing this repository. Nothing was downloaded.
