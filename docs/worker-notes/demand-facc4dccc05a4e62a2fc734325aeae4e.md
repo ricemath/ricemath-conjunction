@@ -4,3 +4,4 @@ I will preserve the public API, fixture coverage, and Rust behavior.
 I will run the focused Ada tests and the configured project gate.
 Baseline AUnit passed all 22 cases. I found duplicated replay code; I will reuse it and restore tracked build artifacts before finishing.
 I consolidated normal, Foster, Gauss2, Alfano, and Chan replay into the existing AUnit harness; properties remain in their module suites.
+I reused the existing AUnit suite for all Gaussian probability properties and exposed one shared checked-result constructor to remove the duplicate in Foster.

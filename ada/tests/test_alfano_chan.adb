@@ -7,6 +7,7 @@ with Ricemath_Conjunction.Gauss2;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Foster;
 with Fixture_Replay;
+with Ada.Numerics.Long_Elementary_Functions;
 
 package body Test_Alfano_Chan is
 
@@ -24,6 +25,10 @@ package body Test_Alfano_Chan is
    package G32 is new Ricemath_Conjunction.Gauss2 (Float, Ty32);
    package A32 is new Ricemath_Conjunction.Alfano (Float, Ty32, G32);
    package C32 is new Ricemath_Conjunction.Chan (Float, Ty32);
+
+   package Math renames Ada.Numerics.Long_Elementary_Functions;
+   package N64 is new Ricemath_Conjunction.Normal (Long_Float);
+   package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
 
    type Numbers is array (1 .. 6) of Long_Float;
 
@@ -299,8 +304,133 @@ package body Test_Alfano_Chan is
       Assert (abs (P.Value - Q.Value) <= 1.0e-6 * Q.Value, "small radius");
    end Test_Chan_Small;
 
+   procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Suppress (Validity_Check);  --  test infinite interval bounds
+      pragma Unreferenced (T);
+      A, B, C : N64.Real_Result;
+      type Pair is array (1 .. 2) of Long_Float;
+      type Pairs is array (Positive range <>) of Pair;
+   begin
+      for P of Pairs'[(0.5, 0.25), (-3.0, 0.125), (6.0, 0.5),
+                      (0.0, 4.0), (20.0, 1.0)] loop
+         A := N64.Normal_Centred (P (1), P (2));
+         B := N64.Normal_Interval (P (1) - P (2), P (1) + P (2));
+         C := N64.Normal_Interval (-P (1) - P (2), -P (1) + P (2));
+         Assert (A.Ok and then B.Ok and then C.Ok, "masses exist");
+         Assert (abs (A.Value - B.Value) <= 4.0 * 2.0 ** (-52) * B.Value,
+                 "centred agrees");
+         Assert (B.Value = C.Value, "mirror");
+      end loop;
+      for P of Pairs'[(0.5, 0.125), (0.625, 0.125)] loop
+         A := N64.Normal_Centred (P (1), P (2));
+         B := N64.Normal_Interval (P (1) - P (2), P (1));
+         C := N64.Normal_Interval (P (1), P (1) + P (2));
+         Assert (abs (B.Value + C.Value - A.Value) <=
+                 16.0 * 2.0 ** (-52) * A.Value, "series join and additivity");
+      end loop;
+      for X in -2 .. 3 loop
+         A := N64.Normal_Interval (To_Long ("-inf"), Long_Float (X));
+         B := N64.Normal_Interval (Long_Float (X), To_Long ("inf"));
+         Assert (abs (A.Value + B.Value - 1.0) <= 4.0 * 2.0 ** (-52),
+                 "whole line mass");
+      end loop;
+      Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
+      Assert (N64.Normal_Centred
+        (Long_Float'Last, Long_Float'Model_Small / 8.0).Err.Kind = No_Value,
+        "overflow is a value");
+   end Test_Normal;
+   procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      type Values is array (Positive range <>) of Long_Float;
+      E : Ty64.Encounter := (0.0, 0.0, 1.0, 0.0, 1.0);
+      P, Q : N64.Real_Result;
+      Small : G64.Real_Result;
+      Previous, Want : Long_Float;
+   begin
+      for S of Values'[0.25, 1.0, 4.0] loop
+         E := (0.0, 0.0, S * S, 0.0, S * S);
+         for R of Values'[0.1, 1.0, 3.0] loop
+            P := F64.Pc_Foster (E, S * R);
+            Want := 1.0 - Math.Exp (-R * R / 2.0);
+            Assert (P.Ok and then abs (P.Value - Want) <= 1.0e-13 * Want,
+                    "isotropic closed form");
+         end loop;
+      end loop;
+      E := (0.0, 0.0, 2.0, 0.4, 1.5);
+      for X of Values'[0.0, 1.0, 3.0] loop
+         E.XM := X;
+         E.ZM := (if X = 1.0 then -2.0 else 0.0);
+         P := F64.Pc_Foster (E, 1.0e-3);
+         Small := G64.Pc_Small_Radius (E, 1.0e-3);
+         Assert (P.Ok and then Small.Ok and then
+                 abs (P.Value - Small.Value) <= 1.0e-5 * Small.Value,
+                 "density limit");
+      end loop;
+      E := (0.0, 0.0, 1.0, 0.0, 1.0);
+      Previous := F64.Pc_Foster (E, 0.5).Value;
+      for X of Values'[0.5, 1.0, 2.0] loop
+         E.XM := X;
+         P := F64.Pc_Foster (E, 0.5);
+         Assert (P.Ok and then P.Value < Previous, "miss decreases Pc");
+         Previous := P.Value;
+      end loop;
+      E.XM := 1.0;
+      Previous := F64.Pc_Foster (E, 0.1).Value;
+      for R of Values'[0.5, 1.0, 2.0] loop
+         P := F64.Pc_Foster (E, R);
+         Assert (P.Ok and then P.Value > Previous, "radius increases Pc");
+         Previous := P.Value;
+      end loop;
+      E := (1.0, 2.0, 1.0, 0.5, 1.0);
+      P := F64.Pc_Foster (E, 1.5);
+      Want := Math.Sqrt (0.5);
+      E := (3.0 * Want, Want, 1.5, 0.0, 0.5);
+      Q := F64.Pc_Foster (E, 1.5);
+      Assert (P.Ok and then Q.Ok and then
+              abs (P.Value - Q.Value) <= 1.0e-10 * Q.Value, "rotation");
+   end Test_Foster;
+   --  Port of principal_rules.
+   procedure Test_Principal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Half_Pi : constant Long_Float := 1.5707963267948966;
+      P : constant G64.Principal_Result := G64.Principal_2D (1.0, 0.0, 2.0);
+      Z : constant G32.Principal_Result := G32.Principal_2D (0.0, 0.0, 0.0);
+      Q : constant G64.Principal_Result := G64.Principal_2D (1.0, 2.0, 1.0);
+      N : constant G64.Principal_Result := G64.Principal_2D (-1.0, 0.0, 1.0);
+   begin
+      Assert (P.Ok and then P.Value.Angle = Half_Pi, "angle pi/2");
+      Assert
+        (Z.Ok and then Z.Value.Var_Major = 0.0 and then Z.Value.Var_Minor = 0.0
+         and then Z.Value.Angle = 0.0, "zero matrix");
+      Assert
+        (not Q.Ok and then Q.Err.Kind = Invalid_Input
+         and then To_String (Q.Err.Name) = "sxy", "not semidefinite");
+      Assert
+        (not N.Ok and then To_String (N.Err.Name) = "sxx", "negative sxx");
+   end Test_Principal;
+
+   --  Port of encounter_functions_check_their_inputs.
+   procedure Test_Encounter (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      E : Ty64.Encounter := (1.0, 0.0, 1.0, 1.0, 1.0);
+      M : constant G64.Real_Result := G64.Mahalanobis_2D (E);
+   begin
+      Assert
+        (not M.Ok and then To_String (M.Err.Name) = "sxz", "sxz determinant");
+      E.SXZ := 0.0;
+      declare
+         R : constant G64.Real_Result := G64.Pc_Small_Radius (E, 0.0);
+      begin
+         Assert (not R.Ok and then To_String (R.Err.Name) = "r", "radius");
+      end;
+   end Test_Encounter;
+
    overriding procedure Register_Tests (T : in out Alfano_Chan_Case) is
    begin
+      Register_Routine (T, Test_Normal'Access, "normal properties");
+      Register_Routine (T, Test_Foster'Access, "Foster properties");
+      Register_Routine (T, Test_Principal'Access, "principal rules");
+      Register_Routine (T, Test_Encounter'Access, "encounter checks");
       Register_Routine (T, Test_Replay_64'Access, "replay f64");
       Register_Routine (T, Test_Replay_32'Access, "replay f32");
       Register_Routine (T, Test_Shared_Example'Access, "alfano shared example");

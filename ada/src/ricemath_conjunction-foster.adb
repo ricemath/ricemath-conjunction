@@ -22,14 +22,7 @@ is
    type Disk is record
       Radius, XP, ZP, S1, S2, Centre : Real;
    end record;
-   function Value (X : Real) return Nrm.Real_Result is
-      pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
-   begin
-      if Sup.Is_Finite (X) then
-         return (Ok => True, Value => X);
-      end if;
-      return (Ok => False, Err => No_Value_Error (Sup.Overflow_Text));
-   end Value;
+   function Value (X : Real) return Nrm.Real_Result renames Nrm.Value;
    procedure Legendre (X : Real; P, Derivative : out Real) is
       Previous : Real := 1.0;
       Current  : Real := X;
