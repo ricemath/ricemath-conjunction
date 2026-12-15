@@ -12,3 +12,4 @@ All fixture replays passed in both precisions. Added route X checks and explicit
 Corrected row-count assertions to include error rows once. Added inverse round trips and infinite-bound properties; numerical replay remains unchanged.
 Final source review confirms ordered error values, formula/unit/error comments, and no new dependencies. Gate continues through the existing Rust suite.
 All 23 AUnit tests pass after final replay refinements. Source changes remain in ada/ plus this required record; full gate is still running.
+AUnit suite completes in 0.21 seconds. All 383 reference rows pass across f64/f32; normal and Foster properties pass. Gate is checking cross-platform builds.
