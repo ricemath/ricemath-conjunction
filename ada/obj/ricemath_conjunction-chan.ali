@@ -69,13 +69,13 @@ D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_function
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-nlelfu.ads		20250523110204 7620113d ada.numerics.long_elementary_functions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_conjunction.ads  20261215025029 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction-chan.ads  20261215025148 c3692bdc ricemath_conjunction.chan%s
-D ricemath_conjunction-chan.adb  20261215025148 7b1c4427 ricemath_conjunction.chan%b
-D ricemath_conjunction-float_ops.ads  20261215025029 22657377 ricemath_conjunction.float_ops%s
-D ricemath_conjunction-float_ops.adb  20261215025029 933f42df ricemath_conjunction.float_ops%b
-D ricemath_conjunction-support.ads  20261215025136 0e116a30 ricemath_conjunction.support%s
-D ricemath_conjunction-support.adb  20261215025136 736587a7 ricemath_conjunction.support%b
+D ricemath_conjunction.ads  20261215025239 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-chan.ads  20261215025239 c3692bdc ricemath_conjunction.chan%s
+D ricemath_conjunction-chan.adb  20261215025239 7b1c4427 ricemath_conjunction.chan%b
+D ricemath_conjunction-float_ops.ads  20261215025239 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215025239 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-support.ads  20261215025239 0e116a30 ricemath_conjunction.support%s
+D ricemath_conjunction-support.adb  20261215025240 736587a7 ricemath_conjunction.support%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
@@ -87,42 +87,42 @@ X 2 a-numeri.ads
 16K13*Numerics 35e17 15|1r10 9r26
 X 9 a-ngelfu.ads
 39k22*Generic_Elementary_Functions 208e46 15|1w19 9r35
-53V13 Sqrt 15|69s64[9]
-76V13 Log 15|88s19[9] 89s19[9]
-84V13 Exp 15|37s21[9] 106s36[9] 109s26[9]
+53V13 Sqrt 15|68s64[9]
+76V13 Log 15|87s19[9] 88s19[9]
+84V13 Exp 15|37s21[9] 105s36[9] 108s26[9]
 X 13 ricemath_conjunction.ads
-3K9*Ricemath_Conjunction 89e25 14|6r9 32r5 15|2r6 4r14 8r23 128r5
-27R9*Error 36e14 14|17r19 15|13r23 49r16
+3K9*Ricemath_Conjunction 89e25 14|6r9 32r5 15|2r6 4r14 8r23 127r5
+27R9*Error 36e14 14|17r19 15|13r23 48r15
 41V13*No_Value_Error{27R9} 15|21s20
-44V13*No_Convergence_Error{27R9} 15|43s12 125s20
+44V13*No_Convergence_Error{27R9} 15|42s15 124s20
 55k12*Types 87e13 14|5r27
-75R12 Encounter 14|30r29[5] 15|46r29[14|5]
-76*18 SXX{14|4F9} 15|67r16[14|5]
-76*23 SXZ{14|4F9} 15|67r32[14|5] 67r40[14|5]
-76*28 SZZ{14|4F9} 15|67r24[14|5]
+75R12 Encounter 14|30r29[5] 15|45r29[14|5]
+76*18 SXX{14|4F9} 15|66r16[14|5]
+76*23 SXZ{14|4F9} 15|66r32[14|5] 66r40[14|5]
+76*28 SZZ{14|4F9} 15|66r24[14|5]
 X 14 ricemath_conjunction-chan.ads
 4F9 Real 5r34 14r21 30r44 15|8r53 9r65 11r19 11r27 16r24 25r44 26r15 27r15
-. 28r15 46r44 50r16 51r16 52r16 53r16 54r16 55r16 56r16 57r16 92r30 93r21
-. 94r28 119r48
-5K17 Ty[13|55] 30r26 15|8r59 46r26
-6k30*Chan 13|3k9 14|4z9 5z17 32l26 32e30 15|4b35 128l26 128t30
-11R9*Real_Result 11d22 19e14 30r57 15|13r37 16r37 25r57 46r57 69r24 78r24
-. 98r32 114r32
-11b22 Ok{boolean} 12r12 15|14m8 19m18 71r20 80r20 100r28 116r28 119m27
-14*13 Value{4F9} 15|19m30 74r18 83r18 103r30 119m39 119r60
+. 28r15 45r44 49r15 50r15 51r15 52r15 53r15 54r15 55r15 56r15 91r37 92r28
+. 93r28 118r48
+5K17 Ty[13|55] 30r26 15|8r59 45r26
+6k30*Chan 13|3k9 14|4z9 5z17 32l26 32e30 15|4b35 127l26 127t30
+11R9*Real_Result 11d22 19e14 30r57 15|13r37 16r37 25r57 45r57 68r24 77r24
+. 97r32 113r32
+11b22 Ok{boolean} 12r12 15|14m8 19m18 70r20 79r20 99r28 115r28 118m27
+14*13 Value{4F9} 15|19m30 73r18 82r18 102r30 118m39 118r60
 17r13 Err{13|27R9} 15|14m21
-30V13*Pc_Chan{11R9} 30>22 30>40 15|46b13 126l8 126t15
-30r22 E{13|75R12[5]} 15|46b22 59r28 67r14 67r22 67r30 67r38 76r29
-30*40 R{4F9} 15|46b40 63r32 69r46 69r50
+30V13*Pc_Chan{11R9} 30>22 30>40 15|45b13 125l8 125t15
+30r22 E{13|75R12[5]} 15|45b22 58r28 66r14 66r22 66r30 66r38 75r29
+30*40 R{4F9} 15|45b40 62r32 68r46 68r50
 X 15 ricemath_conjunction-chan.adb
-8K12 Sup[18|8] 18r10 21r36 37r47 59r7 63r7 76r12 86r25 106r58 109r48
-9K12 Fn[9|39] 37r18 69r61 88r16 89r16 106r33 109r23
-11*4 Eps{14|4F9} 34r21 112r50
-13V13 Fail{14|11R9} 13>19 21s14 42s9 61s17 65s17 125s14
+8K12 Sup[18|8] 18r10 21r36 37r47 58r7 62r7 75r12 85r25 105r58 108r48
+9K12 Fn[9|39] 37r18 68r61 87r16 88r16 105r33 108r23
+11*4 Eps{14|4F9} 34r21 111r50
+13V13 Fail{14|11R9} 13>19 21s14 42s9 60s17 64s17 124s14
 13r19 E{13|27R9} 14r28
-16V13 Value{14|11R9} 16b13 16>20 22l8 22t13 36s15 69s39 78s39 86s17 114s47
+16V13 Value{14|11R9} 16b13 16>20 22l8 22t13 36s15 68s39 77s39 85s17 113s47
 16*20 V{14|4F9} 18r25 19r39
-25V13 Lower_Gamma{14|11R9} 25b13 25>26 25>33 25>36 44l8 44t19 98s47
+25V13 Lower_Gamma{14|11R9} 25b13 25>26 25>33 25>36 43l8 43t19 97s47
 25*26 Shape{14|4F9} 28r23 37r31 37r61
 25*33 Y{14|4F9} 32r25 37r27
 25*36 Log_Y{14|4F9} 37r39
@@ -130,33 +130,33 @@ X 15 ricemath_conjunction-chan.adb
 27*7 Sum{14|4F9} 33m10 33r17 34r27 38r20
 28*7 Denom{14|4F9} 31m10 31r19 32r29
 30i11 Unused{integer}
-48b7 Ok{boolean} 59m31 60r14 63m35 64r14
-49r7 Err{13|27R9} 59m35 61r23 63m39 65r23
-50*7 Det{14|4F9} 67m7 69r70
-51*7 D{14|4F9} 76m7 78r46 78r50
-52*7 X{14|4F9} 83m10 85r10 88r24 109r32 112r31
-52*10 Y{14|4F9} 74m10 86r38 89r24 96r16 98r67 106r42
-53*7 Log_X{14|4F9} 88m7 109r40
-54*7 Log_Y{14|4F9} 89m7 98r70 106r50
-55*7 Sum{14|4F9} 111m13 111r20 112r56 114r54
-56*7 Upper{14|4F9} 106m16 106r25 107r31
-57*7 M{14|4F9} 92r38 96r20 106r46 109r36 122m13
-69r10 Yr{14|11R9} 71r17 72r20 74r15
-78r10 Xr{14|11R9} 80r17 81r20 83r15
-90i11 Unused{integer}
-92*13 Shape{14|4F9} 98r60 106r72 109r62 112r16 122r18
-93*13 Gamma{14|4F9} 103m19 107m16 110r30
-94*13 Weight{14|4F9} 109m13 110r21
-94*21 Term{14|4F9} 110m13 111r26 112r42
-98r19 G{14|11R9} 100r26 101r29 103r28
-114r19 S{14|11R9} 116r26 117r29 119r58
+47b7 Ok{boolean} 58m31 59r14 62m35 63r14
+48r7 Err{13|27R9} 58m35 60r23 62m39 64r23
+49*7 Det{14|4F9} 66m7 68r70
+50*7 D{14|4F9} 75m7 77r46 77r50
+51*7 X{14|4F9} 82m10 84r10 87r24 108r32 111r31
+51*10 Y{14|4F9} 73m10 85r38 88r24 95r16 97r67 105r42
+52*7 Log_X{14|4F9} 87m7 108r40
+53*7 Log_Y{14|4F9} 88m7 97r70 105r50
+54*7 Sum{14|4F9} 110m13 110r20 111r56 113r54
+55*7 Upper{14|4F9} 105m16 105r25 106r31
+56*7 M{14|4F9} 91r45 95r20 105r46 108r36 121m13
+68r10 Yr{14|11R9} 70r17 71r20 73r15
+77r10 Xr{14|11R9} 79r17 80r20 82r15
+89i11 Unused{integer}
+91*13 Shape{14|4F9} 97r60 105r72 108r62 111r16 121r18
+92*13 Gamma{14|4F9} 102m19 106m16 109r30
+93*13 Weight{14|4F9} 108m13 109r21
+93*21 Term{14|4F9} 109m13 110r26 111r42
+97r19 G{14|11R9} 99r26 100r29 102r28
+113r19 S{14|11R9} 115r26 116r29 118r58
 X 18 ricemath_conjunction-support.ads
 8k30*Support 15|2w27 8r44 18|39e33
 12a4 Overflow_Text{string} 15|21r40[8]
 15V13 Is_Finite{boolean} 15|18s14[8]
-21U14 Check_Encounter 15|59s11[8]
-25U14 Check_Positive 15|63s11[8]
-29V13 Mahalanobis{14|4F9} 15|76s16[8]
-32V13 Ln_Gamma{14|4F9} 15|37s51[8] 106s62[8] 109s52[8]
-35V13 Exp_M1{14|4F9} 15|86s29[8]
+21U14 Check_Encounter 15|58s11[8]
+25U14 Check_Positive 15|62s11[8]
+29V13 Mahalanobis{14|4F9} 15|75s16[8]
+32V13 Ln_Gamma{14|4F9} 15|37s51[8] 105s62[8] 108s52[8]
+35V13 Exp_M1{14|4F9} 15|85s29[8]
 
