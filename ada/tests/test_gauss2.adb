@@ -20,6 +20,8 @@ package body Test_Gauss2 is
    type Numbers is array (1 .. 6) of Long_Float;
 
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
+      --  Nonfinite inputs must reach the public input checks.
+      pragma Suppress (Validity_Check);
       First : Positive := Text'First;
    begin
       N := [others => 0.0];
@@ -46,6 +48,8 @@ package body Test_Gauss2 is
    procedure Replay;
 
    procedure Replay is
+      --  The fixtures include IEEE NaN and infinity for input errors.
+      pragma Suppress (Validity_Check);
       Tab : constant Table := Read (Path);
       C_Fn : constant Natural := Column (Tab, "function");
       C_Var : constant Natural := Column (Tab, "variant");

@@ -15,8 +15,12 @@ is
    Overflow_Text : constant String :=
      "the result is not a finite value of the type";
 
-   function Is_Finite (X : Real) return Boolean
-   is (X - X = 0.0);
+   function Is_Finite (X : Real) return Boolean is
+      --  IEEE NaN and infinity are inputs to this check.
+      pragma Suppress (Validity_Check);
+   begin
+      return X - X = 0.0;
+   end Is_Finite;
 
    --  hypot without the overflow of x*x + y*y.
    function Hypot (X, Y : Real) return Real is
