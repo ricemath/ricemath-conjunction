@@ -19,3 +19,4 @@ The large-centre regression now returns No_Value, and all 22 AUnit cases pass. G
 Gate stopped at the existing Go lint step. Ada and prior gate checks pass; reproducing the lint failure directly to identify the blocker.
 Gate failure was environmental: Staticcheck cache is read-only. Rerunning the unchanged gate with writable temporary XDG and golangci caches; no Go source changes.
 Final Ada files are within the row line limit; subprograms are under 80 lines. Focused tests and formatting pass. The clean gate rerun uses temporary caches.
+No Ada failure remains. Waiting for the unchanged full gate with writable caches; no repository files outside the task scope were changed.
