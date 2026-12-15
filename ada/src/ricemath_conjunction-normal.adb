@@ -119,7 +119,8 @@ is
       elsif Lo >= 0.0 then
          P := Error_Function (Lo * S, True) - Error_Function (Hi * S, True);
       elsif Hi <= 0.0 then
-         P := Error_Function (-(Hi * S), True) - Error_Function (-(Lo * S), True);
+         P :=
+           Error_Function (-(Hi * S), True) - Error_Function (-(Lo * S), True);
       else
          P := Error_Function (Hi * S, False) - Error_Function (Lo * S, False);
       end if;
