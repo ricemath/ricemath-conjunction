@@ -33,8 +33,8 @@ W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D b__test_main.ads	20261215060218 77156787 ada_main%s
-D b__test_main.adb	20261215060218 c8379909 ada_main%b
+D b__test_main.ads	20261215064413 77156787 ada_main%s
+D b__test_main.adb	20261215064413 c8379909 ada_main%b
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s

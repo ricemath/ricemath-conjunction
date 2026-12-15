@@ -16,6 +16,7 @@ package body Test_Approach_Encounter is
       procedure Properties;
       procedure Rust_Properties;
       procedure Errors;
+      procedure Extreme_Results;
    end Checks;
    package body Checks is
       pragma Suppress (Validity_Check); --  Exercise IEEE nonfinite inputs.
@@ -202,6 +203,34 @@ package body Test_Approach_Encounter is
             Assert (F.X = (if Axis = 1 then Ty.Vector3'[0.0, 1.0, 0.0] else Ty.Vector3'[1.0, 0.0, 0.0]), "fallback first smallest axis");
          end loop;
       end Rust_Properties;
+      --  Given finite inputs at the type limit, when geometry overflows,
+      --  then each API returns the Rust No_Value text without an exception.
+      procedure Extreme_Results is
+         Zero : constant Ty.State := ([others => 0.0], [others => 0.0]);
+         Fast : constant Ty.State :=
+           ([0.0, 1.0, 0.0], [Real'Last, Real'Last, 0.0]);
+         Across : constant Ty.State :=
+           ([Real'Last, Real'Last, 0.0], [0.0, 0.0, 1.0]);
+         C : constant Ty.Cov3 :=
+           (Real'Last, 0.0, 0.0, Real'Last, 0.0, Real'Last);
+         Q : A.Encounter_Result;
+         P : A.Approach_Result;
+         F : A.Frame_Result;
+      begin
+         P := A.Closest_Approach (Zero, Fast);
+         Assert (not P.Ok and then Error_Text (P.Err) =
+           "no value: the result is not a finite value of the type",
+           "relative speed overflow is a value");
+         F := A.Encounter_Frame (Zero, Across);
+         Assert (not F.Ok and then Error_Text (F.Err) =
+           "no value: the cross product of the relative vectors is not finite",
+           "cross product norm overflow is a value");
+         Q := E.Encounter_Plane
+           (Zero, ([1.0, 1.0, 0.0], [0.0, 0.0, 1.0]), C, C);
+         Assert (not Q.Ok and then Error_Text (Q.Err) =
+           "no value: the result is not a finite value of the type",
+           "projected covariance overflow is a value");
+      end Extreme_Results;
       procedure Errors is
          Zero : constant Ty.State := ([others => 0.0], [others => 0.0]);
          Good : constant Ty.State := ([7000.0, 0.0, 0.0], [0.0, 2.0, 0.0]);
@@ -230,6 +259,7 @@ package body Test_Approach_Encounter is
       C64.Replay ("tests/data/encounter_rtn.tsv"); C32.Replay ("tests/data/encounter_rtn_f32.tsv");
       C64.Properties; C32.Properties;
       C64.Rust_Properties; C32.Rust_Properties; C64.Errors; C32.Errors;
+      C64.Extreme_Results; C32.Extreme_Results;
    end Run;
    overriding procedure Register_Tests (T : in out Geometry_Case) is
    begin
