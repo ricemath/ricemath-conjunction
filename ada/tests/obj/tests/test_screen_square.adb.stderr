@@ -1,0 +1,2 @@
+test_screen_square.adb:7:06: error: file "ricemath_conjunction-screen.ads" not found
+test_screen_square.adb:8:06: error: file "ricemath_conjunction-square.ads" not found
