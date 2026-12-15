@@ -17,7 +17,8 @@ is
       Node, Weight : Real;
    end record;
    type Rule_Type is array (1 .. 10) of Node_Weight;
-   type Points_Type is array (1 .. 40) of Real;
+   type Points_Array is array (Positive range <>) of Real;
+   subtype Points_Type is Points_Array (1 .. 40);
    type Disk is record
       Radius, XP, ZP, S1, S2, Centre : Real;
    end record;
@@ -57,7 +58,7 @@ is
                exit;
             elsif Iteration = 100 then
                return
-                 (Ok => False,
+                 (Ok  => False,
                   Err => No_Convergence_Error ("Legendre node iteration"));
             end if;
          end loop;
@@ -87,11 +88,11 @@ is
    function Break_Points (D : Disk) return Points_Type is
       pragma
         Suppress (Validity_Check);  --  infinite ratios lie outside the disk
-      Points            : Points_Type := [others => Pi * 0.5];
-      Slot              : Positive := 2;
+      Points      : Points_Type := [others => Pi * 0.5];
+      Slot        : Positive := 2;
       type Offsets is array (1 .. 9) of Integer;
-      procedure Sort is new Ada.Containers.Generic_Array_Sort
-        (Positive, Real, Points_Type);
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Points_Array);
       X, Z, Angle : Real;
    begin
       Points (1) := -Pi * 0.5;

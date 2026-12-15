@@ -78,11 +78,12 @@ is
             V := 1.0 - V;
          end if;
       end if;
-      return Real
-        (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
+      return Real (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
    end Error_Function;
-   function Erf (X : Real) return Real is (Error_Function (X, False));
-   function Erfc (X : Real) return Real is (Error_Function (X, True));
+   function Erf (X : Real) return Real
+   is (Error_Function (X, False));
+   function Erfc (X : Real) return Real
+   is (Error_Function (X, True));
    function Series (C, H : Real) return Real is
       pragma Suppress (Validity_Check);  --  Value checks overflow at the end
       Previous   : Real := 1.0;

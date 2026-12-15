@@ -5,3 +5,4 @@ I will run the focused Ada tests and the declared project gate.
 The prior port has 800 added lines, including its replay and property tests; the baseline Ada suite passes. I am consolidating repeated error and replay paths before measuring the reduction.
 I combined erf and erfc range reduction without changing their small-argument or tail evaluation. The remaining reduction needs shared result handling and a smaller replay harness.
 The baseline AUnit run passed all 22 tests. I removed the generic replay package and repeated precision-specific setup; one generic procedure now handles both fixture files per precision. The full gate is running.
+The gate reached Go linting, then staticcheck could not write its default cache outside the workspace. I will rerun with a writable XDG cache. Foster now uses the standard Ada array sort and one Newton convergence path.

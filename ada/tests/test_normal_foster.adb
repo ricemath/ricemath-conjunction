@@ -89,54 +89,54 @@ package body Test_Normal_Foster is
          end if;
       end Check_Property;
       pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
-         Tab : constant Table := Read (Path);
-         Seen, Errors : Natural := 0;
-         Got : Long_Float;
-      begin
-         for R of Tab.Rows loop
-            declare
-               function Col (Name : String) return String is
-                 (Field (R, Column (Tab, Name)));
-               function Num (Name : String) return Long_Float is
-                 (To_Long (Col (Name)));
-               Fn : constant String := Col ("function");
-               N : Numbers;
-               P : Nrm.Real_Result;
-            begin
-               if Fn in "pc_foster" | "normal_interval" | "normal_centred"
-                 | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
-               then
-                  Seen := Seen + 1;
-                  Split (Col ("args"), N);
-                  P := Evaluate (Fn, N);
-                  if Is_Absent (Col ("error")) then
-                     Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
-                     Got := Long_Float (P.Value);
-                     Assert (Within (Got, Num ("o"), Num ("k"), Eps,
-                       Num ("scale")), "route O line" & R.Line'Image);
-                     if not Is_Absent (Col ("x")) then
-                        Assert (Fixture_Replay.Route_X (Got, Num ("x"),
-                          Num ("o"), Num ("k"), Eps, Num ("scale")),
-                          "route X line" & R.Line'Image);
-                     end if;
-                     Check_Property (Fn, N, P);
-                  else
-                     Errors := Errors + 1;
-                     Assert (not P.Ok and then Err_Text (P.Err) =
-                       Col ("error"),
-                       "error line" & R.Line'Image);
+      Tab : constant Table := Read (Path);
+      Seen, Errors : Natural := 0;
+      Got : Long_Float;
+   begin
+      for R of Tab.Rows loop
+         declare
+            function Col (Name : String) return String is
+              (Field (R, Column (Tab, Name)));
+            function Num (Name : String) return Long_Float is
+              (To_Long (Col (Name)));
+            Fn : constant String := Col ("function");
+            N : Numbers;
+            P : Nrm.Real_Result;
+         begin
+            if Fn in "pc_foster" | "normal_interval" | "normal_centred"
+              | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
+            then
+               Seen := Seen + 1;
+               Split (Col ("args"), N);
+               P := Evaluate (Fn, N);
+               if Is_Absent (Col ("error")) then
+                  Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
+                  Got := Long_Float (P.Value);
+                  Assert (Within (Got, Num ("o"), Num ("k"), Eps,
+                    Num ("scale")), "route O line" & R.Line'Image);
+                  if not Is_Absent (Col ("x")) then
+                     Assert (Fixture_Replay.Route_X (Got, Num ("x"),
+                       Num ("o"), Num ("k"), Eps, Num ("scale")),
+                       "route X line" & R.Line'Image);
                   end if;
+                  Check_Property (Fn, N, P);
+               else
+                  Errors := Errors + 1;
+                  Assert (not P.Ok and then Err_Text (P.Err) =
+                    Col ("error"),
+                    "error line" & R.Line'Image);
                end if;
-            end;
-         end loop;
-         if Path = "tests/fixtures/values.tsv" then
-            Assert (Seen = 84 and then Errors = 33, "f64 row counts");
-         elsif Path = "tests/fixtures/values_f32.tsv" then
-            Assert (Seen = 81 and then Errors = 33, "f32 row counts");
-         else
-            Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
-                    and then Errors = 15, "quantile rows");
-         end if;
+            end if;
+         end;
+      end loop;
+      if Path = "tests/fixtures/values.tsv" then
+         Assert (Seen = 84 and then Errors = 33, "f64 row counts");
+      elsif Path = "tests/fixtures/values_f32.tsv" then
+         Assert (Seen = 81 and then Errors = 33, "f32 row counts");
+      else
+         Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
+                 and then Errors = 15, "quantile rows");
+      end if;
    end Replay;
    procedure Replay_64 is new Replay (Long_Float, 2.0 ** (-52));
    procedure Replay_32 is new Replay (Float, 2.0 ** (-23));
