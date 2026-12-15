@@ -12,6 +12,7 @@ package body Test_Normal_Foster is
    use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use Ricemath_Conjunction;
+   package Math renames Ada.Numerics.Long_Elementary_Functions;
    package Ty64 is new Ricemath_Conjunction.Types (Long_Float);
    package G64 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty64);
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
@@ -38,12 +39,11 @@ package body Test_Normal_Foster is
          end if;
       end loop;
    end Split;
-   function Err_Text (E : Error) return Unbounded_String
-   is (To_Unbounded_String
-         ((if E.Kind = Invalid_Input
+   function Err_Text (E : Error) return String
+   is (if E.Kind = Invalid_Input
            then "InvalidInput:" & To_String (E.Name)
            elsif E.Kind = No_Value then "NoValue"
-           else "NoConvergence")));
+           else "NoConvergence");
    generic
       type Real is digits <>;
       with package Ty is new Ricemath_Conjunction.Types (Real);
@@ -60,13 +60,9 @@ package body Test_Normal_Foster is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
       begin
          if Fn = "pc_foster" then
-            declare
-               E : constant Ty.Encounter :=
-                 (Real (N (1)), Real (N (2)), Real (N (3)),
-                  Real (N (4)), Real (N (5)));
-            begin
-               return F.Pc_Foster (E, Real (N (6)));
-            end;
+            return F.Pc_Foster
+              ((Real (N (1)), Real (N (2)), Real (N (3)),
+                Real (N (4)), Real (N (5))), Real (N (6)));
          elsif Fn = "normal_interval" then
             return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
          elsif Fn = "normal_centred" then
@@ -80,11 +76,9 @@ package body Test_Normal_Foster is
          end if;
       end Evaluate;
       procedure Check_Property
-        (Name : String; Args : Numbers; P : Nrm.Real_Result)
+        (Fn : String; N : Numbers; P : Nrm.Real_Result)
       is
          pragma Suppress (Validity_Check);  --  inverse uses an infinite bound
-         Fn : constant String := Name;
-         N : constant Numbers := Args;
          Got : constant Long_Float := Long_Float (P.Value);
       begin
          if Fn = "pc_foster" then
@@ -96,10 +90,7 @@ package body Test_Normal_Foster is
                   Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
                   else Nrm.Normal_Upper_Tail (P.Value));
                Density : constant Long_Float :=
-                 Ada.Numerics.Long_Elementary_Functions.Exp
-                   (-Got * Got / 2.0) /
-                 Ada.Numerics.Long_Elementary_Functions.Sqrt
-                   (2.0 * Ada.Numerics.Pi);
+                 Math.Exp (-Got * Got / 2.0) / Math.Sqrt (2.0 * Ada.Numerics.Pi);
             begin
                Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
                  <= 64.0 * Eps * (N (1) + abs Got * Density),
@@ -148,7 +139,7 @@ package body Test_Normal_Foster is
                      Check_Property (Fn, N, P);
                   else
                      Errors := Errors + 1;
-                     Assert (not P.Ok and then To_String (Err_Text (P.Err)) =
+                     Assert (not P.Ok and then Err_Text (P.Err) =
                        Field (R, Column (Tab, "error")),
                        "error line" & R.Line'Image);
                   end if;
@@ -221,7 +212,6 @@ package body Test_Normal_Foster is
    --  Given isotropic disks, compare the closed form and monotonic limits.
    procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Math renames Ada.Numerics.Long_Elementary_Functions;
       type Values is array (Positive range <>) of Long_Float;
       E : Ty64.Encounter := (0.0, 0.0, 1.0, 0.0, 1.0);
       P, Q : N64.Real_Result;
