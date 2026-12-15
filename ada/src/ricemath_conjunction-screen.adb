@@ -18,20 +18,16 @@ is
    is (Invalid (Name, "must be finite, at least 0 and less than 1"));
 
    function Apsis_Gap (A1, E1, A2, E2 : Real) return Nrm.Real_Result is
-      Ok                      : Boolean;
-      Err                     : Error;
       Q1, Apo1, Q2, Apo2, Gap : Real;
    begin
-      Sup.Check_Positive ("a1", A1, Ok, Err);
-      if not Ok then
-         return Fail (Err);
+      if not (Sup.Is_Finite (A1) and then A1 > 0.0) then
+         return Fail (Invalid ("a1", "must be finite and greater than 0"));
       end if;
       if not (Sup.Is_Finite (E1) and then E1 >= 0.0 and then E1 < 1.0) then
          return Fail (Eccentricity ("e1"));
       end if;
-      Sup.Check_Positive ("a2", A2, Ok, Err);
-      if not Ok then
-         return Fail (Err);
+      if not (Sup.Is_Finite (A2) and then A2 > 0.0) then
+         return Fail (Invalid ("a2", "must be finite and greater than 0"));
       end if;
       if not (Sup.Is_Finite (E2) and then E2 >= 0.0 and then E2 < 1.0) then
          return Fail (Eccentricity ("e2"));
@@ -52,19 +48,15 @@ is
 
    function Encounter_Duration (Miss, Speed, D : Real) return Nrm.Real_Result
    is
-      Ok  : Boolean;
-      Err : Error;
    begin
       if not (Sup.Is_Finite (Miss) and then Miss >= 0.0) then
          return Fail (Invalid ("miss", "must be finite and at least 0"));
       end if;
-      Sup.Check_Positive ("speed", Speed, Ok, Err);
-      if not Ok then
-         return Fail (Err);
+      if not (Sup.Is_Finite (Speed) and then Speed > 0.0) then
+         return Fail (Invalid ("speed", "must be finite and greater than 0"));
       end if;
-      Sup.Check_Positive ("d", D, Ok, Err);
-      if not Ok then
-         return Fail (Err);
+      if not (Sup.Is_Finite (D) and then D > 0.0) then
+         return Fail (Invalid ("d", "must be finite and greater than 0"));
       end if;
       return
         Nrm.Value
@@ -84,11 +76,9 @@ is
         Real'Max (Real'Max (abs A (1), abs A (2)), abs A (3));
       X, Y, Z : Real;
    begin
-      for V of A loop
-         if V /= V then
-            return V;
-         end if;
-      end loop;
+      if (for some V of A => V /= V) then
+         return A (1) + A (2) + A (3);
+      end if;
       if M = 0.0 or else not Sup.Is_Finite (M) then
          return M;
       end if;
@@ -108,38 +98,16 @@ is
             Err : Error;
       end case;
    end record;
-   procedure Check_Vectors
-     (Dr, Dv, Axes : Ty.Vector3; Ok : out Boolean; Err : out Error) is
-   begin
-      Ok := False;
-      for V of Dr loop
-         if not Sup.Is_Finite (V) then
-            Err := Invalid ("dr", "must be finite");
-            return;
-         end if;
-      end loop;
-      for V of Dv loop
-         if not Sup.Is_Finite (V) then
-            Err := Invalid ("dv", "must be finite");
-            return;
-         end if;
-      end loop;
-      for V of Axes loop
-         Sup.Check_Positive ("axes", V, Ok, Err);
-         if not Ok then
-            return;
-         end if;
-      end loop;
-   end Check_Vectors;
    function Make_Path (Dr, Dv, Axes : Ty.Vector3) return Path_Result is
-      Ok                             : Boolean;
-      Err                            : Error;
       P, Q                           : Ty.Vector3;
       Speed, Length, Magnitude, Root : Real;
    begin
-      Check_Vectors (Dr, Dv, Axes, Ok, Err);
-      if not Ok then
-         return (False, Err);
+      if not (for all V of Dr => Sup.Is_Finite (V)) then
+         return (False, Invalid ("dr", "must be finite"));
+      elsif not (for all V of Dv => Sup.Is_Finite (V)) then
+         return (False, Invalid ("dv", "must be finite"));
+      elsif not (for all V of Axes => Sup.Is_Finite (V) and then V > 0.0) then
+         return (False, Invalid ("axes", "must be finite and greater than 0"));
       end if;
       for I in 1 .. 3 loop
          P (I) := Dr (I) / Axes (I);
