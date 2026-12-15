@@ -12,6 +12,7 @@ is
       case Ok is
          when True =>
             Value : Pair;
+
          when False =>
             Err : Error;
       end case;
@@ -24,8 +25,7 @@ is
    --  2*sqrt((d-miss)*(d+miss))/speed in time units; zero if miss>=d.
    --  Lengths use L; speed uses L/time. Errors: Invalid_Input miss
    --  (finite, >=0), speed, d (finite, >0), in order; No_Value on overflow.
-   function Encounter_Duration
-     (Miss, Speed, D : Real) return Nrm.Real_Result;
+   function Encounter_Duration (Miss, Speed, D : Real) return Nrm.Real_Result;
    --  Roots of sum(((dr+t*dv)/axes)^2)=1, ordered, in time units.
    --  dr and axes use L; dv uses L/time. A tangent has equal roots.
    --  Errors: Invalid_Input dr, dv (finite), axes (finite, >0), in order;

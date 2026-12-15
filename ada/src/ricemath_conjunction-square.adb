@@ -1,8 +1,8 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Conjunction.Support;
 
-package body Ricemath_Conjunction.Square with
-    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+package body Ricemath_Conjunction.Square
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
    pragma Suppress (Validity_Check);  --  IEEE infinity and NaN are values
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
@@ -12,11 +12,11 @@ is
    function Pc_Equal_Area_Square
      (E : Ty.Encounter; R : Real) return Nrm.Real_Result
    is
-      Ok : Boolean;
-      Err : Error;
-      Axes : G.Principal_Result;
+      Ok                              : Boolean;
+      Err                             : Error;
+      Axes                            : G.Principal_Result;
       S1, S2, Cos_A, Sin_A, Xp, Zp, A : Real;
-      Major, Minor : Nrm.Real_Result;
+      Major, Minor                    : Nrm.Real_Result;
    begin
       Sup.Check_Encounter (E, Ok, Err);
       if not Ok then
@@ -33,8 +33,7 @@ is
       S1 := Fn.Sqrt (Axes.Value.Var_Major);
       S2 := Fn.Sqrt (Axes.Value.Var_Minor);
       if S2 = 0.0 then
-         return
-           (False, No_Value_Error ("the minor standard deviation is 0"));
+         return (False, No_Value_Error ("the minor standard deviation is 0"));
       end if;
       Cos_A := Fn.Cos (Axes.Value.Angle);
       Sin_A := Fn.Sin (Axes.Value.Angle);

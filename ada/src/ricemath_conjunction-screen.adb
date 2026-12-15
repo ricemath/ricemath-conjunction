@@ -2,22 +2,24 @@ with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Conjunction.Float_Ops;
 with Ricemath_Conjunction.Support;
 
-package body Ricemath_Conjunction.Screen with
-    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+package body Ricemath_Conjunction.Screen
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
    pragma Suppress (Validity_Check);  --  IEEE infinity and NaN are values
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Ops is new Ricemath_Conjunction.Float_Ops (Real);
-   function Fail (E : Error) return Nrm.Real_Result is (False, E);
-   function Overflow return Error is (No_Value_Error (Sup.Overflow_Text));
+   function Fail (E : Error) return Nrm.Real_Result
+   is (False, E);
+   function Overflow return Error
+   is (No_Value_Error (Sup.Overflow_Text));
 
-   function Eccentricity (Name : String; E : Real) return Error is
-     (Invalid (Name, "must be finite, at least 0 and less than 1"));
+   function Eccentricity (Name : String; E : Real) return Error
+   is (Invalid (Name, "must be finite, at least 0 and less than 1"));
 
    function Apsis_Gap (A1, E1, A2, E2 : Real) return Nrm.Real_Result is
-      Ok : Boolean;
-      Err : Error;
+      Ok                      : Boolean;
+      Err                     : Error;
       Q1, Apo1, Q2, Apo2, Gap : Real;
    begin
       Sup.Check_Positive ("a1", A1, Ok, Err);
@@ -48,10 +50,9 @@ is
       return Nrm.Value (Gap);
    end Apsis_Gap;
 
-   function Encounter_Duration
-     (Miss, Speed, D : Real) return Nrm.Real_Result
+   function Encounter_Duration (Miss, Speed, D : Real) return Nrm.Real_Result
    is
-      Ok : Boolean;
+      Ok  : Boolean;
       Err : Error;
    begin
       if not (Sup.Is_Finite (Miss) and then Miss >= 0.0) then
@@ -65,20 +66,22 @@ is
       if not Ok then
          return Fail (Err);
       end if;
-      return Nrm.Value
-        (if Miss >= D then 0.0
-         else 2.0 * Fn.Sqrt ((D - Miss) * (D + Miss)) / Speed);
+      return
+        Nrm.Value
+          (if Miss >= D
+           then 0.0
+           else 2.0 * Fn.Sqrt ((D - Miss) * (D + Miss)) / Speed);
    end Encounter_Duration;
 
-   function Dot (A, B : Ty.Vector3) return Real is
-     (A (1) * B (1) + A (2) * B (2) + A (3) * B (3));
-   function Cross (A, B : Ty.Vector3) return Ty.Vector3 is
-     (A (2) * B (3) - A (3) * B (2),
-      A (3) * B (1) - A (1) * B (3),
-      A (1) * B (2) - A (2) * B (1));
+   function Dot (A, B : Ty.Vector3) return Real
+   is (A (1) * B (1) + A (2) * B (2) + A (3) * B (3));
+   function Cross (A, B : Ty.Vector3) return Ty.Vector3
+   is (A (2) * B (3) - A (3) * B (2),
+       A (3) * B (1) - A (1) * B (3),
+       A (1) * B (2) - A (2) * B (1));
    function Norm (A : Ty.Vector3) return Real is
-      M : constant Real := Real'Max
-        (Real'Max (abs A (1), abs A (2)), abs A (3));
+      M       : constant Real :=
+        Real'Max (Real'Max (abs A (1), abs A (2)), abs A (3));
       X, Y, Z : Real;
    begin
       for V of A loop
@@ -97,9 +100,10 @@ is
    type Path_Result (Ok : Boolean := False) is record
       case Ok is
          when True =>
-            P, Q : Ty.Vector3;
+            P, Q        : Ty.Vector3;
             Speed, Root : Real;
-            Intersects : Boolean;
+            Intersects  : Boolean;
+
          when False =>
             Err : Error;
       end case;
@@ -128,9 +132,9 @@ is
       end loop;
    end Check_Vectors;
    function Make_Path (Dr, Dv, Axes : Ty.Vector3) return Path_Result is
-      Ok : Boolean;
-      Err : Error;
-      P, Q : Ty.Vector3;
+      Ok                             : Boolean;
+      Err                            : Error;
+      P, Q                           : Ty.Vector3;
       Speed, Length, Magnitude, Root : Real;
    begin
       Check_Vectors (Dr, Dv, Axes, Ok, Err);
@@ -156,20 +160,22 @@ is
          return (False, Overflow);
       end if;
       Magnitude := Fn.Sqrt (Dot (Q, Q));
-      Root := (if Length > Magnitude then 0.0
-               else Fn.Sqrt ((Magnitude - Length) * (Magnitude + Length)));
+      Root :=
+        (if Length > Magnitude
+         then 0.0
+         else Fn.Sqrt ((Magnitude - Length) * (Magnitude + Length)));
       if not Sup.Is_Finite (Root) then
          return (False, Overflow);
       end if;
       return (True, P, Q, Speed, Root, Length <= Magnitude);
    end Make_Path;
 
-   function Ellipsoid_Entry_Exit
-     (Dr, Dv, Axes : Ty.Vector3) return Pair_Result
+   function Ellipsoid_Entry_Exit (Dr, Dv, Axes : Ty.Vector3) return Pair_Result
    is
-      Path : constant Path_Result := Make_Path (Dr, Dv, Axes);
+      Path                            : constant Path_Result :=
+        Make_Path (Dr, Dv, Axes);
       A, B, Stable, Length, C, R1, R2 : Real;
-      Lo, Hi : Nrm.Real_Result;
+      Lo, Hi                          : Nrm.Real_Result;
    begin
       if not Path.Ok then
          return (False, Path.Err);
@@ -214,9 +220,10 @@ is
       if not Path.Ok then
          return Fail (Path.Err);
       end if;
-      return Nrm.Value
-        (if Path.Intersects then
-           (2.0 * Path.Root / Dot (Path.Q, Path.Q)) / Path.Speed
-         else 0.0);
+      return
+        Nrm.Value
+          (if Path.Intersects
+           then (2.0 * Path.Root / Dot (Path.Q, Path.Q)) / Path.Speed
+           else 0.0);
    end Ellipsoid_Duration;
 end Ricemath_Conjunction.Screen;
