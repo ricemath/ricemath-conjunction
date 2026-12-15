@@ -23,3 +23,4 @@ The final run passed Ada formatting/build, all 20 SPARK checks, and WebAssembly 
 Python binding tests passed (181 passed, 2 skipped). The gate is checking the built wheel and remaining integrations.
 The built Python wheel passed its tests (8 passed, 2 skipped). Perl syntax and lint checks passed; the gate continues.
 Perl passed 9183 repository checks and standalone package tests. MATLAB lint and its initial Octave tests passed; the gate continues through remaining bindings.
+MATLAB completed all 5065 fixture comparisons with zero differences. The full gate is now checking the Excel bindings.
