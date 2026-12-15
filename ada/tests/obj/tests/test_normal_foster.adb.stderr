@@ -1,2 +1,1 @@
-test_normal_foster.adb:4:06: error: file "ricemath_conjunction-normal.ads" not found
-test_normal_foster.adb:5:06: error: file "ricemath_conjunction-foster.ads" not found
+ricemath_conjunction-normal.adb:54:10: error: reserved word "delta" cannot be used as identifier
