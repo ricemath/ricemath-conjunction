@@ -2,3 +2,5 @@ I will continue the existing Ada gauss2 implementation and preserve its acceptan
 I will inspect the repository plan and the retained formatting finding.
 I will correct the Ada formatting, run the focused Ada tests, and run tools/gate.sh.
 Changes will stay in the Ada task files and this required work record.
+Reproduced the retained failure: gnatformat --check rejected the gauss2 body. Applying the project formatter before Ada replay and the full gate.
+Formatting passes. Focused AUnit replay exposed validity checks rejecting nonfinite fixture inputs in Split; inspecting the existing reader contract and replay conventions. The manual test also used the wrong version argument; the gate reads it from Cargo.toml.

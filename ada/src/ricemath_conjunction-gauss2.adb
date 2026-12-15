@@ -1,8 +1,8 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Conjunction.Float_Ops;
 
-package body Ricemath_Conjunction.Gauss2 with
-    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+package body Ricemath_Conjunction.Gauss2
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
 
    package Ops is new Ricemath_Conjunction.Float_Ops (Real);
@@ -142,8 +142,7 @@ is
          Det : constant Real := E.SXX * E.SZZ - E.SXZ * E.SXZ;
       begin
          return
-           Value
-             (R * R / (2.0 * Ops.Sqrt (Det)) * Fn.Exp (-(D * D) * Half));
+           Value (R * R / (2.0 * Ops.Sqrt (Det)) * Fn.Exp (-(D * D) * Half));
       end;
    end Pc_Small_Radius;
 
