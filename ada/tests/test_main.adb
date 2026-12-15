@@ -2,6 +2,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with Ada.Command_Line;
+with Test_Alfano_Chan;
 with Test_Errors;
 with Test_Fixture;
 with Test_Float_Ops;
@@ -13,6 +14,7 @@ procedure Test_Main is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
+      Result.Add_Test (Test_Alfano_Chan.Suite);
       Result.Add_Test (Test_Errors.Suite);
       Result.Add_Test (Test_Fixture.Suite);
       Result.Add_Test (Test_Float_Ops.Suite);
