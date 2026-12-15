@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#e4b881f4#;
+   u00001 : constant Version_32 := 16#209ef5f9#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -476,7 +476,7 @@ package ada_main is
    pragma Export (C, u00217, "system__storage_pools__subpools__finalizationB");
    u00218 : constant Version_32 := 16#562129f7#;
    pragma Export (C, u00218, "system__storage_pools__subpools__finalizationS");
-   u00219 : constant Version_32 := 16#cd60baf9#;
+   u00219 : constant Version_32 := 16#e89e8eed#;
    pragma Export (C, u00219, "test_alfano_chanB");
    u00220 : constant Version_32 := 16#e8f81d33#;
    pragma Export (C, u00220, "test_alfano_chanS");
@@ -540,64 +540,80 @@ package ada_main is
    pragma Export (C, u00249, "system__strings__stream_opsB");
    u00250 : constant Version_32 := 16#40062c5a#;
    pragma Export (C, u00250, "system__strings__stream_opsS");
-   u00251 : constant Version_32 := 16#3dfb87c1#;
-   pragma Export (C, u00251, "ricemath_conjunctionB");
-   u00252 : constant Version_32 := 16#4170fa16#;
-   pragma Export (C, u00252, "ricemath_conjunctionS");
-   u00253 : constant Version_32 := 16#532a20db#;
-   pragma Export (C, u00253, "ricemath_conjunction__alfanoB");
-   u00254 : constant Version_32 := 16#3a3da789#;
-   pragma Export (C, u00254, "ricemath_conjunction__alfanoS");
-   u00255 : constant Version_32 := 16#e45c40c6#;
-   pragma Export (C, u00255, "ricemath_conjunction__float_opsB");
-   u00256 : constant Version_32 := 16#63158961#;
-   pragma Export (C, u00256, "ricemath_conjunction__float_opsS");
-   u00257 : constant Version_32 := 16#29318fdd#;
-   pragma Export (C, u00257, "ricemath_conjunction__supportB");
-   u00258 : constant Version_32 := 16#4f619026#;
-   pragma Export (C, u00258, "ricemath_conjunction__supportS");
-   u00259 : constant Version_32 := 16#d08c53dc#;
-   pragma Export (C, u00259, "ricemath_conjunction__gauss2B");
-   u00260 : constant Version_32 := 16#4a61c67d#;
-   pragma Export (C, u00260, "ricemath_conjunction__gauss2S");
-   u00261 : constant Version_32 := 16#e36274a5#;
-   pragma Export (C, u00261, "ricemath_conjunction__chanB");
-   u00262 : constant Version_32 := 16#8219d1ca#;
-   pragma Export (C, u00262, "ricemath_conjunction__chanS");
-   u00263 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00263, "system__exn_fltS");
-   u00264 : constant Version_32 := 16#c66ce239#;
-   pragma Export (C, u00264, "system__img_lfltS");
-   u00265 : constant Version_32 := 16#8438771b#;
-   pragma Export (C, u00265, "system__img_lluS");
-   u00266 : constant Version_32 := 16#1efd3382#;
-   pragma Export (C, u00266, "system__img_utilB");
-   u00267 : constant Version_32 := 16#6331cfb6#;
-   pragma Export (C, u00267, "system__img_utilS");
-   u00268 : constant Version_32 := 16#4c5eed8b#;
-   pragma Export (C, u00268, "aunit__test_casesB");
-   u00269 : constant Version_32 := 16#1aa5f28d#;
-   pragma Export (C, u00269, "aunit__test_casesS");
-   u00270 : constant Version_32 := 16#faa9ee0c#;
-   pragma Export (C, u00270, "test_errorsB");
-   u00271 : constant Version_32 := 16#ce38c2ed#;
-   pragma Export (C, u00271, "test_errorsS");
-   u00272 : constant Version_32 := 16#9062ea2e#;
-   pragma Export (C, u00272, "test_fixtureB");
-   u00273 : constant Version_32 := 16#84331467#;
-   pragma Export (C, u00273, "test_fixtureS");
-   u00274 : constant Version_32 := 16#9c34b5fa#;
-   pragma Export (C, u00274, "test_float_opsB");
-   u00275 : constant Version_32 := 16#88f0fcd7#;
-   pragma Export (C, u00275, "test_float_opsS");
-   u00276 : constant Version_32 := 16#4b62f8e4#;
-   pragma Export (C, u00276, "fixture_replayB");
-   u00277 : constant Version_32 := 16#564ead0b#;
-   pragma Export (C, u00277, "fixture_replayS");
-   u00278 : constant Version_32 := 16#4e9a18ad#;
-   pragma Export (C, u00278, "test_gauss2B");
-   u00279 : constant Version_32 := 16#ed6af025#;
-   pragma Export (C, u00279, "test_gauss2S");
+   u00251 : constant Version_32 := 16#4b62f8e4#;
+   pragma Export (C, u00251, "fixture_replayB");
+   u00252 : constant Version_32 := 16#564ead0b#;
+   pragma Export (C, u00252, "fixture_replayS");
+   u00253 : constant Version_32 := 16#3dfb87c1#;
+   pragma Export (C, u00253, "ricemath_conjunctionB");
+   u00254 : constant Version_32 := 16#4170fa16#;
+   pragma Export (C, u00254, "ricemath_conjunctionS");
+   u00255 : constant Version_32 := 16#532a20db#;
+   pragma Export (C, u00255, "ricemath_conjunction__alfanoB");
+   u00256 : constant Version_32 := 16#3a3da789#;
+   pragma Export (C, u00256, "ricemath_conjunction__alfanoS");
+   u00257 : constant Version_32 := 16#e45c40c6#;
+   pragma Export (C, u00257, "ricemath_conjunction__float_opsB");
+   u00258 : constant Version_32 := 16#63158961#;
+   pragma Export (C, u00258, "ricemath_conjunction__float_opsS");
+   u00259 : constant Version_32 := 16#29318fdd#;
+   pragma Export (C, u00259, "ricemath_conjunction__supportB");
+   u00260 : constant Version_32 := 16#4f619026#;
+   pragma Export (C, u00260, "ricemath_conjunction__supportS");
+   u00261 : constant Version_32 := 16#22f873b4#;
+   pragma Export (C, u00261, "ricemath_conjunction__gauss2B");
+   u00262 : constant Version_32 := 16#4a61c67d#;
+   pragma Export (C, u00262, "ricemath_conjunction__gauss2S");
+   u00263 : constant Version_32 := 16#e36274a5#;
+   pragma Export (C, u00263, "ricemath_conjunction__chanB");
+   u00264 : constant Version_32 := 16#8219d1ca#;
+   pragma Export (C, u00264, "ricemath_conjunction__chanS");
+   u00265 : constant Version_32 := 16#65046308#;
+   pragma Export (C, u00265, "ricemath_conjunction__fosterB");
+   u00266 : constant Version_32 := 16#34481156#;
+   pragma Export (C, u00266, "ricemath_conjunction__fosterS");
+   u00267 : constant Version_32 := 16#9edf609a#;
+   pragma Export (C, u00267, "ricemath_conjunction__normalB");
+   u00268 : constant Version_32 := 16#e30b0371#;
+   pragma Export (C, u00268, "ricemath_conjunction__normalS");
+   u00269 : constant Version_32 := 16#7ed718bf#;
+   pragma Export (C, u00269, "ricemath_conjunction__screenB");
+   u00270 : constant Version_32 := 16#5e19758d#;
+   pragma Export (C, u00270, "ricemath_conjunction__screenS");
+   u00271 : constant Version_32 := 16#d336caea#;
+   pragma Export (C, u00271, "ricemath_conjunction__squareB");
+   u00272 : constant Version_32 := 16#39e2d8ea#;
+   pragma Export (C, u00272, "ricemath_conjunction__squareS");
+   u00273 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00273, "system__exn_fltS");
+   u00274 : constant Version_32 := 16#4c5eed8b#;
+   pragma Export (C, u00274, "aunit__test_casesB");
+   u00275 : constant Version_32 := 16#1aa5f28d#;
+   pragma Export (C, u00275, "aunit__test_casesS");
+   u00276 : constant Version_32 := 16#49f2c644#;
+   pragma Export (C, u00276, "test_approach_encounterB");
+   u00277 : constant Version_32 := 16#05716477#;
+   pragma Export (C, u00277, "test_approach_encounterS");
+   u00278 : constant Version_32 := 16#469327bb#;
+   pragma Export (C, u00278, "ricemath_conjunction__approachB");
+   u00279 : constant Version_32 := 16#eb6cdfa8#;
+   pragma Export (C, u00279, "ricemath_conjunction__approachS");
+   u00280 : constant Version_32 := 16#25e09c3f#;
+   pragma Export (C, u00280, "ricemath_conjunction__encounterB");
+   u00281 : constant Version_32 := 16#21be82ce#;
+   pragma Export (C, u00281, "ricemath_conjunction__encounterS");
+   u00282 : constant Version_32 := 16#faa9ee0c#;
+   pragma Export (C, u00282, "test_errorsB");
+   u00283 : constant Version_32 := 16#ce38c2ed#;
+   pragma Export (C, u00283, "test_errorsS");
+   u00284 : constant Version_32 := 16#9062ea2e#;
+   pragma Export (C, u00284, "test_fixtureB");
+   u00285 : constant Version_32 := 16#84331467#;
+   pragma Export (C, u00285, "test_fixtureS");
+   u00286 : constant Version_32 := 16#9c34b5fa#;
+   pragma Export (C, u00286, "test_float_opsB");
+   u00287 : constant Version_32 := 16#88f0fcd7#;
+   pragma Export (C, u00287, "test_float_opsS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -812,10 +828,6 @@ package ada_main is
    --  system.img_llli%s
    --  ada.integer_text_io%s
    --  ada.integer_text_io%b
-   --  system.img_llu%s
-   --  system.img_util%s
-   --  system.img_util%b
-   --  system.img_lflt%s
    --  system.pool_global%s
    --  system.pool_global%b
    --  system.strings.stream_ops%s
@@ -860,24 +872,36 @@ package ada_main is
    --  ricemath_conjunction%b
    --  ricemath_conjunction.float_ops%s
    --  ricemath_conjunction.float_ops%b
-   --  ricemath_conjunction.gauss2%s
-   --  ricemath_conjunction.gauss2%b
+   --  ricemath_conjunction.normal%s
+   --  ricemath_conjunction.normal%b
    --  ricemath_conjunction.support%s
    --  ricemath_conjunction.support%b
-   --  ricemath_conjunction.alfano%s
-   --  ricemath_conjunction.alfano%b
+   --  ricemath_conjunction.approach%s
+   --  ricemath_conjunction.approach%b
    --  ricemath_conjunction.chan%s
    --  ricemath_conjunction.chan%b
+   --  ricemath_conjunction.encounter%s
+   --  ricemath_conjunction.encounter%b
+   --  ricemath_conjunction.gauss2%s
+   --  ricemath_conjunction.gauss2%b
+   --  ricemath_conjunction.alfano%s
+   --  ricemath_conjunction.alfano%b
+   --  ricemath_conjunction.foster%s
+   --  ricemath_conjunction.foster%b
+   --  ricemath_conjunction.screen%s
+   --  ricemath_conjunction.screen%b
+   --  ricemath_conjunction.square%s
+   --  ricemath_conjunction.square%b
    --  test_alfano_chan%s
    --  test_alfano_chan%b
+   --  test_approach_encounter%s
+   --  test_approach_encounter%b
    --  test_errors%s
    --  test_errors%b
    --  test_fixture%s
    --  test_fixture%b
    --  test_float_ops%s
    --  test_float_ops%b
-   --  test_gauss2%s
-   --  test_gauss2%b
    --  test_main%b
    --  END ELABORATION ORDER
 

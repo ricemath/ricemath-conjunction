@@ -42,7 +42,7 @@ W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
 W ricemath_conjunction.approach%s  ricemath_conjunction-approach.adb  ricemath_conjunction-approach.ali
 
 D ricemath_conjunction.ads  20261215055529 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction-approach.ads  20261215060024 aa1c25be ricemath_conjunction.approach%s
+D ricemath_conjunction-approach.ads  20261215060052 aa1c25be ricemath_conjunction.approach%s
 D ricemath_conjunction-encounter.ads  20261215060024 cad25d66 ricemath_conjunction.encounter%s
 D ricemath_conjunction-encounter.adb  20261215060024 ef32c159 ricemath_conjunction.encounter%b
 D system.ads		20250523110204 14286b0f system%s
@@ -54,9 +54,9 @@ X 1 ricemath_conjunction.ads
 59R12 State 3|18r19[7] 4|7r19[3|7]
 63R12 Cov3 3|18r38[7] 4|7r38[3|7]
 X 2 ricemath_conjunction-approach.ads
-6k30*Approach 110e34 3|1w27 8r47
+6k30*Approach 111e34 3|1w27 8r47
 64R9 Encounter_Result 3|18r53[8] 4|7r53[3|8]
-106V13 Project_Plane{64R9[3|8]} 4|8s10[3|8]
+107V13 Project_Plane{64R9[3|8]} 4|8s10[3|8]
 X 3 ricemath_conjunction-encounter.ads
 6F9 Real 7r34 8r57
 7K17 Ty[1|55] 8r63 18r16 18r35 4|7r16 7r35

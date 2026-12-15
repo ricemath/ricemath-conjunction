@@ -83,7 +83,8 @@ is
    --  No_Value: zero position, zero angular momentum, or nonfinite result.
    function Rtn_Frame (S : Ty.State) return Frame_Result;
    --  F^T C F in L^2, with F the RTN rows. Invalid_Input checks s then c
-   --  (finite entries, nonnegative variances); No_Value: undefined axes/overflow.
+   --  (finite entries, nonnegative variances). No_Value: undefined axes or
+   --  overflow.
    function Cov_Rtn_To_Inertial (S : Ty.State; C : Ty.Cov3) return Cov_Result;
    --  F C F^T in L^2. Errors: same as Cov_Rtn_To_Inertial.
    function Cov_Inertial_To_Rtn (S : Ty.State; C : Ty.Cov3) return Cov_Result;
