@@ -7,3 +7,4 @@ I consolidated normal, Foster, Gauss2, Alfano, and Chan replay into the existing
 I reused the existing AUnit suite for all Gaussian probability properties and exposed one shared checked-result constructor to remove the duplicate in Foster.
 The consolidated replay passes fixture comparisons in both precisions. I am checking formatting and exact fixture counts before the full gate.
 All 19 consolidated AUnit cases pass. Shared quantile inversion now handles both tails; the full configured gate is running.
+I restored exact replay counts and the original density-scaled quantile round-trip bound; all target fixture rows remain selected.

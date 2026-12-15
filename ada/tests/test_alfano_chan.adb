@@ -72,19 +72,16 @@ package body Test_Alfano_Chan is
       --  The fixtures include IEEE NaN and infinity for input errors.
       pragma Suppress (Validity_Check);
       Tab : constant Table := Read (Path);
-      C_Fn : constant Natural := Column (Tab, "function");
-      C_Var : constant Natural := Column (Tab, "variant");
-      C_Args : constant Natural := Column (Tab, "args");
-      C_Err : constant Natural := Column (Tab, "error");
-      C_O : constant Natural := Column (Tab, "o");
-      C_Sc : constant Natural := Column (Tab, "scale");
-      C_K : constant Natural := Column (Tab, "k");
       Seen, Errors : Natural := 0;
    begin
       for R of Tab.Rows loop
          declare
-            Fn : constant String := Field (R, C_Fn);
-            Var : constant String := Field (R, C_Var);
+            function Col (Name : String) return String is
+              (Field (R, Column (Tab, Name)));
+            function Num (Name : String) return Long_Float is
+              (To_Long (Col (Name)));
+            Fn : constant String := Col ("function");
+            Var : constant String := Col ("variant");
             N : Numbers;
             Count : Natural;
             Got : Long_Float := 0.0;
@@ -96,7 +93,7 @@ package body Test_Alfano_Chan is
               | "normal_quantile" | "normal_upper_quantile"
             then
                Seen := Seen + 1;
-               Split (Field (R, C_Args), N, Count);
+               Split (Col ("args"), N, Count);
                declare
                   E : constant Ty.Encounter :=
                     (XM => Real (N (1)), ZM => Real (N (2)),
@@ -157,7 +154,9 @@ package body Test_Alfano_Chan is
                                     else Nrm.Normal_Upper_Tail (P.Value));
                               begin
                                  Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
-                                   <= 64.0 * Eps * (N (1) + abs Got), "round trip");
+                                   <= 64.0 * Eps * (N (1) + abs Got *
+                                     Math.Exp (-Got * Got / 2.0) /
+                                     Math.Sqrt (2.0 * Ada.Numerics.Pi)), "round trip");
                               end;
                            end if;
                         else
@@ -178,32 +177,34 @@ package body Test_Alfano_Chan is
                      end;
                   end if;
                end;
-               if Is_Absent (Field (R, C_Err)) then
+               if Is_Absent (Col ("error")) then
                   Assert (Err = Null_Unbounded_String,
                           "line" & R.Line'Image & " error " & To_String (Err));
-                  Assert
-                    (Within
-                       (Got, To_Long (Field (R, C_O)),
-                        To_Long (Field (R, C_K)), Eps,
-                        To_Long (Field (R, C_Sc))),
-                     "line" & R.Line'Image & " " & Fn & " " & Var
-                     & " got" & Got'Image);
-                  if not Is_Absent (Field (R, Column (Tab, "x"))) then
+                  Assert (Within (Got, Num ("o"), Num ("k"), Eps, Num ("scale")),
+                          "route O line" & R.Line'Image & " " & Fn & " " & Var);
+                  if not Is_Absent (Col ("x")) then
                      Assert (Fixture_Replay.Route_X
-                       (Got, To_Long (Field (R, Column (Tab, "x"))),
-                        To_Long (Field (R, C_O)), To_Long (Field (R, C_K)),
-                        Eps, To_Long (Field (R, C_Sc))), "route X" & R.Line'Image);
+                       (Got, Num ("x"),
+                        Num ("o"), Num ("k"),
+                        Eps, Num ("scale")), "route X" & R.Line'Image);
                   end if;
                else
                   Errors := Errors + 1;
-                  Assert (To_String (Err) = Field (R, C_Err),
+                  Assert (To_String (Err) = Col ("error"),
                           "line" & R.Line'Image & " want "
-                          & Field (R, C_Err) & " got " & To_String (Err));
+                          & Col ("error") & " got " & To_String (Err));
                end if;
             end if;
          end;
       end loop;
-      Assert (Seen > 0 and then Errors > 0, "rows and errors replayed");
+      if Path = "tests/fixtures/values.tsv" then
+         Assert (Seen = 316 and then Errors = 133, "f64 rows");
+      elsif Path = "tests/fixtures/values_f32.tsv" then
+         Assert (Seen = 309 and then Errors = 133, "f32 rows");
+      else
+         Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
+                 and then Errors = 15, "quantile rows");
+      end if;
    end Replay;
 
    procedure Replay_64 is new Replay
