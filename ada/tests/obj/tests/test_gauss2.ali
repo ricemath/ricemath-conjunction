@@ -30,7 +30,7 @@ RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U test_gauss2%b		test_gauss2.adb		7c993691 OO PF PK
+U test_gauss2%b		test_gauss2.adb		4e9a18ad OO PF PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -122,17 +122,17 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_reader.ads	20261215013433 8090281d fixture_reader%s
+D fixture_reader.ads	20261215025029 8090281d fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_conjunction.ads  20261215013433 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction.adb  20261215013433 7c8b7dd7 ricemath_conjunction%b
-D ricemath_conjunction-float_ops.ads  20261215013433 22657377 ricemath_conjunction.float_ops%s
-D ricemath_conjunction-float_ops.adb  20261215013433 933f42df ricemath_conjunction.float_ops%b
-D ricemath_conjunction-gauss2.ads  20261215013433 0b113c6b ricemath_conjunction.gauss2%s
-D ricemath_conjunction-gauss2.adb  20261215013433 6df82fc4 ricemath_conjunction.gauss2%b
+D ricemath_conjunction.ads  20261215025239 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction.adb  20261215025239 7c8b7dd7 ricemath_conjunction%b
+D ricemath_conjunction-float_ops.ads  20261215025239 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215025239 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-gauss2.ads  20261215025239 0b113c6b ricemath_conjunction.gauss2%s
+D ricemath_conjunction-gauss2.adb  20261215025239 acfe6dae ricemath_conjunction.gauss2%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -178,8 +178,8 @@ D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
 D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
-D test_gauss2.ads	20261215013433 bafc5985 test_gauss2%s
-D test_gauss2.adb	20261215013433 62db9435 test_gauss2%b
+D test_gauss2.ads	20261215025029 bafc5985 test_gauss2%s
+D test_gauss2.adb	20261215025029 50d8ba09 test_gauss2%b
 G a e
 G c b b b [b test_gauss2 6 1 none]
 G c Z s b [register_tests test_gauss2 9 25 none]
@@ -293,12 +293,12 @@ G c Z b b [pow test_gauss2__g64__fn__aux 162 13 45_4_9_4_15_4]
 G c Z b b [exp_strict test_gauss2__g64__fn 65 13 9_4_15_4]
 G c Z b b [local_atan test_gauss2__g64__fn 69 13 9_4_15_4]
 G c Z b b [is_finite test_gauss2__g64 18 13 15_4]
-G c Z b b [hypot test_gauss2__g64 22 13 15_4]
-G c Z b b [fail_invalid test_gauss2__g64 39 13 15_4]
-G c Z b b [value test_gauss2__g64 42 13 15_4]
-G c Z b b [check_encounter test_gauss2__g64 52 13 15_4]
-G c Z b b [mahalanobis test_gauss2__g64 72 13 15_4]
-G c Z b b [bad test_gauss2__g64 81 13 15_4]
+G c Z b b [hypot test_gauss2__g64 26 13 15_4]
+G c Z b b [fail_invalid test_gauss2__g64 43 13 15_4]
+G c Z b b [value test_gauss2__g64 46 13 15_4]
+G c Z b b [check_encounter test_gauss2__g64 56 13 15_4]
+G c Z b b [mahalanobis test_gauss2__g64 76 13 15_4]
+G c Z b b [bad test_gauss2__g64 85 13 15_4]
 G c Z b b [Tvector3BIP test_gauss2__ty32 57 7 16_4]
 G c Z b b [stateIP test_gauss2__ty32 59 12 16_4]
 G c Z b b [cov3IP test_gauss2__ty32 63 12 16_4]
@@ -405,22 +405,22 @@ G c Z b b [pow test_gauss2__g32__fn__aux 162 13 45_4_9_4_17_4]
 G c Z b b [exp_strict test_gauss2__g32__fn 65 13 9_4_17_4]
 G c Z b b [local_atan test_gauss2__g32__fn 69 13 9_4_17_4]
 G c Z b b [is_finite test_gauss2__g32 18 13 17_4]
-G c Z b b [hypot test_gauss2__g32 22 13 17_4]
-G c Z b b [fail_invalid test_gauss2__g32 39 13 17_4]
-G c Z b b [value test_gauss2__g32 42 13 17_4]
-G c Z b b [check_encounter test_gauss2__g32 52 13 17_4]
-G c Z b b [mahalanobis test_gauss2__g32 72 13 17_4]
-G c Z b b [bad test_gauss2__g32 81 13 17_4]
+G c Z b b [hypot test_gauss2__g32 26 13 17_4]
+G c Z b b [fail_invalid test_gauss2__g32 43 13 17_4]
+G c Z b b [value test_gauss2__g32 46 13 17_4]
+G c Z b b [check_encounter test_gauss2__g32 56 13 17_4]
+G c Z b b [mahalanobis test_gauss2__g32 76 13 17_4]
+G c Z b b [bad test_gauss2__g32 85 13 17_4]
 G c Z b b [TnumbersBIP test_gauss2 20 4 none]
 G c Z b b [split test_gauss2 22 14 none]
-G c Z b b [replay_64R test_gauss2__replay_64GP5133 132 14 none]
-G c Z b b [replay_64 test_gauss2 132 14 none]
-G c Z b b [replay_32R test_gauss2__replay_32GP5243 134 14 none]
-G c Z b b [replay_32 test_gauss2 134 14 none]
-G c Z b b [test_replay_64 test_gauss2 137 14 none]
-G c Z b b [test_replay_32 test_gauss2 143 14 none]
-G c Z b b [test_principal test_gauss2 150 14 none]
-G c Z b b [test_encounter test_gauss2 170 14 none]
+G c Z b b [replay_64R test_gauss2__replay_64GP5347 136 14 none]
+G c Z b b [replay_64 test_gauss2 136 14 none]
+G c Z b b [replay_32R test_gauss2__replay_32GP5457 138 14 none]
+G c Z b b [replay_32 test_gauss2 138 14 none]
+G c Z b b [test_replay_64 test_gauss2 141 14 none]
+G c Z b b [test_replay_32 test_gauss2 147 14 none]
+G c Z b b [test_principal test_gauss2 154 14 none]
+G c Z b b [test_encounter test_gauss2 174 14 none]
 G r i none [b test_gauss2 6 1 none] [float_ops ricemath_conjunction 7 30 none]
 G r i none [b test_gauss2 6 1 none] [types ricemath_conjunction 55 12 none]
 G r i none [b test_gauss2 6 1 none] [gauss2 ricemath_conjunction 6 30 none]
@@ -438,10 +438,10 @@ G r c none [pc_small_radius test_gauss2__g64 51 13 15_4] [invalid ricemath_conju
 G r c none [pc_small_radius test_gauss2__g64 51 13 15_4] [no_value_error ricemath_conjunction 41 13 none]
 G r s error [principal_resultIP test_gauss2__g64 11 9 15_4] [errorIP ricemath_conjunction 27 9 none]
 G r s error [real_resultIP test_gauss2__g64 21 9 15_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [fail_invalid test_gauss2__g64 39 13 15_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [value test_gauss2__g64 42 13 15_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_encounter test_gauss2__g64 52 13 15_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [bad test_gauss2__g64 81 13 15_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [fail_invalid test_gauss2__g64 43 13 15_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [value test_gauss2__g64 46 13 15_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_gauss2__g64 56 13 15_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [bad test_gauss2__g64 85 13 15_4] [invalid ricemath_conjunction 38 13 none]
 G r c none [principal_2d test_gauss2__g32 39 13 17_4] [invalid ricemath_conjunction 38 13 none]
 G r c none [principal_2d test_gauss2__g32 39 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
 G r c none [mahalanobis_2d test_gauss2__g32 46 13 17_4] [invalid ricemath_conjunction 38 13 none]
@@ -450,59 +450,59 @@ G r c none [pc_small_radius test_gauss2__g32 51 13 17_4] [invalid ricemath_conju
 G r c none [pc_small_radius test_gauss2__g32 51 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
 G r s error [principal_resultIP test_gauss2__g32 11 9 17_4] [errorIP ricemath_conjunction 27 9 none]
 G r s error [real_resultIP test_gauss2__g32 21 9 17_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [fail_invalid test_gauss2__g32 39 13 17_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [value test_gauss2__g32 42 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_encounter test_gauss2__g32 52 13 17_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [bad test_gauss2__g32 81 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [fail_invalid test_gauss2__g32 43 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [value test_gauss2__g32 46 13 17_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_gauss2__g32 56 13 17_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [bad test_gauss2__g32 85 13 17_4] [invalid ricemath_conjunction 38 13 none]
 G r c none [split test_gauss2 22 14 none] [to_long fixture_reader 42 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [read fixture_reader 31 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [column fixture_reader 34 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [field fixture_reader 36 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [to_long fixture_reader 42 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [assert aunit__assertions 48 14 none]
-G r c none [replay_64R test_gauss2__replay_64GP5133 132 14 none] [within fixture_reader 46 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [read fixture_reader 31 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [column fixture_reader 34 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [field fixture_reader 36 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [to_long fixture_reader 42 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [assert aunit__assertions 48 14 none]
-G r c none [replay_32R test_gauss2__replay_32GP5243 134 14 none] [within fixture_reader 46 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [read fixture_reader 31 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [column fixture_reader 34 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [field fixture_reader 36 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [to_long fixture_reader 42 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_replay_64 test_gauss2 137 14 none] [within fixture_reader 46 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [read fixture_reader 31 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [column fixture_reader 34 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [field fixture_reader 36 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [to_long fixture_reader 42 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_replay_32 test_gauss2 143 14 none] [within fixture_reader 46 13 none]
-G r c none [test_principal test_gauss2 150 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [test_principal test_gauss2 150 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [test_principal test_gauss2 150 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_principal test_gauss2 150 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [test_encounter test_gauss2 170 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [test_encounter test_gauss2 170 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [test_encounter test_gauss2 170 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_encounter test_gauss2 170 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [read fixture_reader 31 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [column fixture_reader 34 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [field fixture_reader 36 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [to_long fixture_reader 42 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_64R test_gauss2__replay_64GP5347 136 14 none] [within fixture_reader 46 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [read fixture_reader 31 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [column fixture_reader 34 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [field fixture_reader 36 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [to_long fixture_reader 42 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay_32R test_gauss2__replay_32GP5457 138 14 none] [within fixture_reader 46 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [read fixture_reader 31 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [column fixture_reader 34 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [field fixture_reader 36 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [to_long fixture_reader 42 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_replay_64 test_gauss2 141 14 none] [within fixture_reader 46 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [read fixture_reader 31 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [column fixture_reader 34 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [field fixture_reader 36 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [to_long fixture_reader 42 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_replay_32 test_gauss2 147 14 none] [within fixture_reader 46 13 none]
+G r c none [test_principal test_gauss2 154 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_principal test_gauss2 154 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_principal test_gauss2 154 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_principal test_gauss2 154 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [test_encounter test_gauss2 174 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [test_encounter test_gauss2 174 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [test_encounter test_gauss2 174 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_encounter test_gauss2 174 14 none] [to_string ricemath_conjunction 20 13 none]
 X 1 ada.ads
 16K9*Ada 20e8 103|1r6 10r8
 X 8 a-convec.ads
@@ -514,22 +514,22 @@ X 24 a-string.ads
 16K13*Strings 35e16 103|1r10 10r12
 X 27 a-strunb.ads
 85K21*Unbounded 772e26 103|1w18 10r20
-91R9*Unbounded_String<10|43R9> 751e15 103|66r19
-95r4*Null_Unbounded_String{91R9} 103|66r39 112r33
-108V13*To_Unbounded_String{91R9} 103|85s32 104s32
-120V13*To_String{string} 103|113s63 122s27 124s58
-246V14*"="{boolean} 8|65i19 103|112s31
+91R9*Unbounded_String<10|43R9> 751e15 103|70r19
+95r4*Null_Unbounded_String{91R9} 103|70r39 116r33
+108V13*To_Unbounded_String{91R9} 103|89s32 108s32
+120V13*To_String{string} 103|117s63 126s27 128s58
+246V14*"="{boolean} 8|65i19 103|116s31
 X 34 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 35 aunit.ads
-34K9*AUnit 48e10 102|1r6 2r6 7r28 11r54 13r26 103|2r6 8r8 9r8 137r41 143r41
-. 150r41 170r41 193r54 196r14 199r26 200r25 201r13
-36P9*Message_String(string) 102|11r60 103|193r60
-44V13*Format{36P9} 103|196s20
+34K9*AUnit 48e10 102|1r6 2r6 7r28 11r54 13r26 103|2r6 8r8 9r8 141r41 147r41
+. 154r41 174r41 197r54 200r14 203r26 204r25 205r13
+36P9*Message_String(string) 102|11r60 103|197r60
+44V13*Format{36P9} 103|200s20
 X 36 aunit-assertions.ads
 44K15*Assertions 155e21 103|2w12 8r14
-48U14*Assert 103|112s19 114s19 122s19 129s7 158s7 159s7 162s7 165s7 175s7
-. 181s10
+48U14*Assert 103|116s19 118s19 126s19 133s7 162s7 163s7 166s7 169s7 179s7
+. 185s10
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
@@ -539,65 +539,65 @@ X 39 aunit-simple_test_cases.ads
 57U14*Set_Up
 60U14*Tear_Down
 X 40 aunit-test_cases.ads
-39K15*Test_Cases 121e21 102|1w12 7r34 103|9r14 137r47 143r47 150r47 170r47
-41H9*Test_Case<39|44R9> 119e14 102|7r45 103|137r58 143r58 150r58 170r58
+39K15*Test_Cases 121e21 102|1w12 7r34 103|9r14 141r47 147r47 154r47 174r47
+41H9*Test_Case<39|44R9> 119e14 102|7r45 103|141r58 147r58 154r58 174r58
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
 63K12*Registration 74e20 103|9r25
-65U17*Register_Routine 103|187s7 188s7 189s7 190s7
+65U17*Register_Routine 103|191s7 192s7 193s7 194s7
 91U14*Run<39|67p14>
 98U14*Run_Test<39|53p14>
 101V13*Routine_Name{35|36P9}<39|50p13>
 X 43 aunit-test_suites.ads
-41K15*Test_Suites 86e22 102|2w12 13r32 103|199r32 200r31 201r19
-43R9*Test_Suite<44|38R9> 84e14 103|201r31
-44P9*Access_Test_Suite(43R9) 102|13r44 103|199r44 200r43
-48U14*Add_Test 103|203s14
+41K15*Test_Suites 86e22 102|2w12 13r32 103|203r32 204r31 205r19
+43R9*Test_Suite<44|38R9> 84e14 103|205r31
+44P9*Access_Test_Suite(43R9) 102|13r44 103|203r44 204r43
+48U14*Add_Test 103|207s14
 X 46 fixture_reader.ads
 6K9*Fixture_Reader 49e19 103|3w6 11r8
-16i7*Line{positive} 103|113r38 119r33 123r38
-22R9*Table 25e14 103|49r22
-24r7*Rows{8|91R9[20]} 103|59r20
-31V13*Read{22R9} 103|49s31
-34V13*Column{natural} 103|50s34 51s35 52s36 53s35 54s33 55s34 56s33
-36V13*Field{string} 103|61s37 62s38 71s23 111s30 116s39 117s34 118s34 122s45
-. 124s29
-39V13*Is_Absent{boolean} 103|111s19
-42V13*To_Long{long_float} 103|31s29 116s30 117s25 118s25
-46V13*Within{boolean} 103|115s22
+16i7*Line{positive} 103|117r38 123r33 127r38
+22R9*Table 25e14 103|53r22
+24r7*Rows{8|91R9[20]} 103|63r20
+31V13*Read{22R9} 103|53s31
+34V13*Column{natural} 103|54s34 55s35 56s36 57s35 58s33 59s34 60s33
+36V13*Field{string} 103|65s37 66s38 75s23 115s30 120s39 121s34 122s34 126s45
+. 128s29
+39V13*Is_Absent{boolean} 103|115s19
+42V13*To_Long{long_float} 103|33s29 120s30 121s25 122s25
+46V13*Within{boolean} 103|119s22
 X 51 ricemath_conjunction.ads
-3K9*Ricemath_Conjunction 89e25 103|4r6 12r8 14r24 15r23 16r24 17r23 42r30
-. 43r29
-20V13*To_String{string} 103|87s52 106s52 164s19 166s28 176s28 181s36
-22n29*Invalid_Input{22E9} 103|86r45 105r45 163r41
-27e16*Kind{24E12} 103|86r38 105r38 163r34
-31r13*Name{12R9} 103|87r69 106r69 164r36 166r45 176r45 181r53
-55k12*Types 87e13 103|14r45 16r45 42r51
-75R12 Encounter 103|93r38[42] 172r16[14]
-76*10 XM{103|41F12} 103|94m25[42]
-76*14 ZM{103|41F12} 103|94m45[42]
-76*18 SXX{103|41F12} 103|95m25[42]
-76*23 SXZ{103|41F12} 103|95m46[42] 177m9[14]
-76*28 SZZ{103|41F12} 103|96m25[42]
+3K9*Ricemath_Conjunction 89e25 103|4r6 12r8 14r24 15r23 16r24 17r23 44r30
+. 45r29
+20V13*To_String{string} 103|91s52 110s52 168s19 170s28 180s28 185s36
+22n29*Invalid_Input{22E9} 103|90r45 109r45 167r41
+27e16*Kind{24E12} 103|90r38 109r38 167r34
+31r13*Name{12R9} 103|91r69 110r69 168r36 170r45 180r45 185r53
+55k12*Types 87e13 103|14r45 16r45 44r51
+75R12 Encounter 103|97r38[44] 176r16[14]
+76*10 XM{103|43F12} 103|98m25[44]
+76*14 ZM{103|43F12} 103|98m45[44]
+76*18 SXX{103|43F12} 103|99m25[44]
+76*23 SXZ{103|43F12} 103|99m46[44] 181m9[14]
+76*28 SZZ{103|43F12} 103|100m25[44]
 79R12 Principal2
-80*10 Var_Major{103|41F12} 103|81r64[42] 160r32[16]
-80*21 Var_Minor{103|41F12} 103|82r67[42] 160r65[16]
-80*32 Angle{103|41F12} 103|83r43[42] 158r37[14] 161r27[16]
+80*10 Var_Major{103|43F12} 103|85r64[44] 164r32[16]
+80*21 Var_Minor{103|43F12} 103|86r67[44] 164r65[16]
+80*32 Angle{103|43F12} 103|87r43[44] 162r37[14] 165r27[16]
 X 55 ricemath_conjunction-gauss2.ads
-6k30*Gauss2 53e32 103|4w27 15r44 17r44 43r50
-11R9 Principal_Result 103|74r37[43] 153r24[15] 154r24[17] 155r24[15] 156r24[15]
-11b27 Ok{boolean} 103|78r27[43] 158r17[15] 160r12[17] 163r16[15] 166r16[15]
-14r13 Value{51|79R12[103|42]} 103|81r58[43] 82r61[43] 83r37[43] 158r31[15]
-. 160r26[17] 160r59[17] 161r21[17]
-17r13 Err{51|27R9} 103|86r34[43] 87r65[43] 163r30[15] 164r32[15] 166r41[15]
-21R9 Real_Result 103|97r37[43] 173r24[15] 179r27[15]
-21b22 Ok{boolean} 103|101r27[43] 176r16[15] 181r24[15]
-24*13 Value{103|41F12} 103|102r46[43]
-27r13 Err{51|27R9} 103|105r34[43] 106r65[43] 176r41[15] 181r49[15]
-39V13 Principal_2D{11R9[103|43]} 103|75s26[43] 153s48[15] 154s48[17] 155s48[15]
-. 156s48[15]
-46V13 Mahalanobis_2D{21R9[103|43]} 103|98s57[43] 173s43[15]
-51V13 Pc_Small_Radius{21R9[103|43]} 103|99s32[43] 179s46[15]
+6k30*Gauss2 53e32 103|4w27 15r44 17r44 45r50
+11R9 Principal_Result 103|78r37[45] 157r24[15] 158r24[17] 159r24[15] 160r24[15]
+11b27 Ok{boolean} 103|82r27[45] 162r17[15] 164r12[17] 167r16[15] 170r16[15]
+14r13 Value{51|79R12[103|44]} 103|85r58[45] 86r61[45] 87r37[45] 162r31[15]
+. 164r26[17] 164r59[17] 165r21[17]
+17r13 Err{51|27R9} 103|90r34[45] 91r65[45] 167r30[15] 168r32[15] 170r41[15]
+21R9 Real_Result 103|101r37[45] 177r24[15] 183r27[15]
+21b22 Ok{boolean} 103|105r27[45] 180r16[15] 185r24[15]
+24*13 Value{103|43F12} 103|106r46[45]
+27r13 Err{51|27R9} 103|109r34[45] 110r65[45] 180r41[15] 185r49[15]
+39V13 Principal_2D{11R9[103|45]} 103|79s26[45] 157s48[15] 158s48[17] 159s48[15]
+. 160s48[15]
+46V13 Mahalanobis_2D{21R9[103|45]} 103|102s57[45] 177s43[15]
+51V13 Pc_Small_Radius{21R9[103|45]} 103|103s32[45] 183s46[15]
 X 57 system.ads
 67M9*Address
 X 78 s-memory.ads
@@ -607,71 +607,71 @@ X 78 s-memory.ads
 X 88 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
 X 102 test_gauss2.ads
-5K9*Test_Gauss2 15l5 15e16 103|6b14 207l5 207t16
+5K9*Test_Gauss2 15l5 15e16 103|6b14 211l5 211t16
 7R9*Gauss2_Case<40|41R9> 36|101p14 104p14 107p13 113p13 39|57p14 60p14 40|57p14
-. 60p14 91P14 98P14 101P13 102|7e71 9P25 9r52 11P24 11r34 103|185r52 193r34
-. 203r28
-9U25*Register_Tests<40|54p14> 9=41 103|185b25 191l8 191t22
-9r41 T{7R9} 103|185b41 187m25 188m25 189m25 190m25
-11V24*Name{35|36P9}<39|47p13> 11>30 103|193b24 197l8 197t12
-11r30 T{7R9} 103|193b30 194r28
-13V13*Suite{43|44P9} 103|199b13 205l8 205t13
+. 60p14 91P14 98P14 101P13 102|7e71 9P25 9r52 11P24 11r34 103|189r52 197r34
+. 207r28
+9U25*Register_Tests<40|54p14> 9=41 103|189b25 195l8 195t22
+9r41 T{7R9} 103|189b41 191m25 192m25 193m25 194m25
+11V24*Name{35|36P9}<39|47p13> 11>30 103|197b24 201l8 201t12
+11r30 T{7R9} 103|197b30 198r28
+13V13*Suite{43|44P9} 103|203b13 209l8 209t13
 X 103 test_gauss2.adb
-14K12 Ty64[51|55] 15r64 133r19 172r11
-15K12 G64[55|6] 133r25 153r20 153r44 155r20 155r44 156r20 156r44 173r20 173r39
-. 179r23 179r42
-16K12 Ty32[51|55] 17r59 135r14
-17K12 G32[55|6] 135r20 154r20 154r44
-20A9 Numbers(long_float)<integer> 22r44 63r17
-22U14 Split 22b14 22>21 22<36 22<53 36l8 36t13 71s16
-22a21 Text{string} 23r27 27r16 27r30 28r17 28r35 31r38
-22a36 N{20A9} 25m7 31m16
-22i53 Count{natural} 26m7 30m16 30r25 31r19
-23i7 First{positive} 29r20 31r44 33m13
-27i11 I{integer} 28r13 28r41 29r16 31r53 33r22
-41F12 Real 42r58 43r58 76r27 76r41 76r55 94r31 94r51 95r32 95r53 96r32 99r52
-42K20 Ty[51|55] 43r64 93r35
-43K20 G[55|6] 74r35 75r24 97r35 98r55 99r30
-44f7 Eps{long_float} 117r51
-45a7 Path{string} 49r37
-46u14 Replay 48b14 130l8 130t14 132r31 134r31
-49r7 Tab{46|22R9} 50r42 51r43 52r44 53r43 54r41 55r42 56r41 59r16
-50i7 C_Fn{natural} 61r47
-51i7 C_Var{natural} 62r48
-52i7 C_Args{natural} 71r33
-53i7 C_Err{natural} 111r40 122r55 124r39
-54i7 C_O{natural} 116r49
-55i7 C_Sc{natural} 118r44
-56i7 C_K{natural} 117r44
-57i7 Seen{natural} 70m16 70r24 129r15
-59r11 R{46|15R9} 61r44 62r45 71r30 111r37 113r36 116r46 117r41 118r41 119r31
-. 122r52 123r36 124r36
-61a13 Fn{string} 68r16 72r19 98r28 119r52
-62a13 Var{string} 81r33 82r36 119r63
-63a13 A{20A9} 71m42 76r33 76r47 76r61 94r37 94r57 95r38 95r59 96r38 99r58
-64i13 Count{natural} 71m45
-65f13 Got{long_float} 79m25 102m25 116r25 120r33
-66r13 Err{27|91R9} 85m25 104m25 112r27 113r74 122r38 124r69
-74r22 P{55|11R9[43]} 78r25 81r56 82r59 83r35 86r32 87r63
-93r22 E{51|75R12[42]} 98r73 99r49
-97r22 P{55|21R9[43]} 101r25 102r44 105r32 106r63
-132U14 Replay_64[46] 48b14 140s7
-134U14 Replay_32[46] 48b14 146s7
-137U14 Test_Replay_64 137b14 137=30 141l8 141t22 187r28
-137c30 T<40|41R9> 138r28
-143U14 Test_Replay_32 143b14 143=30 147l8 147t22 188r28
-143c30 T<40|41R9> 144r28
-150U14 Test_Principal 150b14 150=30 167l8 167t22 189r28
-150c30 T<40|41R9> 151r28
-152f7 Half_Pi{long_float} 158r45
-153r7 P{55|11R9[15]} 158r15 158r29
-154r7 Z{55|11R9[17]} 160r10 160r24 160r57 161r19
-155r7 Q{55|11R9[15]} 163r14 163r28 164r30
-156r7 N{55|11R9[15]} 166r14 166r39
-170U14 Test_Encounter 170b14 170=30 183l8 183t22 190r28
-170c30 T<40|41R9> 171r28
-172r7 E{51|75R12[14]} 173r59 177m7 179r63
-173r7 M{55|21R9[15]} 176r14 176r39
-179r10 R{55|21R9[15]} 181r22 181r47
-200p7 Result{43|44P9} 203r7 204r14
+14K12 Ty64[51|55] 15r64 137r19 176r11
+15K12 G64[55|6] 137r25 157r20 157r44 159r20 159r44 160r20 160r44 177r20 177r39
+. 183r23 183r42
+16K12 Ty32[51|55] 17r59 139r14
+17K12 G32[55|6] 139r20 158r20 158r44
+20A9 Numbers(long_float)<integer> 22r44 67r17
+22U14 Split 22b14 22>21 22<36 22<53 38l8 38t13 75s16
+22a21 Text{string} 25r27 29r16 29r30 30r17 30r35 33r38
+22a36 N{20A9} 27m7 33m16
+22i53 Count{natural} 28m7 32m16 32r25 33r19
+25i7 First{positive} 31r20 33r44 35m13
+29i11 I{integer} 30r13 30r41 31r16 33r53 35r22
+43F12 Real 44r58 45r58 80r27 80r41 80r55 98r31 98r51 99r32 99r53 100r32 103r52
+44K20 Ty[51|55] 45r64 97r35
+45K20 G[55|6] 78r35 79r24 101r35 102r55 103r30
+46f7 Eps{long_float} 121r51
+47a7 Path{string} 53r37
+48u14 Replay 50b14 134l8 134t14 136r31 138r31
+53r7 Tab{46|22R9} 54r42 55r43 56r44 57r43 58r41 59r42 60r41 63r16
+54i7 C_Fn{natural} 65r47
+55i7 C_Var{natural} 66r48
+56i7 C_Args{natural} 75r33
+57i7 C_Err{natural} 115r40 126r55 128r39
+58i7 C_O{natural} 120r49
+59i7 C_Sc{natural} 122r44
+60i7 C_K{natural} 121r44
+61i7 Seen{natural} 74m16 74r24 133r15
+63r11 R{46|15R9} 65r44 66r45 75r30 115r37 117r36 120r46 121r41 122r41 123r31
+. 126r52 127r36 128r36
+65a13 Fn{string} 72r16 76r19 102r28 123r52
+66a13 Var{string} 85r33 86r36 123r63
+67a13 A{20A9} 75m42 80r33 80r47 80r61 98r37 98r57 99r38 99r59 100r38 103r58
+68i13 Count{natural} 75m45
+69f13 Got{long_float} 83m25 106m25 120r25 124r33
+70r13 Err{27|91R9} 89m25 108m25 116r27 117r74 126r38 128r69
+78r22 P{55|11R9[45]} 82r25 85r56 86r59 87r35 90r32 91r63
+97r22 E{51|75R12[44]} 102r73 103r49
+101r22 P{55|21R9[45]} 105r25 106r44 109r32 110r63
+136U14 Replay_64[48] 50b14 144s7
+138U14 Replay_32[48] 50b14 150s7
+141U14 Test_Replay_64 141b14 141=30 145l8 145t22 191r28
+141c30 T<40|41R9> 142r28
+147U14 Test_Replay_32 147b14 147=30 151l8 151t22 192r28
+147c30 T<40|41R9> 148r28
+154U14 Test_Principal 154b14 154=30 171l8 171t22 193r28
+154c30 T<40|41R9> 155r28
+156f7 Half_Pi{long_float} 162r45
+157r7 P{55|11R9[15]} 162r15 162r29
+158r7 Z{55|11R9[17]} 164r10 164r24 164r57 165r19
+159r7 Q{55|11R9[15]} 167r14 167r28 168r30
+160r7 N{55|11R9[15]} 170r14 170r39
+174U14 Test_Encounter 174b14 174=30 187l8 187t22 194r28
+174c30 T<40|41R9> 175r28
+176r7 E{51|75R12[14]} 177r59 181m7 183r63
+177r7 M{55|21R9[15]} 180r14 180r39
+183r10 R{55|21R9[15]} 185r22 185r47
+204p7 Result{43|44P9} 207r7 208r14
 
