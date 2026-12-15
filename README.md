@@ -151,7 +151,10 @@ The list below is the index. Each name links to its section.
 **Call:**
 
 ```rust
-pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach<T>, Error>
+pub fn closest_approach<T: Float>(
+    s1: State<T>,
+    s2: State<T>,
+) -> Result<Approach<T>, Error>
 ```
 
 **Inputs:**
@@ -218,7 +221,10 @@ t = 0.200 s, miss = 223.607 m, speed = 15000.0 m/s
 **Call:**
 
 ```rust
-pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error>
+pub fn encounter_frame<T: Float>(
+    s1: State<T>,
+    s2: State<T>,
+) -> Result<Frame<T>, Error>
 ```
 
 **Inputs:**
@@ -366,7 +372,11 @@ covariance: sxx = 5000.0, sxz = 0.0, szz = 5000.0 m^2
 **Call:**
 
 ```rust
-pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, Error>
+pub fn principal_2d<T: Float>(
+    sxx: T,
+    sxy: T,
+    syy: T,
+) -> Result<Principal2<T>, Error>
 ```
 
 **Inputs:**
@@ -469,7 +479,10 @@ distance = 1.6421 standard deviations
 **Call:**
 
 ```rust
-pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+pub fn pc_small_radius<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -618,7 +631,10 @@ Pc = 1.7372e-3
 **Call:**
 
 ```rust
-pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+pub fn pc_equal_area_square<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -667,7 +683,10 @@ Pc = 1.7345e-3
 **Call:**
 
 ```rust
-pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+pub fn pc_max_small_radius<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<PcMax<T>, Error>
 ```
 
 **Inputs:**
@@ -805,7 +824,12 @@ P(-1 <= Z <= 2) = 0.818595
 **Call:**
 
 ```rust
-pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error>
+pub fn apsis_gap<T: Float>(
+    a1: T,
+    e1: T,
+    a2: T,
+    e2: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -849,7 +873,11 @@ gap = 319000.0 m
 **Call:**
 
 ```rust
-pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
+pub fn encounter_duration<T: Float>(
+    miss: T,
+    speed: T,
+    d: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
