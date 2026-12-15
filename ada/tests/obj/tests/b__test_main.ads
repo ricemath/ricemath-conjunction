@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#e4b881f4#;
+   u00001 : constant Version_32 := 16#d3fbc50c#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -598,6 +598,18 @@ package ada_main is
    pragma Export (C, u00278, "test_gauss2B");
    u00279 : constant Version_32 := 16#ed6af025#;
    pragma Export (C, u00279, "test_gauss2S");
+   u00280 : constant Version_32 := 16#99863e10#;
+   pragma Export (C, u00280, "test_normal_fosterB");
+   u00281 : constant Version_32 := 16#03b44702#;
+   pragma Export (C, u00281, "test_normal_fosterS");
+   u00282 : constant Version_32 := 16#645d6550#;
+   pragma Export (C, u00282, "ricemath_conjunction__fosterB");
+   u00283 : constant Version_32 := 16#bddd4128#;
+   pragma Export (C, u00283, "ricemath_conjunction__fosterS");
+   u00284 : constant Version_32 := 16#e122777e#;
+   pragma Export (C, u00284, "ricemath_conjunction__normalB");
+   u00285 : constant Version_32 := 16#6a9e530f#;
+   pragma Export (C, u00285, "ricemath_conjunction__normalS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -862,12 +874,16 @@ package ada_main is
    --  ricemath_conjunction.float_ops%b
    --  ricemath_conjunction.gauss2%s
    --  ricemath_conjunction.gauss2%b
+   --  ricemath_conjunction.normal%s
+   --  ricemath_conjunction.normal%b
    --  ricemath_conjunction.support%s
    --  ricemath_conjunction.support%b
    --  ricemath_conjunction.alfano%s
    --  ricemath_conjunction.alfano%b
    --  ricemath_conjunction.chan%s
    --  ricemath_conjunction.chan%b
+   --  ricemath_conjunction.foster%s
+   --  ricemath_conjunction.foster%b
    --  test_alfano_chan%s
    --  test_alfano_chan%b
    --  test_errors%s
@@ -878,6 +894,8 @@ package ada_main is
    --  test_float_ops%b
    --  test_gauss2%s
    --  test_gauss2%b
+   --  test_normal_foster%s
+   --  test_normal_foster%b
    --  test_main%b
    --  END ELABORATION ORDER
 
