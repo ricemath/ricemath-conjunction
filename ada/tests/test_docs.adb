@@ -159,21 +159,23 @@ package body Test_Docs is
       pragma Unreferenced (T);
       Toml : constant Lines := Read ("ada/alire.toml");
       Desc : constant String := "description = ";
+      procedure Need (Key : String) is
+         Found : Boolean := False;
+      begin
+         for Line of Toml loop
+            Found := Found or else Starts (Line, Key);
+         end loop;
+         Assert (Found, "ada/alire.toml has no field " & Key);
+      end Need;
    begin
-      for Key of
-        [Desc, "long-description = ", "website = ", "authors = ",
-         "maintainers = ", "maintainers-logins = ", "licenses = ",
-         "tags = "]
-      loop
-         declare
-            Found : Boolean := False;
-         begin
-            for Line of Toml loop
-               Found := Found or else Starts (Line, Key);
-            end loop;
-            Assert (Found, "ada/alire.toml has no field " & Key);
-         end;
-      end loop;
+      Need (Desc);
+      Need ("long-description = ");
+      Need ("website = ");
+      Need ("authors = ");
+      Need ("maintainers = ");
+      Need ("maintainers-logins = ");
+      Need ("licenses = ");
+      Need ("tags = ");
       Assert (Has_Line (Toml, "authors = [""Kevin J. Rice""]"), "authors");
       Assert
         (Has_Line
