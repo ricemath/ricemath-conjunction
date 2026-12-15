@@ -6,6 +6,8 @@ package body Ricemath_Conjunction.Alfano
   with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
 
+   pragma Suppress (Validity_Check);  --  IEEE infinity and NaN are values here
+
    package Ops is new Ricemath_Conjunction.Float_Ops (Real);
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
