@@ -26,7 +26,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U fixture_reader%b	fixture_reader.adb	c8ae1d31 NE OO PK
+U fixture_reader%b	fixture_reader.adb	0add480d NE OO PK
 W ada%s			ada.ads			ada.ali
 W ada.characters%s	a-charac.ads		a-charac.ali
 W ada.characters.latin_1%s  a-chlat1.ads	a-chlat1.ali
@@ -103,8 +103,8 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215002322 8090281d fixture_reader%s
-D fixture_reader.adb	20261215002322 1382882f fixture_reader%b
+D fixture_reader.ads	20261215011929 8090281d fixture_reader%s
+D fixture_reader.adb	20261215011929 d1f1dd13 fixture_reader%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
@@ -444,7 +444,7 @@ G c Z b b [image fixture_reader 27 13 none]
 G c Z b b [add_line fixture_reader 30 14 none]
 X 1 ada.ads
 16K9*Ada 20e8 27|1r6 2r6 8r8 12r33 20r31 28|1r6 2r6 3r6 4r6 9r13 11r32 28r8
-. 28r51 61r50 71r24 87r14 90r7 90r31 91r17 92r24 93r24 95r7 116r32
+. 28r51 61r50 71r24 87r14 90r7 90r31 91r17 92r24 93r24 95r7 118r32
 X 3 a-charac.ads
 16K13*Characters 18e19 28|1r10 11r36 61r54 71r28 93r28
 X 4 a-chlat1.ads
@@ -489,10 +489,10 @@ X 24 a-textio.ads
 341V13*End_Of_File{boolean} 28|91s29
 549V13*Get_Line{string} 28|92s36
 X 25 a-unccon.ads
-20v14*Unchecked_Conversion 28|4w10 116r36
+20v14*Unchecked_Conversion 28|4w10 118r36
 X 27 fixture_reader.ads
-6K9*Fixture_Reader 49l5 49e19 28|7b14 145l5 145t19
-10X4*Fixture_Error 28|35r19 40r16 81r16 131r16
+6K9*Fixture_Reader 49l5 49e19 28|7b14 147l5 147t19
+10X4*Fixture_Error 28|35r19 40r16 81r16 133r16
 12K12*Field_Vectors[9|74] 17r16 23r17 28|13r42 14r16 31r25
 15R9*Row 18e14 20r65 36r24 28|46r29 109r24
 16i7*Line{positive} 28|46m37
@@ -513,14 +513,14 @@ X 27 fixture_reader.ads
 36i29 Index{positive} 28|110r29
 39V13*Is_Absent{boolean} 39>24 28|112b13
 39a24 Text{string} 28|113r8 113r27
-42V13*To_Long{long_float} 42>22 28|115b13 132l8 132t15
-42a22 Text{string} 28|115b22 121r10 121r31 123r13 123r34 125r13 128r32 131r51
-46V13*Within{boolean} 47>7 47>12 47>18 47>21 47>26 28|134b13 143l8 143t14
-47f7 Got{long_float} 28|135b7 137r10 139r13 139r20 142r19
-47f12 Want{long_float} 28|135b12 137r16 139r33 139r41 142r25
-47f18 K{long_float} 28|135b18 142r34
-47f21 Eps{long_float} 28|135b21 142r38
-47f26 Scale{long_float} 28|135b26 142r44
+42V13*To_Long{long_float} 42>22 28|115b13 134l8 134t15
+42a22 Text{string} 28|115b22 123r10 123r31 125r13 125r34 127r13 130r32 133r51
+46V13*Within{boolean} 47>7 47>12 47>18 47>21 47>26 28|136b13 145l8 145t14
+47f7 Got{long_float} 28|137b7 139r10 141r13 141r20 144r19
+47f12 Want{long_float} 28|137b12 139r16 141r33 141r41 144r25
+47f18 K{long_float} 28|137b18 144r34
+47f21 Eps{long_float} 28|137b21 144r38
+47f26 Scale{long_float} 28|137b26 144r44
 X 28 fixture_reader.adb
 11e4 Tab{character} 18r24
 13V13 Split{9|91R9[27|12]} 13b13 13>20 25l8 25t13 31s49
@@ -546,11 +546,11 @@ X 28 fixture_reader.adb
 87p7 File{24|67P9} 90m25 90r25 91r42 92r46 95m26 95r26
 88r7 Text{21|91R9} 92m18 92r18 93m18 93r18 96r32
 101i11 I{integer} 102r35 103r20
-116V16 To_Float[25|20]{long_float} 119s36
-119f7 Inf{long_float} 122r17 122r23 124r17 126r18
+118V16 To_Float[25|20]{long_float} 121s36
+121f7 Inf{long_float} 124r17 124r23 126r17 128r18
 X 29 interfac.ads
-38K9*Interfaces 28|5w6 117r10 29|233e15
-84M9*Unsigned_64 28|117r21
+38K9*Interfaces 28|5w6 119r10 29|233e15
+84M9*Unsigned_64 28|119r21
 X 32 system.ads
 67M9*Address
 X 46 s-memory.ads

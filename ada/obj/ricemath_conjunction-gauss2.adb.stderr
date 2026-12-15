@@ -1,0 +1,2 @@
+ricemath_conjunction-gauss2.ads:1:80: (style) this line is too long [-gnatyM]
+ricemath_conjunction-gauss2.ads:2:01: (style) multiple blank lines [-gnatyu]

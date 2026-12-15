@@ -28,7 +28,7 @@ is
       Q     : Real;
    begin
       if not Is_Finite (A) or else not Is_Finite (B) then
-         return Real'Last * Real'Last;
+         return A + B;
       elsif Big = 0.0 then
          return 0.0;
       end if;

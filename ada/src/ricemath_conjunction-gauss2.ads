@@ -1,10 +1,8 @@
---  The two-dimensional Gaussian of the encounter plane (port of src/gauss2.rs).
-
-with Ricemath_Conjunction.Types;
+--  The 2-D Gaussian of the encounter plane (port of src/gauss2.rs).
 
 generic
    type Real is digits <>;
-   with package Ty is new Ricemath_Conjunction.Types (Real);
+   with package Ty is new Types (Real);
 package Ricemath_Conjunction.Gauss2 with
     SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
