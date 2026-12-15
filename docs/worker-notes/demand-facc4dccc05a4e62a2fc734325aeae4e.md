@@ -15,3 +15,5 @@ All 23 AUnit tests pass after final replay refinements. Source changes remain in
 AUnit suite completes in 0.21 seconds. All 383 reference rows pass across f64/f32; normal and Foster properties pass. Gate is checking cross-platform builds.
 Checked overflow paths: local IEEE validity suppression lets normal and Foster convert nonfinite intermediates to error values. Added a large-centre regression.
 The extreme-centre test exposed Ada Exp rejecting negative infinity. Mapped that exact limit to zero before calling Exp, while keeping the final Rust-style nonfinite error.
+The large-centre regression now returns No_Value, and all 22 AUnit cases pass. Gate has passed no_std and C checks and is running the Go checks.
+Gate stopped at the existing Go lint step. Ada and prior gate checks pass; reproducing the lint failure directly to identify the blocker.
