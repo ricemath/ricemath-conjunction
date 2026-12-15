@@ -17,10 +17,6 @@ package body Test_Normal_Foster is
    package G64 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty64);
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
-   package Ty32 is new Ricemath_Conjunction.Types (Float);
-   package G32 is new Ricemath_Conjunction.Gauss2 (Float, Ty32);
-   package N32 is new Ricemath_Conjunction.Normal (Float);
-   package F32 is new Ricemath_Conjunction.Foster (Float, Ty32, G32, N32);
    type Numbers is array (1 .. 6) of Long_Float;
    procedure Split (Text : String; N : out Numbers) is
       pragma Suppress (Validity_Check);
@@ -43,16 +39,13 @@ package body Test_Normal_Foster is
       elsif E.Kind = No_Value then "NoValue" else "NoConvergence");
    generic
       type Real is digits <>;
-      with package Ty is new Ricemath_Conjunction.Types (Real);
-      with package G is new Ricemath_Conjunction.Gauss2 (Real, Ty);
-      with package Nrm is new Ricemath_Conjunction.Normal (Real);
-      with package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
       Eps : Long_Float;
-      Path : String;
-   package Harness is
-      procedure Run;
-   end Harness;
-   package body Harness is
+   procedure Replay (Path : String);
+   procedure Replay (Path : String) is
+      package Ty is new Ricemath_Conjunction.Types (Real);
+      package G is new Ricemath_Conjunction.Gauss2 (Real, Ty);
+      package Nrm is new Ricemath_Conjunction.Normal (Real);
+      package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
       function Evaluate (Fn : String; N : Numbers) return Nrm.Real_Result is
          pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
       begin
@@ -95,8 +88,7 @@ package body Test_Normal_Foster is
             end;
          end if;
       end Check_Property;
-      procedure Run is
-         pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
+      pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
          Tab : constant Table := Read (Path);
          Seen, Errors : Natural := 0;
          Got : Long_Float;
@@ -147,23 +139,16 @@ package body Test_Normal_Foster is
             Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
                     and then Errors = 15, "quantile rows");
          end if;
-      end Run;
-   end Harness;
-   package Replay_64 is new Harness
-     (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/fixtures/values.tsv");
-   package Replay_32 is new Harness
-     (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/fixtures/values_f32.tsv");
-   package Quantile_64 is new Harness
-     (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/data/quantile.tsv");
-   package Quantile_32 is new Harness
-     (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/data/quantile_f32.tsv");
+   end Replay;
+   procedure Replay_64 is new Replay (Long_Float, 2.0 ** (-52));
+   procedure Replay_32 is new Replay (Float, 2.0 ** (-23));
    procedure Test_Replays (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_64.Run;
-      Quantile_64.Run;
-      Replay_32.Run;
-      Quantile_32.Run;
+      Replay_64 ("tests/fixtures/values.tsv");
+      Replay_64 ("tests/data/quantile.tsv");
+      Replay_32 ("tests/fixtures/values_f32.tsv");
+      Replay_32 ("tests/data/quantile_f32.tsv");
    end Test_Replays;
    procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Suppress (Validity_Check);  --  test infinite interval bounds

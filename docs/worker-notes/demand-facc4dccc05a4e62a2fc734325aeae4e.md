@@ -4,3 +4,4 @@ I will preserve fixture coverage, error behavior, and the numerical operation or
 I will run the focused Ada tests and the declared project gate.
 The prior port has 800 added lines, including its replay and property tests; the baseline Ada suite passes. I am consolidating repeated error and replay paths before measuring the reduction.
 I combined erf and erfc range reduction without changing their small-argument or tail evaluation. The remaining reduction needs shared result handling and a smaller replay harness.
+The baseline AUnit run passed all 22 tests. I removed the generic replay package and repeated precision-specific setup; one generic procedure now handles both fixture files per precision. The full gate is running.
