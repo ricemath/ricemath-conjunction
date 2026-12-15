@@ -1,50 +1,73 @@
 --  Linear encounter and epoch RTN geometry. Positions use L, velocities L/t.
+
 generic
    type Real is digits <>;
    with package Ty is new Types (Real);
 package Ricemath_Conjunction.Approach with
-  SPARK_Mode => Off  --  Floating point arithmetic is outside the proof model.
+    SPARK_Mode =>
+      Off  --  Floating point arithmetic is outside the proof model.
 is
    type Real_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Real;
-         when False => Err : Error;
+         when True =>
+            Value : Real;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type Vector_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.Vector3;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.Vector3;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type State_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.State;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.State;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type Cov_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.Cov3;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.Cov3;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type Approach_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.Approach;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.Approach;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type Frame_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.Frame;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.Frame;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    type Encounter_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Ty.Encounter;
-         when False => Err : Error;
+         when True =>
+            Value : Ty.Encounter;
+
+         when False =>
+            Err : Error;
       end case;
    end record;
    --  t = -dot(dr, dv/|dv|)/|dv|; miss = |dr cross (dv/|dv|)|.
