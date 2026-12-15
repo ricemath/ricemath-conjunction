@@ -124,22 +124,22 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_reader.ads	20261215055529 8090281d fixture_reader%s
-D fixture_replay.ads	20261215055529 564ead0b fixture_replay%s
+D fixture_reader.ads	20261215064302 8090281d fixture_reader%s
+D fixture_replay.ads	20261215064302 564ead0b fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_conjunction.ads  20261215055529 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction.adb  20261215055529 7c8b7dd7 ricemath_conjunction%b
-D ricemath_conjunction-approach.ads  20261215060052 aa1c25be ricemath_conjunction.approach%s
-D ricemath_conjunction-approach.adb  20261215060024 b798195b ricemath_conjunction.approach%b
-D ricemath_conjunction-encounter.ads  20261215060024 cad25d66 ricemath_conjunction.encounter%s
-D ricemath_conjunction-encounter.adb  20261215060024 ef32c159 ricemath_conjunction.encounter%b
-D ricemath_conjunction-float_ops.ads  20261215055529 22657377 ricemath_conjunction.float_ops%s
-D ricemath_conjunction-float_ops.adb  20261215055529 933f42df ricemath_conjunction.float_ops%b
-D ricemath_conjunction-support.ads  20261215055529 0e116a30 ricemath_conjunction.support%s
-D ricemath_conjunction-support.adb  20261215055529 736587a7 ricemath_conjunction.support%b
+D ricemath_conjunction.ads  20261215064302 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction.adb  20261215064302 7c8b7dd7 ricemath_conjunction%b
+D ricemath_conjunction-approach.ads  20261215064302 aa1c25be ricemath_conjunction.approach%s
+D ricemath_conjunction-approach.adb  20261215064302 b798195b ricemath_conjunction.approach%b
+D ricemath_conjunction-encounter.ads  20261215064302 cad25d66 ricemath_conjunction.encounter%s
+D ricemath_conjunction-encounter.adb  20261215064302 ef32c159 ricemath_conjunction.encounter%b
+D ricemath_conjunction-float_ops.ads  20261215064302 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215064302 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-support.ads  20261215064302 0e116a30 ricemath_conjunction.support%s
+D ricemath_conjunction-support.adb  20261215064302 736587a7 ricemath_conjunction.support%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -178,8 +178,8 @@ D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
 D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
-D test_approach_encounter.ads  20261215055714 52e7cdd7 test_approach_encounter%s
-D test_approach_encounter.adb  20261215060211 d86abc3d test_approach_encounter%b
+D test_approach_encounter.ads  20261215064303 52e7cdd7 test_approach_encounter%s
+D test_approach_encounter.adb  20261215064303 d86abc3d test_approach_encounter%b
 G a e
 G c b b b [b test_approach_encounter 7 1 none]
 G c Z s b [register_tests test_approach_encounter 6 25 none]
