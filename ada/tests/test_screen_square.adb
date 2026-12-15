@@ -51,6 +51,7 @@ package body Test_Screen_Square is
       procedure Ellipsoids (Path : String);
       procedure Properties;
       function Square_Value (A : Numbers) return Long_Float;
+      function Sphere_Value (Radius, Fraction : Long_Float) return Long_Float;
    end For_Real;
    package body For_Real is
       pragma Suppress (Validity_Check); -- IEEE nonfinite fixture inputs
@@ -180,6 +181,15 @@ package body Test_Screen_Square is
          Assert (P.Ok, "cross-width input");
          return Long_Float (P.Value);
       end Square_Value;
+      function Sphere_Value (Radius, Fraction : Long_Float) return Long_Float is
+         R : constant Real := Real (Radius);
+         F : constant Real := Real (Fraction);
+         P : constant Nrm.Real_Result := S.Ellipsoid_Duration
+           ([-3.0 * R, R * F, 0.0], [2.0, 0.0, 0.0], [R, R, R]);
+      begin
+         Assert (P.Ok, "sphere cross-width input");
+         return Long_Float (P.Value);
+      end Sphere_Value;
       procedure Sphere_Properties is
          Rs : constant array (1 .. 3) of Real := (1.0, 4.0, 10000.0);
          Fractions : constant array (1 .. 5) of Real := (0.0, 0.25, 0.75, 1.0, 1.5);
@@ -302,6 +312,8 @@ package body Test_Screen_Square is
          [8.0, 0.0, 1.0, 0.0, 1.0, 0.5, others => 0.0],
          [30.0, 0.0, 1.0, 0.0, 1.0, 0.01, others => 0.0]);
       P64, P32 : Long_Float;
+      Rs : constant array (1 .. 3) of Long_Float := (1.0, 4.0, 10000.0);
+      Fs : constant array (1 .. 5) of Long_Float := (0.0, 0.25, 0.75, 1.0, 1.5);
    begin
       for A of Cases loop
          P64 := F64.Square_Value (A);
@@ -309,6 +321,14 @@ package body Test_Screen_Square is
          if P64 > 1.0e-20 then
             Assert (abs (P32 - P64) <= 1.0e-3 * P64, "width agreement");
          end if;
+      end loop;
+      for R of Rs loop
+         for F of Fs loop
+            P64 := F64.Sphere_Value (R, F);
+            P32 := F32.Sphere_Value (R, F);
+            Assert (abs (P32 - P64) <= 32.0 * Long_Float (Float'Model_Epsilon) * R,
+                    "ellipsoid width agreement");
+         end loop;
       end loop;
    end Width_Agreement;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
