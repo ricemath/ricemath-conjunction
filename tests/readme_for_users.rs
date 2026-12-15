@@ -19,37 +19,86 @@ fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-conjunction"));
 }
 
-// Given README.md, when the second block is read, then it is a plain description and not a heading.
+// Given README.md, when the start is read, then the Languages line comes after the title and a plain description comes before Install.
 #[test]
-fn description_follows_title() {
+fn languages_line_and_description_come_before_install() {
     let mut blocks = README
         .split("\n\n")
         .map(str::trim)
         .filter(|b| !b.is_empty());
     assert_eq!(blocks.next(), Some("# ricemath-conjunction"));
+    let languages = blocks.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:**"), "no Languages line");
     let description = blocks.next().unwrap_or_default();
-    assert!(!description.starts_with('#'), "no description after title");
-    assert!(description.contains("collision probability"));
+    assert!(
+        !description.starts_with('#'),
+        "no description after Languages"
+    );
+    let install = heading("## Install").expect("missing ## Install");
+    assert!(README[..install].contains("collision probability"));
+    assert!(README[..install].contains("conjunction"));
 }
 
-// Given README.md, when the headings are located, then Install, Example and Citations come in order.
+// Given README.md, when the headings are located, then they come in the order of the page plan.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading("## Install").expect("missing ## Install");
-    let example = heading("## Example").expect("missing ## Example");
-    let citations = heading("## Citations and licence").expect("missing ## Citations and licence");
-    assert!(install < example && example < citations);
-    if let Some(languages) = heading("## Other languages") {
-        assert!(example < languages, "## Other languages before ## Example");
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut previous = 0;
+    for title in order {
+        let at = heading(title).unwrap_or_else(|| panic!("missing {title}"));
+        assert!(at > previous, "{title} is out of order");
+        previous = at;
     }
+    assert!(
+        heading("## Other languages").is_none(),
+        "Other languages must go"
+    );
 }
 
-// Given README.md, when the Install section is read, then it has the cargo add command.
+// Given README.md, when the Install section is read, then it has the cargo add command, the versions and the import line.
 #[test]
 fn install_uses_cargo_add() {
     let install = heading("## Install").expect("missing ## Install");
-    let example = heading("## Example").expect("missing ## Example");
-    assert!(README[install..example].contains("cargo add ricemath-conjunction"));
+    let quick = heading("## Quick start").expect("missing ## Quick start");
+    let section = &README[install..quick];
+    assert!(section.contains("cargo add ricemath-conjunction"));
+    assert!(section.contains("1.85"));
+    assert!(section.contains("use ricemath_conjunction::"));
+}
+
+// Given README.md, when the Release notes are read, then they have dates, newest first, and a link to the full CHANGELOG.md.
+#[test]
+fn release_notes_have_dates_newest_first() {
+    let notes = heading("## Release notes").expect("missing ## Release notes");
+    let help = heading("## Help").expect("missing ## Help");
+    let section = &README[notes..help];
+    let newer = section
+        .find("### 0.1.1 (2026-12-08)")
+        .expect("no 0.1.1 note");
+    let older = section
+        .find("### 0.1.0 (2026-12-07)")
+        .expect("no 0.1.0 note");
+    assert!(newer < older, "release notes are not newest first");
+    assert!(section.contains("/blob/main/CHANGELOG.md"));
+}
+
+// Given README.md, when the end is read, then the footer names justanyone.com, the copyright and the licences.
+#[test]
+fn footer_has_home_page_copyright_and_licence() {
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
 // Given README.md, when it is searched, then no text about repository work or publish state occurs.
@@ -65,47 +114,10 @@ fn no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "factory",
+        "progress table",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
-}
-
-// Given README.md, when Other languages is read, then each language has a header, a status and a link.
-#[test]
-fn each_language_has_header_status_and_link() {
-    let languages = heading("## Other languages").expect("missing ## Other languages");
-    let section = &README[languages..];
-    let expected = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut previous = 0;
-    for (title, document) in expected {
-        let start = heading(title).unwrap_or_else(|| panic!("missing {title}"));
-        assert!(
-            start > languages && start > previous,
-            "{title} is out of order"
-        );
-        previous = start;
-        let body = README[start + title.len()..]
-            .split("\n#")
-            .next()
-            .unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "no status under {title}"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "no link under {title}"
-        );
-    }
-    assert!(section.contains("### MATLAB and Octave"));
 }

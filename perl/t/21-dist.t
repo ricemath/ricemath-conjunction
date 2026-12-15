@@ -4,6 +4,8 @@ use warnings;
 use Test2::V0;
 use Carp qw(croak);
 use Config;
+use CPAN::Meta;
+use Archive::Tar;
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(maniread);
 use File::Copy         qw(copy);
@@ -13,6 +15,9 @@ use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
+
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
 
 my $make         = $Config{make} || 'make';
 my @dirs         = File::Spec->path();
@@ -54,8 +59,27 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
         'distribution has no missing or unlisted files'
     );
 }
+
+# Given generated metadata, When parsed strictly, Then CPAN metadata v2 is valid.
+my $archive = 'Math-RiceMath-Conjunction-v0.1.1.tar.gz';
+my $tar     = Archive::Tar->new( $archive, 1 );
+my $json    = $tar->get_content('Math-RiceMath-Conjunction-v0.1.1/META.json');
+my $data    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } )->as_struct;
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
+
+# MakeMaker appends META_MERGE licences to the primary LICENSE value.
+my %licenses = map { $_ => 1 } @{ $data->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual licence identifiers' );
+my $base = 'https://github.com/ricemath/ricemath-conjunction';
+is( $data->{resources}{homepage}, "$base/blob/HEAD/docs/perl.md", 'CPAN homepage' );
+is( $data->{resources}{repository},
+    { type => 'git', url => "$base.git", web => $base },
+    'CPAN repository'
+);
+is( $data->{resources}{bugtracker}, { web => "$base/issues" }, 'CPAN bugtracker' );
 my @archives = glob 'Math-RiceMath-Conjunction-*.tar.gz';
-is( scalar @archives, 1, 'make dist creates one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Conjunction-v0.1.1.tar.gz'], 'release tarball name' );
 chdir $original or croak "Cannot restore working directory: $!";
 done_testing;
 1;

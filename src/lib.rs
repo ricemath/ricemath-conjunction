@@ -36,7 +36,9 @@
 //! assert_eq!(mahalanobis_2d(e).unwrap(), 1.0);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+// Without the feature `simd` the crate has `#![forbid(unsafe_code)]`. With it, only the modules
+// `src/simd/x86_64.rs` and `src/simd/aarch64.rs` have unsafe code (intrinsics need it); no other file has any.
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod error;
 mod float;
@@ -45,6 +47,7 @@ mod vector;
 
 pub mod alfano;
 pub mod approach;
+pub mod batch;
 pub mod chan;
 pub mod encounter;
 pub mod foster;
@@ -60,6 +63,7 @@ pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
 // Root-level re-exports of the public functions.
 pub use alfano::pc_max_small_radius;
 pub use approach::{closest_approach, encounter_frame};
+pub use batch::{BatchError, apsis_gap_batch, batch_kernel, encounter_duration_batch};
 pub use chan::pc_chan;
 pub use encounter::encounter_plane;
 pub use foster::pc_foster;
