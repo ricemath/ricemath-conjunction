@@ -4,6 +4,10 @@ with Fixture_Reader;
 with Ricemath_Conjunction.Alfano;
 with Ricemath_Conjunction.Chan;
 with Ricemath_Conjunction.Gauss2;
+with Ricemath_Conjunction.Normal;
+with Ricemath_Conjunction.Foster;
+with Fixture_Replay;
+with Ada.Numerics.Long_Elementary_Functions;
 
 package body Test_Alfano_Chan is
 
@@ -21,6 +25,10 @@ package body Test_Alfano_Chan is
    package G32 is new Ricemath_Conjunction.Gauss2 (Float, Ty32);
    package A32 is new Ricemath_Conjunction.Alfano (Float, Ty32, G32);
    package C32 is new Ricemath_Conjunction.Chan (Float, Ty32);
+
+   package Math renames Ada.Numerics.Long_Elementary_Functions;
+   package N64 is new Ricemath_Conjunction.Normal (Long_Float);
+   package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
 
    type Numbers is array (1 .. 6) of Long_Float;
 
@@ -56,101 +64,138 @@ package body Test_Alfano_Chan is
       with package A is new Ricemath_Conjunction.Alfano (Real, Ty, G);
       with package C is new Ricemath_Conjunction.Chan (Real, Ty);
       Eps : Long_Float;
-      Path : String;
-   procedure Replay;
-
-   procedure Replay is
-      --  The fixtures include IEEE NaN and infinity for input errors.
-      pragma Suppress (Validity_Check);
-      Tab : constant Table := Read (Path);
-      C_Fn : constant Natural := Column (Tab, "function");
-      C_Var : constant Natural := Column (Tab, "variant");
-      C_Args : constant Natural := Column (Tab, "args");
-      C_Err : constant Natural := Column (Tab, "error");
-      C_O : constant Natural := Column (Tab, "o");
-      C_Sc : constant Natural := Column (Tab, "scale");
-      C_K : constant Natural := Column (Tab, "k");
-      Seen : Natural := 0;
-   begin
-      for R of Tab.Rows loop
-         declare
-            Fn : constant String := Field (R, C_Fn);
-            Var : constant String := Field (R, C_Var);
-            N : Numbers;
-            Count : Natural;
-            Got : Long_Float := 0.0;
-            Err : Unbounded_String := Null_Unbounded_String;
-         begin
-            if Fn in "pc_chan" | "pc_max_small_radius" then
-               Seen := Seen + 1;
-               Split (Field (R, C_Args), N, Count);
-               declare
-                  E : constant Ty.Encounter :=
-                    (XM => Real (N (1)), ZM => Real (N (2)),
-                     SXX => Real (N (3)), SXZ => Real (N (4)),
-                     SZZ => Real (N (5)));
-               begin
-                  if Fn = "pc_chan" then
-                     declare
-                        P : constant C.Real_Result :=
-                          C.Pc_Chan (E, Real (N (6)));
-                     begin
-                        if P.Ok then
-                           Got := Long_Float (P.Value);
-                        else
-                           Err := Err_Text (P.Err);
-                        end if;
-                     end;
-                  else
-                     declare
-                        P : constant A.Pc_Max_Result :=
-                          A.Pc_Max_Small_Radius (E, Real (N (6)));
-                     begin
-                        if P.Ok then
-                           Got := Long_Float
-                             (if Var = "k" then P.Value.K else P.Value.Pc);
-                        else
-                           Err := Err_Text (P.Err);
-                        end if;
-                     end;
-                  end if;
-               end;
-               if Is_Absent (Field (R, C_Err)) then
-                  Assert (Err = Null_Unbounded_String,
-                          "line" & R.Line'Image & " error " & To_String (Err));
-                  Assert
-                    (Within
-                       (Got, To_Long (Field (R, C_O)),
-                        To_Long (Field (R, C_K)), Eps,
-                        To_Long (Field (R, C_Sc))),
-                     "line" & R.Line'Image & " " & Fn & " " & Var
-                     & " got" & Got'Image);
-               else
-                  Assert (To_String (Err) = Field (R, C_Err),
-                          "line" & R.Line'Image & " want "
-                          & Field (R, C_Err) & " got " & To_String (Err));
-               end if;
+   package Replay_For is
+      procedure Replay (Path : String);
+   end Replay_For;
+   package body Replay_For is
+      pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
+      package Nrm is new Ricemath_Conjunction.Normal (Real);
+      package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
+      function Evaluate (Fn, Var : String; N : Numbers) return Nrm.Real_Result is
+         E : constant Ty.Encounter :=
+           (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
+         P : G.Principal_Result;
+         M : A.Pc_Max_Result;
+         S : G.Real_Result;
+         Q : C.Real_Result;
+      begin
+         if Fn = "principal_2d" then
+            P := G.Principal_2D (Real (N (1)), Real (N (2)), Real (N (3)));
+            return (if not P.Ok then (False, P.Err) else (True,
+              (if Var = "var_major" then P.Value.Var_Major
+               elsif Var = "var_minor" then P.Value.Var_Minor else P.Value.Angle)));
+         elsif Fn = "pc_max_small_radius" then
+            M := A.Pc_Max_Small_Radius (E, Real (N (6)));
+            return (if not M.Ok then (False, M.Err) else
+              (True, (if Var = "k" then M.Value.K else M.Value.Pc)));
+         elsif Fn = "pc_chan" then
+            Q := C.Pc_Chan (E, Real (N (6)));
+            return (if Q.Ok then (True, Q.Value) else (False, Q.Err));
+         elsif Fn in "mahalanobis_2d" | "pc_small_radius" then
+            S := (if Fn = "mahalanobis_2d" then G.Mahalanobis_2D (E)
+                  else G.Pc_Small_Radius (E, Real (N (6))));
+            return (if S.Ok then (True, S.Value) else (False, S.Err));
+         elsif Fn = "pc_foster" then
+            return F.Pc_Foster (E, Real (N (6)));
+         elsif Fn = "normal_interval" then
+            return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
+         elsif Fn = "normal_centred" then
+            return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
+         elsif Fn = "normal_upper_tail" then
+            return Nrm.Normal_Upper_Tail (Real (N (1)));
+         elsif Fn = "normal_quantile" then
+            return Nrm.Normal_Quantile (Real (N (1)));
+         end if;
+         return Nrm.Normal_Upper_Quantile (Real (N (1)));
+      end Evaluate;
+      procedure Property (Fn : String; N : Numbers; P : Nrm.Real_Result) is
+         Got : constant Long_Float := Long_Float (P.Value);
+         Q : Nrm.Real_Result;
+      begin
+         if Fn = "pc_foster" then
+            Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+         elsif Fn in "normal_quantile" | "normal_upper_quantile" then
+            Q := (if Fn = "normal_quantile" then
+                  Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
+                  else Nrm.Normal_Upper_Tail (P.Value));
+            Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1)) <=
+              64.0 * Eps * (N (1) + abs Got * Math.Exp (-Got * Got / 2.0) /
+                Math.Sqrt (2.0 * Ada.Numerics.Pi)), "quantile round trip");
+         end if;
+      end Property;
+      procedure Check (Tab : Table; R : Row; Is_Error : out Boolean) is
+         function Col (Name : String) return String is
+           (Field (R, Column (Tab, Name)));
+         function Num (Name : String) return Long_Float is (To_Long (Col (Name)));
+         Fn : constant String := Col ("function");
+         N : Numbers;
+         Count : Natural;
+         P : Nrm.Real_Result;
+         Got : Long_Float;
+      begin
+         Split (Col ("args"), N, Count);
+         P := Evaluate (Fn, Col ("variant"), N);
+         Is_Error := not Is_Absent (Col ("error"));
+         if Is_Error then
+            Assert (not P.Ok and then To_String (Err_Text (P.Err)) = Col ("error"),
+                    "error line" & R.Line'Image);
+         else
+            Assert (P.Ok, "unexpected error line" & R.Line'Image);
+            Got := Long_Float (P.Value);
+            Assert (Within (Got, Num ("o"), Num ("k"), Eps, Num ("scale")),
+                    "route O line" & R.Line'Image);
+            if not Is_Absent (Col ("x")) then
+               Assert (Fixture_Replay.Route_X
+                 (Got, Num ("x"), Num ("o"), Num ("k"), Eps, Num ("scale")),
+                 "route X line" & R.Line'Image);
             end if;
-         end;
-      end loop;
-      Assert (Seen > 0, "rows replayed");
-   end Replay;
-
-   procedure Replay_64 is new Replay
-     (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52), "tests/fixtures/values.tsv");
-   procedure Replay_32 is new Replay
-     (Float, Ty32, G32, A32, C32, 2.0 ** (-23), "tests/fixtures/values_f32.tsv");
+            Property (Fn, N, P);
+         end if;
+      end Check;
+      procedure Replay (Path : String) is
+         Tab : constant Table := Read (Path);
+         Seen, Errors : Natural := 0;
+         Is_Error : Boolean;
+      begin
+         for R of Tab.Rows loop
+            if Field (R, Column (Tab, "function")) in
+              "pc_chan" | "pc_max_small_radius" | "pc_foster" | "principal_2d" |
+              "mahalanobis_2d" | "pc_small_radius" | "normal_interval" |
+              "normal_centred" | "normal_upper_tail" | "normal_quantile" |
+              "normal_upper_quantile"
+            then
+               Check (Tab, R, Is_Error);
+               Seen := Seen + 1;
+               Errors := Errors + Boolean'Pos (Is_Error);
+            end if;
+         end loop;
+         if Path = "tests/fixtures/values.tsv" then
+            Assert (Seen = 316 and then Errors = 133, "f64 rows");
+         elsif Path = "tests/fixtures/values_f32.tsv" then
+            Assert (Seen = 309 and then Errors = 133, "f32 rows");
+         else
+            Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
+                    and then Errors = 15, "quantile rows");
+         end if;
+      end Replay;
+   end Replay_For;
+   package Replay_64 is new Replay_For
+     (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52));
+   package Replay_32 is new Replay_For
+     (Float, Ty32, G32, A32, C32, 2.0 ** (-23));
 
    procedure Test_Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_64;
+      Replay_64.Replay ("tests/fixtures/values.tsv");
+      Replay_64.Replay ("tests/data/quantile.tsv");
    end Test_Replay_64;
 
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_32;
+      Replay_32.Replay ("tests/fixtures/values_f32.tsv");
+      Replay_32.Replay ("tests/data/quantile_f32.tsv");
    end Test_Replay_32;
 
    Unit : constant Ty64.Encounter := (1.0, 0.0, 1.0, 0.0, 1.0);
@@ -232,8 +277,137 @@ package body Test_Alfano_Chan is
       Assert (abs (P.Value - Q.Value) <= 1.0e-6 * Q.Value, "small radius");
    end Test_Chan_Small;
 
+   procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Suppress (Validity_Check);  --  test infinite interval bounds
+      pragma Unreferenced (T);
+      A, B, C : N64.Real_Result;
+      type Pair is array (1 .. 2) of Long_Float;
+      type Pairs is array (Positive range <>) of Pair;
+   begin
+      for P of Pairs'[(0.5, 0.25), (-3.0, 0.125), (6.0, 0.5),
+                      (0.0, 4.0), (20.0, 1.0)] loop
+         A := N64.Normal_Centred (P (1), P (2));
+         B := N64.Normal_Interval (P (1) - P (2), P (1) + P (2));
+         C := N64.Normal_Interval (-P (1) - P (2), -P (1) + P (2));
+         Assert (A.Ok and then B.Ok and then C.Ok, "masses exist");
+         Assert (abs (A.Value - B.Value) <= 4.0 * 2.0 ** (-52) * B.Value,
+                 "centred agrees");
+         Assert (B.Value = C.Value, "mirror");
+      end loop;
+      for P of Pairs'[(0.5, 0.125), (0.625, 0.125)] loop
+         A := N64.Normal_Centred (P (1), P (2));
+         B := N64.Normal_Interval (P (1) - P (2), P (1));
+         C := N64.Normal_Interval (P (1), P (1) + P (2));
+         Assert (abs (B.Value + C.Value - A.Value) <=
+                 16.0 * 2.0 ** (-52) * A.Value, "series join and additivity");
+      end loop;
+      for X in -2 .. 3 loop
+         A := N64.Normal_Interval (To_Long ("-inf"), Long_Float (X));
+         B := N64.Normal_Interval (Long_Float (X), To_Long ("inf"));
+         Assert (abs (A.Value + B.Value - 1.0) <= 4.0 * 2.0 ** (-52),
+                 "whole line mass");
+      end loop;
+      Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
+      Assert (N64.Normal_Centred
+        (Long_Float'Last, Long_Float'Model_Small / 8.0).Err.Kind = No_Value,
+        "overflow is a value");
+   end Test_Normal;
+   procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Suppress (Validity_Check);  --  test NaN before radius validation
+      pragma Unreferenced (T);
+      type Values is array (Positive range <>) of Long_Float;
+      E : Ty64.Encounter := (0.0, 0.0, 1.0, 0.0, 1.0);
+      P, Q : N64.Real_Result;
+      Small : G64.Real_Result;
+      Previous, Want : Long_Float;
+   begin
+      for S of Values'[0.25, 1.0, 4.0] loop
+         E := (0.0, 0.0, S * S, 0.0, S * S);
+         for R of Values'[0.1, 1.0, 3.0] loop
+            P := F64.Pc_Foster (E, S * R);
+            Want := 1.0 - Math.Exp (-R * R / 2.0);
+            Assert (P.Ok and then abs (P.Value - Want) <= 1.0e-13 * Want,
+                    "isotropic closed form");
+         end loop;
+      end loop;
+      E := (0.0, 0.0, 2.0, 0.4, 1.5);
+      for X of Values'[0.0, 1.0, 3.0] loop
+         E.XM := X;
+         E.ZM := (if X = 1.0 then -2.0 else 0.0);
+         P := F64.Pc_Foster (E, 1.0e-3);
+         Small := G64.Pc_Small_Radius (E, 1.0e-3);
+         Assert (P.Ok and then Small.Ok and then
+                 abs (P.Value - Small.Value) <= 1.0e-5 * Small.Value,
+                 "density limit");
+      end loop;
+      E := (0.0, 0.0, 1.0, 0.0, 1.0);
+      Previous := F64.Pc_Foster (E, 0.5).Value;
+      for X of Values'[0.5, 1.0, 2.0] loop
+         E.XM := X;
+         P := F64.Pc_Foster (E, 0.5);
+         Assert (P.Ok and then P.Value < Previous, "miss decreases Pc");
+         Previous := P.Value;
+      end loop;
+      E.XM := 1.0;
+      Previous := F64.Pc_Foster (E, 0.1).Value;
+      for R of Values'[0.5, 1.0, 2.0] loop
+         P := F64.Pc_Foster (E, R);
+         Assert (P.Ok and then P.Value > Previous, "radius increases Pc");
+         Previous := P.Value;
+      end loop;
+      Assert (To_String (F64.Pc_Foster (E, 0.0).Err.Name) = "r", "zero radius");
+      E.XM := To_Long ("nan");
+      Assert (To_String (F64.Pc_Foster (E, 0.0).Err.Name) = "xm", "input order");
+      E := (1.0, 2.0, 1.0, 0.5, 1.0);
+      P := F64.Pc_Foster (E, 1.5);
+      Want := Math.Sqrt (0.5);
+      E := (3.0 * Want, Want, 1.5, 0.0, 0.5);
+      Q := F64.Pc_Foster (E, 1.5);
+      Assert (P.Ok and then Q.Ok and then
+              abs (P.Value - Q.Value) <= 1.0e-10 * Q.Value, "rotation");
+   end Test_Foster;
+   --  Port of principal_rules.
+   procedure Test_Principal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Half_Pi : constant Long_Float := 1.5707963267948966;
+      P : constant G64.Principal_Result := G64.Principal_2D (1.0, 0.0, 2.0);
+      Z : constant G32.Principal_Result := G32.Principal_2D (0.0, 0.0, 0.0);
+      Q : constant G64.Principal_Result := G64.Principal_2D (1.0, 2.0, 1.0);
+      N : constant G64.Principal_Result := G64.Principal_2D (-1.0, 0.0, 1.0);
+   begin
+      Assert (P.Ok and then P.Value.Angle = Half_Pi, "angle pi/2");
+      Assert
+        (Z.Ok and then Z.Value.Var_Major = 0.0 and then Z.Value.Var_Minor = 0.0
+         and then Z.Value.Angle = 0.0, "zero matrix");
+      Assert
+        (not Q.Ok and then Q.Err.Kind = Invalid_Input
+         and then To_String (Q.Err.Name) = "sxy", "not semidefinite");
+      Assert
+        (not N.Ok and then To_String (N.Err.Name) = "sxx", "negative sxx");
+   end Test_Principal;
+
+   --  Port of encounter_functions_check_their_inputs.
+   procedure Test_Encounter (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      E : Ty64.Encounter := (1.0, 0.0, 1.0, 1.0, 1.0);
+      M : constant G64.Real_Result := G64.Mahalanobis_2D (E);
+   begin
+      Assert
+        (not M.Ok and then To_String (M.Err.Name) = "sxz", "sxz determinant");
+      E.SXZ := 0.0;
+      declare
+         R : constant G64.Real_Result := G64.Pc_Small_Radius (E, 0.0);
+      begin
+         Assert (not R.Ok and then To_String (R.Err.Name) = "r", "radius");
+      end;
+   end Test_Encounter;
+
    overriding procedure Register_Tests (T : in out Alfano_Chan_Case) is
    begin
+      Register_Routine (T, Test_Normal'Access, "normal properties");
+      Register_Routine (T, Test_Foster'Access, "Foster properties");
+      Register_Routine (T, Test_Principal'Access, "principal rules");
+      Register_Routine (T, Test_Encounter'Access, "encounter checks");
       Register_Routine (T, Test_Replay_64'Access, "replay f64");
       Register_Routine (T, Test_Replay_32'Access, "replay f32");
       Register_Routine (T, Test_Shared_Example'Access, "alfano shared example");

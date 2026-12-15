@@ -1,5 +1,6 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Conjunction.Float_Ops;
+with Ricemath_Conjunction.Support;
 
 package body Ricemath_Conjunction.Gauss2
   with SPARK_Mode => Off  --  float arithmetic that the prover does not model
@@ -12,33 +13,8 @@ is
    Pi    : constant Real := Real (Pi_64);
    Half  : constant Real := 0.5;
 
-   Overflow_Text : constant String :=
-     "the result is not a finite value of the type";
-
-   function Is_Finite (X : Real) return Boolean is
-      --  IEEE NaN and infinity are inputs to this check.
-      pragma Suppress (Validity_Check);
-   begin
-      return X - X = 0.0;
-   end Is_Finite;
-
-   --  hypot without the overflow of x*x + y*y.
-   function Hypot (X, Y : Real) return Real is
-      pragma Suppress (Validity_Check);
-      A     : constant Real := abs X;
-      B     : constant Real := abs Y;
-      Big   : constant Real := Real'Max (A, B);
-      Small : constant Real := Real'Min (A, B);
-      Q     : Real;
-   begin
-      if not Is_Finite (A) or else not Is_Finite (B) then
-         return A + B;
-      elsif Big = 0.0 then
-         return 0.0;
-      end if;
-      Q := Small / Big;
-      return Big * Ops.Sqrt (1.0 + Q * Q);
-   end Hypot;
+   package Sup is new Ricemath_Conjunction.Support (Real, Ty);
+   use Sup;
 
    function Fail_Invalid (Name, Reason : String) return Real_Result
    is (Ok => False, Err => Invalid (Name, Reason));
@@ -52,35 +28,13 @@ is
       return (Ok => False, Err => No_Value_Error (Overflow_Text));
    end Value;
 
-   --  The checks of check_encounter; Ok = True when all pass.
    function Check_Encounter (E : Ty.Encounter) return Real_Result is
-      pragma Suppress (Validity_Check);
+      Ok  : Boolean;
+      Err : Error;
    begin
-      if not Is_Finite (E.XM) then
-         return Fail_Invalid ("xm", "must be finite");
-      elsif not Is_Finite (E.ZM) then
-         return Fail_Invalid ("zm", "must be finite");
-      elsif not (Is_Finite (E.SXX) and then E.SXX > 0.0) then
-         return Fail_Invalid ("sxx", "must be finite and greater than 0");
-      elsif not Is_Finite (E.SXZ) then
-         return Fail_Invalid ("sxz", "must be finite");
-      elsif not (Is_Finite (E.SZZ) and then E.SZZ > 0.0) then
-         return Fail_Invalid ("szz", "must be finite and greater than 0");
-      elsif not (E.SXX * E.SZZ - E.SXZ * E.SXZ > 0.0) then
-         return
-           Fail_Invalid ("sxz", "the covariance must be positive definite");
-      end if;
-      return (Ok => True, Value => 0.0);
+      Sup.Check_Encounter (E, Ok, Err);
+      return (if Ok then (True, 0.0) else (False, Err));
    end Check_Encounter;
-
-   function Mahalanobis (E : Ty.Encounter) return Real is
-      Det : constant Real := E.SXX * E.SZZ - E.SXZ * E.SXZ;
-      A   : constant Real := E.XM / Ops.Sqrt (E.SXX);
-      B   : constant Real :=
-        (E.ZM - E.SXZ * (E.XM / E.SXX)) / Ops.Sqrt (Det / E.SXX);
-   begin
-      return Hypot (A, B);
-   end Mahalanobis;
 
    function Bad (Name, Reason : String) return Principal_Result
    is (Ok => False, Err => Invalid (Name, Reason));
