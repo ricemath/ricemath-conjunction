@@ -369,5 +369,94 @@ X 5 b__test_main.adb
 36i4 E186{short_integer} 36m46 36r46 352m7 352r15
 37i4 E184{short_integer} 37m46 37r46 183m7 183r15 355m7 355r15
 38i4 E214{short_integer} 38m46 38r46 176m7 176r15 357m7 357r15
-39i4 E243{short_integer} 39m46 39r46 169m7 169r15 359m7
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4859 bytes)
+39i4 E243{short_integer} 39m46 39r46 169m7 169r15 359m7 359r15
+40i4 E176{short_integer} 40m46 40r46 362m7 362r15
+41i4 E132{short_integer} 41m46 41r46 162m7 162r15 365m7 365r15
+42i4 E188{short_integer} 42m46 42r46 155m7 155r15 367m7 367r15
+43i4 E117{short_integer} 43m46 43r46 369m7 369r15
+44i4 E119{short_integer} 44m46 44r46 368m7 368r15
+45i4 E166{short_integer} 45m46 45r46 370m7 370r15
+46i4 E163{short_integer} 46m46 46r46 371m7 371r15
+47i4 E182{short_integer} 47m46 47r46 152m10 152r18 373m7 373r15
+48i4 E170{short_integer} 48m46 48r46 375m7 375r15
+49i4 E168{short_integer} 49m46 49r46 141m7 141r15 377m7 377r15
+50i4 E161{short_integer} 50m46 50r46 134m7 134r15 380m7 380r15
+51i4 E157{short_integer} 51m46 51r46 120m7 120r15 384m7 384r15
+52i4 E159{short_integer} 52m46 52r46 121m7 121r15 383m7 383r15
+53i4 E121{short_integer} 53m46 53r46 386m7 386r15
+54i4 E204{short_integer} 54m46 54r46 113m7 113r15 388m7 388r15
+55i4 E228{short_integer} 55m46 55r46 106m7 106r15 390m7 390r15
+56i4 E212{short_integer} 56m46 56r46 99m7 99r15 392m7 392r15
+57i4 E210{short_integer} 57m46 57r46 393m7 393r15
+58i4 E232{short_integer} 58m46 58r46 92m7 92r15 395m7 395r15
+59i4 E222{short_integer} 59m46 59r46 396m7 396r15
+60i4 E218{short_integer} 60m46 60r46 85m7 85r15 399m7 399r15
+61i4 E230{short_integer} 61m46 61r46 76m10 76r18 402m7 402r15
+63a4 Sec_Default_Sized_Stacks(8|43R9) 292m32 292r32
+65a4 Local_Priority_Specific_Dispatching{string} 280r9
+66a4 Local_Interrupt_States{string} 283r27
+68b4 Is_Elaborated{boolean} 213r14 216m7 269r10 272m7
+70U14 finalize_library 70b14 203l8 203t24 296r35
+73U20*F1 74b<ada,test_fixture__finalize_body>30 77s10
+80U20*F2 81b<ada,test_fixture__finalize_spec>30 83s10
+87U20*F3 88b<ada,test_errors__finalize_spec>30 90s10
+94U20*F4 95b<ada,fixture_reader__finalize_spec>30 97s10
+101U20*F5 102b<ada,aunit__test_suites__finalize_spec>30 104s10
+108U20*F6 109b<ada,aunit__test_cases__finalize_spec>30 111s10
+115U20*F7 116b<ada,aunit__reporter__text__finalize_spec>30 118s10
+123U20*F8 124b<ada,aunit__simple_test_cases__finalize_spec>30 126s10
+129U20*F9 130b<ada,aunit__test_filters__finalize_spec>30 132s10
+136U20*F10 137b<ada,aunit__assertions__finalize_spec>30 139s10
+143U20*F11 144b<ada,aunit__test_results__finalize_spec>30 146s10
+149U20*F12 150b<ada,aunit__tests__finalize_spec>30 153s10
+157U20*F13 158b<ada,system__pool_global__finalize_spec>30 160s10
+164U20*F14 165b<ada,ada__text_io__finalize_spec>30 167s10
+171U20*F15 172b<ada,ada__strings__unbounded__finalize_spec>30 174s10
+178U20*F16 179b<ada,system__storage_pools__subpools__finalize_spec>30 181s10
+185U20*F17 186b<ada,system__finalization_masters__finalize_spec>30 188s10
+191U20*F18 192b<ada,system__file_io__finalize_body>30 195s10
+198U20*Reraise_Library_Exception_If_Any 199b<ada,__gnat_reraise_library_exception_if_any>33
+. 201s10
+206U17*s_stalib_adafinal 207b<ada,system__standard_library__adafinal>27 218s7
+209U17*Runtime_Finalize 210b<c,__gnat_runtime_finalize>25 217s7
+221P9 No_Param_Proc 222r28 261r34
+225i7*Main_Priority{integer} 226m25 226r25 273m7
+227i7*Time_Slice_Value{integer} 228m25 228r25 274m7
+229e7*WC_Encoding{character} 230m25 230r25 275m7
+231e7*Locking_Policy{character} 232m25 232r25 276m7
+233e7*Queuing_Policy{character} 234m25 234r25 277m7
+235e7*Task_Dispatching_Policy{character} 236m25 236r25 278m7
+237m7*Priority_Specific_Dispatching{6|67M9} 238m25 238r25 279m7
+239i7*Num_Specific_Dispatching{integer} 240m25 240r25 281m7
+241i7*Main_CPU{integer} 242m25 242r25 282m7
+243m7*Interrupt_States{6|67M9} 244m25 244r25 283m7
+245i7*Num_Interrupt_States{integer} 246m25 246r25 284m7
+247i7*Unreserve_All_Interrupts{integer} 248m25 248r25 285m7
+249i7*Detect_Blocking{integer} 250m25 250r25 286m7
+251i7*Default_Stack_Size{integer} 252m25 252r25 287m7
+253i7*Default_Secondary_Stack_Size{7|56I9} 254m25 254r25 290m7
+255m7*Bind_Env_Addr{6|67M9} 256m25 256r25
+258U17*Runtime_Initialize 258>37 259b<c,__gnat_runtime_initialize>25 294s7
+258i37 Install_Handler{integer}
+261p7*Finalize_Library_Objects{221P9} 262m25 262r25 296m7
+263i7*Binder_Sec_Stacks_Count{natural} 264m27 264r27 291m7
+265m7*Default_Sized_SS_Pool{6|67M9} 266m27 266r27 292m7
+405U14 Ada_Main_Program 406b<ada,_ada_test_main>24 433s7
+414U17*Initialize 414>29 415b<c,__gnat_initialize>25 431s7
+414m29 Addr{6|67M9}
+417U17*Finalize 418b<c,__gnat_finalize>25 435s7
+419a7 SEH(integer) 431m19 431r19
+421m7 Ensure_Reference{6|67M9} 422r24
+X 6 system.ads
+37K9*System 4|3w6 4r6 5r6 9r16 10r16 23r36 37r14 38r14 5|63r57 63r90 237r39
+. 243r26 253r38 255r23 265r31 290r39 410r14 411r14 414r36 421r34 6|155e11
+67M9*Address 4|9r23 10r23 23r43 37r21 38r21 5|237r46 243r33 255r30 265r38
+. 410r21 411r21 414r43 421r41
+X 7 s-parame.ads
+49K16*Parameters 4|4w13 5|63r97 253r45 290r46 7|181e22
+56I9*Size_Type<long_integer> 5|253r56
+91i4*Runtime_Default_Sec_Stack_Size{56I9} 5|63r108 290r57
+X 8 s-secsta.ads
+35K16*Secondary_Stack 4|5w13 5|63r64 8|429e27
+43R9*SS_Stack 5|63r80 8|329e14
+

@@ -313,5 +313,143 @@ package body ada_main is
       E056 := E056 + 1;
       Interfaces.C'Elab_Spec;
       E040 := E040 + 1;
-      Sys
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5109 bytes)
+      System.Exceptions'Elab_Spec;
+      E019 := E019 + 1;
+      System.Object_Reader'Elab_Spec;
+      E080 := E080 + 1;
+      System.Dwarf_Lines'Elab_Spec;
+      E047 := E047 + 1;
+      System.Os_Lib'Elab_Body;
+      E069 := E069 + 1;
+      System.Soft_Links.Initialize'Elab_Body;
+      E099 := E099 + 1;
+      E012 := E012 + 1;
+      System.Traceback.Symbolic'Elab_Body;
+      E034 := E034 + 1;
+      E016 := E016 + 1;
+      Ada.Assertions'Elab_Spec;
+      E226 := E226 + 1;
+      Ada.Strings.Utf_Encoding'Elab_Spec;
+      E103 := E103 + 1;
+      Ada.Tags'Elab_Spec;
+      Ada.Tags'Elab_Body;
+      E111 := E111 + 1;
+      Ada.Strings.Text_Buffers'Elab_Spec;
+      E005 := E005 + 1;
+      Gnat'Elab_Spec;
+      E191 := E191 + 1;
+      Ada.Streams'Elab_Spec;
+      E123 := E123 + 1;
+      System.File_Control_Block'Elab_Spec;
+      E140 := E140 + 1;
+      System.Finalization_Root'Elab_Spec;
+      E139 := E139 + 1;
+      Ada.Finalization'Elab_Spec;
+      E137 := E137 + 1;
+      System.File_Io'Elab_Body;
+      E136 := E136 + 1;
+      System.Storage_Pools'Elab_Spec;
+      E186 := E186 + 1;
+      System.Finalization_Masters'Elab_Spec;
+      System.Finalization_Masters'Elab_Body;
+      E184 := E184 + 1;
+      System.Storage_Pools.Subpools'Elab_Spec;
+      E214 := E214 + 1;
+      Ada.Strings.Unbounded'Elab_Spec;
+      E243 := E243 + 1;
+      Ada.Calendar'Elab_Spec;
+      Ada.Calendar'Elab_Body;
+      E176 := E176 + 1;
+      Ada.Text_Io'Elab_Spec;
+      Ada.Text_Io'Elab_Body;
+      E132 := E132 + 1;
+      System.Pool_Global'Elab_Spec;
+      E188 := E188 + 1;
+      E119 := E119 + 1;
+      E117 := E117 + 1;
+      E166 := E166 + 1;
+      E163 := E163 + 1;
+      Aunit.Tests'Elab_Spec;
+      E182 := E182 + 1;
+      Aunit.Time_Measure'Elab_Spec;
+      E170 := E170 + 1;
+      Aunit.Test_Results'Elab_Spec;
+      E168 := E168 + 1;
+      Aunit.Assertions'Elab_Spec;
+      Aunit.Assertions'Elab_Body;
+      E161 := E161 + 1;
+      Aunit.Test_Filters'Elab_Spec;
+      Aunit.Simple_Test_Cases'Elab_Spec;
+      E159 := E159 + 1;
+      E157 := E157 + 1;
+      Aunit.Reporter'Elab_Spec;
+      E121 := E121 + 1;
+      Aunit.Reporter.Text'Elab_Spec;
+      E204 := E204 + 1;
+      Aunit.Test_Cases'Elab_Spec;
+      E228 := E228 + 1;
+      Aunit.Test_Suites'Elab_Spec;
+      E212 := E212 + 1;
+      E210 := E210 + 1;
+      Fixture_Reader'Elab_Spec;
+      E232 := E232 + 1;
+      E222 := E222 + 1;
+      Test_Errors'Elab_Spec;
+      Test_Errors'Elab_Body;
+      E218 := E218 + 1;
+      Test_Fixture'Elab_Spec;
+      Test_Fixture'Elab_Body;
+      E230 := E230 + 1;
+   end adainit;
+
+   procedure Ada_Main_Program;
+   pragma Import (Ada, Ada_Main_Program, "_ada_test_main");
+
+   function main
+     (argc : Integer;
+      argv : System.Address;
+      envp : System.Address)
+      return Integer
+   is
+      procedure Initialize (Addr : System.Address);
+      pragma Import (C, Initialize, "__gnat_initialize");
+
+      procedure Finalize;
+      pragma Import (C, Finalize, "__gnat_finalize");
+      SEH : aliased array (1 .. 2) of Integer;
+
+      Ensure_Reference : aliased System.Address := Ada_Main_Program_Name'Address;
+      pragma Volatile (Ensure_Reference);
+
+   begin
+      if gnat_argc = 0 then
+         gnat_argc := argc;
+         gnat_argv := argv;
+      end if;
+      gnat_envp := envp;
+
+      Initialize (SEH'Address);
+      adainit;
+      Ada_Main_Program;
+      adafinal;
+      Finalize;
+      return (gnat_exit_status);
+   end;
+
+--  BEGIN Object file/option list
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/obj/ricemath_conjunction.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_errors.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_fixture.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/test_main.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/tests/obj/tests/
+   --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127690-897829ff3d024ceeb274716f9531fe68/demand-1c436ccf9cb14cf4a3005d8027dba5d2-20261214-182319/work/ada/obj/
+   --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+   --   -shared
+   --   -lgnat-14
+   --   -ldl
+--  END Object file/option list   
+
+end ada_main;
