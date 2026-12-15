@@ -16,6 +16,8 @@ is
    is (Real'Rounding (X));
 
    function Sqrt (X : Real) return Real is
+      --  Negative inputs return IEEE NaN, which validity checks reject.
+      pragma Suppress (Validity_Check);
       Big : Real := Real'Last;
    begin
       if X < 0.0 then

@@ -28,7 +28,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U test_fixture%b	test_fixture.adb	6ce15a79 OO PF PK
+U test_fixture%b	test_fixture.adb	9062ea2e OO PF PK
 W ada%s			ada.ads			ada.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
@@ -36,7 +36,6 @@ W aunit%s		aunit.adb		aunit.ali
 W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
 W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
 Z system%s		system.ads		system.ali
-Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
 Z system.finalization_masters%s  s-finmas.adb	s-finmas.ali
 Z system.pool_global%s	s-pooglo.adb		s-pooglo.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -99,8 +98,6 @@ D system.ads		20250523110204 14286b0f system%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
-D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
-D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
 D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
 D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
 D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
@@ -122,7 +119,7 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D test_fixture.ads	20261215005118 d3a5bdc7 test_fixture%s
-D test_fixture.adb	20261215005118 6fba2fac test_fixture%b
+D test_fixture.adb	20261215005255 93399ffb test_fixture%b
 G a e
 G c Z s b [register_tests test_fixture 8 25 none]
 G c Z s b [name test_fixture 10 24 none]
@@ -131,7 +128,7 @@ G c Z s s [fixture_caseDF test_fixture 6 9 none]
 G c Z s s [fixture_caseIP test_fixture 6 9 none]
 G c Z b b [test_counts test_fixture 15 14 none]
 G c Z b b [test_bad_row test_fixture 26 14 none]
-G c Z b b [test_numbers test_fixture 49 14 none]
+G c Z b b [test_numbers test_fixture 47 14 none]
 G r c none [register_tests test_fixture 8 25 none] [register_routine aunit__test_cases__registration 65 17 none]
 G r c none [name test_fixture 10 24 none] [format aunit 44 13 none]
 G r s test_suite [suite test_fixture 12 13 none] [test_suiteIP aunit__test_suites 82 9 none]
@@ -143,20 +140,20 @@ G r c none [test_counts test_fixture 15 14 none] [assert aunit__assertions 48 14
 G r c none [test_counts test_fixture 15 14 none] [column fixture_reader 34 13 none]
 G r c none [test_bad_row test_fixture 26 14 none] [parse fixture_reader 29 13 none]
 G r c none [test_bad_row test_fixture 26 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_numbers test_fixture 49 14 none] [to_long fixture_reader 42 13 none]
-G r c none [test_numbers test_fixture 49 14 none] [assert aunit__assertions 48 14 none]
-G r c none [test_numbers test_fixture 49 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [test_numbers test_fixture 49 14 none] [within fixture_reader 46 13 none]
+G r c none [test_numbers test_fixture 47 14 none] [to_long fixture_reader 42 13 none]
+G r c none [test_numbers test_fixture 47 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_numbers test_fixture 47 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [test_numbers test_fixture 47 14 none] [within fixture_reader 46 13 none]
 X 1 ada.ads
-16K9*Ada 20e8 68|1r6 43r13
+16K9*Ada 20e8 66|1r6 42r13
 X 5 a-contai.ads
 22I9*Count_Type<integer>
 X 7 a-convec.ads
 91R9*Vector<9|43R9>
-175V13*Length{5|22I9} 68|20s31[36|20] 21s31[36|20]
+175V13*Length{5|22I9} 66|20s31[36|20] 21s31[36|20]
 X 8 a-except.ads
-44K13*Exceptions 309e19 68|1w10 43r17
-84V13*Exception_Message{string} 68|43s28
+44K13*Exceptions 309e19 66|1w10 42r17
+84V13*Exception_Message{string} 66|42s28
 X 12 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[7|119]>
@@ -165,14 +162,14 @@ X 17 a-strunb.ads
 X 24 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 25 aunit.ads
-34K9*AUnit 48e10 67|1r6 2r6 6r29 10r55 12r26 68|2r6 7r8 15r38 26r39 49r39
+34K9*AUnit 48e10 65|1r6 2r6 6r29 10r55 12r26 66|2r6 7r8 15r38 26r39 47r39
 . 62r11 69r55 72r14 75r26 76r25 77r13
-36P9*Message_String(string) 67|10r61 68|69r61
-44V13*Format{36P9} 68|72s20
+36P9*Message_String(string) 65|10r61 66|69r61
+44V13*Format{36P9} 66|72s20
 X 26 aunit-assertions.ads
-44K15*Assertions 155e21 68|2w12 7r14
-48U14*Assert 68|20s7 21s7 22s7 23s7 42s10 46s10 52s7 53s7 54s7 55s7 56s7
-. 57s7 58s7
+44K15*Assertions 155e21 66|2w12 7r14
+48U14*Assert 66|20s7 21s7 22s7 23s7 38s7 41s10 52s7 53s7 54s7 55s7 56s7 57s7
+. 58s7
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
@@ -182,63 +179,62 @@ X 29 aunit-simple_test_cases.ads
 57U14*Set_Up
 60U14*Tear_Down
 X 30 aunit-test_cases.ads
-39K15*Test_Cases 121e21 67|1w12 6r35 68|15r44 26r45 49r45 62r17
-41H9*Test_Case<29|44R9> 119e14 67|6r46 68|15r55 26r56 49r56
+39K15*Test_Cases 121e21 65|1w12 6r35 66|15r44 26r45 47r45 62r17
+41H9*Test_Case<29|44R9> 119e14 65|6r46 66|15r55 26r56 47r56
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
-63K12*Registration 74e20 68|62r28
-65U17*Register_Routine 68|64s7 65s7 66s7
+63K12*Registration 74e20 66|62r28
+65U17*Register_Routine 66|64s7 65s7 66s7
 91U14*Run<29|67p14>
 98U14*Run_Test<29|53p14>
 101V13*Routine_Name{25|36P9}<29|50p13>
 X 33 aunit-test_suites.ads
-41K15*Test_Suites 86e22 67|2w12 12r32 68|75r32 76r31 77r19
-43R9*Test_Suite<34|38R9> 84e14 68|77r31
-44P9*Access_Test_Suite(43R9) 67|12r44 68|75r44 76r43
-48U14*Add_Test 68|79s14
+41K15*Test_Suites 86e22 65|2w12 12r32 66|75r32 76r31 77r19
+43R9*Test_Suite<34|38R9> 84e14 66|77r31
+44P9*Access_Test_Suite(43R9) 65|12r44 66|75r44 76r43
+48U14*Add_Test 66|79s14
 X 36 fixture_reader.ads
-6K9*Fixture_Reader 49e19 68|3w6 8r8
-10X4*Fixture_Error 68|40r16
-22R9*Table 25e14 68|17r20 18r20 35r28
-24r7*Rows{7|91R9[20]} 68|20r26 21r26
-29V13*Parse{22R9} 68|35s37
-31V13*Read{22R9} 68|17s29 18s29
-34V13*Column{natural} 68|22s15 23s15
-39V13*Is_Absent{boolean} 68|55s15 55s40
-42V13*To_Long{long_float} 68|52s15 53s15 54s15 54s34
-46V13*Within{boolean} 68|56s15 57s19 58s15
+6K9*Fixture_Reader 49e19 66|3w6 8r8
+10X4*Fixture_Error 66|40r16
+22R9*Table 25e14 66|17r20 18r20 34r28
+24r7*Rows{7|91R9[20]} 66|20r26 21r26
+29V13*Parse{22R9} 66|34s37
+31V13*Read{22R9} 66|17s29 18s29
+34V13*Column{natural} 66|22s15 23s15
+39V13*Is_Absent{boolean} 66|55s15 55s40
+42V13*To_Long{long_float} 66|52s15 53s15 54s15 54s34
+46V13*Within{boolean} 66|56s15 57s19 58s15
 X 41 system.ads
 67M9*Address
-X 50 s-memory.ads
+X 48 s-memory.ads
 51V13*Alloc{41|67M9} 101i<c,__gnat_malloc>22
 66U14*Free 102i<c,__gnat_free>22
 74V13*Realloc{41|67M9} 103i<c,__gnat_realloc>22
-X 59 s-stalib.adb
+X 57 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
-X 67 test_fixture.ads
-4K9*Test_Fixture 14l5 14e17 68|5b14 83l5 83t17
+X 65 test_fixture.ads
+4K9*Test_Fixture 14l5 14e17 66|5b14 83l5 83t17
 6R9*Fixture_Case<30|41R9> 26|101p14 104p14 107p13 113p13 29|57p14 60p14 30|57p14
-. 60p14 91P14 98P14 101P13 67|6e72 8P25 8r52 10P24 10r34 68|61r52 69r34 79r28
-8U25*Register_Tests<30|54p14> 8=41 68|61b25 67l8 67t22
-8r41 T{6R9} 68|61b41 64m25 65m25 66m25
-10V24*Name{25|36P9}<29|47p13> 10>30 68|69b24 73l8 73t12
-10r30 T{6R9} 68|69b30 70r28
-12V13*Suite{33|44P9} 68|75b13 81l8 81t13
-X 68 test_fixture.adb
+. 60p14 91P14 98P14 101P13 65|6e72 8P25 8r52 10P24 10r34 66|61r52 69r34 79r28
+8U25*Register_Tests<30|54p14> 8=41 66|61b25 67l8 67t22
+8r41 T{6R9} 66|61b41 64m25 65m25 66m25
+10V24*Name{25|36P9}<29|47p13> 10>30 66|69b24 73l8 73t12
+10r30 T{6R9} 66|69b30 70r28
+12V13*Suite{33|44P9} 66|75b13 81l8 81t13
+X 66 test_fixture.adb
 12N4 Rows_F64 20r41
 13N4 Rows_F32 21r41
 15U14 Test_Counts 15b14 15=27 24l8 24t19 64r28
 15c27 T<30|41R9> 16r28
 17r7 A{36|22R9} 20r24 22r23 23r23
 18r7 B{36|22R9} 21r24
-26U14 Test_Bad_Row 26b14 26=28 47l8 47t20 65r28
+26U14 Test_Bad_Row 26b14 26=28 45l8 45t20 65r28
 26c28 T<30|41R9> 27r28
 28e7 Tab{character} 30r40 31r17
-29a7 Bad{string} 35r44
-32b7 Seen{boolean} 41m10 46r18
-35r10 Unused{36|22R9}
-40r12 E{8|53R9} 43r47
-49U14 Test_Numbers 49b14 49=28 59l8 59t20 66r28
-49c28 T<30|41R9> 50r28
+29a7 Bad{string} 34r44
+34r10 Unused{36|22R9}
+40r12 E{8|53R9} 42r47
+47U14 Test_Numbers 47b14 47=28 59l8 59t20 66r28
+47c28 T<30|41R9> 48r28
 76p7 Result{33|44P9} 79r7 80r14
 

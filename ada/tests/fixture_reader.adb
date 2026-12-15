@@ -113,6 +113,8 @@ package body Fixture_Reader is
    is (Text = "-" or else Text = "");
 
    function To_Long (Text : String) return Long_Float is
+      --  IEEE NaN and infinity are valid fixture data.
+      pragma Suppress (Validity_Check);
       function To_Float is new Ada.Unchecked_Conversion
         (Interfaces.Unsigned_64, Long_Float);
       --  The bits of +infinity.

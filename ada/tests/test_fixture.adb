@@ -29,25 +29,25 @@ package body Test_Fixture is
       Bad  : constant String :=
         "# comment" & ASCII.LF & "a" & Tab & "b" & ASCII.LF
         & "1" & Tab & "2" & ASCII.LF & "3" & ASCII.LF;
-      Seen : Boolean := False;
    begin
       declare
          Unused : constant Table := Parse (Bad);
       begin
          null;
       end;
+      Assert (False, "a bad row raises an error");
    exception
       when E : Fixture_Error =>
-         Seen := True;
          Assert
            (Ada.Exceptions.Exception_Message (E)
             = "fixture line 4: got 1 fields, want 2",
             "the error names the line");
-         Assert (Seen, "a bad row raises an error");
    end Test_Bad_Row;
 
    procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      --  NaN and infinity are intentional inputs to this test.
+      pragma Suppress (Validity_Check);
    begin
       Assert (To_Long ("inf") > Long_Float'Last, "inf");
       Assert (To_Long ("-inf") < -Long_Float'Last, "-inf");

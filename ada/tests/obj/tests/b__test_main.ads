@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#c9718691#;
+   u00001 : constant Version_32 := 16#8f533bc8#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -500,7 +500,7 @@ package ada_main is
    pragma Export (C, u00229, "test_fixtureB");
    u00230 : constant Version_32 := 16#84331467#;
    pragma Export (C, u00230, "test_fixtureS");
-   u00231 : constant Version_32 := 16#c8ae1d31#;
+   u00231 : constant Version_32 := 16#0add480d#;
    pragma Export (C, u00231, "fixture_readerB");
    u00232 : constant Version_32 := 16#89ad626f#;
    pragma Export (C, u00232, "fixture_readerS");
@@ -538,6 +538,30 @@ package ada_main is
    pragma Export (C, u00248, "system__strings__stream_opsB");
    u00249 : constant Version_32 := 16#40062c5a#;
    pragma Export (C, u00249, "system__strings__stream_opsS");
+   u00250 : constant Version_32 := 16#73021167#;
+   pragma Export (C, u00250, "test_float_opsB");
+   u00251 : constant Version_32 := 16#88f0fcd7#;
+   pragma Export (C, u00251, "test_float_opsS");
+   u00252 : constant Version_32 := 16#3c1a89cd#;
+   pragma Export (C, u00252, "ada__numerics__aux_floatS");
+   u00253 : constant Version_32 := 16#effcb9fc#;
+   pragma Export (C, u00253, "ada__numerics__aux_linker_optionsS");
+   u00254 : constant Version_32 := 16#3935e87c#;
+   pragma Export (C, u00254, "ada__numerics__aux_long_floatS");
+   u00255 : constant Version_32 := 16#8333dc5f#;
+   pragma Export (C, u00255, "ada__numerics__aux_long_long_floatS");
+   u00256 : constant Version_32 := 16#e2164369#;
+   pragma Export (C, u00256, "ada__numerics__aux_short_floatS");
+   u00257 : constant Version_32 := 16#4b62f8e4#;
+   pragma Export (C, u00257, "fixture_replayB");
+   u00258 : constant Version_32 := 16#564ead0b#;
+   pragma Export (C, u00258, "fixture_replayS");
+   u00259 : constant Version_32 := 16#245183bc#;
+   pragma Export (C, u00259, "ricemath_conjunction__float_opsB");
+   u00260 : constant Version_32 := 16#63158961#;
+   pragma Export (C, u00260, "ricemath_conjunction__float_opsS");
+   u00261 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00261, "system__exn_fltS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -588,6 +612,7 @@ package ada_main is
    --  system.wch_cnv%b
    --  system.compare_array_unsigned_8%s
    --  system.compare_array_unsigned_8%b
+   --  system.exn_flt%s
    --  system.exn_lflt%s
    --  system.traceback%s
    --  system.traceback%b
@@ -665,6 +690,11 @@ package ada_main is
    --  ada.assertions%b
    --  ada.command_line%s
    --  ada.command_line%b
+   --  ada.numerics.aux_linker_options%s
+   --  ada.numerics.aux_float%s
+   --  ada.numerics.aux_long_float%s
+   --  ada.numerics.aux_long_long_float%s
+   --  ada.numerics.aux_short_float%s
    --  ada.strings.search%s
    --  ada.strings.search%b
    --  ada.strings.fixed%s
@@ -782,12 +812,18 @@ package ada_main is
    --  aunit.run%b
    --  fixture_reader%s
    --  fixture_reader%b
+   --  fixture_replay%s
+   --  fixture_replay%b
    --  ricemath_conjunction%s
    --  ricemath_conjunction%b
+   --  ricemath_conjunction.float_ops%s
+   --  ricemath_conjunction.float_ops%b
    --  test_errors%s
    --  test_errors%b
    --  test_fixture%s
    --  test_fixture%b
+   --  test_float_ops%s
+   --  test_float_ops%b
    --  test_main%b
    --  END ELABORATION ORDER
 

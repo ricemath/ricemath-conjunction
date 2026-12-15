@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Fixture_Replay;
 with Ricemath_Conjunction.Float_Ops;
 
@@ -13,6 +12,8 @@ package body Test_Float_Ops is
 
    procedure Test_Exact (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      --  This test deliberately checks IEEE NaN.
+      pragma Suppress (Validity_Check);
    begin
       Assert (Ops64.Round (2.5) = 3.0, "round 2.5");
       Assert (Ops64.Round (-2.5) = -3.0, "round -2.5");
