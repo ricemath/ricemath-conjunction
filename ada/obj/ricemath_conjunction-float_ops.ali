@@ -1,0 +1,99 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyu
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_conjunction.float_ops%b  ricemath_conjunction-float_ops.adb  245183bc NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
+
+U ricemath_conjunction.float_ops%s  ricemath_conjunction-float_ops.ads  63158961 BN EE NE OO PK GE
+W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_conjunction.ads  20261215002322 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-float_ops.ads  20261215002403 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215002411 533281a5 ricemath_conjunction.float_ops%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [float_ops ricemath_conjunction 6 30 none]
+X 1 ada.ads
+16K9*Ada 20e8 14|1r6 7r22
+X 2 a-numeri.ads
+16K13*Numerics 35e17 14|1r10 7r26
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 14|1w19 7r35
+53V13 Sqrt 14|23s17[7]
+X 12 ricemath_conjunction.ads
+3K9*Ricemath_Conjunction 89e25 13|6r9 20r5 14|3r14 26r5
+X 13 ricemath_conjunction-float_ops.ads
+5F9 Real 10r23 10r36 12r33 12r46 15r24 15r37 18r23 18r36 14|7r65 9r23 9r36
+. 11r33 11r46 12r8 14r24 14r37 14r46 16r23 16r36 17r13 17r21
+6k30*Float_Ops 12|3k9 13|5z9 20l26 20e35 14|3b35 26l26 26t35
+10V13*Fabs{5F9} 10>19 14|9b13
+10*19 X{5F9} 14|9r49
+12V13*Copysign{5F9} 12>23 12>26 14|11b13
+12*23 X{5F9} 14|12r24
+12*26 Sign{5F9} 14|12r27
+15V13*Round{5F9} 15>20 14|14b13
+15*20 X{5F9} 14|14r61
+18V13*Sqrt{5F9} 18>19 14|16b13 24l8 24t12
+18*19 X{5F9} 14|16b19 19r10 23r23
+X 14 ricemath_conjunction-float_ops.adb
+7K12 Fn[9|39] 23r14
+17*7 Big{13|5F9} 20m10 20r17 20r23 21r17 21r23
+

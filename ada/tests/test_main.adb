@@ -3,6 +3,7 @@ with AUnit.Run;
 with AUnit.Test_Suites;
 with Test_Errors;
 with Test_Fixture;
+with Test_Float_Ops;
 
 --  Runs the suites. Exit status 1 when a test fails.
 procedure Test_Main is
@@ -12,6 +13,7 @@ procedure Test_Main is
    begin
       Result.Add_Test (Test_Errors.Suite);
       Result.Add_Test (Test_Fixture.Suite);
+      Result.Add_Test (Test_Float_Ops.Suite);
       return Result;
    end All_Tests;
    procedure Runner is new AUnit.Run.Test_Runner (All_Tests);
