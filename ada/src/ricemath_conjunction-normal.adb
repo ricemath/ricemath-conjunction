@@ -90,6 +90,7 @@ is
       return Real (if X < 0.0 then 2.0 - V else V);
    end Erfc;
    function Series (C, H : Real) return Real is
+      pragma Suppress (Validity_Check);  --  Value checks overflow at the end
       Previous   : Real := 1.0;
       He         : Real := C;
       Factor     : Real := H * 0.5;

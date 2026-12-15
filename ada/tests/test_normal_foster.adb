@@ -23,7 +23,6 @@ package body Test_Normal_Foster is
    package F32 is new Ricemath_Conjunction.Foster (Float, Ty32, G32, N32);
    type Numbers is array (1 .. 6) of Long_Float;
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
-      --  Nonfinite inputs must reach the public input checks.
       pragma Suppress (Validity_Check);
       First : Positive := Text'First;
    begin
@@ -174,7 +173,6 @@ package body Test_Normal_Foster is
       Replay_32.Run;
       Quantile_32.Run;
    end Test_Replay_32;
-   --  Given exact bounds, centred masses agree, mirror and add.
    procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Suppress (Validity_Check);  --  test infinite interval bounds
       pragma Unreferenced (T);
@@ -206,8 +204,9 @@ package body Test_Normal_Foster is
                  "whole line mass");
       end loop;
       Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
+      Assert (not N64.Normal_Centred
+        (Long_Float'Last, Long_Float'Model_Small / 8.0).Ok, "overflow is a value");
    end Test_Normal;
-   --  Given isotropic disks, compare the closed form and monotonic limits.
    procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       type Values is array (Positive range <>) of Long_Float;

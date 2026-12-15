@@ -70,6 +70,7 @@ is
       return (Ok => True, Value => 0.0);
    end Quadrature;
    function Integrand (D : Disk; T : Real) return Nrm.Real_Result is
+      pragma Suppress (Validity_Check);  --  Value checks nonfinite arithmetic
       H       : constant Real := D.Radius * Fn.Cos (T);
       X       : constant Real := (D.Radius * Fn.Sin (T) - D.XP) / D.S1;
       Chord   : constant Nrm.Real_Result :=
@@ -83,6 +84,8 @@ is
       return Value ((H / D.S1) * Density * Chord.Value);
    end Integrand;
    function Break_Points (D : Disk) return Points_Type is
+      pragma
+        Suppress (Validity_Check);  --  infinite ratios lie outside the disk
       Points            : Points_Type := [others => Pi * 0.5];
       Slot              : Positive := 2;
       type Offsets is array (1 .. 9) of Integer;
