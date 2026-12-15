@@ -1,8 +1,12 @@
 with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 
 package body Fixture_Reader is
+
+   use type Ada.Containers.Count_Type;
 
    Tab : constant Character := Ada.Characters.Latin_1.HT;
 
@@ -38,7 +42,11 @@ package body Fixture_Reader is
                 & Image (Natural (Fields.Length)) & " fields, want "
                 & Image (Natural (T.Columns.Length));
       else
-         T.Rows.Append ((Line => Number, Fields => Fields));
+         declare
+            Item : constant Row := (Line => Number, Fields => Fields);
+         begin
+            T.Rows.Append (Item);
+         end;
       end if;
    end Add_Line;
 
@@ -105,7 +113,10 @@ package body Fixture_Reader is
    is (Text = "-" or else Text = "");
 
    function To_Long (Text : String) return Long_Float is
-      Inf : constant Long_Float := Long_Float'Last * 2.0;
+      function To_Float is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
+      --  The bits of +infinity.
+      Inf : constant Long_Float := To_Float (16#7FF0_0000_0000_0000#);
    begin
       if Text = "nan" or else Text = "NaN" then
          return Inf - Inf;
