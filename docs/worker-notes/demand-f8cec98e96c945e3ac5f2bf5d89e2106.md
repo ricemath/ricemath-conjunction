@@ -12,3 +12,4 @@ The gate passed no_std tests, documentation, microcontroller builds, and the C s
 The full gate stopped at staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 The gate rerun is using writable build caches. The Ada code and tests are unchanged since the successful focused run.
 The cached gate rerun remains green through Rust tests; waiting for the Ada stage and final gate result.
+The gate rerun reached Go lint with the writable cache and is still running. No source changes are needed while validation continues.
