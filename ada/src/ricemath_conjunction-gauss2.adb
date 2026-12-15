@@ -29,7 +29,7 @@ is
    end Value;
 
    function Check_Encounter (E : Ty.Encounter) return Real_Result is
-      Ok : Boolean;
+      Ok  : Boolean;
       Err : Error;
    begin
       Sup.Check_Encounter (E, Ok, Err);
