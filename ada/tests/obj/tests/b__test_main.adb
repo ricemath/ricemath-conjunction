@@ -7,61 +7,58 @@ with Ada.Exceptions;
 
 package body ada_main is
 
-   E073 : Short_Integer; pragma Import (Ada, E073, "system__os_lib_E");
-   E011 : Short_Integer; pragma Import (Ada, E011, "ada__exceptions_E");
-   E015 : Short_Integer; pragma Import (Ada, E015, "system__soft_links_E");
-   E024 : Short_Integer; pragma Import (Ada, E024, "system__exception_table_E");
-   E040 : Short_Integer; pragma Import (Ada, E040, "ada__containers_E");
-   E068 : Short_Integer; pragma Import (Ada, E068, "ada__io_exceptions_E");
-   E031 : Short_Integer; pragma Import (Ada, E031, "ada__numerics_E");
-   E055 : Short_Integer; pragma Import (Ada, E055, "ada__strings_E");
-   E057 : Short_Integer; pragma Import (Ada, E057, "ada__strings__maps_E");
-   E060 : Short_Integer; pragma Import (Ada, E060, "ada__strings__maps__constants_E");
-   E045 : Short_Integer; pragma Import (Ada, E045, "interfaces__c_E");
-   E025 : Short_Integer; pragma Import (Ada, E025, "system__exceptions_E");
-   E084 : Short_Integer; pragma Import (Ada, E084, "system__object_reader_E");
-   E050 : Short_Integer; pragma Import (Ada, E050, "system__dwarf_lines_E");
-   E017 : Short_Integer; pragma Import (Ada, E017, "system__soft_links__initialize_E");
-   E039 : Short_Integer; pragma Import (Ada, E039, "system__traceback__symbolic_E");
+   E069 : Short_Integer; pragma Import (Ada, E069, "system__os_lib_E");
+   E016 : Short_Integer; pragma Import (Ada, E016, "ada__exceptions_E");
+   E012 : Short_Integer; pragma Import (Ada, E012, "system__soft_links_E");
+   E010 : Short_Integer; pragma Import (Ada, E010, "system__exception_table_E");
+   E035 : Short_Integer; pragma Import (Ada, E035, "ada__containers_E");
+   E064 : Short_Integer; pragma Import (Ada, E064, "ada__io_exceptions_E");
+   E025 : Short_Integer; pragma Import (Ada, E025, "ada__numerics_E");
+   E007 : Short_Integer; pragma Import (Ada, E007, "ada__strings_E");
+   E053 : Short_Integer; pragma Import (Ada, E053, "ada__strings__maps_E");
+   E056 : Short_Integer; pragma Import (Ada, E056, "ada__strings__maps__constants_E");
+   E040 : Short_Integer; pragma Import (Ada, E040, "interfaces__c_E");
+   E019 : Short_Integer; pragma Import (Ada, E019, "system__exceptions_E");
+   E080 : Short_Integer; pragma Import (Ada, E080, "system__object_reader_E");
+   E047 : Short_Integer; pragma Import (Ada, E047, "system__dwarf_lines_E");
+   E099 : Short_Integer; pragma Import (Ada, E099, "system__soft_links__initialize_E");
+   E034 : Short_Integer; pragma Import (Ada, E034, "system__traceback__symbolic_E");
    E226 : Short_Integer; pragma Import (Ada, E226, "ada__assertions_E");
-   E105 : Short_Integer; pragma Import (Ada, E105, "ada__strings__utf_encoding_E");
-   E113 : Short_Integer; pragma Import (Ada, E113, "ada__tags_E");
-   E103 : Short_Integer; pragma Import (Ada, E103, "ada__strings__text_buffers_E");
-   E193 : Short_Integer; pragma Import (Ada, E193, "gnat_E");
-   E125 : Short_Integer; pragma Import (Ada, E125, "ada__streams_E");
-   E142 : Short_Integer; pragma Import (Ada, E142, "system__file_control_block_E");
-   E141 : Short_Integer; pragma Import (Ada, E141, "system__finalization_root_E");
-   E139 : Short_Integer; pragma Import (Ada, E139, "ada__finalization_E");
-   E138 : Short_Integer; pragma Import (Ada, E138, "system__file_io_E");
-   E188 : Short_Integer; pragma Import (Ada, E188, "system__storage_pools_E");
-   E186 : Short_Integer; pragma Import (Ada, E186, "system__finalization_masters_E");
-   E216 : Short_Integer; pragma Import (Ada, E216, "system__storage_pools__subpools_E");
+   E103 : Short_Integer; pragma Import (Ada, E103, "ada__strings__utf_encoding_E");
+   E111 : Short_Integer; pragma Import (Ada, E111, "ada__tags_E");
+   E005 : Short_Integer; pragma Import (Ada, E005, "ada__strings__text_buffers_E");
+   E191 : Short_Integer; pragma Import (Ada, E191, "gnat_E");
+   E123 : Short_Integer; pragma Import (Ada, E123, "ada__streams_E");
+   E140 : Short_Integer; pragma Import (Ada, E140, "system__file_control_block_E");
+   E139 : Short_Integer; pragma Import (Ada, E139, "system__finalization_root_E");
+   E137 : Short_Integer; pragma Import (Ada, E137, "ada__finalization_E");
+   E136 : Short_Integer; pragma Import (Ada, E136, "system__file_io_E");
+   E186 : Short_Integer; pragma Import (Ada, E186, "system__storage_pools_E");
+   E184 : Short_Integer; pragma Import (Ada, E184, "system__finalization_masters_E");
+   E214 : Short_Integer; pragma Import (Ada, E214, "system__storage_pools__subpools_E");
    E243 : Short_Integer; pragma Import (Ada, E243, "ada__strings__unbounded_E");
-   E178 : Short_Integer; pragma Import (Ada, E178, "ada__calendar_E");
-   E134 : Short_Integer; pragma Import (Ada, E134, "ada__text_io_E");
-   E190 : Short_Integer; pragma Import (Ada, E190, "system__pool_global_E");
-   E119 : Short_Integer; pragma Import (Ada, E119, "aunit_E");
-   E121 : Short_Integer; pragma Import (Ada, E121, "aunit__memory_E");
-   E168 : Short_Integer; pragma Import (Ada, E168, "aunit__memory__utils_E");
-   E165 : Short_Integer; pragma Import (Ada, E165, "ada_containers__aunit_lists_E");
-   E184 : Short_Integer; pragma Import (Ada, E184, "aunit__tests_E");
-   E172 : Short_Integer; pragma Import (Ada, E172, "aunit__time_measure_E");
-   E170 : Short_Integer; pragma Import (Ada, E170, "aunit__test_results_E");
-   E163 : Short_Integer; pragma Import (Ada, E163, "aunit__assertions_E");
-   E159 : Short_Integer; pragma Import (Ada, E159, "aunit__test_filters_E");
-   E161 : Short_Integer; pragma Import (Ada, E161, "aunit__simple_test_cases_E");
-   E123 : Short_Integer; pragma Import (Ada, E123, "aunit__reporter_E");
-   E206 : Short_Integer; pragma Import (Ada, E206, "aunit__reporter__text_E");
+   E176 : Short_Integer; pragma Import (Ada, E176, "ada__calendar_E");
+   E132 : Short_Integer; pragma Import (Ada, E132, "ada__text_io_E");
+   E188 : Short_Integer; pragma Import (Ada, E188, "system__pool_global_E");
+   E117 : Short_Integer; pragma Import (Ada, E117, "aunit_E");
+   E119 : Short_Integer; pragma Import (Ada, E119, "aunit__memory_E");
+   E166 : Short_Integer; pragma Import (Ada, E166, "aunit__memory__utils_E");
+   E163 : Short_Integer; pragma Import (Ada, E163, "ada_containers__aunit_lists_E");
+   E182 : Short_Integer; pragma Import (Ada, E182, "aunit__tests_E");
+   E170 : Short_Integer; pragma Import (Ada, E170, "aunit__time_measure_E");
+   E168 : Short_Integer; pragma Import (Ada, E168, "aunit__test_results_E");
+   E161 : Short_Integer; pragma Import (Ada, E161, "aunit__assertions_E");
+   E157 : Short_Integer; pragma Import (Ada, E157, "aunit__test_filters_E");
+   E159 : Short_Integer; pragma Import (Ada, E159, "aunit__simple_test_cases_E");
+   E121 : Short_Integer; pragma Import (Ada, E121, "aunit__reporter_E");
+   E204 : Short_Integer; pragma Import (Ada, E204, "aunit__reporter__text_E");
    E228 : Short_Integer; pragma Import (Ada, E228, "aunit__test_cases_E");
-   E214 : Short_Integer; pragma Import (Ada, E214, "aunit__test_suites_E");
-   E212 : Short_Integer; pragma Import (Ada, E212, "aunit__run_E");
+   E212 : Short_Integer; pragma Import (Ada, E212, "aunit__test_suites_E");
+   E210 : Short_Integer; pragma Import (Ada, E210, "aunit__run_E");
    E232 : Short_Integer; pragma Import (Ada, E232, "fixture_reader_E");
-   E258 : Short_Integer; pragma Import (Ada, E258, "fixture_replay_E");
    E222 : Short_Integer; pragma Import (Ada, E222, "ricemath_conjunction_E");
-   E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_conjunction__float_ops_E");
-   E220 : Short_Integer; pragma Import (Ada, E220, "test_errors_E");
+   E218 : Short_Integer; pragma Import (Ada, E218, "test_errors_E");
    E230 : Short_Integer; pragma Import (Ada, E230, "test_fixture_E");
-   E251 : Short_Integer; pragma Import (Ada, E251, "test_float_ops_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -74,141 +71,128 @@ package body ada_main is
    begin
       declare
          procedure F1;
-         pragma Import (Ada, F1, "test_float_ops__finalize_body");
+         pragma Import (Ada, F1, "test_fixture__finalize_body");
       begin
-         E251 := E251 - 1;
+         E230 := E230 - 1;
          F1;
       end;
       declare
          procedure F2;
-         pragma Import (Ada, F2, "test_float_ops__finalize_spec");
+         pragma Import (Ada, F2, "test_fixture__finalize_spec");
       begin
          F2;
       end;
+      E218 := E218 - 1;
       declare
          procedure F3;
-         pragma Import (Ada, F3, "test_fixture__finalize_body");
+         pragma Import (Ada, F3, "test_errors__finalize_spec");
       begin
-         E230 := E230 - 1;
          F3;
-      end;
-      declare
-         procedure F4;
-         pragma Import (Ada, F4, "test_fixture__finalize_spec");
-      begin
-         F4;
-      end;
-      E220 := E220 - 1;
-      declare
-         procedure F5;
-         pragma Import (Ada, F5, "test_errors__finalize_spec");
-      begin
-         F5;
       end;
       E232 := E232 - 1;
       declare
-         procedure F6;
-         pragma Import (Ada, F6, "fixture_reader__finalize_spec");
+         procedure F4;
+         pragma Import (Ada, F4, "fixture_reader__finalize_spec");
       begin
-         F6;
+         F4;
       end;
-      E214 := E214 - 1;
+      E212 := E212 - 1;
       declare
-         procedure F7;
-         pragma Import (Ada, F7, "aunit__test_suites__finalize_spec");
+         procedure F5;
+         pragma Import (Ada, F5, "aunit__test_suites__finalize_spec");
       begin
-         F7;
+         F5;
       end;
       E228 := E228 - 1;
       declare
+         procedure F6;
+         pragma Import (Ada, F6, "aunit__test_cases__finalize_spec");
+      begin
+         F6;
+      end;
+      E204 := E204 - 1;
+      declare
+         procedure F7;
+         pragma Import (Ada, F7, "aunit__reporter__text__finalize_spec");
+      begin
+         F7;
+      end;
+      E157 := E157 - 1;
+      E159 := E159 - 1;
+      declare
          procedure F8;
-         pragma Import (Ada, F8, "aunit__test_cases__finalize_spec");
+         pragma Import (Ada, F8, "aunit__simple_test_cases__finalize_spec");
       begin
          F8;
       end;
-      E206 := E206 - 1;
       declare
          procedure F9;
-         pragma Import (Ada, F9, "aunit__reporter__text__finalize_spec");
+         pragma Import (Ada, F9, "aunit__test_filters__finalize_spec");
       begin
          F9;
       end;
-      E159 := E159 - 1;
       E161 := E161 - 1;
       declare
          procedure F10;
-         pragma Import (Ada, F10, "aunit__simple_test_cases__finalize_spec");
+         pragma Import (Ada, F10, "aunit__assertions__finalize_spec");
       begin
          F10;
       end;
+      E168 := E168 - 1;
       declare
          procedure F11;
-         pragma Import (Ada, F11, "aunit__test_filters__finalize_spec");
+         pragma Import (Ada, F11, "aunit__test_results__finalize_spec");
       begin
          F11;
       end;
-      E163 := E163 - 1;
       declare
          procedure F12;
-         pragma Import (Ada, F12, "aunit__assertions__finalize_spec");
+         pragma Import (Ada, F12, "aunit__tests__finalize_spec");
       begin
+         E182 := E182 - 1;
          F12;
       end;
-      E170 := E170 - 1;
+      E188 := E188 - 1;
       declare
          procedure F13;
-         pragma Import (Ada, F13, "aunit__test_results__finalize_spec");
+         pragma Import (Ada, F13, "system__pool_global__finalize_spec");
       begin
          F13;
       end;
+      E132 := E132 - 1;
       declare
          procedure F14;
-         pragma Import (Ada, F14, "aunit__tests__finalize_spec");
+         pragma Import (Ada, F14, "ada__text_io__finalize_spec");
       begin
-         E184 := E184 - 1;
          F14;
-      end;
-      E190 := E190 - 1;
-      declare
-         procedure F15;
-         pragma Import (Ada, F15, "system__pool_global__finalize_spec");
-      begin
-         F15;
-      end;
-      E134 := E134 - 1;
-      declare
-         procedure F16;
-         pragma Import (Ada, F16, "ada__text_io__finalize_spec");
-      begin
-         F16;
       end;
       E243 := E243 - 1;
       declare
+         procedure F15;
+         pragma Import (Ada, F15, "ada__strings__unbounded__finalize_spec");
+      begin
+         F15;
+      end;
+      E214 := E214 - 1;
+      declare
+         procedure F16;
+         pragma Import (Ada, F16, "system__storage_pools__subpools__finalize_spec");
+      begin
+         F16;
+      end;
+      E184 := E184 - 1;
+      declare
          procedure F17;
-         pragma Import (Ada, F17, "ada__strings__unbounded__finalize_spec");
+         pragma Import (Ada, F17, "system__finalization_masters__finalize_spec");
       begin
          F17;
       end;
-      E216 := E216 - 1;
       declare
          procedure F18;
-         pragma Import (Ada, F18, "system__storage_pools__subpools__finalize_spec");
+         pragma Import (Ada, F18, "system__file_io__finalize_body");
       begin
+         E136 := E136 - 1;
          F18;
-      end;
-      E186 := E186 - 1;
-      declare
-         procedure F19;
-         pragma Import (Ada, F19, "system__finalization_masters__finalize_spec");
-      begin
-         F19;
-      end;
-      declare
-         procedure F20;
-         pragma Import (Ada, F20, "system__file_io__finalize_body");
-      begin
-         E138 := E138 - 1;
-         F20;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -314,167 +298,20 @@ package body ada_main is
       Ada.Exceptions'Elab_Spec;
       System.Soft_Links'Elab_Spec;
       System.Exception_Table'Elab_Body;
-      E024 := E024 + 1;
+      E010 := E010 + 1;
       Ada.Containers'Elab_Spec;
-      E040 := E040 + 1;
+      E035 := E035 + 1;
       Ada.Io_Exceptions'Elab_Spec;
-      E068 := E068 + 1;
+      E064 := E064 + 1;
       Ada.Numerics'Elab_Spec;
-      E031 := E031 + 1;
-      Ada.Strings'Elab_Spec;
-      E055 := E055 + 1;
-      Ada.Strings.Maps'Elab_Spec;
-      E057 := E057 + 1;
-      Ada.Strings.Maps.Constants'Elab_Spec;
-      E060 := E060 + 1;
-      Interfaces.C'Elab_Spec;
-      E045 := E045 + 1;
-      System.Exceptions'Elab_Spec;
       E025 := E025 + 1;
-      System.Object_Reader'Elab_Spec;
-      E084 := E084 + 1;
-      System.Dwarf_Lines'Elab_Spec;
-      E050 := E050 + 1;
-      System.Os_Lib'Elab_Body;
-      E073 := E073 + 1;
-      System.Soft_Links.Initialize'Elab_Body;
-      E017 := E017 + 1;
-      E015 := E015 + 1;
-      System.Traceback.Symbolic'Elab_Body;
-      E039 := E039 + 1;
-      E011 := E011 + 1;
-      Ada.Assertions'Elab_Spec;
-      E226 := E226 + 1;
-      Ada.Strings.Utf_Encoding'Elab_Spec;
-      E105 := E105 + 1;
-      Ada.Tags'Elab_Spec;
-      Ada.Tags'Elab_Body;
-      E113 := E113 + 1;
-      Ada.Strings.Text_Buffers'Elab_Spec;
-      E103 := E103 + 1;
-      Gnat'Elab_Spec;
-      E193 := E193 + 1;
-      Ada.Streams'Elab_Spec;
-      E125 := E125 + 1;
-      System.File_Control_Block'Elab_Spec;
-      E142 := E142 + 1;
-      System.Finalization_Root'Elab_Spec;
-      E141 := E141 + 1;
-      Ada.Finalization'Elab_Spec;
-      E139 := E139 + 1;
-      System.File_Io'Elab_Body;
-      E138 := E138 + 1;
-      System.Storage_Pools'Elab_Spec;
-      E188 := E188 + 1;
-      System.Finalization_Masters'Elab_Spec;
-      System.Finalization_Masters'Elab_Body;
-      E186 := E186 + 1;
-      System.Storage_Pools.Subpools'Elab_Spec;
-      E216 := E216 + 1;
-      Ada.Strings.Unbounded'Elab_Spec;
-      E243 := E243 + 1;
-      Ada.Calendar'Elab_Spec;
-      Ada.Calendar'Elab_Body;
-      E178 := E178 + 1;
-      Ada.Text_Io'Elab_Spec;
-      Ada.Text_Io'Elab_Body;
-      E134 := E134 + 1;
-      System.Pool_Global'Elab_Spec;
-      E190 := E190 + 1;
-      E121 := E121 + 1;
-      E119 := E119 + 1;
-      E168 := E168 + 1;
-      E165 := E165 + 1;
-      Aunit.Tests'Elab_Spec;
-      E184 := E184 + 1;
-      Aunit.Time_Measure'Elab_Spec;
-      E172 := E172 + 1;
-      Aunit.Test_Results'Elab_Spec;
-      E170 := E170 + 1;
-      Aunit.Assertions'Elab_Spec;
-      Aunit.Assertions'Elab_Body;
-      E163 := E163 + 1;
-      Aunit.Test_Filters'Elab_Spec;
-      Aunit.Simple_Test_Cases'Elab_Spec;
-      E161 := E161 + 1;
-      E159 := E159 + 1;
-      Aunit.Reporter'Elab_Spec;
-      E123 := E123 + 1;
-      Aunit.Reporter.Text'Elab_Spec;
-      E206 := E206 + 1;
-      Aunit.Test_Cases'Elab_Spec;
-      E228 := E228 + 1;
-      Aunit.Test_Suites'Elab_Spec;
-      E214 := E214 + 1;
-      E212 := E212 + 1;
-      Fixture_Reader'Elab_Spec;
-      E232 := E232 + 1;
-      E258 := E258 + 1;
-      E222 := E222 + 1;
-      E260 := E260 + 1;
-      Test_Errors'Elab_Spec;
-      Test_Errors'Elab_Body;
-      E220 := E220 + 1;
-      Test_Fixture'Elab_Spec;
-      Test_Fixture'Elab_Body;
-      E230 := E230 + 1;
-      Test_Float_Ops'Elab_Spec;
-      Test_Float_Ops'Elab_Body;
-      E251 := E251 + 1;
-   end adainit;
-
-   procedure Ada_Main_Program;
-   pragma Import (Ada, Ada_Main_Program, "_ada_test_main");
-
-   function main
-     (argc : Integer;
-      argv : System.Address;
-      envp : System.Address)
-      return Integer
-   is
-      procedure Initialize (Addr : System.Address);
-      pragma Import (C, Initialize, "__gnat_initialize");
-
-      procedure Finalize;
-      pragma Import (C, Finalize, "__gnat_finalize");
-      SEH : aliased array (1 .. 2) of Integer;
-
-      Ensure_Reference : aliased System.Address := Ada_Main_Program_Name'Address;
-      pragma Volatile (Ensure_Reference);
-
-   begin
-      if gnat_argc = 0 then
-         gnat_argc := argc;
-         gnat_argv := argv;
-      end if;
-      gnat_envp := envp;
-
-      Initialize (SEH'Address);
-      adainit;
-      Ada_Main_Program;
-      adafinal;
-      Finalize;
-      return (gnat_exit_status);
-   end;
-
---  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/fixture_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/obj/ricemath_conjunction.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/obj/ricemath_conjunction-float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/test_errors.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/test_fixture.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/test_float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/test_main.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/tests/obj/tests/
-   --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-127816-7eed9481afeb49c9915e742d484e2d0c/demand-b9032011581c42249d32926689010004-20261214-185117/work/ada/obj/
-   --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
-   --   -shared
-   --   -lgnat-14
-   --   -lm
-   --   -ldl
---  END Object file/option list   
-
-end ada_main;
+      Ada.Strings'Elab_Spec;
+      E007 := E007 + 1;
+      Ada.Strings.Maps'Elab_Spec;
+      E053 := E053 + 1;
+      Ada.Strings.Maps.Constants'Elab_Spec;
+      E056 := E056 + 1;
+      Interfaces.C'Elab_Spec;
+      E040 := E040 + 1;
+      Sys
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5109 bytes)
