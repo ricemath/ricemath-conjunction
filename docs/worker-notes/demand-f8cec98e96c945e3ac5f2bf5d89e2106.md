@@ -21,3 +21,4 @@ The final gate rerun uses writable Go and npm caches. It is repeating the requir
 Validation continues with writable caches; the prior run proved Ada build, formatting, and SPARK checks, and direct AUnit replay passed both float types.
 The final run passed Ada formatting/build, all 20 SPARK checks, and WebAssembly tests with 5065 fixture rows. The gate is validating the Python bindings next.
 Python binding tests passed (181 passed, 2 skipped). The gate is checking the built wheel and remaining integrations.
+The built Python wheel passed its tests (8 passed, 2 skipped). Perl syntax and lint checks passed; the gate continues.
