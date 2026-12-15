@@ -22,3 +22,4 @@ Validation continues with writable caches; the prior run proved Ada build, forma
 The final run passed Ada formatting/build, all 20 SPARK checks, and WebAssembly tests with 5065 fixture rows. The gate is validating the Python bindings next.
 Python binding tests passed (181 passed, 2 skipped). The gate is checking the built wheel and remaining integrations.
 The built Python wheel passed its tests (8 passed, 2 skipped). Perl syntax and lint checks passed; the gate continues.
+Perl passed 9183 repository checks and standalone package tests. MATLAB lint and its initial Octave tests passed; the gate continues through remaining bindings.
