@@ -70,13 +70,14 @@ package body Test_Alfano_Chan is
    package Replay_For is
       procedure Replay (Path : String);
       procedure Ellipsoids (Path : String);
+      --  Adapt the ellipsoid cells to the common replay columns.
       procedure Ellipsoids (Path : String) is
          File : Ada.Text_IO.File_Type;
          Count : Natural := 0;
          Bad : Boolean;
          Tab : constant Character := ASCII.HT;
          Header : constant String := "function" & Tab & "variant" & Tab & "args" & Tab &
-           "error" & Tab & "o" & Tab & "scale" & Tab & "k" & Tab & "x" & ASCII.LF;
+           "error" & Tab & "o" & Tab & "scale" & Tab & "x" & Tab & "k" & ASCII.LF;
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
@@ -85,10 +86,10 @@ package body Test_Alfano_Chan is
                Cells : Table;
             begin
                if Line'Length > 0 and then Line (1) /= '#' then
-                  Cells := Parse (Line); -- The first cell is the function name.
+                  Cells := Parse (Line);
                   for Cell in 2 .. Cells.Columns.Last_Index loop
                      declare
-                        Text : String := To_String (Cells.Columns (Cell));
+                        Text : constant String := To_String (Cells.Columns (Cell)) & '|';
                         First : Positive := Text'First;
                         Args : Unbounded_String;
                         Variant : Positive := 1;
@@ -99,14 +100,14 @@ package body Test_Alfano_Chan is
                                  Args := To_Unbounded_String (Text (First .. I - 1));
                               else
                                  declare
-                                    Row_Text : String := Text (First .. I - 1);
+                                    Fields : String := Text (First .. I - 1);
                                  begin
-                                    for C of Row_Text loop
+                                    for C of Fields loop
                                        if C = ' ' then C := Tab; end if;
                                     end loop;
                                     declare
                                        T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
-                                         Variant'Image & Tab & To_String (Args) & Tab & Row_Text & ASCII.LF);
+                                         Variant'Image & Tab & To_String (Args) & Tab & Fields & Tab & "32" & ASCII.LF);
                                     begin
                                        Check (T, T.Rows (1), Bad);
                                     end;

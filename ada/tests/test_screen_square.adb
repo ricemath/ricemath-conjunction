@@ -1,9 +1,7 @@
-with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions;
 with Fixture_Reader;
-with Fixture_Replay;
 with Ricemath_Conjunction.Screen;
 with Ricemath_Conjunction.Square;
 with Ricemath_Conjunction.Gauss2;
@@ -16,30 +14,6 @@ package body Test_Screen_Square is
    use Fixture_Reader;
    use Ricemath_Conjunction;
    type Numbers is array (1 .. 9) of Long_Float;
-   function Split (S : String; Sep : Character := ' ') return Field_Vectors.Vector is
-      V : Field_Vectors.Vector;
-      First : Positive := S'First;
-   begin
-      for I in S'First .. S'Last + 1 loop
-         if I > S'Last or else S (I) = Sep then
-            if I > First then
-               V.Append (To_Unbounded_String (S (First .. I - 1)));
-            end if;
-            First := I + 1;
-         end if;
-      end loop;
-      return V;
-   end Split;
-   function Parse_Args (S : String) return Numbers is
-      pragma Suppress (Validity_Check);
-      V : constant Field_Vectors.Vector := Split (S);
-      N : Numbers := [others => 0.0];
-   begin
-      for I in V.First_Index .. V.Last_Index loop
-         N (I) := To_Long (To_String (V (I)));
-      end loop;
-      return N;
-   end Parse_Args;
    function Error_Name (E : Error) return String is
      (if E.Kind = Invalid_Input then "InvalidInput:" & To_String (E.Name)
       elsif E.Kind = No_Value then "NoValue" else "NoConvergence");
@@ -47,8 +21,6 @@ package body Test_Screen_Square is
    generic
       type Real is digits <>;
    package For_Real is
-      procedure Replay (Path : String);
-      procedure Ellipsoids (Path : String);
       procedure Properties;
       function Square_Value (A : Numbers) return Long_Float;
       function Sphere_Value (Radius, Fraction : Long_Float) return Long_Float;
@@ -62,121 +34,9 @@ package body Test_Screen_Square is
       package Q is new Ricemath_Conjunction.Square (Real, Ty, G, Nrm);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
-      function Evaluate (Fn : String; A : Numbers) return Nrm.Real_Result is
-      begin
-         if Fn = "apsis_gap" then
-            return S.Apsis_Gap (Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)));
-         elsif Fn = "encounter_duration" then
-            return S.Encounter_Duration (Real (A (1)), Real (A (2)), Real (A (3)));
-         end if;
-         return Q.Pc_Equal_Area_Square
-           ((Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)), Real (A (5))), Real (A (6)));
-      end Evaluate;
-      procedure Check (P : Nrm.Real_Result; Err, O, Scale, X : String;
-                       K : Long_Float; Label_Text : String) is
-         Y : Long_Float;
-      begin
-         if Err /= "-" then
-            Assert (not P.Ok and then Error_Name (P.Err) = Err, Label_Text & " error");
-         else
-            Assert (P.Ok, Label_Text & " unexpected error");
-            Y := Long_Float (P.Value);
-            Assert (Within (Y, To_Long (O), K, Eps, To_Long (Scale)), Label_Text & " O");
-            if X /= "-" then
-               Assert (Fixture_Replay.Route_X
-                 (Y, To_Long (X), To_Long (O), K, Eps, To_Long (Scale)), Label_Text & " X");
-            end if;
-         end if;
-      end Check;
-      --  Given every screen/square fixture row, when replayed at each width,
-      --  then O/X bounds and the error kind and input name must match.
-      procedure Replay (Path : String) is
-         Tab : constant Table := Read (Path);
-         Counts, Errors : array (1 .. 3) of Natural := [others => 0];
-         I : Positive;
-      begin
-         for R of Tab.Rows loop
-            declare
-               function Col (C : String) return String is (Field (R, Column (Tab, C)));
-               Fn : constant String := Col ("function");
-            begin
-               if Fn in "apsis_gap" | "encounter_duration" | "pc_equal_area_square" then
-                  I := (if Fn = "apsis_gap" then 1 elsif Fn = "encounter_duration" then 2 else 3);
-                  declare
-                     P : constant Nrm.Real_Result := Evaluate (Fn, Parse_Args (Col ("args")));
-                  begin
-                     Check (P, Col ("error"), Col ("o"), Col ("scale"), Col ("x"),
-                            (if Col ("k") = "-" then 32.0 else To_Long (Col ("k"))), Fn & R.Line'Image);
-                     if P.Ok and then I = 3 then
-                        Assert (P.Value >= 0.0 and then P.Value <= 1.0, "Pc bounds");
-                     end if;
-                  end;
-                  Counts (I) := Counts (I) + 1;
-                  Errors (I) := Errors (I) + Boolean'Pos (Col ("error") /= "-");
-               end if;
-            end;
-         end loop;
-         Assert (Counts (1) = 24 and then Counts (2) = 20 and then
-           Counts (3) = (if Real'Digits = Float'Digits then 39 else 41), "fixture counts");
-         Assert (Errors (1) = (if Real'Digits = Float'Digits then 17 else 16)
-           and then Errors (2) = 11 and then Errors (3) = 23, "error counts");
-      end Replay;
-      procedure Ellipsoid_Cell (Fn, Cell : String) is
-         Parts : constant Field_Vectors.Vector := Split (Cell, '|');
-         A : constant Numbers := Parse_Args (To_String (Parts (1)));
-         Dr : constant Ty.Vector3 := (Real (A (1)), Real (A (2)), Real (A (3)));
-         Dv : constant Ty.Vector3 := (Real (A (4)), Real (A (5)), Real (A (6)));
-         Ax : constant Ty.Vector3 := (Real (A (7)), Real (A (8)), Real (A (9)));
-         P : Nrm.Real_Result;
-         Pair : S.Pair_Result;
-      begin
-         if Fn = "ellipsoid_duration" then
-            P := S.Ellipsoid_Duration (Dr, Dv, Ax);
-         else
-            Pair := S.Ellipsoid_Entry_Exit (Dr, Dv, Ax);
-         end if;
-         Assert (Natural (Parts.Length) = (if Fn = "ellipsoid_duration" then 2 else 3), "arity");
-         for I in 2 .. Parts.Last_Index loop
-            if Fn /= "ellipsoid_duration" then
-               P := (if Pair.Ok then (True, Pair.Value (I - 1)) else (False, Pair.Err));
-            end if;
-            declare
-               F : constant Field_Vectors.Vector := Split (To_String (Parts (I)));
-            begin
-               Assert (Natural (F.Length) = 4, "expected fields");
-               Check (P, To_String (F (1)), To_String (F (2)), To_String (F (3)),
-                      To_String (F (4)), 32.0, Fn & Cell);
-            end;
-         end loop;
-      end Ellipsoid_Cell;
-      procedure Ellipsoids (Path : String) is
-         File : Ada.Text_IO.File_Type;
-         Counts : array (1 .. 2) of Natural := [others => 0];
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-         while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
-            begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  declare
-                     Cells : constant Field_Vectors.Vector := Split (Line, ASCII.HT);
-                     Fn : constant String := To_String (Cells (1));
-                     I : constant Positive := (if Fn = "ellipsoid_duration" then 2 else 1);
-                  begin
-                     for J in 2 .. Cells.Last_Index loop
-                        Ellipsoid_Cell (Fn, To_String (Cells (J)));
-                        Counts (I) := Counts (I) + 1;
-                     end loop;
-                  end;
-               end if;
-            end;
-         end loop;
-         Ada.Text_IO.Close (File);
-         Assert (Counts (1) >= 58 and then Counts (2) >= 58, "ellipsoid counts");
-      end Ellipsoids;
       function Square_Value (A : Numbers) return Long_Float is
-         P : constant Nrm.Real_Result := Evaluate ("pc_equal_area_square", A);
+         P : constant Nrm.Real_Result := Q.Pc_Equal_Area_Square
+           ((Real (A (1)), Real (A (2)), Real (A (3)), Real (A (4)), Real (A (5))), Real (A (6)));
       begin
          Assert (P.Ok, "cross-width input");
          return Long_Float (P.Value);
@@ -226,7 +86,7 @@ package body Test_Screen_Square is
          Names : constant array (1 .. 4) of String (1 .. 2) := ("a1", "e1", "a2", "e2");
       begin
          for I in Cases'Range loop
-            P := Evaluate ("apsis_gap", Cases (I));
+            P := S.Apsis_Gap (Real (Cases (I) (1)), Real (Cases (I) (2)), Real (Cases (I) (3)), Real (Cases (I) (4)));
             Assert (not P.Ok and then Error_Name (P.Err) = "InvalidInput:" & Names (I), "gap order");
          end loop;
          P := S.Encounter_Duration (0.0, 0.0, 1.0);
@@ -334,10 +194,6 @@ package body Test_Screen_Square is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      F64.Replay ("tests/fixtures/values.tsv");
-      F32.Replay ("tests/fixtures/values_f32.tsv");
-      F64.Ellipsoids ("tests/data/ellipsoid.tsv");
-      F32.Ellipsoids ("tests/data/ellipsoid_f32.tsv");
       Width_Agreement;
       F64.Properties;
       F32.Properties;
