@@ -31,7 +31,7 @@ is
    end Norm;
    function Check_State (Name : String; S : Ty.State) return Error is
    begin
-      for X of S.R & S.V loop
+      for X of (S.R & S.V) loop
          if not H.Is_Finite (X) then return Invalid (Name, "must be finite"); end if;
       end loop;
       return No_Value_Error ("");
@@ -108,7 +108,7 @@ is
       if not H.Is_Finite (NN) then return (False, No_Value_Error (H.Overflow_Text)); end if;
       if NN = 0.0 then return (False, No_Value_Error ("zero angular momentum")); end if;
       Z := Div (N, NN); Y := Cross (Z, X);
-      for U of X & Y & Z loop
+      for U of (X & Y & Z) loop
          if not H.Is_Finite (U) then return (False, No_Value_Error (H.Overflow_Text)); end if;
       end loop;
       return (True, (X, Y, Z));
@@ -124,7 +124,7 @@ is
                C.XZ * A (1) + C.YZ * A (2) + C.ZZ * A (3)], B));
    begin
       if Err.Reason.Length > 0 then return (False, Err); end if;
-      for U of Ty.Vector3'[C.XX, C.XY, C.XZ] & Ty.Vector3'[C.YY, C.YZ, C.ZZ] loop
+      for U of (Ty.Vector3'[C.XX, C.XY, C.XZ] & Ty.Vector3'[C.YY, C.YZ, C.ZZ]) loop
          if not H.Is_Finite (U) then
             return (False, Invalid ("c", "finite entries and nonnegative variances required"));
          end if;
@@ -142,8 +142,8 @@ is
       end if;
       Result := (Product (X, X), Product (X, Y), Product (X, Z),
                  Product (Y, Y), Product (Y, Z), Product (Z, Z));
-      for U of Ty.Vector3'[Result.XX, Result.XY, Result.XZ] &
-        Ty.Vector3'[Result.YY, Result.YZ, Result.ZZ] loop
+      for U of (Ty.Vector3'[Result.XX, Result.XY, Result.XZ] &
+        Ty.Vector3'[Result.YY, Result.YZ, Result.ZZ]) loop
          if not H.Is_Finite (U) then return (False, No_Value_Error (H.Overflow_Text)); end if;
       end loop;
       return (True, Result);
@@ -221,7 +221,7 @@ is
       XX := Form (C1, F.Value.X, F.Value.X) + Form (C2, F.Value.X, F.Value.X);
       XZ := Form (C1, F.Value.X, F.Value.Z) + Form (C2, F.Value.X, F.Value.Z);
       ZZ := Form (C1, F.Value.Z, F.Value.Z) + Form (C2, F.Value.Z, F.Value.Z);
-      for U of Ty.Vector3'[XX, XZ, ZZ] loop
+      for U of (Ty.Vector3'[XX, XZ, ZZ]) loop
          if not H.Is_Finite (U) then return (False, No_Value_Error (H.Overflow_Text)); end if;
       end loop;
       return (True, (P.Value.Miss, 0.0, XX, XZ, ZZ));

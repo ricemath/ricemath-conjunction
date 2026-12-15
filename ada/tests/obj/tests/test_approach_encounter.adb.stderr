@@ -1,5 +1,5 @@
-ricemath_conjunction-approach.adb:34:19: error: missing "loop"
-ricemath_conjunction-approach.adb:111:17: error: missing "loop"
-ricemath_conjunction-approach.adb:127:45: error: missing "loop"
-ricemath_conjunction-approach.adb:145:60: error: missing "loop"
-ricemath_conjunction-approach.adb:150:03: error: missing "end loop;" for "loop" at line 145
+ricemath_conjunction-approach.adb:34:16: error: name expected
+ricemath_conjunction-approach.adb:111:16: error: name expected
+ricemath_conjunction-approach.adb:127:16: error: name expected
+ricemath_conjunction-approach.adb:145:16: error: name expected
+ricemath_conjunction-approach.adb:224:16: error: name expected
