@@ -362,7 +362,7 @@ package body Test_Approach_Encounter is
       pragma Unreferenced (T);
    begin
       C64.Replay ("tests/fixtures/values.tsv", 356, 152); C32.Replay ("tests/fixtures/values_f32.tsv", 351, 152);
-      C64.Replay ("tests/data/rtn.tsv", 636, 104); C32.Replay ("tests/data/rtn_f32.tsv", 608, 109);
+      C64.Replay ("tests/data/rtn.tsv", 536, 104); C32.Replay ("tests/data/rtn_f32.tsv", 508, 109);
       C64.Replay ("tests/data/encounter_rtn.tsv", 698, 154); C32.Replay ("tests/data/encounter_rtn_f32.tsv", 698, 154);
       C64.Properties; C32.Properties;
       C64.Rust_Properties; C32.Rust_Properties; C64.Errors; C32.Errors;

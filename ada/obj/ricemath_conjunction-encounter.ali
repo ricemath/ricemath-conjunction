@@ -41,10 +41,10 @@ U ricemath_conjunction.encounter%s  ricemath_conjunction-encounter.ads  21be82ce
 W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
 W ricemath_conjunction.approach%s  ricemath_conjunction-approach.adb  ricemath_conjunction-approach.ali
 
-D ricemath_conjunction.ads  20261215064302 4170fa16 ricemath_conjunction%s
-D ricemath_conjunction-approach.ads  20261215064302 aa1c25be ricemath_conjunction.approach%s
-D ricemath_conjunction-encounter.ads  20261215064302 cad25d66 ricemath_conjunction.encounter%s
-D ricemath_conjunction-encounter.adb  20261215064302 ef32c159 ricemath_conjunction.encounter%b
+D ricemath_conjunction.ads  20261215055529 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-approach.ads  20261215060052 aa1c25be ricemath_conjunction.approach%s
+D ricemath_conjunction-encounter.ads  20261215060024 cad25d66 ricemath_conjunction.encounter%s
+D ricemath_conjunction-encounter.adb  20261215060024 ef32c159 ricemath_conjunction.encounter%b
 D system.ads		20250523110204 14286b0f system%s
 G a e
 G c Z s b [encounter ricemath_conjunction 9 30 none]

@@ -96,12 +96,12 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_alfano_chan.ads	20261215064303 bf6eb493 test_alfano_chan%s
-D test_approach_encounter.ads  20261215064303 52e7cdd7 test_approach_encounter%s
-D test_errors.ads	20261215064303 99ae6b4d test_errors%s
-D test_fixture.ads	20261215064303 d3a5bdc7 test_fixture%s
-D test_float_ops.ads	20261215064303 df665577 test_float_ops%s
-D test_main.adb		20261215064303 7436845b test_main%b
+D test_alfano_chan.ads	20261215055529 bf6eb493 test_alfano_chan%s
+D test_approach_encounter.ads  20261215055714 52e7cdd7 test_approach_encounter%s
+D test_errors.ads	20261215055529 99ae6b4d test_errors%s
+D test_fixture.ads	20261215055529 d3a5bdc7 test_fixture%s
+D test_float_ops.ads	20261215055529 df665577 test_float_ops%s
+D test_main.adb		20261215055714 7436845b test_main%b
 G a e
 G c Z b b [test_main standard 12 11 none]
 G r i none [test_main standard 12 11 none] [test_runner_with_status aunit__run 60 13 none]

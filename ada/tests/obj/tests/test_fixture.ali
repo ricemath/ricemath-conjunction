@@ -89,7 +89,7 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_reader.ads	20261215064302 8090281d fixture_reader%s
+D fixture_reader.ads	20261215055529 8090281d fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
@@ -118,8 +118,8 @@ D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
 D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
-D test_fixture.ads	20261215064303 d3a5bdc7 test_fixture%s
-D test_fixture.adb	20261215064303 93399ffb test_fixture%b
+D test_fixture.ads	20261215055529 d3a5bdc7 test_fixture%s
+D test_fixture.adb	20261215055529 93399ffb test_fixture%b
 G a e
 G c Z s b [register_tests test_fixture 8 25 none]
 G c Z s b [name test_fixture 10 24 none]
