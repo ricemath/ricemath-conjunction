@@ -313,6 +313,7 @@ package body Test_Alfano_Chan is
         "overflow is a value");
    end Test_Normal;
    procedure Test_Foster (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Suppress (Validity_Check);  --  test NaN before radius validation
       pragma Unreferenced (T);
       type Values is array (Positive range <>) of Long_Float;
       E : Ty64.Encounter := (0.0, 0.0, 1.0, 0.0, 1.0);
@@ -354,6 +355,9 @@ package body Test_Alfano_Chan is
          Assert (P.Ok and then P.Value > Previous, "radius increases Pc");
          Previous := P.Value;
       end loop;
+      Assert (To_String (F64.Pc_Foster (E, 0.0).Err.Name) = "r", "zero radius");
+      E.XM := To_Long ("nan");
+      Assert (To_String (F64.Pc_Foster (E, 0.0).Err.Name) = "xm", "input order");
       E := (1.0, 2.0, 1.0, 0.5, 1.0);
       P := F64.Pc_Foster (E, 1.5);
       Want := Math.Sqrt (0.5);

@@ -12,7 +12,7 @@ is
             Err : Error;
       end case;
    end record;
-   --  Checked arithmetic result; No_Value if X is not finite.
+   --  Identity X, with its units; No_Value if X is not finite.
    function Value (X : Real) return Real_Result;
    --  Phi (hi) - Phi (lo), dimensionless; infinite bounds are allowed.
    --  Errors: NaN lo, NaN hi, then hi < lo are Invalid_Input;
