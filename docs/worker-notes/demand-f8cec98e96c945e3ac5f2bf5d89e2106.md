@@ -17,3 +17,4 @@ Go static analysis reports zero issues. The gate is running race-detector tests 
 Go race-detector tests passed. The gate is building the Go cross-platform targets before Ada validation.
 The full gate is still running through cross-platform and language checks; the focused Ada tests remain green.
 Ada formatting/build and all 20 SPARK proof checks pass. The gate skips AUnit discovery, but direct AUnit execution passed all 12 tests. WebAssembly README testing hit a read-only npm cache; retrying with npm_config_cache under target/ too.
+The final gate rerun uses writable Go and npm caches. It is repeating the required checks without changing the gate or project configuration.
