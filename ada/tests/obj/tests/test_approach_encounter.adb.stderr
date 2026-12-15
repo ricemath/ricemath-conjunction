@@ -1,2 +1,5 @@
-test_approach_encounter.adb:5:06: error: file "ricemath_conjunction-approach.ads" not found
-test_approach_encounter.adb:6:06: error: file "ricemath_conjunction-encounter.ads" not found
+ricemath_conjunction-approach.adb:34:19: error: missing "loop"
+ricemath_conjunction-approach.adb:111:17: error: missing "loop"
+ricemath_conjunction-approach.adb:127:45: error: missing "loop"
+ricemath_conjunction-approach.adb:145:60: error: missing "loop"
+ricemath_conjunction-approach.adb:150:03: error: missing "end loop;" for "loop" at line 145

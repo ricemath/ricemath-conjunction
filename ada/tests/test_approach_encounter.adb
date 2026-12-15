@@ -1,4 +1,3 @@
-with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
@@ -22,10 +21,12 @@ package body Test_Approach_Encounter is
       package A is new Ricemath_Conjunction.Approach (Real, Ty);
       package E is new Ricemath_Conjunction.Encounter (Real, Ty, A);
       use type Ty.Vector3;
+      use type Ty.Encounter;
+      use type Fixture_Replay.Outcome;
       type Numbers is array (1 .. 24) of Real;
       function Evaluate (Fn, Var : String; N : Numbers) return A.Real_Result is
-         S1 : constant Ty.State := (N (1 .. 3), N (4 .. 6));
-         S2 : constant Ty.State := (N (7 .. 9), N (10 .. 12));
+         S1 : constant Ty.State := (Ty.Vector3 (N (1 .. 3)), Ty.Vector3 (N (4 .. 6)));
+         S2 : constant Ty.State := (Ty.Vector3 (N (7 .. 9)), Ty.Vector3 (N (10 .. 12)));
          C1 : constant Ty.Cov3 := (N (13), N (14), N (15), N (16), N (17), N (18));
          C2 : constant Ty.Cov3 := (N (19), N (20), N (21), N (22), N (23), N (24));
          P : A.Approach_Result;
