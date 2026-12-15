@@ -21,3 +21,5 @@ Gate failure was environmental: Staticcheck cache is read-only. Rerunning the un
 Final Ada files are within the row line limit; subprograms are under 80 lines. Focused tests and formatting pass. The clean gate rerun uses temporary caches.
 No Ada failure remains. Waiting for the unchanged full gate with writable caches; no repository files outside the task scope were changed.
 The cache relocation fixed Go lint; Go race tests pass. Gate is finishing cross builds and the remaining language checks.
+Gate reached its final result; reviewing the terminal result and the final scoped diff before handoff.
+Gate passed Ada build, formatting and SPARK proof (20 checks), then npm hit another read-only cache. Retrying with npm cache in /tmp as well. Direct AUnit run passes all 22 tests.
