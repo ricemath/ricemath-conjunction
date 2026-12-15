@@ -7,6 +7,9 @@ with Ricemath_Conjunction.Gauss2;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Foster;
 with Fixture_Replay;
+with Ricemath_Conjunction.Screen;
+with Ricemath_Conjunction.Square;
+with Ada.Text_IO;
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Test_Alfano_Chan is
@@ -30,7 +33,7 @@ package body Test_Alfano_Chan is
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
 
-   type Numbers is array (1 .. 6) of Long_Float;
+   type Numbers is array (1 .. 9) of Long_Float;
 
    procedure Split (Text : String; N : out Numbers; Count : out Natural) is
       --  Nonfinite inputs must reach the public input checks.
@@ -66,11 +69,69 @@ package body Test_Alfano_Chan is
       Eps : Long_Float;
    package Replay_For is
       procedure Replay (Path : String);
+      procedure Ellipsoids (Path : String);
+      procedure Ellipsoids (Path : String) is
+         File : Ada.Text_IO.File_Type;
+         Count : Natural := 0;
+         Bad : Boolean;
+         Tab : constant Character := ASCII.HT;
+         Header : constant String := "function" & Tab & "variant" & Tab & "args" & Tab &
+           "error" & Tab & "o" & Tab & "scale" & Tab & "k" & Tab & "x" & ASCII.LF;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Cells : Table;
+            begin
+               if Line'Length > 0 and then Line (1) /= '#' then
+                  Cells := Parse (Line); -- The first cell is the function name.
+                  for Cell in 2 .. Cells.Columns.Last_Index loop
+                     declare
+                        Text : String := To_String (Cells.Columns (Cell));
+                        First : Positive := Text'First;
+                        Args : Unbounded_String;
+                        Variant : Positive := 1;
+                     begin
+                        for I in Text'Range loop
+                           if Text (I) = '|' then
+                              if First = Text'First then
+                                 Args := To_Unbounded_String (Text (First .. I - 1));
+                              else
+                                 declare
+                                    Row_Text : String := Text (First .. I - 1);
+                                 begin
+                                    for C of Row_Text loop
+                                       if C = ' ' then C := Tab; end if;
+                                    end loop;
+                                    declare
+                                       T : constant Table := Parse (Header & To_String (Cells.Columns (1)) & Tab &
+                                         Variant'Image & Tab & To_String (Args) & Tab & Row_Text & ASCII.LF);
+                                    begin
+                                       Check (T, T.Rows (1), Bad);
+                                    end;
+                                 end;
+                                 Variant := Variant + 1;
+                              end if;
+                              First := I + 1;
+                           end if;
+                        end loop;
+                     end;
+                     Count := Count + 1;
+                  end loop;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+         Assert (Count >= 116, "ellipsoid fixture count");
+      end Ellipsoids;
    end Replay_For;
    package body Replay_For is
       pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
       package Nrm is new Ricemath_Conjunction.Normal (Real);
       package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
+      package Scr is new Ricemath_Conjunction.Screen (Real, Ty, Nrm);
+      package Sq is new Ricemath_Conjunction.Square (Real, Ty, G, Nrm);
       function Evaluate (Fn, Var : String; N : Numbers) return Nrm.Real_Result is
          E : constant Ty.Encounter :=
            (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)), Real (N (5)));
@@ -78,8 +139,23 @@ package body Test_Alfano_Chan is
          M : A.Pc_Max_Result;
          S : G.Real_Result;
          Q : C.Real_Result;
+         Dr : constant Ty.Vector3 := [Real (N (1)), Real (N (2)), Real (N (3))];
+         Dv : constant Ty.Vector3 := [Real (N (4)), Real (N (5)), Real (N (6))];
+         Ax : constant Ty.Vector3 := [Real (N (7)), Real (N (8)), Real (N (9))];
+         Pair : Scr.Pair_Result;
       begin
-         if Fn = "principal_2d" then
+         if Fn = "apsis_gap" then
+            return Scr.Apsis_Gap (Real (N (1)), Real (N (2)), Real (N (3)), Real (N (4)));
+         elsif Fn = "encounter_duration" then
+            return Scr.Encounter_Duration (Real (N (1)), Real (N (2)), Real (N (3)));
+         elsif Fn = "pc_equal_area_square" then
+            return Sq.Pc_Equal_Area_Square (E, Real (N (6)));
+         elsif Fn = "ellipsoid_duration" then
+            return Scr.Ellipsoid_Duration (Dr, Dv, Ax);
+         elsif Fn = "ellipsoid_entry_exit" then
+            Pair := Scr.Ellipsoid_Entry_Exit (Dr, Dv, Ax);
+            return (if Pair.Ok then (True, Pair.Value (Positive'Value (Var))) else (False, Pair.Err));
+         elsif Fn = "principal_2d" then
             P := G.Principal_2D (Real (N (1)), Real (N (2)), Real (N (3)));
             return (if not P.Ok then (False, P.Err) else (True,
               (if Var = "var_major" then P.Value.Var_Major
@@ -95,7 +171,7 @@ package body Test_Alfano_Chan is
             S := (if Fn = "mahalanobis_2d" then G.Mahalanobis_2D (E)
                   else G.Pc_Small_Radius (E, Real (N (6))));
             return (if S.Ok then (True, S.Value) else (False, S.Err));
-         elsif Fn = "pc_foster" then
+         elsif Fn in "pc_foster" | "pc_equal_area_square" then
             return F.Pc_Foster (E, Real (N (6)));
          elsif Fn = "normal_interval" then
             return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
@@ -112,7 +188,7 @@ package body Test_Alfano_Chan is
          Got : constant Long_Float := Long_Float (P.Value);
          Q : Nrm.Real_Result;
       begin
-         if Fn = "pc_foster" then
+         if Fn in "pc_foster" | "pc_equal_area_square" then
             Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
          elsif Fn in "normal_quantile" | "normal_upper_quantile" then
             Q := (if Fn = "normal_quantile" then
@@ -162,7 +238,7 @@ package body Test_Alfano_Chan is
               "pc_chan" | "pc_max_small_radius" | "pc_foster" | "principal_2d" |
               "mahalanobis_2d" | "pc_small_radius" | "normal_interval" |
               "normal_centred" | "normal_upper_tail" | "normal_quantile" |
-              "normal_upper_quantile"
+              "normal_upper_quantile" | "apsis_gap" | "encounter_duration" | "pc_equal_area_square"
             then
                Check (Tab, R, Is_Error);
                Seen := Seen + 1;
@@ -170,9 +246,9 @@ package body Test_Alfano_Chan is
             end if;
          end loop;
          if Path = "tests/fixtures/values.tsv" then
-            Assert (Seen = 316 and then Errors = 133, "f64 rows");
+            Assert (Seen = 401 and then Errors = 183, "f64 rows");
          elsif Path = "tests/fixtures/values_f32.tsv" then
-            Assert (Seen = 309 and then Errors = 133, "f32 rows");
+            Assert (Seen = 392 and then Errors = 184, "f32 rows");
          else
             Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
                     and then Errors = 15, "quantile rows");
@@ -189,6 +265,7 @@ package body Test_Alfano_Chan is
    begin
       Replay_64.Replay ("tests/fixtures/values.tsv");
       Replay_64.Replay ("tests/data/quantile.tsv");
+      Replay_64.Ellipsoids ("tests/data/ellipsoid.tsv");
    end Test_Replay_64;
 
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -196,6 +273,7 @@ package body Test_Alfano_Chan is
    begin
       Replay_32.Replay ("tests/fixtures/values_f32.tsv");
       Replay_32.Replay ("tests/data/quantile_f32.tsv");
+      Replay_32.Ellipsoids ("tests/data/ellipsoid_f32.tsv");
    end Test_Replay_32;
 
    Unit : constant Ty64.Encounter := (1.0, 0.0, 1.0, 0.0, 1.0);
