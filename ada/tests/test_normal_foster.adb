@@ -130,6 +130,22 @@ package body Test_Normal_Foster is
                      end if;
                      if Fn = "pc_foster" then
                         Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+                     elsif Fn in "normal_quantile" | "normal_upper_quantile" then
+                        declare
+                           Q : constant Nrm.Real_Result :=
+                             (if Fn = "normal_quantile" then
+                              Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
+                              else Nrm.Normal_Upper_Tail (P.Value));
+                           Density : constant Long_Float :=
+                             Ada.Numerics.Long_Elementary_Functions.Exp
+                               (-Got * Got / 2.0) /
+                             Ada.Numerics.Long_Elementary_Functions.Sqrt
+                               (2.0 * Ada.Numerics.Pi);
+                        begin
+                           Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
+                             <= 64.0 * Eps * (N (1) + abs Got * Density),
+                             "quantile round trip");
+                        end;
                      end if;
                   else
                      Errors := Errors + 1;
@@ -141,11 +157,12 @@ package body Test_Normal_Foster is
             end;
          end loop;
          if Path = "tests/fixtures/values.tsv" then
-            Assert (Seen = 117 and then Errors = 33, "f64 row counts");
+            Assert (Seen = 84 and then Errors = 33, "f64 row counts");
          elsif Path = "tests/fixtures/values_f32.tsv" then
-            Assert (Seen = 114 and then Errors = 33, "f32 row counts");
+            Assert (Seen = 81 and then Errors = 33, "f32 row counts");
          else
-            Assert (Seen >= 75 and then Errors > 0, "quantile rows");
+            Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
+                    and then Errors = 15, "quantile rows");
          end if;
       end Run;
    end Harness;
@@ -191,11 +208,19 @@ package body Test_Normal_Foster is
                  "centred agrees");
          Assert (B.Value = C.Value, "mirror");
       end loop;
-      A := N64.Normal_Interval (0.3, 0.35);
-      B := N64.Normal_Interval (0.35, 0.4);
-      C := N64.Normal_Interval (0.3, 0.4);
-      Assert (abs (A.Value + B.Value - C.Value) <=
-              8.0 * 2.0 ** (-52) * C.Value, "additivity");
+      for P of Pairs'[(0.5, 0.125), (0.625, 0.125)] loop
+         A := N64.Normal_Centred (P (1), P (2));
+         B := N64.Normal_Interval (P (1) - P (2), P (1));
+         C := N64.Normal_Interval (P (1), P (1) + P (2));
+         Assert (abs (B.Value + C.Value - A.Value) <=
+                 16.0 * 2.0 ** (-52) * A.Value, "series join and additivity");
+      end loop;
+      for X in -2 .. 3 loop
+         A := N64.Normal_Interval (To_Long ("-inf"), Long_Float (X));
+         B := N64.Normal_Interval (Long_Float (X), To_Long ("inf"));
+         Assert (abs (A.Value + B.Value - 1.0) <= 4.0 * 2.0 ** (-52),
+                 "whole line mass");
+      end loop;
       Assert (N64.Normal_Quantile (0.5).Value = 0.0, "midpoint");
    end Test_Normal;
 
