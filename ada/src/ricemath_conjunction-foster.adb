@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Containers.Generic_Array_Sort;
 with Ricemath_Conjunction.Support;
 
 package body Ricemath_Conjunction.Foster
@@ -45,25 +46,21 @@ is
    end Legendre;
    function Quadrature (Rule : out Rule_Type) return Nrm.Real_Result is
       X, P, D, Step : Real;
-      Converged     : Boolean;
    begin
       for I in Rule'Range loop
          X := Fn.Cos (Pi * (Real (I) - 0.5 * 0.5) / (20.0 + 0.5));
-         Converged := False;
          for Iteration in 1 .. 100 loop
             Legendre (X, P, D);
             Step := P / D;
             X := X - Step;
             if abs Step <= 2.0 * Real'Model_Epsilon then
-               Converged := True;
                exit;
+            elsif Iteration = 100 then
+               return
+                 (Ok => False,
+                  Err => No_Convergence_Error ("Legendre node iteration"));
             end if;
          end loop;
-         if not Converged then
-            return
-              (Ok  => False,
-               Err => No_Convergence_Error ("Legendre node iteration"));
-         end if;
          Legendre (X, P, D);
          Rule (I) := (X, 2.0 / ((1.0 - X * X) * D * D));
       end loop;
@@ -93,8 +90,9 @@ is
       Points            : Points_Type := [others => Pi * 0.5];
       Slot              : Positive := 2;
       type Offsets is array (1 .. 9) of Integer;
-      X, Z, Angle, Temp : Real;
-      K                 : Positive;
+      procedure Sort is new Ada.Containers.Generic_Array_Sort
+        (Positive, Real, Points_Type);
+      X, Z, Angle : Real;
    begin
       Points (1) := -Pi * 0.5;
       for J of Offsets'[-8, -4, -2, -1, 0, 1, 2, 4, 8] loop
@@ -111,16 +109,7 @@ is
             Slot := Slot + 2;
          end if;
       end loop;
-      --  Stable insertion sort keeps signed zeros in their input order.
-      for I in 2 .. Points'Last loop
-         Temp := Points (I);
-         K := I;
-         while K > 1 and then Points (K - 1) > Temp loop
-            Points (K) := Points (K - 1);
-            K := K - 1;
-         end loop;
-         Points (K) := Temp;
-      end loop;
+      Sort (Points);
       return Points;
    end Break_Points;
    function Composite

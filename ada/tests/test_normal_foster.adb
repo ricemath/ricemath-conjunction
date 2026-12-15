@@ -95,7 +95,11 @@ package body Test_Normal_Foster is
       begin
          for R of Tab.Rows loop
             declare
-               Fn : constant String := Field (R, Column (Tab, "function"));
+               function Col (Name : String) return String is
+                 (Field (R, Column (Tab, Name)));
+               function Num (Name : String) return Long_Float is
+                 (To_Long (Col (Name)));
+               Fn : constant String := Col ("function");
                N : Numbers;
                P : Nrm.Real_Result;
             begin
@@ -103,29 +107,23 @@ package body Test_Normal_Foster is
                  | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
                then
                   Seen := Seen + 1;
-                  Split (Field (R, Column (Tab, "args")), N);
+                  Split (Col ("args"), N);
                   P := Evaluate (Fn, N);
-                  if Is_Absent (Field (R, Column (Tab, "error"))) then
+                  if Is_Absent (Col ("error")) then
                      Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
                      Got := Long_Float (P.Value);
-                     Assert (Within (Got,
-                       To_Long (Field (R, Column (Tab, "o"))),
-                       To_Long (Field (R, Column (Tab, "k"))), Eps,
-                       To_Long (Field (R, Column (Tab, "scale")))),
-                       "route O line" & R.Line'Image & " got" & Got'Image);
-                     if not Is_Absent (Field (R, Column (Tab, "x"))) then
-                        Assert (Fixture_Replay.Route_X (Got,
-                          To_Long (Field (R, Column (Tab, "x"))),
-                          To_Long (Field (R, Column (Tab, "o"))),
-                          To_Long (Field (R, Column (Tab, "k"))), Eps,
-                          To_Long (Field (R, Column (Tab, "scale")))),
+                     Assert (Within (Got, Num ("o"), Num ("k"), Eps,
+                       Num ("scale")), "route O line" & R.Line'Image);
+                     if not Is_Absent (Col ("x")) then
+                        Assert (Fixture_Replay.Route_X (Got, Num ("x"),
+                          Num ("o"), Num ("k"), Eps, Num ("scale")),
                           "route X line" & R.Line'Image);
                      end if;
                      Check_Property (Fn, N, P);
                   else
                      Errors := Errors + 1;
                      Assert (not P.Ok and then Err_Text (P.Err) =
-                       Field (R, Column (Tab, "error")),
+                       Col ("error"),
                        "error line" & R.Line'Image);
                   end if;
                end if;
