@@ -80,7 +80,11 @@ is
       if not Chord.Ok then
          return Chord;
       end if;
-      Density := Fn.Exp (-(X * X) * 0.5) * S * F * 0.5;
+      Density :=
+        (if Sup.Is_Finite (X * X) then Fn.Exp (-(X * X) * 0.5) else 0.0)
+        * S
+        * F
+        * 0.5;
       return Value ((H / D.S1) * Density * Chord.Value);
    end Integrand;
    function Break_Points (D : Disk) return Points_Type is

@@ -161,18 +161,14 @@ package body Test_Normal_Foster is
      (Long_Float, Ty64, G64, N64, F64, 2.0 ** (-52), "tests/data/quantile.tsv");
    package Quantile_32 is new Harness
      (Float, Ty32, G32, N32, F32, 2.0 ** (-23), "tests/data/quantile_f32.tsv");
-   procedure Test_Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Replays (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Replay_64.Run;
       Quantile_64.Run;
-   end Test_Replay_64;
-   procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
       Replay_32.Run;
       Quantile_32.Run;
-   end Test_Replay_32;
+   end Test_Replays;
    procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Suppress (Validity_Check);  --  test infinite interval bounds
       pragma Unreferenced (T);
@@ -258,8 +254,7 @@ package body Test_Normal_Foster is
    end Test_Foster;
    overriding procedure Register_Tests (T : in out Normal_Foster_Case) is
    begin
-      Register_Routine (T, Test_Replay_64'Access, "replay f64");
-      Register_Routine (T, Test_Replay_32'Access, "replay f32");
+      Register_Routine (T, Test_Replays'Access, "replay f64 and f32");
       Register_Routine (T, Test_Normal'Access, "normal properties");
       Register_Routine (T, Test_Foster'Access, "Foster properties");
    end Register_Tests;

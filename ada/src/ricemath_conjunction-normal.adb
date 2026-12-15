@@ -108,7 +108,12 @@ is
             exit when abs Term <= Real'Model_Epsilon * abs Sum;
          end if;
       end loop;
-      return H * S * F * Fn.Exp (-(C * C) * 0.5) * Sum;
+      return
+        H
+        * S
+        * F
+        * (if Finite (C * C) then Fn.Exp (-(C * C) * 0.5) else 0.0)
+        * Sum;
    end Series;
    function Mass (Lo, Hi, C, H : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  infinite bounds form NaN centres
