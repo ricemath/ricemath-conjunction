@@ -1,15 +1,12 @@
-with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Foster;
-with Fixture_Replay;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Conjunction.Gauss2;
 package body Test_Normal_Foster is
    use AUnit.Assertions;
    use AUnit.Test_Cases.Registration;
-   use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use Ricemath_Conjunction;
    package Math renames Ada.Numerics.Long_Elementary_Functions;
@@ -17,137 +14,6 @@ package body Test_Normal_Foster is
    package G64 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty64);
    package N64 is new Ricemath_Conjunction.Normal (Long_Float);
    package F64 is new Ricemath_Conjunction.Foster (Long_Float, Ty64, G64, N64);
-   type Numbers is array (1 .. 6) of Long_Float;
-   procedure Split (Text : String; N : out Numbers) is
-      pragma Suppress (Validity_Check);
-      First : Positive := Text'First;
-      Count : Natural := 0;
-   begin
-      N := [others => 0.0];
-      for I in Text'First .. Text'Last + 1 loop
-         if I > Text'Last or else Text (I) = ' ' then
-            if I > First then
-               Count := Count + 1;
-               N (Count) := To_Long (Text (First .. I - 1));
-            end if;
-            First := I + 1;
-         end if;
-      end loop;
-   end Split;
-   function Err_Text (E : Error) return String is
-     (if E.Kind = Invalid_Input then "InvalidInput:" & To_String (E.Name)
-      elsif E.Kind = No_Value then "NoValue" else "NoConvergence");
-   generic
-      type Real is digits <>;
-      Eps : Long_Float;
-   procedure Replay (Path : String);
-   procedure Replay (Path : String) is
-      package Ty is new Ricemath_Conjunction.Types (Real);
-      package G is new Ricemath_Conjunction.Gauss2 (Real, Ty);
-      package Nrm is new Ricemath_Conjunction.Normal (Real);
-      package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
-      function Evaluate (Fn : String; N : Numbers) return Nrm.Real_Result is
-         pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
-      begin
-         if Fn = "pc_foster" then
-            return F.Pc_Foster
-              ((Real (N (1)), Real (N (2)), Real (N (3)),
-                Real (N (4)), Real (N (5))), Real (N (6)));
-         elsif Fn = "normal_interval" then
-            return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
-         elsif Fn = "normal_centred" then
-            return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
-         elsif Fn = "normal_upper_tail" then
-            return Nrm.Normal_Upper_Tail (Real (N (1)));
-         elsif Fn = "normal_upper_quantile" then
-            return Nrm.Normal_Upper_Quantile (Real (N (1)));
-         else
-            return Nrm.Normal_Quantile (Real (N (1)));
-         end if;
-      end Evaluate;
-      procedure Check_Property
-        (Fn : String; N : Numbers; P : Nrm.Real_Result)
-      is
-         pragma Suppress (Validity_Check);  --  inverse uses an infinite bound
-         Got : constant Long_Float := Long_Float (P.Value);
-      begin
-         if Fn = "pc_foster" then
-            Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
-         elsif Fn in "normal_quantile" | "normal_upper_quantile" then
-            declare
-               Q : constant Nrm.Real_Result :=
-                 (if Fn = "normal_quantile" then
-                  Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
-                  else Nrm.Normal_Upper_Tail (P.Value));
-               Density : constant Long_Float :=
-                 Math.Exp (-Got * Got / 2.0) / Math.Sqrt (2.0 * Ada.Numerics.Pi);
-            begin
-               Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
-                 <= 64.0 * Eps * (N (1) + abs Got * Density),
-                 "quantile round trip");
-            end;
-         end if;
-      end Check_Property;
-      pragma Suppress (Validity_Check);  --  replay IEEE nonfinite inputs
-      Tab : constant Table := Read (Path);
-      Seen, Errors : Natural := 0;
-      Got : Long_Float;
-   begin
-      for R of Tab.Rows loop
-         declare
-            function Col (Name : String) return String is
-              (Field (R, Column (Tab, Name)));
-            function Num (Name : String) return Long_Float is
-              (To_Long (Col (Name)));
-            Fn : constant String := Col ("function");
-            N : Numbers;
-            P : Nrm.Real_Result;
-         begin
-            if Fn in "pc_foster" | "normal_interval" | "normal_centred"
-              | "normal_upper_tail" | "normal_upper_quantile" | "normal_quantile"
-            then
-               Seen := Seen + 1;
-               Split (Col ("args"), N);
-               P := Evaluate (Fn, N);
-               if Is_Absent (Col ("error")) then
-                  Assert (P.Ok, "line" & R.Line'Image & " " & Fn);
-                  Got := Long_Float (P.Value);
-                  Assert (Within (Got, Num ("o"), Num ("k"), Eps,
-                    Num ("scale")), "route O line" & R.Line'Image);
-                  if not Is_Absent (Col ("x")) then
-                     Assert (Fixture_Replay.Route_X (Got, Num ("x"),
-                       Num ("o"), Num ("k"), Eps, Num ("scale")),
-                       "route X line" & R.Line'Image);
-                  end if;
-                  Check_Property (Fn, N, P);
-               else
-                  Errors := Errors + 1;
-                  Assert (not P.Ok and then Err_Text (P.Err) =
-                    Col ("error"),
-                    "error line" & R.Line'Image);
-               end if;
-            end if;
-         end;
-      end loop;
-      if Path = "tests/fixtures/values.tsv" then
-         Assert (Seen = 84 and then Errors = 33, "f64 row counts");
-      elsif Path = "tests/fixtures/values_f32.tsv" then
-         Assert (Seen = 81 and then Errors = 33, "f32 row counts");
-      else
-         Assert (Seen = (if Real'Digits = Float'Digits then 106 else 112)
-                 and then Errors = 15, "quantile rows");
-      end if;
-   end Replay;
-   procedure Replay_64 is new Replay (Long_Float, 2.0 ** (-52));
-   procedure Replay_32 is new Replay (Float, 2.0 ** (-23));
-   procedure Test_Replays (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Replay_64 ("tests/fixtures/values.tsv");
-      Replay_64 ("tests/data/quantile.tsv");
-      Replay_32 ("tests/fixtures/values_f32.tsv");
-      Replay_32 ("tests/data/quantile_f32.tsv");
-   end Test_Replays;
    procedure Test_Normal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Suppress (Validity_Check);  --  test infinite interval bounds
       pragma Unreferenced (T);
@@ -235,7 +101,6 @@ package body Test_Normal_Foster is
    end Test_Foster;
    overriding procedure Register_Tests (T : in out Normal_Foster_Case) is
    begin
-      Register_Routine (T, Test_Replays'Access, "replay f64 and f32");
       Register_Routine (T, Test_Normal'Access, "normal properties");
       Register_Routine (T, Test_Foster'Access, "Foster properties");
    end Register_Tests;

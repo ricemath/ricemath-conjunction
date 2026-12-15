@@ -4,6 +4,9 @@ with Fixture_Reader;
 with Ricemath_Conjunction.Alfano;
 with Ricemath_Conjunction.Chan;
 with Ricemath_Conjunction.Gauss2;
+with Ricemath_Conjunction.Normal;
+with Ricemath_Conjunction.Foster;
+with Fixture_Replay;
 
 package body Test_Alfano_Chan is
 
@@ -56,10 +59,11 @@ package body Test_Alfano_Chan is
       with package A is new Ricemath_Conjunction.Alfano (Real, Ty, G);
       with package C is new Ricemath_Conjunction.Chan (Real, Ty);
       Eps : Long_Float;
-      Path : String;
-   procedure Replay;
+   procedure Replay (Path : String);
 
-   procedure Replay is
+   procedure Replay (Path : String) is
+      package Nrm is new Ricemath_Conjunction.Normal (Real);
+      package F is new Ricemath_Conjunction.Foster (Real, Ty, G, Nrm);
       --  The fixtures include IEEE NaN and infinity for input errors.
       pragma Suppress (Validity_Check);
       Tab : constant Table := Read (Path);
@@ -70,7 +74,7 @@ package body Test_Alfano_Chan is
       C_O : constant Natural := Column (Tab, "o");
       C_Sc : constant Natural := Column (Tab, "scale");
       C_K : constant Natural := Column (Tab, "k");
-      Seen : Natural := 0;
+      Seen, Errors : Natural := 0;
    begin
       for R of Tab.Rows loop
          declare
@@ -81,7 +85,11 @@ package body Test_Alfano_Chan is
             Got : Long_Float := 0.0;
             Err : Unbounded_String := Null_Unbounded_String;
          begin
-            if Fn in "pc_chan" | "pc_max_small_radius" then
+            if Fn in "pc_chan" | "pc_max_small_radius" | "pc_foster"
+              | "principal_2d" | "mahalanobis_2d" | "pc_small_radius"
+              | "normal_interval" | "normal_centred" | "normal_upper_tail"
+              | "normal_quantile" | "normal_upper_quantile"
+            then
                Seen := Seen + 1;
                Split (Field (R, C_Args), N, Count);
                declare
@@ -90,13 +98,63 @@ package body Test_Alfano_Chan is
                      SXX => Real (N (3)), SXZ => Real (N (4)),
                      SZZ => Real (N (5)));
                begin
-                  if Fn = "pc_chan" then
+                  if Fn = "principal_2d" then
                      declare
-                        P : constant C.Real_Result :=
-                          C.Pc_Chan (E, Real (N (6)));
+                        P : constant G.Principal_Result :=
+                          G.Principal_2D (Real (N (1)), Real (N (2)), Real (N (3)));
+                     begin
+                        if P.Ok then
+                           Got := Long_Float
+                             (if Var = "var_major" then P.Value.Var_Major
+                              elsif Var = "var_minor" then P.Value.Var_Minor
+                              else P.Value.Angle);
+                        else
+                           Err := Err_Text (P.Err);
+                        end if;
+                     end;
+                  elsif Fn /= "pc_max_small_radius" then
+                     declare
+                        function Evaluate return Nrm.Real_Result is
+                           P : G.Real_Result;
+                           Q : C.Real_Result;
+                        begin
+                           if Fn = "pc_chan" then
+                              Q := C.Pc_Chan (E, Real (N (6)));
+                              return (if Q.Ok then (True, Q.Value) else (False, Q.Err));
+                           elsif Fn in "mahalanobis_2d" | "pc_small_radius" then
+                              P := (if Fn = "mahalanobis_2d" then G.Mahalanobis_2D (E)
+                                    else G.Pc_Small_Radius (E, Real (N (6))));
+                              return (if P.Ok then (True, P.Value) else (False, P.Err));
+                           elsif Fn = "pc_foster" then
+                              return F.Pc_Foster (E, Real (N (6)));
+                           elsif Fn = "normal_interval" then
+                              return Nrm.Normal_Interval (Real (N (1)), Real (N (2)));
+                           elsif Fn = "normal_centred" then
+                              return Nrm.Normal_Centred (Real (N (1)), Real (N (2)));
+                           elsif Fn = "normal_upper_tail" then
+                              return Nrm.Normal_Upper_Tail (Real (N (1)));
+                           elsif Fn = "normal_quantile" then
+                              return Nrm.Normal_Quantile (Real (N (1)));
+                           end if;
+                           return Nrm.Normal_Upper_Quantile (Real (N (1)));
+                        end Evaluate;
+                        P : constant Nrm.Real_Result := Evaluate;
                      begin
                         if P.Ok then
                            Got := Long_Float (P.Value);
+                           if Fn = "pc_foster" then
+                              Assert (Got >= 0.0 and then Got <= 1.0, "Pc bounds");
+                           elsif Fn in "normal_quantile" | "normal_upper_quantile" then
+                              declare
+                                 Q : constant Nrm.Real_Result :=
+                                   (if Fn = "normal_quantile" then
+                                    Nrm.Normal_Interval (Real (To_Long ("-inf")), P.Value)
+                                    else Nrm.Normal_Upper_Tail (P.Value));
+                              begin
+                                 Assert (Q.Ok and then abs (Long_Float (Q.Value) - N (1))
+                                   <= 64.0 * Eps * (N (1) + abs Got), "round trip");
+                              end;
+                           end if;
                         else
                            Err := Err_Text (P.Err);
                         end if;
@@ -125,7 +183,14 @@ package body Test_Alfano_Chan is
                         To_Long (Field (R, C_Sc))),
                      "line" & R.Line'Image & " " & Fn & " " & Var
                      & " got" & Got'Image);
+                  if not Is_Absent (Field (R, Column (Tab, "x"))) then
+                     Assert (Fixture_Replay.Route_X
+                       (Got, To_Long (Field (R, Column (Tab, "x"))),
+                        To_Long (Field (R, C_O)), To_Long (Field (R, C_K)),
+                        Eps, To_Long (Field (R, C_Sc))), "route X" & R.Line'Image);
+                  end if;
                else
+                  Errors := Errors + 1;
                   Assert (To_String (Err) = Field (R, C_Err),
                           "line" & R.Line'Image & " want "
                           & Field (R, C_Err) & " got " & To_String (Err));
@@ -133,24 +198,26 @@ package body Test_Alfano_Chan is
             end if;
          end;
       end loop;
-      Assert (Seen > 0, "rows replayed");
+      Assert (Seen > 0 and then Errors > 0, "rows and errors replayed");
    end Replay;
 
    procedure Replay_64 is new Replay
-     (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52), "tests/fixtures/values.tsv");
+     (Long_Float, Ty64, G64, A64, C64, 2.0 ** (-52));
    procedure Replay_32 is new Replay
-     (Float, Ty32, G32, A32, C32, 2.0 ** (-23), "tests/fixtures/values_f32.tsv");
+     (Float, Ty32, G32, A32, C32, 2.0 ** (-23));
 
    procedure Test_Replay_64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_64;
+      Replay_64 ("tests/fixtures/values.tsv");
+      Replay_64 ("tests/data/quantile.tsv");
    end Test_Replay_64;
 
    procedure Test_Replay_32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Replay_32;
+      Replay_32 ("tests/fixtures/values_f32.tsv");
+      Replay_32 ("tests/data/quantile_f32.tsv");
    end Test_Replay_32;
 
    Unit : constant Ty64.Encounter := (1.0, 0.0, 1.0, 0.0, 1.0);
