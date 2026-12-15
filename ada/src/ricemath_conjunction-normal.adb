@@ -4,6 +4,8 @@ with Ada.Numerics.Long_Elementary_Functions;
 package body Ricemath_Conjunction.Normal
   with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
+   --  IEEE NaN and infinities must reach the explicit input/result checks.
+   pragma Suppress (Validity_Check);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Lf renames Ada.Numerics.Long_Elementary_Functions;
    S64 : constant Long_Float := 0.70710678118654752440;
@@ -11,12 +13,10 @@ is
    S   : constant Real := Real (S64);
    F   : constant Real := Real (F64);
    function Finite (X : Real) return Boolean is
-      pragma Suppress (Validity_Check);  --  IEEE nonfinite inputs are checked
    begin
       return X - X = 0.0;
    end Finite;
    function Value (X : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  check IEEE nonfinite results
    begin
       return
         (if Finite (X)
@@ -62,7 +62,6 @@ is
    end Erfc_Positive;
    --  Share the range reduction; retain erf near zero and erfc in the tail.
    function Error_Function (X : Real; Complement : Boolean) return Real is
-      pragma Suppress (Validity_Check);  --  infinities have exact limits
       A : constant Long_Float := abs Long_Float (X);
       V : Long_Float;
    begin
@@ -76,7 +75,6 @@ is
       return Real (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
    end Error_Function;
    function Series (C, H : Real) return Real is
-      pragma Suppress (Validity_Check);  --  Value checks overflow at the end
       Previous   : Real := 1.0;
       He         : Real := C;
       Factor     : Real := H * 0.5;
@@ -102,7 +100,6 @@ is
         * Sum;
    end Series;
    function Mass (Lo, Hi, C, H : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  infinite bounds form NaN centres
       P : Real;
    begin
       if Finite (C)
@@ -122,7 +119,6 @@ is
       return Value (P * 0.5);
    end Mass;
    function Normal_Interval (Lo, Hi : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
    begin
       if Lo /= Lo then
          return (Ok => False, Err => Invalid ("lo", "must not be NaN"));
@@ -136,7 +132,6 @@ is
       return Mass (Lo, Hi, Lo * 0.5 + Hi * 0.5, Hi * 0.5 - Lo * 0.5);
    end Normal_Interval;
    function Normal_Centred (Centre, Half : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  check IEEE nonfinite inputs
    begin
       if not Finite (Centre) then
          return (Ok => False, Err => Invalid ("centre", "must be finite"));
@@ -150,7 +145,6 @@ is
       return Mass (Centre - Half, Centre + Half, Centre, Half);
    end Normal_Centred;
    function Normal_Upper_Tail (X : Real) return Real_Result is
-      pragma Suppress (Validity_Check);  --  NaN and infinity are valid inputs
    begin
       if X /= X then
          return (Ok => False, Err => Invalid ("x", "must not be NaN"));
@@ -160,7 +154,6 @@ is
    function Quantile
      (Q : Real; Name : String; Lower : Boolean) return Real_Result
    is
-      pragma Suppress (Validity_Check);  --  NaN must fail the domain check
       Tail, X, Z, Residual, Derivative, Ratio, Step : Real;
    begin
       if not (Q > 0.0 and then Q < 1.0) then
