@@ -20,3 +20,4 @@ Ada formatting/build and all 20 SPARK proof checks pass. The gate skips AUnit di
 The final gate rerun uses writable Go and npm caches. It is repeating the required checks without changing the gate or project configuration.
 Validation continues with writable caches; the prior run proved Ada build, formatting, and SPARK checks, and direct AUnit replay passed both float types.
 The final run passed Ada formatting/build, all 20 SPARK checks, and WebAssembly tests with 5065 fixture rows. The gate is validating the Python bindings next.
+Python binding tests passed (181 passed, 2 skipped). The gate is checking the built wheel and remaining integrations.
