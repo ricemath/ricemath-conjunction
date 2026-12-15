@@ -20,3 +20,4 @@ Gate stopped at the existing Go lint step. Ada and prior gate checks pass; repro
 Gate failure was environmental: Staticcheck cache is read-only. Rerunning the unchanged gate with writable temporary XDG and golangci caches; no Go source changes.
 Final Ada files are within the row line limit; subprograms are under 80 lines. Focused tests and formatting pass. The clean gate rerun uses temporary caches.
 No Ada failure remains. Waiting for the unchanged full gate with writable caches; no repository files outside the task scope were changed.
+The cache relocation fixed Go lint; Go race tests pass. Gate is finishing cross builds and the remaining language checks.
