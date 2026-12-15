@@ -1,0 +1,156 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyu
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_conjunction.square%b  ricemath_conjunction-square.adb  d336caea NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+Z ada.numerics.long_elementary_functions%s  a-nlelfu.ads  a-nlelfu.ali
+W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
+Z ricemath_conjunction.float_ops%s  ricemath_conjunction-float_ops.adb  ricemath_conjunction-float_ops.ali
+W ricemath_conjunction.support%s  ricemath_conjunction-support.adb  ricemath_conjunction-support.ali
+
+U ricemath_conjunction.square%s  ricemath_conjunction-square.ads  39e2d8ea BN EE NE OO PK GE
+W ricemath_conjunction%s  ricemath_conjunction.adb  ricemath_conjunction.ali
+W ricemath_conjunction.gauss2%s  ricemath_conjunction-gauss2.adb  ricemath_conjunction-gauss2.ali
+W ricemath_conjunction.normal%s  ricemath_conjunction-normal.adb  ricemath_conjunction-normal.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-nlelfu.ads		20250523110204 7620113d ada.numerics.long_elementary_functions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_conjunction.ads  20261215044015 4170fa16 ricemath_conjunction%s
+D ricemath_conjunction-float_ops.ads  20261215044015 22657377 ricemath_conjunction.float_ops%s
+D ricemath_conjunction-float_ops.adb  20261215044015 933f42df ricemath_conjunction.float_ops%b
+D ricemath_conjunction-gauss2.ads  20261215044015 0b113c6b ricemath_conjunction.gauss2%s
+D ricemath_conjunction-normal.ads  20261215044015 a27bf967 ricemath_conjunction.normal%s
+D ricemath_conjunction-square.ads  20261215044451 d1f8e7f0 ricemath_conjunction.square%s
+D ricemath_conjunction-square.adb  20261215044451 59d93644 ricemath_conjunction.square%b
+D ricemath_conjunction-support.ads  20261215044015 0e116a30 ricemath_conjunction.support%s
+D ricemath_conjunction-support.adb  20261215044015 736587a7 ricemath_conjunction.support%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [square ricemath_conjunction 9 30 none]
+X 1 ada.ads
+16K9*Ada 20e8 19|1r6 9r22
+X 2 a-numeri.ads
+16K13*Numerics 35e17 19|1r10 9r26
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 19|1w19 9r35
+53V13 Sqrt 19|33s16[9] 34s16[9] 43s19[9]
+95V13 Sin 19|40s19[9]
+105V13 Cos 19|39s19[9]
+X 13 ricemath_conjunction.ads
+3K9*Ricemath_Conjunction 89e25 18|1r6 2r6 7r26 8r28 9r9 19r5 19|2r6 4r14
+. 8r23 54r5
+27R9*Error 36e14 19|16r13
+41V13*No_Value_Error{27R9} 19|37s20
+55k12*Types 87e13 18|6r27
+75R12 Encounter 18|18r14[6] 19|13r14[18|6]
+76*10 XM{18|5F9} 19|41r15[18|6] 42r16[18|6]
+76*14 ZM{18|5F9} 19|41r30[18|6] 42r31[18|6]
+76*18 SXX{18|5F9} 19|29r33[18|6]
+76*23 SXZ{18|5F9} 19|29r40[18|6]
+76*28 SZZ{18|5F9} 19|29r47[18|6]
+79R12 Principal2
+80*10 Var_Major{18|5F9} 19|33r33[18|6]
+80*21 Var_Minor{18|5F9} 19|34r33[18|6]
+80*32 Angle{18|5F9} 19|39r35[18|6] 40r35[18|6]
+X 16 ricemath_conjunction-gauss2.ads
+6k30*Gauss2 53e32 18|1w27 7r47
+11R9 Principal_Result 19|17r16[18|7]
+11b27 Ok{boolean} 19|30r19[18|7]
+14r13 Value{13|79R12[18|6]} 19|33r27[18|7] 34r27[18|7] 39r29[18|7] 40r29[18|7]
+17r13 Err{13|27R9} 19|31r30[18|7]
+39V13 Principal_2D{11R9[18|7]} 19|29s17[18|7]
+X 17 ricemath_conjunction-normal.ads
+3k30*Normal 34e32 18|2w27 8r49
+6R9 Real_Result 18|18r46[8] 19|13r46[18|8] 19r26[18|8]
+6b22 Ok{boolean} 19|45r20[18|8] 49r20[18|8]
+9*13 Value{18|5F9} 19|52r31[18|8] 52r45[18|8]
+16V13 Value{6R9[18|8]} 19|52s18[18|8]
+24V13 Normal_Centred{6R9[18|8]} 19|44s20[18|8] 48s20[18|8]
+X 18 ricemath_conjunction-square.ads
+5F9 Real 6r34 7r55 8r57 18r29 19|8r53 9r65 13r29 18r41 43r25
+6K17 Ty[13|55] 7r61 18r11 19|8r59 13r11
+7K17 G[16|6] 19|17r14 29r15
+8K17 Nrm[17|3] 18r42 19|13r42 19r22 44r16 48r16 52r14
+9k30*Square 13|3k9 18|5z9 6z17 7z17 8z17 19l26 19e32 19|4b35 54l26 54t32
+17V13*Pc_Equal_Area_Square{17|6R9[8]} 18>7 18>25 19|12b13 53l8 53t28
+18r7 E{13|75R12[6]} 19|13b7 21r28 29r31 29r38 29r45 41r13 41r28 42r14 42r29
+18*25 R{5F9} 19|13b25 25r32 43r12
+X 19 ricemath_conjunction-square.adb
+8K12 Sup[20|8] 21r7 25r7
+9K12 Fn[9|39] 33r13 34r13 39r16 40r16 43r16
+10f4 Pi64{long_float} 43r31
+15b7 Ok{boolean} 21m31 22r14 25m35 26r14
+16r7 Err{13|27R9} 21m35 23r25 25m39 27r25
+17r7 Axes{16|11R9[18|7]} 29m7 30r14 31r25 33r22 34r22 39r24 40r24
+18*7 S1{18|5F9} 33m7 44r42 44r50
+18*11 S2{18|5F9} 34m7 35r10 48r42 48r50
+18*15 Cos_A{18|5F9} 39m7 41r20 42r36
+18*22 Sin_A{18|5F9} 40m7 41r35 42r21
+18*29 Xp{18|5F9} 41m7 44r37
+18*33 Zp{18|5F9} 42m7 48r37
+18*37 A{18|5F9} 43m7 44r46 48r46
+19r7 Major{17|6R9[18|8]} 44m7 45r14 46r17 52r25
+19r14 Minor{17|6R9[18|8]} 48m7 49r14 50r17 52r39
+X 20 ricemath_conjunction-support.ads
+8k30*Support 19|2w27 8r44 20|39e33
+21U14 Check_Encounter 19|21s11[8]
+25U14 Check_Positive 19|25s11[8]
+
