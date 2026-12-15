@@ -20,12 +20,12 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U ada_main%b		b__test_main.adb	37ec7dfb OO PK IL
+U ada_main%b		b__test_main.adb	07b1ed1b OO PK IL
 W ada%s			ada.ads			ada.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
 Z system%s		system.ads		system.ali
 
-U ada_main%s		b__test_main.ads	60c71919 EE NE OO PK IL
+U ada_main%s		b__test_main.ads	3f5219fb EE NE OO PK IL
 W system%s		system.ads		system.ali
 W system.parameters%s	s-parame.adb		s-parame.ali
 W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -33,8 +33,8 @@ W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D b__test_main.ads	20261215041132 82c3a0bf ada_main%s
-D b__test_main.adb	20261215041132 52b8d19d ada_main%b
+D b__test_main.ads	20261215025444 dd56a05d ada_main%s
+D b__test_main.adb	20261215025444 3d70419f ada_main%b
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
@@ -45,28 +45,28 @@ G a e
 G c Z s b [adainit ada_main 29 14 none]
 G c Z s b [adafinal ada_main 32 14 none]
 G c Z s b [main ada_main 35 13 none]
-G c Z b b [Tsec_default_sized_stacksBIP ada_main 75 4 none]
-G c Z b b [finalize_library ada_main 82 14 none]
-G c Z b b [ada_main_program ada_main 489 14 none]
+G c Z b b [Tsec_default_sized_stacksBIP ada_main 72 4 none]
+G c Z b b [finalize_library ada_main 79 14 none]
+G c Z b b [ada_main_program ada_main 468 14 none]
 X 1 ada.ads
 16K9*Ada 20e8 5|6r6
 X 2 a-except.ads
 44K13*Exceptions 309e19 5|6w10
 X 4 b__test_main.ads
-6K9*ada_main 902l5 902e13 5|8b14 552l5 552t13
-8i4*gnat_argc{integer} 12m22 12r22 5|509r10 510m10
-9m4*gnat_argv{6|67M9} 13m22 13r22 5|511m10
-10m4*gnat_envp{6|67M9} 14m22 14r22 5|513m7
-16i4*gnat_exit_status{integer} 17m22 17r22 5|520r15
+6K9*ada_main 884l5 884e13 5|8b14 528l5 528t13
+8i4*gnat_argc{integer} 12m22 12r22 5|488r10 489m10
+9m4*gnat_argv{6|67M9} 13m22 13r22 5|490m10
+10m4*gnat_envp{6|67M9} 14m22 14r22 5|492m7
+16i4*gnat_exit_status{integer} 17m22 17r22 5|499r15
 19a4*GNAT_Version{string} 21r22 23r54
 23m4*GNAT_Version_Address{6|67M9} 24r22
-26a4*Ada_Main_Program_Name{string} 27r22 5|505r52
-29U14*adainit 30i<c,adainit>22 5|288b14 487l8 487t15 516s7
-32U14*adafinal 33i<c,adafinal>22 5|269b14 283l8 283t16 518s7
-35V13*main{integer} 36>7 37>7 38>7 40i<c,main>22 5|492b13 521t7
-36i7 argc{integer} 5|493b7 510r23
-37m7 argv{6|67M9} 5|494b7 511r23
-38m7 envp{6|67M9} 5|495b7 513r20
+26a4*Ada_Main_Program_Name{string} 27r22 5|484r52
+29U14*adainit 30i<c,adainit>22 5|272b14 466l8 466t15 495s7
+32U14*adafinal 33i<c,adafinal>22 5|253b14 267l8 267t16 497s7
+35V13*main{integer} 36>7 37>7 38>7 40i<c,main>22 5|471b13 500t7
+36i7 argc{integer} 5|472b7 489r23
+37m7 argv{6|67M9} 5|473b7 490r23
+38m7 envp{6|67M9} 5|474b7 492r20
 42M9*Version_32 43r22 45r22 47r22 49r22 51r22 53r22 55r22 57r22 59r22 61r22
 . 63r22 65r22 67r22 69r22 71r22 73r22 75r22 77r22 79r22 81r22 83r22 85r22
 . 87r22 89r22 91r22 93r22 95r22 97r22 99r22 101r22 103r22 105r22 107r22 109r22
@@ -92,7 +92,7 @@ X 4 b__test_main.ads
 . 529r22 531r22 533r22 535r22 537r22 539r22 541r22 543r22 545r22 547r22 549r22
 . 551r22 553r22 555r22 557r22 559r22 561r22 563r22 565r22 567r22 569r22 571r22
 . 573r22 575r22 577r22 579r22 581r22 583r22 585r22 587r22 589r22 591r22 593r22
-. 595r22 597r22 599r22 601r22 603r22 605r22 607r22 609r22 611r22
+. 595r22 597r22 599r22
 43m4*u00001{42M9} 44r22
 45m4*u00002{42M9} 46r22
 47m4*u00003{42M9} 48r22
@@ -372,19 +372,16 @@ X 4 b__test_main.ads
 595m4*u00277{42M9} 596r22
 597m4*u00278{42M9} 598r22
 599m4*u00279{42M9} 600r22
-601m4*u00280{42M9} 602r22
-603m4*u00281{42M9} 604r22
-605m4*u00282{42M9} 606r22
-607m4*u00283{42M9} 608r22
-609m4*u00284{42M9} 610r22
-611m4*u00285{42M9} 612r22
 X 5 b__test_main.adb
-10i4 E073{short_integer} 10m46 10r46 387m7 387r15
-11i4 E011{short_integer} 11m46 11r46 393m7 393r15
-12i4 E015{short_integer} 12m46 12r46 390m7 390r15
-13i4 E024{short_integer} 13m46 13r46 365m7 365r15
-14i4 E040{short_integer} 14m46 14r46 367m7 367r15
-15i4 E068{short_integer} 15m46 15r46 369m7 369r15
-16i4 E031{short_integer} 16m46 16r46 371m7 371r15
-1
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 7205 bytes)
+10i4 E073{short_integer} 10m46 10r46 371m7 371r15
+11i4 E011{short_integer} 11m46 11r46 377m7 377r15
+12i4 E015{short_integer} 12m46 12r46 374m7 374r15
+13i4 E024{short_integer} 13m46 13r46 349m7 349r15
+14i4 E040{short_integer} 14m46 14r46 351m7 351r15
+15i4 E068{short_integer} 15m46 15r46 353m7 353r15
+16i4 E031{short_integer} 16m46 16r46 355m7 355r15
+17i4 E055{short_integer} 17m46 17r46 357m7 357r15
+18i4 E057{short_integer} 18m46 18r46 359m7 359r15
+19i4 E060{short_integer} 19m46 19r46 361m7 361r15
+20i4 E045{short_integer} 20m46 20r46 363m7 363r15
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 6712 bytes)

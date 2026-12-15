@@ -60,17 +60,14 @@ package body ada_main is
    E252 : Short_Integer; pragma Import (Ada, E252, "ricemath_conjunction_E");
    E256 : Short_Integer; pragma Import (Ada, E256, "ricemath_conjunction__float_ops_E");
    E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_conjunction__gauss2_E");
-   E285 : Short_Integer; pragma Import (Ada, E285, "ricemath_conjunction__normal_E");
    E258 : Short_Integer; pragma Import (Ada, E258, "ricemath_conjunction__support_E");
    E254 : Short_Integer; pragma Import (Ada, E254, "ricemath_conjunction__alfano_E");
    E262 : Short_Integer; pragma Import (Ada, E262, "ricemath_conjunction__chan_E");
-   E283 : Short_Integer; pragma Import (Ada, E283, "ricemath_conjunction__foster_E");
    E220 : Short_Integer; pragma Import (Ada, E220, "test_alfano_chan_E");
    E271 : Short_Integer; pragma Import (Ada, E271, "test_errors_E");
    E273 : Short_Integer; pragma Import (Ada, E273, "test_fixture_E");
    E275 : Short_Integer; pragma Import (Ada, E275, "test_float_ops_E");
    E279 : Short_Integer; pragma Import (Ada, E279, "test_gauss2_E");
-   E281 : Short_Integer; pragma Import (Ada, E281, "test_normal_foster_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -83,180 +80,167 @@ package body ada_main is
    begin
       declare
          procedure F1;
-         pragma Import (Ada, F1, "test_normal_foster__finalize_body");
+         pragma Import (Ada, F1, "test_gauss2__finalize_body");
       begin
-         E281 := E281 - 1;
+         E279 := E279 - 1;
          F1;
       end;
       declare
          procedure F2;
-         pragma Import (Ada, F2, "test_normal_foster__finalize_spec");
+         pragma Import (Ada, F2, "test_gauss2__finalize_spec");
       begin
          F2;
       end;
       declare
          procedure F3;
-         pragma Import (Ada, F3, "test_gauss2__finalize_body");
+         pragma Import (Ada, F3, "test_float_ops__finalize_body");
       begin
-         E279 := E279 - 1;
+         E275 := E275 - 1;
          F3;
       end;
       declare
          procedure F4;
-         pragma Import (Ada, F4, "test_gauss2__finalize_spec");
+         pragma Import (Ada, F4, "test_float_ops__finalize_spec");
       begin
          F4;
       end;
       declare
          procedure F5;
-         pragma Import (Ada, F5, "test_float_ops__finalize_body");
+         pragma Import (Ada, F5, "test_fixture__finalize_body");
       begin
-         E275 := E275 - 1;
+         E273 := E273 - 1;
          F5;
       end;
       declare
          procedure F6;
-         pragma Import (Ada, F6, "test_float_ops__finalize_spec");
+         pragma Import (Ada, F6, "test_fixture__finalize_spec");
       begin
          F6;
       end;
+      E271 := E271 - 1;
       declare
          procedure F7;
-         pragma Import (Ada, F7, "test_fixture__finalize_body");
+         pragma Import (Ada, F7, "test_errors__finalize_spec");
       begin
-         E273 := E273 - 1;
          F7;
       end;
       declare
          procedure F8;
-         pragma Import (Ada, F8, "test_fixture__finalize_spec");
+         pragma Import (Ada, F8, "test_alfano_chan__finalize_body");
       begin
+         E220 := E220 - 1;
          F8;
       end;
-      E271 := E271 - 1;
       declare
          procedure F9;
-         pragma Import (Ada, F9, "test_errors__finalize_spec");
+         pragma Import (Ada, F9, "test_alfano_chan__finalize_spec");
       begin
          F9;
       end;
-      declare
-         procedure F10;
-         pragma Import (Ada, F10, "test_alfano_chan__finalize_body");
-      begin
-         E220 := E220 - 1;
-         F10;
-      end;
-      declare
-         procedure F11;
-         pragma Import (Ada, F11, "test_alfano_chan__finalize_spec");
-      begin
-         F11;
-      end;
       E238 := E238 - 1;
       declare
-         procedure F12;
-         pragma Import (Ada, F12, "fixture_reader__finalize_spec");
+         procedure F10;
+         pragma Import (Ada, F10, "fixture_reader__finalize_spec");
       begin
-         F12;
+         F10;
       end;
       E214 := E214 - 1;
       declare
-         procedure F13;
-         pragma Import (Ada, F13, "aunit__test_suites__finalize_spec");
+         procedure F11;
+         pragma Import (Ada, F11, "aunit__test_suites__finalize_spec");
       begin
-         F13;
+         F11;
       end;
       E269 := E269 - 1;
       declare
-         procedure F14;
-         pragma Import (Ada, F14, "aunit__test_cases__finalize_spec");
+         procedure F12;
+         pragma Import (Ada, F12, "aunit__test_cases__finalize_spec");
       begin
-         F14;
+         F12;
       end;
       E206 := E206 - 1;
       declare
-         procedure F15;
-         pragma Import (Ada, F15, "aunit__reporter__text__finalize_spec");
+         procedure F13;
+         pragma Import (Ada, F13, "aunit__reporter__text__finalize_spec");
       begin
-         F15;
+         F13;
       end;
       E159 := E159 - 1;
       E161 := E161 - 1;
       declare
-         procedure F16;
-         pragma Import (Ada, F16, "aunit__simple_test_cases__finalize_spec");
+         procedure F14;
+         pragma Import (Ada, F14, "aunit__simple_test_cases__finalize_spec");
       begin
-         F16;
+         F14;
       end;
       declare
-         procedure F17;
-         pragma Import (Ada, F17, "aunit__test_filters__finalize_spec");
+         procedure F15;
+         pragma Import (Ada, F15, "aunit__test_filters__finalize_spec");
       begin
-         F17;
+         F15;
       end;
       E163 := E163 - 1;
       declare
-         procedure F18;
-         pragma Import (Ada, F18, "aunit__assertions__finalize_spec");
+         procedure F16;
+         pragma Import (Ada, F16, "aunit__assertions__finalize_spec");
       begin
-         F18;
+         F16;
       end;
       E170 := E170 - 1;
       declare
-         procedure F19;
-         pragma Import (Ada, F19, "aunit__test_results__finalize_spec");
+         procedure F17;
+         pragma Import (Ada, F17, "aunit__test_results__finalize_spec");
       begin
-         F19;
+         F17;
       end;
       declare
-         procedure F20;
-         pragma Import (Ada, F20, "aunit__tests__finalize_spec");
+         procedure F18;
+         pragma Import (Ada, F18, "aunit__tests__finalize_spec");
       begin
          E184 := E184 - 1;
-         F20;
+         F18;
       end;
       E190 := E190 - 1;
       declare
-         procedure F21;
-         pragma Import (Ada, F21, "system__pool_global__finalize_spec");
+         procedure F19;
+         pragma Import (Ada, F19, "system__pool_global__finalize_spec");
       begin
-         F21;
+         F19;
       end;
       E134 := E134 - 1;
       declare
-         procedure F22;
-         pragma Import (Ada, F22, "ada__text_io__finalize_spec");
+         procedure F20;
+         pragma Import (Ada, F20, "ada__text_io__finalize_spec");
       begin
-         F22;
+         F20;
       end;
       E230 := E230 - 1;
       declare
-         procedure F23;
-         pragma Import (Ada, F23, "ada__strings__unbounded__finalize_spec");
+         procedure F21;
+         pragma Import (Ada, F21, "ada__strings__unbounded__finalize_spec");
       begin
-         F23;
+         F21;
       end;
       E216 := E216 - 1;
       declare
-         procedure F24;
-         pragma Import (Ada, F24, "system__storage_pools__subpools__finalize_spec");
+         procedure F22;
+         pragma Import (Ada, F22, "system__storage_pools__subpools__finalize_spec");
       begin
-         F24;
+         F22;
       end;
       E186 := E186 - 1;
       declare
-         procedure F25;
-         pragma Import (Ada, F25, "system__finalization_masters__finalize_spec");
+         procedure F23;
+         pragma Import (Ada, F23, "system__finalization_masters__finalize_spec");
       begin
-         F25;
+         F23;
       end;
       declare
-         procedure F26;
-         pragma Import (Ada, F26, "system__file_io__finalize_body");
+         procedure F24;
+         pragma Import (Ada, F24, "system__file_io__finalize_body");
       begin
          E138 := E138 - 1;
-         F26;
+         F24;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -314,5 +298,16 @@ package body ada_main is
       pragma Import (C, Detect_Blocking, "__gl_detect_blocking");
       Default_Stack_Size : Integer;
       pragma Import (C, Default_Stack_Size, "__gl_default_stack_size");
-   
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 10188 bytes)
+      Default_Secondary_Stack_Size : System.Parameters.Size_Type;
+      pragma Import (C, Default_Secondary_Stack_Size, "__gnat_default_ss_size");
+      Bind_Env_Addr : System.Address;
+      pragma Import (C, Bind_Env_Addr, "__gl_bind_env_addr");
+
+      procedure Runtime_Initialize (Install_Handler : Integer);
+      pragma Import (C, Runtime_Initialize, "__gnat_runtime_initialize");
+
+      Finalize_Library_Objects : No_Param_Proc;
+      pragma Import (C, Finalize_Library_Objects, "__gnat_finalize_library_objects");
+      Binder_Sec_Stacks_Count : Natural;
+      prag
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8899 bytes)

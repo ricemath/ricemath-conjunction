@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#d3fbc50c#;
+   u00001 : constant Version_32 := 16#e4b881f4#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -252,4 +252,4 @@ package ada_main is
    pragma Export (C, u00105, "ada__strings__utf_encodingS");
    u00106 : constant Version_32 := 16#bb780f45#;
    pr
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 27146 bytes)
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 26290 bytes)
