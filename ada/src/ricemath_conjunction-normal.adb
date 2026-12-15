@@ -80,10 +80,6 @@ is
       end if;
       return Real (if X >= 0.0 then V elsif Complement then 2.0 - V else -V);
    end Error_Function;
-   function Erf (X : Real) return Real
-   is (Error_Function (X, False));
-   function Erfc (X : Real) return Real
-   is (Error_Function (X, True));
    function Series (C, H : Real) return Real is
       pragma Suppress (Validity_Check);  --  Value checks overflow at the end
       Previous   : Real := 1.0;
@@ -121,11 +117,11 @@ is
       then
          return Value (Series (C, H));
       elsif Lo >= 0.0 then
-         P := Erfc (Lo * S) - Erfc (Hi * S);
+         P := Error_Function (Lo * S, True) - Error_Function (Hi * S, True);
       elsif Hi <= 0.0 then
-         P := Erfc (-(Hi * S)) - Erfc (-(Lo * S));
+         P := Error_Function (-(Hi * S), True) - Error_Function (-(Lo * S), True);
       else
-         P := Erf (Hi * S) - Erf (Lo * S);
+         P := Error_Function (Hi * S, False) - Error_Function (Lo * S, False);
       end if;
       return Value (P * 0.5);
    end Mass;
@@ -163,7 +159,7 @@ is
       if X /= X then
          return (Ok => False, Err => Invalid ("x", "must not be NaN"));
       end if;
-      return (Ok => True, Value => Erfc (X * S) * 0.5);
+      return (Ok => True, Value => Error_Function (X * S, True) * 0.5);
    end Normal_Upper_Tail;
    function Normal_Upper_Quantile (Q : Real) return Real_Result is
       pragma Suppress (Validity_Check);  --  NaN must fail the domain check
@@ -182,8 +178,8 @@ is
          Z := X * S;
          Residual :=
            (if Tail > 0.25
-            then (0.5 - Tail) * 2.0 - Erf (Z)
-            else Erfc (Z) - 2.0 * Tail);
+            then (0.5 - Tail) * 2.0 - Error_Function (Z, False)
+            else Error_Function (Z, True) - 2.0 * Tail);
          Derivative := S * F * Fn.Exp (-(X * X) * 0.5);
          Ratio := Residual / Derivative;
          Step := Ratio / (1.0 - X * Ratio * 0.5);
