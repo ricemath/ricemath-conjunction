@@ -31,7 +31,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 
-U test_approach_encounter%b  test_approach_encounter.adb  b8881a90 OO PF PK
+U test_approach_encounter%b  test_approach_encounter.adb  decece42 OO PF PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -179,7 +179,7 @@ D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
 D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D test_approach_encounter.ads  20261215064303 52e7cdd7 test_approach_encounter%s
-D test_approach_encounter.adb  20261215064431 eb86c65f test_approach_encounter%b
+D test_approach_encounter.adb  20261215064552 8dc0128d test_approach_encounter%b
 G a e
 G c b b b [b test_approach_encounter 7 1 none]
 G c Z s b [register_tests test_approach_encounter 6 25 none]
@@ -187,305 +187,309 @@ G c Z s b [name test_approach_encounter 7 24 none]
 G c Z s b [suite test_approach_encounter 8 13 none]
 G c Z s s [geometry_caseDF test_approach_encounter 5 9 none]
 G c Z s s [geometry_caseIP test_approach_encounter 5 9 none]
-G c Z b b [replay test_approach_encounter__c64 15 17 252_4]
-G c Z b b [properties test_approach_encounter__c64 16 17 252_4]
-G c Z b b [rust_properties test_approach_encounter__c64 17 17 252_4]
-G c Z b b [errors test_approach_encounter__c64 18 17 252_4]
-G c Z b b [extreme_results test_approach_encounter__c64 19 17 252_4]
-G c Z b b [Tvector3BIP test_approach_encounter__c64__ty 57 7 23_7_252_4]
-G c Z b b [stateIP test_approach_encounter__c64__ty 59 12 23_7_252_4]
-G c Z b b [cov3IP test_approach_encounter__c64__ty 63 12 23_7_252_4]
-G c Z b b [approachIP test_approach_encounter__c64__ty 67 12 23_7_252_4]
-G c Z b b [frameIP test_approach_encounter__c64__ty 71 12 23_7_252_4]
-G c Z b b [encounterIP test_approach_encounter__c64__ty 75 12 23_7_252_4]
-G c Z b b [principal2IP test_approach_encounter__c64__ty 79 12 23_7_252_4]
-G c Z b b [pc_maxIP test_approach_encounter__c64__ty 83 12 23_7_252_4]
-G c Z b b [closest_approach test_approach_encounter__c64__a 76 13 24_7_252_4]
-G c Z b b [encounter_frame test_approach_encounter__c64__a 80 13 24_7_252_4]
-G c Z b b [rtn_frame test_approach_encounter__c64__a 84 13 24_7_252_4]
-G c Z b b [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 24_7_252_4]
-G c Z b b [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 24_7_252_4]
-G c Z b b [encounter_plane_rtn test_approach_encounter__c64__a 95 13 24_7_252_4]
-G c Z b b [relative_state_rtn test_approach_encounter__c64__a 99 13 24_7_252_4]
-G c Z b b [miss_vector_rtn test_approach_encounter__c64__a 102 13 24_7_252_4]
-G c Z b b [project_plane test_approach_encounter__c64__a 107 13 24_7_252_4]
-G c Z b b [norm test_approach_encounter__c64__a 110 13 24_7_252_4]
-G c Z b b [real_resultIP test_approach_encounter__c64__a 10 9 24_7_252_4]
-G c Z b b [vector_resultIP test_approach_encounter__c64__a 19 9 24_7_252_4]
-G c Z b b [state_resultIP test_approach_encounter__c64__a 28 9 24_7_252_4]
-G c Z b b [cov_resultIP test_approach_encounter__c64__a 37 9 24_7_252_4]
-G c Z b b [approach_resultIP test_approach_encounter__c64__a 46 9 24_7_252_4]
-G c Z b b [frame_resultIP test_approach_encounter__c64__a 55 9 24_7_252_4]
-G c Z b b [encounter_resultIP test_approach_encounter__c64__a 64 9 24_7_252_4]
-G c Z b b [sqrt test_approach_encounter__c64__a__math 53 13 11_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__math 76 13 11_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__math 80 13 11_4_24_7_252_4]
-G c Z b b [exp test_approach_encounter__c64__a__math 84 13 11_4_24_7_252_4]
-G c Z b b [Oexpon test_approach_encounter__c64__a__math 87 13 11_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__math 95 13 11_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__math 100 13 11_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__math 105 13 11_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__math 110 13 11_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__math 115 13 11_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__math 118 13 11_4_24_7_252_4]
-G c Z b b [cot test_approach_encounter__c64__a__math 123 13 11_4_24_7_252_4]
-G c Z b b [cot test_approach_encounter__c64__a__math 126 13 11_4_24_7_252_4]
-G c Z b b [arcsin test_approach_encounter__c64__a__math 132 13 11_4_24_7_252_4]
-G c Z b b [arcsin test_approach_encounter__c64__a__math 136 13 11_4_24_7_252_4]
-G c Z b b [arccos test_approach_encounter__c64__a__math 140 13 11_4_24_7_252_4]
-G c Z b b [arccos test_approach_encounter__c64__a__math 144 13 11_4_24_7_252_4]
-G c Z b b [arctan test_approach_encounter__c64__a__math 148 13 11_4_24_7_252_4]
-G c Z b b [arctan test_approach_encounter__c64__a__math 155 13 11_4_24_7_252_4]
-G c Z b b [arccot test_approach_encounter__c64__a__math 163 13 11_4_24_7_252_4]
-G c Z b b [arccot test_approach_encounter__c64__a__math 170 13 11_4_24_7_252_4]
-G c Z b b [sinh test_approach_encounter__c64__a__math 178 13 11_4_24_7_252_4]
-G c Z b b [cosh test_approach_encounter__c64__a__math 181 13 11_4_24_7_252_4]
-G c Z b b [tanh test_approach_encounter__c64__a__math 185 13 11_4_24_7_252_4]
-G c Z b b [coth test_approach_encounter__c64__a__math 189 13 11_4_24_7_252_4]
-G c Z b b [arcsinh test_approach_encounter__c64__a__math 193 13 11_4_24_7_252_4]
-G c Z b b [arccosh test_approach_encounter__c64__a__math 196 13 11_4_24_7_252_4]
-G c Z b b [arctanh test_approach_encounter__c64__a__math 201 13 11_4_24_7_252_4]
-G c Z b b [arccoth test_approach_encounter__c64__a__math 205 13 11_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__math__aux 54 13 45_4_11_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__math__aux 63 13 45_4_11_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__math__aux 72 13 45_4_11_4_24_7_252_4]
-G c Z b b [exp test_approach_encounter__c64__a__math__aux 81 13 45_4_11_4_24_7_252_4]
-G c Z b b [sqrt test_approach_encounter__c64__a__math__aux 90 13 45_4_11_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__math__aux 99 13 45_4_11_4_24_7_252_4]
-G c Z b b [acos test_approach_encounter__c64__a__math__aux 108 13 45_4_11_4_24_7_252_4]
-G c Z b b [asin test_approach_encounter__c64__a__math__aux 117 13 45_4_11_4_24_7_252_4]
-G c Z b b [atan test_approach_encounter__c64__a__math__aux 126 13 45_4_11_4_24_7_252_4]
-G c Z b b [sinh test_approach_encounter__c64__a__math__aux 135 13 45_4_11_4_24_7_252_4]
-G c Z b b [cosh test_approach_encounter__c64__a__math__aux 144 13 45_4_11_4_24_7_252_4]
-G c Z b b [tanh test_approach_encounter__c64__a__math__aux 153 13 45_4_11_4_24_7_252_4]
-G c Z b b [pow test_approach_encounter__c64__a__math__aux 162 13 45_4_11_4_24_7_252_4]
-G c Z b b [exp_strict test_approach_encounter__c64__a__math 65 13 11_4_24_7_252_4]
-G c Z b b [local_atan test_approach_encounter__c64__a__math 69 13 11_4_24_7_252_4]
-G c Z b b [is_finite test_approach_encounter__c64__a__h 15 13 12_4_24_7_252_4]
-G c Z b b [hypot test_approach_encounter__c64__a__h 17 13 12_4_24_7_252_4]
-G c Z b b [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_24_7_252_4]
-G c Z b b [check_positive test_approach_encounter__c64__a__h 25 14 12_4_24_7_252_4]
-G c Z b b [mahalanobis test_approach_encounter__c64__a__h 29 13 12_4_24_7_252_4]
-G c Z b b [ln_gamma test_approach_encounter__c64__a__h 32 13 12_4_24_7_252_4]
-G c Z b b [exp_m1 test_approach_encounter__c64__a__h 35 13 12_4_24_7_252_4]
-G c Z b b [ln_1p test_approach_encounter__c64__a__h 37 13 12_4_24_7_252_4]
-G c Z b b [fabs test_approach_encounter__c64__a__h__ops 11 13 8_4_12_4_24_7_252_4]
-G c Z b b [copysign test_approach_encounter__c64__a__h__ops 13 13 8_4_12_4_24_7_252_4]
-G c Z b b [round test_approach_encounter__c64__a__h__ops 16 13 8_4_12_4_24_7_252_4]
-G c Z b b [sqrt test_approach_encounter__c64__a__h__ops 19 13 8_4_12_4_24_7_252_4]
-G c Z b b [sqrt test_approach_encounter__c64__a__h__ops__fn 53 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__h__ops__fn 76 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__h__ops__fn 80 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [exp test_approach_encounter__c64__a__h__ops__fn 84 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [Oexpon test_approach_encounter__c64__a__h__ops__fn 87 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn 95 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn 100 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn 105 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn 110 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn 115 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn 118 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cot test_approach_encounter__c64__a__h__ops__fn 123 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cot test_approach_encounter__c64__a__h__ops__fn 126 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arcsin test_approach_encounter__c64__a__h__ops__fn 132 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arcsin test_approach_encounter__c64__a__h__ops__fn 136 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccos test_approach_encounter__c64__a__h__ops__fn 140 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccos test_approach_encounter__c64__a__h__ops__fn 144 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arctan test_approach_encounter__c64__a__h__ops__fn 148 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arctan test_approach_encounter__c64__a__h__ops__fn 155 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccot test_approach_encounter__c64__a__h__ops__fn 163 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccot test_approach_encounter__c64__a__h__ops__fn 170 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sinh test_approach_encounter__c64__a__h__ops__fn 178 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cosh test_approach_encounter__c64__a__h__ops__fn 181 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [tanh test_approach_encounter__c64__a__h__ops__fn 185 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [coth test_approach_encounter__c64__a__h__ops__fn 189 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arcsinh test_approach_encounter__c64__a__h__ops__fn 193 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccosh test_approach_encounter__c64__a__h__ops__fn 196 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arctanh test_approach_encounter__c64__a__h__ops__fn 201 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [arccoth test_approach_encounter__c64__a__h__ops__fn 205 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn__aux 54 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn__aux 63 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn__aux 72 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [exp test_approach_encounter__c64__a__h__ops__fn__aux 81 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sqrt test_approach_encounter__c64__a__h__ops__fn__aux 90 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [log test_approach_encounter__c64__a__h__ops__fn__aux 99 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [acos test_approach_encounter__c64__a__h__ops__fn__aux 108 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [asin test_approach_encounter__c64__a__h__ops__fn__aux 117 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [atan test_approach_encounter__c64__a__h__ops__fn__aux 126 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [sinh test_approach_encounter__c64__a__h__ops__fn__aux 135 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [cosh test_approach_encounter__c64__a__h__ops__fn__aux 144 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [tanh test_approach_encounter__c64__a__h__ops__fn__aux 153 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [pow test_approach_encounter__c64__a__h__ops__fn__aux 162 13 45_4_7_4_8_4_12_4_24_7_252_4]
-G c Z b b [exp_strict test_approach_encounter__c64__a__h__ops__fn 65 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [local_atan test_approach_encounter__c64__a__h__ops__fn 69 13 7_4_8_4_12_4_24_7_252_4]
-G c Z b b [fail test_approach_encounter__c64__a__h 36 14 12_4_24_7_252_4]
-G c Z b b [stirling test_approach_encounter__c64__a__h 86 13 12_4_24_7_252_4]
-G c Z b b [ln_gamma_64 test_approach_encounter__c64__a__h 107 13 12_4_24_7_252_4]
-G c Z b b [valuesIP test_approach_encounter__c64__a 13 9 24_7_252_4]
-G c Z b b [finite test_approach_encounter__c64__a 14 13 24_7_252_4]
-G c Z b b [sub test_approach_encounter__c64__a 23 13 24_7_252_4]
-G c Z b b [div test_approach_encounter__c64__a 25 13 24_7_252_4]
-G c Z b b [dot test_approach_encounter__c64__a 27 13 24_7_252_4]
-G c Z b b [cross test_approach_encounter__c64__a 29 13 24_7_252_4]
-G c Z b b [check_state test_approach_encounter__c64__a 49 13 24_7_252_4]
-G c Z b b [states test_approach_encounter__c64__a 57 13 24_7_252_4]
-G c Z b b [relative test_approach_encounter__c64__a 65 14 24_7_252_4]
-G c Z b b [rotate test_approach_encounter__c64__a 179 13 24_7_252_4]
-G c Z b b [project test_approach_encounter__c64__a 243 13 24_7_252_4]
-G c Z b b [valid_cov test_approach_encounter__c64__a 299 13 24_7_252_4]
-G c Z b b [form test_approach_encounter__c64__a 312 13 24_7_252_4]
-G c Z b b [encounter_plane test_approach_encounter__c64__e 17 13 25_7_252_4]
-G c Z b b [TnumbersBIP test_approach_encounter__c64 30 7 252_4]
-G c Z b b [evaluate test_approach_encounter__c64 31 16 252_4]
-G c Z b b [replay test_approach_encounter__c32 15 17 253_4]
-G c Z b b [properties test_approach_encounter__c32 16 17 253_4]
-G c Z b b [rust_properties test_approach_encounter__c32 17 17 253_4]
-G c Z b b [errors test_approach_encounter__c32 18 17 253_4]
-G c Z b b [extreme_results test_approach_encounter__c32 19 17 253_4]
-G c Z b b [Tvector3BIP test_approach_encounter__c32__ty 57 7 23_7_253_4]
-G c Z b b [stateIP test_approach_encounter__c32__ty 59 12 23_7_253_4]
-G c Z b b [cov3IP test_approach_encounter__c32__ty 63 12 23_7_253_4]
-G c Z b b [approachIP test_approach_encounter__c32__ty 67 12 23_7_253_4]
-G c Z b b [frameIP test_approach_encounter__c32__ty 71 12 23_7_253_4]
-G c Z b b [encounterIP test_approach_encounter__c32__ty 75 12 23_7_253_4]
-G c Z b b [principal2IP test_approach_encounter__c32__ty 79 12 23_7_253_4]
-G c Z b b [pc_maxIP test_approach_encounter__c32__ty 83 12 23_7_253_4]
-G c Z b b [closest_approach test_approach_encounter__c32__a 76 13 24_7_253_4]
-G c Z b b [encounter_frame test_approach_encounter__c32__a 80 13 24_7_253_4]
-G c Z b b [rtn_frame test_approach_encounter__c32__a 84 13 24_7_253_4]
-G c Z b b [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 24_7_253_4]
-G c Z b b [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 24_7_253_4]
-G c Z b b [encounter_plane_rtn test_approach_encounter__c32__a 95 13 24_7_253_4]
-G c Z b b [relative_state_rtn test_approach_encounter__c32__a 99 13 24_7_253_4]
-G c Z b b [miss_vector_rtn test_approach_encounter__c32__a 102 13 24_7_253_4]
-G c Z b b [project_plane test_approach_encounter__c32__a 107 13 24_7_253_4]
-G c Z b b [norm test_approach_encounter__c32__a 110 13 24_7_253_4]
-G c Z b b [real_resultIP test_approach_encounter__c32__a 10 9 24_7_253_4]
-G c Z b b [vector_resultIP test_approach_encounter__c32__a 19 9 24_7_253_4]
-G c Z b b [state_resultIP test_approach_encounter__c32__a 28 9 24_7_253_4]
-G c Z b b [cov_resultIP test_approach_encounter__c32__a 37 9 24_7_253_4]
-G c Z b b [approach_resultIP test_approach_encounter__c32__a 46 9 24_7_253_4]
-G c Z b b [frame_resultIP test_approach_encounter__c32__a 55 9 24_7_253_4]
-G c Z b b [encounter_resultIP test_approach_encounter__c32__a 64 9 24_7_253_4]
-G c Z b b [sqrt test_approach_encounter__c32__a__math 53 13 11_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__math 76 13 11_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__math 80 13 11_4_24_7_253_4]
-G c Z b b [exp test_approach_encounter__c32__a__math 84 13 11_4_24_7_253_4]
-G c Z b b [Oexpon test_approach_encounter__c32__a__math 87 13 11_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__math 95 13 11_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__math 100 13 11_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__math 105 13 11_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__math 110 13 11_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__math 115 13 11_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__math 118 13 11_4_24_7_253_4]
-G c Z b b [cot test_approach_encounter__c32__a__math 123 13 11_4_24_7_253_4]
-G c Z b b [cot test_approach_encounter__c32__a__math 126 13 11_4_24_7_253_4]
-G c Z b b [arcsin test_approach_encounter__c32__a__math 132 13 11_4_24_7_253_4]
-G c Z b b [arcsin test_approach_encounter__c32__a__math 136 13 11_4_24_7_253_4]
-G c Z b b [arccos test_approach_encounter__c32__a__math 140 13 11_4_24_7_253_4]
-G c Z b b [arccos test_approach_encounter__c32__a__math 144 13 11_4_24_7_253_4]
-G c Z b b [arctan test_approach_encounter__c32__a__math 148 13 11_4_24_7_253_4]
-G c Z b b [arctan test_approach_encounter__c32__a__math 155 13 11_4_24_7_253_4]
-G c Z b b [arccot test_approach_encounter__c32__a__math 163 13 11_4_24_7_253_4]
-G c Z b b [arccot test_approach_encounter__c32__a__math 170 13 11_4_24_7_253_4]
-G c Z b b [sinh test_approach_encounter__c32__a__math 178 13 11_4_24_7_253_4]
-G c Z b b [cosh test_approach_encounter__c32__a__math 181 13 11_4_24_7_253_4]
-G c Z b b [tanh test_approach_encounter__c32__a__math 185 13 11_4_24_7_253_4]
-G c Z b b [coth test_approach_encounter__c32__a__math 189 13 11_4_24_7_253_4]
-G c Z b b [arcsinh test_approach_encounter__c32__a__math 193 13 11_4_24_7_253_4]
-G c Z b b [arccosh test_approach_encounter__c32__a__math 196 13 11_4_24_7_253_4]
-G c Z b b [arctanh test_approach_encounter__c32__a__math 201 13 11_4_24_7_253_4]
-G c Z b b [arccoth test_approach_encounter__c32__a__math 205 13 11_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__math__aux 54 13 45_4_11_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__math__aux 63 13 45_4_11_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__math__aux 72 13 45_4_11_4_24_7_253_4]
-G c Z b b [exp test_approach_encounter__c32__a__math__aux 81 13 45_4_11_4_24_7_253_4]
-G c Z b b [sqrt test_approach_encounter__c32__a__math__aux 90 13 45_4_11_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__math__aux 99 13 45_4_11_4_24_7_253_4]
-G c Z b b [acos test_approach_encounter__c32__a__math__aux 108 13 45_4_11_4_24_7_253_4]
-G c Z b b [asin test_approach_encounter__c32__a__math__aux 117 13 45_4_11_4_24_7_253_4]
-G c Z b b [atan test_approach_encounter__c32__a__math__aux 126 13 45_4_11_4_24_7_253_4]
-G c Z b b [sinh test_approach_encounter__c32__a__math__aux 135 13 45_4_11_4_24_7_253_4]
-G c Z b b [cosh test_approach_encounter__c32__a__math__aux 144 13 45_4_11_4_24_7_253_4]
-G c Z b b [tanh test_approach_encounter__c32__a__math__aux 153 13 45_4_11_4_24_7_253_4]
-G c Z b b [pow test_approach_encounter__c32__a__math__aux 162 13 45_4_11_4_24_7_253_4]
-G c Z b b [exp_strict test_approach_encounter__c32__a__math 65 13 11_4_24_7_253_4]
-G c Z b b [local_atan test_approach_encounter__c32__a__math 69 13 11_4_24_7_253_4]
-G c Z b b [is_finite test_approach_encounter__c32__a__h 15 13 12_4_24_7_253_4]
-G c Z b b [hypot test_approach_encounter__c32__a__h 17 13 12_4_24_7_253_4]
-G c Z b b [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_24_7_253_4]
-G c Z b b [check_positive test_approach_encounter__c32__a__h 25 14 12_4_24_7_253_4]
-G c Z b b [mahalanobis test_approach_encounter__c32__a__h 29 13 12_4_24_7_253_4]
-G c Z b b [ln_gamma test_approach_encounter__c32__a__h 32 13 12_4_24_7_253_4]
-G c Z b b [exp_m1 test_approach_encounter__c32__a__h 35 13 12_4_24_7_253_4]
-G c Z b b [ln_1p test_approach_encounter__c32__a__h 37 13 12_4_24_7_253_4]
-G c Z b b [fabs test_approach_encounter__c32__a__h__ops 11 13 8_4_12_4_24_7_253_4]
-G c Z b b [copysign test_approach_encounter__c32__a__h__ops 13 13 8_4_12_4_24_7_253_4]
-G c Z b b [round test_approach_encounter__c32__a__h__ops 16 13 8_4_12_4_24_7_253_4]
-G c Z b b [sqrt test_approach_encounter__c32__a__h__ops 19 13 8_4_12_4_24_7_253_4]
-G c Z b b [sqrt test_approach_encounter__c32__a__h__ops__fn 53 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__h__ops__fn 76 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__h__ops__fn 80 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [exp test_approach_encounter__c32__a__h__ops__fn 84 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [Oexpon test_approach_encounter__c32__a__h__ops__fn 87 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn 95 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn 100 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn 105 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn 110 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn 115 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn 118 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cot test_approach_encounter__c32__a__h__ops__fn 123 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cot test_approach_encounter__c32__a__h__ops__fn 126 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arcsin test_approach_encounter__c32__a__h__ops__fn 132 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arcsin test_approach_encounter__c32__a__h__ops__fn 136 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccos test_approach_encounter__c32__a__h__ops__fn 140 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccos test_approach_encounter__c32__a__h__ops__fn 144 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arctan test_approach_encounter__c32__a__h__ops__fn 148 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arctan test_approach_encounter__c32__a__h__ops__fn 155 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccot test_approach_encounter__c32__a__h__ops__fn 163 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccot test_approach_encounter__c32__a__h__ops__fn 170 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sinh test_approach_encounter__c32__a__h__ops__fn 178 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cosh test_approach_encounter__c32__a__h__ops__fn 181 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [tanh test_approach_encounter__c32__a__h__ops__fn 185 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [coth test_approach_encounter__c32__a__h__ops__fn 189 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arcsinh test_approach_encounter__c32__a__h__ops__fn 193 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccosh test_approach_encounter__c32__a__h__ops__fn 196 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arctanh test_approach_encounter__c32__a__h__ops__fn 201 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [arccoth test_approach_encounter__c32__a__h__ops__fn 205 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn__aux 54 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn__aux 63 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn__aux 72 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [exp test_approach_encounter__c32__a__h__ops__fn__aux 81 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sqrt test_approach_encounter__c32__a__h__ops__fn__aux 90 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [log test_approach_encounter__c32__a__h__ops__fn__aux 99 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [acos test_approach_encounter__c32__a__h__ops__fn__aux 108 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [asin test_approach_encounter__c32__a__h__ops__fn__aux 117 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [atan test_approach_encounter__c32__a__h__ops__fn__aux 126 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [sinh test_approach_encounter__c32__a__h__ops__fn__aux 135 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [cosh test_approach_encounter__c32__a__h__ops__fn__aux 144 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [tanh test_approach_encounter__c32__a__h__ops__fn__aux 153 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [pow test_approach_encounter__c32__a__h__ops__fn__aux 162 13 45_4_7_4_8_4_12_4_24_7_253_4]
-G c Z b b [exp_strict test_approach_encounter__c32__a__h__ops__fn 65 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [local_atan test_approach_encounter__c32__a__h__ops__fn 69 13 7_4_8_4_12_4_24_7_253_4]
-G c Z b b [fail test_approach_encounter__c32__a__h 36 14 12_4_24_7_253_4]
-G c Z b b [stirling test_approach_encounter__c32__a__h 86 13 12_4_24_7_253_4]
-G c Z b b [ln_gamma_64 test_approach_encounter__c32__a__h 107 13 12_4_24_7_253_4]
-G c Z b b [valuesIP test_approach_encounter__c32__a 13 9 24_7_253_4]
-G c Z b b [finite test_approach_encounter__c32__a 14 13 24_7_253_4]
-G c Z b b [sub test_approach_encounter__c32__a 23 13 24_7_253_4]
-G c Z b b [div test_approach_encounter__c32__a 25 13 24_7_253_4]
-G c Z b b [dot test_approach_encounter__c32__a 27 13 24_7_253_4]
-G c Z b b [cross test_approach_encounter__c32__a 29 13 24_7_253_4]
-G c Z b b [check_state test_approach_encounter__c32__a 49 13 24_7_253_4]
-G c Z b b [states test_approach_encounter__c32__a 57 13 24_7_253_4]
-G c Z b b [relative test_approach_encounter__c32__a 65 14 24_7_253_4]
-G c Z b b [rotate test_approach_encounter__c32__a 179 13 24_7_253_4]
-G c Z b b [project test_approach_encounter__c32__a 243 13 24_7_253_4]
-G c Z b b [valid_cov test_approach_encounter__c32__a 299 13 24_7_253_4]
-G c Z b b [form test_approach_encounter__c32__a 312 13 24_7_253_4]
-G c Z b b [encounter_plane test_approach_encounter__c32__e 17 13 25_7_253_4]
-G c Z b b [TnumbersBIP test_approach_encounter__c32 30 7 253_4]
-G c Z b b [evaluate test_approach_encounter__c32 31 16 253_4]
-G c Z b b [run test_approach_encounter 254 14 none]
+G c Z b b [replay test_approach_encounter__c64 15 17 359_4]
+G c Z b b [properties test_approach_encounter__c64 16 17 359_4]
+G c Z b b [rust_properties test_approach_encounter__c64 17 17 359_4]
+G c Z b b [errors test_approach_encounter__c64 18 17 359_4]
+G c Z b b [extreme_results test_approach_encounter__c64 19 17 359_4]
+G c Z b b [approach_cases test_approach_encounter__c64 20 17 359_4]
+G c Z b b [plane_case test_approach_encounter__c64 21 16 359_4]
+G c Z b b [Tvector3BIP test_approach_encounter__c64__ty 57 7 25_7_359_4]
+G c Z b b [stateIP test_approach_encounter__c64__ty 59 12 25_7_359_4]
+G c Z b b [cov3IP test_approach_encounter__c64__ty 63 12 25_7_359_4]
+G c Z b b [approachIP test_approach_encounter__c64__ty 67 12 25_7_359_4]
+G c Z b b [frameIP test_approach_encounter__c64__ty 71 12 25_7_359_4]
+G c Z b b [encounterIP test_approach_encounter__c64__ty 75 12 25_7_359_4]
+G c Z b b [principal2IP test_approach_encounter__c64__ty 79 12 25_7_359_4]
+G c Z b b [pc_maxIP test_approach_encounter__c64__ty 83 12 25_7_359_4]
+G c Z b b [closest_approach test_approach_encounter__c64__a 76 13 26_7_359_4]
+G c Z b b [encounter_frame test_approach_encounter__c64__a 80 13 26_7_359_4]
+G c Z b b [rtn_frame test_approach_encounter__c64__a 84 13 26_7_359_4]
+G c Z b b [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 26_7_359_4]
+G c Z b b [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 26_7_359_4]
+G c Z b b [encounter_plane_rtn test_approach_encounter__c64__a 95 13 26_7_359_4]
+G c Z b b [relative_state_rtn test_approach_encounter__c64__a 99 13 26_7_359_4]
+G c Z b b [miss_vector_rtn test_approach_encounter__c64__a 102 13 26_7_359_4]
+G c Z b b [project_plane test_approach_encounter__c64__a 107 13 26_7_359_4]
+G c Z b b [norm test_approach_encounter__c64__a 110 13 26_7_359_4]
+G c Z b b [real_resultIP test_approach_encounter__c64__a 10 9 26_7_359_4]
+G c Z b b [vector_resultIP test_approach_encounter__c64__a 19 9 26_7_359_4]
+G c Z b b [state_resultIP test_approach_encounter__c64__a 28 9 26_7_359_4]
+G c Z b b [cov_resultIP test_approach_encounter__c64__a 37 9 26_7_359_4]
+G c Z b b [approach_resultIP test_approach_encounter__c64__a 46 9 26_7_359_4]
+G c Z b b [frame_resultIP test_approach_encounter__c64__a 55 9 26_7_359_4]
+G c Z b b [encounter_resultIP test_approach_encounter__c64__a 64 9 26_7_359_4]
+G c Z b b [sqrt test_approach_encounter__c64__a__math 53 13 11_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__math 76 13 11_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__math 80 13 11_4_26_7_359_4]
+G c Z b b [exp test_approach_encounter__c64__a__math 84 13 11_4_26_7_359_4]
+G c Z b b [Oexpon test_approach_encounter__c64__a__math 87 13 11_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__math 95 13 11_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__math 100 13 11_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__math 105 13 11_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__math 110 13 11_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__math 115 13 11_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__math 118 13 11_4_26_7_359_4]
+G c Z b b [cot test_approach_encounter__c64__a__math 123 13 11_4_26_7_359_4]
+G c Z b b [cot test_approach_encounter__c64__a__math 126 13 11_4_26_7_359_4]
+G c Z b b [arcsin test_approach_encounter__c64__a__math 132 13 11_4_26_7_359_4]
+G c Z b b [arcsin test_approach_encounter__c64__a__math 136 13 11_4_26_7_359_4]
+G c Z b b [arccos test_approach_encounter__c64__a__math 140 13 11_4_26_7_359_4]
+G c Z b b [arccos test_approach_encounter__c64__a__math 144 13 11_4_26_7_359_4]
+G c Z b b [arctan test_approach_encounter__c64__a__math 148 13 11_4_26_7_359_4]
+G c Z b b [arctan test_approach_encounter__c64__a__math 155 13 11_4_26_7_359_4]
+G c Z b b [arccot test_approach_encounter__c64__a__math 163 13 11_4_26_7_359_4]
+G c Z b b [arccot test_approach_encounter__c64__a__math 170 13 11_4_26_7_359_4]
+G c Z b b [sinh test_approach_encounter__c64__a__math 178 13 11_4_26_7_359_4]
+G c Z b b [cosh test_approach_encounter__c64__a__math 181 13 11_4_26_7_359_4]
+G c Z b b [tanh test_approach_encounter__c64__a__math 185 13 11_4_26_7_359_4]
+G c Z b b [coth test_approach_encounter__c64__a__math 189 13 11_4_26_7_359_4]
+G c Z b b [arcsinh test_approach_encounter__c64__a__math 193 13 11_4_26_7_359_4]
+G c Z b b [arccosh test_approach_encounter__c64__a__math 196 13 11_4_26_7_359_4]
+G c Z b b [arctanh test_approach_encounter__c64__a__math 201 13 11_4_26_7_359_4]
+G c Z b b [arccoth test_approach_encounter__c64__a__math 205 13 11_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__math__aux 54 13 45_4_11_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__math__aux 63 13 45_4_11_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__math__aux 72 13 45_4_11_4_26_7_359_4]
+G c Z b b [exp test_approach_encounter__c64__a__math__aux 81 13 45_4_11_4_26_7_359_4]
+G c Z b b [sqrt test_approach_encounter__c64__a__math__aux 90 13 45_4_11_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__math__aux 99 13 45_4_11_4_26_7_359_4]
+G c Z b b [acos test_approach_encounter__c64__a__math__aux 108 13 45_4_11_4_26_7_359_4]
+G c Z b b [asin test_approach_encounter__c64__a__math__aux 117 13 45_4_11_4_26_7_359_4]
+G c Z b b [atan test_approach_encounter__c64__a__math__aux 126 13 45_4_11_4_26_7_359_4]
+G c Z b b [sinh test_approach_encounter__c64__a__math__aux 135 13 45_4_11_4_26_7_359_4]
+G c Z b b [cosh test_approach_encounter__c64__a__math__aux 144 13 45_4_11_4_26_7_359_4]
+G c Z b b [tanh test_approach_encounter__c64__a__math__aux 153 13 45_4_11_4_26_7_359_4]
+G c Z b b [pow test_approach_encounter__c64__a__math__aux 162 13 45_4_11_4_26_7_359_4]
+G c Z b b [exp_strict test_approach_encounter__c64__a__math 65 13 11_4_26_7_359_4]
+G c Z b b [local_atan test_approach_encounter__c64__a__math 69 13 11_4_26_7_359_4]
+G c Z b b [is_finite test_approach_encounter__c64__a__h 15 13 12_4_26_7_359_4]
+G c Z b b [hypot test_approach_encounter__c64__a__h 17 13 12_4_26_7_359_4]
+G c Z b b [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_26_7_359_4]
+G c Z b b [check_positive test_approach_encounter__c64__a__h 25 14 12_4_26_7_359_4]
+G c Z b b [mahalanobis test_approach_encounter__c64__a__h 29 13 12_4_26_7_359_4]
+G c Z b b [ln_gamma test_approach_encounter__c64__a__h 32 13 12_4_26_7_359_4]
+G c Z b b [exp_m1 test_approach_encounter__c64__a__h 35 13 12_4_26_7_359_4]
+G c Z b b [ln_1p test_approach_encounter__c64__a__h 37 13 12_4_26_7_359_4]
+G c Z b b [fabs test_approach_encounter__c64__a__h__ops 11 13 8_4_12_4_26_7_359_4]
+G c Z b b [copysign test_approach_encounter__c64__a__h__ops 13 13 8_4_12_4_26_7_359_4]
+G c Z b b [round test_approach_encounter__c64__a__h__ops 16 13 8_4_12_4_26_7_359_4]
+G c Z b b [sqrt test_approach_encounter__c64__a__h__ops 19 13 8_4_12_4_26_7_359_4]
+G c Z b b [sqrt test_approach_encounter__c64__a__h__ops__fn 53 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__h__ops__fn 76 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__h__ops__fn 80 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [exp test_approach_encounter__c64__a__h__ops__fn 84 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [Oexpon test_approach_encounter__c64__a__h__ops__fn 87 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn 95 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn 100 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn 105 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn 110 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn 115 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn 118 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cot test_approach_encounter__c64__a__h__ops__fn 123 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cot test_approach_encounter__c64__a__h__ops__fn 126 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arcsin test_approach_encounter__c64__a__h__ops__fn 132 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arcsin test_approach_encounter__c64__a__h__ops__fn 136 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccos test_approach_encounter__c64__a__h__ops__fn 140 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccos test_approach_encounter__c64__a__h__ops__fn 144 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arctan test_approach_encounter__c64__a__h__ops__fn 148 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arctan test_approach_encounter__c64__a__h__ops__fn 155 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccot test_approach_encounter__c64__a__h__ops__fn 163 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccot test_approach_encounter__c64__a__h__ops__fn 170 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sinh test_approach_encounter__c64__a__h__ops__fn 178 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cosh test_approach_encounter__c64__a__h__ops__fn 181 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [tanh test_approach_encounter__c64__a__h__ops__fn 185 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [coth test_approach_encounter__c64__a__h__ops__fn 189 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arcsinh test_approach_encounter__c64__a__h__ops__fn 193 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccosh test_approach_encounter__c64__a__h__ops__fn 196 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arctanh test_approach_encounter__c64__a__h__ops__fn 201 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [arccoth test_approach_encounter__c64__a__h__ops__fn 205 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sin test_approach_encounter__c64__a__h__ops__fn__aux 54 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cos test_approach_encounter__c64__a__h__ops__fn__aux 63 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [tan test_approach_encounter__c64__a__h__ops__fn__aux 72 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [exp test_approach_encounter__c64__a__h__ops__fn__aux 81 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sqrt test_approach_encounter__c64__a__h__ops__fn__aux 90 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [log test_approach_encounter__c64__a__h__ops__fn__aux 99 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [acos test_approach_encounter__c64__a__h__ops__fn__aux 108 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [asin test_approach_encounter__c64__a__h__ops__fn__aux 117 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [atan test_approach_encounter__c64__a__h__ops__fn__aux 126 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [sinh test_approach_encounter__c64__a__h__ops__fn__aux 135 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [cosh test_approach_encounter__c64__a__h__ops__fn__aux 144 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [tanh test_approach_encounter__c64__a__h__ops__fn__aux 153 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [pow test_approach_encounter__c64__a__h__ops__fn__aux 162 13 45_4_7_4_8_4_12_4_26_7_359_4]
+G c Z b b [exp_strict test_approach_encounter__c64__a__h__ops__fn 65 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [local_atan test_approach_encounter__c64__a__h__ops__fn 69 13 7_4_8_4_12_4_26_7_359_4]
+G c Z b b [fail test_approach_encounter__c64__a__h 36 14 12_4_26_7_359_4]
+G c Z b b [stirling test_approach_encounter__c64__a__h 86 13 12_4_26_7_359_4]
+G c Z b b [ln_gamma_64 test_approach_encounter__c64__a__h 107 13 12_4_26_7_359_4]
+G c Z b b [valuesIP test_approach_encounter__c64__a 13 9 26_7_359_4]
+G c Z b b [finite test_approach_encounter__c64__a 14 13 26_7_359_4]
+G c Z b b [sub test_approach_encounter__c64__a 23 13 26_7_359_4]
+G c Z b b [div test_approach_encounter__c64__a 25 13 26_7_359_4]
+G c Z b b [dot test_approach_encounter__c64__a 27 13 26_7_359_4]
+G c Z b b [cross test_approach_encounter__c64__a 29 13 26_7_359_4]
+G c Z b b [check_state test_approach_encounter__c64__a 49 13 26_7_359_4]
+G c Z b b [states test_approach_encounter__c64__a 57 13 26_7_359_4]
+G c Z b b [relative test_approach_encounter__c64__a 65 14 26_7_359_4]
+G c Z b b [rotate test_approach_encounter__c64__a 179 13 26_7_359_4]
+G c Z b b [project test_approach_encounter__c64__a 243 13 26_7_359_4]
+G c Z b b [valid_cov test_approach_encounter__c64__a 299 13 26_7_359_4]
+G c Z b b [form test_approach_encounter__c64__a 312 13 26_7_359_4]
+G c Z b b [encounter_plane test_approach_encounter__c64__e 17 13 27_7_359_4]
+G c Z b b [TnumbersBIP test_approach_encounter__c64 32 7 359_4]
+G c Z b b [evaluate test_approach_encounter__c64 33 16 359_4]
+G c Z b b [replay test_approach_encounter__c32 15 17 360_4]
+G c Z b b [properties test_approach_encounter__c32 16 17 360_4]
+G c Z b b [rust_properties test_approach_encounter__c32 17 17 360_4]
+G c Z b b [errors test_approach_encounter__c32 18 17 360_4]
+G c Z b b [extreme_results test_approach_encounter__c32 19 17 360_4]
+G c Z b b [approach_cases test_approach_encounter__c32 20 17 360_4]
+G c Z b b [plane_case test_approach_encounter__c32 21 16 360_4]
+G c Z b b [Tvector3BIP test_approach_encounter__c32__ty 57 7 25_7_360_4]
+G c Z b b [stateIP test_approach_encounter__c32__ty 59 12 25_7_360_4]
+G c Z b b [cov3IP test_approach_encounter__c32__ty 63 12 25_7_360_4]
+G c Z b b [approachIP test_approach_encounter__c32__ty 67 12 25_7_360_4]
+G c Z b b [frameIP test_approach_encounter__c32__ty 71 12 25_7_360_4]
+G c Z b b [encounterIP test_approach_encounter__c32__ty 75 12 25_7_360_4]
+G c Z b b [principal2IP test_approach_encounter__c32__ty 79 12 25_7_360_4]
+G c Z b b [pc_maxIP test_approach_encounter__c32__ty 83 12 25_7_360_4]
+G c Z b b [closest_approach test_approach_encounter__c32__a 76 13 26_7_360_4]
+G c Z b b [encounter_frame test_approach_encounter__c32__a 80 13 26_7_360_4]
+G c Z b b [rtn_frame test_approach_encounter__c32__a 84 13 26_7_360_4]
+G c Z b b [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 26_7_360_4]
+G c Z b b [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 26_7_360_4]
+G c Z b b [encounter_plane_rtn test_approach_encounter__c32__a 95 13 26_7_360_4]
+G c Z b b [relative_state_rtn test_approach_encounter__c32__a 99 13 26_7_360_4]
+G c Z b b [miss_vector_rtn test_approach_encounter__c32__a 102 13 26_7_360_4]
+G c Z b b [project_plane test_approach_encounter__c32__a 107 13 26_7_360_4]
+G c Z b b [norm test_approach_encounter__c32__a 110 13 26_7_360_4]
+G c Z b b [real_resultIP test_approach_encounter__c32__a 10 9 26_7_360_4]
+G c Z b b [vector_resultIP test_approach_encounter__c32__a 19 9 26_7_360_4]
+G c Z b b [state_resultIP test_approach_encounter__c32__a 28 9 26_7_360_4]
+G c Z b b [cov_resultIP test_approach_encounter__c32__a 37 9 26_7_360_4]
+G c Z b b [approach_resultIP test_approach_encounter__c32__a 46 9 26_7_360_4]
+G c Z b b [frame_resultIP test_approach_encounter__c32__a 55 9 26_7_360_4]
+G c Z b b [encounter_resultIP test_approach_encounter__c32__a 64 9 26_7_360_4]
+G c Z b b [sqrt test_approach_encounter__c32__a__math 53 13 11_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__math 76 13 11_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__math 80 13 11_4_26_7_360_4]
+G c Z b b [exp test_approach_encounter__c32__a__math 84 13 11_4_26_7_360_4]
+G c Z b b [Oexpon test_approach_encounter__c32__a__math 87 13 11_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__math 95 13 11_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__math 100 13 11_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__math 105 13 11_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__math 110 13 11_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__math 115 13 11_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__math 118 13 11_4_26_7_360_4]
+G c Z b b [cot test_approach_encounter__c32__a__math 123 13 11_4_26_7_360_4]
+G c Z b b [cot test_approach_encounter__c32__a__math 126 13 11_4_26_7_360_4]
+G c Z b b [arcsin test_approach_encounter__c32__a__math 132 13 11_4_26_7_360_4]
+G c Z b b [arcsin test_approach_encounter__c32__a__math 136 13 11_4_26_7_360_4]
+G c Z b b [arccos test_approach_encounter__c32__a__math 140 13 11_4_26_7_360_4]
+G c Z b b [arccos test_approach_encounter__c32__a__math 144 13 11_4_26_7_360_4]
+G c Z b b [arctan test_approach_encounter__c32__a__math 148 13 11_4_26_7_360_4]
+G c Z b b [arctan test_approach_encounter__c32__a__math 155 13 11_4_26_7_360_4]
+G c Z b b [arccot test_approach_encounter__c32__a__math 163 13 11_4_26_7_360_4]
+G c Z b b [arccot test_approach_encounter__c32__a__math 170 13 11_4_26_7_360_4]
+G c Z b b [sinh test_approach_encounter__c32__a__math 178 13 11_4_26_7_360_4]
+G c Z b b [cosh test_approach_encounter__c32__a__math 181 13 11_4_26_7_360_4]
+G c Z b b [tanh test_approach_encounter__c32__a__math 185 13 11_4_26_7_360_4]
+G c Z b b [coth test_approach_encounter__c32__a__math 189 13 11_4_26_7_360_4]
+G c Z b b [arcsinh test_approach_encounter__c32__a__math 193 13 11_4_26_7_360_4]
+G c Z b b [arccosh test_approach_encounter__c32__a__math 196 13 11_4_26_7_360_4]
+G c Z b b [arctanh test_approach_encounter__c32__a__math 201 13 11_4_26_7_360_4]
+G c Z b b [arccoth test_approach_encounter__c32__a__math 205 13 11_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__math__aux 54 13 45_4_11_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__math__aux 63 13 45_4_11_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__math__aux 72 13 45_4_11_4_26_7_360_4]
+G c Z b b [exp test_approach_encounter__c32__a__math__aux 81 13 45_4_11_4_26_7_360_4]
+G c Z b b [sqrt test_approach_encounter__c32__a__math__aux 90 13 45_4_11_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__math__aux 99 13 45_4_11_4_26_7_360_4]
+G c Z b b [acos test_approach_encounter__c32__a__math__aux 108 13 45_4_11_4_26_7_360_4]
+G c Z b b [asin test_approach_encounter__c32__a__math__aux 117 13 45_4_11_4_26_7_360_4]
+G c Z b b [atan test_approach_encounter__c32__a__math__aux 126 13 45_4_11_4_26_7_360_4]
+G c Z b b [sinh test_approach_encounter__c32__a__math__aux 135 13 45_4_11_4_26_7_360_4]
+G c Z b b [cosh test_approach_encounter__c32__a__math__aux 144 13 45_4_11_4_26_7_360_4]
+G c Z b b [tanh test_approach_encounter__c32__a__math__aux 153 13 45_4_11_4_26_7_360_4]
+G c Z b b [pow test_approach_encounter__c32__a__math__aux 162 13 45_4_11_4_26_7_360_4]
+G c Z b b [exp_strict test_approach_encounter__c32__a__math 65 13 11_4_26_7_360_4]
+G c Z b b [local_atan test_approach_encounter__c32__a__math 69 13 11_4_26_7_360_4]
+G c Z b b [is_finite test_approach_encounter__c32__a__h 15 13 12_4_26_7_360_4]
+G c Z b b [hypot test_approach_encounter__c32__a__h 17 13 12_4_26_7_360_4]
+G c Z b b [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_26_7_360_4]
+G c Z b b [check_positive test_approach_encounter__c32__a__h 25 14 12_4_26_7_360_4]
+G c Z b b [mahalanobis test_approach_encounter__c32__a__h 29 13 12_4_26_7_360_4]
+G c Z b b [ln_gamma test_approach_encounter__c32__a__h 32 13 12_4_26_7_360_4]
+G c Z b b [exp_m1 test_approach_encounter__c32__a__h 35 13 12_4_26_7_360_4]
+G c Z b b [ln_1p test_approach_encounter__c32__a__h 37 13 12_4_26_7_360_4]
+G c Z b b [fabs test_approach_encounter__c32__a__h__ops 11 13 8_4_12_4_26_7_360_4]
+G c Z b b [copysign test_approach_encounter__c32__a__h__ops 13 13 8_4_12_4_26_7_360_4]
+G c Z b b [round test_approach_encounter__c32__a__h__ops 16 13 8_4_12_4_26_7_360_4]
+G c Z b b [sqrt test_approach_encounter__c32__a__h__ops 19 13 8_4_12_4_26_7_360_4]
+G c Z b b [sqrt test_approach_encounter__c32__a__h__ops__fn 53 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__h__ops__fn 76 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__h__ops__fn 80 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [exp test_approach_encounter__c32__a__h__ops__fn 84 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [Oexpon test_approach_encounter__c32__a__h__ops__fn 87 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn 95 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn 100 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn 105 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn 110 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn 115 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn 118 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cot test_approach_encounter__c32__a__h__ops__fn 123 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cot test_approach_encounter__c32__a__h__ops__fn 126 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arcsin test_approach_encounter__c32__a__h__ops__fn 132 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arcsin test_approach_encounter__c32__a__h__ops__fn 136 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccos test_approach_encounter__c32__a__h__ops__fn 140 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccos test_approach_encounter__c32__a__h__ops__fn 144 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arctan test_approach_encounter__c32__a__h__ops__fn 148 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arctan test_approach_encounter__c32__a__h__ops__fn 155 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccot test_approach_encounter__c32__a__h__ops__fn 163 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccot test_approach_encounter__c32__a__h__ops__fn 170 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sinh test_approach_encounter__c32__a__h__ops__fn 178 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cosh test_approach_encounter__c32__a__h__ops__fn 181 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [tanh test_approach_encounter__c32__a__h__ops__fn 185 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [coth test_approach_encounter__c32__a__h__ops__fn 189 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arcsinh test_approach_encounter__c32__a__h__ops__fn 193 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccosh test_approach_encounter__c32__a__h__ops__fn 196 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arctanh test_approach_encounter__c32__a__h__ops__fn 201 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [arccoth test_approach_encounter__c32__a__h__ops__fn 205 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sin test_approach_encounter__c32__a__h__ops__fn__aux 54 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cos test_approach_encounter__c32__a__h__ops__fn__aux 63 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [tan test_approach_encounter__c32__a__h__ops__fn__aux 72 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [exp test_approach_encounter__c32__a__h__ops__fn__aux 81 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sqrt test_approach_encounter__c32__a__h__ops__fn__aux 90 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [log test_approach_encounter__c32__a__h__ops__fn__aux 99 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [acos test_approach_encounter__c32__a__h__ops__fn__aux 108 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [asin test_approach_encounter__c32__a__h__ops__fn__aux 117 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [atan test_approach_encounter__c32__a__h__ops__fn__aux 126 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [sinh test_approach_encounter__c32__a__h__ops__fn__aux 135 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [cosh test_approach_encounter__c32__a__h__ops__fn__aux 144 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [tanh test_approach_encounter__c32__a__h__ops__fn__aux 153 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [pow test_approach_encounter__c32__a__h__ops__fn__aux 162 13 45_4_7_4_8_4_12_4_26_7_360_4]
+G c Z b b [exp_strict test_approach_encounter__c32__a__h__ops__fn 65 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [local_atan test_approach_encounter__c32__a__h__ops__fn 69 13 7_4_8_4_12_4_26_7_360_4]
+G c Z b b [fail test_approach_encounter__c32__a__h 36 14 12_4_26_7_360_4]
+G c Z b b [stirling test_approach_encounter__c32__a__h 86 13 12_4_26_7_360_4]
+G c Z b b [ln_gamma_64 test_approach_encounter__c32__a__h 107 13 12_4_26_7_360_4]
+G c Z b b [valuesIP test_approach_encounter__c32__a 13 9 26_7_360_4]
+G c Z b b [finite test_approach_encounter__c32__a 14 13 26_7_360_4]
+G c Z b b [sub test_approach_encounter__c32__a 23 13 26_7_360_4]
+G c Z b b [div test_approach_encounter__c32__a 25 13 26_7_360_4]
+G c Z b b [dot test_approach_encounter__c32__a 27 13 26_7_360_4]
+G c Z b b [cross test_approach_encounter__c32__a 29 13 26_7_360_4]
+G c Z b b [check_state test_approach_encounter__c32__a 49 13 26_7_360_4]
+G c Z b b [states test_approach_encounter__c32__a 57 13 26_7_360_4]
+G c Z b b [relative test_approach_encounter__c32__a 65 14 26_7_360_4]
+G c Z b b [rotate test_approach_encounter__c32__a 179 13 26_7_360_4]
+G c Z b b [project test_approach_encounter__c32__a 243 13 26_7_360_4]
+G c Z b b [valid_cov test_approach_encounter__c32__a 299 13 26_7_360_4]
+G c Z b b [form test_approach_encounter__c32__a 312 13 26_7_360_4]
+G c Z b b [encounter_plane test_approach_encounter__c32__e 17 13 27_7_360_4]
+G c Z b b [TnumbersBIP test_approach_encounter__c32 32 7 360_4]
+G c Z b b [evaluate test_approach_encounter__c32 33 16 360_4]
+G c Z b b [run test_approach_encounter 361 14 none]
 G r i none [b test_approach_encounter 7 1 none] [support ricemath_conjunction 8 30 none]
 G r i none [b test_approach_encounter 7 1 none] [float_ops ricemath_conjunction 7 30 none]
 G r i none [b test_approach_encounter 7 1 none] [types ricemath_conjunction 55 12 none]
@@ -497,189 +501,205 @@ G r s test_suite [suite test_approach_encounter 8 13 none] [test_suiteIP aunit__
 G r s test_case [suite test_approach_encounter 8 13 none] [test_caseIP aunit__test_cases 116 9 none]
 G r c none [suite test_approach_encounter 8 13 none] [add_test aunit__test_suites 48 14 none]
 G r s test_case [geometry_caseIP test_approach_encounter 5 9 none] [test_caseIP aunit__test_cases 116 9 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [read fixture_reader 31 13 none]
-G r s error [replay test_approach_encounter__c64 15 17 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [column fixture_reader 34 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [field fixture_reader 36 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [to_long fixture_reader 42 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [is_absent fixture_reader 39 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [assert aunit__assertions 48 14 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [route_o fixture_replay 8 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [route_x fixture_replay 11 13 none]
-G r c none [replay test_approach_encounter__c64 15 17 252_4] [to_string ricemath_conjunction 20 13 none]
-G r s error [properties test_approach_encounter__c64 16 17 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [properties test_approach_encounter__c64 16 17 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [properties test_approach_encounter__c64 16 17 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [properties test_approach_encounter__c64 16 17 252_4] [assert aunit__assertions 48 14 none]
-G r s error [rust_properties test_approach_encounter__c64 17 17 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [rust_properties test_approach_encounter__c64 17 17 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rust_properties test_approach_encounter__c64 17 17 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rust_properties test_approach_encounter__c64 17 17 252_4] [assert aunit__assertions 48 14 none]
-G r c none [errors test_approach_encounter__c64 18 17 252_4] [to_long fixture_reader 42 13 none]
-G r s error [errors test_approach_encounter__c64 18 17 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [errors test_approach_encounter__c64 18 17 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [errors test_approach_encounter__c64 18 17 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [errors test_approach_encounter__c64 18 17 252_4] [assert aunit__assertions 48 14 none]
-G r c none [errors test_approach_encounter__c64 18 17 252_4] [error_text ricemath_conjunction 49 13 none]
-G r s error [extreme_results test_approach_encounter__c64 19 17 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [extreme_results test_approach_encounter__c64 19 17 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [extreme_results test_approach_encounter__c64 19 17 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [extreme_results test_approach_encounter__c64 19 17 252_4] [assert aunit__assertions 48 14 none]
-G r c none [extreme_results test_approach_encounter__c64 19 17 252_4] [error_text ricemath_conjunction 49 13 none]
-G r s error [closest_approach test_approach_encounter__c64__a 76 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [closest_approach test_approach_encounter__c64__a 76 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [closest_approach test_approach_encounter__c64__a 76 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_frame test_approach_encounter__c64__a 80 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [encounter_frame test_approach_encounter__c64__a 80 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_frame test_approach_encounter__c64__a 80 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rtn_frame test_approach_encounter__c64__a 84 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rtn_frame test_approach_encounter__c64__a 84 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [encounter_plane_rtn test_approach_encounter__c64__a 95 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_plane_rtn test_approach_encounter__c64__a 95 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_plane_rtn test_approach_encounter__c64__a 95 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [relative_state_rtn test_approach_encounter__c64__a 99 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [relative_state_rtn test_approach_encounter__c64__a 99 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [relative_state_rtn test_approach_encounter__c64__a 99 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [miss_vector_rtn test_approach_encounter__c64__a 102 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [miss_vector_rtn test_approach_encounter__c64__a 102 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [miss_vector_rtn test_approach_encounter__c64__a 102 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [project_plane test_approach_encounter__c64__a 107 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [project_plane test_approach_encounter__c64__a 107 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [project_plane test_approach_encounter__c64__a 107 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [real_resultIP test_approach_encounter__c64__a 10 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [vector_resultIP test_approach_encounter__c64__a 19 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [state_resultIP test_approach_encounter__c64__a 28 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [cov_resultIP test_approach_encounter__c64__a 37 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [approach_resultIP test_approach_encounter__c64__a 46 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [frame_resultIP test_approach_encounter__c64__a 55 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [encounter_resultIP test_approach_encounter__c64__a 64 9 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_positive test_approach_encounter__c64__a__h 25 14 12_4_24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_positive test_approach_encounter__c64__a__h 25 14 12_4_24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [fail test_approach_encounter__c64__a__h 36 14 12_4_24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_state test_approach_encounter__c64__a 49 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_state test_approach_encounter__c64__a 49 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [states test_approach_encounter__c64__a 57 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [states test_approach_encounter__c64__a 57 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [relative test_approach_encounter__c64__a 65 14 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [relative test_approach_encounter__c64__a 65 14 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rotate test_approach_encounter__c64__a 179 13 24_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rotate test_approach_encounter__c64__a 179 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [rotate test_approach_encounter__c64__a 179 13 24_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [project test_approach_encounter__c64__a 243 13 24_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [encounter_plane test_approach_encounter__c64__e 17 13 25_7_252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_plane test_approach_encounter__c64__e 17 13 25_7_252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_plane test_approach_encounter__c64__e 17 13 25_7_252_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [evaluate test_approach_encounter__c64 31 16 252_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [evaluate test_approach_encounter__c64 31 16 252_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [evaluate test_approach_encounter__c64 31 16 252_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [read fixture_reader 31 13 none]
-G r s error [replay test_approach_encounter__c32 15 17 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [column fixture_reader 34 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [field fixture_reader 36 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [to_long fixture_reader 42 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [is_absent fixture_reader 39 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [assert aunit__assertions 48 14 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [route_o fixture_replay 8 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [route_x fixture_replay 11 13 none]
-G r c none [replay test_approach_encounter__c32 15 17 253_4] [to_string ricemath_conjunction 20 13 none]
-G r s error [properties test_approach_encounter__c32 16 17 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [properties test_approach_encounter__c32 16 17 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [properties test_approach_encounter__c32 16 17 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [properties test_approach_encounter__c32 16 17 253_4] [assert aunit__assertions 48 14 none]
-G r s error [rust_properties test_approach_encounter__c32 17 17 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [rust_properties test_approach_encounter__c32 17 17 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rust_properties test_approach_encounter__c32 17 17 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rust_properties test_approach_encounter__c32 17 17 253_4] [assert aunit__assertions 48 14 none]
-G r c none [errors test_approach_encounter__c32 18 17 253_4] [to_long fixture_reader 42 13 none]
-G r s error [errors test_approach_encounter__c32 18 17 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [errors test_approach_encounter__c32 18 17 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [errors test_approach_encounter__c32 18 17 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [errors test_approach_encounter__c32 18 17 253_4] [assert aunit__assertions 48 14 none]
-G r c none [errors test_approach_encounter__c32 18 17 253_4] [error_text ricemath_conjunction 49 13 none]
-G r s error [extreme_results test_approach_encounter__c32 19 17 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [extreme_results test_approach_encounter__c32 19 17 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [extreme_results test_approach_encounter__c32 19 17 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [extreme_results test_approach_encounter__c32 19 17 253_4] [assert aunit__assertions 48 14 none]
-G r c none [extreme_results test_approach_encounter__c32 19 17 253_4] [error_text ricemath_conjunction 49 13 none]
-G r s error [closest_approach test_approach_encounter__c32__a 76 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [closest_approach test_approach_encounter__c32__a 76 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [closest_approach test_approach_encounter__c32__a 76 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_frame test_approach_encounter__c32__a 80 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [encounter_frame test_approach_encounter__c32__a 80 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_frame test_approach_encounter__c32__a 80 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rtn_frame test_approach_encounter__c32__a 84 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rtn_frame test_approach_encounter__c32__a 84 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [encounter_plane_rtn test_approach_encounter__c32__a 95 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_plane_rtn test_approach_encounter__c32__a 95 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_plane_rtn test_approach_encounter__c32__a 95 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [relative_state_rtn test_approach_encounter__c32__a 99 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [relative_state_rtn test_approach_encounter__c32__a 99 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [relative_state_rtn test_approach_encounter__c32__a 99 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [miss_vector_rtn test_approach_encounter__c32__a 102 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [miss_vector_rtn test_approach_encounter__c32__a 102 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [miss_vector_rtn test_approach_encounter__c32__a 102 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [project_plane test_approach_encounter__c32__a 107 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [project_plane test_approach_encounter__c32__a 107 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [project_plane test_approach_encounter__c32__a 107 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [real_resultIP test_approach_encounter__c32__a 10 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [vector_resultIP test_approach_encounter__c32__a 19 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [state_resultIP test_approach_encounter__c32__a 28 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [cov_resultIP test_approach_encounter__c32__a 37 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [approach_resultIP test_approach_encounter__c32__a 46 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [frame_resultIP test_approach_encounter__c32__a 55 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [encounter_resultIP test_approach_encounter__c32__a 64 9 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_positive test_approach_encounter__c32__a__h 25 14 12_4_24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [check_positive test_approach_encounter__c32__a__h 25 14 12_4_24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [fail test_approach_encounter__c32__a__h 36 14 12_4_24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_state test_approach_encounter__c32__a 49 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [check_state test_approach_encounter__c32__a 49 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [states test_approach_encounter__c32__a 57 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [states test_approach_encounter__c32__a 57 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [relative test_approach_encounter__c32__a 65 14 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [relative test_approach_encounter__c32__a 65 14 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [rotate test_approach_encounter__c32__a 179 13 24_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [rotate test_approach_encounter__c32__a 179 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [rotate test_approach_encounter__c32__a 179 13 24_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [project test_approach_encounter__c32__a 243 13 24_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [encounter_plane test_approach_encounter__c32__e 17 13 25_7_253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [encounter_plane test_approach_encounter__c32__e 17 13 25_7_253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r s error [encounter_plane test_approach_encounter__c32__e 17 13 25_7_253_4] [errorIP ricemath_conjunction 27 9 none]
-G r s error [evaluate test_approach_encounter__c32 31 16 253_4] [errorIP ricemath_conjunction 27 9 none]
-G r c none [evaluate test_approach_encounter__c32 31 16 253_4] [invalid ricemath_conjunction 38 13 none]
-G r c none [evaluate test_approach_encounter__c32 31 16 253_4] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [run test_approach_encounter 254 14 none] [read fixture_reader 31 13 none]
-G r s error [run test_approach_encounter 254 14 none] [errorIP ricemath_conjunction 27 9 none]
-G r c none [run test_approach_encounter 254 14 none] [column fixture_reader 34 13 none]
-G r c none [run test_approach_encounter 254 14 none] [field fixture_reader 36 13 none]
-G r c none [run test_approach_encounter 254 14 none] [to_long fixture_reader 42 13 none]
-G r c none [run test_approach_encounter 254 14 none] [invalid ricemath_conjunction 38 13 none]
-G r c none [run test_approach_encounter 254 14 none] [no_value_error ricemath_conjunction 41 13 none]
-G r c none [run test_approach_encounter 254 14 none] [is_absent fixture_reader 39 13 none]
-G r c none [run test_approach_encounter 254 14 none] [assert aunit__assertions 48 14 none]
-G r c none [run test_approach_encounter 254 14 none] [route_o fixture_replay 8 13 none]
-G r c none [run test_approach_encounter 254 14 none] [route_x fixture_replay 11 13 none]
-G r c none [run test_approach_encounter 254 14 none] [to_string ricemath_conjunction 20 13 none]
-G r c none [run test_approach_encounter 254 14 none] [error_text ricemath_conjunction 49 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [read fixture_reader 31 13 none]
+G r s error [replay test_approach_encounter__c64 15 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [column fixture_reader 34 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [field fixture_reader 36 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [to_long fixture_reader 42 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [is_absent fixture_reader 39 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [assert aunit__assertions 48 14 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [route_o fixture_replay 8 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [route_x fixture_replay 11 13 none]
+G r c none [replay test_approach_encounter__c64 15 17 359_4] [to_string ricemath_conjunction 20 13 none]
+G r s error [properties test_approach_encounter__c64 16 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [properties test_approach_encounter__c64 16 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [properties test_approach_encounter__c64 16 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [properties test_approach_encounter__c64 16 17 359_4] [assert aunit__assertions 48 14 none]
+G r s error [rust_properties test_approach_encounter__c64 17 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [rust_properties test_approach_encounter__c64 17 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rust_properties test_approach_encounter__c64 17 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rust_properties test_approach_encounter__c64 17 17 359_4] [assert aunit__assertions 48 14 none]
+G r c none [errors test_approach_encounter__c64 18 17 359_4] [to_long fixture_reader 42 13 none]
+G r s error [errors test_approach_encounter__c64 18 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [errors test_approach_encounter__c64 18 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [errors test_approach_encounter__c64 18 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [errors test_approach_encounter__c64 18 17 359_4] [assert aunit__assertions 48 14 none]
+G r c none [errors test_approach_encounter__c64 18 17 359_4] [error_text ricemath_conjunction 49 13 none]
+G r s error [extreme_results test_approach_encounter__c64 19 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [extreme_results test_approach_encounter__c64 19 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [extreme_results test_approach_encounter__c64 19 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [extreme_results test_approach_encounter__c64 19 17 359_4] [assert aunit__assertions 48 14 none]
+G r c none [extreme_results test_approach_encounter__c64 19 17 359_4] [error_text ricemath_conjunction 49 13 none]
+G r s error [approach_cases test_approach_encounter__c64 20 17 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [approach_cases test_approach_encounter__c64 20 17 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [approach_cases test_approach_encounter__c64 20 17 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [approach_cases test_approach_encounter__c64 20 17 359_4] [assert aunit__assertions 48 14 none]
+G r c none [plane_case test_approach_encounter__c64 21 16 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [plane_case test_approach_encounter__c64 21 16 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [plane_case test_approach_encounter__c64 21 16 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [plane_case test_approach_encounter__c64 21 16 359_4] [assert aunit__assertions 48 14 none]
+G r s error [closest_approach test_approach_encounter__c64__a 76 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [closest_approach test_approach_encounter__c64__a 76 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [closest_approach test_approach_encounter__c64__a 76 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_frame test_approach_encounter__c64__a 80 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [encounter_frame test_approach_encounter__c64__a 80 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_frame test_approach_encounter__c64__a 80 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rtn_frame test_approach_encounter__c64__a 84 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rtn_frame test_approach_encounter__c64__a 84 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [cov_rtn_to_inertial test_approach_encounter__c64__a 88 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [cov_inertial_to_rtn test_approach_encounter__c64__a 90 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [encounter_plane_rtn test_approach_encounter__c64__a 95 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_plane_rtn test_approach_encounter__c64__a 95 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_plane_rtn test_approach_encounter__c64__a 95 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [relative_state_rtn test_approach_encounter__c64__a 99 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [relative_state_rtn test_approach_encounter__c64__a 99 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [relative_state_rtn test_approach_encounter__c64__a 99 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [miss_vector_rtn test_approach_encounter__c64__a 102 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [miss_vector_rtn test_approach_encounter__c64__a 102 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [miss_vector_rtn test_approach_encounter__c64__a 102 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [project_plane test_approach_encounter__c64__a 107 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [project_plane test_approach_encounter__c64__a 107 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [project_plane test_approach_encounter__c64__a 107 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [real_resultIP test_approach_encounter__c64__a 10 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [vector_resultIP test_approach_encounter__c64__a 19 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [state_resultIP test_approach_encounter__c64__a 28 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [cov_resultIP test_approach_encounter__c64__a 37 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [approach_resultIP test_approach_encounter__c64__a 46 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [frame_resultIP test_approach_encounter__c64__a 55 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [encounter_resultIP test_approach_encounter__c64__a 64 9 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_approach_encounter__c64__a__h 21 14 12_4_26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_positive test_approach_encounter__c64__a__h 25 14 12_4_26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_positive test_approach_encounter__c64__a__h 25 14 12_4_26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [fail test_approach_encounter__c64__a__h 36 14 12_4_26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_state test_approach_encounter__c64__a 49 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_state test_approach_encounter__c64__a 49 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [states test_approach_encounter__c64__a 57 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [states test_approach_encounter__c64__a 57 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [relative test_approach_encounter__c64__a 65 14 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [relative test_approach_encounter__c64__a 65 14 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rotate test_approach_encounter__c64__a 179 13 26_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rotate test_approach_encounter__c64__a 179 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [rotate test_approach_encounter__c64__a 179 13 26_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [project test_approach_encounter__c64__a 243 13 26_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [encounter_plane test_approach_encounter__c64__e 17 13 27_7_359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_plane test_approach_encounter__c64__e 17 13 27_7_359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_plane test_approach_encounter__c64__e 17 13 27_7_359_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [evaluate test_approach_encounter__c64 33 16 359_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [evaluate test_approach_encounter__c64 33 16 359_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [evaluate test_approach_encounter__c64 33 16 359_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [read fixture_reader 31 13 none]
+G r s error [replay test_approach_encounter__c32 15 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [column fixture_reader 34 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [field fixture_reader 36 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [to_long fixture_reader 42 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [is_absent fixture_reader 39 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [assert aunit__assertions 48 14 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [route_o fixture_replay 8 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [route_x fixture_replay 11 13 none]
+G r c none [replay test_approach_encounter__c32 15 17 360_4] [to_string ricemath_conjunction 20 13 none]
+G r s error [properties test_approach_encounter__c32 16 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [properties test_approach_encounter__c32 16 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [properties test_approach_encounter__c32 16 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [properties test_approach_encounter__c32 16 17 360_4] [assert aunit__assertions 48 14 none]
+G r s error [rust_properties test_approach_encounter__c32 17 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [rust_properties test_approach_encounter__c32 17 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rust_properties test_approach_encounter__c32 17 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rust_properties test_approach_encounter__c32 17 17 360_4] [assert aunit__assertions 48 14 none]
+G r c none [errors test_approach_encounter__c32 18 17 360_4] [to_long fixture_reader 42 13 none]
+G r s error [errors test_approach_encounter__c32 18 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [errors test_approach_encounter__c32 18 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [errors test_approach_encounter__c32 18 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [errors test_approach_encounter__c32 18 17 360_4] [assert aunit__assertions 48 14 none]
+G r c none [errors test_approach_encounter__c32 18 17 360_4] [error_text ricemath_conjunction 49 13 none]
+G r s error [extreme_results test_approach_encounter__c32 19 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [extreme_results test_approach_encounter__c32 19 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [extreme_results test_approach_encounter__c32 19 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [extreme_results test_approach_encounter__c32 19 17 360_4] [assert aunit__assertions 48 14 none]
+G r c none [extreme_results test_approach_encounter__c32 19 17 360_4] [error_text ricemath_conjunction 49 13 none]
+G r s error [approach_cases test_approach_encounter__c32 20 17 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [approach_cases test_approach_encounter__c32 20 17 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [approach_cases test_approach_encounter__c32 20 17 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [approach_cases test_approach_encounter__c32 20 17 360_4] [assert aunit__assertions 48 14 none]
+G r c none [plane_case test_approach_encounter__c32 21 16 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [plane_case test_approach_encounter__c32 21 16 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [plane_case test_approach_encounter__c32 21 16 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [plane_case test_approach_encounter__c32 21 16 360_4] [assert aunit__assertions 48 14 none]
+G r s error [closest_approach test_approach_encounter__c32__a 76 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [closest_approach test_approach_encounter__c32__a 76 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [closest_approach test_approach_encounter__c32__a 76 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_frame test_approach_encounter__c32__a 80 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [encounter_frame test_approach_encounter__c32__a 80 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_frame test_approach_encounter__c32__a 80 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rtn_frame test_approach_encounter__c32__a 84 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rtn_frame test_approach_encounter__c32__a 84 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [cov_rtn_to_inertial test_approach_encounter__c32__a 88 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [cov_inertial_to_rtn test_approach_encounter__c32__a 90 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [encounter_plane_rtn test_approach_encounter__c32__a 95 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_plane_rtn test_approach_encounter__c32__a 95 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_plane_rtn test_approach_encounter__c32__a 95 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [relative_state_rtn test_approach_encounter__c32__a 99 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [relative_state_rtn test_approach_encounter__c32__a 99 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [relative_state_rtn test_approach_encounter__c32__a 99 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [miss_vector_rtn test_approach_encounter__c32__a 102 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [miss_vector_rtn test_approach_encounter__c32__a 102 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [miss_vector_rtn test_approach_encounter__c32__a 102 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [project_plane test_approach_encounter__c32__a 107 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [project_plane test_approach_encounter__c32__a 107 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [project_plane test_approach_encounter__c32__a 107 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [real_resultIP test_approach_encounter__c32__a 10 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [vector_resultIP test_approach_encounter__c32__a 19 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [state_resultIP test_approach_encounter__c32__a 28 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [cov_resultIP test_approach_encounter__c32__a 37 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [approach_resultIP test_approach_encounter__c32__a 46 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [frame_resultIP test_approach_encounter__c32__a 55 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [encounter_resultIP test_approach_encounter__c32__a 64 9 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_encounter test_approach_encounter__c32__a__h 21 14 12_4_26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_positive test_approach_encounter__c32__a__h 25 14 12_4_26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [check_positive test_approach_encounter__c32__a__h 25 14 12_4_26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [fail test_approach_encounter__c32__a__h 36 14 12_4_26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_state test_approach_encounter__c32__a 49 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [check_state test_approach_encounter__c32__a 49 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [states test_approach_encounter__c32__a 57 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [states test_approach_encounter__c32__a 57 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [relative test_approach_encounter__c32__a 65 14 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [relative test_approach_encounter__c32__a 65 14 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [rotate test_approach_encounter__c32__a 179 13 26_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [rotate test_approach_encounter__c32__a 179 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [rotate test_approach_encounter__c32__a 179 13 26_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [project test_approach_encounter__c32__a 243 13 26_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [encounter_plane test_approach_encounter__c32__e 17 13 27_7_360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [encounter_plane test_approach_encounter__c32__e 17 13 27_7_360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r s error [encounter_plane test_approach_encounter__c32__e 17 13 27_7_360_4] [errorIP ricemath_conjunction 27 9 none]
+G r s error [evaluate test_approach_encounter__c32 33 16 360_4] [errorIP ricemath_conjunction 27 9 none]
+G r c none [evaluate test_approach_encounter__c32 33 16 360_4] [invalid ricemath_conjunction 38 13 none]
+G r c none [evaluate test_approach_encounter__c32 33 16 360_4] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [run test_approach_encounter 361 14 none] [read fixture_reader 31 13 none]
+G r s error [run test_approach_encounter 361 14 none] [errorIP ricemath_conjunction 27 9 none]
+G r c none [run test_approach_encounter 361 14 none] [column fixture_reader 34 13 none]
+G r c none [run test_approach_encounter 361 14 none] [field fixture_reader 36 13 none]
+G r c none [run test_approach_encounter 361 14 none] [to_long fixture_reader 42 13 none]
+G r c none [run test_approach_encounter 361 14 none] [invalid ricemath_conjunction 38 13 none]
+G r c none [run test_approach_encounter 361 14 none] [no_value_error ricemath_conjunction 41 13 none]
+G r c none [run test_approach_encounter 361 14 none] [is_absent fixture_reader 39 13 none]
+G r c none [run test_approach_encounter 361 14 none] [assert aunit__assertions 48 14 none]
+G r c none [run test_approach_encounter 361 14 none] [route_o fixture_replay 8 13 none]
+G r c none [run test_approach_encounter 361 14 none] [route_x fixture_replay 11 13 none]
+G r c none [run test_approach_encounter 361 14 none] [to_string ricemath_conjunction 20 13 none]
+G r c none [run test_approach_encounter 361 14 none] [error_text ricemath_conjunction 49 13 none]
 X 8 a-convec.ads
 91R9*Vector<10|43R9>
 X 13 a-iteint.ads
@@ -690,16 +710,16 @@ X 28 a-strunb.ads
 X 35 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 36 aunit.ads
-34K9*AUnit 48e10 101|1r6 2r6 5r30 7r56 8r26 102|1r6 8r8 9r8 254r30 268r56
-. 271r14 273r26 274r20 274r63
-36P9*Message_String(string) 101|7r62 102|268r62
-44V13*Format{36P9} 102|271s20
+34K9*AUnit 48e10 101|1r6 2r6 5r30 7r56 8r26 102|1r6 8r8 9r8 361r30 385r56
+. 388r14 390r26 391r20 391r63
+36P9*Message_String(string) 101|7r62 102|385r62
+44V13*Format{36P9} 102|388s20
 X 37 aunit-assertions.ads
 44K15*Assertions 155e21 102|1w12 8r14
-48U14*Assert 102|107s22 108s22 112s25 116s22 117s22 125s10 141s13 143s13
-. 147s10 170s10 172s10 174s10 179s33 181s31 183s10 185s10 186s10 188s10 191s10
-. 194s10 196s10 199s10 203s13 221s10 225s10 230s10 244s10 245s10 247s10 248s10
-. 249s10
+48U14*Assert 102|109s22 110s22 114s25 118s22 119s22 127s10 144s13 146s13
+. 150s10 173s10 175s10 177s10 182s33 184s31 186s10 188s10 189s10 191s10 194s10
+. 197s10 199s10 202s10 206s13 235s13 240s16 242s13 249s16 254s13 262s19 302s10
+. 304s10 305s10 328s10 332s10 337s10 351s10 352s10 354s10 355s10 356s10 376s13
 101U14*Init_Test
 104U14*Clear_Failures
 107V13*Has_Failures{boolean}
@@ -709,140 +729,146 @@ X 40 aunit-simple_test_cases.ads
 57U14*Set_Up
 60U14*Tear_Down
 X 41 aunit-test_cases.ads
-39K15*Test_Cases 121e21 101|1w12 5r36 102|9r14 254r36
-41H9*Test_Case<40|44R9> 119e14 101|5r47 102|254r47
+39K15*Test_Cases 121e21 101|1w12 5r36 102|9r14 361r36
+41H9*Test_Case<40|44R9> 119e14 101|5r47 102|361r47
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
 63K12*Registration 74e20 102|9r25
-65U17*Register_Routine 102|266s7
+65U17*Register_Routine 102|383s7
 91U14*Run<40|67p14>
 98U14*Run_Test<40|53p14>
 101V13*Routine_Name{36|36P9}<40|50p13>
 X 44 aunit-test_suites.ads
-41K15*Test_Suites 86e22 101|2w12 8r32 102|273r32 274r26 274r69
-43R9*Test_Suite<45|38R9> 84e14 102|274r81
-44P9*Access_Test_Suite(43R9) 101|8r44 102|273r44 274r38
-48U14*Add_Test 102|276s9
+41K15*Test_Suites 86e22 101|2w12 8r32 102|390r32 391r26 391r69
+43R9*Test_Suite<45|38R9> 84e14 102|391r81
+44P9*Access_Test_Suite(43R9) 101|8r44 102|390r44 391r38
+48U14*Add_Test 102|393s9
 X 47 fixture_reader.ads
 6K9*Fixture_Reader 49e19 102|2w6 10r8
-16i7*Line{positive} 102|107r65 110r44 113r107 116r67 118r81
-22R9*Table 25e14 102|80r25
-24r7*Rows{8|91R9[20]} 102|86r23
-31V13*Read{22R9} 102|80s34
-34V13*Column{natural} 102|88s72
-36V13*Field{string} 102|88s62
-39V13*Is_Absent{boolean} 102|106s22 111s29
-42V13*To_Long{long_float} 102|89s66 101s44 237s45
+16i7*Line{positive} 102|109r65 112r44 115r107 118r67 120r81
+22R9*Table 25e14 102|82r25
+24r7*Rows{8|91R9[20]} 102|88r23
+31V13*Read{22R9} 102|82s34
+34V13*Column{natural} 102|90s72
+36V13*Field{string} 102|90s62
+39V13*Is_Absent{boolean} 102|108s22 113s29
+42V13*To_Long{long_float} 102|91s66 103s44 344s45
 X 48 fixture_replay.ads
-2K9*Fixture_Replay 13e19 102|3w6 29r16 108r30 109r74 112r33
-4E9*Outcome 4e40 102|29r31
-4n21*Pass{4E9} 102|109r89
-8V13*Route_O{4E9} 102|108s45
-11V13*Route_X{boolean} 102|112s48
+2K9*Fixture_Replay 13e19 102|3w6 31r16 110r30 111r74 114r33
+4E9*Outcome 4e40 102|31r31
+4n21*Pass{4E9} 102|111r89
+8V13*Route_O{4E9} 102|110s45
+11V13*Route_X{boolean} 102|114s48
 X 53 ricemath_conjunction.ads
-3K9*Ricemath_Conjunction 89e25 102|4r6 5r6 11r8 24r24 25r24
-20V13*To_String{string} 102|117s84
-22n29*Invalid_Input{22E9} 102|117r47
-27e16*Kind{24E12} 102|117r40
-31r13*Name{12R9} 102|117r101
-49V13*Error_Text{string} 102|221s36 225s36 230s36 244s36 249s18
-55k12*Types 87e13 102|23r25
-57A12 Vector3(102|13F12)<integer> 102|26r19[23] 32r40[23] 32r65[23] 33r40[23]
-. 33r65[23] 42r20[23] 150r34[23] 152r36[23] 152r55[23] 154r31[23] 154r50[23]
-. 165r21[23] 203r48[23] 203r80[23]
-59R12 State 102|32r27[23] 33r27[23] 128r27[23] 129r18[23] 155r33[23] 155r50[23]
-. 157r27[23] 158r27[23] 209r29[23] 210r29[23] 212r31[23] 235r29[23] 236r29[23]
-. 237r28[23] 239r29[23] 240r33[23]
-60a10 R{57A12[102|23]} 102|65r60[23] 137m16[23] 147r40[23] 156r16[23] 156r32[23]
-. 156r47[23] 178r28[23] 178r39[23] 189r43[23] 189r69[23]
-60a13 V{57A12[102|23]} 102|65r75[23] 147r77[23] 156r64[23] 156r79[23] 156r95[23]
-. 177r29[23] 177r40[23] 189r55[23] 189r81[23] 239r67[23]
-63R12 Cov3 102|34r27[23] 35r27[23] 130r26[23] 159r26[23] 160r26[23] 161r28[23]
-. 166r19[23] 214r26[23] 238r26[23]
-64*10 XX{102|13F12} 102|59r43[23] 190r35[23] 190r75[23] 194r27[23] 194r52[23]
-. 196r27[23] 196r34[23]
-64*14 XY{102|13F12} 102|59r76[23] 190r22[23] 190r62[23] 196r63[23] 196r70[23]
-64*18 XZ{102|13F12} 102|60r46[23] 190r41[23] 190r81[23] 196r99[23] 196r106[23]
-64*22 YY{102|13F12} 102|60r79[23] 190r15[23] 190r55[23] 194r36[23] 194r59[23]
-. 197r21[23] 197r28[23]
-64*26 YZ{102|13F12} 102|61r46[23] 190r29[23] 190r69[23] 197r57[23] 197r64[23]
-64*30 ZZ{102|13F12} 102|61r62[23] 190r47[23] 190r87[23] 194r45[23] 194r66[23]
-. 197r93[23] 197r100[23]
-67R12 Approach 102|28r19[23] 163r26[23]
-68*10 T{102|13F12} 102|48r49[23] 168r53[23] 178r50[23]
-68*13 Miss{102|13F12} 102|48r83[23] 143r81[23] 144r58[23] 179r56[23] 179r83[23]
-. 181r54[23] 181r63[23]
-68*19 Speed{102|13F12} 102|48r101[23] 183r41[23] 183r59[23]
-71R12 Frame 102|162r17[23]
-72a10 X{57A12[102|23]} 102|73r60[23] 170r30[23] 170r35[23] 172r29[23] 172r64[23]
-. 173r66[23] 179r65[23] 199r37[23] 203r23[23]
-72a13 Y{57A12[102|23]} 102|74r63[23] 170r73[23] 170r78[23] 172r34[23] 173r23[23]
-. 173r71[23] 183r34[23] 199r42[23]
-72a16 Z{57A12[102|23]} 102|74r78[23] 171r24[23] 171r29[23] 172r69[23] 173r28[23]
-. 173r77[23] 199r48[23]
-75R12 Encounter 102|27r19[23] 164r20[23]
-76*10 XM{102|13F12} 102|53r43[23] 191r25[23] 191r32[23]
-76*14 ZM{102|13F12} 102|53r76[23]
-76*18 SXX{102|13F12} 102|54r47[23] 185r20[23] 185r64[23] 188r25[23] 191r59[23]
-. 191r67[23]
-76*23 SXZ{102|13F12} 102|54r82[23] 185r80[23] 185r88[23] 188r92[23] 192r19[23]
-. 192r27[23]
-76*28 SZZ{102|13F12} 102|54r99[23] 185r42[23] 185r72[23] 188r59[23] 192r55[23]
-. 192r63[23]
+3K9*Ricemath_Conjunction 89e25 102|4r6 5r6 11r8 26r24 27r24
+20V13*To_String{string} 102|119s84
+22n29*Invalid_Input{22E9} 102|119r47
+27e16*Kind{24E12} 102|119r40
+31r13*Name{12R9} 102|119r101
+49V13*Error_Text{string} 102|328s36 332s36 337s36 351s36 356s18
+55k12*Types 87e13 102|25r25
+57A12 Vector3(102|13F12)<integer> 102|28r19[25] 34r40[25] 34r65[25] 35r40[25]
+. 35r65[25] 44r20[25] 153r34[25] 155r36[25] 155r55[25] 157r31[25] 157r50[25]
+. 168r21[25] 206r48[25] 206r80[25] 223r34[25] 225r44[25] 228r25[25] 290r19[25]
+. 290r44[25] 292r19[25] 292r44[25]
+59R12 State 102|34r27[25] 35r27[25] 131r27[25] 132r18[25] 158r33[25] 158r50[25]
+. 160r27[25] 161r27[25] 212r25[25] 289r30[25] 291r30[25] 316r29[25] 317r29[25]
+. 319r31[25] 342r29[25] 343r29[25] 344r28[25] 346r29[25] 347r33[25]
+60a10 R{57A12[102|25]} 102|67r60[25] 140m16[25] 150r40[25] 159r16[25] 159r32[25]
+. 159r47[25] 181r28[25] 181r39[25] 192r43[25] 192r69[25] 246r34[25] 246r50[25]
+60a13 V{57A12[102|25]} 102|67r75[25] 150r77[25] 159r64[25] 159r79[25] 159r95[25]
+. 180r29[25] 180r40[25] 192r55[25] 192r81[25] 247r34[25] 247r50[25] 346r67[25]
+63R12 Cov3 102|36r27[25] 37r27[25] 133r26[25] 162r26[25] 163r26[25] 164r28[25]
+. 169r19[25] 281r28[25] 293r29[25] 295r29[25] 321r26[25] 345r26[25]
+64*10 XX{102|13F12} 102|61r43[25] 193r35[25] 193r75[25] 197r27[25] 197r52[25]
+. 199r27[25] 199r34[25]
+64*14 XY{102|13F12} 102|61r76[25] 193r22[25] 193r62[25] 199r63[25] 199r70[25]
+64*18 XZ{102|13F12} 102|62r46[25] 193r41[25] 193r81[25] 199r99[25] 199r106[25]
+64*22 YY{102|13F12} 102|62r79[25] 193r15[25] 193r55[25] 197r36[25] 197r59[25]
+. 200r21[25] 200r28[25]
+64*26 YZ{102|13F12} 102|63r46[25] 193r29[25] 193r69[25] 200r57[25] 200r64[25]
+64*30 ZZ{102|13F12} 102|63r62[25] 193r47[25] 193r87[25] 197r45[25] 197r66[25]
+. 200r93[25] 200r100[25]
+67R12 Approach 102|30r19[25] 166r26[25] 226r23[25]
+68*10 T{102|13F12} 102|50r49[25] 171r53[25] 181r50[25] 235r23[25] 235r32[25]
+. 248r36[25] 251r48[25] 256r40[25] 260r43[25]
+68*13 Miss{102|13F12} 102|50r83[25] 146r81[25] 147r58[25] 182r56[25] 182r83[25]
+. 184r54[25] 184r63[25] 236r22[25] 236r34[25] 236r72[25] 249r39[25] 251r63[25]
+. 262r42[25]
+68*19 Speed{102|13F12} 102|50r101[25] 186r41[25] 186r59[25] 235r45[25] 235r58[25]
+. 254r44[25] 254r62[25]
+71R12 Frame 102|165r17[25] 227r17[25]
+72a10 X{57A12[102|25]} 102|75r60[25] 173r30[25] 173r35[25] 175r29[25] 175r64[25]
+. 176r66[25] 182r65[25] 202r37[25] 206r23[25] 239r33[25] 242r32[25] 243r26[25]
+. 249r48[25]
+72a13 Y{57A12[102|25]} 102|76r63[25] 173r73[25] 173r78[25] 175r34[25] 176r23[25]
+. 176r71[25] 186r34[25] 202r42[25] 239r38[25] 242r37[25] 243r61[25] 254r37[25]
+72a16 Z{57A12[102|25]} 102|76r78[25] 174r24[25] 174r29[25] 175r69[25] 176r28[25]
+. 176r77[25] 202r48[25] 239r43[25] 243r31[25] 243r66[25]
+75R12 Encounter 102|29r19[25] 167r20[25] 280r28[25]
+76*10 XM{102|13F12} 102|55r43[25] 194r25[25] 194r32[25] 310r28[25]
+76*14 ZM{102|13F12} 102|55r76[25] 310r44[25]
+76*18 SXX{102|13F12} 102|56r47[25] 188r20[25] 188r64[25] 191r25[25] 194r59[25]
+. 194r67[25] 302r20[25] 303r14[25] 305r27[25] 310r60[25]
+76*23 SXZ{102|13F12} 102|56r82[25] 188r80[25] 188r88[25] 191r92[25] 195r19[25]
+. 195r27[25] 303r30[25] 303r38[25] 306r62[25] 311r28[25]
+76*28 SZZ{102|13F12} 102|56r99[25] 188r42[25] 188r72[25] 191r59[25] 195r55[25]
+. 195r63[25] 302r42[25] 303r22[25] 306r21[25] 311r50[25]
 X 55 ricemath_conjunction-approach.ads
-6k30*Approach 111e34 102|4w27 24r45
-10R9 Real_Result 102|31r66[24] 83r16[24]
-10b22 Ok{boolean} 102|107r32[24] 116r36[24]
-13*13 Value{102|13F12} 102|108r68[24] 112r71[24]
-16r13 Err{53|27R9} 102|117r36[24] 117r97[24]
-19R9 Vector_Result 102|41r16[24] 132r16[24]
-19b24 Ok{boolean} 102|68r22[24] 143r23[24] 245r95[24] 247r111[24]
-22a13 Value{53|57A12[102|23]} 102|69r23[24] 143r64[24]
-25r13 Err{53|27R9} 102|68r47[24]
-28R9 State_Result 102|40r16[24] 134r16[24]
-28b23 Ok{boolean} 102|64r22[24] 147r20[24] 245r52[24] 247r60[24]
-31r13 Value{53|59R12[102|23]} 102|65r54[24] 65r69[24] 147r34[24] 147r71[24]
-34r13 Err{53|27R9} 102|64r47[24]
-37R9 Cov_Result 102|39r16[24]
-37b21 Ok{boolean} 102|58r30[24]
-40r13 Value{53|63R12[102|23]} 102|59r37[24] 59r70[24] 60r40[24] 60r73[24]
-. 61r40[24] 61r56[24] 139r82[24] 140r73[24] 193r47[24] 195r49[24]
-43r13 Err{53|27R9} 102|58r48[24]
-46R9 Approach_Result 102|36r16[24] 133r16[24] 217r16[24]
-46b26 Ok{boolean} 102|47r30[24] 143r37[24] 221r24[24] 248r54[24]
-49r13 Value{53|67R12[102|23]} 102|48r43[24] 48r77[24] 48r95[24] 143r75[24]
-. 144r52[24] 163r66[24] 174r46[24] 174r109[24]
-52r13 Err{53|27R9} 102|47r48[24] 221r50[24] 249r62[24]
-55R9 Frame_Result 102|37r16[24] 218r16[24]
-55b23 Ok{boolean} 102|72r22[24] 225r24[24] 248r101[24]
-58r13 Value{53|71R12[102|23]} 102|73r54[24] 74r57[24] 74r72[24] 162r53[24]
-. 198r32[24] 202r91[24]
-61r13 Err{53|27R9} 102|72r47[24] 225r50[24]
-64R9 Encounter_Result 102|38r16[24] 131r26[24] 216r16[24] 241r16[24]
-64b27 Ok{boolean} 102|52r30[24] 141r23[24] 141r44[24] 230r24[24] 244r24[24]
-. 246r57[24]
-67r13 Value{53|75R12[102|23]} 102|53r37[24] 53r70[24] 54r41[24] 54r76[24]
-. 54r93[24] 141r58[24] 141r75[24] 184r48[24] 186r55[24] 187r52[24] 190r92[24]
-70r13 Err{53|27R9} 102|52r48[24] 230r50[24] 244r50[24]
-76V13 Closest_Approach{46R9[102|24]} 102|46s20[24] 142s53[24] 163s40[24]
-. 174s20[24] 174s67[24] 220s17[24] 248s24[24] 249s32[24]
-80V13 Encounter_Frame{55R9[102|24]} 102|71s68[24] 162s28[24] 202s20[24] 224s17[24]
-. 248s72[24]
-84V13 Rtn_Frame{55R9[102|24]} 102|71s46[24] 198s17[24]
-88V13 Cov_Rtn_To_Inertial{37R9[102|24]} 102|56s56[24] 139s54[24] 140s45[24]
-. 193s19[24]
-90V13 Cov_Inertial_To_Rtn{37R9[102|24]} 102|57s26[24] 195s19[24]
-95V13 Encounter_Plane_Rtn{64R9[102|24]} 102|51s26[24] 138s20[24] 243s17[24]
-. 246s18[24]
-99V13 Relative_State_Rtn{28R9[102|24]} 102|63s20[24] 146s17[24] 245s20[24]
-. 247s24[24]
-102V13 Miss_Vector_Rtn{19R9[102|24]} 102|67s20[24] 142s20[24] 245s66[24]
-. 247s78[24]
-110V13 Norm{102|13F12} 102|143s56[24]
+6k30*Approach 111e34 102|4w27 26r45
+10R9 Real_Result 102|33r66[26] 85r16[26]
+10b22 Ok{boolean} 102|109r32[26] 118r36[26]
+13*13 Value{102|13F12} 102|110r68[26] 114r71[26]
+16r13 Err{53|27R9} 102|119r36[26] 119r97[26]
+19R9 Vector_Result 102|43r16[26] 135r16[26]
+19b24 Ok{boolean} 102|70r22[26] 146r23[26] 352r95[26] 354r111[26]
+22a13 Value{53|57A12[102|25]} 102|71r23[26] 146r64[26]
+25r13 Err{53|27R9} 102|70r47[26]
+28R9 State_Result 102|42r16[26] 137r16[26]
+28b23 Ok{boolean} 102|66r22[26] 150r20[26] 352r52[26] 354r60[26]
+31r13 Value{53|59R12[102|25]} 102|67r54[26] 67r69[26] 150r34[26] 150r71[26]
+34r13 Err{53|27R9} 102|66r47[26]
+37R9 Cov_Result 102|41r16[26]
+37b21 Ok{boolean} 102|60r30[26]
+40r13 Value{53|63R12[102|25]} 102|61r37[26] 61r70[26] 62r40[26] 62r73[26]
+. 63r40[26] 63r56[26] 142r82[26] 143r73[26] 196r47[26] 198r49[26]
+43r13 Err{53|27R9} 102|60r48[26]
+46R9 Approach_Result 102|38r16[26] 136r16[26] 324r16[26]
+46b26 Ok{boolean} 102|49r30[26] 146r37[26] 328r24[26] 355r54[26]
+49r13 Value{53|67R12[102|25]} 102|50r43[26] 50r77[26] 50r95[26] 146r75[26]
+. 147r52[26] 166r66[26] 177r46[26] 177r109[26] 233r56[26] 234r59[26]
+52r13 Err{53|27R9} 102|49r48[26] 328r50[26] 356r62[26]
+55R9 Frame_Result 102|39r16[26] 325r16[26]
+55b23 Ok{boolean} 102|74r22[26] 332r24[26] 355r101[26]
+58r13 Value{53|71R12[102|25]} 102|75r54[26] 76r57[26] 76r72[26] 165r53[26]
+. 201r32[26] 205r91[26] 238r55[26]
+61r13 Err{53|27R9} 102|74r47[26] 332r50[26]
+64R9 Encounter_Result 102|40r16[26] 134r26[26] 323r16[26] 348r16[26]
+64b27 Ok{boolean} 102|54r30[26] 144r23[26] 144r44[26] 337r24[26] 351r24[26]
+. 353r57[26]
+67r13 Value{53|75R12[102|25]} 102|55r37[26] 55r70[26] 56r41[26] 56r76[26]
+. 56r93[26] 144r58[26] 144r75[26] 187r48[26] 189r55[26] 190r52[26] 193r92[26]
+. 298r51[26] 299r54[26] 300r57[26]
+70r13 Err{53|27R9} 102|54r48[26] 337r50[26] 351r50[26]
+76V13 Closest_Approach{46R9[102|26]} 102|48s20[26] 145s53[26] 166s40[26]
+. 177s20[26] 177s67[26] 233s20[26] 234s23[26] 327s17[26] 355s24[26] 356s32[26]
+80V13 Encounter_Frame{55R9[102|26]} 102|73s68[26] 165s28[26] 205s20[26] 238s20[26]
+. 331s17[26] 355s72[26]
+84V13 Rtn_Frame{55R9[102|26]} 102|73s46[26] 201s17[26]
+88V13 Cov_Rtn_To_Inertial{37R9[102|26]} 102|58s56[26] 142s54[26] 143s45[26]
+. 196s19[26]
+90V13 Cov_Inertial_To_Rtn{37R9[102|26]} 102|59s26[26] 198s19[26]
+95V13 Encounter_Plane_Rtn{64R9[102|26]} 102|53s26[26] 141s20[26] 350s17[26]
+. 353s18[26]
+99V13 Relative_State_Rtn{28R9[102|26]} 102|65s20[26] 149s17[26] 352s20[26]
+. 354s24[26]
+102V13 Miss_Vector_Rtn{19R9[102|26]} 102|69s20[26] 145s20[26] 352s66[26]
+. 354s78[26]
+110V13 Norm{102|13F12} 102|146s56[26] 262s29[26]
 X 57 ricemath_conjunction-encounter.ads
-9k30*Encounter 19e35 102|5w27 25r45
-17V13 Encounter_Plane{55|64R9[102|24]} 102|50s52[25] 139s27[25] 184s17[25]
-. 186s24[25] 187s17[25] 189s17[25] 228s17[25]
+9k30*Encounter 19e35 102|5w27 27r45
+17V13 Encounter_Plane{55|64R9[102|26]} 102|52s52[27] 142s27[27] 187s17[27]
+. 189s24[27] 190s17[27] 192s17[27] 298s20[27] 299s23[27] 300s22[27] 335s17[27]
 X 63 system.ads
 67M9*Address
 X 79 s-memory.ads
@@ -852,141 +878,193 @@ X 79 s-memory.ads
 X 88 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
 X 101 test_approach_encounter.ads
-4K9*Test_Approach_Encounter 9l5 9e28 102|7b14 278l5 278t28
+4K9*Test_Approach_Encounter 9l5 9e28 102|7b14 395l5 395t28
 5R9*Geometry_Case<41|41R9> 37|101p14 104p14 107p13 113p13 40|57p14 60p14
-. 41|57p14 60p14 91P14 98P14 101P13 101|5e73 6P25 6r52 7P24 7r34 102|264r52
-. 268r34 276r23
-6U25*Register_Tests<41|54p14> 6=41 102|264b25 267l8 267t22
-6r41 T{5R9} 102|264b41 266m25
-7V24*Name{36|36P9}<40|47p13> 7>30 102|268b24 272l8 272t12
-7r30 T{5R9} 102|268b30 269r28
-8V13*Suite{44|44P9} 102|273b13 277l8 277t13
+. 41|57p14 60p14 91P14 98P14 101P13 101|5e73 6P25 6r52 7P24 7r34 102|381r52
+. 385r34 393r23
+6U25*Register_Tests<41|54p14> 6=41 102|381b25 384l8 384t22
+6r41 T{5R9} 102|381b41 383m25
+7V24*Name{36|36P9}<40|47p13> 7>30 102|385b24 389l8 389t12
+7r30 T{5R9} 102|385b30 386r28
+8V13*Suite{44|44P9} 102|390b13 394l8 394t13
 X 102 test_approach_encounter.adb
-13F12 Real 23r32 24r55 25r56 30r42 101r38 109r36 113r50 137r25 144r22 150r50
-. 167r25 167r41 168r24 178r54 211r31 211r42 213r14 213r25 215r13 215r34 215r50
-. 237r39 239r40 240r45
-14k12 Checks 13z12 20l8 20e14 21b17 251l8 251t14 252r23 253r23
-15U17*Replay 15>25 79b17 126l11 126t17 257s11[252] 257s53[253] 258s11[252]
-. 258s46[253] 259s11[252] 259s56[253]
-15a25 Path{string} 79b25 80r40
-16U17*Properties 127b17 148l11 148t21 260s11[252] 260s27[253]
-17U17*Rust_Properties 149b17 205l11 205t26 261s11[252] 261s32[253]
-18U17*Errors 234b17 250l11 250t17 261s53[252] 261s65[253]
-19U17*Extreme_Results 208b17 233l11 233t26 262s11[252] 262s32[253]
-23K15 Ty[53|55] 24r61 25r62 26r16 27r16 28r16 32r24 32r37 32r62 33r24 33r37
-. 33r62 34r24 35r24 42r17 128r24 129r15 130r23 150r31 152r33 152r52 154r28
-. 154r47 155r30 155r47 157r24 158r24 159r23 160r23 161r25 162r14 163r23 164r17
-. 165r18 166r16 203r45 203r77 209r26 210r26 212r28 214r23 235r26 236r26 237r25
-. 238r23 239r26 240r30
-24K15 A[55|6] 25r66 31r64 36r14 37r14 38r14 39r14 40r14 41r14 46r18 51r24
-. 56r54 57r24 63r18 67r18 71r44 71r66 83r14 131r24 132r14 133r14 134r14 138r18
-. 139r52 140r43 142r18 142r51 143r54 146r15 162r26 163r38 174r18 174r65 193r17
-. 195r17 198r15 202r18 216r14 217r14 218r14 220r15 224r15 241r14 243r15 245r18
-. 245r64 246r16 247r22 247r76 248r22 248r70 249r30
-25K15 E[57|9] 50r50 139r25 184r15 186r22 187r15 189r15 228r15
-30A12 Numbers(13F12)<integer> 31r48 81r14
-31V16 Evaluate{55|10R9[24]} 31b16 31>26 31>30 31>44 78l11 78t19 105s24
-31a26 Fn{string} 45r13 49r16 50r22 55r16 56r22 62r16 66r16 71r22
-31a30 Var{string} 48r26 48r57 53r19 53r52 54r22 54r57 59r19 59r52 60r22 60r55
-. 61r22 65r25 65r30 73r25 73r30 74r28 74r33 76r19 76r24 76r53 76r58
-31a44 N{30A12} 32r49 32r74 33r49 33r74 34r36 34r44 34r52 34r60 34r68 34r76
-. 35r36 35r44 35r52 35r60 35r68 35r76 56r82 56r89 56r96 56r103 56r111 56r119
-. 57r52 57r59 57r66 57r73 57r81 57r89
-32r10 S1{53|59R12[23]} 46r38 50r69 51r47 56r77 57r47 63r40 67r37 71r57 71r85
-33r10 S2{53|59R12[23]} 46r42 50r73 51r51 63r44 67r41 71r89
-34r10 C1{53|63R12[23]} 50r77 51r55
-35r10 C2{53|63R12[23]} 50r81 51r59
-36r10 P{55|46R9[24]} 46m13 47r28 47r46 48r41 48r75 48r93
-37r10 F{55|55R9[24]} 71m13 72r20 72r45 73r52 74r55 74r70
-38r10 Q{55|64R9[24]} 50m13 52r28 52r46 53r35 53r68 54r39 54r74 54r91
-39r10 C{55|37R9[24]} 56m13 58r28 58r46 59r35 59r68 60r38 60r71 61r38 61r54
-40r10 S{55|28R9[24]} 63m13 64r20 64r45 65r52 65r67
-41r10 V{55|19R9[24]} 67m13 68r20 68r45 69r21
-42a10 Axis{53|57A12[23]} 65m13 69m13 73m13 77r24
-43i10 I{positive} 76m10 77r30
-80r10 Tab{47|22R9} 86r19 88r80
-81a10 N{30A12} 97m19 101m25 105r55
-82i10 First{natural} 97m41 101r59 102m25
-82i17 Count{natural} 97m62 100m25 100r34 101r28
-83r10 P{55|10R9[24]} 105m19 107r30 108r66 112r69 116r34 117r34 117r95
-84i10 Seen{natural} 121m19 121r27 125r18
-84i16 Errors{natural} 119m22 119r32 125r38
-86r14 R{47|15R9} 88r69 107r63 110r42 113r105 116r65 118r79
-88V25 Col{string} 88>30 89s75 90s40 91s42 105s38 106s33 111s40 118s42
-88a30 Key{string} 88r85
-89V25 Num{long_float} 89>30 108s76 108s87 109s57 112s79 112s90 113s27 113s71
-89a30 Key{string} 89r80
-90a16 Fn{string} 93r19 105r34 107r36 110r24 113r87 116r40 118r57
-91a16 Args{string} 97r50 98r28 98r42 99r29 99r47 101r53
-98i23 I{integer} 99r25 99r53 101r68 102r34
-128r10 S1{53|59R12[23]} 138r41 139r44 139r75 142r37 142r71 146r37 146r41
-129r10 S2{53|59R12[23]} 137m13 138r45 139r48 140r66 142r41 142r75
-130r10 C{53|63R12[23]} 138r49 138r52 139r79 140r70
-131r10 Q{55|64R9[24]} 138m13 141r21 141r56
-131r13 Expected{55|64R9[24]} 139m13 141r35 141r66
-132r10 M{55|19R9[24]} 142m13 143r21 143r62
-133r10 P{55|46R9[24]} 142m46 143r35 143r73 144r50
-134r10 R{55|28R9[24]} 146m10 147r18 147r32 147r69
-136i14 I{integer} 137r31
-150V19 Dot{13F12} 150>24 150>27 170s23 170s66 171s17 172s22 172s57 173s16
-. 173s52 181s39 183s23 199s23
-150a24 U{53|57A12[23]} 151r13 151r29 151r45
-150a27 V{53|57A12[23]} 151r21 151r37 151r53
-152V19 Cross{53|57A12[23]} 152>26 152>29 173s57 199s28
-152a26 U{53|57A12[23]} 153r14 153r30 153r45 153r61 153r76 153r92
-152a29 V{53|57A12[23]} 153r22 153r38 153r53 153r69 153r84 153r100
-154V19 Rot{53|57A12[23]} 154>24 189s35 189s47 189s61 189s73
-154a24 V{53|57A12[23]} 154r64 154r71 154r78
-155V19 Shift{53|59R12[23]} 155>26 174s85 174s97
-155r26 S{53|59R12[23]} 156r14 156r30 156r45 156r62 156r77 156r93
-157r10 S1{53|59R12[23]} 162r45 163r58 174r42 174r92 177r37 178r36 184r34
-. 186r41 187r34 189r40 189r52 193r40 195r40 198r28
-158r10 S2{53|59R12[23]} 162r49 163r62 174r38 174r104 177r26 178r25 184r38
-. 186r45 187r38 189r66 189r78
-159r10 C{53|63R12[23]} 184r42 186r52 190r13 190r20 190r27 190r33 190r39 190r45
-. 193r44 194r50 194r57 194r64 196r32 196r68 196r104 197r26 197r62 197r98
-160r10 D{53|63R12[23]} 184r45 186r49 190r53 190r60 190r67 190r73 190r79 190r85
-161r10 Eye{53|63R12[23]} 187r42 187r47
-162r10 F{53|71R12[23]} 170r28 170r33 170r71 170r76 171r22 171r27 172r27 172r32
-. 172r62 172r67 173r21 173r26 173r64 173r69 173r75 179r63 183r32 198m10 199r35
-. 199r40 199r46 202m13 203r21
-163r10 P{53|67R12[23]} 168r51 174r54 174r117 178r48 179r54 179r81 181r52
-. 181r61 183r39 183r57
-164r10 Q{53|75R12[23]} 184m10 185r18 185r40 185r62 185r70 185r78 185r86 186r18
-. 191r23 191r57 192r17 192r53
-164r13 R{53|75R12[23]} 187m10 188r23 188r57 188r90 189m10 191r30 191r65 192r25
-. 192r61
-165a10 V{53|57A12[23]} 178m16 179r46 181r44 181r47 201m13 201m35 202r38 202r41
-. 202r46 202r56 202r69 202r82
-165a13 DV{53|57A12[23]} 177m16 178r74 183r28
-166r10 Cov{53|63R12[23]} 193m10 194r23 194r32 194r41 195m10 195r44 196r23
-. 196r59 196r95 197r17 197r53 197r89
-167*10 Tol{13F12} 170r48 170r91 171r42 172r40 172r75 173r34 173r90 179r75
-. 183r51 188r39 188r73 188r99 191r39 191r75 192r35 192r71 194r73 196r41 196r77
-. 196r113 197r35 197r71 197r107 199r61
-168*10 DT{13F12} 178r68
-175i14 Sign{integer} 178r60 179r19 181r16
-176i17 I{integer} 177r20 177r32 177r43 178r19 178r31 178r42 178r78 179r49
-. 179r68
-200i14 Axis{integer} 201r47 203r31
-209r10 Zero{53|59R12[23]} 220r35 224r34 229r13
-210r10 Fast{53|59R12[23]} 220r41
-212r10 Across{53|59R12[23]} 224r40
-214r10 C{53|63R12[23]} 229r55 229r58
-216r10 Q{55|64R9[24]} 228m10 230r22 230r48
-217r10 P{55|46R9[24]} 220m10 221r22 221r48
-218r10 F{55|55R9[24]} 224m10 225r22 225r48
-235r10 Zero{53|59R12[23]} 243r38 245r46 245r89 246r45
-236r10 Good{53|59R12[23]} 239r62 245r40 245r83 246r39 248r42 248r48 248r89
-. 248r95 249r50 249r56
-237r10 Bad{53|59R12[23]} 243r44
-238r10 C{53|63R12[23]} 243r49 243r52 246r51 246r54
-239r10 Huge{53|59R12[23]} 247r44 247r95
-240r10 Opposite{53|59R12[23]} 247r50 247r101
-241r10 R{55|64R9[24]} 243m10 244r22 244r48
-252K12 C64[14] 257r7 258r7 259r7 260r7 261r7 261r49 262r7
-253K12 C32[14] 257r49 258r42 259r52 260r23 261r28 261r61 262r28
-254U14 Run 254b14 254=19 263l8 263t11 266r28
-254c19 T<41|41R9> 255r28
-274p7 S{44|44P9} 276r7 276r46
+13F12 Real 25r32 26r55 27r56 32r42 103r38 111r36 115r50 140r25 147r22 153r50
+. 170r25 170r41 171r24 181r54 223r50 229r15 230r25 230r40 236r49 250r25 251r18
+. 260r47 282r25 282r40 286r22 318r31 318r42 320r14 320r25 322r13 322r34 322r50
+. 344r39 346r40 347r45
+14k12 Checks 13z12 22l8 22e14 23b17 358l8 358t14 359r23 360r23
+15U17*Replay 15>25 15>40 15>55 81b17 129l11 129t17 364s11[359] 364s63[360]
+. 365s11[359] 365s56[360] 366s11[359] 366s66[360]
+15a25 Path{string} 81b25 82r40 128r12
+15i40 Expected_Rows{natural} 81b40 127r25
+15i55 Expected_Errors{natural} 81b55 127r57
+16U17*Properties 130b17 151l11 151t21 367s11[359] 367s27[360]
+17U17*Rust_Properties 152b17 208l11 208t26 368s11[359] 368s32[360]
+18U17*Errors 341b17 357l11 357t17 368s53[359] 368s65[360]
+19U17*Extreme_Results 315b17 340l11 340t26 369s11[359] 369s32[360]
+20U17*Approach_Cases 210b17 266l11 266t25 370s11[359] 370s31[360]
+21V16*Plane_Case{long_float} 21>28 268b16 312l11 312t21 373s44[359] 374s44[360]
+21i28 Index{positive} 268b28 283r40 309r20
+25K15 Ty[53|55] 26r61 27r62 28r16 29r16 30r16 34r24 34r37 34r62 35r24 35r37
+. 35r62 36r24 37r24 44r17 131r24 132r15 133r23 153r31 155r33 155r52 157r28
+. 157r47 158r30 158r47 160r24 161r24 162r23 163r23 164r25 165r14 166r23 167r17
+. 168r18 169r16 206r45 206r77 212r22 223r31 225r41 226r20 227r14 228r22 280r25
+. 281r25 289r27 290r16 290r41 291r27 292r16 292r41 293r26 295r26 316r26 317r26
+. 319r28 321r23 342r26 343r26 344r25 345r23 346r26 347r30
+26K15 A[55|6] 27r66 33r64 38r14 39r14 40r14 41r14 42r14 43r14 48r18 53r24
+. 58r54 59r24 65r18 69r18 73r44 73r66 85r14 134r24 135r14 136r14 137r14 141r18
+. 142r52 143r43 145r18 145r51 146r54 149r15 165r26 166r38 177r18 177r65 196r17
+. 198r17 201r15 205r18 233r18 234r21 238r18 262r27 323r14 324r14 325r14 327r15
+. 331r15 348r14 350r15 352r18 352r64 353r16 354r22 354r76 355r22 355r70 356r30
+27K15 E[57|9] 52r50 142r25 187r15 189r22 190r15 192r15 298r18 299r21 300r20
+. 335r15
+32A12 Numbers(13F12)<integer> 33r48 83r14 279r14
+33V16 Evaluate{55|10R9[26]} 33b16 33>26 33>30 33>44 80l11 80t19 107s24
+33a26 Fn{string} 47r13 51r16 52r22 57r16 58r22 64r16 68r16 73r22
+33a30 Var{string} 50r26 50r57 55r19 55r52 56r22 56r57 61r19 61r52 62r22 62r55
+. 63r22 67r25 67r30 75r25 75r30 76r28 76r33 78r19 78r24 78r53 78r58
+33a44 N{32A12} 34r49 34r74 35r49 35r74 36r36 36r44 36r52 36r60 36r68 36r76
+. 37r36 37r44 37r52 37r60 37r68 37r76 58r82 58r89 58r96 58r103 58r111 58r119
+. 59r52 59r59 59r66 59r73 59r81 59r89
+34r10 S1{53|59R12[25]} 48r38 52r69 53r47 58r77 59r47 65r40 69r37 73r57 73r85
+35r10 S2{53|59R12[25]} 48r42 52r73 53r51 65r44 69r41 73r89
+36r10 C1{53|63R12[25]} 52r77 53r55
+37r10 C2{53|63R12[25]} 52r81 53r59
+38r10 P{55|46R9[26]} 48m13 49r28 49r46 50r41 50r75 50r93
+39r10 F{55|55R9[26]} 73m13 74r20 74r45 75r52 76r55 76r70
+40r10 Q{55|64R9[26]} 52m13 54r28 54r46 55r35 55r68 56r39 56r74 56r91
+41r10 C{55|37R9[26]} 58m13 60r28 60r46 61r35 61r68 62r38 62r71 63r38 63r54
+42r10 S{55|28R9[26]} 65m13 66r20 66r45 67r52 67r67
+43r10 V{55|19R9[26]} 69m13 70r20 70r45 71r21
+44a10 Axis{53|57A12[25]} 67m13 71m13 75m13 79r24
+45i10 I{positive} 78m10 79r30
+82r10 Tab{47|22R9} 88r19 90r80
+83a10 N{32A12} 99m19 103m25 107r55
+84i10 First{natural} 99m41 103r59 104m25
+84i17 Count{natural} 99m62 102m25 102r34 103r28
+85r10 P{55|10R9[26]} 107m19 109r30 110r66 114r69 118r34 119r34 119r95
+86i10 Seen{natural} 123m19 123r27 127r18
+86i16 Errors{natural} 121m22 121r32 127r48
+88r14 R{47|15R9} 90r69 109r63 112r42 115r105 118r65 120r79
+90V25 Col{string} 90>30 91s75 92s40 93s42 107s38 108s33 113s40 120s42
+90a30 Key{string} 90r85
+91V25 Num{long_float} 91>30 110s76 110s87 111s57 114s79 114s90 115s27 115s71
+91a30 Key{string} 91r80
+92a16 Fn{string} 95r19 107r34 109r36 112r24 115r87 118r40 120r57
+93a16 Args{string} 99r50 100r28 100r42 101r29 101r47 103r53
+100i23 I{integer} 101r25 101r53 103r68 104r34
+131r10 S1{53|59R12[25]} 141r41 142r44 142r75 145r37 145r71 149r37 149r41
+132r10 S2{53|59R12[25]} 140m13 141r45 142r48 143r66 145r41 145r75
+133r10 C{53|63R12[25]} 141r49 141r52 142r79 143r70
+134r10 Q{55|64R9[26]} 141m13 144r21 144r56
+134r13 Expected{55|64R9[26]} 142m13 144r35 144r66
+135r10 M{55|19R9[26]} 145m13 146r21 146r62
+136r10 P{55|46R9[26]} 145m46 146r35 146r73 147r50
+137r10 R{55|28R9[26]} 149m10 150r18 150r32 150r69
+139i14 I{integer} 140r31
+153V19 Dot{13F12} 153>24 153>27 173s23 173s66 174s17 175s22 175s57 176s16
+. 176s52 184s39 186s23 202s23
+153a24 U{53|57A12[25]} 154r13 154r29 154r45
+153a27 V{53|57A12[25]} 154r21 154r37 154r53
+155V19 Cross{53|57A12[25]} 155>26 155>29 176s57 202s28
+155a26 U{53|57A12[25]} 156r14 156r30 156r45 156r61 156r76 156r92
+155a29 V{53|57A12[25]} 156r22 156r38 156r53 156r69 156r84 156r100
+157V19 Rot{53|57A12[25]} 157>24 192s35 192s47 192s61 192s73
+157a24 V{53|57A12[25]} 157r64 157r71 157r78
+158V19 Shift{53|59R12[25]} 158>26 177s85 177s97
+158r26 S{53|59R12[25]} 159r14 159r30 159r45 159r62 159r77 159r93
+160r10 S1{53|59R12[25]} 165r45 166r58 177r42 177r92 180r37 181r36 187r34
+. 189r41 190r34 192r40 192r52 196r40 198r40 201r28
+161r10 S2{53|59R12[25]} 165r49 166r62 177r38 177r104 180r26 181r25 187r38
+. 189r45 190r38 192r66 192r78
+162r10 C{53|63R12[25]} 187r42 189r52 193r13 193r20 193r27 193r33 193r39 193r45
+. 196r44 197r50 197r57 197r64 199r32 199r68 199r104 200r26 200r62 200r98
+163r10 D{53|63R12[25]} 187r45 189r49 193r53 193r60 193r67 193r73 193r79 193r85
+164r10 Eye{53|63R12[25]} 190r42 190r47
+165r10 F{53|71R12[25]} 173r28 173r33 173r71 173r76 174r22 174r27 175r27 175r32
+. 175r62 175r67 176r21 176r26 176r64 176r69 176r75 182r63 186r32 201m10 202r35
+. 202r40 202r46 205m13 206r21
+166r10 P{53|67R12[25]} 171r51 177r54 177r117 181r48 182r54 182r81 184r52
+. 184r61 186r39 186r57
+167r10 Q{53|75R12[25]} 187m10 188r18 188r40 188r62 188r70 188r78 188r86 189r18
+. 194r23 194r57 195r17 195r53
+167r13 R{53|75R12[25]} 190m10 191r23 191r57 191r90 192m10 194r30 194r65 195r25
+. 195r61
+168a10 V{53|57A12[25]} 181m16 182r46 184r44 184r47 204m13 204m35 205r38 205r41
+. 205r46 205r56 205r69 205r82
+168a13 DV{53|57A12[25]} 180m16 181r74 186r28
+169r10 Cov{53|63R12[25]} 196m10 197r23 197r32 197r41 198m10 198r44 199r23
+. 199r59 199r95 200r17 200r53 200r89
+170*10 Tol{13F12} 173r48 173r91 174r42 175r40 175r75 176r34 176r90 182r75
+. 186r51 191r39 191r73 191r99 194r39 194r75 195r35 195r71 197r73 199r41 199r77
+. 199r113 200r35 200r71 200r107 202r61
+171*10 DT{13F12} 181r68
+178i14 Sign{integer} 181r60 182r19 184r16
+179i17 I{integer} 180r20 180r32 180r43 181r19 181r31 181r42 181r78 182r49
+. 182r68
+203i14 Axis{integer} 204r47 206r31
+211R15 Pair 213e20 214r45
+212r13 S1{53|59R12[25]} 233r43 234r55 238r42 246r47 247r47
+212r17 S2{53|59R12[25]} 233r52 234r46 238r51 246r31 247r31
+214a10 Cases(211R15) 232r22
+223V19 Dot{13F12} 223>24 223>27 240s29 242s25 243s19 243s54 254s26
+223a24 U{53|57A12[25]} 224r13 224r29 224r45
+223a27 V{53|57A12[25]} 224r21 224r37 224r53
+225A15 Axes(53|57A12[25])<integer> 239r25
+226r10 P{53|67R12[25]} 233m13 235r21 235r43 236r20 236r70 248r34 249r37 251r46
+. 251r61 254r42 254r60 256r38 260r41 262r40
+226r13 Swap{53|67R12[25]} 234m13 235r27 235r53 236r29
+227r10 F{53|71R12[25]} 238m13 239r31 239r36 239r41 242r30 242r35 243r24 243r29
+. 243r59 243r64 249r46 254r35
+228a10 Dr{53|57A12[25]} 246m16 248r25 251r32 260r31
+228a14 Dv{53|57A12[25]} 247m16 248r40 251r52 254r31 260r67
+228a18 M{53|57A12[25]} 248m16 249r29 260m22 262r35
+229*10 DT{13F12} 256m13 260r61
+230*10 Tol{13F12} 240r56 242r43 243r37 243r72 254r54
+232r14 Item{211R15} 233r38 233r47 234r41 234r50 238r37 238r46 246r26 246r42
+. 247r26 247r42
+239a17 Axis{53|57A12[25]} 240r34 240r40
+245i17 I{integer} 246r20 246r37 246r53 247r20 247r37 247r53 248r19 248r29
+. 248r44 249r32 249r51 251r36 251r56
+257i17 Sign{integer} 258r19 260r53
+259i23 I{integer} 260r25 260r35 260r71
+269A15 Row(integer)<integer> 270r46
+270a10 Scenes(269A15) 286r28
+279a10 N{32A12} 285r19 286m13 290r28 290r53 292r28 292r53 294r16 294r24 294r32
+. 294r40 294r48 294r56 296r16 296r24 296r32 296r40 296r48 296r56
+280r10 Q{53|75R12[25]} 298m13 302r18 302r40 303r12 303r20 303r28 303r36 304r18
+. 310r26 310r42 310r58 311r26 311r48
+280r13 Swap{53|75R12[25]} 299m13 304r22
+280r19 Iso{53|75R12[25]} 300m13 305r23 306r17 306r58
+281r10 Eye{53|63R12[25]} 300r47 300r52
+282*10 Tol{13F12} 305r41 306r35 306r69
+283i10 Scene{positive} 286r36
+285i14 I{integer} 286r16 286r44
+289r13 S1{53|59R12[25]} 298r37 299r40 300r39
+291r13 S2{53|59R12[25]} 298r41 299r44 300r43
+293r13 C{53|63R12[25]} 298r45 299r51
+295r13 D{53|63R12[25]} 298r48 299r48
+316r10 Zero{53|59R12[25]} 327r35 331r34 336r13
+317r10 Fast{53|59R12[25]} 327r41
+319r10 Across{53|59R12[25]} 331r40
+321r10 C{53|63R12[25]} 336r55 336r58
+323r10 Q{55|64R9[26]} 335m10 337r22 337r48
+324r10 P{55|46R9[26]} 327m10 328r22 328r48
+325r10 F{55|55R9[26]} 331m10 332r22 332r48
+342r10 Zero{53|59R12[25]} 350r38 352r46 352r89 353r45
+343r10 Good{53|59R12[25]} 346r62 352r40 352r83 353r39 355r42 355r48 355r89
+. 355r95 356r50 356r56
+344r10 Bad{53|59R12[25]} 350r44
+345r10 C{53|63R12[25]} 350r49 350r52 353r51 353r54
+346r10 Huge{53|59R12[25]} 354r44 354r95
+347r10 Opposite{53|59R12[25]} 354r50 354r101
+348r10 R{55|64R9[26]} 350m10 351r22 351r48
+359K12 C64[14] 364r7 365r7 366r7 367r7 368r7 368r49 369r7 370r7 373r40
+360K12 C32[14] 364r59 365r52 366r62 367r23 368r28 368r61 369r28 370r27 374r40
+361U14 Run 361b14 361=19 380l8 380t11 383r28
+361c19 T<41|41R9> 362r28
+371i11 I{integer} 373r56 374r56
+373f13 X{long_float} 376r26 376r65
+374f13 Y{long_float} 376r30 376r72
+391p7 S{44|44P9} 393r7 393r46
 

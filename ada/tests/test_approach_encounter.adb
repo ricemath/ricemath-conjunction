@@ -12,11 +12,13 @@ package body Test_Approach_Encounter is
    generic
       type Real is digits <>;
    package Checks is
-      procedure Replay (Path : String);
+      procedure Replay (Path : String; Expected_Rows, Expected_Errors : Natural);
       procedure Properties;
       procedure Rust_Properties;
       procedure Errors;
       procedure Extreme_Results;
+      procedure Approach_Cases;
+      function Plane_Case (Index : Positive) return Long_Float;
    end Checks;
    package body Checks is
       pragma Suppress (Validity_Check); --  Exercise IEEE nonfinite inputs.
@@ -76,7 +78,7 @@ package body Test_Approach_Encounter is
          I := (if Var (Var'Last) = 'x' then 1 elsif Var (Var'Last) = 'y' then 2 else 3);
          return (True, Axis (I));
       end Evaluate;
-      procedure Replay (Path : String) is
+      procedure Replay (Path : String; Expected_Rows, Expected_Errors : Natural) is
          Tab : constant Table := Read (Path);
          N : Numbers;
          First, Count : Natural;
@@ -122,7 +124,8 @@ package body Test_Approach_Encounter is
                end if;
             end;
          end loop;
-         Assert (Seen > 100 and then Errors > 0, "geometry fixture coverage");
+         Assert (Seen = Expected_Rows and then Errors = Expected_Errors,
+           Path & " geometry fixture coverage");
       end Replay;
       procedure Properties is
          S1 : constant Ty.State := ([7000.0, 12.0, 3.0], [1.0, 7.0, 1.0]);
@@ -203,6 +206,110 @@ package body Test_Approach_Encounter is
             Assert (F.X = (if Axis = 1 then Ty.Vector3'[0.0, 1.0, 0.0] else Ty.Vector3'[1.0, 0.0, 0.0]), "fallback first smallest axis");
          end loop;
       end Rust_Properties;
+      --  The four route-P cases in tests/approach.rs, for both precisions.
+      procedure Approach_Cases is
+         type Pair is record
+            S1, S2 : Ty.State;
+         end record;
+         Cases : constant array (1 .. 4) of Pair :=
+           [(([7000.0, 0.0, 0.0], [0.0, 7.5, 0.0]),
+             ([7000.1, 0.5, -0.2], [0.0, -7.4, 0.3])),
+            (([1.0, 2.0, 3.0], [1.0, 0.0, 0.0]),
+             ([4.0, -2.0, 3.5], [0.0, 1.0, 1.0])),
+            (([0.0, 0.0, 0.0], [0.0, 0.0, 0.0]),
+             ([2.0, 1.0, -1.0], [3.0, 0.5, 0.25])),
+            (([-50.0, 20.0, 5.0], [0.25, -0.5, 1.0]),
+             ([-49.0, 21.0, 5.5], [-0.75, 0.5, -1.0]))];
+         function Dot (U, V : Ty.Vector3) return Real is
+           (U (1) * V (1) + U (2) * V (2) + U (3) * V (3));
+         type Axes is array (1 .. 3) of Ty.Vector3;
+         P, Swap : Ty.Approach;
+         F : Ty.Frame;
+         Dr, Dv, M : Ty.Vector3;
+         DT : Real;
+         Tol : constant Real := 16.0 * Real'Model_Epsilon;
+      begin
+         for Item of Cases loop
+            P := A.Closest_Approach (Item.S1, Item.S2).Value;
+            Swap := A.Closest_Approach (Item.S2, Item.S1).Value;
+            Assert (P.T = Swap.T and then P.Speed = Swap.Speed and then
+              abs (P.Miss - Swap.Miss) <= 4.0 * Real'Model_Epsilon * P.Miss,
+              "four approach cases: swap");
+            F := A.Encounter_Frame (Item.S1, Item.S2).Value;
+            for Axis of Axes'[F.X, F.Y, F.Z] loop
+               Assert (abs (Dot (Axis, Axis) - 1.0) <= Tol, "unit axes");
+            end loop;
+            Assert (abs Dot (F.X, F.Y) <= Tol and then
+              abs Dot (F.X, F.Z) <= Tol and then abs Dot (F.Y, F.Z) <= Tol,
+              "orthogonal axes");
+            for I in 1 .. 3 loop
+               Dr (I) := Item.S2.R (I) - Item.S1.R (I);
+               Dv (I) := Item.S2.V (I) - Item.S1.V (I);
+               M (I) := Dr (I) + P.T * Dv (I);
+               Assert (abs (M (I) - P.Miss * F.X (I)) <=
+                 64.0 * Real'Model_Epsilon *
+                 Real'Max (abs Dr (I) + abs (P.T * Dv (I)), P.Miss),
+                 "four approach cases: miss vector");
+            end loop;
+            Assert (abs (Dot (Dv, F.Y) - P.Speed) <= Tol * P.Speed,
+              "four approach cases: speed");
+            DT := 0.001 * (1.0 + abs P.T);
+            for Sign in -1 .. 1 loop
+               if Sign /= 0 then
+                  for I in 1 .. 3 loop
+                     M (I) := Dr (I) + (P.T + Real (Sign) * DT) * Dv (I);
+                  end loop;
+                  Assert (A.Norm (M) > P.Miss, "four cases: minimum");
+               end if;
+            end loop;
+         end loop;
+      end Approach_Cases;
+      --  Quarter-unit scenes from tests/encounter.rs, not oracle fixtures.
+      function Plane_Case (Index : Positive) return Long_Float is
+         type Row is array (1 .. 24) of Integer;
+         Scenes : constant array (1 .. 4) of Row :=
+           [[0, 0, 0, 0, 0, 0, 40, 12, 0, -8, 0, 0,
+             16, -4, 2, 8, 2, 4, 8, 2, -1, 8, 2, 8],
+            [4, 8, 12, 4, 0, 0, 16, -8, 16, 0, 4, 4,
+             12, 2, -1, 8, 1, 8, 4, -1, 2, 8, -1, 4],
+            [0, 0, 0, 0, 0, 0, 8, 4, 4, 4, 2, 1,
+             8, 1, 2, 12, -2, 8, 16, -2, 1, 4, 1, 8],
+            [-16, 8, 4, 2, -2, 4, -12, 12, 8, -4, 2, -4,
+             20, 4, -4, 16, 2, 12, 8, -2, 4, 12, -2, 16]];
+         N : Numbers;
+         Q, Swap, Iso : Ty.Encounter;
+         Eye : constant Ty.Cov3 := (4.0, 0.0, 0.0, 4.0, 0.0, 4.0);
+         Tol : constant Real := 64.0 * Real'Model_Epsilon;
+         Scene : constant Positive := (Index - 1) / 5 + 1;
+      begin
+         for I in N'Range loop
+            N (I) := Real (Scenes (Scene) (I)) / 4.0;
+         end loop;
+         declare
+            S1 : constant Ty.State :=
+              (Ty.Vector3 (N (1 .. 3)), Ty.Vector3 (N (4 .. 6)));
+            S2 : constant Ty.State :=
+              (Ty.Vector3 (N (7 .. 9)), Ty.Vector3 (N (10 .. 12)));
+            C : constant Ty.Cov3 :=
+              (N (13), N (14), N (15), N (16), N (17), N (18));
+            D : constant Ty.Cov3 :=
+              (N (19), N (20), N (21), N (22), N (23), N (24));
+         begin
+            Q := E.Encounter_Plane (S1, S2, C, D).Value;
+            Swap := E.Encounter_Plane (S1, S2, D, C).Value;
+            Iso := E.Encounter_Plane (S1, S2, Eye, Eye).Value;
+         end;
+         Assert (Q.SXX >= 0.0 and then Q.SZZ >= 0.0 and then
+           Q.SXX * Q.SZZ - Q.SXZ * Q.SXZ >= 0.0, "four scenes: PSD");
+         Assert (Q = Swap, "four scenes: covariance swap");
+         Assert (abs (Iso.SXX - 8.0) <= Tol * 8.0 and then
+           abs (Iso.SZZ - 8.0) <= Tol * 8.0 and then abs Iso.SXZ <= Tol * 4.0,
+           "four scenes: isotropic sum");
+         return Long_Float
+           ((case (Index - 1) mod 5 is
+               when 0 => Q.XM, when 1 => Q.ZM, when 2 => Q.SXX,
+               when 3 => Q.SXZ, when others => Q.SZZ));
+      end Plane_Case;
       --  Given finite inputs at the type limit, when geometry overflows,
       --  then each API returns the Rust No_Value text without an exception.
       procedure Extreme_Results is
@@ -254,12 +361,22 @@ package body Test_Approach_Encounter is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      C64.Replay ("tests/fixtures/values.tsv"); C32.Replay ("tests/fixtures/values_f32.tsv");
-      C64.Replay ("tests/data/rtn.tsv"); C32.Replay ("tests/data/rtn_f32.tsv");
-      C64.Replay ("tests/data/encounter_rtn.tsv"); C32.Replay ("tests/data/encounter_rtn_f32.tsv");
+      C64.Replay ("tests/fixtures/values.tsv", 356, 152); C32.Replay ("tests/fixtures/values_f32.tsv", 351, 152);
+      C64.Replay ("tests/data/rtn.tsv", 636, 104); C32.Replay ("tests/data/rtn_f32.tsv", 608, 109);
+      C64.Replay ("tests/data/encounter_rtn.tsv", 698, 154); C32.Replay ("tests/data/encounter_rtn_f32.tsv", 698, 154);
       C64.Properties; C32.Properties;
       C64.Rust_Properties; C32.Rust_Properties; C64.Errors; C32.Errors;
       C64.Extreme_Results; C32.Extreme_Results;
+      C64.Approach_Cases; C32.Approach_Cases;
+      for I in 1 .. 20 loop
+         declare
+            X : constant Long_Float := C64.Plane_Case (I);
+            Y : constant Long_Float := C32.Plane_Case (I);
+         begin
+            Assert (abs (X - Y) <= 1.0E-4 * Long_Float'Max (abs X, abs Y),
+              "four encounter scenes: f32 agrees with f64");
+         end;
+      end loop;
    end Run;
    overriding procedure Register_Tests (T : in out Geometry_Case) is
    begin

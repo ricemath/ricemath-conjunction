@@ -590,7 +590,7 @@ package ada_main is
    pragma Export (C, u00274, "aunit__test_casesB");
    u00275 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00275, "aunit__test_casesS");
-   u00276 : constant Version_32 := 16#b8881a90#;
+   u00276 : constant Version_32 := 16#decece42#;
    pragma Export (C, u00276, "test_approach_encounterB");
    u00277 : constant Version_32 := 16#05716477#;
    pragma Export (C, u00277, "test_approach_encounterS");
