@@ -1,17 +1,17 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Conjunction.Support;
 
-package body Ricemath_Conjunction.Foster with
-    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+package body Ricemath_Conjunction.Foster
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    Pi64 : constant Long_Float := 3.14159265358979323846;
-   S64 : constant Long_Float := 0.70710678118654752440;
-   F64 : constant Long_Float := 1.12837916709551257390;
-   Pi : constant Real := Real (Pi64);
-   S : constant Real := Real (S64);
-   F : constant Real := Real (F64);
+   S64  : constant Long_Float := 0.70710678118654752440;
+   F64  : constant Long_Float := 1.12837916709551257390;
+   Pi   : constant Real := Real (Pi64);
+   S    : constant Real := Real (S64);
+   F    : constant Real := Real (F64);
    type Node_Weight is record
       Node, Weight : Real;
    end record;
@@ -32,11 +32,12 @@ is
 
    procedure Legendre (X : Real; P, Derivative : out Real) is
       Previous : Real := 1.0;
-      Current : Real := X;
-      Next : Real;
+      Current  : Real := X;
+      Next     : Real;
    begin
       for N in 1 .. 19 loop
-         Next := (Real (2 * N + 1) * X * Current - Real (N) * Previous)
+         Next :=
+           (Real (2 * N + 1) * X * Current - Real (N) * Previous)
            / Real (N + 1);
          Previous := Current;
          Current := Next;
@@ -47,7 +48,7 @@ is
 
    function Quadrature (Rule : out Rule_Type) return Nrm.Real_Result is
       X, P, D, Step : Real;
-      Converged : Boolean;
+      Converged     : Boolean;
    begin
       for I in Rule'Range loop
          X := Fn.Cos (Pi * (Real (I) - 0.5 * 0.5) / (20.0 + 0.5));
@@ -62,8 +63,9 @@ is
             end if;
          end loop;
          if not Converged then
-            return (Ok => False, Err => No_Convergence_Error
-                    ("Legendre node iteration"));
+            return
+              (Ok  => False,
+               Err => No_Convergence_Error ("Legendre node iteration"));
          end if;
          Legendre (X, P, D);
          Rule (I) := (X, 2.0 / ((1.0 - X * X) * D * D));
@@ -72,9 +74,9 @@ is
    end Quadrature;
 
    function Integrand (D : Disk; T : Real) return Nrm.Real_Result is
-      H : constant Real := D.Radius * Fn.Cos (T);
-      X : constant Real := (D.Radius * Fn.Sin (T) - D.XP) / D.S1;
-      Chord : constant Nrm.Real_Result :=
+      H       : constant Real := D.Radius * Fn.Cos (T);
+      X       : constant Real := (D.Radius * Fn.Sin (T) - D.XP) / D.S1;
+      Chord   : constant Nrm.Real_Result :=
         Nrm.Normal_Centred (D.Centre, H / D.S2);
       Density : Real;
    begin
@@ -86,11 +88,11 @@ is
    end Integrand;
 
    function Break_Points (D : Disk) return Points_Type is
-      Points : Points_Type := [others => Pi * 0.5];
-      Slot : Positive := 2;
+      Points            : Points_Type := [others => Pi * 0.5];
+      Slot              : Positive := 2;
       type Offsets is array (1 .. 9) of Integer;
       X, Z, Angle, Temp : Real;
-      K : Positive;
+      K                 : Positive;
    begin
       Points (1) := -Pi * 0.5;
       for J of Offsets'[-8, -4, -2, -1, 0, 1, 2, 4, 8] loop
@@ -124,11 +126,11 @@ is
      (D : Disk; A, B : Real; Panels : Positive; Rule : Rule_Type)
       return Nrm.Real_Result
    is
-      Width : constant Real := (B - A) / Real (Panels);
-      Half : constant Real := Width * 0.5;
-      Sum : Real := 0.0;
+      Width            : constant Real := (B - A) / Real (Panels);
+      Half             : constant Real := Width * 0.5;
+      Sum              : Real := 0.0;
       Midpoint, Offset : Real;
-      Left, Right : Nrm.Real_Result;
+      Left, Right      : Nrm.Real_Result;
    begin
       for Panel in 0 .. Panels - 1 loop
          Midpoint := A + (Real (Panel) + 0.5) * Width;
@@ -148,40 +150,41 @@ is
       return Value (Half * Sum);
    end Composite;
 
-   function Piece (D : Disk; A, B : Real; Rule : Rule_Type)
-      return Nrm.Real_Result
+   function Piece
+     (D : Disk; A, B : Real; Rule : Rule_Type) return Nrm.Real_Result
    is
       Previous : Nrm.Real_Result := Composite (D, A, B, 1, Rule);
-      Next : Nrm.Real_Result;
+      Next     : Nrm.Real_Result;
    begin
       if not Previous.Ok then
          return Previous;
       end if;
       for Level in 1 .. 10 loop
-         Next := Composite (D, A, B, 2 ** Level, Rule);
+         Next := Composite (D, A, B, 2**Level, Rule);
          if not Next.Ok then
             return Next;
-         elsif abs (Next.Value - Previous.Value) <=
-           Fn.Sqrt (Real'Model_Epsilon) * Next.Value
+         elsif abs (Next.Value - Previous.Value)
+           <= Fn.Sqrt (Real'Model_Epsilon) * Next.Value
          then
             return Next;
          end if;
          Previous := Next;
       end loop;
-      return (Ok => False, Err => No_Convergence_Error
-              ("Foster composite quadrature"));
+      return
+        (Ok  => False,
+         Err => No_Convergence_Error ("Foster composite quadrature"));
    end Piece;
 
    function Pc_Foster (E : Ty.Encounter; R : Real) return Nrm.Real_Result is
       pragma Suppress (Validity_Check);  --  check IEEE nonfinite inputs
-      Ok : Boolean;
-      Err : Error;
-      P : G.Principal_Result;
-      D : Disk;
+      Ok                        : Boolean;
+      Err                       : Error;
+      P                         : G.Principal_Result;
+      D                         : Disk;
       C, Sin_Angle, Probability : Real;
-      Result : Nrm.Real_Result;
-      Rule : Rule_Type;
-      Points : Points_Type;
+      Result                    : Nrm.Real_Result;
+      Rule                      : Rule_Type;
+      Points                    : Points_Type;
    begin
       Sup.Check_Encounter (E, Ok, Err);
       if not Ok then
@@ -198,8 +201,9 @@ is
       D.S1 := Fn.Sqrt (P.Value.Var_Major);
       D.S2 := Fn.Sqrt (P.Value.Var_Minor);
       if D.S2 = 0.0 then
-         return (Ok => False, Err => No_Value_Error
-                 ("the minor standard deviation is zero"));
+         return
+           (Ok  => False,
+            Err => No_Value_Error ("the minor standard deviation is zero"));
       end if;
       C := Fn.Cos (P.Value.Angle);
       Sin_Angle := Fn.Sin (P.Value.Angle);

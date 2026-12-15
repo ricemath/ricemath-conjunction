@@ -1,4 +1,5 @@
 --  Standard normal probabilities and inverse probabilities.
+
 generic
    type Real is digits <>;
 package Ricemath_Conjunction.Normal with
@@ -8,6 +9,7 @@ is
       case Ok is
          when True =>
             Value : Real;
+
          when False =>
             Err : Error;
       end case;

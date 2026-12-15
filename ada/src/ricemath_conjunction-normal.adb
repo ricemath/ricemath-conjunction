@@ -1,15 +1,15 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Numerics.Long_Elementary_Functions;
 
-package body Ricemath_Conjunction.Normal with
-    SPARK_Mode => Off  --  float arithmetic that the prover does not model
+package body Ricemath_Conjunction.Normal
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Lf renames Ada.Numerics.Long_Elementary_Functions;
    S64 : constant Long_Float := 0.70710678118654752440;
    F64 : constant Long_Float := 1.12837916709551257390;
-   S : constant Real := Real (S64);
-   F : constant Real := Real (F64);
+   S   : constant Real := Real (S64);
+   F   : constant Real := Real (F64);
 
    function Finite (X : Real) return Boolean is
       pragma Suppress (Validity_Check);  --  IEEE nonfinite inputs are checked
@@ -23,16 +23,18 @@ is
       if Finite (X) then
          return (Ok => True, Value => X);
       end if;
-      return (Ok => False, Err => No_Value_Error
-              ("the result is not a finite value of the type"));
+      return
+        (Ok  => False,
+         Err =>
+           No_Value_Error ("the result is not a finite value of the type"));
    end Value;
 
    --  erf integral: integrate the power series of exp(-t*t) near zero.
    --  Evaluate in Long_Float and round once for Float, as a math function.
    function Erf_Small (X : Long_Float) return Long_Float is
       Term : Long_Float := X;
-      Sum : Long_Float := X;
-      Add : Long_Float;
+      Sum  : Long_Float := X;
+      Add  : Long_Float;
    begin
       for N in 1 .. 100 loop
          Term := Term * (-(X * X)) / Long_Float (N);
@@ -46,21 +48,21 @@ is
    --  erfc(x) = exp(-x*x) x / sqrt(pi) times the continued fraction
    --  for the upper incomplete gamma at a = 1/2. Here x >= 1.5.
    function Erfc_Positive (X : Long_Float) return Long_Float is
-      Z : constant Long_Float := X * X;
-      B : Long_Float := Z + 0.5;
-      C : Long_Float := 1.0e300;
-      D : Long_Float := 1.0 / B;
-      H : Long_Float := D;
-      A, Delta : Long_Float;
+      Z         : constant Long_Float := X * X;
+      B         : Long_Float := Z + 0.5;
+      C         : Long_Float := 1.0e300;
+      D         : Long_Float := 1.0 / B;
+      H         : Long_Float := D;
+      A, Change : Long_Float;
    begin
       for N in 1 .. 512 loop
          A := -Long_Float (N) * (Long_Float (N) - 0.5);
          B := B + 2.0;
          D := 1.0 / (A * D + B);
          C := B + A / C;
-         Delta := D * C;
-         H := H * Delta;
-         exit when abs (Delta - 1.0) <= Long_Float'Model_Epsilon;
+         Change := D * C;
+         H := H * Change;
+         exit when abs (Change - 1.0) <= Long_Float'Model_Epsilon;
       end loop;
       return Lf.Exp (-Z) * X * (F64 * 0.5) * H;
    end Erfc_Positive;
@@ -96,10 +98,10 @@ is
    end Erfc;
 
    function Series (C, H : Real) return Real is
-      Previous : Real := 1.0;
-      He : Real := C;
-      Factor : Real := H * 0.5;
-      Sum : Real := 1.0;
+      Previous   : Real := 1.0;
+      He         : Real := C;
+      Factor     : Real := H * 0.5;
+      Sum        : Real := 1.0;
       Next, Term : Real;
    begin
       for N in 1 .. 59 loop
@@ -119,7 +121,9 @@ is
    function Mass (Lo, Hi, C, H : Real) return Real_Result is
       P : Real;
    begin
-      if Finite (C) and then Finite (H) and then H * 8.0 <= 1.0
+      if Finite (C)
+        and then Finite (H)
+        and then H * 8.0 <= 1.0
         and then abs C * H <= 1.0
       then
          return Value (Series (C, H));
@@ -154,8 +158,9 @@ is
       if not Finite (Centre) then
          return (Ok => False, Err => Invalid ("centre", "must be finite"));
       elsif not (Finite (Half) and then Half >= 0.0) then
-         return (Ok => False, Err => Invalid
-                 ("half", "must be finite and at least 0"));
+         return
+           (Ok  => False,
+            Err => Invalid ("half", "must be finite and at least 0"));
       elsif Half = 0.0 then
          return (Ok => True, Value => 0.0);
       end if;
@@ -176,8 +181,9 @@ is
       Tail, X, Z, Residual, Derivative, Ratio, Step : Real;
    begin
       if not (Q > 0.0 and then Q < 1.0) then
-         return (Ok => False, Err => Invalid
-                 ("q", "must be strictly between 0 and 1"));
+         return
+           (Ok  => False,
+            Err => Invalid ("q", "must be strictly between 0 and 1"));
       elsif Q = 0.5 then
          return (Ok => True, Value => 0.0);
       end if;
@@ -185,8 +191,10 @@ is
       X := (if Tail > 0.25 then 0.0 else Fn.Sqrt (-2.0 * Fn.Log (Tail)));
       for N in 1 .. 8 loop
          Z := X * S;
-         Residual := (if Tail > 0.25 then (0.5 - Tail) * 2.0 - Erf (Z)
-                      else Erfc (Z) - 2.0 * Tail);
+         Residual :=
+           (if Tail > 0.25
+            then (0.5 - Tail) * 2.0 - Erf (Z)
+            else Erfc (Z) - 2.0 * Tail);
          Derivative := S * F * Fn.Exp (-(X * X) * 0.5);
          Ratio := Residual / Derivative;
          Step := Ratio / (1.0 - X * Ratio * 0.5);
@@ -195,8 +203,11 @@ is
             return Value (if Q > 0.5 then -X else X);
          end if;
       end loop;
-      return (Ok => False, Err => No_Value_Error
-              ("normal upper quantile did not converge in eight steps"));
+      return
+        (Ok  => False,
+         Err =>
+           No_Value_Error
+             ("normal upper quantile did not converge in eight steps"));
    end Normal_Upper_Quantile;
 
    function Normal_Quantile (P : Real) return Real_Result is
@@ -204,8 +215,9 @@ is
       R : Real_Result;
    begin
       if not (P > 0.0 and then P < 1.0) then
-         return (Ok => False, Err => Invalid
-                 ("p", "must be strictly between 0 and 1"));
+         return
+           (Ok  => False,
+            Err => Invalid ("p", "must be strictly between 0 and 1"));
       elsif P = 0.5 then
          return (Ok => True, Value => 0.0);
       end if;

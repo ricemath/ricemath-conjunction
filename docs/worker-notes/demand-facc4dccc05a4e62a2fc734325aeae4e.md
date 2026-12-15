@@ -5,3 +5,4 @@ Run focused Ada checks and tools/gate.sh, then report the observed result.
 - 2026-12-15T03:36:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-facc4dccc05a4e62a2fc734325aeae4e.md.
 Tests written first; build fails because Normal and Foster packages do not exist yet. Next implement their public APIs.
 Implemented normal masses, tails and quantiles with Ada math, plus Foster quadrature. Running the first compile and fixture replays.
+First compile found an Ada reserved identifier; corrected it. Formatting and fixture validation are next.
