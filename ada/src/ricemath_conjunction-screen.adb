@@ -9,32 +9,44 @@ is
    package Sup is new Ricemath_Conjunction.Support (Real, Ty);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Ops is new Ricemath_Conjunction.Float_Ops (Real);
-   function Fail (E : Error) return Nrm.Real_Result
-   is (False, E);
+   type Rule is (Finite, Positive, Nonnegative, Eccentric);
+   type Check_Item is record
+      Name : Text;
+      V : Real;
+      Test : Rule;
+   end record;
+   type Checks is array (Positive range <>) of Check_Item;
+   function Validate (Items : Checks) return Nrm.Real_Result is
+   begin
+      for C of Items loop
+         if not Sup.Is_Finite (C.V) or else
+           (case C.Test is
+               when Finite => False,
+               when Positive => C.V <= 0.0,
+               when Nonnegative => C.V < 0.0,
+               when Eccentric => C.V < 0.0 or else C.V >= 1.0)
+         then
+            return (False, Invalid (To_String (C.Name),
+              (case C.Test is
+                  when Finite => "must be finite",
+                  when Positive => "must be finite and greater than 0",
+                  when Nonnegative => "must be finite and at least 0",
+                  when Eccentric => "must be finite, at least 0 and less than 1")));
+         end if;
+      end loop;
+      return (True, 0.0);
+   end Validate;
    function Overflow return Error
    is (No_Value_Error (Sup.Overflow_Text));
 
-   function Eccentricity (Name : String) return Error
-   is (Invalid (Name, "must be finite, at least 0 and less than 1"));
-
    function Apsis_Gap (A1, E1, A2, E2 : Real) return Nrm.Real_Result is
-      Ok                      : Boolean;
-      Err                     : Error;
+      Valid : constant Nrm.Real_Result := Validate
+        ([(To_Text ("a1"), A1, Positive), (To_Text ("e1"), E1, Eccentric),
+          (To_Text ("a2"), A2, Positive), (To_Text ("e2"), E2, Eccentric)]);
       Q1, Apo1, Q2, Apo2, Gap : Real;
    begin
-      Sup.Check_Positive ("a1", A1, Ok, Err);
-      if not Ok then
-         return Fail (Err);
-      end if;
-      if not (Sup.Is_Finite (E1) and then E1 >= 0.0 and then E1 < 1.0) then
-         return Fail (Eccentricity ("e1"));
-      end if;
-      Sup.Check_Positive ("a2", A2, Ok, Err);
-      if not Ok then
-         return Fail (Err);
-      end if;
-      if not (Sup.Is_Finite (E2) and then E2 >= 0.0 and then E2 < 1.0) then
-         return Fail (Eccentricity ("e2"));
+      if not Valid.Ok then
+         return Valid;
       end if;
       Q1 := A1 * (1.0 - E1);
       Apo1 := A1 * (1.0 + E1);
@@ -52,19 +64,12 @@ is
 
    function Encounter_Duration (Miss, Speed, D : Real) return Nrm.Real_Result
    is
-      Ok  : Boolean;
-      Err : Error;
+      Valid : constant Nrm.Real_Result := Validate
+        ([(To_Text ("miss"), Miss, Nonnegative),
+          (To_Text ("speed"), Speed, Positive), (To_Text ("d"), D, Positive)]);
    begin
-      if not (Sup.Is_Finite (Miss) and then Miss >= 0.0) then
-         return Fail (Invalid ("miss", "must be finite and at least 0"));
-      end if;
-      Sup.Check_Positive ("speed", Speed, Ok, Err);
-      if not Ok then
-         return Fail (Err);
-      end if;
-      Sup.Check_Positive ("d", D, Ok, Err);
-      if not Ok then
-         return Fail (Err);
+      if not Valid.Ok then
+         return Valid;
       end if;
       return
         Nrm.Value
@@ -108,39 +113,21 @@ is
             Err : Error;
       end case;
    end record;
-   procedure Check_Vectors
-     (Dr, Dv, Axes : Ty.Vector3; Ok : out Boolean; Err : out Error) is
-   begin
-      Ok := False;
-      for V of Dr loop
-         if not Sup.Is_Finite (V) then
-            Err := Invalid ("dr", "must be finite");
-            return;
-         end if;
-      end loop;
-      for V of Dv loop
-         if not Sup.Is_Finite (V) then
-            Err := Invalid ("dv", "must be finite");
-            return;
-         end if;
-      end loop;
-      for V of Axes loop
-         Sup.Check_Positive ("axes", V, Ok, Err);
-         if not Ok then
-            return;
-         end if;
-      end loop;
-   end Check_Vectors;
    function Make_Path (Dr, Dv, Axes : Ty.Vector3) return Path_Result is
-      Ok                             : Boolean;
-      Err                            : Error;
+      Valid : Nrm.Real_Result;
       P, Q                           : Ty.Vector3;
       Speed, Length, Magnitude, Root : Real;
    begin
-      Check_Vectors (Dr, Dv, Axes, Ok, Err);
-      if not Ok then
-         return (False, Err);
-      end if;
+      for Group in 1 .. 3 loop
+         for V of (case Group is when 1 => Dr, when 2 => Dv, when others => Axes) loop
+            Valid := Validate ([(To_Text ((case Group is when 1 => "dr",
+              when 2 => "dv", when others => "axes")), V,
+              (if Group = 3 then Positive else Finite))]);
+            if not Valid.Ok then
+               return (False, Valid.Err);
+            end if;
+         end loop;
+      end loop;
       for I in 1 .. 3 loop
          P (I) := Dr (I) / Axes (I);
          Q (I) := Dv (I) / Axes (I);
@@ -218,7 +205,7 @@ is
       Path : constant Path_Result := Make_Path (Dr, Dv, Axes);
    begin
       if not Path.Ok then
-         return Fail (Path.Err);
+         return (False, Path.Err);
       end if;
       return
         Nrm.Value
