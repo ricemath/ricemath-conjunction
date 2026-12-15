@@ -39,11 +39,9 @@ package body Test_Normal_Foster is
          end if;
       end loop;
    end Split;
-   function Err_Text (E : Error) return String
-   is (if E.Kind = Invalid_Input
-           then "InvalidInput:" & To_String (E.Name)
-           elsif E.Kind = No_Value then "NoValue"
-           else "NoConvergence");
+   function Err_Text (E : Error) return String is
+     (if E.Kind = Invalid_Input then "InvalidInput:" & To_String (E.Name)
+      elsif E.Kind = No_Value then "NoValue" else "NoConvergence");
    generic
       type Real is digits <>;
       with package Ty is new Ricemath_Conjunction.Types (Real);

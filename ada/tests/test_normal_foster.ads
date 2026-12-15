@@ -1,6 +1,5 @@
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
---  Replay of the normal and foster fixture rows and ports of the Rust tests.
 package Test_Normal_Foster is
    type Normal_Foster_Case is new AUnit.Test_Cases.Test_Case with null record;
    overriding procedure Register_Tests (T : in out Normal_Foster_Case);

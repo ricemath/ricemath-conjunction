@@ -26,8 +26,7 @@ is
          Err =>
            No_Value_Error ("the result is not a finite value of the type"));
    end Value;
-   --  erf integral: integrate the power series of exp(-t*t) near zero.
-   --  Evaluate in Long_Float and round once for Float, as a math function.
+   --  Integrate the exp(-t*t) series in Long_Float; round once for Float.
    function Erf_Small (X : Long_Float) return Long_Float is
       Term : Long_Float := X;
       Sum  : Long_Float := X;
