@@ -11,3 +11,4 @@
 - 2026-12-16T05:51:03Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/expansion/x16-3-d-long-encounter-pc-monte.md, docs/worker-notes/demand-db8f0dd58512433fb7014a2af5dfcb49.md.
 - 2026-12-16T05:52:04Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: docs/expansion/x16-3-d-long-encounter-pc-monte.md, docs/worker-notes/demand-db8f0dd58512433fb7014a2af5dfcb49.md.
 - 2026-12-16T05:53:05Z launcher: no commit for 60 s; 576 s elapsed. Files changed so far: docs/expansion/x16-3-d-long-encounter-pc-monte.md, docs/worker-notes/demand-db8f0dd58512433fb7014a2af5dfcb49.md.
+- Done: added the Python section to the x16 doc; tools/gate.sh ended GATE GREEN. No code or tests changed.
