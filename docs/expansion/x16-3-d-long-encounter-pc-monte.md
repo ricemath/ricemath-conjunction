@@ -35,3 +35,7 @@ No public function is built, so there are no signatures to list.
    a seeded Monte Carlo with a stated sample count and error bound) and regenerate the fixtures.
 3. Add the module lines to `src/lib.rs` and a source row to `PROVENANCE.md` for each paper used.
 4. Choose a PRNG (own small generator, no new dependency) and decide on `no_std` without allocation.
+
+## C ABI and wasm/TypeScript
+
+Nothing is built in Rust for this part, so `capi/` and `wasm/` get no 3-D, long-encounter or Monte Carlo Pc export.
