@@ -39,3 +39,7 @@ No public function is built, so there are no signatures to list.
 ## C ABI and wasm/TypeScript
 
 Nothing is built in Rust for this part, so `capi/` and `wasm/` get no 3-D, long-encounter or Monte Carlo Pc export.
+
+## Python (ctypes and pyo3)
+
+Nothing is built in Rust for this part, so `python/` gets no 3-D, long-encounter or Monte Carlo Pc binding.
