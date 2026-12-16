@@ -1,0 +1,4 @@
+- Searched src/ and PLAN.md: no 3-D / long-encounter Pc and no Monte Carlo Pc exist.
+- PLAN.md lines 37-38 and 51-53 record the decision: not in 0.1, "later".
+- AGENTS.md section 2 and 3 forbid a row to edit tools/, tests/fixtures/, src/lib.rs, Cargo.toml: no fixtures and no module can be added.
+- Plan: write docs/expansion/x16-3-d-long-encounter-pc-monte.md with this evidence; change nothing else.
