@@ -1,0 +1,107 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Conjunction.Float_Ops;
+with Ricemath_Conjunction.Support;
+
+package body Ricemath_Conjunction.Gauss2
+  with SPARK_Mode => Off  --  float arithmetic that the prover does not model
+is
+
+   package Ops is new Ricemath_Conjunction.Float_Ops (Real);
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+
+   Pi_64 : constant Long_Float := 3.14159265358979323846;
+   Pi    : constant Real := Real (Pi_64);
+   Half  : constant Real := 0.5;
+
+   package Sup is new Ricemath_Conjunction.Support (Real, Ty);
+   use Sup;
+
+   function Fail_Invalid (Name, Reason : String) return Real_Result
+   is (Ok => False, Err => Invalid (Name, Reason));
+
+   function Value (V : Real) return Real_Result is
+      pragma Suppress (Validity_Check);
+   begin
+      if Is_Finite (V) then
+         return (Ok => True, Value => V);
+      end if;
+      return (Ok => False, Err => No_Value_Error (Overflow_Text));
+   end Value;
+
+   function Check_Encounter (E : Ty.Encounter) return Real_Result is
+      Ok  : Boolean;
+      Err : Error;
+   begin
+      Sup.Check_Encounter (E, Ok, Err);
+      return (if Ok then (True, 0.0) else (False, Err));
+   end Check_Encounter;
+
+   function Bad (Name, Reason : String) return Principal_Result
+   is (Ok => False, Err => Invalid (Name, Reason));
+
+   function Principal_2D (Sxx, Sxy, Syy : Real) return Principal_Result is
+      pragma Suppress (Validity_Check);
+      H, Major, Minor, Angle : Real;
+   begin
+      if not (Is_Finite (Sxx) and then Sxx >= 0.0) then
+         return Bad ("sxx", "must be finite and at least 0");
+      elsif not Is_Finite (Sxy) then
+         return Bad ("sxy", "must be finite");
+      elsif not (Is_Finite (Syy) and then Syy >= 0.0) then
+         return Bad ("syy", "must be finite and at least 0");
+      elsif Sxy * Sxy > Sxx * Syy then
+         return Bad ("sxy", "the matrix must be positive semidefinite");
+      end if;
+      H := Sxx * Half - Syy * Half;
+      Major := Sxx * Half + Syy * Half + Hypot (H, Sxy);
+      if not Is_Finite (Major) then
+         return (Ok => False, Err => No_Value_Error (Overflow_Text));
+      end if;
+      if Major > 0.0 then
+         Minor := Real'Max ((Sxx * Syy - Sxy * Sxy) / Major, 0.0);
+      else
+         Minor := 0.0;
+      end if;
+      if Sxy /= 0.0 then
+         Angle := Fn.Arctan (Sxy, H) * Half;
+      elsif Sxx >= Syy then
+         Angle := 0.0;
+      else
+         Angle := Pi * Half;
+      end if;
+      if not Is_Finite (Minor) then
+         return (Ok => False, Err => No_Value_Error (Overflow_Text));
+      end if;
+      return
+        (Ok    => True,
+         Value => (Var_Major => Major, Var_Minor => Minor, Angle => Angle));
+   end Principal_2D;
+
+   function Mahalanobis_2D (E : Ty.Encounter) return Real_Result is
+      C : constant Real_Result := Check_Encounter (E);
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      return Value (Mahalanobis (E));
+   end Mahalanobis_2D;
+
+   function Pc_Small_Radius (E : Ty.Encounter; R : Real) return Real_Result is
+      pragma Suppress (Validity_Check);
+      C : constant Real_Result := Check_Encounter (E);
+   begin
+      if not C.Ok then
+         return C;
+      elsif not (Is_Finite (R) and then R > 0.0) then
+         return Fail_Invalid ("r", "must be finite and greater than 0");
+      end if;
+      declare
+         D   : constant Real := Mahalanobis (E);
+         Det : constant Real := E.SXX * E.SZZ - E.SXZ * E.SXZ;
+      begin
+         return
+           Value (R * R / (2.0 * Ops.Sqrt (Det)) * Fn.Exp (-(D * D) * Half));
+      end;
+   end Pc_Small_Radius;
+
+end Ricemath_Conjunction.Gauss2;
