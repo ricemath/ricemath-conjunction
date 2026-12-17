@@ -43,3 +43,7 @@ Nothing is built in Rust for this part, so `capi/` and `wasm/` get no 3-D, long-
 ## Python (ctypes and pyo3)
 
 Nothing is built in Rust for this part, so `python/` gets no 3-D, long-encounter or Monte Carlo Pc binding.
+
+## Go (go/)
+
+Nothing is built in Rust for this part, so `go/` gets no 3-D, long-encounter or Monte Carlo Pc function.
