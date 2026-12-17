@@ -4,6 +4,16 @@ mod tests {
     use ricemath_conjunction as corelib;
     use ricemath_conjunction_capi::{self as c, RmConjunctionErrorDetail};
 
+    /// Given a C string byte above 127, when it is read as `u8`, then the value is that byte.
+    /// `c_char` is unsigned on some targets, so a comparison through `i8` is not valid.
+    #[test]
+    fn c_string_characters_compare_as_unsigned_bytes() {
+        let byte = 0xe9_u8;
+        let character = core::ffi::c_char::from_ne_bytes([byte]);
+        let found = u8::from_ne_bytes(character.to_ne_bytes());
+        assert_eq!(found, byte);
+    }
+
     /// Given the C utility, when reading its version, then it equals the core version.
     #[test]
     fn version_matches_core() {

@@ -74,11 +74,22 @@ def test_install_facts() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the wheel notes, when read, then the table has each platform of the workflow."""
-    pairs = re.findall(r"\{ os: (\S+), archs: (\S+) \}", read(".github/workflows/wheels.yml"))
-    assert pairs
+    """Given the wheel notes, when read, then the shared caller and the platform table agree."""
+    text = read(".github/workflows/wheels.yml")
+    pin = (
+        "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
+        "6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
+    )
+    assert pin in text
     rows = [line for line in read(WHEELS).splitlines() if line.startswith("| ")]
-    assert len(rows) == len(pairs) + 2
+    assert len(rows) == 7
+    pairs = (
+        ("ubuntu-24.04", "x86_64"),
+        ("ubuntu-24.04-arm", "aarch64"),
+        ("macos-15-intel", "x86_64"),
+        ("macos-15", "arm64"),
+        ("windows-2022", "AMD64"),
+    )
     for runner, arch in pairs:
         assert any(f"`{runner}`" in row and f"| {arch} |" in row for row in rows), runner
 

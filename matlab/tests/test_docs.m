@@ -21,13 +21,29 @@ function test_docs()
         assert(strcmp(fault.identifier, 'test_docs:output'));
         assert(~isempty(strfind(fault.message, 'line 1')));
     end
+    [ready, listed] = generator_names();
+    if ready
+        names = [strsplit(listed), {'version'}];
+        for index = 1:numel(names)
+            assert(~isempty(strfind(document, ['`ricemath.conjunction.' names{index} '('])), ...
+                   ['Missing API call: ' names{index}]);
+        end
+    end
+end
+
+function [ready, listed] = generator_names()
+    % GENERATOR_NAMES Return the API names. Skip with a reason when Python is missing.
+    [status, ~] = system('python3 --version');
+    if status ~= 0
+        disp('SKIP generator list: python3 is missing');
+        ready = false;
+        listed = '';
+        return
+    end
     [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status == 0);
-    names = [strsplit(strtrim(listed)), {'version'}];
-    for index = 1:numel(names)
-        assert(~isempty(strfind(document, ['`ricemath.conjunction.' names{index} '('])), ...
-               ['Missing API call: ' names{index}]);
-    end
+    ready = true;
+    listed = strtrim(listed);
 end
 
 function compare_lines(expected, actual)
