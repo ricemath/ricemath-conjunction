@@ -47,8 +47,8 @@
                CALL "rm_conjunction_error_kind_name" USING
                    BY VALUE RC RETURNING NAME-PTR
                SET ADDRESS OF NAME-TEXT TO NAME-PTR
-               MOVE NAME-TEXT TO NAME-SHOWN
-               INSPECT NAME-SHOWN REPLACING ALL X"00" BY SPACE
+               UNSTRING NAME-TEXT DELIMITED BY X"00"
+                   INTO NAME-SHOWN
                DISPLAY "status " RC
                DISPLAY "kind   " FUNCTION TRIM(NAME-SHOWN)
                DISPLAY "field  " FUNCTION TRIM(RM-ERROR-FIELD)
