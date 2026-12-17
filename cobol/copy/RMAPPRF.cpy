@@ -1,4 +1,4 @@
-      *> RM-APPROACH-F32 of the C header, float version. Copy it with COPY RMAPPR REPLACING LEADING ==RM-APPROACH-F32== BY ==NAME==.
+      *> RM-APPROACH-F32 of the C header, float version. Copy it with COPY RMAPPRF REPLACING LEADING ==RM-APPROACH-F32== BY ==NAME==.
        01 RM-APPROACH-F32.
           05 RM-APPROACH-F32-T USAGE COMP-1.
           05 RM-APPROACH-F32-MISS USAGE COMP-1.

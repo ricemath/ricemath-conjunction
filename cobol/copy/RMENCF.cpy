@@ -1,4 +1,4 @@
-      *> RM-ENCOUNTER-F32 of the C header, float version. Copy it with COPY RMENC REPLACING LEADING ==RM-ENCOUNTER-F32== BY ==NAME==.
+      *> RM-ENCOUNTER-F32 of the C header, float version. Copy it with COPY RMENCF REPLACING LEADING ==RM-ENCOUNTER-F32== BY ==NAME==.
        01 RM-ENCOUNTER-F32.
           05 RM-ENCOUNTER-F32-XM USAGE COMP-1.
           05 RM-ENCOUNTER-F32-ZM USAGE COMP-1.

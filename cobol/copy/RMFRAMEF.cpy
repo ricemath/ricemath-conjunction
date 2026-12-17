@@ -1,4 +1,4 @@
-      *> RM-FRAME-F32 of the C header, float version. Copy it with COPY RMFRAME REPLACING LEADING ==RM-FRAME-F32== BY ==NAME==.
+      *> RM-FRAME-F32 of the C header, float version. Copy it with COPY RMFRAMEF REPLACING LEADING ==RM-FRAME-F32== BY ==NAME==.
        01 RM-FRAME-F32.
           05 RM-FRAME-F32-X USAGE COMP-1 OCCURS 3.
           05 RM-FRAME-F32-Y USAGE COMP-1 OCCURS 3.
