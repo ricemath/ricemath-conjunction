@@ -1,6 +1,6 @@
 # ricemath-conjunction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-conjunction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conjunction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conjunction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conjunction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-conjunction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conjunction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conjunction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conjunction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conjunction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/under-construction.md#vb)
 
 Two objects fly in space. Will they hit each other? This library helps you answer that question.
 Satellites, rocket stages and pieces of debris move very fast.
@@ -22,6 +22,8 @@ You supply the states and the covariances. The crate does not propagate orbits.
 - Licence `MIT OR Apache-2.0`.
 
 ## Install
+
+For Ada, run `alr with ricemath_conjunction`. See the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md).
 
 For Perl, run `cpanm Math::RiceMath::Conjunction`. See the [Perl guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md).
 
@@ -149,7 +151,10 @@ The list below is the index. Each name links to its section.
 **Call:**
 
 ```rust
-pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach<T>, Error>
+pub fn closest_approach<T: Float>(
+    s1: State<T>,
+    s2: State<T>,
+) -> Result<Approach<T>, Error>
 ```
 
 **Inputs:**
@@ -216,7 +221,10 @@ t = 0.200 s, miss = 223.607 m, speed = 15000.0 m/s
 **Call:**
 
 ```rust
-pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error>
+pub fn encounter_frame<T: Float>(
+    s1: State<T>,
+    s2: State<T>,
+) -> Result<Frame<T>, Error>
 ```
 
 **Inputs:**
@@ -364,7 +372,11 @@ covariance: sxx = 5000.0, sxz = 0.0, szz = 5000.0 m^2
 **Call:**
 
 ```rust
-pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, Error>
+pub fn principal_2d<T: Float>(
+    sxx: T,
+    sxy: T,
+    syy: T,
+) -> Result<Principal2<T>, Error>
 ```
 
 **Inputs:**
@@ -467,7 +479,10 @@ distance = 1.6421 standard deviations
 **Call:**
 
 ```rust
-pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+pub fn pc_small_radius<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -616,7 +631,10 @@ Pc = 1.7372e-3
 **Call:**
 
 ```rust
-pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+pub fn pc_equal_area_square<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -665,7 +683,10 @@ Pc = 1.7345e-3
 **Call:**
 
 ```rust
-pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+pub fn pc_max_small_radius<T: Float>(
+    e: Encounter<T>,
+    r: T,
+) -> Result<PcMax<T>, Error>
 ```
 
 **Inputs:**
@@ -803,7 +824,12 @@ P(-1 <= Z <= 2) = 0.818595
 **Call:**
 
 ```rust
-pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error>
+pub fn apsis_gap<T: Float>(
+    a1: T,
+    e1: T,
+    a2: T,
+    e2: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -847,7 +873,11 @@ gap = 319000.0 m
 **Call:**
 
 ```rust
-pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
+pub fn encounter_duration<T: Float>(
+    miss: T,
+    speed: T,
+    d: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**

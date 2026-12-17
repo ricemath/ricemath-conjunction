@@ -12,7 +12,7 @@ const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
-  'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -322,27 +322,41 @@ test('crates.io package fails when cargo fails', () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test('release workflow publishes only from a v tag with the organization token', () => {
+function releaseTokenCheck(workflow) {
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  const [, , publish] = workflow.split(/^  (?=check:|publish-crate:)/m);
+  assert.ok(publish.startsWith('publish-crate:'));
+  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+}
+
+test('release workflow publishes only from a v tag with the organisation token', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
   const [, check, publish] = workflow.split(/^  (?=check:|publish-crate:)/m);
   assert.ok(check.startsWith('check:') && publish.startsWith('publish-crate:'));
-  assert.doesNotMatch(check, /secrets\./);
-  assert.doesNotMatch(workflow, /id-token/);
+  releaseTokenCheck(workflow);
   assert.match(publish, /needs: check\n/);
   assert.match(publish, /environment: crates-io\n/);
-  assert.match(publish, /permissions:\n      contents: read\n/);
+  assert.match(publish, /permissions:\n      contents: read\n    steps:/);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh[\s\S]+nice -n 10 tools\/gate\.sh[\s\S]+test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]+cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]+index\.crates\.io\/ri\/ce\/ricemath-conjunction/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   const uses = workflow.match(/^\s*(?:- )?uses: .+$/gm);
   assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   assert.equal(workflowCheck(workflow).status, 0);
+});
+
+test('release workflow check fails when the token is at job level or in a second step', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const tok = '      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const jobLevel = workflow.replace('    environment: crates-io\n', '    environment: crates-io\n    env:\n' + tok);
+  assert.notEqual(jobLevel, workflow);
+  assert.throws(() => releaseTokenCheck(jobLevel));
+  const secondStep = workflow + '      - run: echo second\n        env:\n  ' + tok;
+  assert.throws(() => releaseTokenCheck(secondStep));
 });
 
 test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
@@ -368,7 +382,7 @@ const providers = {
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
   mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
   mkoctfile: 'octave-dev', nm: 'binutils', node: 'actions/setup-node', octave: 'octave',
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', R: 'r-base', Rscript: 'r-base',
   ruff: 'ruff==0.17.6',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
   wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',

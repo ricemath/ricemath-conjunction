@@ -1,0 +1,11 @@
+Package: ricemathconjunction
+Type: Package
+Title: Spacecraft Conjunction Geometry and Collision Probability
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
+Description: Calls the ricemath conjunction C library. It finds the closest approach of two objects in space, the encounter plane and the probability of collision.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: The ricemath conjunction C library (libricemath_conjunction_capi)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3

@@ -1,0 +1,5 @@
+# Set RICEMATH_CONJUNCTION_LIBDIR to the folder of the C library (.so or .dylib).
+# Set RICEMATH_CONJUNCTION_INCLUDE to the folder of ricemath_conjunction.h.
+RICEMATH_CONJUNCTION_INCLUDE ?= ../../capi/include
+PKG_CPPFLAGS = -I"$(RICEMATH_CONJUNCTION_INCLUDE)"
+PKG_LIBS = -L"$(RICEMATH_CONJUNCTION_LIBDIR)" -Wl,-rpath,"$(RICEMATH_CONJUNCTION_LIBDIR)" -lricemath_conjunction_capi

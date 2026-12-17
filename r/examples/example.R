@@ -1,0 +1,5 @@
+library(ricemathconjunction)
+s1 <- c(7000000, 0, 0, 0, 7500, 0)
+s2 <- c(7000100, 50, 0, 10, -7500, 0)
+print(closest_approach(s1, s2))
+print(normal_interval(-1, 1))

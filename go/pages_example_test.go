@@ -26,7 +26,7 @@ func runDocProgram(t *testing.T, source string) string {
 		t.Fatal(err)
 	}
 	defer func() { _ = os.RemoveAll(dir) }()
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	out, err := exec.Command(goTool(), "run", "./"+dir).CombinedOutput() // #nosec: fixed command, test only
@@ -84,7 +84,10 @@ func TestReadmeEveryFunctionHasASection(t *testing.T) {
 	readme := goFile(t, "README.md")
 	funcs := regexp.MustCompile(`(?m)^func ([A-Z]\w*)\[T Float\]`)
 	count := 0
-	files, _ := filepath.Glob("*.go")
+	files, globErr := filepath.Glob("*.go")
+	if globErr != nil {
+		t.Fatal(globErr)
+	}
 	for _, file := range files {
 		if strings.HasSuffix(file, "_test.go") {
 			continue
