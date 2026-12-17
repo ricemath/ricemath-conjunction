@@ -593,7 +593,11 @@ fortran_fc=gfortran
 if ! command -v gfortran >/dev/null 2>&1 && command -v x86_64-conda-linux-gnu-gfortran >/dev/null 2>&1; then
   fortran_fc=x86_64-conda-linux-gnu-gfortran
 fi
-require_tool "$fortran_fc"
+if [ "$fortran_fc" = gfortran ]; then
+  require_tool gfortran
+else
+  require_tool "$fortran_fc"
+fi
 require_tool fpm
 export FPM_FC="$fortran_fc" FPM_CC="${CC:-gcc}"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
