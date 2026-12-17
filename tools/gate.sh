@@ -588,6 +588,20 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Fortran: fpm build and test (fortran/) over the C library"
+require_tool gfortran
+require_tool fpm
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/perl target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+fortran_root="$PWD"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$fortran_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  RICEMATH_CONJUNCTION_RESULTS="$fortran_root/target/perl/fixture_results.tsv" \
+    fpm test --builddir "$fortran_root/target/fortran" --link-flag "-L$fortran_root/target/release"
+)
+
 step "R: install the package (r/) and run testthat"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 rm -rf target/r-lib
