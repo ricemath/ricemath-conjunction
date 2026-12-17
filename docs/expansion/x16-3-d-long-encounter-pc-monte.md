@@ -47,3 +47,7 @@ Nothing is built in Rust for this part, so `python/` gets no 3-D, long-encounter
 ## Ada and Perl
 
 Nothing is built in Rust for this part, so `ada/` and `perl/` get no 3-D, long-encounter or Monte Carlo Pc function.
+
+## Go (go/)
+
+Nothing is built in Rust for this part, so `go/` gets no 3-D, long-encounter or Monte Carlo Pc function.
