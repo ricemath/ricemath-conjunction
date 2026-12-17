@@ -38,6 +38,15 @@
        01 ARGA.
           05 ARG USAGE COMP-1 OCCURS 32.
        01 ARGB REDEFINES ARGA PIC X(128).
+      *> GnuCOBOL 3.2 passes a COMP-1 BY VALUE as a double, which the C
+      *> function reads wrongly. Put the float in the low four bytes of an
+      *> eight-byte item and pass that item as COMP-2 BY VALUE.
+       01 FARGA.
+          05 FA OCCURS 32.
+             10 FA-F USAGE COMP-1.
+             10 FA-PAD PIC X(4).
+       01 FVA REDEFINES FARGA.
+          05 FV USAGE COMP-2 OCCURS 32.
        01 WANTA.
           05 WANT USAGE COMP-2 OCCURS 32.
        01 CMPA.
@@ -172,6 +181,8 @@
                    MOVE F-ARGS((I - 1) * 17 + 1:16) TO HEX-TEXT
                    PERFORM PARSE-HEX
                    MOVE HEX-VALUE TO ARG(I)
+                   MOVE ARG(I) TO FA-F(I)
+                   MOVE LOW-VALUES TO FA-PAD(I)
                    ADD 1 TO NARGS
                END-IF
            END-PERFORM.
@@ -255,7 +266,7 @@
                MOVE OE TO OUTB(1:W * 5)
            WHEN 6
                CALL "rm_conjunction_principal_2d_f32" USING
-                   BY VALUE ARG(1) ARG(2) ARG(3)
+                   BY VALUE FV(1) FV(2) FV(3)
                    BY REFERENCE OP RM-ERROR-DETAIL RETURNING RC
                MOVE OP TO OUTB(1:W * 3)
            WHEN 7
@@ -265,85 +276,85 @@
            WHEN 8
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_small_radius_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 9
                CALL "rm_conjunction_normal_interval_f32" USING
-                   BY VALUE ARG(1) ARG(2)
+                   BY VALUE FV(1) FV(2)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 10
                CALL "rm_conjunction_normal_centred_f32" USING
-                   BY VALUE ARG(1) ARG(2)
+                   BY VALUE FV(1) FV(2)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 11
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_foster_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 12
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_chan_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 13
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_equal_area_square_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 14
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_max_small_radius_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
                MOVE OM TO OUTB(1:W * 2)
            WHEN 15
                CALL "rm_conjunction_apsis_gap_f32" USING
-                   BY VALUE ARG(1) ARG(2) ARG(3) ARG(4)
+                   BY VALUE FV(1) FV(2) FV(3) FV(4)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 16
                CALL "rm_conjunction_encounter_duration_f32" USING
-                   BY VALUE ARG(1) ARG(2) ARG(3)
+                   BY VALUE FV(1) FV(2) FV(3)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 17
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_orientation_bounds_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OPR RM-ERROR-DETAIL RETURNING RC
                MOVE OPR TO OUTB(1:W * 2)
            WHEN 18
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_max_major_axis_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
                MOVE OM TO OUTB(1:W * 2)
            WHEN 19
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_max_orientation_scale_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE EN BY VALUE FV(6)
                    BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
                MOVE OM TO OUTB(1:W * 2)
            WHEN 20
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_small_radius_scaled_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6) ARG(7)
+                   BY REFERENCE EN BY VALUE FV(6) FV(7)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 21
                MOVE ARGB(1:W * 5) TO EN
                CALL "rm_conjunction_pc_dilution_scales_f32" USING
-                   BY REFERENCE EN BY VALUE ARG(6) ARG(7)
+                   BY REFERENCE EN BY VALUE FV(6) FV(7)
                    BY REFERENCE OPR RM-ERROR-DETAIL RETURNING RC
                MOVE OPR TO OUTB(1:W * 2)
            WHEN 22
                CALL "rm_conjunction_normal_upper_tail_f32" USING
-                   BY VALUE ARG(1)
+                   BY VALUE FV(1)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 23
                CALL "rm_conjunction_normal_upper_quantile_f32" USING
-                   BY VALUE ARG(1)
+                   BY VALUE FV(1)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 24
                CALL "rm_conjunction_normal_quantile_f32" USING
-                   BY VALUE ARG(1)
+                   BY VALUE FV(1)
                    BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
            WHEN 25
                PERFORM LOAD-ELLIPSOID-ARGS
