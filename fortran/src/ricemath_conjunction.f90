@@ -300,7 +300,37 @@ module ricemath_conjunction
     end function c_miss_vector_rtn
   end interface
 
-  public :: version, error_kind_name, closest_approach, encounter_frame, rtn_frame, cov_rtn_to_inertial, cov_inertial_to_rtn, encounter_plane, principal_2d, mahalanobis_2d, pc_small_radius, normal_interval, normal_centred, pc_foster, pc_chan, pc_equal_area_square, pc_max_small_radius, apsis_gap, encounter_duration, pc_orientation_bounds, pc_max_major_axis, pc_max_orientation_scale, pc_small_radius_scaled, pc_dilution_scales, normal_upper_tail, normal_upper_quantile, normal_quantile, ellipsoid_entry_exit, ellipsoid_duration, encounter_plane_rtn, relative_state_rtn, miss_vector_rtn
+  public :: version, error_kind_name
+  public :: closest_approach
+  public :: encounter_frame
+  public :: rtn_frame
+  public :: cov_rtn_to_inertial
+  public :: cov_inertial_to_rtn
+  public :: encounter_plane
+  public :: principal_2d
+  public :: mahalanobis_2d
+  public :: pc_small_radius
+  public :: normal_interval
+  public :: normal_centred
+  public :: pc_foster
+  public :: pc_chan
+  public :: pc_equal_area_square
+  public :: pc_max_small_radius
+  public :: apsis_gap
+  public :: encounter_duration
+  public :: pc_orientation_bounds
+  public :: pc_max_major_axis
+  public :: pc_max_orientation_scale
+  public :: pc_small_radius_scaled
+  public :: pc_dilution_scales
+  public :: normal_upper_tail
+  public :: normal_upper_quantile
+  public :: normal_quantile
+  public :: ellipsoid_entry_exit
+  public :: ellipsoid_duration
+  public :: encounter_plane_rtn
+  public :: relative_state_rtn
+  public :: miss_vector_rtn
 
 contains
 
