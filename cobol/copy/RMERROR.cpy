@@ -1,0 +1,12 @@
+      *> rm_conjunction_error_detail (112 bytes). Pass it BY REFERENCE
+      *> as the last argument. COBOL adds no padding between these items.
+       01 RM-ERROR-DETAIL.
+          05 RM-ERROR-CODE USAGE BINARY-LONG.
+          05 RM-ERROR-SET USAGE BINARY-LONG UNSIGNED.
+          05 RM-ERROR-EXPECTED USAGE BINARY-DOUBLE UNSIGNED.
+          05 RM-ERROR-FOUND USAGE BINARY-DOUBLE UNSIGNED.
+          05 RM-ERROR-INDEX USAGE BINARY-DOUBLE UNSIGNED.
+          05 RM-ERROR-EXPECTED-VALUE USAGE COMP-2.
+          05 RM-ERROR-FOUND-VALUE USAGE COMP-2.
+          05 RM-ERROR-FIELD PIC X(32).
+          05 RM-ERROR-REASON PIC X(128).
