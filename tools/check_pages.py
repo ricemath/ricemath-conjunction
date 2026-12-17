@@ -11,7 +11,7 @@ ITEMS = (
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;"
     "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|#java;Ada|docs/ada.md;Kotlin|#kotlin;"
-    "Fortran|fortran/README.md;"
+    "Fortran|fortran/README.md;COBOL|cobol/README.md;"
     "MATLAB and Octave|docs/matlab.md;C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;"
     "Swift|#swift;Visual Basic|#vb"
 )
@@ -39,6 +39,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
 ]
 NOTES = "\n## Technical notes"
 M = re.MULTILINE

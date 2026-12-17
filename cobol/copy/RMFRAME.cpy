@@ -1,0 +1,5 @@
+      *> RM-FRAME of the C header. Copy it with COPY RMFRAME REPLACING LEADING ==RM-FRAME== BY ==NAME==.
+       01 RM-FRAME.
+          05 RM-FRAME-X USAGE COMP-2 OCCURS 3.
+          05 RM-FRAME-Y USAGE COMP-2 OCCURS 3.
+          05 RM-FRAME-Z USAGE COMP-2 OCCURS 3.

@@ -611,6 +611,24 @@ fortran_root="$PWD"
     fpm test --builddir "$fortran_root/target/fortran" --link-flag "-L$fortran_root/target/release"
 )
 
+step "COBOL: cobc build and test (cobol/) over the C library"
+require_tool cobc
+cobc_major=$(cobc --version | sed -n '1s/^[^0-9]*\([0-9][0-9]*\)\..*/\1/p')
+[ -n "$cobc_major" ] && [ "$cobc_major" -ge 3 ] || fail "required tool cobc must be GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/perl target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+cobol_root="$PWD"
+(
+  export LD_LIBRARY_PATH="$cobol_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob; do
+    name=$(basename "$src" .cob)
+    cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$name" "$src" \
+      -L "$cobol_root/target/release" -lricemath_conjunction_capi
+    RICEMATH_CONJUNCTION_RESULTS="$cobol_root/target/perl/fixture_results.tsv" "target/cobol/$name"
+  done
+)
+
 step "R: install the package (r/) and run testthat"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 rm -rf target/r-lib

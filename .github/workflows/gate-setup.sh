@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl \
-  libtest2-suite-perl fortran-fpm gfortran octave perltidy python3-dev python3-pip python3-venv r-base r-cran-testthat wine wine64
+  libtest2-suite-perl fortran-fpm gfortran gnucobol octave perltidy python3-dev python3-pip python3-venv r-base r-cran-testthat wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages \

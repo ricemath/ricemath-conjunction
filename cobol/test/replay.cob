@@ -1,0 +1,392 @@
+      *> Given the results of the C library for every f64 fixture case (one
+      *> line per case), when each case is called from COBOL, then the status,
+      *> the field and every result bit agree.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLAY.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RESULTS ASSIGN TO DYNAMIC RES-PATH
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD RESULTS.
+       01 LINE-TEXT PIC X(8192).
+       WORKING-STORAGE SECTION.
+       COPY RMSTATUS.
+       COPY RMERROR.
+       COPY RMSTATE REPLACING LEADING ==RM-STATE== BY ==S1==.
+       COPY RMSTATE REPLACING LEADING ==RM-STATE== BY ==S2==.
+       COPY RMSTATE REPLACING LEADING ==RM-STATE== BY ==OS==.
+       COPY RMCOV3 REPLACING LEADING ==RM-COV3== BY ==C1==.
+       COPY RMCOV3 REPLACING LEADING ==RM-COV3== BY ==C2==.
+       COPY RMCOV3 REPLACING LEADING ==RM-COV3== BY ==OC==.
+       COPY RMENC REPLACING LEADING ==RM-ENCOUNTER== BY ==EN==.
+       COPY RMENC REPLACING LEADING ==RM-ENCOUNTER== BY ==OE==.
+       COPY RMAPPR REPLACING LEADING ==RM-APPROACH== BY ==OA==.
+       COPY RMFRAME REPLACING LEADING ==RM-FRAME== BY ==OFR==.
+       COPY RMPRIN2 REPLACING LEADING ==RM-PRINCIPAL2== BY ==OP==.
+       COPY RMPCMAX REPLACING LEADING ==RM-PC-MAX== BY ==OM==.
+       COPY RMPAIR REPLACING LEADING ==RM-PAIR== BY ==OPR==.
+       COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==DR==.
+       COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==DV==.
+       COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==AX==.
+       COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==OV==.
+       01 RES-PATH PIC X(512).
+       01 W PIC 9 VALUE 8.
+       01 RC USAGE BINARY-LONG.
+       01 ARGA.
+          05 ARG USAGE COMP-2 OCCURS 32.
+       01 ARGB REDEFINES ARGA PIC X(256).
+       01 WANTA.
+          05 WANT USAGE COMP-2 OCCURS 32.
+       01 CMPA.
+          05 CMP USAGE COMP-2 OCCURS 32.
+       01 CMPB REDEFINES CMPA PIC X(256).
+       01 OUTA.
+          05 OUT USAGE COMP-2 OCCURS 32.
+       01 OUTB REDEFINES OUTA PIC X(256).
+       01 HEX-ITEM.
+          05 HEX-BYTES PIC X(8).
+          05 HEX-VALUE REDEFINES HEX-BYTES USAGE COMP-2.
+       01 HEX-TEXT PIC X(16).
+       01 F-KIND PIC X(8).
+       01 F-PREC PIC X(8).
+       01 F-FUNC PIC X(8).
+       01 F-CASE PIC X(80).
+       01 F-ARGS PIC X(800).
+       01 F-RES PIC X(800).
+       01 F-STATUS PIC X(16).
+       01 F-FIELD PIC X(64).
+       01 FN PIC 9(4).
+       01 WANT-STATUS USAGE BINARY-LONG.
+       01 GOT-FIELD PIC X(32).
+       01 NARGS PIC 9(4).
+       01 NRES PIC 9(4).
+       01 NEND PIC 9(8).
+       01 NROWS PIC 9(8) VALUE 0.
+       01 NCASE PIC 9(8) VALUE 0.
+       01 NBAD PIC 9(8) VALUE 0.
+       01 I PIC 9(4).
+       01 J PIC 9(4).
+       01 HI-D PIC 9(4).
+       01 LO-D PIC 9(4).
+       01 BYTE-V PIC 9(4).
+       01 SEEN-TABLE.
+          05 SEEN PIC 9 OCCURS 30 VALUE 0.
+       01 AT-END PIC 9 VALUE 0.
+       01 OK-FLAG PIC 9.
+       01 PRECISION-WANTED PIC X(8) VALUE "f64".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT RES-PATH FROM ENVIRONMENT "RICEMATH_CONJUNCTION_RESULTS"
+           IF RES-PATH = SPACES
+               DISPLAY "RICEMATH_CONJUNCTION_RESULTS is not set"
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           OPEN INPUT RESULTS
+           PERFORM UNTIL AT-END = 1
+               READ RESULTS
+                   AT END MOVE 1 TO AT-END
+                   NOT AT END PERFORM ONE-LINE
+               END-READ
+           END-PERFORM
+           CLOSE RESULTS
+           IF NEND NOT = NROWS
+               DISPLAY "the END count differs from the number of rows"
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 30
+               IF SEEN(I) = 0
+                   DISPLAY "a function has no case: " I
+                   MOVE 1 TO RETURN-CODE
+                   STOP RUN
+               END-IF
+           END-PERFORM
+           IF NBAD NOT = 0
+               DISPLAY "replay mismatch: " NBAD " cases"
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           DISPLAY "replay: " NCASE " cases agree with the C library"
+           STOP RUN.
+
+       ONE-LINE.
+           IF LINE-TEXT(1:4) = "END "
+               MOVE FUNCTION NUMVAL(LINE-TEXT(5:20)) TO NEND
+               EXIT PARAGRAPH
+           END-IF
+           IF LINE-TEXT(1:1) NOT = "R"
+               EXIT PARAGRAPH
+           END-IF
+           ADD 1 TO NROWS
+           MOVE SPACES TO F-RES F-FIELD
+           UNSTRING LINE-TEXT DELIMITED BY X"09" INTO
+               F-KIND F-PREC F-FUNC F-CASE F-ARGS F-RES F-STATUS F-FIELD
+           END-UNSTRING
+           IF F-PREC NOT = PRECISION-WANTED
+               EXIT PARAGRAPH
+           END-IF
+           MOVE FUNCTION NUMVAL(F-FUNC) TO FN
+           MOVE FUNCTION NUMVAL(F-STATUS) TO WANT-STATUS
+           IF F-FIELD = "-"
+               MOVE SPACES TO F-FIELD
+           END-IF
+           PERFORM LOAD-ARGS
+           PERFORM LOAD-WANT
+           MOVE LOW-VALUES TO OUTA
+           MOVE LOW-VALUES TO RM-ERROR-DETAIL
+           PERFORM CALL-FUNCTION
+           ADD 1 TO NCASE
+           COMPUTE I = FN + 1
+           MOVE 1 TO SEEN(I)
+           MOVE 1 TO OK-FLAG
+           IF RM-ERROR-CODE NOT = WANT-STATUS
+               MOVE 0 TO OK-FLAG
+           END-IF
+           IF OK-FLAG = 1 AND WANT-STATUS = 0
+               IF OUTB(1:W * NRES) NOT = CMPB(1:W * NRES)
+                   MOVE 0 TO OK-FLAG
+               END-IF
+           END-IF
+           IF OK-FLAG = 1 AND WANT-STATUS NOT = 0
+               MOVE RM-ERROR-FIELD TO GOT-FIELD
+               INSPECT GOT-FIELD REPLACING ALL X"00" BY SPACE
+               IF GOT-FIELD NOT = F-FIELD
+                   MOVE 0 TO OK-FLAG
+               END-IF
+           END-IF
+           IF OK-FLAG = 0
+               ADD 1 TO NBAD
+               DISPLAY "mismatch: function " FN " status "
+                   RM-ERROR-CODE " wanted " WANT-STATUS " " F-CASE
+           END-IF.
+
+       LOAD-ARGS.
+           MOVE 0 TO NARGS
+           MOVE LOW-VALUES TO ARGA
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 32
+               IF F-ARGS((I - 1) * 17 + 1:1) NOT = SPACE
+                   MOVE F-ARGS((I - 1) * 17 + 1:16) TO HEX-TEXT
+                   PERFORM PARSE-HEX
+                   MOVE HEX-VALUE TO ARG(I)
+                   ADD 1 TO NARGS
+               END-IF
+           END-PERFORM.
+
+       LOAD-WANT.
+           MOVE 0 TO NRES
+           MOVE LOW-VALUES TO WANTA
+           MOVE LOW-VALUES TO CMPA
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 32
+               IF F-RES((I - 1) * 17 + 1:1) NOT = SPACE
+                   MOVE F-RES((I - 1) * 17 + 1:16) TO HEX-TEXT
+                   PERFORM PARSE-HEX
+                   MOVE HEX-VALUE TO WANT(I)
+                   MOVE WANT(I) TO CMP(I)
+                   ADD 1 TO NRES
+               END-IF
+           END-PERFORM.
+
+      *> Sixteen hex digits (most significant first) become eight bytes
+      *> in the byte order of this machine (little-endian).
+       PARSE-HEX.
+           PERFORM VARYING J FROM 1 BY 1 UNTIL J > 8
+               PERFORM HEX-DIGIT-HI
+               PERFORM HEX-DIGIT-LO
+               COMPUTE BYTE-V = HI-D * 16 + LO-D
+               MOVE FUNCTION CHAR(BYTE-V + 1) TO HEX-BYTES(9 - J:1)
+           END-PERFORM.
+
+       HEX-DIGIT-HI.
+           COMPUTE HI-D = FUNCTION ORD(HEX-TEXT(J * 2 - 1:1)) - 1
+           IF HI-D > 57
+               COMPUTE HI-D = HI-D - 87
+           ELSE
+               COMPUTE HI-D = HI-D - 48
+           END-IF.
+
+       HEX-DIGIT-LO.
+           COMPUTE LO-D = FUNCTION ORD(HEX-TEXT(J * 2:1)) - 1
+           IF LO-D > 57
+               COMPUTE LO-D = LO-D - 87
+           ELSE
+               COMPUTE LO-D = LO-D - 48
+           END-IF.
+
+       CALL-FUNCTION.
+           EVALUATE FN
+           WHEN 0
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO S2
+               CALL "rm_conjunction_closest_approach" USING
+                   BY REFERENCE S1 S2 OA RM-ERROR-DETAIL RETURNING RC
+               MOVE OA TO OUTB(1:W * 3)
+           WHEN 1
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO S2
+               CALL "rm_conjunction_encounter_frame" USING
+                   BY REFERENCE S1 S2 OFR RM-ERROR-DETAIL RETURNING RC
+               MOVE OFR TO OUTB(1:W * 9)
+           WHEN 2
+               MOVE ARGB(1:W * 6) TO S1
+               CALL "rm_conjunction_rtn_frame" USING
+                   BY REFERENCE S1 OFR RM-ERROR-DETAIL RETURNING RC
+               MOVE OFR TO OUTB(1:W * 9)
+           WHEN 3
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO C1
+               CALL "rm_conjunction_cov_rtn_to_inertial" USING
+                   BY REFERENCE S1 C1 OC RM-ERROR-DETAIL RETURNING RC
+               MOVE OC TO OUTB(1:W * 6)
+           WHEN 4
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO C1
+               CALL "rm_conjunction_cov_inertial_to_rtn" USING
+                   BY REFERENCE S1 C1 OC RM-ERROR-DETAIL RETURNING RC
+               MOVE OC TO OUTB(1:W * 6)
+           WHEN 5
+               PERFORM LOAD-PLANE-ARGS
+               CALL "rm_conjunction_encounter_plane" USING
+                   BY REFERENCE S1 S2 C1 C2 OE RM-ERROR-DETAIL
+                   RETURNING RC
+               MOVE OE TO OUTB(1:W * 5)
+           WHEN 6
+               CALL "rm_conjunction_principal_2d" USING
+                   BY VALUE ARG(1) ARG(2) ARG(3)
+                   BY REFERENCE OP RM-ERROR-DETAIL RETURNING RC
+               MOVE OP TO OUTB(1:W * 3)
+           WHEN 7
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_mahalanobis_2d" USING
+                   BY REFERENCE EN OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 8
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_small_radius" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 9
+               CALL "rm_conjunction_normal_interval" USING
+                   BY VALUE ARG(1) ARG(2)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 10
+               CALL "rm_conjunction_normal_centred" USING
+                   BY VALUE ARG(1) ARG(2)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 11
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_foster" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 12
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_chan" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 13
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_equal_area_square" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 14
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_max_small_radius" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
+               MOVE OM TO OUTB(1:W * 2)
+           WHEN 15
+               CALL "rm_conjunction_apsis_gap" USING
+                   BY VALUE ARG(1) ARG(2) ARG(3) ARG(4)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 16
+               CALL "rm_conjunction_encounter_duration" USING
+                   BY VALUE ARG(1) ARG(2) ARG(3)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 17
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_orientation_bounds" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OPR RM-ERROR-DETAIL RETURNING RC
+               MOVE OPR TO OUTB(1:W * 2)
+           WHEN 18
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_max_major_axis" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
+               MOVE OM TO OUTB(1:W * 2)
+           WHEN 19
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_max_orientation_scale" USING
+                   BY REFERENCE EN BY VALUE ARG(6)
+                   BY REFERENCE OM RM-ERROR-DETAIL RETURNING RC
+               MOVE OM TO OUTB(1:W * 2)
+           WHEN 20
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_small_radius_scaled" USING
+                   BY REFERENCE EN BY VALUE ARG(6) ARG(7)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 21
+               MOVE ARGB(1:W * 5) TO EN
+               CALL "rm_conjunction_pc_dilution_scales" USING
+                   BY REFERENCE EN BY VALUE ARG(6) ARG(7)
+                   BY REFERENCE OPR RM-ERROR-DETAIL RETURNING RC
+               MOVE OPR TO OUTB(1:W * 2)
+           WHEN 22
+               CALL "rm_conjunction_normal_upper_tail" USING
+                   BY VALUE ARG(1)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 23
+               CALL "rm_conjunction_normal_upper_quantile" USING
+                   BY VALUE ARG(1)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 24
+               CALL "rm_conjunction_normal_quantile" USING
+                   BY VALUE ARG(1)
+                   BY REFERENCE OUT(1) RM-ERROR-DETAIL RETURNING RC
+           WHEN 25
+               PERFORM LOAD-ELLIPSOID-ARGS
+               CALL "rm_conjunction_ellipsoid_entry_exit" USING
+                   BY REFERENCE DR DV AX OPR RM-ERROR-DETAIL
+                   RETURNING RC
+               MOVE OPR TO OUTB(1:W * 2)
+           WHEN 26
+               PERFORM LOAD-ELLIPSOID-ARGS
+               CALL "rm_conjunction_ellipsoid_duration" USING
+                   BY REFERENCE DR DV AX OUT(1) RM-ERROR-DETAIL
+                   RETURNING RC
+           WHEN 27
+               PERFORM LOAD-PLANE-ARGS
+               CALL "rm_conjunction_encounter_plane_rtn" USING
+                   BY REFERENCE S1 S2 C1 C2 OE RM-ERROR-DETAIL
+                   RETURNING RC
+               MOVE OE TO OUTB(1:W * 5)
+           WHEN 28
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO S2
+               CALL "rm_conjunction_relative_state_rtn" USING
+                   BY REFERENCE S1 S2 OS RM-ERROR-DETAIL RETURNING RC
+               MOVE OS TO OUTB(1:W * 6)
+           WHEN 29
+               MOVE ARGB(1:W * 6) TO S1
+               MOVE ARGB(W * 6 + 1:W * 6) TO S2
+               CALL "rm_conjunction_miss_vector_rtn" USING
+                   BY REFERENCE S1 S2 OV RM-ERROR-DETAIL RETURNING RC
+               MOVE OV TO OUTB(1:W * 3)
+           WHEN OTHER
+               DISPLAY "unknown function number " FN
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-EVALUATE.
+
+       LOAD-PLANE-ARGS.
+           MOVE ARGB(1:W * 6) TO S1
+           MOVE ARGB(W * 6 + 1:W * 6) TO S2
+           MOVE ARGB(W * 12 + 1:W * 6) TO C1
+           MOVE ARGB(W * 18 + 1:W * 6) TO C2.
+
+       LOAD-ELLIPSOID-ARGS.
+           MOVE ARGB(1:W * 3) TO DR
+           MOVE ARGB(W * 3 + 1:W * 3) TO DV
+           MOVE ARGB(W * 6 + 1:W * 3) TO AX.

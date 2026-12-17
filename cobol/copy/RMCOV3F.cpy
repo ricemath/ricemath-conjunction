@@ -1,0 +1,8 @@
+      *> RM-COV3-F32 of the C header, float version. Copy it with COPY RMCOV3F REPLACING LEADING ==RM-COV3-F32== BY ==NAME==.
+       01 RM-COV3-F32.
+          05 RM-COV3-F32-XX USAGE COMP-1.
+          05 RM-COV3-F32-XY USAGE COMP-1.
+          05 RM-COV3-F32-XZ USAGE COMP-1.
+          05 RM-COV3-F32-YY USAGE COMP-1.
+          05 RM-COV3-F32-YZ USAGE COMP-1.
+          05 RM-COV3-F32-ZZ USAGE COMP-1.
