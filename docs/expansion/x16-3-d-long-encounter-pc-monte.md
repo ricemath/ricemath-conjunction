@@ -51,3 +51,7 @@ Nothing is built in Rust for this part, so `ada/` and `perl/` get no 3-D, long-e
 ## Go (go/)
 
 Nothing is built in Rust for this part, so `go/` gets no 3-D, long-encounter or Monte Carlo Pc function.
+
+## MATLAB/Octave and Excel (matlab/, excel/, excel-xll/)
+
+Nothing is built in Rust for this part, so `matlab/`, `excel/` and `excel-xll/` get no 3-D, long-encounter or Monte Carlo Pc function.
