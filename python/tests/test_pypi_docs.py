@@ -74,7 +74,7 @@ def test_install_facts() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the wheel notes, when read, then the shared caller and the platform table agree."""
+    """Given the wheel notes, when read, then the caller and the platform table agree."""
     text = read(".github/workflows/wheels.yml")
     pin = (
         "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"

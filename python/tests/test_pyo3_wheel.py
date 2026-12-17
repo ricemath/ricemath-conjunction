@@ -137,7 +137,7 @@ def test_both_routes_have_the_same_public_names() -> None:
 
 
 def test_wheel_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when it is read, then the shared workflow builds and only publish publishes."""
+    """Given wheels.yml, when read, then the shared workflow builds and only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     shared = (
         "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"

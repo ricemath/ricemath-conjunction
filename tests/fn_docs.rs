@@ -22,16 +22,17 @@ fn run_checker(args: &[&str]) -> std::process::Output {
 #[test]
 fn missing_tool_names_the_program() {
     let reason = missing_tool("no-such-tool-for-fn-docs").expect("a missing program has a reason");
-    assert!(reason.starts_with("no-such-tool-for-fn-docs cannot start"), "{reason}");
+    assert!(
+        reason.starts_with("no-such-tool-for-fn-docs cannot start"),
+        "{reason}"
+    );
 }
 
 #[test]
 fn given_checker_when_self_test_then_missing_sections_are_rejected() {
     // This checks a lint tool of the repository, not the library.
     if let Some(reason) = missing_tool("python3") {
-        eprintln!(
-            "SKIP given_checker_when_self_test_then_missing_sections_are_rejected: {reason}"
-        );
+        eprintln!("SKIP given_checker_when_self_test_then_missing_sections_are_rejected: {reason}");
         return;
     }
     let result = run_checker(&["-I", "tools/lint/check_fn_docs.py", "--self-test"]);
