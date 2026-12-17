@@ -12,7 +12,7 @@ const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
-  'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -382,7 +382,7 @@ const providers = {
   'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
   mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
   mkoctfile: 'octave-dev', nm: 'binutils', node: 'actions/setup-node', octave: 'octave',
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', R: 'r-base', Rscript: 'r-base',
   ruff: 'ruff==0.17.6',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
   wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',

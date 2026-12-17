@@ -6,7 +6,7 @@ set -euo pipefail
 # The repository toolchain file selects the compiler and its installed targets.
 unset RUSTUP_TOOLCHAIN
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -70,7 +70,7 @@ select_same_compiler_with_targets() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 TARGETS=(thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu)
@@ -81,6 +81,7 @@ done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
@@ -586,6 +587,16 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "R: install the package (r/) and run testthat"
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+rm -rf target/r-lib
+mkdir -p target/r-lib
+RICEMATH_CONJUNCTION_LIBDIR="$PWD/target/release" RICEMATH_CONJUNCTION_INCLUDE="$PWD/capi/include" \
+  R CMD INSTALL --no-docs --library="$PWD/target/r-lib" r
+RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" R_LIBS="$PWD/target/r-lib" \
+  Rscript -e 'library(testthat); library(ricemathconjunction); res <- test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+R_LIBS="$PWD/target/r-lib" Rscript r/examples/example.R
 
 step "Perl: standalone CPAN tarball outside the checkout"
 python3 - <<'PY_PERL_DIST'
