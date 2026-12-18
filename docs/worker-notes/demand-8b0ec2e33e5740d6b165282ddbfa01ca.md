@@ -1,2 +1,3 @@
 Start: investigate gate failure in go/cgo test (float32 bits 786/806) after refactory edits.
 Reverted centre->center rename (fixtures expect centre). Running gate.
+- 2026-12-18T06:21:12Z launcher: no commit for 60 s; 96 s elapsed. Files changed so far: docs/worker-notes/demand-8b0ec2e33e5740d6b165282ddbfa01ca.md, go/normal.go, go/normal_test.go.
