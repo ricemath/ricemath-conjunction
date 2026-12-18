@@ -194,8 +194,13 @@ static unsigned export_coverage(void) {
     }
     errors += (unsigned)(ferror(header) != 0); (void)fclose(header); return errors;
 }
+static void strip_eol(char *line) {
+    for (char *p = line; *p != '\0'; ++p) {
+        if (*p == '\r' || *p == '\n') { *p = '\0'; break; }
+    }
+}
 static XllSize split_record(char *line, char **fields) {
-    line[strcspn(line,"\r\n")] = '\0'; fields[0] = line; XllSize columns = 1;
+    strip_eol(line); fields[0] = line; XllSize columns = 1;
     for (char *p = line; *p != '\0'; ++p) { if (*p == '\t' && columns < 8) { *p = '\0'; fields[columns++] = p + 1; } }
     return columns;
 }
@@ -257,7 +262,7 @@ static int docs_example(XllModule dll, char lines[4][160]) {
 }
 static int docs_line(FILE *file, char *line, XllSize capacity, unsigned *number) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    ++*number; line[strcspn(line, "\r\n")] = '\0'; return 1;
+    ++*number; strip_eol(line); return 1;
 }
 static int docs_equal(FILE *file, const char *expected, unsigned *number) {
     char line[1024] = {0};
