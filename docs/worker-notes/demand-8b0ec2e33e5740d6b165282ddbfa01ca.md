@@ -5,3 +5,4 @@ Reverted centre->center rename (fixtures expect centre). Running gate.
 - 2026-12-18T06:23:17Z launcher: no commit for 61 s; 222 s elapsed. Files changed so far: docs/worker-notes/demand-8b0ec2e33e5740d6b165282ddbfa01ca.md, go/normal.go, go/normal_test.go.
 - 2026-12-18T06:24:20Z launcher: no commit for 61 s; 285 s elapsed. Files changed so far: docs/worker-notes/demand-8b0ec2e33e5740d6b165282ddbfa01ca.md, go/normal.go, go/normal_test.go.
 - 2026-12-18T06:25:22Z launcher: no commit for 60 s; 347 s elapsed. Files changed so far: docs/worker-notes/demand-8b0ec2e33e5740d6b165282ddbfa01ca.md, go/normal.go, go/normal_test.go.
+- 2026-12-18T06:26:24Z launcher: no commit for 60 s; 408 s elapsed. Files changed so far: docs/worker-notes/demand-8b0ec2e33e5740d6b165282ddbfa01ca.md, go/normal.go, go/normal_test.go.
