@@ -56,7 +56,7 @@ func NormalInterval[T Float](lo, hi T) (T, error) {
 
 // NormalCentred returns Phi(center+half)-Phi(center-half), a dimensionless standard normal mass that preserves short widths. InvalidInputError checks finite center, then finite nonnegative half; NoValueError reports nonfinite output.
 func NormalCentred[T Float](center, half T) (T, error) {
-	if err := checkFinite("center", center); err != nil {
+	if err := checkFinite("centre", center); err != nil {
 		return 0, err
 	}
 	if err := checkNonNegative("half", half); err != nil {
