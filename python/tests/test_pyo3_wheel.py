@@ -29,15 +29,6 @@ ERRORS = (
     "PanicError",
     "UnknownError",
 )
-# Each (os, arch) pair of the wheel workflow before the maturin change.
-PLATFORMS = (
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
-)
-
 # Prints the route, the public names with their signatures, and the module of each error class.
 PROBE = """
 import inspect, json, sys
@@ -146,11 +137,13 @@ def test_both_routes_have_the_same_public_names() -> None:
 
 
 def test_wheel_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when it is read, then only publish publishes, on a py-v tag."""
+    """Given wheels.yml, when read, then the shared workflow builds and only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
-    for os_name, arch in PLATFORMS:
-        assert re.search(rf"\{{ os: {re.escape(os_name)}, archs?: {arch} ", text), (os_name, arch)
+    shared = (
+        "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
+        "6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
+    )
+    assert shared in text
     build_part, _, publish_part = text.partition("\n  publish:\n")
     assert publish_part, "wheels.yml has a publish job"
     assert "pypa/gh-action-pypi-publish@" not in build_part

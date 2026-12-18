@@ -1,0 +1,23 @@
+# Calls the shared test workflow on a version tag and on a start by hand.
+name: release-ci
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-ci-${{ github.ref }}
+
+jobs:
+  platforms:
+    permissions:
+      contents: read
+    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # platform-tests
+    with:
+      crate-name: ricemath-conjunction
+      c-library-package: ricemath-conjunction-capi
+      wasm-package: ricemath-conjunction-wasm

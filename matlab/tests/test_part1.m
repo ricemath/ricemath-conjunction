@@ -2,9 +2,10 @@ function test_part1()
     % TEST_PART1 Check gateway dispatch, native bits, shapes, and failures.
     % Copyright (c) 2026 Kevin J. Rice
     names = ricemath_conjunction_mex('functions');
-    [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
-    assert(status == 0);
-    assert(isequal(sort(names(:)), sort(strsplit(strtrim(listed))')));
+    [ready, listed] = generator_names();
+    if ready
+        assert(isequal(sort(names(:)), sort(strsplit(listed)')));
+    end
     for index = 1:numel(names)
         assert(~isempty(which(['ricemath.conjunction.' names{index}])));
     end
@@ -44,6 +45,21 @@ function test_part1()
             assert(isequal(typecast(actual(:), 'uint8'), typecast(expected(:), 'uint8')));
         end
     end
+end
+
+function [ready, listed] = generator_names()
+    % GENERATOR_NAMES Return the API names. Skip with a reason when Python is missing.
+    [status, ~] = system('python3 --version');
+    if status ~= 0
+        disp('SKIP generator list: python3 is missing');
+        ready = false;
+        listed = '';
+        return
+    end
+    [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
+    assert(status == 0);
+    ready = true;
+    listed = strtrim(listed);
 end
 
 function values = from_bits(text)

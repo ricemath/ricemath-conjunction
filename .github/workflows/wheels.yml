@@ -1,6 +1,6 @@
-# Builds the pyrmathconjunction abi3 wheels with maturin: the pyo3 module pyrmathconjunction._native_pyo3 and
-# the ctypes layer. It builds the wheels and publishes them on a py-v* tag (job publish, PyPI trusted
-# publishing: no token and no secret). See docs/python-release.md.
+# Calls the shared wheel workflow, which builds and tests the wheels.
+# The publish job stays in this file. PyPI checks its name, its environment and its permissions.
+# A py-v* tag publishes. A start by hand does not publish.
 name: wheels
 on:
   push:
@@ -10,47 +10,16 @@ permissions:
   contents: read
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-24.04, archs: x86_64 }
-          - { os: ubuntu-24.04-arm, archs: aarch64 }
-          - { os: macos-15-intel, archs: x86_64 }
-          - { os: macos-15, archs: arm64 }
-          - { os: windows-2022, archs: AMD64 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: Install the Rust toolchain
-        run: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
-      - name: Build the abi3 wheel
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
-        with:
-          working-directory: python
-          command: build
-          args: --release --locked --out ../wheelhouse
-          manylinux: auto
-          rust-toolchain: 1.100.1
-      - name: Test the wheel (the replay of every native fixture record)
-        shell: bash
-        run: |
-          python -m venv wheel-venv
-          if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
-          "$PY" -m pip install pytest
-          "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
-          cargo run --locked --quiet -p ricemath-conjunction-wasm --example fixture_results > fixture_results.tsv
-          mkdir wheel-run
-          cd wheel-run
-          RICEMATH_CONJUNCTION_RESULTS=../fixture_results.tsv "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
-          path: wheelhouse/*.whl
+    permissions:
+      contents: read
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # platform-wheels
+    with:
+      python-package: pyrmathconjunction
+      c-library-package: ricemath-conjunction-capi
+      replay-package: ricemath-conjunction-wasm
+      replay-results-variable: RICEMATH_CONJUNCTION_RESULTS
+      replay-example: fixture_results
+      library-stem: ricemath_conjunction_capi
   publish:
     name: publish to PyPI
     needs: wheels

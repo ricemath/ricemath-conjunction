@@ -19,6 +19,11 @@ function test_pkg(work)
         return
     end
     % A child interpreter isolates pkg registries without restoring home files.
+    [py_status, ~] = system('python3 --version');
+    if py_status ~= 0
+        disp('SKIP test_pkg: python3 is missing');
+        return
+    end
     addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
             fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
