@@ -25,7 +25,11 @@ func runDocProgram(t *testing.T, source string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() {
+		if rmErr := os.RemoveAll(dir); rmErr != nil {
+			t.Errorf("remove temp dir %s: %v", dir, rmErr)
+		}
+	}()
 	if err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
