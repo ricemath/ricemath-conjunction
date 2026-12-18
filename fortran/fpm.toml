@@ -1,0 +1,17 @@
+name = "ricemath-conjunction"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding of the ricemath conjunction C library (iso_c_binding)"
+homepage = "https://github.com/ricemath/ricemath-conjunction/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_conjunction_capi"]
+
+[library]
+source-dir = "src"

@@ -588,6 +588,47 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" RICEMATH_CONJUNCTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Fortran: fpm build and test (fortran/) over the C library"
+fortran_fc=gfortran
+if ! command -v gfortran >/dev/null 2>&1 && command -v x86_64-conda-linux-gnu-gfortran >/dev/null 2>&1; then
+  fortran_fc=x86_64-conda-linux-gnu-gfortran
+fi
+if [ "$fortran_fc" = gfortran ]; then
+  require_tool gfortran
+else
+  require_tool "$fortran_fc"
+fi
+require_tool fpm
+export FPM_FC="$fortran_fc" FPM_CC="${CC:-gcc}"
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/perl target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+fortran_root="$PWD"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$fortran_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  RICEMATH_CONJUNCTION_RESULTS="$fortran_root/target/perl/fixture_results.tsv" \
+    fpm test --builddir "$fortran_root/target/fortran" --link-flag "-L$fortran_root/target/release"
+)
+
+step "COBOL: cobc build and test (cobol/) over the C library"
+require_tool cobc
+cobc_major=$(cobc --version | sed -n '1s/^[^0-9]*\([0-9][0-9]*\)\..*/\1/p')
+[ -n "$cobc_major" ] && [ "$cobc_major" -ge 3 ] || fail "required tool cobc must be GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-conjunction-capi
+mkdir -p target/perl target/cobol
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
+cobol_root="$PWD"
+(
+  export LD_LIBRARY_PATH="$cobol_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob; do
+    name=$(basename "$src" .cob)
+    cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$name" "$src" \
+      -L "$cobol_root/target/release" -lricemath_conjunction_capi
+    RICEMATH_CONJUNCTION_RESULTS="$cobol_root/target/perl/fixture_results.tsv" "target/cobol/$name"
+  done
+)
+
 step "R: install the package (r/) and run testthat"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 rm -rf target/r-lib

@@ -14,3 +14,13 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Build output of the Ada crate and its tests; never committed.
+/ada/obj/
+/ada/tests/obj/
+/ada/lib/
+*.o
+*.ali
+*.bexch
+*.log
+/scratch/
+/tmp/

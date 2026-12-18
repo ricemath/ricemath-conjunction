@@ -1,0 +1,4 @@
+      *> RM-STATE of the C header. Copy it with COPY RMSTATE REPLACING LEADING ==RM-STATE== BY ==NAME==.
+       01 RM-STATE.
+          05 RM-STATE-R USAGE COMP-2 OCCURS 3.
+          05 RM-STATE-V USAGE COMP-2 OCCURS 3.
