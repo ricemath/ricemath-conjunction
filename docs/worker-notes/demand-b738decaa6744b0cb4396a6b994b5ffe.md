@@ -10,3 +10,4 @@ Clippy and lint standard v1 passed with zero baseline exceptions; C, JavaScript,
 Gate SIMD tests passed on x86_64 AVX2 and ARM64 NEON under QEMU (three tests each); the validation report matches the committed report. No unrelated implementation changes were made.
 First gate stopped at Go staticcheck because its default cache is read-only; Rust std/no_std tests, SIMD, docs, microcontroller builds, C smoke (420 checks), and C examples passed. Rerunning with XDG_CACHE_HOME inside target/ to resolve the environment failure without editing gate logic.
 Second gate run uses a writable cache; awaiting its outcome while retaining the enumerated release-only changes.
+The writable-cache gate rerun has again passed Rust and C checks and is processing Go static analysis; no additional source changes are needed for the cache workaround.
