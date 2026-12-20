@@ -12,3 +12,5 @@ First gate stopped at Go staticcheck because its default cache is read-only; Rus
 Second gate run uses a writable cache; awaiting its outcome while retaining the enumerated release-only changes.
 The writable-cache gate rerun has again passed Rust and C checks and is processing Go static analysis; no additional source changes are needed for the cache workaround.
 Go static analysis reports zero issues and Go race tests/benchmarks pass; cross-builds are running. Recorded the owner scope question about the two protected Ada version declarations in the requested NEEDS_OWNER.json format.
+Waiting for the gate to finish Go cross-builds and reach the known Ada version-consistency check; protected Ada files remain unchanged.
+Final: writable-cache gate passed Go lint, race tests, cross-builds, standalone module tests, and Ada build, then exited 1: gate: ERROR: ada/alire.toml version differs from Cargo.toml. GATE GREEN was not reached. All requested release edits are present; completion requires owner-authorized Ada version alignment and a green gate. No protected Ada files were changed.
