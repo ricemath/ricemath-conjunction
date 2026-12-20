@@ -69,8 +69,8 @@ is( \@order, \@required, 'all 13 required =head1 sections exist in order' );
 like( $text, qr{https://justanyone\.com}xms, 'copyright section links justanyone.com' );
 like(
     $text,
-    qr/^This [ ] document [ ] describes [ ] version [ ] v0\.1\.1/xms,
-    'VERSION states v0.1.1'
+    qr/^This [ ] document [ ] describes [ ] version [ ] v0\.1\.2/xms,
+    'VERSION states v0.1.2'
 );
 
 # Given EXPORT_OK, When reading the POD, Then each function has a non-empty =head2 entry.

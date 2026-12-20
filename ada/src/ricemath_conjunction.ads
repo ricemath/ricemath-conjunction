@@ -4,7 +4,7 @@ package Ricemath_Conjunction
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    Max_Text : constant := 96;
 
