@@ -1285,6 +1285,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 Newest first. The full list is in the [changelog](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
 
+- **0.1.2 (2026-12-14):** New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1 (2026-12-12):** the first release on PyPI. It has 30 functions in `f64` and `f32`, the result classes, the error classes and type hints. The Python guide has a checked example.
 
 ## Help

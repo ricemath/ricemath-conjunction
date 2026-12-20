@@ -531,7 +531,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathconjunction wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
   case "$(basename "$WHEEL")" in
-    pyrmathconjunction-0.1.1-cp311-abi3-*.whl) ;;
+    pyrmathconjunction-0.1.2-cp311-abi3-*.whl) ;;
     *) fail "the wheel is not an abi3 (cp311) wheel: $WHEEL" ;;
   esac
   # Inspect the directory directly: an early-closing grep can break the writer under pipefail.
@@ -656,9 +656,9 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as staging, \
     shutil.copytree(root / "perl", source)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=source, check=True)
-    archive = source / "Math-RiceMath-Conjunction-v0.1.1.tar.gz"
+    archive = source / "Math-RiceMath-Conjunction-v0.1.2.tar.gz"
     shutil.unpack_archive(archive, outside)
-    unpacked = Path(outside) / "Math-RiceMath-Conjunction-v0.1.1"
+    unpacked = Path(outside) / "Math-RiceMath-Conjunction-v0.1.2"
     env = {key: value for key, value in os.environ.items()
            if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
     env["RICEMATH_CONJUNCTION_LIB"] = str(native)

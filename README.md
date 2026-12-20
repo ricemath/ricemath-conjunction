@@ -48,7 +48,7 @@ ricemath-conjunction = "0.1"
 use ricemath_conjunction::{Encounter, Error, pc_foster};
 ```
 
-Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
+Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 
 ## Quick start
 
@@ -1035,6 +1035,14 @@ They do not compare the results with another conjunction tool.
 ## Release notes
 
 The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md) has the full list.
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `apsis_gap_batch`, `encounter_duration_batch` and `batch_kernel`. A batch function computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- If a slice has the wrong length, a batch function gives `BatchError` and writes no output.
+- New feature `simd`, off by default. With it, the batch functions use AVX2 code on x86_64 or NEON code on ARM64. The results stay the same. Without it, the crate has no unsafe code.
+- No change to the other functions or their results.
 
 ### 0.1.1 (2026-12-08)
 

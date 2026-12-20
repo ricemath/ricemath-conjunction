@@ -11,10 +11,10 @@
 go get ricemath.com/conjunction@latest
 ```
 
-To use a fixed version, use `@v0.1.1`:
+To use a fixed version, use `@v0.1.2`:
 
 ```sh
-go get ricemath.com/conjunction@v0.1.1
+go get ricemath.com/conjunction@v0.1.2
 ```
 
 Import it with:

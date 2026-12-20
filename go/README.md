@@ -1194,7 +1194,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 Newest first. Only what a Go user can see.
 
-- **Go, not released.** Go has no release today. The first Go release will have the version of the Rust crate, 0.1.1, and the git tag `go/v0.1.1`. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
+- **Go, not released.** Go has no release today. The first Go release will have the version of the Rust crate, 0.1.2, and the git tag `go/v0.1.2`. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the crate on crates.io. The Go package follows its functions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).

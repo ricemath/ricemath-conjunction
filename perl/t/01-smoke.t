@@ -11,7 +11,7 @@ use version                     ();
 
 # Given the release, When checking its version, Then CPAN accepts the strict v-string.
 ok( version::is_strict($Math::RiceMath::Conjunction::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::Conjunction::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::Conjunction::VERSION, 'v0.1.2', 'release version' );
 
 # Given each platform, When selecting filenames, Then its native suffix is used.
 for my $case (
