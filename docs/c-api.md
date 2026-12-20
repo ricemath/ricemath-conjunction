@@ -22,7 +22,7 @@ cargo build --release -p ricemath-conjunction-capi
 ```
 
 - It makes `target/release/libricemath_conjunction_capi.a` (static) and `target/release/libricemath_conjunction_capi.so` (shared).
-- The header is [`capi/include/ricemath_conjunction.h`](https://github.com/ricemath/ricemath-conjunction/blob/main/capi/include/ricemath_conjunction.h). The code needs a C99 compiler. Linux is the checked platform. The version is the text from `rm_conjunction_version()` (today 0.1.1).
+- The header is [`capi/include/ricemath_conjunction.h`](https://github.com/ricemath/ricemath-conjunction/blob/main/capi/include/ricemath_conjunction.h). The code needs a C99 compiler. Linux is the checked platform. The version is the text from `rm_conjunction_version()` (today 0.1.2).
 - A firmware build for a microcontroller (`no_std`, static library only) is in the technical notes.
 
 Link a program statically on Linux:

@@ -1075,7 +1075,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 Newest first. Only what a Perl user can see.
 
 - **Unreleased:** the C library `capi/` has functions in `f64` and `f32`. It returns status codes and an error detail that the caller owns. The Perl module calls it. Build it from a checkout.
-- **Perl, not released.** The module is not on CPAN. It is at version 0.1.1 in this repository.
+- **Perl, not released.** The module is not on CPAN. It is at version 0.1.2 in this repository.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
 

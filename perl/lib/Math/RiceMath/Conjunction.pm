@@ -6,7 +6,7 @@ use Symbol         qw(qualify_to_ref);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Conjunction::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 5;
@@ -148,7 +148,7 @@ Math::RiceMath::Conjunction - Close-pass geometry and collision probability for 
 
 =head1 VERSION
 
-This document describes version v0.1.1 of Math::RiceMath::Conjunction.
+This document describes version v0.1.2 of Math::RiceMath::Conjunction.
 
 =head1 SYNOPSIS
 

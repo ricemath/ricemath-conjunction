@@ -6,6 +6,14 @@ Release notes for users of `ricemath-conjunction`.
 
 - The C library `capi/` (static and shared) has 17 functions in f64 and f32. It returns status codes and a caller-owned error detail. The header is `capi/include/ricemath_conjunction.h`. Build it from a checkout.
 
+## Rust and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new module `batch` with `apsis_gap_batch`, `encounter_duration_batch` and `batch_kernel`. A batch function computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch function gives `BatchError` and writes no output.
+- Rust: new feature `simd`, off by default. With it, the batch functions use AVX2 code on x86_64 or NEON code on ARM64. The results stay the same. Without it, the crate has no unsafe code.
+- No change to the other functions or their results. The Python package has no batch functions.
+
 ## Python 0.1.1 (2026-12-12)
 
 - PyPI package `pyrmathconjunction`.

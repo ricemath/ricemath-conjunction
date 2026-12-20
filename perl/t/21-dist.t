@@ -61,9 +61,9 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $executable, 'distcheck' ], [ $execu
 }
 
 # Given generated metadata, When parsed strictly, Then CPAN metadata v2 is valid.
-my $archive = 'Math-RiceMath-Conjunction-v0.1.1.tar.gz';
+my $archive = 'Math-RiceMath-Conjunction-v0.1.2.tar.gz';
 my $tar     = Archive::Tar->new( $archive, 1 );
-my $json    = $tar->get_content('Math-RiceMath-Conjunction-v0.1.1/META.json');
+my $json    = $tar->get_content('Math-RiceMath-Conjunction-v0.1.2/META.json');
 my $data    = CPAN::Meta->load_json_string( $json, { lazy_validation => 0 } )->as_struct;
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
@@ -79,7 +79,7 @@ is( $data->{resources}{repository},
 );
 is( $data->{resources}{bugtracker}, { web => "$base/issues" }, 'CPAN bugtracker' );
 my @archives = glob 'Math-RiceMath-Conjunction-*.tar.gz';
-is( \@archives, ['Math-RiceMath-Conjunction-v0.1.1.tar.gz'], 'release tarball name' );
+is( \@archives, ['Math-RiceMath-Conjunction-v0.1.2.tar.gz'], 'release tarball name' );
 chdir $original or croak "Cannot restore working directory: $!";
 done_testing;
 1;

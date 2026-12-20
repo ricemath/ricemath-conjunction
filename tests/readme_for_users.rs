@@ -91,7 +91,10 @@ fn release_notes_have_dates_newest_first() {
     let older = section
         .find("### 0.1.0 (2026-12-07)")
         .expect("no 0.1.0 note");
-    assert!(newest < newer && newer < older, "release notes are not newest first");
+    assert!(
+        newest < newer && newer < older,
+        "release notes are not newest first"
+    );
     assert!(section.contains("/blob/main/CHANGELOG.md"));
 }
 

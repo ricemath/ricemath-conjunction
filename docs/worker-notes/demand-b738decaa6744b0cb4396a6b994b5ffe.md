@@ -2,3 +2,4 @@ Release metadata still shows 0.1.1 and the root publish guard remains, so this t
 Apply only the enumerated release metadata and documentation edits, preserving historical versions.
 First prove the new README release assertion fails, then apply the release updates and run focused checks.
 Run the repository gate offline; retain all unrelated branch content and report its actual result.
+README release-order test failed for the missing 0.1.2 note; applied enumerated release edits and strengthened the existing order assertion to use the new release.

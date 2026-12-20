@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathconjunction"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find how close two spacecraft pass and how likely they are to collide."
 keywords = ["conjunction", "collision probability", "satellite", "space situational awareness", "orbit", "covariance", "astrodynamics"]
 readme = "README.md"
