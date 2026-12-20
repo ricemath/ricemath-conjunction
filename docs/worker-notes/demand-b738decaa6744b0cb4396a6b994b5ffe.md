@@ -3,3 +3,5 @@ Apply only the enumerated release metadata and documentation edits, preserving h
 First prove the new README release assertion fails, then apply the release updates and run focused checks.
 Run the repository gate offline; retain all unrelated branch content and report its actual result.
 README release-order test failed for the missing 0.1.2 note; applied enumerated release edits and strengthened the existing order assertion to use the new release.
+Focused README tests pass (7/7), and Python/root version consistency plus its self-test pass; full gate and Rust workspace tests are running.
+The existing gate also requires Ada metadata to match Rust, but both Ada version declarations are 0.1.1 and outside the enumerated task scope; checking the gate before resolving this scope conflict.
