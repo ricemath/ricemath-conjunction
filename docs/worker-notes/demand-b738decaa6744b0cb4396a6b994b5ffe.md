@@ -6,3 +6,4 @@ README release-order test failed for the missing 0.1.2 note; applied enumerated 
 Focused README tests pass (7/7), and Python/root version consistency plus its self-test pass; full gate and Rust workspace tests are running.
 The existing gate also requires Ada metadata to match Rust, but both Ada version declarations are 0.1.1 and outside the enumerated task scope; checking the gate before resolving this scope conflict.
 Rust workspace tests and doctests pass; metadata assertions confirm 0.1.2, removal of only the root publish guard, and preservation of other guards. Gate prerequisites (123 tests), fixture integrity, specs, function docs, pages, and formatting have passed so far.
+Clippy and lint standard v1 passed with zero baseline exceptions; C, JavaScript, Python, and shell lint steps passed. Gate is continuing through the runtime and cross-build checks.
