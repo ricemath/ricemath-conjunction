@@ -82,13 +82,16 @@ fn release_notes_have_dates_newest_first() {
     let notes = heading("## Release notes").expect("missing ## Release notes");
     let help = heading("## Help").expect("missing ## Help");
     let section = &README[notes..help];
+    let newest = section
+        .find("### 0.1.2 (2026-12-14)")
+        .expect("no 0.1.2 note");
     let newer = section
         .find("### 0.1.1 (2026-12-08)")
         .expect("no 0.1.1 note");
     let older = section
         .find("### 0.1.0 (2026-12-07)")
         .expect("no 0.1.0 note");
-    assert!(newer < older, "release notes are not newest first");
+    assert!(newest < newer && newer < older, "release notes are not newest first");
     assert!(section.contains("/blob/main/CHANGELOG.md"));
 }
 
