@@ -7,3 +7,4 @@ The regenerated reference body retains SHA-256 548c802fef745ff9456b0b5d8c37cbe23
 The first full gate passed Rust/no_std/docs, C and Java checks, then staticcheck failed because its default cache is read-only in this sandbox. Re-running the unchanged gate with XDG_CACHE_HOME in writable /tmp.
 The second gate run has repeated Rust, C and Java validation successfully and reached Go static analysis with the writable cache; no new source changes are needed.
 With XDG_CACHE_HOME set, Go lint/tests/cross-builds, Ada proof and wasm fixture replay passed. The gate next stopped at npm pack using read-only ~/.npm; rerunning with npm_config_cache in /tmp and npm offline as well.
+The third gate run uses writable caches for Go and npm without changing repository configuration. It has again passed fixtures, specs, docs, lint, Rust tests and no_std builds; waiting for the remaining language checks.
