@@ -37,7 +37,7 @@ fn release_and_wheel_jobs_use_local_templates() {
     }
 }
 
-/// Given the wheel workflow, when publishing, then only its existing PyPI job receives OIDC permission.
+/// Given the wheel workflow, when publishing, then only its existing publishing job receives OIDC permission.
 #[test]
 fn wheel_publish_keeps_its_identity_and_permissions() {
     let wheels = read(".github/workflows/wheels.yml");
