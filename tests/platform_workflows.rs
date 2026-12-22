@@ -35,6 +35,12 @@ fn release_and_wheel_jobs_use_local_templates() {
     ] {
         assert!(wheels.contains(image), "{image}");
     }
+}
+
+/// Given the wheel workflow, when publishing, then only its existing PyPI job receives OIDC permission.
+#[test]
+fn wheel_publish_keeps_its_identity_and_permissions() {
+    let wheels = read(".github/workflows/wheels.yml");
     let mut parts = wheels.split("\n  publish:\n");
     let build = parts.next().expect("build jobs");
     let publish = parts.next().expect("publish job");
