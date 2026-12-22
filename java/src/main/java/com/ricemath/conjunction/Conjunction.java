@@ -906,6 +906,54 @@ public final class Conjunction {
             return out.get(JAVA_FLOAT, 0);
         }
     }
+    private static final MethodHandle PC_MONTE_CARLO = bind("pc_monte_carlo", ADDRESS, ADDRESS, JAVA_DOUBLE, ADDRESS, JAVA_LONG, JAVA_DOUBLE, ADDRESS, ADDRESS);
+
+    /** Monte Carlo collision probability from caller supplied standard normal draws.
+     * @param relative the mean relative state at a common epoch
+     * @param covariance 36 values, row major, ordered rx ry rz vx vy vz
+     * @param r the positive combined radius in L
+     * @param normals six independent standard normals for each draw
+     * @param alpha the two sided failure probability, strictly between zero and one
+     * @return the MonteCarlo result, copied into Java memory
+     * @throws IllegalArgumentException if covariance does not hold 36 values
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static MonteCarlo pcMonteCarlo(State relative, double[] covariance, double r, double[] normals, double alpha) {
+        if (covariance != null && covariance.length != 36) throw new IllegalArgumentException("covariance needs 36 values");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(40, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(PC_MONTE_CARLO, (relative == null ? MemorySegment.NULL : relative.pack(arena)),
+                    (covariance == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_DOUBLE, covariance)), r,
+                    (normals == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_DOUBLE, normals)),
+                    (normals == null ? 0L : (long) normals.length), alpha, out, detail), detail);
+            return MonteCarlo.read(out);
+        }
+    }
+    private static final MethodHandle PC_MONTE_CARLO_F32 = bind("pc_monte_carlo_f32", ADDRESS, ADDRESS, JAVA_FLOAT, ADDRESS, JAVA_LONG, JAVA_FLOAT, ADDRESS, ADDRESS);
+
+    /** Single precision Monte Carlo collision probability from caller supplied standard normal draws.
+     * @param relative the mean relative state at a common epoch
+     * @param covariance 36 values, row major, ordered rx ry rz vx vy vz
+     * @param r the positive combined radius in L
+     * @param normals six independent standard normals for each draw
+     * @param alpha the two sided failure probability, strictly between zero and one
+     * @return the MonteCarloF32 result, copied into Java memory
+     * @throws IllegalArgumentException if covariance does not hold 36 values
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static MonteCarloF32 pcMonteCarlo(StateF32 relative, float[] covariance, float r, float[] normals, float alpha) {
+        if (covariance != null && covariance.length != 36) throw new IllegalArgumentException("covariance needs 36 values");
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(28, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(PC_MONTE_CARLO_F32, (relative == null ? MemorySegment.NULL : relative.pack(arena)),
+                    (covariance == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_FLOAT, covariance)), r,
+                    (normals == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_FLOAT, normals)),
+                    (normals == null ? 0L : (long) normals.length), alpha, out, detail), detail);
+            return MonteCarloF32.read(out);
+        }
+    }
     private static final MethodHandle ENCOUNTER_PLANE_RTN = bind("encounter_plane_rtn", ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
 
     /** encounter plane rtn.

@@ -54,6 +54,13 @@ Properties include known counts, repeatability, strict boundary exclusion, corre
 state errors, deterministic velocity, stationary samples, invalid inputs and containment
 of the existing Foster disk probability for a short encounter.
 
+## Language bindings
+
+The C library and Java expose both precisions. The Excel XLL exposes double precision,
+with numeric ranges for the relative state, covariance and caller draws. Their tests
+read `tests/data/monte_carlo.tsv` in place and check invalid inputs. Other language
+bindings remain pending.
+
 ## Left out
 
 - Curved or propagated long-encounter paths: the authorized model is straight relative motion.
@@ -61,5 +68,5 @@ of the existing Foster disk probability for a short encounter.
 - Built-in random-number generation: draws belong to the caller, preserving the dependency rule.
 - Tighter binomial intervals and adaptive stopping: the implemented bound is derived without
   source constants and requires no iterative special function or state between calls.
-- C, wasm, Python, Go, Java, Ada, Perl, MATLAB/Octave, Excel and other language bindings:
-  this task authorizes the Rust API only; later language tasks can use the signatures above.
+- wasm, Python, Go, Ada, Perl, MATLAB/Octave, the Office.js add-in and other language
+  bindings remain work for the language expansion.

@@ -360,6 +360,7 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 step "C library: header is generated"
+python3 -I tools/gen_capi.py --self-test
 python3 -I tools/gen_capi.py --check
 
 step "C library: release build"

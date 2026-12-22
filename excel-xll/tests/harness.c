@@ -5,7 +5,9 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
-static unsigned registered[30], failures, freed;
+#include <float.h>
+#include <math.h>
+static unsigned registered[31], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -36,6 +38,7 @@ static const char *const procedures[] = {
 #define TEST_TYPE_PLANE "QQQQQ$"
 #define TEST_TYPE_ENTRY "QQQQ$"
 #define TEST_TYPE_DURATION "QQQQ$"
+#define TEST_TYPE_MONTE "QQQBQB$"
 static const char *const types[] = {
 #define UDF(name, id, shape, args, help) TEST_TYPE_##shape,
 #include "udf_list.h"
@@ -97,7 +100,8 @@ static XLOPER12 operand(const double *values, XllSize count, XLOPER12 *cells) {
 }
 /* The native C call independently verifies the ABI packing as well as fixture bits. */
 #define ADAPT(name, signature, outtype, n, setup, xargs, ...) \
-static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native, int32_t *status) { \
+static XLOPER12 *invoke_##name(XllProc address, const double *a, XllSize argc, double *native, int32_t *status) { \
+    (void)argc; \
     typedef XLOPER12 *(*Call) signature; Call call = NULL; \
     _Static_assert(sizeof call == sizeof address, "function pointer size"); memcpy((void *)&call,(const void *)&address,sizeof call); \
     outtype out = {0}; setup \
@@ -134,10 +138,24 @@ static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native,
     ARG(vec3,dr,0,3) ARG(vec3,dv,3,3) ARG(vec3,axes,6,3),(&dr_xl,&dv_xl,&axes_xl),&dr,&dv,&axes)
 #define TEST_ENTRY(name) ELL(name,rm_conjunction_pair,2)
 #define TEST_DURATION(name) ELL(name,double,1)
+typedef XLOPER12 *(*MonteCall)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *,double);
+static XLOPER12 *invoke_pc_monte_carlo(XllProc address, const double *a, XllSize argc, double *native, int32_t *status) {
+    MonteCall call = NULL; memcpy((void *)&call,(const void *)&address,sizeof call);
+    rm_conjunction_state relative = {0}; memcpy(&relative,a,sizeof relative);
+    static XLOPER12 state_cells[6]; static XLOPER12 cov_cells[36]; static XLOPER12 normal_cells[1024];
+    static XLOPER12 state; static XLOPER12 cov; static XLOPER12 normal;
+    state = operand(a,6,state_cells); cov = operand(a+6,36,cov_cells);
+    normal = operand(a+44,argc-44,normal_cells);
+    rm_conjunction_monte_carlo out = {0};
+    *status = rm_conjunction_pc_monte_carlo(&relative,a+6,a[42],a+44,argc-44,a[43],&out,NULL);
+    native[0] = (double)out.hits; native[1] = (double)out.samples; native[2] = out.pc; native[3] = out.lo; native[4] = out.hi;
+    return call(&state,&cov,a[42],&normal,a[43]);
+}
+#define TEST_MONTE(name)
 #define UDF(name,id,shape,args,help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double *,double *,int32_t *); } replay_udfs[] = {
+static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double *,XllSize,double *,int32_t *); } replay_udfs[] = {
 #define UDF(name,id,shape,args,help) {#name,invoke_##name},
 #include "udf_list.h"
 #undef UDF
@@ -178,7 +196,7 @@ static unsigned replay_record(XllModule dll, char **fields, unsigned *skipped, u
     XllSize argc = decode(fields[4],args,24); XllSize n = decode(fields[5],expected,9);
     int32_t status = (int32_t)strtol(fields[6],NULL,10); int32_t native_status = 0;
     if (address == NULL || argc > 24 || n > 9) { return 1; }
-    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,native,&native_status);
+    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,argc,native,&native_status);
     if (status == 0) { ++valid[row]; }
     return !result_matches(actual,expected,n,status) || !result_matches(actual,native,n,native_status);
 }
@@ -204,10 +222,86 @@ static XllSize split_record(char *line, char **fields) {
     for (char *p = line; *p != '\0'; ++p) { if (*p == '\t' && columns < 8) { *p = '\0'; fields[columns++] = p + 1; } }
     return columns;
 }
+static unsigned monte_case(XllModule dll, char **fields) {
+    double args[1024] = {0}; XllSize count = 0; const char *cursor = fields[2];
+    while (*cursor != '\0' && count < 1024) {
+        char *end = NULL; args[count] = strtod(cursor,&end);
+        if (end == cursor) { return 1; }
+        ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
+    }
+    if (*cursor != '\0' || count < 50) { return 1; }
+    XllSize index;
+    if (strcmp(fields[1],"hits") == 0) { index = 0; }
+    else if (strcmp(fields[1],"pc") == 0) { index = 2; }
+    else if (strcmp(fields[1],"low") == 0) { index = 3; }
+    else if (strcmp(fields[1],"high") == 0) { index = 4; }
+    else { return 1; }
+    XllProc address = xll_symbol(dll,"xll_pc_monte_carlo");
+    if (address == NULL) { return 1; }
+    double native[5] = {0}; int32_t status = 0;
+    const XLOPER12 *actual = invoke_pc_monte_carlo(address,args,count,native,&status);
+    double expected = strtod(fields[4],NULL);
+    if (status != 0 || !result_matches(actual,native,5,status) ||
+        fabs(native[index]-expected) > (index == 0 ? 0 : 64 * DBL_EPSILON)) { return 1; }
+    args[42] = 0;
+    actual = invoke_pc_monte_carlo(address,args,count,native,&status);
+    return status == 0 || !result_matches(actual,NULL,0,status);
+}
+static unsigned monte_replay(XllModule dll, unsigned *valid) {
+    FILE *file = fopen("tests/data/monte_carlo.tsv","r");
+    if (file == NULL) { return 1; }
+    char line[65536]; unsigned errors = 0; unsigned rows = 0;
+    while (fgets(line,sizeof line,file) != NULL) {
+        if (line[0] == '#' || strncmp(line,"function",8) == 0) { continue; }
+        char *fields[8] = {0};
+        if (split_record(line,fields) != 8) { ++errors; continue; }
+        unsigned different = monte_case(dll,fields); errors += different; ++rows;
+        if (different == 0) { ++*valid; }
+    }
+    errors += (unsigned)(ferror(file) != 0 || rows < 40); (void)fclose(file);
+    (void)printf("XLL Monte Carlo replay: %u rows and invalid radii; %u differences\n",rows,errors);
+    return errors;
+}
+static unsigned monte_example(XllModule dll) {
+    XllProc address = xll_symbol(dll,"xll_pc_monte_carlo");
+    if (address == NULL) { return 1; }
+    double args[50] = {0}; args[42] = 1; args[43] = 0.05;
+    double native[5] = {0}; int32_t status = 0;
+    const XLOPER12 *actual = invoke_pc_monte_carlo(address,args,50,native,&status);
+    if (status != 0 || !result_matches(actual,native,5,status)) { return 1; }
+    char expected[160]; (void)snprintf(expected,sizeof expected,"PC_MONTE_CARLO zero covariance: %.12g %.12g %.12g %.12g %.12g",
+        native[0],native[1],native[2],native[3],native[4]);
+    (void)puts(expected);
+    FILE *file = fopen("docs/excel-xll.md","r");
+    if (file == NULL) { return 1; }
+    char line[1024]; int found = 0;
+    while (fgets(line,sizeof line,file) != NULL) { strip_eol(line); if (strcmp(line,expected) == 0) { found = 1; } }
+    unsigned errors = (unsigned)(!found || ferror(file) != 0); (void)fclose(file);
+    return errors;
+}
+static void monte_bad_draw(MonteCall call, XLOPER12 *state, XLOPER12 *cov, double value, uint32_t kind) {
+    const double values[] = {value,0,0,0,0,0}; XLOPER12 draw_cells[6];
+    XLOPER12 normal = operand(values,6,draw_cells); normal.val.array.lparray[0].xltype = kind;
+    num_error(call(state,cov,1,&normal,0.05));
+}
+static void monte_shapes(XllModule dll) {
+    XllProc address = xll_symbol(dll,"xll_pc_monte_carlo"); MonteCall call = NULL;
+    memcpy((void *)&call,(const void *)&address,sizeof call);
+    if (call == NULL) { check(0); return; }
+    const double zero[36] = {0}; XLOPER12 state_cells[6]; XLOPER12 cov_cells[36]; XLOPER12 normal_cells[6];
+    XLOPER12 state = operand(zero,6,state_cells); XLOPER12 cov = operand(zero,36,cov_cells);
+    XLOPER12 normal = operand(zero,6,normal_cells);
+    normal.val.array.rows = 2; normal.val.array.columns = 3;
+    const XLOPER12 *out = call(&state,&cov,1,&normal,0.05);
+    check(out != NULL && out->xltype == xltypeMulti && out->val.array.columns == 5);
+    monte_bad_draw(call,&state,&cov,0,xltypeErr); monte_bad_draw(call,&state,&cov,NAN,xltypeNum);
+    normal.val.array.rows = 1; normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
+    normal.val.array.columns = 6; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[30] = {0}; unsigned f64 = 0;
+    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[31] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (strncmp(line,"END ",4) == 0) { end = (unsigned)strtoul(line+4,NULL,10); errors += (unsigned)ended; ended = 1; continue; }
@@ -220,6 +314,8 @@ static unsigned replay(XllModule dll, const char *path) {
         if (different != 0 && errors++ < 10) { (void)printf("Replay difference: %s\n",columns > 3 ? fields[3] : line); }
     }
     errors += (unsigned)(ferror(file) != 0 || !ended || records != end); (void)fclose(file);
+    errors += monte_replay(dll,&valid[0]);
+    errors += monte_example(dll); monte_shapes(dll);
     for (XllSize i = 0; i < sizeof replay_udfs / sizeof replay_udfs[0]; ++i) {
         if (valid[i] == 0) { (void)printf("Missing valid C comparison: %s\n",replay_udfs[i].name); ++errors; }
     }
@@ -362,6 +458,6 @@ int main(int argc, char **argv) {
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 30 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 31 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

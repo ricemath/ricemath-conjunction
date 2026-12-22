@@ -3,8 +3,8 @@
 
 use core::ffi::c_char;
 use ricemath_conjunction::{
-    Approach, Cov3, Encounter, Error, Frame, PcMax, Principal2, State, alfano, approach, chan,
-    encounter, foster, gauss2, normal, screen, square,
+    Approach, Cov3, Encounter, Error, Float, Frame, PcMax, Principal2, State, alfano, approach,
+    chan, encounter, foster, gauss2, monte_carlo, monte_carlo::MonteCarlo, normal, screen, square,
 };
 
 // Standalone no_std C artifacts supply their own panic handler and require panic=abort.
@@ -912,5 +912,143 @@ mod tests {
         assert_eq!(unsafe { finish(result, &raw mut d) }, 5);
         check_detail(d, 5, "", "the library had an internal error");
         assert_eq!(marker, 41);
+    }
+}
+
+/// C Monte Carlo result: counts and dimensionless probability bounds.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmConjunctionMonteCarlo<T> {
+    /// Number of strict collisions.
+    pub hits: u64,
+    /// Number of six-component draws.
+    pub samples: u64,
+    /// Hit count divided by sample count, dimensionless.
+    pub pc: T,
+    /// Lower confidence bound, dimensionless.
+    pub lo: T,
+    /// Upper confidence bound, dimensionless.
+    pub hi: T,
+}
+impl<T: Copy> From<MonteCarlo<T>> for RmConjunctionMonteCarlo<T> {
+    fn from(m: MonteCarlo<T>) -> Self {
+        let [lo, hi] = m.interval;
+        Self {
+            hits: u64::try_from(m.hits).unwrap_or(u64::MAX),
+            samples: u64::try_from(m.samples).unwrap_or(u64::MAX),
+            pc: m.pc,
+            lo,
+            hi,
+        }
+    }
+}
+
+// Caller guarantees readable aligned inputs: covariance holds 36 values (row-major) and
+// normals holds normals_len values; out is writable and aligned; detail is null or writable.
+unsafe fn monte_carlo_call<T: Float>(
+    relative: *const RmConjunctionState<T>,
+    covariance: *const T,
+    r: T,
+    normals: *const T,
+    normals_len: u64,
+    alpha: T,
+    out: *mut RmConjunctionMonteCarlo<T>,
+    detail: *mut RmConjunctionErrorDetail,
+) -> i32 {
+    let f = || {
+        // SAFETY: call checked every pointer for null before this closure runs.
+        let state: State<T> = unsafe { relative.read() }.into();
+        let mut rows = [[r; 6]; 6];
+        // SAFETY: the caller supplies 36 readable covariance values.
+        let values = unsafe { core::slice::from_raw_parts(covariance, 36) };
+        for (cell, value) in rows.iter_mut().flatten().zip(values) {
+            *cell = *value;
+        }
+        let draws: &[T] = usize::try_from(normals_len).map_or(&[], |n| {
+            // SAFETY: the caller supplies normals_len readable values that stay live.
+            unsafe { core::slice::from_raw_parts(normals, n) }
+        });
+        monte_carlo::pc_monte_carlo(state, rows, r, draws, alpha).map(Into::into)
+    };
+    let params = [
+        "relative",
+        "covariance",
+        "r",
+        "normals",
+        "normals_len",
+        "alpha",
+        "out",
+    ];
+    let nulls = [
+        relative.is_null(),
+        covariance.is_null(),
+        false,
+        normals.is_null(),
+        false,
+        false,
+        out.is_null(),
+    ];
+    // SAFETY: nulls are checked before any read or write.
+    let result = unsafe { call(&params, &nulls, out, f) };
+    // SAFETY: the caller guarantees detail is null or valid for one disjoint write.
+    unsafe { finish(result, detail) }
+}
+
+/// Monte Carlo collision probability from caller-supplied standard normal draws.
+/// # Safety
+/// `covariance` points to 36 values (6 by 6, row-major, order rx ry rz vx vy vz) and
+/// `normals` to `normals_len` values, six per draw; other pointers follow the shared rules.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo(
+    relative: *const RmConjunctionState<f64>,
+    covariance: *const f64,
+    r: f64,
+    normals: *const f64,
+    normals_len: u64,
+    alpha: f64,
+    out: *mut RmConjunctionMonteCarlo<f64>,
+    detail: *mut RmConjunctionErrorDetail,
+) -> i32 {
+    // SAFETY: the caller upholds the contract in the doc comment.
+    unsafe {
+        monte_carlo_call(
+            relative,
+            covariance,
+            r,
+            normals,
+            normals_len,
+            alpha,
+            out,
+            detail,
+        )
+    }
+}
+
+/// Single-precision form of `rm_conjunction_pc_monte_carlo`.
+/// # Safety
+/// Same contract as the double form, with `f32` elements.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo_f32(
+    relative: *const RmConjunctionState<f32>,
+    covariance: *const f32,
+    r: f32,
+    normals: *const f32,
+    normals_len: u64,
+    alpha: f32,
+    out: *mut RmConjunctionMonteCarlo<f32>,
+    detail: *mut RmConjunctionErrorDetail,
+) -> i32 {
+    // SAFETY: the caller upholds the contract in the doc comment.
+    unsafe {
+        monte_carlo_call(
+            relative,
+            covariance,
+            r,
+            normals,
+            normals_len,
+            alpha,
+            out,
+            detail,
+        )
     }
 }

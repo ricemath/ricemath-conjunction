@@ -583,6 +583,33 @@ double ellipsoidDuration(Vec3 dr, Vec3 dv, Vec3 axes)
 
 Errors raise `ConjunctionException`. The input limits are listed above.
 
+### `pcMonteCarlo`
+
+**In plain words:** Counts how many of your random draws lead to a collision, and gives the share with a confidence range. You give the standard normal draws; the library makes none. The path is a straight relative path over all time.
+
+```java
+MonteCarlo pcMonteCarlo(State relative, double[] covariance, double r, double[] normals, double alpha)
+```
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `relative` | `State` | L, L/t | Mean relative state at a common epoch. | Six finite numbers. |
+| `covariance` | `double[36]` | L^2, L^2/t, L^2/t^2 | The 6 by 6 covariance, row by row, in the order rx ry rz vx vy vz. | Symmetric and not negative definite; Java rejects another length with `IllegalArgumentException`. |
+| `r` | `double` | L | Combined radius. | Finite and greater than 0. |
+| `normals` | `double[]` | none | Six independent standard normals for each draw. | Finite; a multiple of 6; not empty. |
+| `alpha` | `double` | none | Two-sided failure probability. Use 0.05 for 95 percent. | Greater than 0 and less than 1. |
+
+**Result:** A `MonteCarlo`. Read `hits()`, `samples()`, `pc()`, `lo()` and `hi()`. The bounds are conservative and are valid only for independent normal draws. The single precision form takes `StateF32`, `float[]` and `float`, and gives `MonteCarloF32`.
+
+Errors raise `ConjunctionException`. The field name tells which input is wrong.
+
+Example:
+
+```java
+MonteCarlo m = Conjunction.pcMonteCarlo(new State(0, 0, 0, 0, 1, 0), new double[36], 1.0, new double[12], 0.05);
+// hits=2, samples=2, pc=1.0, lo=0.0397 (rounded), hi=1.0
+```
+
 ### `encounterPlaneRtn`
 
 **In plain words:** Does the same work as `encounter_plane`, for uncertainties that you know in the RTN axes of each object. Use it when your covariances come in RTN form.
