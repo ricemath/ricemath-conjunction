@@ -6,3 +6,4 @@ All five Rust workflow tests passed. The first focused Python check needed the C
 Both focused Python workflow tests passed in 0.11 seconds. The provenance entry was supplied by keeper commit 8a0e51d7; none of the four reviewed files needed a new edit.
 The full workspace, C replay, doctest, and AVX2 checks passed. The gate is now checking ARM64 NEON and the remaining bindings; no implementation change is needed so far.
 ARM64 NEON batch tests passed under QEMU, and the generated validation report matches. The no_std host tests are running.
+ARM64 and no_std checks passed. Documentation and the remaining target and language checks are still running; all retained workflow and review-related files remain unchanged.
