@@ -167,7 +167,7 @@ public final class BindingTest {
                     "undocumented function: " + name);
             count++;
         }
-        require(count == 63, "unexpected header function count: " + count);
+        require(count == 65, "unexpected header function count: " + count);
         System.out.println("header coverage: " + count + " functions");
     }
 
@@ -327,6 +327,59 @@ public final class BindingTest {
         System.out.println("four thread calls: pass");
     }
 
+    // Given tests/data/monte_carlo.tsv, when each case runs in both precisions, then counts are exact and probabilities agree within 64 eps.
+    private static void monteCarlo() throws Exception {
+        int checked = 0;
+        for (String line : Files.readAllLines(ROOT.resolve("tests/data/monte_carlo.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function")) continue;
+            String[] columns = line.split("\t");
+            String[] text = columns[2].trim().split("\\s+");
+            double[] a = new double[text.length];
+            for (int i = 0; i < a.length; i++) a[i] = Double.parseDouble(text[i]);
+            double expected = Double.parseDouble(columns[4]);
+            MonteCarlo wide = Conjunction.pcMonteCarlo(new State(a[0], a[1], a[2], a[3], a[4], a[5]),
+                    java.util.Arrays.copyOfRange(a, 6, 42), a[42], java.util.Arrays.copyOfRange(a, 44, a.length), a[43]);
+            float[] c32 = new float[36];
+            for (int i = 0; i < 36; i++) c32[i] = (float) a[6 + i];
+            float[] z32 = new float[a.length - 44];
+            for (int i = 0; i < z32.length; i++) z32[i] = (float) a[44 + i];
+            MonteCarloF32 narrow = Conjunction.pcMonteCarlo(new StateF32((float) a[0], (float) a[1], (float) a[2],
+                    (float) a[3], (float) a[4], (float) a[5]), c32, (float) a[42], z32, (float) a[43]);
+            double wideValue;
+            double narrowValue;
+            switch (columns[1]) {
+                case "hits" -> {
+                    require(wide.hits() == (long) expected && narrow.hits() == (long) expected, "monte carlo hits: " + line);
+                    checked++;
+                    continue;
+                }
+                case "pc" -> { wideValue = wide.pc(); narrowValue = narrow.pc(); }
+                case "low" -> { wideValue = wide.lo(); narrowValue = narrow.lo(); }
+                default -> { wideValue = wide.hi(); narrowValue = narrow.hi(); }
+            }
+            require(Math.abs(wideValue - expected) <= 64 * Math.ulp(1.0), "monte carlo f64: " + line);
+            require(Math.abs(narrowValue - expected) <= 64 * Math.ulp(1.0f), "monte carlo f32: " + line);
+            checked++;
+        }
+        require(checked >= 40, "too few monte carlo rows: " + checked);
+        MonteCarlo example = Conjunction.pcMonteCarlo(new State(0, 0, 0, 0, 1, 0), new double[36], 1.0, new double[12], 0.05);
+        require(example.hits() == 2 && example.samples() == 2 && example.pc() == 1.0 && example.hi() == 1.0
+                && Math.abs(example.lo() - 0.0397) < 1e-4, "monte carlo page example");
+        try {
+            Conjunction.pcMonteCarlo(new State(0, 0, 0, 0, 1, 0), new double[36], 0.0, new double[12], 0.05);
+            throw new AssertionError("zero radius accepted");
+        } catch (ConjunctionException error) {
+            require(error.field().equals("r"), "monte carlo invalid field");
+        }
+        try {
+            Conjunction.pcMonteCarlo(new StateF32(0, 0, 0, 0, 1, 0), new float[36], 1.0f, new float[12], 1.0f);
+            throw new AssertionError("alpha one accepted");
+        } catch (ConjunctionException error) {
+            require(error.field().equals("alpha"), "monte carlo f32 invalid field");
+        }
+        System.out.println("monte carlo replay: " + checked + " rows");
+    }
+
     /** Runs all acceptance tests.
      * @param args unused
      * @throws Throwable on any test failure
@@ -342,6 +395,7 @@ public final class BindingTest {
         fixtures(true);
         System.out.println("reference replay: " + replayed + " rows");
         cReplay();
+        monteCarlo();
         errors();
         threads();
         System.out.println("JAVA TESTS GREEN");
