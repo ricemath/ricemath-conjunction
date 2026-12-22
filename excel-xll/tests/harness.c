@@ -142,8 +142,8 @@ typedef XLOPER12 *(*MonteCall)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *,double);
 static XLOPER12 *invoke_pc_monte_carlo(XllProc address, const double *a, XllSize argc, double *native, int32_t *status) {
     MonteCall call = NULL; memcpy((void *)&call,(const void *)&address,sizeof call);
     rm_conjunction_state relative = {0}; memcpy(&relative,a,sizeof relative);
-    static XLOPER12 state_cells[6], cov_cells[36], normal_cells[1024];
-    static XLOPER12 state, cov, normal;
+    static XLOPER12 state_cells[6]; static XLOPER12 cov_cells[36]; static XLOPER12 normal_cells[1024];
+    static XLOPER12 state; static XLOPER12 cov; static XLOPER12 normal;
     state = operand(a,6,state_cells); cov = operand(a+6,36,cov_cells);
     normal = operand(a+44,argc-44,normal_cells);
     rm_conjunction_monte_carlo out = {0};
