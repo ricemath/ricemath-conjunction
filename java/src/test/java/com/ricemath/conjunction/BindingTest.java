@@ -282,6 +282,14 @@ public final class BindingTest {
         } catch (ConjunctionException error) {
             require(error.kind() == ConjunctionException.Kind.NO_VALUE, "no value kind");
         }
+        try {
+            Conjunction.closestApproach((State) null, state);
+            throw new AssertionError("null state accepted");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.NULL_POINTER, "null pointer kind");
+            require(error.argumentPosition() == 0, "null pointer argument position");
+            require(error.field().equals("s1"), "null pointer field");
+        }
         require(Conjunction.normalInterval(-1.0, 1.0) > 0, "process continues after error");
         require(Conjunction.errorKind(-1) == ConjunctionException.Kind.UNKNOWN_ERROR, "unknown kind");
         require(Conjunction.errorKind(0) == ConjunctionException.Kind.OK, "success kind");

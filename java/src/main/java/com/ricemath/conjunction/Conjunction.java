@@ -44,7 +44,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(CLOSEST_APPROACH, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(CLOSEST_APPROACH, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return Approach.read(out);
         }
     }
@@ -60,7 +60,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(12, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(CLOSEST_APPROACH_F32, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(CLOSEST_APPROACH_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return ApproachF32.read(out);
         }
     }
@@ -76,7 +76,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(72, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_FRAME, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_FRAME, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return Frame.read(out);
         }
     }
@@ -92,7 +92,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(36, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_FRAME_F32, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_FRAME_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return FrameF32.read(out);
         }
     }
@@ -107,7 +107,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(72, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(RTN_FRAME, s.pack(arena), out, detail), detail);
+            check((int) invoke(RTN_FRAME, (s == null ? MemorySegment.NULL : s.pack(arena)), out, detail), detail);
             return Frame.read(out);
         }
     }
@@ -122,7 +122,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(36, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(RTN_FRAME_F32, s.pack(arena), out, detail), detail);
+            check((int) invoke(RTN_FRAME_F32, (s == null ? MemorySegment.NULL : s.pack(arena)), out, detail), detail);
             return FrameF32.read(out);
         }
     }
@@ -138,7 +138,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(48, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(COV_RTN_TO_INERTIAL, s.pack(arena), c.pack(arena), out, detail), detail);
+            check((int) invoke(COV_RTN_TO_INERTIAL, (s == null ? MemorySegment.NULL : s.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
             return Cov3.read(out);
         }
     }
@@ -154,7 +154,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(COV_RTN_TO_INERTIAL_F32, s.pack(arena), c.pack(arena), out, detail), detail);
+            check((int) invoke(COV_RTN_TO_INERTIAL_F32, (s == null ? MemorySegment.NULL : s.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
             return Cov3F32.read(out);
         }
     }
@@ -170,7 +170,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(48, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(COV_INERTIAL_TO_RTN, s.pack(arena), c.pack(arena), out, detail), detail);
+            check((int) invoke(COV_INERTIAL_TO_RTN, (s == null ? MemorySegment.NULL : s.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
             return Cov3.read(out);
         }
     }
@@ -186,7 +186,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(COV_INERTIAL_TO_RTN_F32, s.pack(arena), c.pack(arena), out, detail), detail);
+            check((int) invoke(COV_INERTIAL_TO_RTN_F32, (s == null ? MemorySegment.NULL : s.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
             return Cov3F32.read(out);
         }
     }
@@ -204,7 +204,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_PLANE, s1.pack(arena), s2.pack(arena), c1.pack(arena), c2.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_PLANE, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), (c1 == null ? MemorySegment.NULL : c1.pack(arena)), (c2 == null ? MemorySegment.NULL : c2.pack(arena)), out, detail), detail);
             return Encounter.read(out);
         }
     }
@@ -222,7 +222,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_PLANE_F32, s1.pack(arena), s2.pack(arena), c1.pack(arena), c2.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_PLANE_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), (c1 == null ? MemorySegment.NULL : c1.pack(arena)), (c2 == null ? MemorySegment.NULL : c2.pack(arena)), out, detail), detail);
             return EncounterF32.read(out);
         }
     }
@@ -271,7 +271,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(MAHALANOBIS_2D, e.pack(arena), out, detail), detail);
+            check((int) invoke(MAHALANOBIS_2D, (e == null ? MemorySegment.NULL : e.pack(arena)), out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -286,7 +286,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(MAHALANOBIS_2D_F32, e.pack(arena), out, detail), detail);
+            check((int) invoke(MAHALANOBIS_2D_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -302,7 +302,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_SMALL_RADIUS, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_SMALL_RADIUS, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -318,7 +318,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_SMALL_RADIUS_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_SMALL_RADIUS_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -398,7 +398,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_FOSTER, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_FOSTER, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -414,7 +414,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_FOSTER_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_FOSTER_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -430,7 +430,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_CHAN, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_CHAN, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -446,7 +446,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_CHAN_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_CHAN_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -462,7 +462,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_EQUAL_AREA_SQUARE, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_EQUAL_AREA_SQUARE, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -478,7 +478,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_EQUAL_AREA_SQUARE_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_EQUAL_AREA_SQUARE_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -494,7 +494,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_SMALL_RADIUS, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_SMALL_RADIUS, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMax.read(out);
         }
     }
@@ -510,7 +510,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_SMALL_RADIUS_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_SMALL_RADIUS_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMaxF32.read(out);
         }
     }
@@ -596,7 +596,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_ORIENTATION_BOUNDS, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_ORIENTATION_BOUNDS, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return Pair.read(out);
         }
     }
@@ -612,7 +612,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_ORIENTATION_BOUNDS_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_ORIENTATION_BOUNDS_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PairF32.read(out);
         }
     }
@@ -628,7 +628,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_MAJOR_AXIS, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_MAJOR_AXIS, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMax.read(out);
         }
     }
@@ -644,7 +644,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_MAJOR_AXIS_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_MAJOR_AXIS_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMaxF32.read(out);
         }
     }
@@ -660,7 +660,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_ORIENTATION_SCALE, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_ORIENTATION_SCALE, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMax.read(out);
         }
     }
@@ -676,7 +676,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_MAX_ORIENTATION_SCALE_F32, e.pack(arena), r, out, detail), detail);
+            check((int) invoke(PC_MAX_ORIENTATION_SCALE_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, out, detail), detail);
             return PcMaxF32.read(out);
         }
     }
@@ -693,7 +693,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_SMALL_RADIUS_SCALED, e.pack(arena), r, k, out, detail), detail);
+            check((int) invoke(PC_SMALL_RADIUS_SCALED, (e == null ? MemorySegment.NULL : e.pack(arena)), r, k, out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -710,7 +710,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_SMALL_RADIUS_SCALED_F32, e.pack(arena), r, k, out, detail), detail);
+            check((int) invoke(PC_SMALL_RADIUS_SCALED_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, k, out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -727,7 +727,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_DILUTION_SCALES, e.pack(arena), r, threshold, out, detail), detail);
+            check((int) invoke(PC_DILUTION_SCALES, (e == null ? MemorySegment.NULL : e.pack(arena)), r, threshold, out, detail), detail);
             return Pair.read(out);
         }
     }
@@ -744,7 +744,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(PC_DILUTION_SCALES_F32, e.pack(arena), r, threshold, out, detail), detail);
+            check((int) invoke(PC_DILUTION_SCALES_F32, (e == null ? MemorySegment.NULL : e.pack(arena)), r, threshold, out, detail), detail);
             return PairF32.read(out);
         }
     }
@@ -851,7 +851,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(16, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ELLIPSOID_ENTRY_EXIT, dr.pack(arena), dv.pack(arena), axes.pack(arena), out, detail), detail);
+            check((int) invoke(ELLIPSOID_ENTRY_EXIT, (dr == null ? MemorySegment.NULL : dr.pack(arena)), (dv == null ? MemorySegment.NULL : dv.pack(arena)), (axes == null ? MemorySegment.NULL : axes.pack(arena)), out, detail), detail);
             return Pair.read(out);
         }
     }
@@ -868,7 +868,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ELLIPSOID_ENTRY_EXIT_F32, dr.pack(arena), dv.pack(arena), axes.pack(arena), out, detail), detail);
+            check((int) invoke(ELLIPSOID_ENTRY_EXIT_F32, (dr == null ? MemorySegment.NULL : dr.pack(arena)), (dv == null ? MemorySegment.NULL : dv.pack(arena)), (axes == null ? MemorySegment.NULL : axes.pack(arena)), out, detail), detail);
             return PairF32.read(out);
         }
     }
@@ -885,7 +885,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ELLIPSOID_DURATION, dr.pack(arena), dv.pack(arena), axes.pack(arena), out, detail), detail);
+            check((int) invoke(ELLIPSOID_DURATION, (dr == null ? MemorySegment.NULL : dr.pack(arena)), (dv == null ? MemorySegment.NULL : dv.pack(arena)), (axes == null ? MemorySegment.NULL : axes.pack(arena)), out, detail), detail);
             return out.get(JAVA_DOUBLE, 0);
         }
     }
@@ -902,7 +902,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ELLIPSOID_DURATION_F32, dr.pack(arena), dv.pack(arena), axes.pack(arena), out, detail), detail);
+            check((int) invoke(ELLIPSOID_DURATION_F32, (dr == null ? MemorySegment.NULL : dr.pack(arena)), (dv == null ? MemorySegment.NULL : dv.pack(arena)), (axes == null ? MemorySegment.NULL : axes.pack(arena)), out, detail), detail);
             return out.get(JAVA_FLOAT, 0);
         }
     }
@@ -920,7 +920,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(40, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_PLANE_RTN, s1.pack(arena), s2.pack(arena), c1Rtn.pack(arena), c2Rtn.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_PLANE_RTN, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), (c1Rtn == null ? MemorySegment.NULL : c1Rtn.pack(arena)), (c2Rtn == null ? MemorySegment.NULL : c2Rtn.pack(arena)), out, detail), detail);
             return Encounter.read(out);
         }
     }
@@ -938,7 +938,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(20, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(ENCOUNTER_PLANE_RTN_F32, s1.pack(arena), s2.pack(arena), c1Rtn.pack(arena), c2Rtn.pack(arena), out, detail), detail);
+            check((int) invoke(ENCOUNTER_PLANE_RTN_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), (c1Rtn == null ? MemorySegment.NULL : c1Rtn.pack(arena)), (c2Rtn == null ? MemorySegment.NULL : c2Rtn.pack(arena)), out, detail), detail);
             return EncounterF32.read(out);
         }
     }
@@ -954,7 +954,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(48, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(RELATIVE_STATE_RTN, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(RELATIVE_STATE_RTN, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return State.read(out);
         }
     }
@@ -970,7 +970,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(RELATIVE_STATE_RTN_F32, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(RELATIVE_STATE_RTN_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return StateF32.read(out);
         }
     }
@@ -986,7 +986,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 8);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(MISS_VECTOR_RTN, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(MISS_VECTOR_RTN, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return Vec3.read(out);
         }
     }
@@ -1002,7 +1002,7 @@ public final class Conjunction {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(12, 4);
             MemorySegment detail = arena.allocate(208, 8);
-            check((int) invoke(MISS_VECTOR_RTN_F32, s1.pack(arena), s2.pack(arena), out, detail), detail);
+            check((int) invoke(MISS_VECTOR_RTN_F32, (s1 == null ? MemorySegment.NULL : s1.pack(arena)), (s2 == null ? MemorySegment.NULL : s2.pack(arena)), out, detail), detail);
             return Vec3F32.read(out);
         }
     }
