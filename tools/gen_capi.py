@@ -9,7 +9,12 @@ from typing import NoReturn
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_conjunction.h")
 FLAGS = re.MULTILINE | re.DOTALL
-TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
+TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double", "f32": "float",
+         "*const f64": "const double *", "*const f32": "const float *",
+         "*const RmConjunctionState<f64>": "const rm_conjunction_state *",
+         "*const RmConjunctionState<f32>": "const rm_conjunction_state_f32 *",
+         "*mut RmConjunctionMonteCarlo<f64>": "rm_conjunction_monte_carlo *",
+         "*mut RmConjunctionMonteCarlo<f32>": "rm_conjunction_monte_carlo_f32 *",
          "*const c_char": "const char *", "*mut RmConjunctionErrorDetail":
          "rm_conjunction_error_detail *"}
 FIXED = {"rm_conjunction_error_kind", "rm_conjunction_error_kind_name", "rm_conjunction_version"}
@@ -129,14 +134,16 @@ def functions(source: str, models: dict[str, str]) -> list[str]:
             require(r"copy!\(\w+ => \w+(?:, \w+)+\);", line)
         else:
             output.extend(exports(line, models))
-    signatures = re.findall(r'^\s*pub (?:unsafe )?extern "C" fn [^\n]*', source, FLAGS)
+    signatures = re.findall(r'^\s*pub (?:unsafe )?extern "C" fn [^{]*\{', source, FLAGS)
     if len(signatures) != source.count("#[unsafe(no_mangle)]"):
         unread("#[unsafe(no_mangle)] count: " + source)
-    for signature in signatures:
+    for raw_signature in signatures:
+        signature = " ".join(raw_signature.split())
         name, args, result = require(
             r'\s*pub (?:unsafe )?extern "C" fn ([\w$]+)\(([^\n]*)\) -> ([^\n]+) \{',
             signature,
         ).groups()
+        args = args.strip().removesuffix(",")
         if name not in FIXED:
             if not args.endswith(", detail: *mut RmConjunctionErrorDetail"):
                 unread(signature)
@@ -166,11 +173,38 @@ def generate(source: str) -> str:
     return result
 
 
+def self_test() -> None:
+    """Check formatted signatures and retain strict rejection of unknown syntax."""
+    args = ["r: f64", "out: *mut RmConjunctionMonteCarlo<f64>",
+            "detail: *mut RmConjunctionErrorDetail"]
+    expected = [("int32_t rm_conjunction_probe(double r, "
+                 "rm_conjunction_monte_carlo * out, rm_conjunction_error_detail * detail);")]
+    for parameters in (", ".join(args), "\n    " + ",\n    ".join(args) + "\n",
+                       "\n    " + ",\n    ".join(args) + ",\n"):
+        source = ('#[unsafe(no_mangle)]\npub unsafe extern "C" fn rm_conjunction_probe('
+                  + parameters + ") -> i32 {\n    0\n}\n")
+        if functions(source, {}) != expected:
+            sys.exit("gen_capi self-test: signature layout changed declarations")
+    for parameters in ("r: f64", "r: Unknown, detail: *mut RmConjunctionErrorDetail"):
+        source = ('#[unsafe(no_mangle)]\npub unsafe extern "C" fn rm_conjunction_probe('
+                  + parameters + ") -> i32 {\n    0\n}\n")
+        try:
+            functions(source, {})
+        except SystemExit:
+            continue
+        sys.exit("gen_capi self-test: accepted unsupported signature")
+    print("gen_capi self-test: 3 layouts and 2 rejection cases ok")
+
+
 def main() -> None:
     """Write the header, or check its exact contents without modifying it."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
     generated = generate(source)
     target = ROOT / HEADER

@@ -56,6 +56,8 @@ typedef struct { double lo; double hi; } rm_conjunction_pair;
 typedef struct { float lo; float hi; } rm_conjunction_pair_f32;
 typedef struct { double x; double y; double z; } rm_conjunction_vec3;
 typedef struct { float x; float y; float z; } rm_conjunction_vec3_f32;
+typedef struct { uint64_t hits; uint64_t samples; double pc; double lo; double hi; } rm_conjunction_monte_carlo;
+typedef struct { uint64_t hits; uint64_t samples; float pc; float lo; float hi; } rm_conjunction_monte_carlo_f32;
 
 /* time, length and speed. */
 int32_t rm_conjunction_closest_approach(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_approach *out, rm_conjunction_error_detail *detail);
@@ -150,6 +152,8 @@ int32_t rm_conjunction_miss_vector_rtn_f32(const rm_conjunction_state_f32 *s1, c
 int32_t rm_conjunction_error_kind(int32_t code);
 const char * rm_conjunction_error_kind_name(int32_t code);
 const char * rm_conjunction_version(void);
+int32_t rm_conjunction_pc_monte_carlo(const rm_conjunction_state * relative, const double * covariance, double r, const double * normals, uint64_t normals_len, double alpha, rm_conjunction_monte_carlo * out, rm_conjunction_error_detail * detail);
+int32_t rm_conjunction_pc_monte_carlo_f32(const rm_conjunction_state_f32 * relative, const float * covariance, float r, const float * normals, uint64_t normals_len, float alpha, rm_conjunction_monte_carlo_f32 * out, rm_conjunction_error_detail * detail);
 
 #ifdef __cplusplus
 }
