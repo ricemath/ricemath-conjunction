@@ -11,3 +11,4 @@ Documentation, microcontroller builds, C smoke tests, and Java checks passed. Th
 The gate stopped because staticcheck tried to write its cache outside the writable sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.
 The gate rerun uses a writable temporary cache. Workflow, lint, and main Rust checks passed again; the remaining gate steps continue without source edits.
 The temporary cache resolved the staticcheck failure. Go lint reports 0 issues; Go race tests and benchmarks are running.
+Go race tests, benchmarks, and cross builds passed. The gate is checking the standalone Go module before the remaining bindings.
