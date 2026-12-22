@@ -5,7 +5,9 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
-static unsigned registered[30], failures, freed;
+#include <float.h>
+#include <math.h>
+static unsigned registered[31], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -36,6 +38,7 @@ static const char *const procedures[] = {
 #define TEST_TYPE_PLANE "QQQQQ$"
 #define TEST_TYPE_ENTRY "QQQQ$"
 #define TEST_TYPE_DURATION "QQQQ$"
+#define TEST_TYPE_MONTE "QQQBQB$"
 static const char *const types[] = {
 #define UDF(name, id, shape, args, help) TEST_TYPE_##shape,
 #include "udf_list.h"
@@ -97,7 +100,8 @@ static XLOPER12 operand(const double *values, XllSize count, XLOPER12 *cells) {
 }
 /* The native C call independently verifies the ABI packing as well as fixture bits. */
 #define ADAPT(name, signature, outtype, n, setup, xargs, ...) \
-static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native, int32_t *status) { \
+static XLOPER12 *invoke_##name(XllProc address, const double *a, XllSize argc, double *native, int32_t *status) { \
+    (void)argc; \
     typedef XLOPER12 *(*Call) signature; Call call = NULL; \
     _Static_assert(sizeof call == sizeof address, "function pointer size"); memcpy((void *)&call,(const void *)&address,sizeof call); \
     outtype out = {0}; setup \
@@ -134,10 +138,23 @@ static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native,
     ARG(vec3,dr,0,3) ARG(vec3,dv,3,3) ARG(vec3,axes,6,3),(&dr_xl,&dv_xl,&axes_xl),&dr,&dv,&axes)
 #define TEST_ENTRY(name) ELL(name,rm_conjunction_pair,2)
 #define TEST_DURATION(name) ELL(name,double,1)
+typedef XLOPER12 *(*MonteCall)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *,double);
+static XLOPER12 *invoke_pc_monte_carlo(XllProc address, const double *a, XllSize argc, double *native, int32_t *status) {
+    MonteCall call = NULL; memcpy((void *)&call,(const void *)&address,sizeof call);
+    rm_conjunction_state relative = {0}; memcpy(&relative,a,sizeof relative);
+    XLOPER12 state_cells[6]; XLOPER12 cov_cells[36]; XLOPER12 normal_cells[1024];
+    XLOPER12 state = operand(a,6,state_cells); XLOPER12 cov = operand(a+6,36,cov_cells);
+    XLOPER12 normal = operand(a+44,argc-44,normal_cells);
+    rm_conjunction_monte_carlo out = {0};
+    *status = rm_conjunction_pc_monte_carlo(&relative,a+6,a[42],a+44,argc-44,a[43],&out,NULL);
+    native[0] = (double)out.hits; native[1] = (double)out.samples; native[2] = out.pc; native[3] = out.lo; native[4] = out.hi;
+    return call(&state,&cov,a[42],&normal,a[43]);
+}
+#define TEST_MONTE(name)
 #define UDF(name,id,shape,args,help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double *,double *,int32_t *); } replay_udfs[] = {
+static const struct { const char *name; XLOPER12 *(*invoke)(XllProc,const double *,XllSize,double *,int32_t *); } replay_udfs[] = {
 #define UDF(name,id,shape,args,help) {#name,invoke_##name},
 #include "udf_list.h"
 #undef UDF
@@ -178,7 +195,7 @@ static unsigned replay_record(XllModule dll, char **fields, unsigned *skipped, u
     XllSize argc = decode(fields[4],args,24); XllSize n = decode(fields[5],expected,9);
     int32_t status = (int32_t)strtol(fields[6],NULL,10); int32_t native_status = 0;
     if (address == NULL || argc > 24 || n > 9) { return 1; }
-    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,native,&native_status);
+    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,argc,native,&native_status);
     if (status == 0) { ++valid[row]; }
     return !result_matches(actual,expected,n,status) || !result_matches(actual,native,n,native_status);
 }

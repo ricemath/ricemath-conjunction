@@ -2,6 +2,7 @@
 #include "ricemath_conjunction.h"
 #include <string.h>
 #include <stdint.h>
+#include <stdlib.h>
 static _Thread_local XLOPER12 result, cells[9];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     XllProc proc = xll_symbol(xll_host(), "MdCallBack12");
@@ -27,7 +28,7 @@ static int32_t numbers(XLOPER12 *input, void *out, XllSize count) {
     XLOPER12 value = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_CONJUNCTION_UNKNOWN_ERROR; }
-    double values[6] = {0}; int32_t status = RM_CONJUNCTION_INVALID_INPUT;
+    double values[36] = {0}; int32_t status = RM_CONJUNCTION_INVALID_INPUT;
     if ((value.xltype & 0xfffU) == xltypeMulti && value.val.array.lparray != NULL &&
         value.val.array.rows > 0 && value.val.array.columns > 0 &&
         (uint64_t)value.val.array.rows * (uint64_t)value.val.array.columns == count) {
@@ -42,6 +43,36 @@ static int32_t numbers(XLOPER12 *input, void *out, XllSize count) {
     memcpy(out, values, count * sizeof(double)); return status;
 }
 static int32_t encounter(XLOPER12 *input, rm_conjunction_encounter *e) { return numbers(input,e,5); }
+static int32_t draws(XLOPER12 *input, double **out, uint64_t *count) {
+    XLOPER12 value = {0}; XLOPER12 type = {0}; type.xltype = xltypeInt; type.val.w = xltypeMulti;
+    XLOPER12 *args[] = {input, &type};
+    if (input == NULL || excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_CONJUNCTION_UNKNOWN_ERROR; }
+    int32_t status = RM_CONJUNCTION_INVALID_INPUT;
+    if ((value.xltype & 0xfffU) == xltypeMulti && value.val.array.lparray != NULL &&
+        value.val.array.rows > 0 && value.val.array.columns > 0) {
+        *count = (uint64_t)value.val.array.rows * (uint64_t)value.val.array.columns;
+        if (*count % 6 == 0 && *count <= SIZE_MAX / sizeof(double)) {
+            *out = malloc((XllSize)*count * sizeof(double));
+            status = *out == NULL ? RM_CONJUNCTION_UNKNOWN_ERROR : 0;
+            for (uint64_t i = 0; status == 0 && i < *count; ++i) {
+                const XLOPER12 *cell = &value.val.array.lparray[i];
+                if (cell->xltype != xltypeNum) { status = RM_CONJUNCTION_INVALID_INPUT; }
+                else { (*out)[i] = cell->val.num; }
+            }
+        }
+    }
+    XLOPER12 *release[] = {&value}; (void)excel12v(xlFree, NULL, 1, release);
+    return status;
+}
+#define MONTE(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *state, XLOPER12 *cov, double r, XLOPER12 *normals, double alpha); \
+XLOPER12 *xll_##name(XLOPER12 *state, XLOPER12 *cov, double r, XLOPER12 *normals, double alpha) { \
+    rm_conjunction_state relative = {0}; double covariance[36] = {0}; double *normal = NULL; uint64_t count = 0; \
+    rm_conjunction_monte_carlo out = {0}; int32_t s = numbers(state,&relative,6); \
+    if (s == 0) { s = numbers(cov,covariance,36); } \
+    if (s == 0) { s = draws(normals,&normal,&count); } \
+    if (s == 0) { s = rm_conjunction_##name(&relative,covariance,r,normal,count,alpha,&out,NULL); } \
+    free(normal); const double v[] = {(double)out.hits,(double)out.samples,out.pc,out.lo,out.hi}; return finish(s,v,5); }
 #define PRINCIPAL(name) \
 XLL_EXPORT XLOPER12 *xll_##name(double a, double b, double c); \
 XLOPER12 *xll_##name(double a, double b, double c) { \
@@ -148,6 +179,7 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
 #define TYPE_PLANE "QQQQQ$"
 #define TYPE_ENTRY "QQQQ$"
 #define TYPE_DURATION "QQQQ$"
+#define TYPE_MONTE "QQQBQB$"
 static const struct { const char *proc, *type, *name, *args, *help; } registrations[] = {
 #define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "CONJUNCTION." #id, args, help},
 #include "udf_list.h"
