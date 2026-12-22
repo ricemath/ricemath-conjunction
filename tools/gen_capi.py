@@ -134,14 +134,16 @@ def functions(source: str, models: dict[str, str]) -> list[str]:
             require(r"copy!\(\w+ => \w+(?:, \w+)+\);", line)
         else:
             output.extend(exports(line, models))
-    signatures = re.findall(r'^\s*pub (?:unsafe )?extern "C" fn [^\n]*', source, FLAGS)
+    signatures = re.findall(r'^\s*pub (?:unsafe )?extern "C" fn [^{]*\{', source, FLAGS)
     if len(signatures) != source.count("#[unsafe(no_mangle)]"):
         unread("#[unsafe(no_mangle)] count: " + source)
     for signature in signatures:
+        signature = " ".join(signature.split())
         name, args, result = require(
             r'\s*pub (?:unsafe )?extern "C" fn ([\w$]+)\(([^\n]*)\) -> ([^\n]+) \{',
             signature,
         ).groups()
+        args = args.strip().removesuffix(",")
         if name not in FIXED:
             if not args.endswith(", detail: *mut RmConjunctionErrorDetail"):
                 unread(signature)
