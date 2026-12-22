@@ -393,6 +393,16 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
+step "Java: required JDK tools, release 22, header coverage, replay, loader and page"
+for tool in javac java javadoc jar; do
+  require_tool "$tool"
+done
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/conjunction/*.java java/src/test/java/com/ricemath/conjunction/*.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.conjunction.lib="$PWD/target/release/libricemath_conjunction_capi.so" -cp target/java/classes com.ricemath.conjunction.BindingTest
+node --test java/tests/pages-and-loader.mjs
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/conjunction/*.java
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
