@@ -221,10 +221,50 @@ static XllSize split_record(char *line, char **fields) {
     for (char *p = line; *p != '\0'; ++p) { if (*p == '\t' && columns < 8) { *p = '\0'; fields[columns++] = p + 1; } }
     return columns;
 }
+static unsigned monte_case(XllModule dll, char **fields) {
+    double args[1024] = {0}; XllSize count = 0; char *cursor = fields[2];
+    while (*cursor != '\0' && count < 1024) {
+        char *end = NULL; args[count] = strtod(cursor,&end);
+        if (end == cursor) { return 1; }
+        ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
+    }
+    if (*cursor != '\0' || count < 50) { return 1; }
+    XllSize index;
+    if (strcmp(fields[1],"hits") == 0) { index = 0; }
+    else if (strcmp(fields[1],"pc") == 0) { index = 2; }
+    else if (strcmp(fields[1],"low") == 0) { index = 3; }
+    else if (strcmp(fields[1],"high") == 0) { index = 4; }
+    else { return 1; }
+    XllProc address = xll_symbol(dll,"xll_pc_monte_carlo");
+    if (address == NULL) { return 1; }
+    double native[5] = {0}; int32_t status = 0;
+    const XLOPER12 *actual = invoke_pc_monte_carlo(address,args,count,native,&status);
+    double expected = strtod(fields[4],NULL);
+    if (status != 0 || !result_matches(actual,native,5,status) ||
+        fabs(native[index]-expected) > (index == 0 ? 0 : 64 * DBL_EPSILON)) { return 1; }
+    args[42] = 0;
+    actual = invoke_pc_monte_carlo(address,args,count,native,&status);
+    return status == 0 || !result_matches(actual,NULL,0,status);
+}
+static unsigned monte_replay(XllModule dll, unsigned *valid) {
+    FILE *file = fopen("tests/data/monte_carlo.tsv","r");
+    if (file == NULL) { return 1; }
+    char line[65536]; unsigned errors = 0; unsigned rows = 0;
+    while (fgets(line,sizeof line,file) != NULL) {
+        if (line[0] == '#' || strncmp(line,"function",8) == 0) { continue; }
+        char *fields[8] = {0};
+        if (split_record(line,fields) != 8) { ++errors; continue; }
+        unsigned different = monte_case(dll,fields); errors += different; ++rows;
+        if (different == 0) { ++*valid; }
+    }
+    errors += (unsigned)(ferror(file) != 0 || rows < 40); (void)fclose(file);
+    (void)printf("XLL Monte Carlo replay: %u rows and invalid radii; %u differences\n",rows,errors);
+    return errors;
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[30] = {0}; unsigned f64 = 0;
+    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[31] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (strncmp(line,"END ",4) == 0) { end = (unsigned)strtoul(line+4,NULL,10); errors += (unsigned)ended; ended = 1; continue; }
@@ -237,6 +277,7 @@ static unsigned replay(XllModule dll, const char *path) {
         if (different != 0 && errors++ < 10) { (void)printf("Replay difference: %s\n",columns > 3 ? fields[3] : line); }
     }
     errors += (unsigned)(ferror(file) != 0 || !ended || records != end); (void)fclose(file);
+    errors += monte_replay(dll,&valid[0]);
     for (XllSize i = 0; i < sizeof replay_udfs / sizeof replay_udfs[0]; ++i) {
         if (valid[i] == 0) { (void)printf("Missing valid C comparison: %s\n",replay_udfs[i].name); ++errors; }
     }
@@ -379,6 +420,6 @@ int main(int argc, char **argv) {
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 30 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 31 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
