@@ -107,7 +107,16 @@ macro_rules! suite {
             let mut detail = blank();
             // SAFETY: all pointers refer to live aligned objects of the stated sizes.
             let code = unsafe {
-                $call(&state, cov.as_ptr(), 0.0, normals.as_ptr(), 6, 0.05, &mut out, &mut detail)
+                $call(
+                    &state,
+                    cov.as_ptr(),
+                    0.0,
+                    normals.as_ptr(),
+                    6,
+                    0.05,
+                    &mut out,
+                    &mut detail,
+                )
             };
             assert_eq!(code, RM_CONJUNCTION_INVALID_INPUT + 256 * 3);
             assert_eq!(detail.code, code);
@@ -115,7 +124,16 @@ macro_rules! suite {
             assert_eq!(out.hits, 7);
             // SAFETY: the null state is rejected before any read.
             let code = unsafe {
-                $call(core::ptr::null(), cov.as_ptr(), 1.0, normals.as_ptr(), 6, 0.05, &mut out, &mut detail)
+                $call(
+                    core::ptr::null(),
+                    cov.as_ptr(),
+                    1.0,
+                    normals.as_ptr(),
+                    6,
+                    0.05,
+                    &mut out,
+                    &mut detail,
+                )
             };
             assert_eq!(code, RM_CONJUNCTION_NULL_POINTER + 256);
         }
@@ -123,4 +141,9 @@ macro_rules! suite {
 }
 
 suite!(replay_f64, invalid_f64, f64, rm_conjunction_pc_monte_carlo);
-suite!(replay_f32, invalid_f32, f32, rm_conjunction_pc_monte_carlo_f32);
+suite!(
+    replay_f32,
+    invalid_f32,
+    f32,
+    rm_conjunction_pc_monte_carlo_f32
+);

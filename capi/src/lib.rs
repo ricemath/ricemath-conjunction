@@ -999,16 +999,56 @@ unsafe fn monte_carlo_call<T: Float>(
 /// `covariance` points to 36 values (6 by 6, row-major, order rx ry rz vx vy vz) and
 /// `normals` to `normals_len` values, six per draw; other pointers follow the shared rules.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo(relative: *const RmConjunctionState<f64>, covariance: *const f64, r: f64, normals: *const f64, normals_len: u64, alpha: f64, out: *mut RmConjunctionMonteCarlo<f64>, detail: *mut RmConjunctionErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo(
+    relative: *const RmConjunctionState<f64>,
+    covariance: *const f64,
+    r: f64,
+    normals: *const f64,
+    normals_len: u64,
+    alpha: f64,
+    out: *mut RmConjunctionMonteCarlo<f64>,
+    detail: *mut RmConjunctionErrorDetail,
+) -> i32 {
     // SAFETY: the caller upholds the contract in the doc comment.
-    unsafe { monte_carlo_call(relative, covariance, r, normals, normals_len, alpha, out, detail) }
+    unsafe {
+        monte_carlo_call(
+            relative,
+            covariance,
+            r,
+            normals,
+            normals_len,
+            alpha,
+            out,
+            detail,
+        )
+    }
 }
 
 /// Single-precision form of `rm_conjunction_pc_monte_carlo`.
 /// # Safety
 /// Same contract as the double form, with `f32` elements.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo_f32(relative: *const RmConjunctionState<f32>, covariance: *const f32, r: f32, normals: *const f32, normals_len: u64, alpha: f32, out: *mut RmConjunctionMonteCarlo<f32>, detail: *mut RmConjunctionErrorDetail) -> i32 {
+pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo_f32(
+    relative: *const RmConjunctionState<f32>,
+    covariance: *const f32,
+    r: f32,
+    normals: *const f32,
+    normals_len: u64,
+    alpha: f32,
+    out: *mut RmConjunctionMonteCarlo<f32>,
+    detail: *mut RmConjunctionErrorDetail,
+) -> i32 {
     // SAFETY: the caller upholds the contract in the doc comment.
-    unsafe { monte_carlo_call(relative, covariance, r, normals, normals_len, alpha, out, detail) }
+    unsafe {
+        monte_carlo_call(
+            relative,
+            covariance,
+            r,
+            normals,
+            normals_len,
+            alpha,
+            out,
+            detail,
+        )
+    }
 }
