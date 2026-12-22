@@ -137,13 +137,11 @@ def test_both_routes_have_the_same_public_names() -> None:
 
 
 def test_wheel_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, when read, then the shared workflow builds and only publish publishes."""
+    """Given wheels.yml, when read, then local jobs build and only publish publishes."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    shared = (
-        "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
-        "6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
-    )
-    assert shared in text
+    assert "LIB_PYTHON_PACKAGE: pyrmathconjunction" in text
+    assert "python -m maturin build --release --locked" in text
+    assert "/.github/workflows/" not in text
     build_part, _, publish_part = text.partition("\n  publish:\n")
     assert publish_part, "wheels.yml has a publish job"
     assert "pypa/gh-action-pypi-publish@" not in build_part

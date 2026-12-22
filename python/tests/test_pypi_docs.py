@@ -74,13 +74,11 @@ def test_install_facts() -> None:
 
 
 def test_wheel_table_matches_the_workflow() -> None:
-    """Given the wheel notes, when read, then the caller and the platform table agree."""
+    """Given the wheel notes, when read, then the platform table and local build job exist."""
     text = read(".github/workflows/wheels.yml")
-    pin = (
-        "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
-        "6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
-    )
-    assert pin in text
+    assert "LIB_PYTHON_PACKAGE: pyrmathconjunction" in text
+    assert "runs-on: ${{ matrix.os }}" in text
+    assert "/.github/workflows/" not in text
     rows = [line for line in read(WHEELS).splitlines() if line.startswith("| ")]
     assert len(rows) == 7
     pairs = (
