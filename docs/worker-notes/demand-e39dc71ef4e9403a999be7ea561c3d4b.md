@@ -7,3 +7,5 @@ Added 48 generated O/X reference rows plus short-encounter comparison, singular/
 All six focused tests pass in 0.03 seconds. Completed the spec, API and expansion docs, plan status and changelog; added generated-data integrity checking and started the full project gate.
 The first gate stopped on new test-helper complexity limits. Split the helper rather than adding lint exceptions, and formatted the oracle to satisfy Python lint. Restarting validation after those fixes.
 Rust clippy and Python lint now pass without exceptions; fixed-date oracle regeneration is byte-identical. The full gate is running again, including existing APIs and cross-language checks.
+The gate passed prerequisite checks, packaging, specs, user-page checks, Rust/Python/C/JavaScript lint and has reached the complete test suites. No existing numerical module or original reference file was changed.
+Review confirms the API uses all six state components, retains cross-covariances, counts strict hits over all real time, and documents the conservative interval and rare-event sample cost. Waiting for the unchanged full gate to finish.
