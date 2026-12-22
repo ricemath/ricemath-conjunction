@@ -24,7 +24,7 @@
 //! `d`; resolving `1e-6` to 10% with `alpha=0.05` takes about 185 trillion draws.
 //! Deterministic or correlated inputs reproduce counts but carry no coverage guarantee.
 
-use crate::error::{check_positive, check_state, invalid, no_value, value};
+use crate::error::{check_positive, check_state, invalid, value};
 use crate::vector::{cross, div, norm};
 use crate::{Error, Float, State};
 
