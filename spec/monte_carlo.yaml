@@ -1,0 +1,26 @@
+name: monte_carlo
+module: monte_carlo
+status: implemented
+row: CONJ-MONTE-CARLO-RS
+functions: [pc_monte_carlo]
+signatures: |
+  pub fn pc_monte_carlo<T: Float>(relative: State<T>, covariance: [[T; 6]; 6], r: T, normals: &[T], alpha: T) -> Result<MonteCarlo<T>, Error>
+summary: "Full relative-state Gaussian sampling with caller draws and a conservative binomial confidence interval"
+fixture: ../data/monte_carlo.tsv pc_monte_carlo
+formula: "C = L L^T; sample = mean + L z; minimize |r+t v| over all real t; strict distance < radius; pc = hits/n; half-width sqrt(log(2/alpha)/(2n)), clipped to [0,1]"
+range_note: "Finite relative state, finite symmetric covariance admitting semidefinite Cholesky in T; positive finite radius; nonempty finite normals of length 6n; n <= 2^mantissa_bits; 0 < alpha < 1. Argument-order input validation; nonfinite intermediates give NoValue. Units L, L/t; covariance blocks L^2, L^2/t, L^2/t^2. Independent standard normals required for confidence coverage."
+citations:
+  - source: "Monte Carlo Gaussian sampling, linear relative motion and Bernoulli exponential tail bound; derived in module documentation without reading source text"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Exact rational quadratic minima from known rational sampling factors; 60-digit mpmath interval; 64 eps absolute rounding bound, exact counts"
+    test: tests/monte_carlo.rs
+  - route: X
+    what: "Independent numpy matrix multiplication and closest-time projection in float64; replayed for both types"
+    test: tests/monte_carlo.rs
+  - route: P
+    what: "Known hit counts, repeatability, strict tangent exclusion, deterministic and correlated covariances, stationary states, velocity uncertainty, argument errors, swap symmetry, extreme speeds and short-encounter disk containment"
+    test: tests/monte_carlo.rs
+types: [f32, f64]
