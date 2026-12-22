@@ -3,3 +3,4 @@ Write failing Rust tests first, then derive sampling and confidence bounds witho
 Generate independent reference data, document the API and remaining language work, and run the project gate.
 The initial tests failed on the missing API; implemented full relative-state sampling, semidefinite Cholesky, strict collision counts and a derived conservative binomial interval. Next: independent generator and edge cases.
 Focused count/error tests pass for both float types. Added an exact-rational quadratic oracle with independent numpy checks; keep the API module-qualified, as existing post-release APIs do, to avoid requiring unrelated language-page changes.
+Added 48 generated O/X reference rows plus short-encounter comparison, singular/indefinite covariance checks, velocity uncertainty and extreme-speed cases. Running focused tests and lint before documentation and full gate.
