@@ -38,6 +38,7 @@ the equal-area isotropic model; the equal-area square is a separate approximatio
 | Excel name | Arguments (units beyond records above) | C function |
 |---|---|---|
 | `CONJUNCTION.PRINCIPAL_2D` | `sxx, sxy, syy` (`L²`) | `rm_conjunction_principal_2d` |
+| `CONJUNCTION.PC_MONTE_CARLO` | `relative, covariance, r, normals, alpha` | `rm_conjunction_pc_monte_carlo` |
 | `CONJUNCTION.MAHALANOBIS_2D` | `e` | `rm_conjunction_mahalanobis_2d` |
 | `CONJUNCTION.PC_SMALL_RADIUS` | `e, r` (`L`) | `rm_conjunction_pc_small_radius` |
 | `CONJUNCTION.PC_MAX_SMALL_RADIUS` | `e, r` (`L`) | `rm_conjunction_pc_max_small_radius` |
@@ -74,6 +75,29 @@ maximum `pc, k`; bounds or scales `lo, hi`; entry and exit times; closest approa
 five fields; relative state's six fields; or miss vector's three fields.
 Mahalanobis distance is in standard deviations, apsis gap in `L`, durations and
 entry/exit times in `t`. Other scalar results are probabilities or quantiles.
+
+### Caller-draw Monte Carlo
+
+`=CONJUNCTION.PC_MONTE_CARLO(A1:F1,A3:F8,1,A10:F10,0.05)`
+
+Put six zeros in A1:F1, a 6 by 6 zero matrix in A3:F8, and six zeros in A10:F10.
+The call returns one row: `hits, samples, pc, lo, hi`. For this example it returns:
+
+```text
+PC_MONTE_CARLO zero covariance: 1 1 1 0 1
+```
+
+`relative` contains position in `L` and velocity in `L/t`. The symmetric 6 by 6
+covariance uses the order `rx, ry, rz, vx, vy, vz`, read by rows. Its blocks have
+units `L²`, `L²/t` and `L²/t²`. The radius `r` is positive and uses `L`.
+`normals` contains six finite standard normal values per sample. The caller supplies
+the draws. Each sample uses the minimum distance on a straight path over all time;
+a distance strictly below the radius is a hit. `alpha` is in `(0,1)`.
+The dimensionless confidence bounds are conservative. Their statistical meaning
+requires independent normal draws. This zero-covariance example is deterministic.
+Invalid shapes, nonnumeric cells, invalid covariance or radius, and nonfinite draws
+return `#NUM!`. A failed range conversion or memory allocation returns `#VALUE!`.
+Only double precision is offered because Excel numbers use double precision.
 
 ## Errors
 
