@@ -142,7 +142,13 @@ public final class BindingTest {
                     == ConjunctionException.Kind.INVALID_INPUT, "error kind");
             else if (name.equals("error_kind_name")) require(Conjunction.errorKindName(257)
                     .equals("invalid_input"), "error kind name");
-            else {
+            else if (name.startsWith("pc_monte_carlo")) {
+                // Arrays and a count replace pointer-and-length pairs: the Java method has 5 parameters.
+                boolean narrow = name.endsWith("_f32");
+                Method method = method("pc_monte_carlo", narrow);
+                require(method.getParameterCount() == 5, "argument count: " + name);
+                require(method.getReturnType().getSimpleName().equals(narrow ? "MonteCarloF32" : "MonteCarlo"), "result type: " + name);
+            } else {
                 boolean narrow = name.endsWith("_f32");
                 Method method = method(name.replaceFirst("_f32$", ""), narrow);
                 String[] cArgs = matcher.group(2).split(", ");
@@ -193,7 +199,7 @@ public final class BindingTest {
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
-            if (name.equals("error_kind")) continue;
+            if (name.equals("error_kind") || name.startsWith("pc_monte_carlo")) continue; // own test: monteCarlo()
             boolean narrow = name.endsWith("_f32");
             Method method = method(name.replaceFirst("_f32$", ""), narrow);
             for (boolean invalid : new boolean[]{false, true}) {
