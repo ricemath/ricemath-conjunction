@@ -69,7 +69,6 @@ pub use chan::pc_chan;
 pub use encounter::encounter_plane;
 pub use foster::pc_foster;
 pub use gauss2::{mahalanobis_2d, pc_small_radius, principal_2d};
-pub use monte_carlo::{MonteCarlo, pc_monte_carlo};
 pub use normal::{normal_centred, normal_interval};
 
 pub use screen::{apsis_gap, encounter_duration};

@@ -1,5 +1,5 @@
 //! Caller-supplied samples: exact counts, repeatability, limits and reference replay.
-use ricemath_conjunction::{Error, Float, State, pc_monte_carlo};
+use ricemath_conjunction::{Error, Float, State, monte_carlo::pc_monte_carlo};
 
 fn state<T: Float>() -> State<T> {
     State { r: [T::ZERO; 3], v: [T::ZERO, T::ONE, T::ZERO] }

@@ -65,7 +65,7 @@ pub struct MonteCarlo<T> {
 ///
 /// # Examples
 /// ```
-/// use ricemath_conjunction::{State, pc_monte_carlo};
+/// use ricemath_conjunction::{State, monte_carlo::pc_monte_carlo};
 /// let mean = State { r: [0.0_f64; 3], v: [0.0, 1.0, 0.0] };
 /// let covariance = [[0.0; 6]; 6];
 /// let draws = [0.0; 12]; // Illustrative deterministic draws, not a random experiment.
@@ -89,7 +89,7 @@ pub fn pc_monte_carlo<T: Float>(
     let factor = factor_covariance(&covariance)?;
     check_positive("r", r)?;
     let samples = normals.len() / 6;
-    if samples == 0 || !normals.len().is_multiple_of(6)
+    if samples == 0 || normals.len() % 6 != 0
         || normals.iter().any(|z| !z.is_finite())
         || usize::checked_shl(1, T::MANTISSA_DIGITS).is_some_and(|limit| samples > limit)
     {
