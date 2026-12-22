@@ -3,3 +3,4 @@ I will resolve the four scope review findings while preserving the required work
 I will run focused tests and the declared project gate, then record the results.
 Pinned source copies match the supplied commit; the wheel publish job is byte-for-byte unchanged from the integration base. Focused tests and the gate are running.
 All five Rust workflow tests passed. The first focused Python check needed the C library; the gate has now built it, so I am retrying that check with the explicit library path.
+Both focused Python workflow tests passed in 0.11 seconds. The provenance entry was supplied by keeper commit 8a0e51d7; none of the four reviewed files needed a new edit.
