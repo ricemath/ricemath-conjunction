@@ -27,7 +27,9 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
     data = path.read_bytes()
     errors = []
     if hashlib.sha256(data).hexdigest() != digest:
-        errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
+        errors.append(
+            f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)"
+        )
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
         if not text or not text[0].startswith(HEADER):
@@ -38,9 +40,34 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
     return errors
 
 
+def check_monte_carlo() -> list[str]:
+    """Check the separate generated Monte Carlo data and generator integrity."""
+    source = ROOT / "tools/oracle/gen_monte_carlo.py"
+    path = ROOT / "tests/data/monte_carlo.tsv"
+    if not source.is_file() or not path.is_file():
+        return ["Monte Carlo generator or reference file missing"]
+    lines = path.read_bytes().splitlines(keepends=True)
+    if len(lines) < 3:
+        return ["Monte Carlo reference header missing"]
+    source_header, body_header, *body = lines
+    expected_source = (
+        b"# source-sha256: "
+        + hashlib.sha256(source.read_bytes()).hexdigest().encode()
+        + b"\n"
+    )
+    expected_body = (
+        b"# body-sha256: " + hashlib.sha256(b"".join(body)).hexdigest().encode() + b"\n"
+    )
+    if source_header != expected_source or body_header != expected_body:
+        return [
+            "Monte Carlo data or generator hash differs; regenerate with gen_monte_carlo.py"
+        ]
+    return []
+
+
 def main() -> int:
     """Check the MANIFEST; print the faults or one line of success."""
-    errors: list[str] = []
+    errors: list[str] = check_monte_carlo()
     listed: set[pathlib.Path] = set()
     for line in (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or not line.strip():

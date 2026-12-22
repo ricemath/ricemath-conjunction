@@ -52,6 +52,7 @@ pub mod chan;
 pub mod encounter;
 pub mod foster;
 pub mod gauss2;
+pub mod monte_carlo;
 pub mod normal;
 pub mod screen;
 pub mod square;
