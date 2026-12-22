@@ -89,14 +89,21 @@ pub fn pc_monte_carlo<T: Float>(
     let factor = factor_covariance(&covariance)?;
     check_positive("r", r)?;
     let samples = normals.len() / 6;
-    if samples == 0 || normals.len() % 6 != 0
+    if samples == 0
+        || normals.len() % 6 != 0
         || normals.iter().any(|z| !z.is_finite())
         || usize::checked_shl(1, T::MANTISSA_DIGITS).is_some_and(|limit| samples > limit)
     {
-        return Err(invalid("normals", "finite six-component draws with an exactly representable nonzero count required"));
+        return Err(invalid(
+            "normals",
+            "finite six-component draws with an exactly representable nonzero count required",
+        ));
     }
     if !(alpha.is_finite() && alpha > T::ZERO && alpha < T::ONE) {
-        return Err(invalid("alpha", "must be finite and strictly between zero and one"));
+        return Err(invalid(
+            "alpha",
+            "must be finite and strictly between zero and one",
+        ));
     }
     let mut hits = 0;
     for draw in normals.chunks_exact(6) {
@@ -118,14 +125,20 @@ pub fn pc_monte_carlo<T: Float>(
             let scaled = div(velocity, scale);
             value(norm(cross(position, div(scaled, norm(scaled)))))?
         };
-        if distance < r { hits += 1; }
+        if distance < r {
+            hits += 1;
+        }
     }
     let count = integer::<T>(samples);
     let pc = integer::<T>(hits) / count;
     // ln(2)-ln(alpha) avoids overflow for subnormal alpha.
     let width = ((T::TWO.ln() - alpha.ln()) / count * T::HALF).sqrt();
-    Ok(MonteCarlo { hits, samples, pc,
-        interval: [(pc - width).max(T::ZERO), (pc + width).min(T::ONE)] })
+    Ok(MonteCarlo {
+        hits,
+        samples,
+        pc,
+        interval: [(pc - width).max(T::ZERO), (pc + width).min(T::ONE)],
+    })
 }
 
 /// Convert a count by base-256 digits, without casts or allocation.
@@ -137,7 +150,12 @@ fn integer<T: Float>(n: usize) -> T {
 
 /// Cholesky elimination, allowing exact zero residual columns for semidefinite inputs.
 fn factor_covariance<T: Float>(covariance: &[[T; 6]; 6]) -> Result<[[T; 6]; 6], Error> {
-    let bad = || invalid("covariance", "must be finite, symmetric and positive semidefinite");
+    let bad = || {
+        invalid(
+            "covariance",
+            "must be finite, symmetric and positive semidefinite",
+        )
+    };
     for (i, row) in covariance.iter().enumerate() {
         for (j, entry) in row.iter().enumerate() {
             if !entry.is_finite() || covariance.get(j).and_then(|r| r.get(i)) != Some(entry) {
@@ -149,18 +167,33 @@ fn factor_covariance<T: Float>(covariance: &[[T; 6]; 6]) -> Result<[[T; 6]; 6], 
     for (i, row) in covariance.iter().enumerate() {
         let mut current = [T::ZERO; 6];
         for (j, entry) in row.iter().enumerate().take(i + 1) {
-            let previous = if i == j { current } else { *lower.get(j).ok_or_else(bad)? };
-            let residual = value(current.iter().zip(previous).take(j)
-                .fold(*entry, |residual, (a, b)| residual - *a * b))?;
+            let previous = if i == j {
+                current
+            } else {
+                *lower.get(j).ok_or_else(bad)?
+            };
+            let residual = value(
+                current
+                    .iter()
+                    .zip(previous)
+                    .take(j)
+                    .fold(*entry, |residual, (a, b)| residual - *a * b),
+            )?;
             let coefficient = if i == j {
-                if residual < T::ZERO { return Err(bad()); }
+                if residual < T::ZERO {
+                    return Err(bad());
+                }
                 residual.sqrt()
             } else {
                 let pivot = *previous.get(j).ok_or_else(bad)?;
                 if pivot == T::ZERO {
-                    if residual != T::ZERO { return Err(bad()); }
+                    if residual != T::ZERO {
+                        return Err(bad());
+                    }
                     T::ZERO
-                } else { value(residual / pivot)? }
+                } else {
+                    value(residual / pivot)?
+                }
             };
             *current.get_mut(j).ok_or_else(bad)? = coefficient;
         }

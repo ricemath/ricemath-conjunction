@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Rust: `monte_carlo::pc_monte_carlo` samples the full relative-state covariance from caller-supplied normal draws and returns hit counts, probability and conservative binomial confidence bounds.
+
 - The C library `capi/` (static and shared) has 17 functions in f64 and f32. It returns status codes and a caller-owned error detail. The header is `capi/include/ricemath_conjunction.h`. Build it from a checkout.
 
 ## Rust and Python 0.1.2 (2026-12-14)

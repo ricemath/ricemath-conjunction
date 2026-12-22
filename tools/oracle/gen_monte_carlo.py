@@ -5,6 +5,7 @@ Route O minimizes each exact rational quadratic in time, without vector projecti
 Route X uses numpy matrix multiplication and float64 closest-time projection.
 """
 import argparse
+import hashlib
 import pathlib
 import platform
 from fractions import Fraction as F
@@ -82,7 +83,10 @@ def build(date: str) -> str:
         for variant, ov, xv in zip(('hits', 'pc', 'low', 'high'), o, x, strict=True):
             lines.append('\t'.join(['pc_monte_carlo', variant,
                 ' '.join(repr(float(a)) for a in args), '-', str(float(ov)), '1', '64', str(float(xv))]))
-    return '\n'.join(lines) + '\n'
+    body = '\n'.join(lines) + '\n'
+    source_digest = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
+    body_digest = hashlib.sha256(body.encode('utf-8')).hexdigest()
+    return f'# source-sha256: {source_digest}\n# body-sha256: {body_digest}\n' + body
 
 
 if __name__ == '__main__':
