@@ -9,7 +9,12 @@ from typing import NoReturn
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_conjunction.h")
 FLAGS = re.MULTILINE | re.DOTALL
-TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double",
+TYPES = {"i32": "int32_t", "u32": "uint32_t", "u64": "uint64_t", "f64": "double", "f32": "float",
+         "*const f64": "const double *", "*const f32": "const float *",
+         "*const RmConjunctionState<f64>": "const rm_conjunction_state *",
+         "*const RmConjunctionState<f32>": "const rm_conjunction_state_f32 *",
+         "*mut RmConjunctionMonteCarlo<f64>": "rm_conjunction_monte_carlo *",
+         "*mut RmConjunctionMonteCarlo<f32>": "rm_conjunction_monte_carlo_f32 *",
          "*const c_char": "const char *", "*mut RmConjunctionErrorDetail":
          "rm_conjunction_error_detail *"}
 FIXED = {"rm_conjunction_error_kind", "rm_conjunction_error_kind_name", "rm_conjunction_version"}
