@@ -16,3 +16,4 @@ Go and Ada proof passed, and wasm replay matched 5065 fixture rows. The gate the
 The gate rerun has passed Rust, C, and Java checks again with both tool caches redirected. I am waiting for the remaining bindings and the final gate result.
 The wasm documentation tests passed with the writable npm cache. The gate is now building and checking the Python bindings before the remaining language checks.
 Python package tests passed (181 passed, 2 skipped), and the installed wheel checks passed (8 passed, 2 skipped). Perl lint and test checks are running next.
+Perl tests and distribution checks passed, COBOL replay agreed with C, and MATLAB lint passed. Octave tests are running with no replay differences reported.
