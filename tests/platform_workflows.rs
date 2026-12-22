@@ -1,9 +1,7 @@
-//! The release and wheel workflows call the shared platform workflows.
+//! The repository owns its platform workflows and wheel replay.
 
 use std::path::Path;
 use std::process::Command;
-
-const PIN: &str = "6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb";
 
 fn read(path: &str) -> String {
     let full = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
@@ -12,17 +10,28 @@ fn read(path: &str) -> String {
 }
 
 #[test]
-fn release_and_wheel_jobs_call_the_shared_workflows() {
+fn release_and_wheel_jobs_use_local_templates() {
     let release = read(".github/workflows/release-ci.yml");
     let wheels = read(".github/workflows/wheels.yml");
-    let tests = format!("ricemath/ricemath-beams/.github/workflows/platform-tests.yml@{PIN}");
-    let wheel_call = format!("ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@{PIN}");
-    assert!(release.contains(&tests), "{release}");
-    assert!(release.contains("tags: ['v*']"), "{release}");
-    assert!(release.contains("workflow_dispatch"), "{release}");
-    assert!(wheels.contains(&wheel_call), "{wheels}");
-    assert!(wheels.contains("python-package: pyrmathconjunction"));
-    assert!(wheels.contains("replay-results-variable: RICEMATH_CONJUNCTION_RESULTS"));
+    for job in ["native", "musl", "emulated"] {
+        assert!(release.contains(&format!("\n  {job}:")));
+    }
+    assert!(release.contains("tags: ['v*']"));
+    assert!(release.contains("workflow_dispatch"));
+    assert!(wheels.contains("LIB_PYTHON_PACKAGE: pyrmathconjunction"));
+    assert!(wheels.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
+    assert_eq!(wheels.matches("python/tests/test_replay.py").count(), 2);
+    assert_eq!(wheels.matches("RICEMATH_CONJUNCTION_RESULTS=").count(), 2);
+    assert!(!wheels.contains("--features catalog"));
+    assert!(!wheels.contains("catalog_results"));
+    assert!(wheels.contains("RUSTUP_TOOLCHAIN=stable"));
+    assert!(wheels.contains("RUSTUP_TOOLCHAIN: stable"));
+    for image in [
+        "manylinux2014_x86_64", "manylinux2014_aarch64", "manylinux2014_i686",
+        "musllinux_1_2_x86_64", "musllinux_1_2_aarch64",
+    ] {
+        assert!(wheels.contains(image), "{image}");
+    }
     let mut parts = wheels.split("\n  publish:\n");
     let build = parts.next().expect("build jobs");
     let publish = parts.next().expect("publish job");
@@ -70,4 +79,43 @@ fn gitattributes_checks_out_text_with_lf() {
     assert!(attr.status.success(), "{attr:?}");
     let shown = String::from_utf8_lossy(&attr.stdout);
     assert!(shown.contains("eol: lf"), "{shown}");
+}
+
+/// Given repository workflows, when inspected, then all actions are pinned and all jobs are local.
+#[test]
+fn workflows_are_local_pinned_and_portable() {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "yml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        for retired in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+            assert!(!text.contains(retired), "{}: {retired}", path.display());
+        }
+        for line in text.lines().filter(|line| line.trim_start().starts_with("uses:")
+            || line.trim_start().starts_with("- uses:")) {
+            let spec = line.split_once("uses:").unwrap().1.trim();
+            let (action, revision) = spec.split_once('@').unwrap();
+            assert!(!action.contains("/.github/workflows/"), "{line}");
+            let pin = revision.split_whitespace().next().unwrap();
+            assert_eq!(pin.len(), 40, "{line}");
+            assert!(pin.bytes().all(|byte| byte.is_ascii_hexdigit()), "{line}");
+        }
+    }
+}
+
+/// Given the pinned source copies, when adapted, then only the documented library substitutions differ.
+#[test]
+fn release_and_c_archives_match_pinned_sources() {
+    for name in ["release-ci.yml", "c-release.yml"] {
+        let source = read(&format!("docs/sources/ci-template/{name}"));
+        let expected = source
+            .replace("ricemath-roots", "ricemath-conjunction")
+            .replace("ricemath_roots", "ricemath_conjunction")
+            .replace("pyrmathroots", "pyrmathconjunction")
+            .replace("catalog_results", "fixture_results");
+        assert_eq!(read(&format!(".github/workflows/{name}")), expected);
+    }
 }
