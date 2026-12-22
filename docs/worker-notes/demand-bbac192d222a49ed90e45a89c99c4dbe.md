@@ -7,3 +7,4 @@ Both focused Python workflow tests passed in 0.11 seconds. The provenance entry 
 The full workspace, C replay, doctest, and AVX2 checks passed. The gate is now checking ARM64 NEON and the remaining bindings; no implementation change is needed so far.
 ARM64 NEON batch tests passed under QEMU, and the generated validation report matches. The no_std host tests are running.
 ARM64 and no_std checks passed. Documentation and the remaining target and language checks are still running; all retained workflow and review-related files remain unchanged.
+Documentation, microcontroller builds, C smoke tests, and Java checks passed. The gate is checking Go and the remaining bindings.
