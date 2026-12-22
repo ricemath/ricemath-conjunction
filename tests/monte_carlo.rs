@@ -57,15 +57,19 @@ fn properties<T: Float>() {
             .hits,
         1
     );
+    invalid_inputs::<T>(&z);
+}
+
+fn invalid_inputs<T: Float>(z: &[T]) {
     for bad in [T::ZERO, -T::ONE, T::NAN, T::MAX * T::TWO] {
         assert!(matches!(
-            pc_monte_carlo(state(), covariance(), bad, &z, T::HALF),
+            pc_monte_carlo(state(), covariance(), bad, z, T::HALF),
             Err(Error::InvalidInput { name: "r", .. })
         ));
     }
     for bad in [T::ZERO, T::ONE, -T::ONE, T::NAN, T::MAX * T::TWO] {
         assert!(matches!(
-            pc_monte_carlo(state(), covariance(), T::ONE, &z, bad),
+            pc_monte_carlo(state(), covariance(), T::ONE, z, bad),
             Err(Error::InvalidInput { name: "alpha", .. })
         ));
     }
@@ -86,7 +90,7 @@ fn properties<T: Float>() {
             *bad.v.get_mut(i - 3).unwrap() = T::NAN;
         }
         assert!(matches!(
-            pc_monte_carlo(bad, covariance(), T::ONE, &z, T::HALF),
+            pc_monte_carlo(bad, covariance(), T::ONE, z, T::HALF),
             Err(Error::InvalidInput {
                 name: "relative",
                 ..
@@ -103,7 +107,7 @@ fn properties<T: Float>() {
         let mut bad = covariance();
         *bad.get_mut(i).unwrap().get_mut(j).unwrap() = v;
         assert!(matches!(
-            pc_monte_carlo(state(), bad, T::ONE, &z, T::HALF),
+            pc_monte_carlo(state(), bad, T::ONE, z, T::HALF),
             Err(Error::InvalidInput {
                 name: "covariance",
                 ..

@@ -27,7 +27,9 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
     data = path.read_bytes()
     errors = []
     if hashlib.sha256(data).hexdigest() != digest:
-        errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
+        errors.append(
+            f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)"
+        )
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
         if not text or not text[0].startswith(HEADER):
@@ -48,10 +50,18 @@ def check_monte_carlo() -> list[str]:
     if len(lines) < 3:
         return ["Monte Carlo reference header missing"]
     source_header, body_header, *body = lines
-    expected_source = b"# source-sha256: " + hashlib.sha256(source.read_bytes()).hexdigest().encode() + b"\n"
-    expected_body = b"# body-sha256: " + hashlib.sha256(b"".join(body)).hexdigest().encode() + b"\n"
+    expected_source = (
+        b"# source-sha256: "
+        + hashlib.sha256(source.read_bytes()).hexdigest().encode()
+        + b"\n"
+    )
+    expected_body = (
+        b"# body-sha256: " + hashlib.sha256(b"".join(body)).hexdigest().encode() + b"\n"
+    )
     if source_header != expected_source or body_header != expected_body:
-        return ["Monte Carlo data or generator hash differs; regenerate with gen_monte_carlo.py"]
+        return [
+            "Monte Carlo data or generator hash differs; regenerate with gen_monte_carlo.py"
+        ]
     return []
 
 
