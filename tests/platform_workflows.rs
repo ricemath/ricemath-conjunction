@@ -27,8 +27,11 @@ fn release_and_wheel_jobs_use_local_templates() {
     assert!(wheels.contains("RUSTUP_TOOLCHAIN=stable"));
     assert!(wheels.contains("RUSTUP_TOOLCHAIN: stable"));
     for image in [
-        "manylinux2014_x86_64", "manylinux2014_aarch64", "manylinux2014_i686",
-        "musllinux_1_2_x86_64", "musllinux_1_2_aarch64",
+        "manylinux2014_x86_64",
+        "manylinux2014_aarch64",
+        "manylinux2014_i686",
+        "musllinux_1_2_x86_64",
+        "musllinux_1_2_aarch64",
     ] {
         assert!(wheels.contains(image), "{image}");
     }
@@ -94,8 +97,9 @@ fn workflows_are_local_pinned_and_portable() {
         for retired in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
             assert!(!text.contains(retired), "{}: {retired}", path.display());
         }
-        for line in text.lines().filter(|line| line.trim_start().starts_with("uses:")
-            || line.trim_start().starts_with("- uses:")) {
+        for line in text.lines().filter(|line| {
+            line.trim_start().starts_with("uses:") || line.trim_start().starts_with("- uses:")
+        }) {
             let spec = line.split_once("uses:").unwrap().1.trim();
             let (action, revision) = spec.split_once('@').unwrap();
             assert!(!action.contains("/.github/workflows/"), "{line}");
