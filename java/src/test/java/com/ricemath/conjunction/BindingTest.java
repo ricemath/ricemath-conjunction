@@ -48,6 +48,12 @@ public final class BindingTest {
     }
 
     private static Object number(String value, boolean narrow) {
+        value = switch (value.toLowerCase(Locale.ROOT)) {
+            case "nan" -> "NaN";
+            case "inf", "+inf" -> "Infinity";
+            case "-inf" -> "-Infinity";
+            default -> value;
+        };
         // Explicit branches avoid conditional numeric promotion to double.
         if (narrow) return Float.valueOf(value);
         return Double.valueOf(value);
@@ -309,6 +315,10 @@ public final class BindingTest {
      * @throws Throwable on any test failure
      */
     public static void main(String[] args) throws Throwable {
+        if (args.length > 0) {
+            System.out.println(Conjunction.version());
+            return;
+        }
         Locale.setDefault(Locale.ROOT);
         coverage();
         fixtures(false);
