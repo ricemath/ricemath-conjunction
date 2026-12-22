@@ -279,20 +279,24 @@ static unsigned monte_example(XllModule dll) {
     unsigned errors = (unsigned)(!found || ferror(file) != 0); (void)fclose(file);
     return errors;
 }
+static void monte_bad_draw(MonteCall call, XLOPER12 *state, XLOPER12 *cov, double value, uint32_t kind) {
+    const double values[] = {value,0,0,0,0,0}; XLOPER12 draw_cells[6];
+    XLOPER12 normal = operand(values,6,draw_cells); draw_cells[0].xltype = kind;
+    num_error(call(state,cov,1,&normal,0.05));
+}
 static void monte_shapes(XllModule dll) {
     XllProc address = xll_symbol(dll,"xll_pc_monte_carlo"); MonteCall call = NULL;
     memcpy((void *)&call,(const void *)&address,sizeof call);
     if (call == NULL) { check(0); return; }
-    double zero[36] = {0}; XLOPER12 state_cells[6]; XLOPER12 cov_cells[36]; XLOPER12 normal_cells[6];
+    const double zero[36] = {0}; XLOPER12 state_cells[6]; XLOPER12 cov_cells[36]; XLOPER12 normal_cells[6];
     XLOPER12 state = operand(zero,6,state_cells); XLOPER12 cov = operand(zero,36,cov_cells);
     XLOPER12 normal = operand(zero,6,normal_cells);
-    normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
-    normal.val.array.columns = 6; normal_cells[0].xltype = xltypeErr; num_error(call(&state,&cov,1,&normal,0.05));
-    normal_cells[0].xltype = xltypeNum; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
-    cov.val.array.columns = 36; normal_cells[0].val.num = NAN; num_error(call(&state,&cov,1,&normal,0.05));
-    normal_cells[0].val.num = 0; normal.val.array.rows = 2; normal.val.array.columns = 3;
+    normal.val.array.rows = 2; normal.val.array.columns = 3;
     const XLOPER12 *out = call(&state,&cov,1,&normal,0.05);
     check(out != NULL && out->xltype == xltypeMulti && out->val.array.columns == 5);
+    monte_bad_draw(call,&state,&cov,0,xltypeErr); monte_bad_draw(call,&state,&cov,NAN,xltypeNum);
+    normal.val.array.rows = 1; normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
+    normal.val.array.columns = 6; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
 }
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
