@@ -26,15 +26,25 @@ public final class ConjunctionException extends RuntimeException {
         }
     }
 
+    /** Stored kind detail. */
     private final Kind kind;
+    /** Stored code detail. */
     private final int code;
+    /** Stored set detail. */
     private final int set;
+    /** Stored expected detail. */
     private final long expected;
+    /** Stored found detail. */
     private final long found;
+    /** Stored index detail. */
     private final long index;
+    /** Stored expectedValue detail. */
     private final double expectedValue;
+    /** Stored foundValue detail. */
     private final double foundValue;
+    /** Stored field detail. */
     private final String field;
+    /** Stored reason detail. */
     private final String reason;
 
     ConjunctionException(MemorySegment detail) {
@@ -52,28 +62,39 @@ public final class ConjunctionException extends RuntimeException {
         reason = detail.getString(80);
     }
 
-    /** Returns the native category. @return the category */
+    /** Returns the native category.
+     * @return the category */
     public Kind kind() { return kind; }
-    /** Returns the encoded C status. @return the diagnostic code */
+    /** Returns the encoded C status.
+     * @return the diagnostic code */
     public int code() { return code; }
     /** Returns the validity mask: expected=1, found=2, index=4, expectedValue=8, foundValue=16.
+     *
      * @return the mask
      */
     public int set() { return set; }
-    /** Returns the expected unsigned count. @return raw count bits */
+    /** Returns the expected unsigned count.
+     * @return raw count bits */
     public long expected() { return expected; }
-    /** Returns the found unsigned count. @return raw count bits */
+    /** Returns the found unsigned count.
+     * @return raw count bits */
     public long found() { return found; }
-    /** Returns the unsigned index. @return raw index bits */
+    /** Returns the unsigned index.
+     * @return raw index bits */
     public long index() { return index; }
-    /** Returns the expected numeric value. @return expected value */
+    /** Returns the expected numeric value.
+     * @return expected value */
     public double expectedValue() { return expectedValue; }
-    /** Returns the found numeric value. @return found value */
+    /** Returns the found numeric value.
+     * @return found value */
     public double foundValue() { return foundValue; }
-    /** Returns the core input name. @return the input name */
+    /** Returns the core input name.
+     * @return the input name */
     public String field() { return field; }
-    /** Returns the core reason. @return the reason */
+    /** Returns the core reason.
+     * @return the reason */
     public String reason() { return reason; }
-    /** Returns the zero based C argument position, or -1 when absent. @return the position */
+    /** Returns the zero based C argument position, or -1 when absent.
+     * @return the position */
     public int argumentPosition() { return (code >>> 8) - 1; }
 }

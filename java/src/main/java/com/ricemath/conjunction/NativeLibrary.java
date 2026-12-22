@@ -18,6 +18,8 @@ final class NativeLibrary {
 
     private NativeLibrary() {}
 
+    // FFM access is required by this native binding; pointer lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String property = System.getProperty("ricemath.conjunction.lib");
         String environment = System.getenv("RICEMATH_CONJUNCTION_LIB");
@@ -55,6 +57,8 @@ final class NativeLibrary {
         }
     }
 
+    // FFM access is required by this native binding; pointer lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     static MethodHandle bind(String name, FunctionDescriptor descriptor) {
         return Linker.nativeLinker().downcallHandle(LOOKUP.find(name)
                 .orElseThrow(() -> new UnsatisfiedLinkError("Missing native symbol " + name)), descriptor);

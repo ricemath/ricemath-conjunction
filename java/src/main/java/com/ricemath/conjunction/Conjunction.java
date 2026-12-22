@@ -1016,6 +1016,8 @@ public final class Conjunction {
     /** Reads the native version.
      * @return the version text
      */
+    // FFM access is required by this native binding; pointer lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment) invoke(VERSION)).reinterpret(128).getString(0);
     }
@@ -1032,6 +1034,8 @@ public final class Conjunction {
      * @param code an encoded C status
      * @return the static kind name copied to Java
      */
+    // FFM access is required by this native binding; pointer lifetimes follow the C header.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         return ((MemorySegment) invoke(KIND_NAME, code)).reinterpret(128).getString(0);
     }
