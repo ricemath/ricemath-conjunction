@@ -281,7 +281,7 @@ static unsigned monte_example(XllModule dll) {
 }
 static void monte_bad_draw(MonteCall call, XLOPER12 *state, XLOPER12 *cov, double value, uint32_t kind) {
     const double values[] = {value,0,0,0,0,0}; XLOPER12 draw_cells[6];
-    XLOPER12 normal = operand(values,6,draw_cells); draw_cells[0].xltype = kind;
+    XLOPER12 normal = operand(values,6,draw_cells); normal.val.array.lparray[0].xltype = kind;
     num_error(call(state,cov,1,&normal,0.05));
 }
 static void monte_shapes(XllModule dll) {
