@@ -959,9 +959,10 @@ unsafe fn monte_carlo_call<T: Float>(
         // SAFETY: call checked every pointer for null before this closure runs.
         let state: State<T> = unsafe { relative.read() }.into();
         let mut rows = [[r; 6]; 6];
-        for (index, cell) in rows.iter_mut().flatten().enumerate() {
-            // SAFETY: the caller supplies 36 readable covariance values.
-            *cell = unsafe { covariance.add(index).read() };
+        // SAFETY: the caller supplies 36 readable covariance values.
+        let values = unsafe { core::slice::from_raw_parts(covariance, 36) };
+        for (cell, value) in rows.iter_mut().flatten().zip(values) {
+            *cell = *value;
         }
         let draws: &[T] = usize::try_from(normals_len).map_or(&[], |n| {
             // SAFETY: the caller supplies normals_len readable values that stay live.
@@ -1000,7 +1001,7 @@ unsafe fn monte_carlo_call<T: Float>(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo(relative: *const RmConjunctionState<f64>, covariance: *const f64, r: f64, normals: *const f64, normals_len: u64, alpha: f64, out: *mut RmConjunctionMonteCarlo<f64>, detail: *mut RmConjunctionErrorDetail) -> i32 {
     // SAFETY: the caller upholds the contract in the doc comment.
-    unsafe { monte_carlo(relative, covariance, r, normals, normals_len, alpha, out, detail) }
+    unsafe { monte_carlo_call(relative, covariance, r, normals, normals_len, alpha, out, detail) }
 }
 
 /// Single-precision form of `rm_conjunction_pc_monte_carlo`.
@@ -1009,5 +1010,5 @@ pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo(relative: *const RmConjun
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_conjunction_pc_monte_carlo_f32(relative: *const RmConjunctionState<f32>, covariance: *const f32, r: f32, normals: *const f32, normals_len: u64, alpha: f32, out: *mut RmConjunctionMonteCarlo<f32>, detail: *mut RmConjunctionErrorDetail) -> i32 {
     // SAFETY: the caller upholds the contract in the doc comment.
-    unsafe { monte_carlo(relative, covariance, r, normals, normals_len, alpha, out, detail) }
+    unsafe { monte_carlo_call(relative, covariance, r, normals, normals_len, alpha, out, detail) }
 }
