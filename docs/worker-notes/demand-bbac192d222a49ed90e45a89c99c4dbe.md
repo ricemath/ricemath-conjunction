@@ -9,3 +9,4 @@ ARM64 NEON batch tests passed under QEMU, and the generated validation report ma
 ARM64 and no_std checks passed. Documentation and the remaining target and language checks are still running; all retained workflow and review-related files remain unchanged.
 Documentation, microcontroller builds, C smoke tests, and Java checks passed. The gate is checking Go and the remaining bindings.
 The gate stopped because staticcheck tried to write its cache outside the writable sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.
+The gate rerun uses a writable temporary cache. Workflow, lint, and main Rust checks passed again; the remaining gate steps continue without source edits.
