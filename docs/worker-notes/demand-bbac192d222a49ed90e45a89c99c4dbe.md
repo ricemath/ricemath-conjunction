@@ -18,3 +18,4 @@ The wasm documentation tests passed with the writable npm cache. The gate is now
 Python package tests passed (181 passed, 2 skipped), and the installed wheel checks passed (8 passed, 2 skipped). Perl lint and test checks are running next.
 Perl tests and distribution checks passed, COBOL replay agreed with C, and MATLAB lint passed. Octave tests are running with no replay differences reported.
 MATLAB replay checked all 5065 rows with zero differences, and all 19 Excel tests passed. The Windows XLL build succeeded; XLL lint and execution checks remain.
+Finished: the unchanged project gate exited 0 with final line GATE GREEN using writable XDG and npm caches. Focused Rust (5) and Python (2) workflow tests passed. The four reviewed files match supplied head 35b01810; no source edits were required, and the recorded owner scope answer is preserved.
