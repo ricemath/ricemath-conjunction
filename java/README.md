@@ -175,11 +175,11 @@ Frame rtnFrame(State s)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. Pointer: not null; read only. |
+| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. |
 
-**Result:** one `rm_conjunction_frame` Unit vectors: `x` radial (along the position), `y` transverse (`z` cross `x`), `z` normal (position cross velocity).
+**Result:** A `Frame`. Unit vectors: `x` radial (along the position), `y` transverse (`z` cross `x`), `z` normal (position cross velocity).
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `covRtnToInertial`
 
@@ -191,12 +191,12 @@ Cov3 covRtnToInertial(State s, Cov3 c)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. Pointer: not null; read only. |
-| `c` | `Cov3` | L^2 | Position covariance of the object, in the same axes as the output. | All parts finite; diagonal at least 0; each 2 x 2 principal minor at least 0. Pointer: not null; read only. |
+| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. |
+| `c` | `Cov3` | L^2 | Position covariance of the object, in the same axes as the output. | All parts finite; diagonal at least 0; each 2 x 2 principal minor at least 0. |
 
-**Result:** one `rm_conjunction_cov3` The covariance in inertial axes.
+**Result:** A `Cov3`. The covariance in inertial axes.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `covInertialToRtn`
 
@@ -208,12 +208,12 @@ Cov3 covInertialToRtn(State s, Cov3 c)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. Pointer: not null; read only. |
-| `c` | `Cov3` | L^2 | Position covariance of the object, in the same axes as the output. | All parts finite; diagonal at least 0; each 2 x 2 principal minor at least 0. Pointer: not null; read only. |
+| `s` | `State` | L, L/t | State of the object: position `r` and velocity `v`. | All six numbers must be finite. The position must not be zero and must not be parallel to the velocity. |
+| `c` | `Cov3` | L^2 | Position covariance of the object, in the same axes as the output. | All parts finite; diagonal at least 0; each 2 x 2 principal minor at least 0. |
 
-**Result:** one `rm_conjunction_cov3` The covariance in RTN axes.
+**Result:** A `Cov3`. The covariance in RTN axes.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `encounterPlane`
 
@@ -233,12 +233,12 @@ Encounter encounterPlane(State s1, State s2, Cov3 c1, Cov3 c2)
 
 **It fails when:** a state or a covariance is not valid (the error names `s1`, `s2`, `c1` or `c2`), both velocities are equal, or a result is not finite (`NoValue`). A covariance of zero is accepted here, but the probability functions then reject the result.
 
-### `principal2D`
+### `principal2d`
 
 **In plain words:** Finds the longest and the shortest direction of an uncertainty in a plane, and how large the uncertainty is in each. Use it when you want to see the shape of the uncertainty.
 
 ```java
-Principal2 principal2D(double sxx, double sxy, double syy)
+Principal2 principal2d(double sxx, double sxy, double syy)
 ```
 
 **Inputs:**
@@ -250,12 +250,12 @@ Principal2 principal2D(double sxx, double sxy, double syy)
 
 **It fails when:** `sxx` or `syy` is not finite or is less than 0, or `sxy` is not finite or `sxy^2` is more than `sxx * syy` (the error names the input), or a result is too large for the number type (`NoValue`). Zero and singular matrices are accepted.
 
-### `mahalanobis2D`
+### `mahalanobis2d`
 
 **In plain words:** Tells you how far the miss point is from the centre, counted in units of the uncertainty. Use it to judge if a miss is big or small, given how well the positions are known.
 
 ```java
-double mahalanobis2D(Encounter e)
+double mahalanobis2d(Encounter e)
 ```
 
 **Inputs:**
@@ -422,12 +422,12 @@ Pair pcOrientationBounds(Encounter e, double r)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. Pointer: not null; read only. |
+| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. |
 | `r` | `double` | L | Hard-body radius. | Finite and greater than 0. |
 
-**Result:** one `rm_conjunction_pair` The smallest probability, then the largest, without unit. JavaScript gives an array of two numbers; C gives `lo` then `hi`.
+**Result:** A `Pair`. The smallest probability, then the largest, without unit. Read the two values with `lo()` and `hi()`.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `pcMaxMajorAxis`
 
@@ -439,12 +439,12 @@ PcMax pcMaxMajorAxis(Encounter e, double r)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. Pointer: not null; read only. |
+| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. |
 | `r` | `double` | L | Hard-body radius. | Finite and greater than 0. |
 
-**Result:** one `rm_conjunction_pc_max` The largest probability and the factor `k` of the long axis where it happens.
+**Result:** A `PcMax`. The largest probability and the factor `k` of the long axis where it happens.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `pcMaxOrientationScale`
 
@@ -456,12 +456,12 @@ PcMax pcMaxOrientationScale(Encounter e, double r)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. Pointer: not null; read only. |
+| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. |
 | `r` | `double` | L | Hard-body radius. | Finite and greater than 0. |
 
-**Result:** one `rm_conjunction_pc_max` The largest probability and the factor `k` where it happens.
+**Result:** A `PcMax`. The largest probability and the factor `k` where it happens.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `pcSmallRadiusScaled`
 
@@ -473,13 +473,13 @@ double pcSmallRadiusScaled(Encounter e, double r, double k)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. Pointer: not null; read only. |
+| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. |
 | `r` | `double` | L | Hard-body radius. | Finite and greater than 0. |
 | `k` | `double` | none | Factor for the standard deviations (the covariance is multiplied by `k^2`). | Finite and greater than 0. |
 
 **Result:** The probability of collision, a number without unit.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `pcDilutionScales`
 
@@ -491,13 +491,13 @@ Pair pcDilutionScales(Encounter e, double r, double threshold)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. Pointer: not null; read only. |
+| `e` | `Encounter` | L, L^2 | Encounter: miss point `xm`, `zm` and covariance `sxx`, `sxz`, `szz` in the encounter plane. | All fields finite; `sxx` and `szz` greater than 0; `sxx * szz - sxz^2` greater than 0. |
 | `r` | `double` | L | Hard-body radius. | Finite and greater than 0. |
 | `threshold` | `double` | none | Probability limit. | Finite and greater than 0, and not more than the largest Pc of the encounter. |
 
-**Result:** one `rm_conjunction_pair` The lower factor, then the upper factor, without unit. JavaScript gives an array of two numbers; C gives `lo` then `hi`.
+**Result:** A `Pair`. The lower factor, then the upper factor, without unit. Read the two values with `lo()` and `hi()`.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `normalUpperTail`
 
@@ -513,7 +513,7 @@ double normalUpperTail(double x)
 
 **Result:** The probability, from 0 to 1.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `normalUpperQuantile`
 
@@ -529,7 +529,7 @@ double normalUpperQuantile(double q)
 
 **Result:** The value, in standard deviations.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `normalQuantile`
 
@@ -545,7 +545,7 @@ double normalQuantile(double p)
 
 **Result:** The value, in standard deviations.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `ellipsoidEntryExit`
 
@@ -557,13 +557,13 @@ Pair ellipsoidEntryExit(Vec3 dr, Vec3 dv, Vec3 axes)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dr` | `Vec3` | L | Relative position of the two objects. | Three finite numbers. Pointer: not null; read only. |
-| `dv` | `Vec3` | L/t | Relative velocity of the two objects. | Three finite numbers; not all zero. Pointer: not null; read only. |
-| `axes` | `Vec3` | L | Lengths of the three semi-axes of the ellipsoid. | Three finite numbers greater than 0. Pointer: not null; read only. |
+| `dr` | `Vec3` | L | Relative position of the two objects. | Three finite numbers. |
+| `dv` | `Vec3` | L/t | Relative velocity of the two objects. | Three finite numbers; not all zero. |
+| `axes` | `Vec3` | L | Lengths of the three semi-axes of the ellipsoid. | Three finite numbers greater than 0. |
 
-**Result:** one `rm_conjunction_pair` The entry time, then the exit time, in `t`. A time can be negative. JavaScript gives an array of two numbers; C gives `lo` then `hi`.
+**Result:** A `Pair`. The entry time, then the exit time, in `t`. A time can be negative. Read the two values with `lo()` and `hi()`.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `ellipsoidDuration`
 
@@ -575,13 +575,13 @@ double ellipsoidDuration(Vec3 dr, Vec3 dv, Vec3 axes)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `dr` | `Vec3` | L | Relative position of the two objects. | Three finite numbers. Pointer: not null; read only. |
-| `dv` | `Vec3` | L/t | Relative velocity of the two objects. | Three finite numbers; not all zero. Pointer: not null; read only. |
-| `axes` | `Vec3` | L | Lengths of the three semi-axes of the ellipsoid. | Three finite numbers greater than 0. Pointer: not null; read only. |
+| `dr` | `Vec3` | L | Relative position of the two objects. | Three finite numbers. |
+| `dv` | `Vec3` | L/t | Relative velocity of the two objects. | Three finite numbers; not all zero. |
+| `axes` | `Vec3` | L | Lengths of the three semi-axes of the ellipsoid. | Three finite numbers greater than 0. |
 
 **Result:** The time inside the ellipsoid, in `t`. It is 0 when the path misses.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `encounterPlaneRtn`
 
@@ -593,14 +593,14 @@ Encounter encounterPlaneRtn(State s1, State s2, Cov3 c1Rtn, Cov3 c2Rtn)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. Pointer: not null; read only. |
-| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. Pointer: not null; read only. |
-| `c1_rtn` | `Cov3` | L^2 | Position covariance of object 1, in the RTN axes of `s1`. | Same limits as `c1`. Pointer: not null; read only. |
-| `c2_rtn` | `Cov3` | L^2 | Position covariance of object 2, in the RTN axes of `s2`. | Same limits as `c1`. Pointer: not null; read only. |
+| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. |
+| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. |
+| `c1_rtn` | `Cov3` | L^2 | Position covariance of object 1, in the RTN axes of `s1`. | Same limits as `c1`. |
+| `c2_rtn` | `Cov3` | L^2 | Position covariance of object 2, in the RTN axes of `s2`. | Same limits as `c1`. |
 
-**Result:** one `rm_conjunction_encounter` The encounter: miss point and combined covariance in the encounter plane.
+**Result:** A `Encounter`. The encounter: miss point and combined covariance in the encounter plane.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `relativeStateRtn`
 
@@ -612,12 +612,12 @@ State relativeStateRtn(State s1, State s2)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. Pointer: not null; read only. |
-| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. Pointer: not null; read only. |
+| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. |
+| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. |
 
-**Result:** one `rm_conjunction_state` The relative position and the relative velocity on the RTN axes of `s1`.
+**Result:** A `State`. The relative position and the relative velocity on the RTN axes of `s1`.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `missVectorRtn`
 
@@ -629,12 +629,12 @@ Vec3 missVectorRtn(State s1, State s2)
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. Pointer: not null; read only. |
-| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. Pointer: not null; read only. |
+| `s1` | `State` | L, L/t | State of object 1: position `r` and velocity `v`. | All six numbers must be finite. |
+| `s2` | `State` | L, L/t | State of object 2, at the same time and in the same frame as `s1`. | All six numbers must be finite. The velocity must not equal the velocity of `s1`. |
 
-**Result:** one `rm_conjunction_vec3` The relative position, in `L`, on the RTN axes of `s1`. JavaScript gives an array of three numbers.
+**Result:** A `Vec3`. The relative position, in `L`, on the RTN axes of `s1`. JavaScript gives an array of three numbers.
 
-Errors raise `ConjunctionException`; inputs must be finite and covariances positive definite.
+Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `version`
 

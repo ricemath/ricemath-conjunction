@@ -235,7 +235,7 @@ public final class Conjunction {
      * @return the Principal2 result, copied into Java memory
      * @throws ConjunctionException if the C library rejects the input or cannot compute the result
      */
-    public static Principal2 principal2D(double sxx, double sxy, double syy) {
+    public static Principal2 principal2d(double sxx, double sxy, double syy) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(24, 8);
             MemorySegment detail = arena.allocate(216, 8);
@@ -252,7 +252,7 @@ public final class Conjunction {
      * @return the Principal2F32 result, copied into Java memory
      * @throws ConjunctionException if the C library rejects the input or cannot compute the result
      */
-    public static Principal2F32 principal2D(float sxx, float sxy, float syy) {
+    public static Principal2F32 principal2d(float sxx, float sxy, float syy) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(12, 4);
             MemorySegment detail = arena.allocate(216, 8);
@@ -267,7 +267,7 @@ public final class Conjunction {
      * @return the double result, copied into Java memory
      * @throws ConjunctionException if the C library rejects the input or cannot compute the result
      */
-    public static double mahalanobis2D(Encounter e) {
+    public static double mahalanobis2d(Encounter e) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(216, 8);
@@ -282,7 +282,7 @@ public final class Conjunction {
      * @return the float result, copied into Java memory
      * @throws ConjunctionException if the C library rejects the input or cannot compute the result
      */
-    public static float mahalanobis2D(EncounterF32 e) {
+    public static float mahalanobis2d(EncounterF32 e) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(4, 4);
             MemorySegment detail = arena.allocate(216, 8);
