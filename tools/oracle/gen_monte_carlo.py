@@ -10,13 +10,13 @@ import hashlib
 import pathlib
 import platform
 from fractions import Fraction
+from itertools import chain
 
 import mpmath as mp
 import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-mp.mp.dps = 60
 
 
 def cases() -> list:
@@ -45,6 +45,7 @@ def cases() -> list:
     return out
 
 
+@mp.workdps(60)
 def references(
     mean: list, factor: list, radius: Fraction, alpha: Fraction, draws: list
 ) -> tuple:
@@ -104,10 +105,10 @@ def build(date: str) -> str:
         ]
         args = [
             *mean,
-            *(x for row in cov for x in row),
+            *chain.from_iterable(cov),
             radius,
             alpha,
-            *(x for z in draws for x in z),
+            *chain.from_iterable(draws),
         ]
         o, x = references(mean, factor, radius, alpha, draws)
         for variant, ov, xv in zip(("hits", "pc", "low", "high"), o, x, strict=True):

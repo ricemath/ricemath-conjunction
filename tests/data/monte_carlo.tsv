@@ -1,4 +1,4 @@
-# source-sha256: 57daa63216e28b6014365f7250d44531a40a579400b87f2d3c2af49a92cc2bc6
+# source-sha256: e0307c9cdec00f646f1789c70b4069defea08a8c313018103be8706f2a7fa7d0
 # body-sha256: 548c802fef745ff9456b0b5d8c37cbe23b07bdcce804d4e3e3a8dee3fca21082
 # generator: tools/oracle/gen_monte_carlo.py 1.0; python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; date 2026-12-22
 # O: exact rational quadratic minima and 60-digit interval; X: numpy float64 projection
