@@ -1,57 +1,65 @@
 # x16: 3-D / long-encounter Pc and Monte Carlo Pc
 
-Status on 2026-12-15: **both left out**. No source file changed.
+Status 2026-12-22: Rust caller-draw Monte Carlo is implemented under the owner's
+CONJ-MONTE-CARLO-RS authorization. The earlier exclusion applied to release 0.1.
 
-## Search (src/)
+## Rust signatures
 
-`grep -rniE "monte|long_enc|nonlinear|three-dim|3-D" src` finds no function. The Pc functions in `src/`
-(`foster`, `chan`, `alfano`, `square`, `pc_shape`, `pc_dilution`) are all the two-dimensional short-encounter Pc.
+```rust
+pub fn pc_monte_carlo<T: Float>(
+    relative: State<T>,
+    covariance: [[T; 6]; 6],
+    r: T,
+    normals: &[T],
+    alpha: T,
+) -> Result<MonteCarlo<T>, Error>
 
-## Function list
+pub struct MonteCarlo<T> {
+    pub hits: usize,
+    pub samples: usize,
+    pub pc: T,
+    pub interval: [T; 2],
+}
+```
 
-| Function | Result | Reason |
-|---|---|---|
-| 3-D Pc | left out | Recorded decision, see below. |
-| Long-encounter Pc (relative path not straight, time integral) | left out | Recorded decision, see below. |
-| Monte Carlo Pc | left out | Recorded decision, see below. A Monte Carlo also needs a random number source; the crate has none and allows only `libm`. |
+Both items live in `ricemath_conjunction::monte_carlo`; the function is module-qualified,
+like the other post-release expansion functions. They support `f32` and `f64` with
+no allocation, no RNG, no new dependency and no change to existing functions.
 
-No public function is built, so there are no signatures to list.
+The mean is the relative state at a common epoch. The symmetric covariance is ordered
+`rx ry rz vx vy vz`; blocks have units `L^2`, `L^2/t` and `L^2/t^2`. Exact zero pivots
+are allowed only with zero residuals. Near-singular inputs can fail floating-point
+Cholesky elimination; the implementation never adds jitter or changes the covariance.
+The caller gives six finite independent standard normals for every sample. Every sample
+uses the minimum distance along the straight relative path over all real time;
+strictly less than the positive combined radius is a hit. Stationary samples use their
+position distance. Counts are `usize`, with sample count at most `2^24` for `f32` or
+`2^53` for `f64` so it converts exactly. Invalid inputs identify the argument; a
+nonfinite arithmetic result returns `NoValue` without partial counts.
 
-## Evidence
+`alpha` is a two-sided failure probability in `(0,1)`. The binomial interval uses the
+derived exponential tail bound, with half width `sqrt(log(2/alpha)/(2n))` clipped to
+`[0,1]`. It is conservative and requires IID normal draws for its statistical meaning.
+There is no fitted constant. Deterministic inputs give repeatable counts, without a
+coverage claim. The module explains sample requirements for rare collision events.
 
-- `PLAN.md` line 37-38 (adjustment 2, 2026-12-01): "The probability is the two-dimensional short-encounter Pc.
-  No three-dimensional or long-encounter Pc, no Monte Carlo."
-- `PLAN.md` line 51-53: these are listed under "Later, not in 0.1".
-- `AGENTS.md` section 3.1: a function row edits only its own module, test and spec files, and adds nothing to
-  `src/lib.rs`, `Cargo.toml`, `tools/` or `tests/common/`. A new module needs a `lib.rs` line.
-- `AGENTS.md` section 2.1-2.2: fixtures come only from `tools/oracle/gen_fixtures.py`, and a row may not change
-  `tools/` or `tests/fixtures/`. The independent reference values for a new Pc therefore cannot be made in this row.
-- `AGENTS.md` section 1.2-1.3: no code of another conjunction tool is read or written from memory.
+## Validation
 
-## What the owner must do to build them
+`tests/monte_carlo.rs` replays exact rational closest-time minima and 60-digit mpmath
+confidence endpoints from `tools/oracle/gen_monte_carlo.py`, independently cross-checked
+with numpy projection. The generated file is `tests/data/monte_carlo.tsv`; the fixture
+checker verifies its data and generator hashes without requiring oracle dependencies.
+The same cases test both float types with a fixed 64-eps absolute bound and exact counts.
+Properties include known counts, repeatability, strict boundary exclusion, correlated
+state errors, deterministic velocity, stationary samples, invalid inputs and containment
+of the existing Foster disk probability for a short encounter.
 
-1. Change the `PLAN.md` decision (owner only), and add a row for each function.
-2. Add oracle definitions in `tools/oracle/formulas.py` (mpmath quadrature of the 3-D / time-integrated Pc;
-   a seeded Monte Carlo with a stated sample count and error bound) and regenerate the fixtures.
-3. Add the module lines to `src/lib.rs` and a source row to `PROVENANCE.md` for each paper used.
-4. Choose a PRNG (own small generator, no new dependency) and decide on `no_std` without allocation.
+## Left out
 
-## C ABI and wasm/TypeScript
-
-Nothing is built in Rust for this part, so `capi/` and `wasm/` get no 3-D, long-encounter or Monte Carlo Pc export.
-
-## Python (ctypes and pyo3)
-
-Nothing is built in Rust for this part, so `python/` gets no 3-D, long-encounter or Monte Carlo Pc binding.
-
-## Ada and Perl
-
-Nothing is built in Rust for this part, so `ada/` and `perl/` get no 3-D, long-encounter or Monte Carlo Pc function.
-
-## Go (go/)
-
-Nothing is built in Rust for this part, so `go/` gets no 3-D, long-encounter or Monte Carlo Pc function.
-
-## MATLAB/Octave and Excel (matlab/, excel/, excel-xll/)
-
-Nothing is built in Rust for this part, so `matlab/`, `excel/` and `excel-xll/` get no 3-D, long-encounter or Monte Carlo Pc function.
+- Curved or propagated long-encounter paths: the authorized model is straight relative motion.
+- A separate instantaneous 3-D volume-probability API: this task samples path collisions.
+- Built-in random-number generation: draws belong to the caller, preserving the dependency rule.
+- Tighter binomial intervals and adaptive stopping: the implemented bound is derived without
+  source constants and requires no iterative special function or state between calls.
+- C, wasm, Python, Go, Java, Ada, Perl, MATLAB/Octave, Excel and other language bindings:
+  this task authorizes the Rust API only; later language tasks can use the signatures above.

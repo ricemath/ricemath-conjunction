@@ -293,6 +293,33 @@ Each function in this group takes the same `e` and `r`:
 **It fails when:** it never fails.
 
 **Method:** It returns a fixed text.
+## Sampling the relative state
+
+### pc_monte_carlo
+
+**In plain words:** Counts hits in the possible close passes that you supply. It gives the fraction of hits and a range for the chance of a hit.
+
+**Inputs:** A mean relative `State` at one time, a symmetric 6 by 6 covariance in the order `rx ry rz vx vy vz`, a positive combined radius, a slice with six normal draws per sample, and `alpha`, the chance that the range misses the true probability. Use independent standard normal draws. All values must be finite. The covariance must permit Cholesky elimination with nonnegative pivots. Singular matrices are allowed when zero pivots have zero residuals. Use units `L` for position and radius, `L/t` for velocity, and `L^2`, `L^2/t`, `L^2/t^2` for the covariance blocks. The slice must be nonempty and its length a multiple of six. The sample count must be at most `2^24` for `f32` or `2^53` for `f64`. `alpha` must be greater than zero and less than one.
+
+**Result:** `MonteCarlo { hits, samples, pc, interval }`. The two bounds are in `[0,1]`. A hit means the minimum distance over all real time is strictly less than the radius. The relative path is straight. The range is conservative; it uses a binomial tail bound and needs independent draws to have its stated coverage.
+
+**Errors:** `InvalidInput` names the first invalid argument. `NoValue` means an intermediate result cannot be represented finitely. A matrix very close to singular may fail because of rounding; no extra noise is added.
+
+**Example (Rust):**
+
+```rust
+use ricemath_conjunction::{State, monte_carlo::pc_monte_carlo};
+let mean = State { r: [0.0_f64; 3], v: [0.0, 1.0, 0.0] };
+let covariance = [[0.0; 6]; 6];
+let draws = [0.0; 12]; // A deterministic example, not a random experiment.
+let result = pc_monte_carlo(mean, covariance, 1.0, &draws, 1.0 / 20.0).unwrap();
+assert_eq!(result.hits, 2);
+```
+
+Choose another `alpha` for a different confidence level. `1/20` gives at least 95% coverage, and `1/100` gives at least 99%, before rounding. Identical inputs give identical results. The crate supplies no random generator.
+
+Small probabilities need many draws. A probability of one in a million needs about 100 million draws for a relative standard error of 10%. This conservative range needs about 185 trillion draws for an absolute half width of `1e-7` at 95% confidence. A zero count does not prove that a collision is impossible.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

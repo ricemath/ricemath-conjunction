@@ -25,6 +25,7 @@ MODULES = [
     "alfano",
     "square",
     "screen",
+    "monte_carlo",
 ]
 KEYS = [
     "name",
