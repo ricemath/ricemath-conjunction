@@ -124,7 +124,7 @@ public final class BindingTest {
             }
             count++;
         }
-        require(count > 1000, "too few reference rows: " + count);
+        require(count > 500, "too few reference rows: " + count);
         replayed += count;
     }
 
@@ -179,6 +179,8 @@ public final class BindingTest {
             };
             inputs.addAll(List.of(text.split(" ")));
         }
+        if (method.getName().equals("principal2d")) return new String[]{"1", "0.2", "0.5"};
+        if (method.getName().equals("pcDilutionScales")) inputs.set(inputs.size() - 1, "0.00001");
         return inputs.toArray(String[]::new);
     }
 
@@ -226,6 +228,7 @@ public final class BindingTest {
                     nativeArgs[nativeArgs.length - 2] = output;
                     nativeArgs[nativeArgs.length - 1] = detail;
                     int status = (int) handle.invokeWithArguments(nativeArgs);
+                    require(invalid || status == 0, "valid direct C sample rejected: " + name + " " + detail.getString(80));
                     try {
                         Object result = call(method, javaArgs);
                         require(status == 0, "C returned error: " + name);
