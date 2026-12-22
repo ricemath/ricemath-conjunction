@@ -12,3 +12,4 @@ The gate stopped because staticcheck tried to write its cache outside the writab
 The gate rerun uses a writable temporary cache. Workflow, lint, and main Rust checks passed again; the remaining gate steps continue without source edits.
 The temporary cache resolved the staticcheck failure. Go lint reports 0 issues; Go race tests and benchmarks are running.
 Go race tests, benchmarks, and cross builds passed. The gate is checking the standalone Go module before the remaining bindings.
+Go and Ada proof passed, and wasm replay matched 5065 fixture rows. The gate then stopped at npm pack because its default cache is read-only; the next run also sets npm_config_cache to a writable temporary path.
