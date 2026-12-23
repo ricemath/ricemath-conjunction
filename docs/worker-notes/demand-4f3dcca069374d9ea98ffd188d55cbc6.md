@@ -10,3 +10,4 @@ Generator now passes ruff and lint-standard checks; independently rerunning it p
 Full gate has passed all formatting and initial lint stages, including the formerly failing checks; it is now compiling and running the broader repository test matrix.
 Workspace tests and doctests, AVX2 checks, ARM64 NEON tests, and validation-report comparison passed; gate continues through no_std and language bindings.
 Gate reached Go lint after passing Rust, no_std, C, and Java, then staticcheck could not write the default cache outside the sandbox. Rerun with XDG_CACHE_HOME in a writable temporary directory; no gate check is skipped.
+Full gate rerun uses a writable temporary cache; prior source-related failures are fixed and focused tests remain green. Waiting for the complete language-binding matrix.
