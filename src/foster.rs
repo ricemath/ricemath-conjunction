@@ -227,6 +227,9 @@ impl<T: Float> Disk<T> {
     }
 }
 
+/// Gives the chance of a hit by adding up the uncertainty over the whole disk of the hard body. Use
+/// it when you need the most exact answer for one conjunction.
+///
 /// The probability that the encounter Gaussian falls within a disk of radius `r`.
 ///
 /// # Usage
@@ -258,6 +261,15 @@ impl<T: Float> Disk<T> {
 /// let expected = -libm::expm1(-0.5);
 /// assert!((probability - expected).abs() <= 256.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// Call it on the `Encounter` of [`crate::encounter_plane`]. Compare it with [`crate::pc_chan`] as
+/// a second answer, or with the cheap [`crate::pc_small_radius`] and
+/// [`crate::pc_equal_area_square`]. The method is [Gauss-Legendre
+/// quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature), a kind of
+/// [numerical integration](https://en.wikipedia.org/wiki/Numerical_integration). Each chord of the
+/// disk uses [`crate::normal_centred`].
 ///
 /// # See also
 ///

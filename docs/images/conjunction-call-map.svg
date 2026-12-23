@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" font-family="sans-serif" font-size="14">
+  <title>Which function feeds which</title>
+  <desc>A flow diagram. Two states and two covariances enter. Screening filters (apsis_gap, closest_approach, encounter_duration) drop pairs. encounter_plane turns states and covariances into an encounter. The encounter feeds the probability functions pc_foster, pc_chan, pc_equal_area_square, pc_small_radius and pc_max_small_radius, and the helpers mahalanobis_2d and principal_2d. pc_monte_carlo checks the answer by sampling.</desc>
+  <defs>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#888"/>
+    </marker>
+  </defs>
+  <rect x="10" y="20" width="150" height="56" rx="8" fill="#d2691e" fill-opacity="0.2" stroke="#d2691e" stroke-width="2"/>
+  <text x="85" y="44" text-anchor="middle" fill="#d2691e">your input</text>
+  <text x="85" y="63" text-anchor="middle" fill="#d2691e">states, covariances</text>
+  <rect x="10" y="130" width="150" height="80" rx="8" fill="#2e9e5b" fill-opacity="0.2" stroke="#2e9e5b" stroke-width="2"/>
+  <text x="85" y="153" text-anchor="middle" fill="#2e9e5b">1. screen</text>
+  <text x="85" y="173" text-anchor="middle" fill="#2e9e5b">apsis_gap</text>
+  <text x="85" y="192" text-anchor="middle" fill="#2e9e5b">closest_approach</text>
+  <rect x="210" y="130" width="150" height="80" rx="8" fill="#2f7fc1" fill-opacity="0.2" stroke="#2f7fc1" stroke-width="2"/>
+  <text x="285" y="153" text-anchor="middle" fill="#2f7fc1">2. project</text>
+  <text x="285" y="173" text-anchor="middle" fill="#2f7fc1">encounter_plane</text>
+  <text x="285" y="192" text-anchor="middle" fill="#2f7fc1">(an Encounter)</text>
+  <rect x="410" y="20" width="260" height="130" rx="8" fill="#2f7fc1" fill-opacity="0.2" stroke="#2f7fc1" stroke-width="2"/>
+  <text x="540" y="44" text-anchor="middle" fill="#2f7fc1">3. probability of collision</text>
+  <text x="540" y="68" text-anchor="middle" fill="#2f7fc1">pc_foster (most exact)</text>
+  <text x="540" y="88" text-anchor="middle" fill="#2f7fc1">pc_chan, pc_equal_area_square</text>
+  <text x="540" y="108" text-anchor="middle" fill="#2f7fc1">pc_small_radius (fast)</text>
+  <text x="540" y="128" text-anchor="middle" fill="#2f7fc1">pc_max_small_radius (worst case)</text>
+  <rect x="410" y="180" width="260" height="56" rx="8" fill="#888" fill-opacity="0.18" stroke="#888" stroke-width="2"/>
+  <text x="540" y="204" text-anchor="middle" fill="#888">helpers on an Encounter</text>
+  <text x="540" y="224" text-anchor="middle" fill="#888">mahalanobis_2d, principal_2d</text>
+  <rect x="410" y="266" width="260" height="56" rx="8" fill="#d2691e" fill-opacity="0.2" stroke="#d2691e" stroke-width="2"/>
+  <text x="540" y="290" text-anchor="middle" fill="#d2691e">pc_monte_carlo</text>
+  <text x="540" y="310" text-anchor="middle" fill="#d2691e">checks the answer by sampling</text>
+  <line x1="85" y1="76" x2="85" y2="128" stroke="#888" stroke-width="2" marker-end="url(#c)"/>
+  <line x1="160" y1="170" x2="208" y2="170" stroke="#888" stroke-width="2" marker-end="url(#c)"/>
+  <line x1="360" y1="150" x2="408" y2="100" stroke="#888" stroke-width="2" marker-end="url(#c)"/>
+  <line x1="360" y1="190" x2="408" y2="205" stroke="#888" stroke-width="2" marker-end="url(#c)"/>
+  <line x1="285" y1="212" x2="408" y2="294" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c)"/>
+  <text x="20" y="260" fill="#888">encounter_duration, normal_*:</text>
+  <text x="20" y="280" fill="#888">extra tools, see the text.</text>
+</svg>

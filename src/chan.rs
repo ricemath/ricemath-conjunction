@@ -35,6 +35,10 @@ use crate::float::Float;
 use crate::gauss2::mahalanobis;
 use crate::types::Encounter;
 
+/// Gives the chance of a hit with a series, for a round uncertainty that has the same area as the
+/// real one. Use it as a second answer to compare with [`crate::pc_foster`], or when the
+/// uncertainty is nearly round.
+///
 /// The collision probability of the equal-area isotropic model, summed to convergence.
 ///
 /// # Usage
@@ -65,6 +69,13 @@ use crate::types::Encounter;
 /// let p = pc_chan(e, 1.0).unwrap();
 /// assert!((p - (-libm::expm1(-0.5))).abs() <= 128.0 * f64::EPSILON * p);
 /// ```
+///
+/// # How it fits
+///
+/// Call it on the `Encounter` of [`crate::encounter_plane`]. It replaces the real uncertainty by a
+/// round one of equal area, so it is not the exact disk integral of [`crate::pc_foster`]. The
+/// series has [Poisson](https://en.wikipedia.org/wiki/Poisson_distribution) weights and [incomplete
+/// gamma functions](https://en.wikipedia.org/wiki/Incomplete_gamma_function).
 ///
 /// # See also
 ///

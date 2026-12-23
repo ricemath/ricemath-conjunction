@@ -66,6 +66,10 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
         + az * c.zz * bz
 }
 
+/// Turns the states and the position uncertainties of two objects into the flat picture that the
+/// probability functions need: a miss point and one combined uncertainty. Use it before any `pc_`
+/// function when you start with raw states and 3 x 3 covariances.
+///
 /// The miss point and the combined position covariance of two objects in the encounter plane.
 ///
 /// # Usage
@@ -95,6 +99,14 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 /// let e = encounter_plane(s1, s2, c, c).unwrap();
 /// assert_eq!((e.xm, e.zm, e.sxx, e.sxz, e.szz), (3.0, 0.0, 2.0, 0.0, 2.0));
 /// ```
+///
+/// # How it fits
+///
+/// Call [`crate::closest_approach`] first if you only want to screen a pass. Then call this
+/// function, then a probability function: [`crate::pc_foster`] (most exact), [`crate::pc_chan`],
+/// [`crate::pc_equal_area_square`] or [`crate::pc_small_radius`]. The plane is the one at right
+/// angles to the relative velocity. See [covariance
+/// matrix](https://en.wikipedia.org/wiki/Covariance_matrix).
 ///
 /// # See also
 ///

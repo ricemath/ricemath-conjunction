@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" font-family="sans-serif" font-size="14">
+  <title>The encounter plane: hard-body disk and uncertainty ellipse</title>
+  <desc>A flat plane with axes x and z. A small circle at the origin is the hard-body disk of radius r. An ellipse centred on the miss point, away from the origin, is the combined position uncertainty. The probability of collision is the share of the uncertainty that falls inside the disk. Illustration, not to scale.</desc>
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#888"/>
+    </marker>
+  </defs>
+  <line x1="40" y1="170" x2="600" y2="170" stroke="#888" stroke-width="1.5" marker-end="url(#b)"/>
+  <line x1="150" y1="320" x2="150" y2="20" stroke="#888" stroke-width="1.5" marker-end="url(#b)"/>
+  <text x="575" y="192" fill="#888">x</text>
+  <text x="160" y="32" fill="#888">z</text>
+  <ellipse cx="400" cy="170" rx="130" ry="70" fill="#2f7fc1" fill-opacity="0.22" stroke="#2f7fc1" stroke-width="2"/>
+  <ellipse cx="400" cy="170" rx="65" ry="35" fill="none" stroke="#2f7fc1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <circle cx="150" cy="170" r="34" fill="#d2691e" fill-opacity="0.3" stroke="#d2691e" stroke-width="2.5"/>
+  <circle cx="400" cy="170" r="4" fill="#2f7fc1"/>
+  <line x1="150" y1="170" x2="184" y2="170" stroke="#d2691e" stroke-width="2.5"/>
+  <line x1="190" y1="130" x2="390" y2="130" stroke="#2e9e5b" stroke-width="2" marker-end="url(#b)" marker-start="url(#b)"/>
+  <text x="250" y="122" fill="#2e9e5b">miss point (xm, zm)</text>
+  <text x="160" y="226" fill="#d2691e">hard-body disk, radius r</text>
+  <text x="330" y="270" fill="#2f7fc1">uncertainty ellipse (covariance)</text>
+  <text x="330" y="292" fill="#2f7fc1">solid: outer contour, dashed: inner contour</text>
+  <text x="40" y="332" fill="#888">Illustration, not to scale. Pc = share of the uncertainty inside the disk.</text>
+</svg>

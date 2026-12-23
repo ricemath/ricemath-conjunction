@@ -65,6 +65,9 @@ fn mass<T: Float>(lo: T, hi: T, c: T, h: T) -> Result<T, Error> {
     value(p * T::HALF)
 }
 
+/// Tells you how much of a bell curve lies between two values. Use it when you need the chance that
+/// a standard normal random value falls in a range.
+///
 /// The probability `Phi(hi) - Phi(lo)` that a standard normal variable is between `lo` and
 /// `hi`.
 ///
@@ -92,6 +95,14 @@ fn mass<T: Float>(lo: T, hi: T, c: T, h: T) -> Result<T, Error> {
 /// assert!((p - 0.682_689_492_137_085_9).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`crate::normal_centred`] when you know the centre and the half width of the range.
+/// [`normal_upper_tail`], [`normal_quantile`] and [`normal_upper_quantile`] cover single bounds and
+/// the inverse question. [`crate::pc_equal_area_square`] and [`crate::pc_foster`] use the centred
+/// form. The curve is the [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution);
+/// the method uses the [error function](https://en.wikipedia.org/wiki/Error_function).
+///
 /// # See also
 ///
 /// - [`crate::normal_centred`]: accepts centre and half width without subtracting near bounds.
@@ -117,6 +128,9 @@ pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
     )
 }
 
+/// Tells you how much of a bell curve lies within a given distance of a centre. Use it when you
+/// know the middle and the half width of the range.
+///
 /// The probability `Phi(centre + half) - Phi(centre - half)` that a standard normal variable is
 /// within `half` of `centre`.
 ///
@@ -145,6 +159,13 @@ pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
 /// assert!((a - b).abs() <= 4.0 * f64::EPSILON * b);
 /// ```
 ///
+/// # How it fits
+///
+/// It gives the same answer as [`crate::normal_interval`] with bounds `centre - half` and `centre +
+/// half`, but it keeps short intervals exact. [`crate::pc_foster`] and
+/// [`crate::pc_equal_area_square`] call it for each chord or side. See [normal
+/// distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 ///
 /// - [`crate::normal_interval`]: interval mass from lower and upper bounds, including infinity.
@@ -159,6 +180,9 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
     mass(centre - half, centre + half, centre, half)
 }
 
+/// Gives the chance that a standard normal random value is above a limit `x`. Use it for one-sided
+/// tests and for very small tail chances.
+///
 /// The standard normal upper tail `Q(x) = erfc(x / sqrt(2)) / 2`.
 /// Infinite arguments give the exact limiting probabilities.
 ///
@@ -175,6 +199,11 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
 /// assert_eq!(normal_upper_tail(0.0_f64).unwrap(), 0.5);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the one-sided form of [`normal_interval`]. [`normal_upper_quantile`] is its inverse. See
+/// [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 /// - [`normal_upper_quantile`]: invert the upper-tail probability.
 /// - [`normal_interval`]: probability between two bounds.
@@ -185,6 +214,9 @@ pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
     Ok((x * T::FRAC_1_SQRT_2).erfc() * T::HALF)
 }
 
+/// Gives the limit `x` above which a standard normal random value falls with chance `q`. Use it to
+/// find a threshold for a given upper-tail chance.
+///
 /// The inverse standard normal upper tail: `Q(x) = q`.
 /// Reflects to the smaller tail and starts at `sqrt(-2 ln(q))`, or zero near
 /// one half. At most eight Halley steps solve the erfc equation. The stop rule
@@ -203,6 +235,11 @@ pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
 /// use ricemath_conjunction::normal::normal_upper_quantile;
 /// assert_eq!(normal_upper_quantile(0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`normal_upper_tail`]. [`normal_quantile`] does the same for a chance below
+/// the limit. The method uses [Halley's method](https://en.wikipedia.org/wiki/Halley%27s_method).
 ///
 /// # See also
 /// - [`normal_upper_tail`]: evaluate the upper-tail probability.
@@ -242,6 +279,9 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
     ))
 }
 
+/// Gives the limit `x` below which a standard normal random value falls with chance `p`. Use it to
+/// find a threshold for a given cumulative chance.
+///
 /// The standard normal quantile `Phi(x) = p`, by upper-tail symmetry.
 ///
 /// # Usage
@@ -257,6 +297,12 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
 /// use ricemath_conjunction::normal::normal_quantile;
 /// assert_eq!(normal_quantile(0.5_f64).unwrap(), 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It reflects the problem to the upper tail and calls [`normal_upper_quantile`].
+/// [`normal_upper_tail`] and [`normal_interval`] go the other way, from a limit to a chance. See
+/// [quantile function](https://en.wikipedia.org/wiki/Quantile_function).
 ///
 /// # See also
 /// - [`normal_upper_quantile`]: invert a probability above the threshold.
