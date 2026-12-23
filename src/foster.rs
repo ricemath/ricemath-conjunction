@@ -323,14 +323,14 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
 fn foster_gradient(v: [f64; 6]) -> Option<[f64; 6]> {
     let [xm, zm, sxx, sxz, szz, r] = v;
     let det = sxx * szz - sxz * sxz;
-    let half_trace = 0.5 * (sxx + szz);
+    let half_trace = f64::midpoint(sxx, szz);
     let major = half_trace + libm::sqrt(half_trace * half_trace - det);
     let minor = det / major;
     let norm = 1.0 / (2.0 * core::f64::consts::PI * libm::sqrt(det));
-    let rule = |n: usize| -> [f64; 6] {
+    let rule = |n: u32| -> [f64; 6] {
         let mut sum = [0.0_f64; 6];
         for k in 0..n {
-            let angle = 2.0 * core::f64::consts::PI * (k as f64) / (n as f64);
+            let angle = 2.0 * core::f64::consts::PI * f64::from(k) / f64::from(n);
             let (c, s) = (libm::cos(angle), libm::sin(angle));
             let (dx, dz) = (r * c - xm, r * s - zm);
             let q = (dx * dx * szz - 2.0 * dx * dz * sxz + dz * dz * sxx) / det;
@@ -349,13 +349,13 @@ fn foster_gradient(v: [f64; 6]) -> Option<[f64; 6]> {
                 *acc += t;
             }
         }
-        let h = 2.0 * core::f64::consts::PI / (n as f64);
+        let h = 2.0 * core::f64::consts::PI / f64::from(n);
         // every boundary integral has the arc element r dtheta
         sum.map(|x| x * h * r)
     };
-    let mut n = 64_usize;
+    let mut n = 64_u32;
     let wanted = 16.0 * r / libm::sqrt(minor);
-    while (n as f64) < wanted && n < (1 << 18) {
+    while f64::from(n) < wanted && n < (1 << 18) {
         n *= 2;
     }
     let mut previous = rule(n);
