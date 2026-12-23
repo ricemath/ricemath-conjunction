@@ -1086,4 +1086,4 @@ assert_eq!(plain.to_bits(), measured.value.to_bits());
 ```
 
 The `_propagate` forms also accept correlations and return full analytic gradients. See the
-[uncertainty section](docs/pages/functions.md#numbers-with-uncertainty) for limits and seams.
+[uncertainty section](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/functions.md#numbers-with-uncertainty) for limits and seams.
