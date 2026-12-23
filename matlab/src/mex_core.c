@@ -179,6 +179,11 @@ static mxArray *monte_call(int nrhs, const mxArray *args[], mxArray **error)
     }
     return result;
 }
+static void finish_outputs(int nlhs, mxArray *plhs[], mxArray *error)
+{
+    if (nlhs > 1) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
+    else if (error != NULL) { mxDestroyArray(error); }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
@@ -193,8 +198,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "pc_monte_carlo") == 0) {
         mxArray *error = NULL;
         plhs[0] = monte_call(nrhs, prhs, &error);
-        if (nlhs > 1) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
-        else if (error != NULL) { mxDestroyArray(error); }
+        finish_outputs(nlhs, plhs, error);
         return;
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
@@ -203,8 +207,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         validate(binding, nrhs, prhs);
         mxArray *error = NULL;
         plhs[0] = evaluate(binding, prhs + 1, &error);
-        if (nlhs > 1) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
-        else if (error != NULL) { mxDestroyArray(error); }
+        finish_outputs(nlhs, plhs, error);
         return;
     }
     invalid("Unknown function name");
