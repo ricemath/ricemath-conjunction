@@ -70,7 +70,6 @@ An error is a value, not an exception. Each function returns a record `Result` w
 The program in `ada/examples/` uses the main functions and has one error case. The code is `example_report.adb`. `example_main.adb` prints its text. Build it with `gprbuild -P ada/examples/examples.gpr`.
 
 ```ada
-
 with Ricemath_Conjunction;
 with Ricemath_Conjunction.Approach;
 with Ricemath_Conjunction.Encounter;
@@ -592,6 +591,33 @@ Result : constant Al.Real_Result :=
 ```ada
 Result : constant Al.Pair_Result :=
   Al.Pc_Dilution_Scales (E, R, Threshold);
+--  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
+```
+
+### `Pc_Monte_Carlo`
+
+**In plain words:** Counts the simulated draws that pass within the hard-body radius, and gives the chance of a hit with a binomial interval. It has no random generator: the caller gives the normal draws, so the same input gives the same result. Use it as a check on the other Pc functions.
+
+**Call:** `Mc.Pc_Monte_Carlo (Relative : Ty.State; Covariance : Covariance6; R : Real; Normals : Draws; Alpha : Real) return Mc.Monte_Carlo_Result`
+
+**Inputs:**
+- `relative`: the mean relative state, with position in `L` and velocity in `L/t`.
+- `covariance`: a symmetric 6 by 6 covariance, ordered rx ry rz vx vy vz, in `L^2`, `L^2/t` and `L^2/t^2`.
+- `r`: the hard-body radius, in `L`, above 0.
+- `normals`: six independent standard normal values for each draw, in order.
+- `alpha`: the two-sided failure probability, strictly between 0 and 1.
+
+**Result:** A `Monte_Carlo_Value` with `Hits`, `Samples`, `Pc` (`Hits / Samples`), and the binomial bounds `Low` and `High`, in [0, 1]. No unit.
+
+**It fails when:** an input is not valid. The error names the first bad argument in call order: `relative`, `covariance`, `r`, `normals`, then `alpha`. It also fails when a result is not finite (`NoValue`).
+
+**Units, limits and errors in Ada:** The draws are not random: the same inputs give the same `Value`. Errors: `Invalid_Input` with the name of the argument; `No_Value` when a result is not finite.
+
+**Example:**
+
+```ada
+Result : constant Mc.Monte_Carlo_Result :=
+  Mc.Pc_Monte_Carlo (Relative, Covariance, R, Normals, Alpha);
 --  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
 ```
 
