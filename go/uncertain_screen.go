@@ -4,14 +4,7 @@ import "math"
 
 func apsisUncertain[V Float](values, devs []V, corr [][]V) (Uncertain[V], error) {
 	names := []string{"a1", "e1", "a2", "e2"}
-	if err := propagateShape(values, devs, 4); err != nil {
-		return Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, names)
-	if err != nil {
-		return Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 4)
+	u, lower, err := prepare(values, devs, corr, names)
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
@@ -97,14 +90,7 @@ func b2i(b bool) int {
 }
 
 func durationUncertain[V Float](values, devs []V, corr [][]V, full bool) (Uncertain[V], error) {
-	if err := propagateShape(values, devs, 3); err != nil {
-		return Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, []string{"miss", "speed", "d"})
-	if err != nil {
-		return Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 3)
+	u, lower, err := prepare(values, devs, corr, []string{"miss", "speed", "d"})
 	if err != nil {
 		return Uncertain[V]{}, err
 	}

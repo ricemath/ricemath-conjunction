@@ -4,14 +4,7 @@ import "math"
 
 func smallRadiusUncertain[V Float](values, devs []V, corr [][]V) (Uncertain[V], error) {
 	names := []string{"xm", "zm", "sxx", "sxz", "szz", "r"}
-	if err := propagateShape(values, devs, 6); err != nil {
-		return Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, names)
-	if err != nil {
-		return Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 6)
+	u, lower, err := prepare(values, devs, corr, names)
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
@@ -63,14 +56,7 @@ func PcSmallRadiusPropagate[V Float](values, stdDevs []V, corr [][]V) (Uncertain
 type Principal2Uncertain[V Float] struct{ VarMajor, VarMinor, Angle Uncertain[V] }
 
 func principalUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Principal2Uncertain[V], error) {
-	if err := propagateShape(values, devs, 3); err != nil {
-		return Principal2Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, []string{"sxx", "sxy", "syy"})
-	if err != nil {
-		return Principal2Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 3)
+	u, lower, err := prepare(values, devs, corr, []string{"sxx", "sxy", "syy"})
 	if err != nil {
 		return Principal2Uncertain[V]{}, err
 	}

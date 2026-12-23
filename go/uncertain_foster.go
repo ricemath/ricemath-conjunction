@@ -59,14 +59,7 @@ func fosterGradient(v []float64) ([]float64, bool) {
 }
 
 func fosterUncertain[V Float](values, devs []V, corr [][]V) (Uncertain[V], error) {
-	if err := propagateShape(values, devs, 6); err != nil {
-		return Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, []string{"xm", "zm", "sxx", "sxz", "szz", "r"})
-	if err != nil {
-		return Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 6)
+	u, lower, err := prepare(values, devs, corr, []string{"xm", "zm", "sxx", "sxz", "szz", "r"})
 	if err != nil {
 		return Uncertain[V]{}, err
 	}

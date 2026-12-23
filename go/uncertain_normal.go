@@ -4,7 +4,20 @@ import "math"
 
 func density(x float64) float64 { return math.Exp(-0.5*x*x) / math.Sqrt(2*math.Pi) }
 
-// pairInputs checks the number of values and deviations of a propagate form.
+// prepare checks the counts, the standard deviations and the correlation matrix, in this order.
+func prepare[V Float](values, devs []V, corr [][]V, names []string) ([]float64, [][]float64, error) {
+	if err := propagateShape(values, devs, len(names)); err != nil {
+		return nil, nil, err
+	}
+	u, err := StdDevs(devs, names)
+	if err != nil {
+		return nil, nil, err
+	}
+	lower, err := Factor(corr, len(names))
+	return u, lower, err
+}
+
+// propagateShape checks the number of values and deviations of a propagate form.
 func propagateShape[V Float](values, devs []V, n int) error {
 	if len(values) != n || len(devs) != n {
 		return &InvalidInputError{Name: "values", Reason: "must have one entry per input"}
