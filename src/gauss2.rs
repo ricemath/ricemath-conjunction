@@ -356,13 +356,12 @@ fn principal_uncertain<T: UncertainFloat>(
 ) -> Result<Principal2Propagated<T>, UncertainError> {
     let u = uncertain::inputs(deviations, ["sxx", "sxy", "syy"])?;
     let lower = uncertain::factor(correlation)?;
-    let [sxx_t, sxy_t, syy_t] = values;
-    let p = principal_2d(sxx_t, sxy_t, syy_t)?;
+    let p = principal_2d(values[0], values[1], values[2])?;
     let [sxx, sxy, syy] = values.map(Float::to_f64);
     let h = 0.5 * sxx - 0.5 * syy;
     let s = libm::hypot(h, sxy);
     let uncertain_input = u.iter().any(|&x| x > 0.0);
-    let u_h = 0.5 * (u[0] + u[2]);
+    let u_h = f64::midpoint(u[0], u[2]);
     let near = uncertain_input && s <= 2.0 * libm::hypot(u_h, u[1]);
     let unavailable = |reason: &'static str| Err(Unavailable { reason });
     let warning = [("sxx", sxx), ("syy", syy)]
@@ -377,7 +376,7 @@ fn principal_uncertain<T: UncertainFloat>(
                 None
             }
         });
-    let slope_missing = s == 0.0 && !(exact_ok && !uncertain_input);
+    let slope_missing = s == 0.0 && (uncertain_input || !exact_ok);
     let run = |value: T, g: [f64; 3], w: Option<uncertain::Warning>| {
         uncertain::finish(value, g, u, &lower, w)
             .or_else(|_| unavailable("an input has no finite derivative"))
