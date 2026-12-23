@@ -25,6 +25,10 @@ include = [
 name = "batch"
 harness = false
 
+[[bench]]
+name = "plain_calls"
+harness = false
+
 [lib]
 name = "ricemath_conjunction"
 

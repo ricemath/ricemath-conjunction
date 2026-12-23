@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- No change for callers: a new test pins the plain signatures and results, a benchmark records the time of plain calls, and `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers.
+
 - C, Java and the Excel XLL expose caller-draw Monte Carlo collision estimates with hit counts and confidence bounds.
 
 - Rust: `monte_carlo::pc_monte_carlo` samples the full relative-state covariance from caller-supplied normal draws and returns hit counts, probability and conservative binomial confidence bounds.
