@@ -1225,7 +1225,7 @@ The Go functions take the same steps as the Rust code. The `math` functions of G
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, pc_equal_area_square_u, pc_equal_area_square_propagate
 
 ## Release notes
 

@@ -25,6 +25,18 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_max_orientation_scale` | in scope | as pc_max_small_radius; miss distance rho > 0 |
 | `pc_small_radius_scaled` | in scope | as pc_small_radius; scale k > 0 |
 | `pc_dilution_scales` | in scope | as pc_small_radius; 0 < threshold <= pc_max_small_radius (above it: NoValue) |
+| `pc_max_small_radius_u` | not in scope | already accepts measured inputs |
+| `pc_max_small_radius_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_orientation_bounds_u` | not in scope | already accepts measured inputs |
+| `pc_orientation_bounds_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_max_major_axis_u` | not in scope | already accepts measured inputs |
+| `pc_max_major_axis_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_max_orientation_scale_u` | not in scope | already accepts measured inputs |
+| `pc_max_orientation_scale_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_small_radius_scaled_u` | not in scope | already accepts measured inputs |
+| `pc_small_radius_scaled_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_dilution_scales_u` | not in scope | already accepts measured inputs |
+| `pc_dilution_scales_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `closest_approach` | in scope | finite states; relative speed > 0 (zero gives NoValue) |
 | `encounter_frame` | in scope | finite states; relative speed > 0; any miss (zero miss uses a fallback axis) |
 | `rtn_frame` | in scope | finite state; r and v not parallel |
@@ -41,21 +53,9 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_chan_u` | not in scope | already accepts measured inputs |
 | `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `encounter_plane` | in scope | finite states; finite covariances; positive combined covariance in the plane |
-| `pc_max_small_radius_u` | not in scope | already accepts measured inputs |
-| `pc_max_small_radius_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `pc_orientation_bounds_u` | not in scope | already accepts measured inputs |
-| `pc_orientation_bounds_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `pc_max_major_axis_u` | not in scope | already accepts measured inputs |
-| `pc_max_major_axis_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `pc_max_orientation_scale_u` | not in scope | already accepts measured inputs |
-| `pc_max_orientation_scale_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `pc_small_radius_scaled_u` | not in scope | already accepts measured inputs |
-| `pc_small_radius_scaled_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `pc_dilution_scales_u` | not in scope | already accepts measured inputs |
-| `pc_dilution_scales_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
-| `pc_foster_u` | not in scope | already accepts measured inputs |
-| `pc_foster_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_foster_u` | in scope | written at src/foster.rs:427; tested in tests/uncertain_foster.rs |
+| `pc_foster_propagate` | in scope | written at src/foster.rs:453; tested in tests/uncertain_foster.rs |
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
 | `mahalanobis_2d` | in scope | finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
 | `pc_small_radius` | in scope | as mahalanobis_2d; r > 0; not clamped to 1 (the estimate can exceed 1 when r is not small) |
@@ -88,6 +88,8 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `encounter_duration_u` | not in scope | already accepts measured inputs |
 | `encounter_duration_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_equal_area_square` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
+| `pc_equal_area_square_u` | in scope | one Measured argument per real input; the analytic chain rule through the two normal masses |
+| `pc_equal_area_square_propagate` | in scope | arrays of value and std_dev with an optional correlation matrix; full gradient |
 
 ## Seams of the functions in scope
 
