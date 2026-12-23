@@ -23,14 +23,16 @@ func pick(field string, lo, hi Uncertain[float64]) Uncertain[float64] {
 
 func refForms() map[string]refForm {
 	single := func(p func(v, u []float64, c [][]float64) (Uncertain[float64], error),
-		m func(a []Measured[float64]) (Uncertain[float64], error)) refForm {
+		m func(a []Measured[float64]) (Uncertain[float64], error),
+	) refForm {
 		return refForm{
 			func(v, u []float64, c [][]float64, _ string) (Uncertain[float64], error) { return p(v, u, c) },
 			func(a []Measured[float64], _ string) (Uncertain[float64], error) { return m(a) },
 		}
 	}
 	pair := func(p func(v, u []float64, c [][]float64) (PairUncertain[float64], error),
-		m func(a []Measured[float64]) (PairUncertain[float64], error)) refForm {
+		m func(a []Measured[float64]) (PairUncertain[float64], error),
+	) refForm {
 		return refForm{
 			func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
 				r, err := p(v, u, c)
@@ -43,7 +45,8 @@ func refForms() map[string]refForm {
 		}
 	}
 	maxed := func(p func(v, u []float64, c [][]float64) (PcMaxUncertain[float64], error),
-		m func(a []Measured[float64]) (PcMaxUncertain[float64], error)) refForm {
+		m func(a []Measured[float64]) (PcMaxUncertain[float64], error),
+	) refForm {
 		return refForm{
 			func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
 				r, err := p(v, u, c)
