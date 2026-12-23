@@ -4,3 +4,4 @@ Preserve library sources and pinned API data; run focused checks and the full pr
 Record verification and any remaining limitations here.
 Reproduced cargo fmt --check failing in both retained tests; applied rustfmt only to those files and now run the focused tests and gate.
 Focused plain API and scope tests pass (four tests, 0.01s total execution); full gate rerun is in progress after the formatting-only fix.
+Gate passed formatting, then exposed oversized generated test functions; split the macro into typed point groups and setup helpers without changing pinned inputs or expected bits.
