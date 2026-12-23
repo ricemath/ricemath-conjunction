@@ -34,3 +34,27 @@ kernel. "batch SIMD" is the batch function with the SIMD kernel.
   for each lane, so the SIMD kernel has less to gain than we expected.
 - Results do not change. Each lane has the same bits as the scalar function.
 - The numbers change with the machine and the load. Run the command on your own system.
+
+## Plain scalar calls
+
+This table shows the time per call of the three most used scalar functions, measured on the head before
+any change for uncertain numbers. The numbers are nanoseconds per call (lower is better). Each number is
+the median of 7 samples. A sample is the mean time of many calls in a loop. The inputs pass through
+`black_box`. The type is `f64`. The compiler and the processor family are the same as above.
+
+Command to repeat the measurement:
+
+```
+cargo bench --bench plain_calls
+```
+
+| function | ns per call |
+| --- | --- |
+| pc_foster | 13089.71 |
+| pc_chan | 1036.58 |
+| closest_approach | 57.72 |
+
+Inputs: `pc_foster` and `pc_chan` use an encounter with miss 0.5 and 0.2, a radius of 0.05, and the
+variances 0.04, 0.005 and 0.09. `closest_approach` uses two states in low Earth orbit with a relative
+distance of about 1.5 length units. A later change must keep these numbers for a caller who does not use
+uncertainty.
