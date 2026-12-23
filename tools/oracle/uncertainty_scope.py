@@ -9,7 +9,20 @@ not called (route O of AGENTS.md section 2). Rule of the result: "corner" when t
 of the std_dev that the caller can expect, else "jump".
 """
 
-from mpmath import atan2, eigsy, erf, exp, gammainc, matrix, mp, mpf, nsum, pi, sqrt, inf
+from mpmath import (
+    atan2,
+    eigsy,
+    erf,
+    exp,
+    gammainc,
+    inf,
+    matrix,
+    mp,
+    mpf,
+    nsum,
+    pi,
+    sqrt,
+)
 
 mp.dps = 50
 D = mpf(10) ** -40  # half width of the step probe
@@ -81,7 +94,19 @@ def seams():
     rows = []
 
     def row(fn, where, src, step, left, right, std_text, std, note=""):
-        rows.append((fn, where, src, sci(step), sci(left), sci(right), classify(step, std), std_text, note))
+        rows.append(
+            (
+                fn,
+                where,
+                src,
+                sci(step),
+                sci(left),
+                sci(right),
+                classify(step, std),
+                std_text,
+                note,
+            )
+        )
 
     # apsis_gap: q1 == q2 (a1=1, e1=0.1, e2=0.25, a2 near 1.2) and apo1 == apo2.
     def gap(a1, e1, a2, e2):
@@ -90,11 +115,29 @@ def seams():
     one, e1, e2 = mpf(1), mpf(1) / 10, mpf(1) / 4
     a2q = one * (1 - e1) / (1 - e2)
     s, l, r = slopes(lambda a2: gap(one, e1, a2, e2), a2q)
-    row("apsis_gap", "q1 = q2 (a2 varied)", "src/screen.rs:99-104", s, l, r, "a std_dev of 0.01 (length unit of a)", mpf(1) / 100)
+    row(
+        "apsis_gap",
+        "q1 = q2 (a2 varied)",
+        "src/screen.rs:99-104",
+        s,
+        l,
+        r,
+        "a std_dev of 0.01 (length unit of a)",
+        mpf(1) / 100,
+    )
     e2b = mpf(1) / 20
     a2b = one * (1 + e1) / (1 + e2b)
     s, l, r = slopes(lambda a2: gap(one, e1, a2, e2b), a2b)
-    row("apsis_gap", "apo1 = apo2 (a2 varied)", "src/screen.rs:99-104", s, l, r, "a std_dev of 0.01 (length unit of a)", mpf(1) / 100)
+    row(
+        "apsis_gap",
+        "apo1 = apo2 (a2 varied)",
+        "src/screen.rs:99-104",
+        s,
+        l,
+        r,
+        "a std_dev of 0.01 (length unit of a)",
+        mpf(1) / 100,
+    )
 
     # encounter_duration at miss = d.
     d, v = mpf(1), mpf(15) / 2
@@ -104,19 +147,46 @@ def seams():
 
     step = dur(d + D) - dur(d - D)
     left = (dur(d - mpf(10) ** -12) - dur(d - 2 * mpf(10) ** -12)) / mpf(10) ** -12
-    row("encounter_duration", "miss = d (left slope at d - 1e-12)", "src/screen.rs:151", step, left, mpf(0),
-        "a miss std_dev of 0.1 (the slope is unbounded at the seam)", mpf(1) / 10, "left slope tends to -inf")
+    row(
+        "encounter_duration",
+        "miss = d (left slope at d - 1e-12)",
+        "src/screen.rs:151",
+        step,
+        left,
+        mpf(0),
+        "a miss std_dev of 0.1 (the slope is unbounded at the seam)",
+        mpf(1) / 10,
+        "left slope tends to -inf",
+    )
 
     # normal regimes: series vs erf at h = 1/8 (c = 0). Same quantity on both sides.
     def mass(h, c=mpf(0)):
         return (erf((c + h) / sqrt(2)) - erf((c - h) / sqrt(2))) / 2
 
     s, l, r = slopes(mass, mpf(1) / 8)
-    row("normal_interval / normal_centred", "half width h = 1/8 (series to erf)", "src/normal.rs:54-63", s, l, r,
-        "any std_dev (the value is continuous)", mpf(1) / 1000, "two formulas for one value; no change of the true function")
+    row(
+        "normal_interval / normal_centred",
+        "half width h = 1/8 (series to erf)",
+        "src/normal.rs:54-63",
+        s,
+        l,
+        r,
+        "any std_dev (the value is continuous)",
+        mpf(1) / 1000,
+        "two formulas for one value; no change of the true function",
+    )
     s, l, r = slopes(lambda h: mass(h, mpf(8)), mpf(1) / 8)
-    row("normal_interval / normal_centred", "|c| h = 1 (series to erf), c = 8, h = 1/8", "src/normal.rs:54", s, l, r,
-        "any std_dev (the value is continuous)", mpf(1) / 1000, "two formulas for one value")
+    row(
+        "normal_interval / normal_centred",
+        "|c| h = 1 (series to erf), c = 8, h = 1/8",
+        "src/normal.rs:54",
+        s,
+        l,
+        r,
+        "any std_dev (the value is continuous)",
+        mpf(1) / 1000,
+        "two formulas for one value",
+    )
 
     # pc_chan at x -> 0: the mixture against the closed form 1 - exp(-y).
     y = mpf(1) / 2
@@ -124,26 +194,53 @@ def seams():
     def chan(x):
         if x == 0:
             return 1 - exp(-y)
-        return nsum(lambda m: exp(-x) * x ** m / mp.factorial(m) * gammainc(m + 1, 0, y, regularized=True), [0, inf])
+        return nsum(
+            lambda m: (
+                exp(-x)
+                * x**m
+                / mp.factorial(m)
+                * gammainc(m + 1, 0, y, regularized=True)
+            ),
+            [0, inf],
+        )
 
     s = chan(mpf(10) ** -40) - chan(mpf(0))
     # slope with respect to the Mahalanobis distance d (x = d^2 / 2): both sides are 0 at d = 0
     left = right = (chan((mpf(10) ** -10) ** 2 / 2) - chan(mpf(0))) / mpf(10) ** -10
-    row("pc_chan", "Mahalanobis distance d = 0 (x = 0)", "src/chan.rs:92", s, left, right,
-        "a Pc std_dev of 1e-3 of the value", mpf(1) / 1000, "slope in d, not in x")
+    row(
+        "pc_chan",
+        "Mahalanobis distance d = 0 (x = 0)",
+        "src/chan.rs:92",
+        s,
+        left,
+        right,
+        "a Pc std_dev of 1e-3 of the value",
+        mpf(1) / 1000,
+        "slope in d, not in x",
+    )
 
     # principal_2d: sxx = syy, sxy = 0.
     def major(sxx):
         e, q = eigsy(matrix([[sxx, 0], [0, 1]]))
         i = 0 if e[0] > e[1] else 1
         return e[i], atan2(q[1, i], q[0, i]) % pi
+
     big = mpf(1) + D
     small = mpf(1) - D
     step = major(big)[1] - major(small)[1]
     left = (major(1)[0] - major(1 - H)[0]) / H
     right = (major(1 + H)[0] - major(1)[0]) / H
-    row("principal_2d", "sxx = syy with sxy = 0: the angle (rad)", "src/gauss2.rs:96-100", abs(step), left, right,
-        "an angle std_dev of 0.01 rad", mpf(1) / 100, "slopes are those of var_major; var_major itself has a corner")
+    row(
+        "principal_2d",
+        "sxx = syy with sxy = 0: the angle (rad)",
+        "src/gauss2.rs:96-100",
+        abs(step),
+        left,
+        right,
+        "an angle std_dev of 0.01 rad",
+        mpf(1) / 100,
+        "slopes are those of var_major; var_major itself has a corner",
+    )
     return rows
 
 
@@ -162,19 +259,35 @@ def main():
     w = out.append
     w("# Scope of uncertain numbers")
     w("")
-    w("This page lists each public function of the crate. It tells which function can take a number with an")
-    w("uncertainty, which can not, and the places in each function where the result changes its form.")
-    w("The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit it by hand.")
+    w(
+        "This page lists each public function of the crate. It tells which function can take a number with an"
+    )
+    w(
+        "uncertainty, which can not, and the places in each function where the result changes its form."
+    )
+    w(
+        "The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit it by hand."
+    )
     w("")
     w("## Rule")
     w("")
-    w("- In scope: a function that takes real numbers (`f64` or `f32`) and returns a number or a small record of")
+    w(
+        "- In scope: a function that takes real numbers (`f64` or `f32`) and returns a number or a small record of"
+    )
     w("  numbers.")
-    w("- Not in scope: exact and integer functions, functions that take arrays or callbacks, batch and SIMD")
+    w(
+        "- Not in scope: exact and integer functions, functions that take arrays or callbacks, batch and SIMD"
+    )
     w("  functions, and helpers. The reason is in the table.")
-    w("- A seam is a place where the formula, a table row, a clamp or a regime changes. At a seam, the step is the")
-    w("  change of the value across the seam. The slopes are the derivatives on both sides.")
-    w("- The result is `corner` when the step is at most 1 % of the std_dev that the caller can expect, and `jump`")
+    w(
+        "- A seam is a place where the formula, a table row, a clamp or a regime changes. At a seam, the step is the"
+    )
+    w(
+        "  change of the value across the seam. The slopes are the derivatives on both sides."
+    )
+    w(
+        "- The result is `corner` when the step is at most 1 % of the std_dev that the caller can expect, and `jump`"
+    )
     w("  when it is larger. The std_dev is stated for each row.")
     w("")
     w("## Table of the public functions")
@@ -191,34 +304,62 @@ def main():
         elif name in OUT:
             w(f"| `{name}` | not in scope | {OUT[name]} |")
         else:
-            raise SystemExit(f"function {name} of src/{mod}.rs has no entry in tools/oracle/uncertainty_scope.py")
+            raise SystemExit(
+                f"function {name} of src/{mod}.rs has no entry in tools/oracle/uncertainty_scope.py"
+            )
     for name in list(LIMITS) + list(OUT):
         if name not in seen:
             raise SystemExit(f"entry {name} has no function in src/")
     w("")
     w("## Seams of the functions in scope")
     w("")
-    w("Numbers are calculated with mpmath at 50 digits from the mathematical definition. The step is the value")
-    w("on the right minus the value on the left, with a probe of 1e-40. The slopes use a probe of 1e-20.")
+    w(
+        "Numbers are calculated with mpmath at 50 digits from the mathematical definition. The step is the value"
+    )
+    w(
+        "on the right minus the value on the left, with a probe of 1e-40. The slopes use a probe of 1e-20."
+    )
     w("")
-    w("| function | seam | source | step | slope left | slope right | result | typical std_dev | note |")
+    w(
+        "| function | seam | source | step | slope left | slope right | result | typical std_dev | note |"
+    )
     w("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in seams():
-        w("| " + " | ".join(f"`{r[0]}`" if i == 0 else str(c) for i, c in enumerate(r)) + " |")
+        w(
+            "| "
+            + " | ".join(f"`{r[0]}`" if i == 0 else str(c) for i, c in enumerate(r))
+            + " |"
+        )
     w("")
-    w("Functions of the table with no row above have one formula over their whole input limits. Their seams")
-    w("are the limits of the input: a bound that returns an error (for example a zero relative speed in")
-    w("`closest_approach`, a zero miss distance in `pc_max_small_radius`, or a threshold above the maximum in")
-    w("`pc_dilution_scales`) is a pole or an end of the domain, and a caller with an uncertainty must keep the")
+    w(
+        "Functions of the table with no row above have one formula over their whole input limits. Their seams"
+    )
+    w(
+        "are the limits of the input: a bound that returns an error (for example a zero relative speed in"
+    )
+    w(
+        "`closest_approach`, a zero miss distance in `pc_max_small_radius`, or a threshold above the maximum in"
+    )
+    w(
+        "`pc_dilution_scales`) is a pole or an end of the domain, and a caller with an uncertainty must keep the"
+    )
     w("whole interval of the input inside the limits.")
     w("")
     w("Other places to know:")
     w("")
-    w("- `pc_foster` and `pc_chan` clamp the result with `min(1)` (`src/foster.rs:316`, `src/chan.rs:112`). The")
-    w("  true Pc is at most 1, so the clamp changes the value only by rounding: step 0, `corner`.")
+    w(
+        "- `pc_foster` and `pc_chan` clamp the result with `min(1)` (`src/foster.rs:316`, `src/chan.rs:112`). The"
+    )
+    w(
+        "  true Pc is at most 1, so the clamp changes the value only by rounding: step 0, `corner`."
+    )
     w("- `pc_small_radius` is not clamped and can exceed 1 when `r` is not small.")
-    w("- `closest_approach` and `encounter_frame`: when the miss vector is zero the code takes a fallback axis")
-    w("  (`src/approach.rs:41-48`). The miss is continuous there (a cone, slopes -1 and +1, a `corner`), but the")
+    w(
+        "- `closest_approach` and `encounter_frame`: when the miss vector is zero the code takes a fallback axis"
+    )
+    w(
+        "  (`src/approach.rs:41-48`). The miss is continuous there (a cone, slopes -1 and +1, a `corner`), but the"
+    )
     w("  unit vector `x` of the frame jumps (a `jump` of 2 in its norm).")
     print("\n".join(out))
 
