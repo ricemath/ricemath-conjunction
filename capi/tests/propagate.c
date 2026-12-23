@@ -1,7 +1,7 @@
 /* C99 test of the rm_conjunction_*_propagate interface.
  * Usage: propagate tests/data/uncertain_reference.tsv */
-#define _POSIX_C_SOURCE 200809L
 #include <math.h>
+#include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +48,13 @@ static void check(int ok, const char *what) {
         (void)fprintf(stderr, "FAIL: %s\n", what);
     }
 }
+static int same_bits(double a, double b) {
+    uint64_t x;
+    uint64_t y;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
 static int close_to(double got, double want) {
     return fabs(got - want) <= 1e-9 * fabs(want) + (want == 0.0 ? 1e-300 : 0.0);
 }
@@ -74,6 +81,75 @@ static size_t numbers(const char *text, double *out, size_t cap) {
     return k;
 }
 
+static int split_row(char *line, char **cell) {
+    char *p = line;
+    int c = 0;
+    cell[c++] = p;
+    while (*p != '\0' && c < 7) {
+        if (*p == '\t') {
+            *p = '\0';
+            cell[c++] = p + 1;
+        }
+        p++;
+    }
+    return c == 7;
+}
+static const entry *row_entry(char **cell, int *out) {
+    char base[64];
+    const char *suffix;
+    const entry *e;
+    int i;
+    size_t len = strlen(cell[0]);
+    if (len < 10 || strcmp(cell[0] + len - 10, "_propagate") != 0) {
+        return NULL;
+    }
+    (void)snprintf(base, sizeof base, "%.*s", (int)(len - 10), cell[0]);
+    e = find(base);
+    check(e != NULL, "reference row has a C function");
+    if (e == NULL) {
+        return NULL;
+    }
+    suffix = strchr(cell[1], '/');
+    *out = 0;
+    for (i = 0; suffix != NULL && i < e->m; i++) {
+        if (strcmp(suffix + 1, e->outputs[i]) == 0) {
+            *out = i;
+        }
+    }
+    return e;
+}
+static void check_row(char **cell, const entry *e, int out) {
+    double v[8];
+    double u[8];
+    double g[8];
+    double want_u = 0;
+    double want_v = 0;
+    double corr[64];
+    double ov[3];
+    double os[3];
+    double gr[24];
+    int32_t note[3];
+    int i;
+    int j;
+    check(numbers(cell[2], v, 8) == (size_t)e->n, "value count");
+    check(numbers(cell[3], u, 8) == (size_t)e->n, "std_dev count");
+    check(numbers(cell[4], g, 8) == (size_t)e->n, "gradient count");
+    (void)numbers(cell[5], &want_u, 1);
+    (void)numbers(cell[6], &want_v, 1);
+    for (i = 0; i < e->n; i++) {
+        for (j = 0; j < e->n; j++) {
+            corr[i * e->n + j] = 1.0;
+        }
+    }
+    check(e->fn(v, u, strncmp(cell[1], "linked", 6) == 0 ? corr : NULL, ov, os, gr, note, NULL) == 0,
+          "replay status");
+    check(close_to(ov[out], want_v), "replay value");
+    check(close_to(os[out], want_u), "replay std_dev");
+    for (i = 0; i < e->n; i++) {
+        check(close_to(gr[out * e->n + i], g[i]), "replay gradient");
+    }
+}
+
 /* Scenario: Replay propagation references. */
 static void replay(const char *path) {
     static char line[16384];
@@ -85,64 +161,16 @@ static void replay(const char *path) {
     }
     while (fgets(line, (int)sizeof line, f) != NULL) {
         char *cell[7];
-        char *p = line;
-        int c = 0;
-        char base[64];
-        const char *suffix;
         const entry *e;
-        double v[8], u[8], g[8], want_u = 0, want_v = 0, corr[64];
-        double ov[3], os[3], gr[24];
-        int32_t note[3];
-        int out = 0, i, j;
-        size_t len;
-        if (line[0] == '#' || line[0] == '\n') {
+        int out = 0;
+        if (line[0] == '#' || line[0] == '\n' || !split_row(line, cell)) {
             continue;
         }
-        cell[c++] = p;
-        while (*p != '\0' && c < 7) {
-            if (*p == '\t') {
-                *p = '\0';
-                cell[c++] = p + 1;
-            }
-            p++;
+        e = row_entry(cell, &out);
+        if (e != NULL) {
+            check_row(cell, e, out);
+            rows++;
         }
-        if (c < 7) {
-            continue;
-        }
-        len = strlen(cell[0]);
-        if (len < 10 || strcmp(cell[0] + len - 10, "_propagate") != 0) {
-            continue;
-        }
-        (void)snprintf(base, sizeof base, "%.*s", (int)(len - 10), cell[0]);
-        e = find(base);
-        check(e != NULL, "reference row has a C function");
-        if (e == NULL) {
-            continue;
-        }
-        suffix = strchr(cell[1], '/');
-        for (i = 0; suffix != NULL && i < e->m; i++) {
-            if (strcmp(suffix + 1, e->outputs[i]) == 0) {
-                out = i;
-            }
-        }
-        check(numbers(cell[2], v, 8) == (size_t)e->n, "value count");
-        check(numbers(cell[3], u, 8) == (size_t)e->n, "std_dev count");
-        check(numbers(cell[4], g, 8) == (size_t)e->n, "gradient count");
-        (void)numbers(cell[5], &want_u, 1);
-        (void)numbers(cell[6], &want_v, 1);
-        for (i = 0; i < e->n; i++) {
-            for (j = 0; j < e->n; j++) {
-                corr[i * e->n + j] = 1.0;
-            }
-        }
-        check(e->fn(v, u, strncmp(cell[1], "linked", 6) == 0 ? corr : NULL, ov, os, gr, note, NULL) == 0,
-              "replay status");
-        check(close_to(ov[out], want_v), "replay value");
-        check(close_to(os[out], want_u), "replay std_dev");
-        for (i = 0; i < e->n; i++) {
-            check(close_to(gr[out * e->n + i], g[i]), "replay gradient");
-        }
-        rows++;
     }
     (void)fclose(f);
     check(rows >= 30, "replayed at least 30 rows");
@@ -169,10 +197,10 @@ static void linked_and_exact(void) {
     }
     check(fabs(os * os - sum) <= 1e-9 * sum, "variance equals the full gradient sum");
     check(rm_conjunction_pc_foster_propagate(v, u, corr, &ov2, &os2, NULL, &note, NULL) == 0 &&
-              memcmp(&ov, &ov2, sizeof ov) == 0 && memcmp(&os, &os2, sizeof os) == 0,
+              same_bits(ov, ov2) && same_bits(os, os2),
           "NULL gradient leaves the other results unchanged");
     check(rm_conjunction_pc_foster_propagate(v, zero, NULL, &ov2, &os2, gr2, &note, NULL) == 0, "exact status");
-    check(os2 == 0.0 && memcmp(&ov, &ov2, sizeof ov) == 0, "exact inputs: zero std_dev, same value");
+    check(os2 == 0.0 && same_bits(ov, ov2), "exact inputs: zero std_dev, same value");
     for (i = 0; i < 6; i++) {
         check(close_to(gr2[i], gr[i]), "exact inputs keep their derivatives");
     }
