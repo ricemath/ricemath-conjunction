@@ -155,7 +155,9 @@ def emit(name: str, formula: Callable[..., Number], values: str, deviations: str
         for suffix in ("u", "propagate"):
             if linked and suffix == "u":
                 continue
-            fields = [name + "_" + suffix, "linked" if linked else "independent", values,
+            base, _, part = name.partition(":")
+            variant = ("linked" if linked else "independent") + ("/" + part if part else "")
+            fields = [base + "_" + suffix, variant, values,
                       deviations, " ".join(str(mp.nstr(g, 40)) for g in gradient),
                       str(mp.nstr(mp.sqrt(variance), 40)), str(mp.nstr(formula(*args), 40))]
             print("\t".join(fields))

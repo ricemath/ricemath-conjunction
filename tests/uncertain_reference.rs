@@ -178,13 +178,14 @@ fn replay_alfano(name: &str, cells: &[&str]) -> bool {
     let (v, u) = (numbers(cells[2]), numbers(cells[3]));
     let g = numbers(cells[4]);
     let (sigma, value): (f64, f64) = (cells[5].parse().unwrap(), cells[6].parse().unwrap());
-    let linked = cells[1] == "linked";
+    let (variant, field) = cells[1].split_once('/').unwrap_or((cells[1], ""));
+    let linked = variant == "linked";
     let m = |i: usize| Measured::new(v[i], u[i]).unwrap();
     let vv: [f64; 6] = core::array::from_fn(|i| v.get(i).copied().unwrap_or(0.0));
     let uu: [f64; 6] = core::array::from_fn(|i| u.get(i).copied().unwrap_or(0.0));
     let c6 = linked.then_some([[1.0; 6]; 6]);
     let is_u = cells[0].ends_with("_u");
-    let (func, field) = name.split_once(':').unwrap_or((name, ""));
+    let func = name;
     macro_rules! pc_max {
         ($prop:path, $meas:path) => {{
             let p = $prop(vv, uu, c6).unwrap();
