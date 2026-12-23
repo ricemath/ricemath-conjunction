@@ -97,3 +97,30 @@ fn plain_header_is_unchanged() {
         std::fs::read_to_string(root().join("capi/include/ricemath_conjunction.h")).unwrap();
     assert!(!plain.contains("rm_measured"));
 }
+
+/// Given the measured example, when it is built as C99 and run, then it reads note after a
+/// successful call and exits zero.
+#[test]
+fn measured_example_reads_note() {
+    let exe = out_dir()
+        .expect("create the output folder")
+        .join("measured_example");
+    let compile = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/examples/measured_example.c"))
+        .arg(library().expect("build the library"))
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .status()
+        .expect("run cc");
+    assert!(compile.success());
+    let run = Command::new(&exe).output().expect("run the example");
+    let text = String::from_utf8_lossy(&run.stdout);
+    assert!(run.status.success(), "{text}");
+    assert!(
+        text.contains("pc_foster_u: 0.0389406 0.00256 note 0"),
+        "{text}"
+    );
+    assert!(text.contains("note 257 near_limit"), "{text}");
+}

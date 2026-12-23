@@ -1,5 +1,5 @@
 /* Units: km and seconds; covariance entries are in km squared. */
-#include "ricemath_conjunction_uncertain.h"
+#include "ricemath_conjunction.h"
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -22,8 +22,6 @@ int main(void)
     rm_conjunction_frame frame;
     rm_conjunction_pc_max maximum;
     rm_conjunction_error_detail detail;
-    const rm_measured_encounter me = {{0.5, 0.01}, {0, 0.01}, {1, 0.01}, {0, 0.001}, {1, 0.01}};
-    rm_measured_out measured;
     double pc;
     float pcf;
     int32_t code;
@@ -44,9 +42,6 @@ int main(void)
     (void)printf("pc_max_small_radius: %.12g %.12g\n", maximum.pc, maximum.k);
     if (!checked(rm_conjunction_pc_foster_f32(&ef, 0.3f, &pcf, NULL))) { return 1; }
     (void)printf("pc_foster_f32: %.6g\n", (double)pcf);
-    if (!checked(rm_conjunction_pc_foster_u(&me, (rm_measured){0.3, 0.01}, &measured, NULL))) { return 1; }
-    /* Inspect note, also when the status is zero: zero is a clean result. */
-    (void)printf("pc_foster_u: %.6g %.3g note %" PRId32 "\n", measured.value, measured.std_dev, measured.note);
     code = rm_conjunction_pc_foster(&e, 0, &pc, &detail);
     (void)printf("error: %" PRId32 " %" PRId32 " %s %" PRId32 " %s\n",
                  code, rm_conjunction_error_kind(code), rm_conjunction_error_kind_name(code),
