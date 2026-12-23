@@ -45,6 +45,10 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
 | `mahalanobis_2d` | in scope | finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
 | `pc_small_radius` | in scope | as mahalanobis_2d; r > 0; not clamped to 1 (the estimate can exceed 1 when r is not small) |
+| `pc_small_radius_u` | not in scope | already accepts measured inputs |
+| `pc_small_radius_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `principal_2d_u` | not in scope | already accepts measured inputs |
+| `principal_2d_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_monte_carlo` | not in scope | takes an array of random normals and a 6x6 covariance array (array input) |
 | `normal_interval` | in scope | lo <= hi, no NaN; infinite ends allowed |
 | `normal_centred` | in scope | centre finite or not NaN; half >= 0 |
