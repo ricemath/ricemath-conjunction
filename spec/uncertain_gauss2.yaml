@@ -18,6 +18,9 @@ citations:
     locator: missing
     read: none
 validation:
+  - route: O
+    what: "mpmath at 50 digits differentiates pc_small_radius and the larger eigenvalue; relative f64 tolerance 1e-9"
+    test: tests/uncertain_reference.rs
   - route: X
     what: "central difference of the plain call at test points"
     test: tests/uncertain_gauss2.rs
