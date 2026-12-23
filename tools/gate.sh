@@ -362,19 +362,22 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --self-test
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h | LC_ALL=C sort > target/capi/header-symbols.txt
+sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h capi/include/ricemath_conjunction_uncertain.h | LC_ALL=C sort > target/capi/header-symbols.txt
 nm -D --defined-only target/release/libricemath_conjunction_capi.so | awk '$3 ~ /^rm_conjunction_/ { print $3 }' | LC_ALL=C sort > target/capi/library-symbols.txt
 diff -u target/capi/header-symbols.txt target/capi/library-symbols.txt
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/propagate
+target/capi/propagate tests/data/uncertain_reference.tsv
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-conjunction-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

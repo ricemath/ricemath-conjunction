@@ -7,6 +7,9 @@ use ricemath_conjunction::{
     chan, encounter, foster, gauss2, monte_carlo, monte_carlo::MonteCarlo, normal, screen, square,
 };
 
+mod uncertain;
+pub use uncertain::*;
+
 // Standalone no_std C artifacts supply their own panic handler and require panic=abort.
 #[cfg(all(not(feature = "std"), not(test)))]
 #[panic_handler]
