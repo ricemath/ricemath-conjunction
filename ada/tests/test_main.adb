@@ -8,6 +8,7 @@ with Test_Docs;
 with Test_Errors;
 with Test_Fixture;
 with Test_Float_Ops;
+with Test_Monte_Carlo;
 
 --  Runs the suites. Exit status 1 when a test fails.
 procedure Test_Main is
@@ -21,6 +22,7 @@ procedure Test_Main is
       Result.Add_Test (Test_Errors.Suite);
       Result.Add_Test (Test_Fixture.Suite);
       Result.Add_Test (Test_Float_Ops.Suite);
+      Result.Add_Test (Test_Monte_Carlo.Suite);
       return Result;
    end All_Tests;
    function Runner is new AUnit.Run.Test_Runner_With_Status (All_Tests);
