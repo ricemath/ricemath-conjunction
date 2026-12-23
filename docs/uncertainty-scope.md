@@ -38,6 +38,8 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `apsis_gap_batch` | not in scope | batch function (arrays in, array out) |
 | `encounter_duration_batch` | not in scope | batch function (arrays in, array out) |
 | `pc_chan` | in scope | as mahalanobis_2d; r > 0 |
+| `pc_chan_u` | not in scope | already accepts measured inputs |
+| `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `encounter_plane` | in scope | finite states; finite covariances; positive combined covariance in the plane |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
