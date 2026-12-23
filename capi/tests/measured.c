@@ -394,6 +394,16 @@ static void notes(void) {
     }
 }
 
+static int unchanged(const rm_measured_out *a, const rm_measured_out *b, int n) {
+    int i;
+    for (i = 0; i < n; i++) {
+        if (!same_bits(a[i].value, b[i].value) || !same_bits(a[i].std_dev, b[i].std_dev) || a[i].note != b[i].note) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Scenario: Protect measured outputs. Sentinels stay unchanged after every failure. */
 static void errors(void) {
     rm_measured_out o;
@@ -412,28 +422,28 @@ static void errors(void) {
     for (k = 0; k < 3; k++) {
         s = rm_conjunction_normal_interval_u((rm_measured){-1, 0}, (rm_measured){2, specials[k]}, &o, &d);
         check(s == 1 + 256 * 2 && strcmp(d.field, "std_dev") == 0, "invalid std_dev names its argument");
-        check(memcmp(&o, &keep, sizeof o) == 0, "output unchanged after bad std_dev");
+        check(unchanged(&o, &keep, 1), "output unchanged after bad std_dev");
     }
     s = rm_conjunction_normal_quantile_u((rm_measured){2.0, 0.1}, &o, &d);
-    check(s == 1 + 256 * 1 && strcmp(d.field, "p") == 0 && memcmp(&o, &keep, sizeof o) == 0, "nominal out of range");
+    check(s == 1 + 256 * 1 && strcmp(d.field, "p") == 0 && unchanged(&o, &keep, 1), "nominal out of range");
     s = rm_conjunction_normal_interval_u((rm_measured){2, 0}, (rm_measured){1, 0}, &o, NULL);
-    check(s != 0 && memcmp(&o, &keep, sizeof o) == 0, "invalid interval");
+    check(s != 0 && unchanged(&o, &keep, 1), "invalid interval");
     s = rm_conjunction_pc_foster_u(&e, (rm_measured){0.3, -1.0}, &o, &d);
-    check(s == 1 + 256 * 2 && memcmp(&o, &keep, sizeof o) == 0, "bad std_dev of the second argument");
+    check(s == 1 + 256 * 2 && unchanged(&o, &keep, 1), "bad std_dev of the second argument");
     s = rm_conjunction_pc_foster_u(&e, (rm_measured){0.0, 0.0}, &o, &d);
-    check(s == 1 + 256 * 2 && strcmp(d.field, "r") == 0 && memcmp(&o, &keep, sizeof o) == 0, "r is zero");
+    check(s == 1 + 256 * 2 && strcmp(d.field, "r") == 0 && unchanged(&o, &keep, 1), "r is zero");
     s = rm_conjunction_pc_foster_u(NULL, (rm_measured){0.3, 0}, &o, &d);
-    check(s == 4 + 256 * 1 && strcmp(d.field, "e") == 0 && memcmp(&o, &keep, sizeof o) == 0, "NULL e");
+    check(s == 4 + 256 * 1 && strcmp(d.field, "e") == 0 && unchanged(&o, &keep, 1), "NULL e");
     s = rm_conjunction_pc_foster_u(&e, (rm_measured){0.3, 0}, NULL, &d);
     check(s == 4 + 256 * 3, "NULL out");
     s = rm_conjunction_normal_quantile_u((rm_measured){0.5, 0}, NULL, NULL);
     check(s == 4 + 256 * 2, "NULL out and NULL detail");
     /* A jump that leaves no usable output. */
     s = rm_conjunction_principal_2d_u((rm_measured){1.0, 0}, (rm_measured){0.0, 0}, (rm_measured){1.0, 0}, &p, &d);
-    check(s == RM_CONJUNCTION_UNAVAILABLE && memcmp(&p, &pkeep, sizeof p) == 0, "complete jump");
+    check(s == RM_CONJUNCTION_UNAVAILABLE && unchanged((const rm_measured_out *)&p, (const rm_measured_out *)&pkeep, 3), "complete jump");
     s = rm_conjunction_principal_2d_f32_u((rm_measured_f32){1.0f, 0}, (rm_measured_f32){0.0f, 0},
                                           (rm_measured_f32){1.0f, 0}, (rm_measured_principal2_out_f32 *)&p, NULL);
-    check(s == RM_CONJUNCTION_UNAVAILABLE && memcmp(&p, &pkeep, sizeof p) == 0, "complete jump, single");
+    check(s == RM_CONJUNCTION_UNAVAILABLE && unchanged((const rm_measured_out *)&p, (const rm_measured_out *)&pkeep, 3), "complete jump, single");
 }
 
 /* Scenario: Call concurrently with valid and invalid inputs. */
