@@ -57,6 +57,7 @@ Plain structs perform no validation on assignment.
 | `pc_small_radius` | `PcSmallRadius` |
 | `pc_foster` | `PcFoster` |
 | `pc_chan` | `PcChan` |
+| `pc_monte_carlo` | `PcMonteCarlo` |
 | `pc_equal_area_square` | `PcEqualAreaSquare` |
 | `pc_max_small_radius` | `PcMaxSmallRadius` |
 | `pc_orientation_bounds` | `PcOrientationBounds` |
