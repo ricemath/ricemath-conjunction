@@ -28,15 +28,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"encounter_plane": EncounterPlane[float64], "principal_2d": Principal2d[float64], "mahalanobis_2d": Mahalanobis2d[float64], "pc_small_radius": PcSmallRadius[float64],
 		"pc_foster": PcFoster[float64], "pc_chan": PcChan[float64], "pc_equal_area_square": PcEqualAreaSquare[float64],
 		"pc_max_small_radius": PcMaxSmallRadius[float64], "pc_orientation_bounds": PcOrientationBounds[float64], "pc_max_major_axis": PcMaxMajorAxis[float64],
-		"pc_max_orientation_scale": PcMaxOrientationScale[float64], "pc_small_radius_scaled": PcSmallRadiusScaled[float64], "pc_dilution_scales": PcDilutionScales[float64],
+		"pc_monte_carlo": PcMonteCarlo[float64], "pc_max_orientation_scale": PcMaxOrientationScale[float64], "pc_small_radius_scaled": PcSmallRadiusScaled[float64], "pc_dilution_scales": PcDilutionScales[float64],
 		"normal_interval": NormalInterval[float64], "normal_centred": NormalCentred[float64], "normal_upper_tail": NormalUpperTail[float64],
 		"normal_upper_quantile": NormalUpperQuantile[float64], "normal_quantile": NormalQuantile[float64], "apsis_gap": ApsisGap[float64],
 		"encounter_duration": EncounterDuration[float64], "ellipsoid_entry_exit": EllipsoidEntryExit[float64], "ellipsoid_duration": EllipsoidDuration[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	check(t, len(ports) == 30, len(ports))
+	check(t, len(ports) == 31, len(ports))
 	seen := map[string]bool{}
-	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
+	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 monte_carlo normal screen square") {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		check(t, err == nil, err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")

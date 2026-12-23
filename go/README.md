@@ -121,6 +121,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 | [`PcFoster`](#pcfoster) | Gives the chance of a hit by adding up the uncertainty over the whole disk of the hard body. |
 | [`PcChan`](#pcchan) | Gives the chance of a hit with a series. |
 | [`PcEqualAreaSquare`](#pcequalareasquare) | Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. |
+| [`PcMonteCarlo`](#pcmontecarlo) | Counts hits in the possible close passes that you supply, and gives the fraction of hits with a range for the chance of a hit. |
 | [`PcMaxSmallRadius`](#pcmaxsmallradius) | Tells you the worst chance of a hit that you can get when you do not trust the size of the uncertainty. |
 | [`PcOrientationBounds`](#pcorientationbounds) | Gives the lowest and the highest chance of a hit that you can get when the uncertainty turns in the plane and keeps its size. |
 | [`PcMaxMajorAxis`](#pcmaxmajoraxis) | Finds the largest chance of a hit when only the long axis of the uncertainty grows or shrinks. |
@@ -649,6 +650,42 @@ fmt.Printf("%.10g\n", v)
 ```
 
 - **Method:** It replaces the disk by a square of equal area and uses the exact normal mass on each side.
+
+### `PcMonteCarlo`
+
+- **In plain words:** Counts hits in the possible close passes that you supply. It gives the fraction of hits and a range for the chance of a hit. Use it to check the other `Pc` functions, or when the uncertainty is not a simple 2-D bell curve.
+- **Call:** `v, err := conjunction.PcMonteCarlo(relative, covariance, r, normals, alpha)`. Signature: `func PcMonteCarlo[T Float]` with parameters `(relative State[T], covariance [6][6]T, r T, normals []T, alpha T)` that returns `(MonteCarlo[T], error)`. Write `PcMonteCarlo[float32]` for single precision.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `relative` | `State[T]` | `R` in L, `V` in L/t | Mean relative state at one time. | All six values finite. |
+| `covariance` | `[6][6]T` | L², L²/t, L²/t² | Symmetric covariance, ordered `rx ry rz vx vy vz`. | Finite, symmetric, and Cholesky elimination must give no negative pivot. A zero pivot needs zero residuals. |
+| `r` | `T` | L | Combined hard-body radius. | Finite and greater than 0. |
+| `normals` | `[]T` | none | Six independent standard normal draws for each sample. | Finite. The length is a nonzero multiple of 6. At most 2^53 samples (2^24 for `float32`). |
+| `alpha` | `T` | none | Two-sided chance that the range misses the true probability. | Finite, greater than 0 and less than 1. |
+
+- **Result:** `MonteCarlo[T]` with `Hits` and `Samples` (counts), `Pc` (`Hits / Samples`) and `Interval` (lower and upper bound, both from 0 to 1). A draw is a hit when the smallest distance on the straight relative path, over all time, is less than `r`.
+- **Errors:** `InvalidInputError` names the first bad argument in call order: `relative`, `covariance`, `r`, `normals`, `alpha`. `NoValueError` means a value is not finite. The function adds no noise to a matrix that is nearly singular, so rounding can make it fail. Use `errors.Is` and `errors.As` (see [Errors](#errors)).
+- **Example:**
+
+```go
+mean := conjunction.State[float64]{V: [3]float64{0, 1, 0}}
+var covariance [6][6]float64
+draws := make([]float64, 12) // two draws of zeros, not a random experiment
+v, err := conjunction.PcMonteCarlo(mean, covariance, 1.0, draws, 0.05)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Println(v.Hits, v.Samples, v.Pc, v.Interval)
+```
+
+```text
+2 2 1 [0.03967720868007929 1]
+```
+
+- **Method:** It makes each state as `m + L z` with the Cholesky factor `L`. The range is `Pc` plus or minus `sqrt(ln(2/alpha) / (2 n))`, cut to `[0, 1]`. It is a conservative binomial bound and needs independent draws. The function has no random generator.
 
 ### `PcMaxSmallRadius`
 
