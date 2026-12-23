@@ -8,31 +8,32 @@ fn root() -> PathBuf {
 fn target_dir() -> PathBuf {
     std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root().join("target"), PathBuf::from)
 }
-fn library() -> PathBuf {
+fn library() -> std::io::Result<PathBuf> {
     let build = Command::new("cargo")
         .args(["build", "--offline", "-p", "ricemath-conjunction-capi"])
         .current_dir(root())
-        .status()
-        .expect("run cargo");
+        .status()?;
     assert!(build.success());
-    target_dir().join("debug/libricemath_conjunction_capi.a")
+    Ok(target_dir().join("debug/libricemath_conjunction_capi.a"))
 }
-fn out_dir() -> PathBuf {
+fn out_dir() -> std::io::Result<PathBuf> {
     let dir = target_dir().join("capi-measured-test");
-    std::fs::create_dir_all(&dir).expect("create the output folder");
-    dir
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir)
 }
 
 /// Given the measured C99 test, when it is built with strict flags and run on the reference
 /// rows, then it exits zero (layouts, signatures, replay, notes, errors, concurrency).
 #[test]
 fn c99_measured_test_passes() {
-    let exe = out_dir().join("measured");
+    let exe = out_dir()
+        .expect("create the output folder")
+        .join("measured");
     let compile = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root().join("capi/include"))
         .arg(root().join("capi/tests/measured.c"))
-        .arg(library())
+        .arg(library().expect("build the library"))
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&exe)
         .status()
@@ -53,13 +54,15 @@ fn c99_measured_test_passes() {
 /// them in both orders, then each compiles, links and runs.
 #[test]
 fn headers_compile_in_both_orders_in_c_and_cpp() {
-    let lib = library();
+    let lib = library().expect("build the library");
     for (compiler, source, standard) in [
         ("cc", "measured_compat.c", "-std=c99"),
         ("c++", "measured_compat.cpp", "-std=c++11"),
     ] {
         for (order, define) in [("a", None), ("b", Some("-DSMALL_FIRST"))] {
-            let exe = out_dir().join(format!("compat-{compiler}-{order}"));
+            let exe = out_dir()
+                .expect("create the output folder")
+                .join(format!("compat-{compiler}-{order}"));
             let mut command = Command::new(compiler);
             command
                 .args([standard, "-Wall", "-Wextra", "-Werror", "-I"])

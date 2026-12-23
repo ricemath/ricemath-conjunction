@@ -28,7 +28,7 @@ OUT_TYPES = {
 
 
 def type_groups() -> str:
-    """The independently guarded measured type groups, shared by both headers."""
+    """Return the independently guarded measured type groups, shared by both headers."""
     def group(guard: str, body: str) -> str:
         return f"#ifndef {guard}\n#define {guard}\n{body}#endif\n"
 
@@ -54,7 +54,7 @@ def type_groups() -> str:
     return "".join(parts)
 
 
-TYPES_NOTE = """/* Measured types. Frozen layouts (C99, natural alignment): rm_measured is value then
+TYPES_NOTE = """/* Measured types. Frozen C99 layouts, natural alignment: rm_measured is value then
  * std_dev (two doubles, 16 bytes; rm_measured_f32 two floats, 8 bytes). rm_measured_out is
  * value, std_dev, then int32_t note (24 bytes, note at offset 16; the f32 form is 12 bytes,
  * note at offset 8). Structured inputs and outputs list their fields in the order of the
