@@ -8,7 +8,7 @@ signatures: |
   pub fn pc_chan_u<T: UncertainFloat>( xm: Measured<T>, zm: Measured<T>, sxx: Measured<T>, sxz: Measured<T>, szz: Measured<T>, r: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
   pub fn pc_chan_propagate<T: UncertainFloat>( values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>, ) -> Result<Propagated<T, 6>, UncertainError>
 summary: "independent measured calls and lower-level correlated propagation of pc_chan with the full analytic gradient"
-fixture: none
+fixture: values.tsv pc_chan
 formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; the gradient follows the Chan series of spec/chan.yaml"
 range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one"
 citations:
@@ -16,6 +16,12 @@ citations:
     locator: missing
     read: none
 validation:
+  - route: O
+    what: "the nominal value is the plain pc_chan value of the mpmath fixture values.tsv; the derivative is not yet in tests/data/uncertain_reference.tsv, so it is checked against a central difference of the plain call"
+    test: tests/uncertain_chan.rs
+  - route: X
+    what: "central difference of the plain call at the fixture points; f32 against rounded f64"
+    test: tests/uncertain_chan.rs
   - route: P
     what: "nominal bits, exact inputs, central difference of the plain call, correlation checks"
     test: tests/uncertain_chan.rs
