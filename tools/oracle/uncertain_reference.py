@@ -98,6 +98,24 @@ def axes(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number) -> tuple
     return mp.sqrt(xm**2 + zm**2), mp.sqrt((sxx + szz) / 2 + s), mp.sqrt((sxx + szz) / 2 - s)
 
 
+def square(*inputs: Number) -> Number:
+    """Equal-area square probability, spec/square.yaml: the product of the two side masses.
+
+    The principal axes come from mpmath's symmetric eigensolver, not from the crate.
+    """
+    xm, zm, sxx, sxz, szz, r = inputs
+    eigenvalues, vectors = mp.eigsy(mp.matrix([[sxx, sxz], [sxz, szz]]))
+    half = r * mp.sqrt(mp.pi) / 2
+    total = mp.mpf(1)
+    for k in range(2):
+        p = vectors[0, k] * xm + vectors[1, k] * zm
+        s = mp.sqrt(eigenvalues[k])
+        total *= (
+            mp.erf((half - p) / (s * mp.sqrt(2))) - mp.erf((-half - p) / (s * mp.sqrt(2)))
+        ) / 2
+    return total
+
+
 SIG6 = "0.01 0.01 0.01 0.001 0.01 0.01"
 
 
@@ -257,6 +275,12 @@ def main() -> None:
         ("principal_2d", major, "3 0.5 1", "0.01 0.002 0.01"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
+        (
+            "pc_equal_area_square",
+            square,
+            "0.5 0.2 0.0004 0.00002 0.0002 0.01",
+            "0.001 0.001 0.00001 0.000001 0.00001 0.0001",
+        ),
     ):
         step = mp.mpf("1e-12") if name == "pc_foster" else None
         emit(name, formula, values, deviations, step)
