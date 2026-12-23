@@ -42,7 +42,7 @@ fn rust_lines() -> Vec<String> {
     let mut files = vec!["src/lib.rs".to_string()];
     for entry in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
         let name = entry.unwrap().file_name().into_string().unwrap();
-        if name.ends_with(".rs") && name != "lib.rs" {
+        if std::path::Path::new(&name).extension().is_some_and(|x| x == "rs") && name != "lib.rs" {
             files.push(format!("src/{name}"));
         }
     }

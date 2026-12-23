@@ -11,7 +11,7 @@ fn public_functions() -> Vec<String> {
     let mut names = Vec::new();
     for entry in std::fs::read_dir(format!("{}/src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
         let name = entry.unwrap().file_name().into_string().unwrap();
-        if !name.ends_with(".rs") {
+        if std::path::Path::new(&name).extension().is_none_or(|x| x != "rs") {
             continue;
         }
         for line in read(&format!("src/{name}")).lines() {
