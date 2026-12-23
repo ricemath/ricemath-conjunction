@@ -17,3 +17,4 @@ Go, Ada proofs, and WebAssembly fixture replay passed. WebAssembly README packag
 Final gate rerun uses writable Go and npm caches only; source fixes are unchanged and no validation stage is bypassed.
 Full gate continues after Go tests with both cache paths redirected; no additional source failures have appeared.
 WebAssembly README examples pass with writable npm cache; Python package suite passes 185 tests with 2 existing skips. Gate continues with wheel build/install and remaining language checks.
+Installed-wheel tests, Perl's 9198 tests, Fortran replay, and COBOL replay pass; gate is running the R and later binding stages.
