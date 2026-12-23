@@ -43,7 +43,7 @@ static string FindRoot()
 static string Pascal(string c)
 {
     string[] parts = c.Split('_');
-    return string.Concat(parts.Select(p => char.ToUpperInvariant(p[0]) + Regex.Replace(p[1..], @"(?<=\d)[a-z]", m => m.Value.ToUpperInvariant())));
+    return Regex.Replace(string.Concat(parts.Select(p => char.ToUpperInvariant(p[0]) + p[1..])), @"(?<=\d)[a-z]", m => m.Value.ToUpperInvariant());
 }
 
 static double ParseNumber(string text) => text switch
@@ -248,7 +248,7 @@ Test("functions outside the fixtures give consistent results", () =>
     Check(m.Pc > 0 && Conjunction.PcSmallRadius(e, 0.01) <= m.Pc * (1 + 1e-9), "pc max");
     float f = Conjunction.PcFoster(new EncounterF32(0.1f, 0.1f, 0.04f, 0f, 0.04f), 0.01f);
     Check(f > 0f, "f32 foster");
-    MonteCarlo mc = Conjunction.PcMonteCarlo(new State(new Vec3(0, 0, 0), new Vec3(0, 0, 0)), new double[] { 1, 0, 0, 1, 0, 1 }, 1.0, new double[] { 0, 0, 0, 5, 5, 5, 0.1, 0.1, 0.1 }, 0.05);
+    MonteCarlo mc = Conjunction.PcMonteCarlo(new State(new Vec3(0, 0, 0), new Vec3(0, 0, 0)), new double[] { 1, 0, 0, 0, 1, 0, 0, 0, 1 }, 1.0, new double[] { 0, 0, 0, 5, 5, 5, 0.1, 0.1, 0.1 }, 0.05);
     Check(mc.Samples > 0, "monte carlo samples");
 });
 
