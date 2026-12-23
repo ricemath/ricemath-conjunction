@@ -631,6 +631,28 @@ mod tests {
             ),
         ]
     }
+    fn monte_carlo_case<T: Num>() -> (u32, Vec<f64>, Vec<f64>) {
+        let (s, mut c) = (
+            State {
+                r: [T::ZERO; 3],
+                v: [T::ZERO, T::ONE, T::ZERO],
+            },
+            [[T::ZERO; 6]; 6],
+        );
+        for (i, row) in c.iter_mut().enumerate().take(3) {
+            row[i] = T::ONE;
+        }
+        let draws: Vec<T> = [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+            .map(f::<T>)
+            .to_vec();
+        let alpha = T::ONE / f(20);
+        let mut args = w(&[s.r, s.v].concat());
+        args.extend(w(&c.concat()));
+        args.extend(w(&[T::ONE, alpha]));
+        args.extend(w(&draws));
+        let m = monte_carlo::pc_monte_carlo(s, c, T::ONE, &draws, alpha).unwrap();
+        (30, args, o_mc(m))
+    }
     fn all_match<T: Num>() {
         let table = [
             geometry_cases::<T>(),
@@ -638,6 +660,8 @@ mod tests {
             normal_screen_cases::<T>(),
         ]
         .concat();
+        let mut table = table;
+        table.push(monte_carlo_case::<T>());
         assert_eq!(table.len(), FUNCTION_NAMES.len());
         for (n, args, want) in table {
             let mut out = vec![9.0];
@@ -736,7 +760,8 @@ mod tests {
     fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = src.lines().filter(|l| l.starts_with("export! {")).collect();
-        assert_eq!(lines.len(), FUNCTION_NAMES.len());
+        // Number 30 (pc_monte_carlo) has a hand-written export, not an export! line.
+        assert_eq!(lines.len() + 1, FUNCTION_NAMES.len());
         for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
             let want = format!("rm_conjunction_{},", name.to_str().unwrap());
             assert!(line.contains(&want), "{want}");
