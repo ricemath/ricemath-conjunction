@@ -20,6 +20,9 @@ use crate::float::Float;
 use crate::gauss2::{mahalanobis, principal_2d};
 use crate::types::{Encounter, PcMax};
 
+/// Gives the worst chance of a hit that you can get when you do not trust the size of the
+/// uncertainty. Use it to see if a conjunction is safe for every plausible size of the uncertainty.
+///
 /// The maximum small-radius collision probability over covariance scales `k^2 C`.
 /// # Usage
 /// `k` scales standard deviations. Miss and radius use length units, covariance squared length. Pc may exceed one.
@@ -29,6 +32,15 @@ use crate::types::{Encounter, PcMax};
 /// Zero miss or a nonfinite result gives [`Error::NoValue`].
 /// # Examples
 /// See the shared example in [`crate::alfano`].
+///
+/// # How it fits
+///
+/// It is the maximum of [`crate::pc_small_radius`] over a scale factor `k` of the standard
+/// deviations. Use [`crate::pc_foster`] for the chance with the stated uncertainty.
+/// [`pc_max_major_axis`] and [`pc_max_orientation_scale`] vary other parts of the uncertainty. The
+/// idea is the one of Alfano's maximum probability; see [collision
+/// avoidance](https://en.wikipedia.org/wiki/Collision_avoidance_%28spacecraft%29).
+///
 /// # See also
 /// [`crate::pc_small_radius`], [`crate::pc_foster`], [`crate::mahalanobis_2d`].
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
@@ -61,6 +73,10 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
     Ok([s1, s2, e.xm.hypot(e.zm)])
 }
 
+/// Gives the smallest and the largest small-radius chance of a hit when the uncertainty ellipse
+/// turns around but keeps its shape. Use it to see how much the direction of the uncertainty
+/// matters.
+///
 /// Smallest and largest small-radius Pc over covariance rotations, eigenvalues kept.
 /// # Usage
 /// Returns `[min, max]` for miss along the minor or major axis. Units/inputs: [`pc_max_small_radius`].
@@ -68,6 +84,12 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 /// Checks as in [`pc_max_small_radius`]; zero eigenvalue or nonfinite bound gives [`Error::NoValue`].
 /// # Examples
 /// See the shared example in [`crate::alfano`].
+///
+/// # How it fits
+///
+/// It uses the same small-radius estimate as [`crate::pc_small_radius`]. Compare the pair with
+/// [`pc_max_major_axis`] and [`pc_max_orientation_scale`].
+///
 /// # See also
 /// [`crate::pc_small_radius`], [`pc_max_major_axis`].
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
@@ -77,6 +99,10 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
     Ok([pc_at(r, s1, s2, rho / s2)?, pc_at(r, s1, s2, rho / s1)?])
 }
 
+/// Gives the largest small-radius chance of a hit when you scale only the long axis of the
+/// uncertainty and keep the short axis. Use it when the short axis is well known and the long axis
+/// is not.
+///
 /// Maximum small-radius Pc over the major standard deviation, minor variance kept.
 /// # Usage
 /// Major axis along miss; `k` scales its standard deviation. Units/inputs: [`pc_max_small_radius`].
@@ -84,6 +110,13 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 /// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// See the shared example in [`crate::alfano`].
+///
+/// # How it fits
+///
+/// It is one of three maxima: see also [`pc_max_small_radius`] (scale both axes) and
+/// [`pc_max_orientation_scale`] (turn and scale). [`pc_orientation_bounds`] gives the bounds for a
+/// turn without a scale.
+///
 /// # See also
 /// [`pc_orientation_bounds`], [`pc_max_orientation_scale`].
 pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
@@ -99,6 +132,9 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
     })
 }
 
+/// Gives the largest small-radius chance of a hit when you may turn and scale the uncertainty. Use
+/// it for the most careful safety check of this group.
+///
 /// Maximum small-radius Pc over covariance orientation and scale together.
 /// # Usage
 /// Units/inputs: [`pc_max_small_radius`]. Result is at least that maximum and [`pc_max_major_axis`].
@@ -106,6 +142,12 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 /// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
 /// See the shared example in [`crate::alfano`].
+///
+/// # How it fits
+///
+/// Its result is at least as large as [`pc_max_small_radius`] and [`pc_max_major_axis`].
+/// [`pc_orientation_bounds`] gives the bounds for a turn only.
+///
 /// # See also
 /// [`pc_max_small_radius`], [`pc_max_major_axis`].
 pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
@@ -122,6 +164,9 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
     })
 }
 
+/// Gives the small-radius chance of a hit when the uncertainty is the stated one times `k` squared.
+/// Use it to see how the chance changes when you grow or shrink the uncertainty.
+///
 /// Small-radius collision probability at covariance `k^2 C`.
 /// # Usage
 /// `k` scales standard deviations; units follow [`pc_max_small_radius`]. Pc can exceed one.
@@ -134,6 +179,13 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
 /// let e = Encounter { xm: 1.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// assert!(pc_small_radius_scaled(e, 0.1, 2.0).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is [`crate::pc_small_radius`] with a scale factor `k`. [`pc_max_small_radius`] finds the `k`
+/// with the largest chance; [`pc_dilution_scales`] finds the two `k` where the chance equals a
+/// threshold.
+///
 /// # See also
 /// [`pc_dilution_scales`], [`crate::pc_small_radius`].
 pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error> {
@@ -181,6 +233,10 @@ fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> 
     })
 }
 
+/// Gives the two scale factors `k` at which the small-radius chance of a hit equals a threshold.
+/// Between them the chance is at least the threshold. Use it to see how far the uncertainty may
+/// change before the pass is safe or unsafe.
+///
 /// Ordered scales `[k_low, k_high]` where small-radius Pc equals `threshold`.
 /// # Usage
 /// Pc is at least `threshold` throughout the interval; endpoints coincide at the maximum.
@@ -196,6 +252,13 @@ fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> 
 /// let [lo, hi] = pc_dilution_scales(e, 0.1, 0.001).unwrap();
 /// assert!(lo < hi);
 /// ```
+///
+/// # How it fits
+///
+/// Compare its two results with the position of the maximum from [`pc_max_small_radius`]. It uses
+/// [`pc_small_radius_scaled`] for the chance at each scale. The method inverts a function with the
+/// [Lambert W function](https://en.wikipedia.org/wiki/Lambert_W_function).
+///
 /// # See also
 /// [`pc_small_radius_scaled`], [`pc_max_small_radius`].
 pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error> {

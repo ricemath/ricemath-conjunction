@@ -4,30 +4,95 @@
 
 ## In plain words
 
-Two objects fly in space. Will they hit each other? This library helps you answer that question.
-Satellites, rocket stages and pieces of debris move very fast.
-A close pass of two of them is a "conjunction".
-You give the library the position, the speed and the size of the uncertainty of each object.
-The library tells you how close they come, when they come closest, and how likely a hit is.
-Satellite operators and flight safety engineers use it to decide if a satellite must move away.
-For example, two satellites pass 200 metres apart, and each position is only known to within 100 metres.
-The library can tell you that the chance of a hit is small, for example 1 in 10 000. You then decide if that is too high.
+This library tells you how likely it is that two objects in space hit each other. You give it where each object is, how fast it moves and how unsure you are about its position.
+
+**What you can do with it:**
+
+- Find when two objects pass closest and how close they get: [closest_approach](#closest_approach).
+- Look at the pass from the side, in the flat "encounter plane": [encounter_frame](#encounter_frame) and [encounter_plane](#encounter_plane).
+- Work out the chance of a hit, the <abbr title="Pc: the probability of collision, a number from 0 (no chance) to 1 (sure hit)">Pc</abbr>: [pc_foster](#pc_foster) (most exact), [pc_chan](#pc_chan), [pc_equal_area_square](#pc_equal_area_square) and [pc_small_radius](#pc_small_radius) (fast).
+- Find the worst case when you do not trust the size of the uncertainty: [pc_max_small_radius](#pc_max_small_radius).
+- Say how big a miss is in units of the uncertainty: [mahalanobis_2d](#mahalanobis_2d). Find the shape of the uncertainty: [principal_2d](#principal_2d).
+- Drop pairs that can never meet, before you do more work: [apsis_gap](#apsis_gap) and [encounter_duration](#encounter_duration). Do many pairs in one call: [apsis_gap_batch](#apsis_gap_batch) and [encounter_duration_batch](#encounter_duration_batch).
+- Check an answer by counting hits in sampled passes: [pc_monte_carlo](#pc_monte_carlo).
+- Find how much of a bell curve lies in a range: [normal_interval](#normal_interval) and [normal_centred](#normal_centred).
+
+**Who uses it:**
+
+- Satellite operators. They decide if a satellite must move away from another object.
+- Flight safety engineers. They check how likely a rocket stage or a piece of debris is to hit a satellite.
+- Space-traffic analysts. They screen many pairs of objects and keep only the pairs that need a closer look.
+- Students and researchers. They compare the methods for the chance of a hit on the same input.
+
+**Main topics:**
+
+- [Collision avoidance of spacecraft](https://en.wikipedia.org/wiki/Collision_avoidance_%28spacecraft%29): the job of finding out if two objects in orbit come too close, and of acting on it. A close pass of two objects is a "conjunction".
+- [Covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix): a table of numbers that says how uncertain a position is, and in which direction.
+- [Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution): the bell curve. The library treats the position error as a bell curve in two dimensions.
+- [Mahalanobis distance](https://en.wikipedia.org/wiki/Mahalanobis_distance): a distance that is counted in units of the uncertainty.
+- [Numerical integration](https://en.wikipedia.org/wiki/Numerical_integration): adding up a quantity over a region by many small steps. [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature) does this for the exact chance of a hit.
+- [Orbital eccentricity](https://en.wikipedia.org/wiki/Orbital_eccentricity) and [apsides](https://en.wikipedia.org/wiki/Apsis): the shape of an orbit, and its lowest and highest points. They drive the quick screening filters.
+- [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method): estimate a chance by counting hits in many sampled cases.
+
+**A small example.** Object 1 is at rest at the origin. Object 2 starts at `(10, 3, 0)` and moves with the velocity `(-2, 0, 0)`.
+
+```rust
+use ricemath_conjunction::{State, closest_approach};
+let s1 = State { r: [0.0_f64, 0.0, 0.0], v: [0.0, 0.0, 0.0] };
+let s2 = State { r: [10.0, 3.0, 0.0], v: [-2.0, 0.0, 0.0] };
+let a = closest_approach(s1, s2).unwrap();
+assert_eq!((a.t, a.miss, a.speed), (5.0, 3.0, 2.0));
+```
+
+Object 2 comes closest after 5 time units. It misses object 1 by 3 length units. It moves at speed 2 as seen from object 1.
+
+Next, say that the miss point is 3 units off along the first axis of the encounter plane, where the standard deviation is 3 (variance 9), and 0 units off along the second axis, where the standard deviation is 1. [mahalanobis_2d](#mahalanobis_2d) then gives `1.0`: the miss is 1 standard deviation. For a hard-body radius of 0.1 and a miss of 0, with a standard deviation of 1 in both directions, [pc_small_radius](#pc_small_radius) gives `0.005`: a chance of 1 in 200.
+
+![A close pass seen from object 1: object 2 moves along a straight line and passes 3 length units from object 1](../images/conjunction-close-pass.svg)
+
+You give lengths in one unit `L` and times in one unit `t`, for example metres and seconds. The library does not propagate orbits: you supply the states and the covariances.
 
 ## Words to know
 
-- **Conjunction:** a close pass of two objects in space.
-- **State:** the position and the velocity (speed and direction) of one object at one time.
-- **Covariance:** a table of numbers that tells how uncertain a position is. A big number means a big uncertainty.
-- **Variance:** the uncertainty in one direction. It is the square of the standard deviation.
-- **Standard deviation:** the usual size of the error of a measured value. It has the unit of the value.
+Each term links to its English Wikipedia article where one fits. The other terms have a short definition here.
+
+- **Conjunction:** a close pass of two objects in space. See [collision avoidance](https://en.wikipedia.org/wiki/Collision_avoidance_%28spacecraft%29).
+- **State:** the position and the [velocity](https://en.wikipedia.org/wiki/Velocity) (speed and direction) of one object at one time.
+- **[Covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix) (covariance):** a table of numbers that tells how uncertain a position is. A big number means a big uncertainty.
+- **[Variance](https://en.wikipedia.org/wiki/Variance):** the uncertainty in one direction. It is the square of the standard deviation.
+- **[Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation):** the usual size of the error of a measured value. It has the unit of the value.
 - **Miss distance:** the smallest distance between two objects while they pass.
-- **Encounter plane:** the flat plane, at right angles to the relative velocity, in which the miss happens.
+- **Encounter plane:** the flat plane, at right angles to the relative velocity, in which the miss happens. See also [relative velocity](https://en.wikipedia.org/wiki/Relative_velocity).
 - **Hard-body radius:** the radius of a sphere that holds both objects together. A hit means the centres come closer than this radius.
-- **Pc:** the probability of collision. It is a number from 0 (no chance) to 1 (sure hit).
-- **Mahalanobis distance:** the miss distance counted in units of the uncertainty. A value of 3 means "3 standard deviations away".
-- **Eigenvalue and principal axes:** the sizes and the directions of the longest and the shortest uncertainty.
-- **Eccentricity:** a number from 0 (a circle) up to, but not including, 1 (a long thin ellipse). It tells how stretched an orbit is.
+- **Pc:** the probability of collision. It is a number from 0 (no chance) to 1 (sure hit). See [probability](https://en.wikipedia.org/wiki/Probability).
+- **[Mahalanobis distance](https://en.wikipedia.org/wiki/Mahalanobis_distance):** the miss distance counted in units of the uncertainty. A value of 3 means "3 standard deviations away".
+- **[Eigenvalue and principal axes](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors):** the sizes and the directions of the longest and the shortest uncertainty.
+- **[Eccentricity](https://en.wikipedia.org/wiki/Orbital_eccentricity):** a number from 0 (a circle) up to, but not including, 1 (a long thin ellipse). It tells how stretched an orbit is.
+- **[Semi-major axis](https://en.wikipedia.org/wiki/Semi-major_and_semi-minor_axes):** half the length of the long axis of an orbit ellipse.
+- **[Apsis](https://en.wikipedia.org/wiki/Apsis):** the lowest or the highest point of an orbit.
+- **[Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution):** the bell curve. A "standard normal" value has mean 0 and standard deviation 1.
+- **[Quantile](https://en.wikipedia.org/wiki/Quantile_function):** the limit below (or above) which a random value falls with a given chance.
+- **[Numerical integration](https://en.wikipedia.org/wiki/Numerical_integration) and [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature):** add up a quantity over a region with many weighted samples of it.
+- **[Cholesky factor](https://en.wikipedia.org/wiki/Cholesky_decomposition):** a triangular matrix `L` with `C = L L^T`. It turns independent bell-curve draws into draws with covariance `C`.
+- **[Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval):** a range that holds the true value with a stated chance.
+- **[Inertial frame](https://en.wikipedia.org/wiki/Inertial_frame_of_reference):** a set of axes that does not turn or accelerate. The states in this library use one.
+- **RTN axes:** the radial (away from the centre), transverse (along the motion) and normal (across the orbit plane) axes of one object.
+- **[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data):** one CPU instruction that works on several numbers at once.
 - **Units `L` and `t`:** you choose one unit of length (for example metre) and one unit of time (for example second). Use the same units in all inputs.
+
+## How the parts fit together
+
+![A map of the function groups: screen, project to the encounter plane, then compute the probability of collision, with a Monte Carlo check](../images/conjunction-call-map.svg)
+
+The usual order of calls is:
+
+1. **Screen** (optional). [apsis_gap](#apsis_gap) needs only the two orbit shapes. [closest_approach](#closest_approach) and [encounter_duration](#encounter_duration) need the two states. The batch functions ([apsis_gap_batch](#apsis_gap_batch), [encounter_duration_batch](#encounter_duration_batch)) do the same for many pairs.
+2. **Project.** [encounter_plane](#encounter_plane) turns two states and two covariances into one `Encounter`. It calls [encounter_frame](#encounter_frame) and [closest_approach](#closest_approach) inside.
+3. **Look at the shape** (optional). [principal_2d](#principal_2d) gives the axes of the uncertainty. [mahalanobis_2d](#mahalanobis_2d) gives the miss in standard deviations.
+4. **Compute the probability.** Use [pc_foster](#pc_foster) for the most exact answer. Use [pc_chan](#pc_chan) as a second answer. Use [pc_equal_area_square](#pc_equal_area_square) or [pc_small_radius](#pc_small_radius) for a cheap answer. Use [pc_max_small_radius](#pc_max_small_radius) for the worst case over the size of the uncertainty.
+5. **Check** (optional). [pc_monte_carlo](#pc_monte_carlo) counts hits in sampled passes that you supply.
+
+The functions [normal_interval](#normal_interval) and [normal_centred](#normal_centred) serve the others: [pc_foster](#pc_foster) and [pc_equal_area_square](#pc_equal_area_square) call [normal_centred](#normal_centred) for the chance on a chord or on a side. Call them yourself when you need the chance that a normal value is in a range.
 
 ## Basic types
 
@@ -50,6 +115,12 @@ The input types are:
 
 **In plain words:** Tells you when two objects come closest and how close they get. Use it first, to find out if a close pass is worth a deeper look. It also gives the speed of one object as seen from the other.
 
+**More detail:** The result is for object 2 as seen from object 1. Let `dr` be the relative position and `dv` the relative velocity, and `u = dv / |dv|`. The time is `t = -(dr . u) / |dv|` (a [dot product](https://en.wikipedia.org/wiki/Dot_product)) and the miss is the length of `dr x u` (a [cross product](https://en.wikipedia.org/wiki/Cross_product)). The model has no gravity and no curve in the paths, so use it for a short encounter. A negative `t` means the closest point lies before the common time. In the example at the top of the page, `t` is 5, the miss is 3 and the speed is 2.
+
+**How it fits:** Call [apsis_gap](#apsis_gap) before it to drop pairs that cannot meet. Call [encounter_plane](#encounter_plane) after it to add the uncertainty, or [encounter_duration](#encounter_duration) to find how long the pass lasts.
+
+![The example of closest_approach: object 2 flies on a straight line and passes 3 length units from object 1 after 5 time units](../images/conjunction-close-pass.svg)
+
 **Inputs:**
 - `s1`: a `State` (position in `L`, velocity in `L / t`). All six numbers must be finite.
 - `s2`: a `State` at the same time and in the same frame as `s1`. All six numbers must be finite. The velocity must not equal the velocity of `s1`.
@@ -64,6 +135,10 @@ The input types are:
 
 **In plain words:** Gives you three axes that fit the close pass: one along the relative velocity, one along the miss direction and one at right angles to both. Use it when you must look at the pass from the side of the encounter.
 
+**More detail:** The frame is a set of three unit vectors at right angles to each other. The `y` axis points along the relative velocity. The `x` axis points along the miss vector, from object 1 to object 2 at the closest time. The `z` axis is `x` cross `y`. For the example states of `closest_approach`, `x` is `[0, 1, 0]`, `y` is `[-1, 0, 0]` and `z` is `[0, 0, 1]`. When the miss is exactly zero, the `x` axis has no direction of its own, so the function picks one by a fixed rule and always returns the same axes.
+
+**How it fits:** [encounter_plane](#encounter_plane) calls this function, then writes the two covariances on the `x` and `z` axes. For only the time and the distance, use [closest_approach](#closest_approach).
+
 **Inputs:**
 - `s1`: a `State` (position in `L`, velocity in `L / t`). All six numbers must be finite.
 - `s2`: a `State` at the same time and in the same frame as `s1`. All six numbers must be finite. The velocity must not equal the velocity of `s1`.
@@ -77,6 +152,12 @@ The input types are:
 ### encounter_plane
 
 **In plain words:** Turns the states and the uncertainties of two objects into the flat picture that the probability functions need. Use it before any `pc_` function when you start with raw states and 3 x 3 covariances.
+
+**More detail:** The two objects are independent, so their covariances add: `C = c1 + c2`. The function then writes `C` on the two axes of the plane: `sxx` along the miss, `szz` at right angles to it, and `sxz` for the link between them. The miss point is `xm` (the miss distance) and `zm` (exactly 0). With a unit covariance for each object in the example of `closest_approach`, the result is `xm = 3`, `sxx = 2` and `szz = 2`. This is the input form that every `pc_` function and [mahalanobis_2d](#mahalanobis_2d) take. See also [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix).
+
+**How it fits:** Call [closest_approach](#closest_approach) before it if you only screen. Call a probability function after it, for example [pc_foster](#pc_foster), or [mahalanobis_2d](#mahalanobis_2d) to read the miss in standard deviations.
+
+![The encounter plane: a hard-body disk at the origin and the uncertainty ellipse centred on the miss point](../images/conjunction-encounter-plane.svg)
 
 **Inputs:**
 - `s1`: a `State` (position in `L`, velocity in `L / t`). All six numbers must be finite.
@@ -96,6 +177,10 @@ The input types are:
 
 **In plain words:** Finds the longest and the shortest direction of an uncertainty in a plane, and how large the uncertainty is in each. Use it when you want to see the shape of the uncertainty.
 
+**More detail:** The uncertainty in a plane is an ellipse. This function finds its two axes: `var_major` is the variance along the long axis, `var_minor` along the short axis, and `angle` is the direction of the long axis. They are the [eigenvalues and eigenvectors](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of the 2 x 2 matrix. The code finds `var_minor` as `(sxx syy - sxy^2) / var_major`. The textbook form `sxx/2 + syy/2 - d` loses digits for a thin ellipse, and this form does not. For `sxx = 2`, `sxy = 0`, `syy = 1` the result is `2`, `1` and angle `0`.
+
+**How it fits:** [pc_foster](#pc_foster) and [pc_equal_area_square](#pc_equal_area_square) call it to find the axes of the uncertainty. For the miss in units of this uncertainty, use [mahalanobis_2d](#mahalanobis_2d).
+
 **Inputs:**
 - `sxx`: variance along the first axis, in `L^2`. It must be finite and at least 0.
 - `sxy`: covariance of the two axes, in `L^2`. It must be finite, and `sxy^2` must not be more than `sxx * syy`.
@@ -110,6 +195,10 @@ The input types are:
 ### mahalanobis_2d
 
 **In plain words:** Tells you how far the miss point is from the centre, counted in units of the uncertainty. Use it to judge if a miss is big or small, given how well the positions are known.
+
+**More detail:** The result is `sqrt(m^T C^-1 m)`, where `m = (xm, zm)` is the miss point and `C` is the covariance. It is 0 for a miss of 0. A value of 1 is the same as 1 standard deviation. The code takes the square roots in two steps (a [Cholesky](https://en.wikipedia.org/wiki/Cholesky_decomposition) form), so no terms of both signs cancel. For `xm = 3`, `zm = 4` and a unit covariance, the result is 5. It is the distance, not its square.
+
+**How it fits:** Call it on the `Encounter` that [encounter_plane](#encounter_plane) gives. [closest_approach](#closest_approach) gives the miss in length units; this function gives it in standard deviations. [pc_chan](#pc_chan) and [pc_small_radius](#pc_small_radius) use this distance inside.
 
 **Inputs:**
 - `e`: an `Encounter` (miss point in `L`, covariance in `L^2`). All fields must be finite, `sxx` and `szz` must be greater than 0, and `sxx * szz - sxz^2` must be greater than 0.
@@ -131,6 +220,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. Use it for a quick check of many conjunctions.
 
+**More detail:** The estimate is `pi r^2` times the value of the bell curve at the centre of the disk. In symbols: `r^2 / (2 sqrt(det)) * exp(-d^2 / 2)`, with `det = sxx szz - sxz^2` and `d` the Mahalanobis distance of the miss. It is close to the true value when `r` is small against the standard deviations. It is not cut at 1, so for a large `r` it can be more than 1. For a miss of 0, a unit covariance and `r = 0.1`, it gives `0.005`.
+
+**How it fits:** Call it on the `Encounter` from [encounter_plane](#encounter_plane). Use [pc_foster](#pc_foster) when `r` is not small. Use [pc_max_small_radius](#pc_max_small_radius) to scale the uncertainty and find the worst case of this same estimate.
+
 **Inputs:**
 - `e`: an `Encounter`, as in the text above this list of functions.
 - `r`: the hard-body radius, in `L`, finite and greater than 0.
@@ -144,6 +237,10 @@ Each function in this group takes the same `e` and `r`:
 ### pc_foster
 
 **In plain words:** Gives the chance of a hit by adding up the uncertainty over the whole disk of the hard body. Use it when you need the most exact answer for one conjunction.
+
+**More detail:** The chance of a hit is the part of the two-dimensional bell curve that lies inside the disk of radius `r`. The function writes this as one integral over an angle. Each slice is a chord of the disk, and its chance comes from the exact normal mass of the chord. It adds the slices with [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature) (a 20-point rule), a kind of [numerical integration](https://en.wikipedia.org/wiki/Numerical_integration). It cuts the range at points where the integrand changes fast, and it doubles the number of panels until two results agree. The result is at most 1. For a miss of 0, a unit covariance and `r = 1`, it gives `1 - exp(-1/2)`, about 0.3935.
+
+**How it fits:** Call it on the `Encounter` from [encounter_plane](#encounter_plane). Compare it with [pc_chan](#pc_chan) for a second answer. [pc_small_radius](#pc_small_radius) and [pc_equal_area_square](#pc_equal_area_square) are cheaper, and not exact for a large disk.
 
 **Inputs:**
 - `e`: an `Encounter`, as in the text above this list of functions.
@@ -159,6 +256,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Gives the chance of a hit with a series. Use it as a second answer to compare with `pc_foster`, or when the uncertainty is nearly round.
 
+**More detail:** The method first replaces the real uncertainty by a round one that has the same area. It then writes the chance as a sum of terms. Each term is a [Poisson](https://en.wikipedia.org/wiki/Poisson_distribution) weight times a [regularized incomplete gamma function](https://en.wikipedia.org/wiki/Incomplete_gamma_function). The code builds each term from logarithms, so no term overflows or underflows, and it sums until the series has converged. The result is at most 1. For a miss of 0 and a unit covariance it equals `1 - exp(-r^2 / 2)`. When the real uncertainty is far from round, the equal-area model differs from the exact disk integral.
+
+**How it fits:** Call it on the `Encounter` from [encounter_plane](#encounter_plane). Use it next to [pc_foster](#pc_foster): the two should agree when the uncertainty is nearly round.
+
 **Inputs:**
 - `e`: an `Encounter`, as in the text above this list of functions.
 - `r`: the hard-body radius, in `L`, finite and greater than 0.
@@ -173,6 +274,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. Use it when you need a cheap answer with a simple form.
 
+**More detail:** The disk has the area `pi r^2`. The function swaps it for a square with the same area, so the side is `r sqrt(pi)`. The square is turned to the axes from [principal_2d](#principal_2d). The chance is the product of two normal masses, one for each side, and each comes from [normal_centred](#normal_centred). When the miss is small and the uncertainty is much smaller than the square, the result is 1.
+
+**How it fits:** Call it on the `Encounter` from [encounter_plane](#encounter_plane). It is a cheap alternative to [pc_foster](#pc_foster) and [pc_chan](#pc_chan).
+
 **Inputs:**
 - `e`: an `Encounter`, as in the text above this list of functions.
 - `r`: the hard-body radius, in `L`, finite and greater than 0.
@@ -186,6 +291,10 @@ Each function in this group takes the same `e` and `r`:
 ### pc_max_small_radius
 
 **In plain words:** Tells you the worst chance of a hit that you can get when you do not trust the size of the uncertainty. Use it to see if a conjunction is safe for every plausible uncertainty.
+
+**More detail:** Scale the covariance by `k^2`. The small-radius chance then is `r^2 exp(-d^2 / (2 k^2)) / (2 k^2 sqrt(det))`, with `d` the Mahalanobis distance of the miss. The function finds the `k` where this is largest. The maximum is at `k = d / sqrt(2)`, and its value is `r^2 / (e d^2 sqrt(det))`, with `e` Euler's number. The method follows the idea of the maximum probability of Alfano. This estimate is not cut at 1. The result has `pc` and `k`.
+
+**How it fits:** Call it on the `Encounter` from [encounter_plane](#encounter_plane). It is the worst case of [pc_small_radius](#pc_small_radius) over the size of the uncertainty. For the chance with the stated uncertainty, use [pc_foster](#pc_foster).
 
 **Inputs:**
 - `e`: an `Encounter`, as in the text above this list of functions.
@@ -203,6 +312,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Tells you how much of a bell curve lies between two values. Use it when you need the chance that a normal random value falls in a range.
 
+**More detail:** The result is `Phi(hi) - Phi(lo)`, where `Phi` is the cumulative function of the [standard normal distribution](https://en.wikipedia.org/wiki/Normal_distribution). Bounds are in standard deviations from the mean. With `lo = -1` and `hi = 1` it gives `0.6826894921370859`. With minus infinity and plus infinity it gives 1. The code uses the [error function](https://en.wikipedia.org/wiki/Error_function) in a form that keeps the digits in the tails and for short intervals.
+
+**How it fits:** Use [normal_centred](#normal_centred) when you know the centre and the half width. [pc_foster](#pc_foster) and [pc_equal_area_square](#pc_equal_area_square) use the centred form.
+
 **Inputs:**
 - `lo`: lower bound, in standard deviations of the standard normal curve. It must not be NaN. It can be minus infinity.
 - `hi`: upper bound, in the same units. It must not be NaN and must be at least `lo`. It can be plus infinity.
@@ -216,6 +329,10 @@ Each function in this group takes the same `e` and `r`:
 ### normal_centred
 
 **In plain words:** Tells you how much of a bell curve lies within a given distance of a centre. Use it when you know the middle and the half width of the range.
+
+**More detail:** The result is `Phi(centre + half) - Phi(centre - half)` for the standard normal curve. For a short interval (half width at most 1/8, and `centre` times `half` at most 1) the code adds a [Taylor series](https://en.wikipedia.org/wiki/Taylor_series) of the integral about the midpoint, so the width is not lost. For other cases it uses the error function. A half width of 0 gives 0.
+
+**How it fits:** It gives the same answer as [normal_interval](#normal_interval) for the bounds `centre - half` and `centre + half`. [pc_foster](#pc_foster) and [pc_equal_area_square](#pc_equal_area_square) call it.
 
 **Inputs:**
 - `centre`: the middle of the range, in standard deviations. It must be finite.
@@ -233,6 +350,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Tells you if the orbits of two objects can be at the same height at all. Use it to drop pairs that can never meet, before you do more work.
 
+**More detail:** An orbit is an ellipse. Its lowest distance from the centre is `q = a (1 - e)` and its highest is `Q = a (1 + e)`, with `a` the [semi-major axis](https://en.wikipedia.org/wiki/Semi-major_and_semi-minor_axes) and `e` the [eccentricity](https://en.wikipedia.org/wiki/Orbital_eccentricity). The gap is `max(q1, q2) - min(Q1, Q2)`. A positive gap means the two height ranges do not overlap, so a pair with a gap larger than the screening distance cannot meet. A gap of 0 or less does not prove a collision. For two circles of radius 1 and 4 the gap is 3.
+
+**How it fits:** Use it first in a screening chain. Pairs that pass go on to [closest_approach](#closest_approach) and [encounter_duration](#encounter_duration). For many pairs, call [apsis_gap_batch](#apsis_gap_batch).
+
 **Inputs:**
 - `a1`: semi-major axis of orbit 1 (half the length of the long axis), in `L`. It must be finite and greater than 0.
 - `e1`: eccentricity of orbit 1, without unit. It must be at least 0 and less than 1.
@@ -249,6 +370,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Tells you how long two objects stay inside a screening sphere around one of them. Use it to see how long a close pass lasts.
 
+**More detail:** The path is a straight line that passes at the distance `miss` from the centre of a sphere of radius `d`. The part of the line inside the sphere is a chord of length `2 sqrt((d - miss)(d + miss))`. The function divides it by the speed. For `miss = 0`, `speed = 1` and `d = 1` the time is 2. A path that only touches the sphere, or misses it, gives 0.
+
+**How it fits:** Get `miss` and `speed` from [closest_approach](#closest_approach). Check pairs with [apsis_gap](#apsis_gap) first. For many passes, call [encounter_duration_batch](#encounter_duration_batch).
+
 **Inputs:**
 - `miss`: the miss distance, in `L`. It must be finite and at least 0.
 - `speed`: the relative speed, in `L / t`. It must be finite and greater than 0.
@@ -264,6 +389,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** Height gap of many orbit pairs in one call.
 
+**More detail:** Each lane is one pair of orbits. The function copies one result for each lane into `out`: the value or the error of [apsis_gap](#apsis_gap). It checks all slice lengths first, so on a length error it writes nothing. The result is the same as a loop over the scalar function. With the feature `simd`, the code can use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions on the CPU, with the same results bit for bit.
+
+**How it fits:** It is the batch form of [apsis_gap](#apsis_gap). Use [encounter_duration_batch](#encounter_duration_batch) for the next filter, and [batch_kernel](#batch_kernel) to see which code ran.
+
 **Inputs:** The slices of `apsis_gap`, of the length of `out`. `out` gets one result for each lane.
 
 **Result:** Each lane holds the result or error of `apsis_gap`, with the same bits.
@@ -275,6 +404,10 @@ Each function in this group takes the same `e` and `r`:
 ### encounter_duration_batch
 
 **In plain words:** Time inside a screening sphere for many passes in one call.
+
+**More detail:** Each lane is one pass. The function copies one result for each lane into `out`: the value or the error of [encounter_duration](#encounter_duration). It checks all slice lengths first, so on a length error it writes nothing. The result is the same, bit for bit, as a loop over the scalar function.
+
+**How it fits:** It is the batch form of [encounter_duration](#encounter_duration). Use [apsis_gap_batch](#apsis_gap_batch) for the orbit filter, and [batch_kernel](#batch_kernel) to see which code ran.
 
 **Inputs:** The slices of `encounter_duration`, of the length of `out`. `out` gets one result for each lane.
 
@@ -288,6 +421,10 @@ Each function in this group takes the same `e` and `r`:
 
 **In plain words:** The name of the batch kernel.
 
+**More detail:** The kernel is the code path that the batch functions use. Without the feature `simd` it is `scalar`. With the feature `simd` it can be `avx2` or `neon`, when the CPU has them. All kernels give the same bits as the scalar functions.
+
+**How it fits:** Call it to log which code ran after [apsis_gap_batch](#apsis_gap_batch) or [encounter_duration_batch](#encounter_duration_batch).
+
 **Result:** The text `scalar`.
 
 **It fails when:** it never fails.
@@ -298,6 +435,10 @@ Each function in this group takes the same `e` and `r`:
 ### pc_monte_carlo
 
 **In plain words:** Counts hits in the possible close passes that you supply. It gives the fraction of hits and a range for the chance of a hit.
+
+**More detail:** You supply draws of six independent standard normal numbers for each sample. The function turns each draw into a possible relative state with the [Cholesky factor](https://en.wikipedia.org/wiki/Cholesky_decomposition) of the covariance, as `m + L z`. For each state it finds the smallest distance over all time, like [closest_approach](#closest_approach), and counts a hit when it is less than the radius. The range is a [confidence interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval) built from a Hoeffding bound ([Hoeffding inequality](https://en.wikipedia.org/wiki/Hoeffding%27s_inequality)): `d = sqrt(log(2 / alpha) / (2 n))`, so the bounds are `p - d` and `p + d`, cut to `[0, 1]`. The idea is the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+
+**How it fits:** Use [pc_foster](#pc_foster) when you start from an `Encounter`: it is fast and has no sampling noise. Use this function to check it, or when you want the full 6 x 6 state uncertainty with the speed included.
 
 **Inputs:** A mean relative `State` at one time, a symmetric 6 by 6 covariance in the order `rx ry rz vx vy vz`, a positive combined radius, a slice with six normal draws per sample, and `alpha`, the chance that the range misses the true probability. Use independent standard normal draws. All values must be finite. The covariance must permit Cholesky elimination with nonnegative pivots. Singular matrices are allowed when zero pivots have zero residuals. Use units `L` for position and radius, `L/t` for velocity, and `L^2`, `L^2/t`, `L^2/t^2` for the covariance blocks. The slice must be nonempty and its length a multiple of six. The sample count must be at most `2^24` for `f32` or `2^53` for `f64`. `alpha` must be greater than zero and less than one.
 

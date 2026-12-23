@@ -41,6 +41,10 @@ pub struct MonteCarlo<T> {
     pub interval: [T; 2],
 }
 
+/// Counts hits in a list of possible close passes that you supply, and gives the fraction of hits
+/// with a range for the chance of a hit. Use it to check the other `pc_` functions, or when the
+/// uncertainty is not a simple 2-D bell curve.
+///
 /// Sample collision probability for straight relative motion over all real time.
 ///
 /// # Usage
@@ -76,6 +80,16 @@ pub struct MonteCarlo<T> {
 /// assert!(wider.interval[0] <= result.interval[0]);
 /// # Ok::<(), ricemath_conjunction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use [`crate::pc_foster`] for a fast answer from an `Encounter`; this function samples the full 6
+/// x 6 state uncertainty instead. The range comes from a [binomial confidence
+/// interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval) and the draws
+/// pass through a [Cholesky factor](https://en.wikipedia.org/wiki/Cholesky_decomposition). For each
+/// draw it finds the miss as [`crate::closest_approach`] does. See also [Monte Carlo
+/// method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+///
 /// # See also
 /// [`crate::pc_foster`], [`crate::closest_approach`].
 pub fn pc_monte_carlo<T: Float>(

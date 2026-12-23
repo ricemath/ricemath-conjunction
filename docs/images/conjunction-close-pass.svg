@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" font-family="sans-serif" font-size="14">
+  <title>A close pass seen from object 1</title>
+  <desc>Object 1 sits at the origin. Object 2 starts at x = 10, y = 3 and moves left at speed 2 along a straight line. The closest point is 3 length units above object 1, reached after 5 time units. This is the example of closest_approach.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f7fc1"/>
+    </marker>
+  </defs>
+  <line x1="40" y1="230" x2="600" y2="230" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="120" y1="40" x2="120" y2="260" stroke="#888" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="560" y1="110" x2="130" y2="110" stroke="#2f7fc1" stroke-width="3" marker-end="url(#a)"/>
+  <circle cx="560" cy="110" r="9" fill="#2f7fc1"/>
+  <circle cx="120" cy="230" r="9" fill="#d2691e"/>
+  <circle cx="120" cy="110" r="5" fill="none" stroke="#2e9e5b" stroke-width="2"/>
+  <line x1="120" y1="222" x2="120" y2="118" stroke="#2e9e5b" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="132" y="175" fill="#2e9e5b">miss = 3</text>
+  <text x="440" y="94" fill="#2f7fc1">path of object 2, speed 2</text>
+  <text x="520" y="140" fill="#2f7fc1">start: (10, 3)</text>
+  <text x="140" y="256" fill="#d2691e">object 1 at (0, 0)</text>
+  <text x="140" y="88" fill="#2e9e5b">closest point, at t = 5</text>
+  <text x="40" y="288" fill="#888">Example of closest_approach. Axes in units of L; time in units of t.</text>
+</svg>

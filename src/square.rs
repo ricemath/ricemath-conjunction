@@ -32,6 +32,9 @@ use crate::gauss2::principal_2d;
 use crate::normal::normal_centred;
 use crate::types::Encounter;
 
+/// Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-
+/// body disk. Use it when you need a cheap answer with a simple form.
+///
 /// The probability that the miss point lies in the square of side `r sqrt(pi)` (the area of the
 /// disk of radius `r`) centred on the origin and aligned with the principal axes.
 ///
@@ -71,6 +74,12 @@ use crate::types::Encounter;
 ///     1.0_f64.to_bits()
 /// );
 /// ```
+///
+/// # How it fits
+///
+/// Call it on the `Encounter` of [`crate::encounter_plane`]. It is cheaper than
+/// [`crate::pc_foster`] and not exact for the disk. Each side of the square uses
+/// [`crate::normal_centred`]. The square follows the axes from [`crate::principal_2d`].
 ///
 /// # See also
 ///

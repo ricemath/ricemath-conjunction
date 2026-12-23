@@ -34,6 +34,9 @@ pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
     a.hypot(b)
 }
 
+/// Finds the longest and the shortest direction of an uncertainty in a plane, and how large the
+/// uncertainty is along each. Use it when you want to see the shape of the uncertainty ellipse.
+///
 /// The eigenvalues and the angle of the major axis of the symmetric positive semidefinite
 /// matrix `[[sxx, sxy], [sxy, syy]]`.
 ///
@@ -62,6 +65,13 @@ pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
 /// let q = principal_2d(1.0_f64, 0.5, 1.0).unwrap();
 /// assert!((q.angle - core::f64::consts::FRAC_PI_4).abs() < 1e-16);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::pc_foster`] and [`crate::pc_equal_area_square`] call this function to find the axes of
+/// the uncertainty. Call [`crate::mahalanobis_2d`] to turn a miss into units of this uncertainty.
+/// The method solves an [eigenvalue
+/// problem](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors) of a 2 x 2 matrix.
 ///
 /// # See also
 ///
@@ -95,6 +105,10 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     })
 }
 
+/// Tells you how far the miss point is from the centre, counted in units of the uncertainty
+/// (standard deviations). Use it to judge if a miss is big or small, given how well the positions
+/// are known.
+///
 /// The Mahalanobis distance `sqrt(m^T C^-1 m)` of the miss point `m = (xm, zm)` of an
 /// encounter with covariance `C`: the distance in standard deviations.
 ///
@@ -122,6 +136,13 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
 /// assert_eq!(mahalanobis_2d(e).unwrap(), 5.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it on the `Encounter` that [`crate::encounter_plane`] gives. It measures the miss in
+/// sigmas; [`crate::closest_approach`] measures it in length units. [`crate::pc_chan`] and
+/// [`crate::pc_small_radius`] use this distance inside. See [Mahalanobis
+/// distance](https://en.wikipedia.org/wiki/Mahalanobis_distance).
+///
 /// # See also
 ///
 /// - [`crate::principal_2d`]: covariance eigenvalues and orientation.
@@ -132,6 +153,9 @@ pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
     value(mahalanobis(&e))
 }
 
+/// Gives a fast estimate of the chance of a hit when the hard body is small compared to the
+/// uncertainty. Use it for a quick check of many conjunctions.
+///
 /// The probability of collision for a hard-body radius `r` that is small against the standard
 /// deviations: `pi r^2` times the density of the miss Gaussian at the centre of the disk.
 ///
@@ -159,6 +183,14 @@ pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
 /// let e = Encounter { xm: 0.0_f64, zm: 0.0, sxx: 1.0, sxz: 0.0, szz: 1.0 };
 /// assert_eq!(pc_small_radius(e, 0.1).unwrap(), 0.1 * 0.1 / 2.0);
 /// ```
+///
+/// # How it fits
+///
+/// Call it on the `Encounter` of [`crate::encounter_plane`]. It is the cheap end of the probability
+/// functions. Use [`crate::pc_foster`] when the radius is not small, and
+/// [`crate::pc_max_small_radius`] to find the worst case over the size of the uncertainty. The
+/// estimate is the area of the disk times the value of the [probability
+/// density](https://en.wikipedia.org/wiki/Probability_density_function) at the centre of the disk.
 ///
 /// # See also
 ///

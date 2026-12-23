@@ -40,6 +40,9 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
     Ok(())
 }
 
+/// Tells you which code path the batch functions use: `scalar`, `avx2` or `neon`. Use it to log
+/// what a run used.
+///
 /// The active batch kernel: `"scalar"`, or `"avx2"` with the feature `simd`, `std` and AVX2, or `"neon"` with `simd` on ARM64.
 /// # Usage
 ///
@@ -50,6 +53,12 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_conjunction::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// It names the kernel of [`crate::apsis_gap_batch`] and [`crate::encounter_duration_batch`]. The
+/// kernels use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions
+/// on the CPU when the feature `simd` is on.
+///
 /// # See also
 ///
 /// - [`crate::apsis_gap_batch`]: a batch function that uses this kernel.
@@ -58,6 +67,9 @@ pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 
+/// Forces the batch functions to use the plain scalar code. Use it in a test that compares the
+/// scalar code with the SIMD code.
+///
 /// Force the scalar kernel (`true`) or allow the run-time choice (`false`). For tests.
 /// # Usage
 ///
@@ -70,6 +82,11 @@ pub fn batch_kernel() -> &'static str {
 /// ricemath_conjunction::batch::batch_force_scalar(false);
 /// ```
 ///
+/// # How it fits
+///
+/// After `batch_force_scalar(true)`, [`batch_kernel`] returns `scalar`. Call it with `false` to
+/// allow the run-time choice again.
+///
 /// # See also
 ///
 /// - [`batch_kernel`]: the active kernel.
@@ -78,6 +95,9 @@ pub fn batch_force_scalar(force: bool) {
     kernel::force_scalar(force);
 }
 
+/// Computes the height gap of many orbit pairs in one call. Use it when you screen a large
+/// catalogue.
+///
 /// Apply [`crate::apsis_gap`] to corresponding lanes. Units and domains are unchanged.
 /// # Usage
 ///
@@ -92,6 +112,12 @@ pub fn batch_force_scalar(force: bool) {
 /// apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(3.0)]);
 /// ```
+///
+/// # How it fits
+///
+/// Each result is the one of [`crate::apsis_gap`] for the same lane. Use
+/// [`crate::encounter_duration_batch`] for the next filter. [`batch_kernel`] says which code path
+/// ran.
 ///
 /// # See also
 ///
@@ -127,6 +153,9 @@ pub fn apsis_gap_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the time inside a screening sphere for many passes in one call. Use it when you screen
+/// a large catalogue.
+///
 /// Apply [`crate::encounter_duration`] to corresponding lanes. Units and domains are unchanged.
 /// # Usage
 ///
@@ -141,6 +170,11 @@ pub fn apsis_gap_batch<T: Float>(
 /// encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut out).unwrap();
 /// assert_eq!(out, [Ok(2.0)]);
 /// ```
+///
+/// # How it fits
+///
+/// Each result is the one of [`crate::encounter_duration`] for the same lane. Use
+/// [`crate::apsis_gap_batch`] for the orbit filter. [`batch_kernel`] says which code path ran.
 ///
 /// # See also
 ///

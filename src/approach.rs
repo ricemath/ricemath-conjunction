@@ -51,6 +51,9 @@ fn fallback_x<T: Float>(y: [T; 3]) -> [T; 3] {
     div(x, norm(x))
 }
 
+/// Finds when two objects pass closest to each other, how close they get, and how fast one moves as
+/// seen from the other. Use it first, to see if a close pass needs a deeper look.
+///
 /// The closest approach of two objects whose relative motion is linear: the time after the
 /// epoch, the miss distance and the relative speed.
 ///
@@ -81,6 +84,13 @@ fn fallback_x<T: Float>(y: [T; 3]) -> [T; 3] {
 /// assert_eq!((a.t, a.miss, a.speed), (5.0, 3.0, 2.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Call this first. It treats both objects as moving on straight lines (the short-encounter model),
+/// so it does no orbit propagation. Then call [`crate::encounter_plane`] to add the position
+/// uncertainty, or [`crate::encounter_duration`] to find how long the pass lasts. For the idea, see
+/// [relative velocity](https://en.wikipedia.org/wiki/Relative_velocity).
+///
 /// # See also
 ///
 /// - [`crate::encounter_frame`]: orientation of the encounter axes.
@@ -94,6 +104,10 @@ pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach
     Ok(Approach { t, miss, speed })
 }
 
+/// Gives three perpendicular unit axes that fit the close pass: one along the miss direction, one
+/// along the relative velocity and one at right angles to both. Use it when you must look at the
+/// pass from the side of the encounter.
+///
 /// The encounter frame of two objects: `y` along the relative velocity, `x` along the miss
 /// vector, `z = x x y`.
 ///
@@ -121,6 +135,12 @@ pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach
 /// let f = encounter_frame(s1, s2).unwrap();
 /// assert_eq!((f.x, f.y, f.z), ([0.0, 1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0]));
 /// ```
+///
+/// # How it fits
+///
+/// This function and [`crate::closest_approach`] use the same relative position and velocity.
+/// [`crate::encounter_plane`] calls this function, then writes the covariances on its `x` and `z`
+/// axes. The axes come from a [cross product](https://en.wikipedia.org/wiki/Cross_product).
 ///
 /// # See also
 ///
@@ -152,6 +172,9 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
     })
 }
 
+/// Gives the radial, transverse and normal axes of one object: away from the centre, along the
+/// motion and across the orbit plane. Use it when a position uncertainty is given on these axes.
+///
 /// The radial, transverse and normal axes, returned as `x`, `y` and `z`.
 /// Rows form the inertial-to-RTN matrix: `x = r/|r|`, `z = (r cross v)/|r cross v|`,
 /// `y = z cross x`. Inputs are scaled before the cross product.
@@ -170,6 +193,11 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
 /// let s = State { r: [7000.0_f64, 0.0, 0.0], v: [0.0, 7.5, 0.0] };
 /// assert_eq!(rtn_frame(s).unwrap().x, [1.0, 0.0, 0.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Call this to see the axes that [`cov_inertial_to_rtn`] and [`cov_rtn_to_inertial`] use.
+/// [`relative_state_rtn`] and [`miss_vector_rtn`] also write their results on these axes.
 ///
 /// # See also
 /// - [`cov_inertial_to_rtn`]: rotate a covariance into this frame.
@@ -201,6 +229,10 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
     Ok(Frame { x, y, z })
 }
 
+/// Turns an uncertainty table that is given on the radial, transverse and normal axes of an object
+/// into the same table on the fixed inertial axes. Use it when the data of an object comes on RTN
+/// axes.
+///
 /// Rotate an RTN covariance into inertial axes: `F^T C F`, with [`rtn_frame`] rows in `F`.
 ///
 /// # Usage
@@ -219,6 +251,12 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
 /// assert_eq!(cov_rtn_to_inertial(s, c).unwrap(), c);
 /// ```
 ///
+/// # How it fits
+///
+/// Use this before [`crate::encounter_plane`], which wants every covariance on the inertial axes of
+/// its states. [`encounter_plane_rtn`] does this step for you. [`cov_inertial_to_rtn`] is the
+/// inverse. See also [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix).
+///
 /// # See also
 /// - [`cov_inertial_to_rtn`]: the inverse rotation for the same state.
 /// - [`rtn_frame`]: the axes used by the rotation.
@@ -226,6 +264,10 @@ pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
     rotate_rtn(s, c, true)
 }
 
+/// Turns an uncertainty table on the fixed inertial axes into the same table on the radial,
+/// transverse and normal axes of an object. Use it to see which direction (along the track, for
+/// example) is the most uncertain.
+///
 /// Rotate an inertial covariance into RTN axes: `F C F^T`, with [`rtn_frame`] rows in `F`.
 ///
 /// # Usage
@@ -243,6 +285,12 @@ pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
 /// let c = Cov3 { xx: 1.0, xy: 0.0, xz: 0.0, yy: 2.0, yz: 0.0, zz: 3.0 };
 /// assert_eq!(cov_inertial_to_rtn(s, c).unwrap(), c);
 /// ```
+///
+/// # How it fits
+///
+/// This is the inverse of [`cov_rtn_to_inertial`]. It uses the axes of [`rtn_frame`]. The result is
+/// still a [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix); only the axes
+/// change.
 ///
 /// # See also
 /// - [`cov_rtn_to_inertial`]: the inverse rotation for the same state.
@@ -291,6 +339,9 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
     })
 }
 
+/// Does the work of [`crate::encounter_plane`] when each uncertainty table is given on the radial,
+/// transverse and normal axes of its own object. Use it when both covariances come on RTN axes.
+///
 /// The encounter plane from each object's position covariance on its own RTN axes.
 ///
 /// # Usage
@@ -313,6 +364,11 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
 /// assert!(encounter_plane_rtn(a, b, c, c).unwrap().xm > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`cov_rtn_to_inertial`] for each object, then [`crate::encounter_plane`]. Call a
+/// probability function such as [`crate::pc_foster`] with the result.
+///
 /// # See also
 /// - [`cov_rtn_to_inertial`]: covariance rotation used for each object.
 pub fn encounter_plane_rtn<T: Float>(
@@ -328,6 +384,10 @@ pub fn encounter_plane_rtn<T: Float>(
     crate::encounter::encounter_plane(s1, s2, c1, c2)
 }
 
+/// Gives the position and the velocity of object 2 relative to object 1, written on the radial,
+/// transverse and normal axes of object 1. Use it to describe where the second object is, as seen
+/// from the first.
+///
 /// Object 2 relative to object 1, projected onto object 1's RTN axes at the epoch.
 ///
 /// # Usage
@@ -347,6 +407,11 @@ pub fn encounter_plane_rtn<T: Float>(
 /// assert_eq!(relative_state_rtn(a, b).unwrap().r, [1.0, 2.0, 3.0]);
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`rtn_frame`] of object 1. For the point of closest approach, use [`miss_vector_rtn`].
+/// For the time and the distance, use [`crate::closest_approach`].
+///
 /// # See also
 /// - [`miss_vector_rtn`]: relative position at closest approach on the same axes.
 pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<T>, Error> {
@@ -361,6 +426,10 @@ pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<
     })
 }
 
+/// Gives the vector from object 1 to object 2 at the closest approach, written on the radial,
+/// transverse and normal axes of object 1. Use it to see on which side of object 1 the miss
+/// happens.
+///
 /// The closest-approach miss vector on object 1's RTN axes at the epoch.
 ///
 /// # Usage
@@ -379,6 +448,12 @@ pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<
 /// let b = State { r: [7001.0, 2.0, 3.0], v: [0.0, 7.0, 0.0] };
 /// assert_eq!(miss_vector_rtn(a, b).unwrap(), [1.0, 0.0, 3.0]);
 /// ```
+///
+/// # How it fits
+///
+/// It uses [`crate::closest_approach`] for the miss and [`rtn_frame`] for the axes. Its length is
+/// the `miss` of [`crate::closest_approach`]. [`relative_state_rtn`] gives the relative state at
+/// the epoch instead.
 ///
 /// # See also
 /// - [`closest_approach`]: closest time and scalar miss distance.

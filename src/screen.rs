@@ -41,6 +41,9 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you if the orbits of two objects can be at the same height at all. Use it to drop pairs
+/// that can never meet, before you do more work.
+///
 /// The radial gap of the shells of two elliptic orbits: `max(q1, q2) - min(Q1, Q2)`, with
 /// `q = a (1 - e)` and `Q = a (1 + e)`. When one shell lies inside the other, that difference
 /// is `-2 a e` of the inner orbit.
@@ -70,6 +73,14 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// );
 /// ```
 ///
+/// # How it fits
+///
+/// Use it first in a screening chain: it needs only the shape of the two orbits. Pairs that pass
+/// this filter go on to [`crate::closest_approach`] and [`crate::encounter_duration`].
+/// [`crate::apsis_gap_batch`] does many pairs in one call. See
+/// [apsis](https://en.wikipedia.org/wiki/Apsis) and [orbital
+/// eccentricity](https://en.wikipedia.org/wiki/Orbital_eccentricity).
+///
 /// # See also
 ///
 /// - [`crate::closest_approach`]: geometric closest approach from states.
@@ -94,6 +105,9 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
     value(gap)
 }
 
+/// Tells you how long two objects stay inside a screening sphere around one of them. Use it to see
+/// how long a close pass lasts.
+///
 /// The time a straight relative path stays inside a screening sphere of radius `d`.
 ///
 /// # Usage
@@ -120,6 +134,11 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
 ///     2.0
 /// );
 /// ```
+///
+/// # How it fits
+///
+/// Get `miss` and `speed` from [`crate::closest_approach`]. For a sphere that is not round, use
+/// [`ellipsoid_duration`]. [`crate::encounter_duration_batch`] does many passes in one call.
 ///
 /// # See also
 ///
@@ -177,6 +196,9 @@ fn ellipsoid_path<T: Float>(
     Ok(EllipsoidPath { p, q, speed, root })
 }
 
+/// Gives the times at which a straight relative path enters and leaves a screening ellipsoid. Use
+/// it when the screening region is longer in one direction than in another.
+///
 /// Entry and exit times of `dr + t dv` in an axis-aligned screening ellipsoid.
 /// `axes` contains its three positive semi-axes. Times are ordered, may be negative,
 /// and coincide for tangency. Inputs are checked in order: `dr`, `dv`, `axes`.
@@ -195,6 +217,12 @@ fn ellipsoid_path<T: Float>(
 /// use ricemath_conjunction::screen::ellipsoid_entry_exit;
 /// assert_eq!(ellipsoid_entry_exit([-2.0_f64, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0; 3]).unwrap(), [1.0, 3.0]);
 /// ```
+///
+/// # How it fits
+///
+/// It is the ellipsoid form of the sphere in [`crate::encounter_duration`]. [`ellipsoid_duration`]
+/// gives the time between the two results. See
+/// [ellipsoid](https://en.wikipedia.org/wiki/Ellipsoid).
 ///
 /// # See also
 /// - [`ellipsoid_duration`]: time inside the ellipsoid, including zero for a miss.
@@ -222,6 +250,9 @@ pub fn ellipsoid_entry_exit<T: Float>(
     Ok([value(r1.min(r2) / speed)?, value(r1.max(r2) / speed)?])
 }
 
+/// Gives how long a straight relative path stays inside a screening ellipsoid. Use it when the
+/// screening region is longer in one direction than in another.
+///
 /// Duration of a straight relative path inside an axis-aligned screening ellipsoid.
 /// Uses `2 sqrt(discriminant) / A`; zero for a miss or tangency.
 ///
@@ -237,6 +268,11 @@ pub fn ellipsoid_entry_exit<T: Float>(
 /// use ricemath_conjunction::screen::ellipsoid_duration;
 /// assert_eq!(ellipsoid_duration([0.0_f64; 3], [1.0, 0.0, 0.0], [2.0; 3]).unwrap(), 4.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the ellipsoid form of [`crate::encounter_duration`]. [`ellipsoid_entry_exit`] gives the
+/// entry time and the exit time themselves.
 ///
 /// # See also
 /// - [`ellipsoid_entry_exit`]: the two boundary times for an intersecting path.
