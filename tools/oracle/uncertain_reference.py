@@ -9,7 +9,6 @@ from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 50
 Number = Any
 
 
@@ -100,4 +99,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
