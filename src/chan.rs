@@ -193,7 +193,8 @@ fn chan_uncertain<T: UncertainFloat>(
         0.0,
     ];
     let gx: [f64; 6] = core::array::from_fn(|i| {
-        0.5 * (dq.get(i).copied().unwrap_or(0.0) - q / det * det_slope.get(i).copied().unwrap_or(0.0))
+        0.5 * (dq.get(i).copied().unwrap_or(0.0)
+            - q / det * det_slope.get(i).copied().unwrap_or(0.0))
             / det
     });
     let mut gy: [f64; 6] =

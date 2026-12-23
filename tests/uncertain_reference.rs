@@ -109,5 +109,5 @@ fn replay_mpmath_reference_derivatives_and_deviations() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 27);
+    assert_eq!(rows, 30);
 }

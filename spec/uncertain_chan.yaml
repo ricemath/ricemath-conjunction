@@ -8,7 +8,7 @@ signatures: |
   pub fn pc_chan_u<T: UncertainFloat>( xm: Measured<T>, zm: Measured<T>, sxx: Measured<T>, sxz: Measured<T>, szz: Measured<T>, r: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
   pub fn pc_chan_propagate<T: UncertainFloat>( values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>, ) -> Result<Propagated<T, 6>, UncertainError>
 summary: "independent measured calls and lower-level correlated propagation of pc_chan with the full analytic gradient"
-fixture: ../data/uncertain_reference.tsv pc_chan
+fixture: ../data/uncertain_reference.tsv pc_chan_u
 formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; the gradient follows the Chan series of spec/chan.yaml"
 range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one"
 citations:
