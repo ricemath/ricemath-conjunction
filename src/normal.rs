@@ -363,26 +363,56 @@ fn density(x: f64) -> f64 {
 }
 
 fn normal_pair<T: UncertainFloat>(
-    values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>, centred: bool,
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    centred: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let [a, b] = values;
-    let names = if centred { ["centre", "half"] } else { ["lo", "hi"] };
+    let names = if centred {
+        ["centre", "half"]
+    } else {
+        ["lo", "hi"]
+    };
     let u = uncertain::inputs(deviations, names)?;
     let lower = uncertain::factor(correlation)?;
-    let nominal = if centred { normal_centred(a, b)? } else { normal_interval(a, b)? };
+    let nominal = if centred {
+        normal_centred(a, b)?
+    } else {
+        normal_interval(a, b)?
+    };
     let [a, b] = values.map(Float::to_f64);
-    let (c, h, lo, hi) = if centred { (a, b, a - b, a + b) } else {
+    let (c, h, lo, hi) = if centred {
+        (a, b, a - b, a + b)
+    } else {
         (a * 0.5 + b * 0.5, b * 0.5 - a * 0.5, a, b)
     };
     let (gc, gh) = if centred {
-        let gc = if c >= 0.0 { density(lo) * libm::expm1(-2.0 * c * h) }
-            else { -density(hi) * libm::expm1(2.0 * c * h) };
+        let gc = if c >= 0.0 {
+            density(lo) * libm::expm1(-2.0 * c * h)
+        } else {
+            -density(hi) * libm::expm1(2.0 * c * h)
+        };
         (gc, density(lo) + density(hi))
-    } else { (0.0, 0.0) };
-    let mut gradient = if centred { [gc, gh] } else { [-density(lo), density(hi)] };
-    let (cg, hg) = if centred { ([1.0, 0.0], [0.0, 1.0]) } else { ([0.5, 0.5], [-0.5, 0.5]) };
+    } else {
+        (0.0, 0.0)
+    };
+    let mut gradient = if centred {
+        [gc, gh]
+    } else {
+        [-density(lo), density(hi)]
+    };
+    let (cg, hg) = if centred {
+        ([1.0, 0.0], [0.0, 1.0])
+    } else {
+        ([0.5, 0.5], [-0.5, 0.5])
+    };
     let uh = uncertain::deviation(hg, u, &lower)?;
-    let mut warning = if uh > 0.0 && h < 2.0 * uh { uncertain::warning(names[1]) } else { None };
+    let mut warning = if uh > 0.0 && h < 2.0 * uh {
+        Some(uncertain::warning(names[1]))
+    } else {
+        None
+    };
     // The series and erfc branches represent one smooth function. Evaluate their
     // numerical step at each nearby boundary, retaining the complete analytic gradient.
     let mut step = 0.0_f64;
@@ -394,42 +424,68 @@ fn normal_pair<T: UncertainFloat>(
         let near_width = uh > 0.0 && (h - 0.125).abs() <= 2.0 * uh;
         let near_product = product_u > 0.0 && (c.abs() * h - 1.0).abs() <= 2.0 * product_u;
         if near_width || near_product {
-            warning = uncertain::warning(names[1]);
+            warning = Some(uncertain::warning(names[1]));
             let seam_h = if near_width { 0.125 } else { 1.0 / c.abs() };
             let s = core::f64::consts::FRAC_1_SQRT_2;
             let l = (c - seam_h) * s;
             let r = (c + seam_h) * s;
-            let direct = if l >= 0.0 { (libm::erfc(l) - libm::erfc(r)) * 0.5 }
-                else if r <= 0.0 { (libm::erfc(-r) - libm::erfc(-l)) * 0.5 }
-                else { (libm::erf(r) - libm::erf(l)) * 0.5 };
+            let direct = if l >= 0.0 {
+                (libm::erfc(l) - libm::erfc(r)) * 0.5
+            } else if r <= 0.0 {
+                (libm::erfc(-r) - libm::erfc(-l)) * 0.5
+            } else {
+                (libm::erf(r) - libm::erf(l)) * 0.5
+            };
             step = (series(c, seam_h) - direct).abs();
         }
     }
     if step > 0.0 {
         let sigma = uncertain::deviation(gradient, u, &lower)?;
-        if step > 0.01 * sigma { return Err(uncertain::unavailable("normal interval numerical seam at half")); }
+        if step > 0.01 * sigma {
+            return Err(uncertain::unavailable(
+                "normal interval numerical seam at half",
+            ));
+        }
         gradient = gradient.map(|g| g * (1.0 + step / sigma));
     }
     uncertain::finish(nominal, gradient, u, &lower, warning)
 }
 
 fn normal_single<T: UncertainFloat>(
-    values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>, mode: u16, full: bool,
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    mode: u16,
+    full: bool,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let [x] = values;
-    let name = match mode { 0 => "x", 1 => "q", _ => "p" };
+    let name = match mode {
+        0 => "x",
+        1 => "q",
+        _ => "p",
+    };
     let [u] = uncertain::inputs(deviations, [name])?;
     let lower = uncertain::factor(correlation)?;
-    let nominal = match mode { 0 => normal_upper_tail(x)?, 1 => normal_upper_quantile(x)?, _ => normal_quantile(x)? };
+    let nominal = match mode {
+        0 => normal_upper_tail(x)?,
+        1 => normal_upper_quantile(x)?,
+        _ => normal_quantile(x)?,
+    };
     let x = x.to_f64();
-    let derivative = if !full && u == 0.0 { 0.0 } else if mode == 0 { -density(x) } else {
+    let derivative = if !full && u == 0.0 {
+        0.0
+    } else if mode == 0 {
+        -density(x)
+    } else {
         let quantile = normal_upper_quantile(x)?;
         let reciprocal = 1.0 / density(quantile);
         if mode == 1 { -reciprocal } else { reciprocal }
     };
     let warning = if mode != 0 && u > 0.0 && (x - 2.0 * u <= 0.0 || x + 2.0 * u >= 1.0) {
-        uncertain::warning(name)
-    } else { None };
+        Some(uncertain::warning(name))
+    } else {
+        None
+    };
     uncertain::finish(nominal, [derivative], [u], &lower, warning)
 }
 
@@ -438,7 +494,7 @@ fn normal_single<T: UncertainFloat>(
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -447,8 +503,17 @@ fn normal_single<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_interval`], [`crate::uncertain::Measured`].
-pub fn normal_interval_u<T: UncertainFloat>(lo: Measured<T>, hi: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    normal_pair([lo.value(), hi.value()], [lo.std_dev(), hi.std_dev()], None, false).map(|p| p.output)
+pub fn normal_interval_u<T: UncertainFloat>(
+    lo: Measured<T>,
+    hi: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    normal_pair(
+        [lo.value(), hi.value()],
+        [lo.std_dev(), hi.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// Return the full analytic gradient and correlated uncertainty of [`normal_interval`].
@@ -456,7 +521,7 @@ pub fn normal_interval_u<T: UncertainFloat>(lo: Measured<T>, hi: Measured<T>) ->
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -465,7 +530,11 @@ pub fn normal_interval_u<T: UncertainFloat>(lo: Measured<T>, hi: Measured<T>) ->
 /// ```
 /// # See also
 /// [`normal_interval`], [`crate::uncertain::Measured`].
-pub fn normal_interval_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn normal_interval_propagate<T: UncertainFloat>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     normal_pair(values, std_dev, correlation, false)
 }
 
@@ -474,7 +543,7 @@ pub fn normal_interval_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T;
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -483,8 +552,17 @@ pub fn normal_interval_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T;
 /// ```
 /// # See also
 /// [`normal_centred`], [`crate::uncertain::Measured`].
-pub fn normal_centred_u<T: UncertainFloat>(centre: Measured<T>, half: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    normal_pair([centre.value(), half.value()], [centre.std_dev(), half.std_dev()], None, true).map(|p| p.output)
+pub fn normal_centred_u<T: UncertainFloat>(
+    centre: Measured<T>,
+    half: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    normal_pair(
+        [centre.value(), half.value()],
+        [centre.std_dev(), half.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// Return the full analytic gradient and correlated uncertainty of [`normal_centred`].
@@ -492,7 +570,7 @@ pub fn normal_centred_u<T: UncertainFloat>(centre: Measured<T>, half: Measured<T
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -501,7 +579,11 @@ pub fn normal_centred_u<T: UncertainFloat>(centre: Measured<T>, half: Measured<T
 /// ```
 /// # See also
 /// [`normal_centred`], [`crate::uncertain::Measured`].
-pub fn normal_centred_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn normal_centred_propagate<T: UncertainFloat>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     normal_pair(values, std_dev, correlation, true)
 }
 
@@ -510,7 +592,7 @@ pub fn normal_centred_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T; 
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -519,7 +601,9 @@ pub fn normal_centred_propagate<T: UncertainFloat>(values: [T; 2], std_dev: [T; 
 /// ```
 /// # See also
 /// [`normal_upper_tail`], [`crate::uncertain::Measured`].
-pub fn normal_upper_tail_u<T: UncertainFloat>(x: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn normal_upper_tail_u<T: UncertainFloat>(
+    x: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     normal_single([x.value()], [x.std_dev()], None, 0, false).map(|p| p.output)
 }
 
@@ -528,7 +612,7 @@ pub fn normal_upper_tail_u<T: UncertainFloat>(x: Measured<T>) -> Result<Uncertai
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -537,7 +621,11 @@ pub fn normal_upper_tail_u<T: UncertainFloat>(x: Measured<T>) -> Result<Uncertai
 /// ```
 /// # See also
 /// [`normal_upper_tail`], [`crate::uncertain::Measured`].
-pub fn normal_upper_tail_propagate<T: UncertainFloat>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn normal_upper_tail_propagate<T: UncertainFloat>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     normal_single(values, std_dev, correlation, 0, true)
 }
 
@@ -546,7 +634,7 @@ pub fn normal_upper_tail_propagate<T: UncertainFloat>(values: [T; 1], std_dev: [
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -555,7 +643,9 @@ pub fn normal_upper_tail_propagate<T: UncertainFloat>(values: [T; 1], std_dev: [
 /// ```
 /// # See also
 /// [`normal_upper_quantile`], [`crate::uncertain::Measured`].
-pub fn normal_upper_quantile_u<T: UncertainFloat>(q: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn normal_upper_quantile_u<T: UncertainFloat>(
+    q: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     normal_single([q.value()], [q.std_dev()], None, 1, false).map(|p| p.output)
 }
 
@@ -564,7 +654,7 @@ pub fn normal_upper_quantile_u<T: UncertainFloat>(q: Measured<T>) -> Result<Unce
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -573,7 +663,11 @@ pub fn normal_upper_quantile_u<T: UncertainFloat>(q: Measured<T>) -> Result<Unce
 /// ```
 /// # See also
 /// [`normal_upper_quantile`], [`crate::uncertain::Measured`].
-pub fn normal_upper_quantile_propagate<T: UncertainFloat>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn normal_upper_quantile_propagate<T: UncertainFloat>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     normal_single(values, std_dev, correlation, 1, true)
 }
 
@@ -582,7 +676,7 @@ pub fn normal_upper_quantile_propagate<T: UncertainFloat>(values: [T; 1], std_de
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -591,7 +685,9 @@ pub fn normal_upper_quantile_propagate<T: UncertainFloat>(values: [T; 1], std_de
 /// ```
 /// # See also
 /// [`normal_quantile`], [`crate::uncertain::Measured`].
-pub fn normal_quantile_u<T: UncertainFloat>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn normal_quantile_u<T: UncertainFloat>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     normal_single([p.value()], [p.std_dev()], None, 2, false).map(|p| p.output)
 }
 
@@ -600,7 +696,7 @@ pub fn normal_quantile_u<T: UncertainFloat>(p: Measured<T>) -> Result<Uncertain<
 /// Input order and units match the plain call. Propagation uses f64 analytic derivatives.
 /// A warning means that two standard deviations reach an input limit or formula seam.
 /// # Errors
-/// Returns the plain error, an invalid std_dev/correlation error, or an unavailable
+/// Returns the plain error, an invalid standard deviation or correlation matrix, or an unavailable
 /// result when a finite derivative or standard deviation cannot be represented.
 /// # Examples
 /// ```
@@ -609,6 +705,10 @@ pub fn normal_quantile_u<T: UncertainFloat>(p: Measured<T>) -> Result<Uncertain<
 /// ```
 /// # See also
 /// [`normal_quantile`], [`crate::uncertain::Measured`].
-pub fn normal_quantile_propagate<T: UncertainFloat>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn normal_quantile_propagate<T: UncertainFloat>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     normal_single(values, std_dev, correlation, 2, true)
 }

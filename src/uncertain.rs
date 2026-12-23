@@ -1,10 +1,13 @@
 //! Measured inputs and first-order uncertainty propagation, without allocation.
-use core::fmt;
 use crate::{Error, Float};
+use core::fmt;
 
 /// A nominal value and a nonnegative standard deviation in the same units.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> { value: T, std_dev: T }
+pub struct Measured<T> {
+    value: T,
+    std_dev: T,
+}
 
 impl<T: Float> Measured<T> {
     /// Check a standard deviation; the receiving function checks the nominal value.
@@ -36,7 +39,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::new`].
     #[must_use]
-    pub fn exact(value: T) -> Self { Self { value, std_dev: T::ZERO } }
+    pub fn exact(value: T) -> Self {
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
+    }
     /// Read the nominal value.
     /// # Usage
     /// Pass the returned value to a plain function.
@@ -48,7 +56,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::std_dev`].
     #[must_use]
-    pub fn value(self) -> T { self.value }
+    pub fn value(self) -> T {
+        self.value
+    }
     /// Read the standard deviation.
     /// # Usage
     /// The result has the unit of the nominal input.
@@ -60,7 +70,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::value`].
     #[must_use]
-    pub fn std_dev(self) -> T { self.std_dev }
+    pub fn std_dev(self) -> T {
+        self.std_dev
+    }
 }
 
 /// The reason a usable result needs attention.
@@ -79,7 +91,9 @@ pub struct Warning {
     pub input: &'static str,
 }
 impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "near_limit: {}", self.input) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "near_limit: {}", self.input)
+    }
 }
 /// A nominal result and its propagated standard deviation.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -95,7 +109,9 @@ pub struct Uncertain<T> {
 impl<T: fmt::Display> fmt::Display for Uncertain<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning { write!(f, " (warning: {warning})")?; }
+        if let Some(warning) = self.warning {
+            write!(f, " (warning: {warning})")?;
+        }
         Ok(())
     }
 }
@@ -106,7 +122,9 @@ pub struct Unavailable {
     pub reason: &'static str,
 }
 impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "unavailable: {}", self.reason) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unavailable: {}", self.reason)
+    }
 }
 /// One independently available field of a multiple-output result.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
@@ -115,24 +133,32 @@ pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 #[non_exhaustive]
 pub enum UncertainError {
     /// Invalid standard deviation.
-    BadStdDev { /// Input name, empty for a measured constructor.
-        input: &'static str },
+    BadStdDev {
+        /// Input name, empty for a measured constructor.
+        input: &'static str,
+    },
     /// Invalid correlation matrix.
-    BadCorrelation { /// Matrix requirement that was violated.
-        reason: &'static str },
+    BadCorrelation {
+        /// Matrix requirement that was violated.
+        reason: &'static str,
+    },
     /// No linear uncertainty can be reported.
     Unavailable(Unavailable),
     /// The corresponding plain call failed.
     Plain(Error),
 }
 impl From<Error> for UncertainError {
-    fn from(error: Error) -> Self { Self::Plain(error) }
+    fn from(error: Error) -> Self {
+        Self::Plain(error)
+    }
 }
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
-            Self::BadStdDev { input } => write!(f, "std_dev of input `{input}` is negative, infinite or NaN"),
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(error) => error.fmt(f),
             Self::Plain(error) => error.fmt(f),
@@ -166,7 +192,9 @@ pub trait UncertainFloat: Float {
     fn round_uncertain(value: f64) -> Self;
 }
 impl UncertainFloat for f64 {
-    fn round_uncertain(value: f64) -> Self { value }
+    fn round_uncertain(value: f64) -> Self {
+        value
+    }
 }
 impl UncertainFloat for f32 {
     fn round_uncertain(value: f64) -> Self {
@@ -178,93 +206,157 @@ impl UncertainFloat for f32 {
         if exponent == 1024 {
             return Self::from_bits(sign | 0x7f80_0000 | u32::from(fraction != 0));
         }
-        if exponent > 127 { return Self::from_bits(sign | 0x7f80_0000); }
-        if exponent < -150 { return Self::from_bits(sign); }
+        if exponent > 127 {
+            return Self::from_bits(sign | 0x7f80_0000);
+        }
+        if exponent < -150 {
+            return Self::from_bits(sign);
+        }
         let shift = u32::try_from(29 + (-126 - exponent).max(0)).unwrap_or(29);
         let mantissa = fraction | (1_u64 << 52);
         let truncated = mantissa >> shift;
         let remainder = mantissa & ((1_u64 << shift) - 1);
         let halfway = 1_u64 << (shift - 1);
-        let rounded = truncated + u64::from(remainder > halfway || (remainder == halfway && truncated & 1 != 0));
-        let encoded = if exponent < -126 { rounded } else {
+        let rounded = truncated
+            + u64::from(remainder > halfway || (remainder == halfway && truncated & 1 != 0));
+        let encoded = if exponent < -126 {
+            rounded
+        } else {
             (u64::try_from(exponent + 126).unwrap_or(0) << 23) + rounded
         };
         Self::from_bits(sign | u32::try_from(encoded).unwrap_or(0x7f80_0000))
     }
 }
 
-pub(crate) fn warning(input: &'static str) -> Option<Warning> {
-    Some(Warning { kind: WarningKind::NearLimit, input })
+pub(crate) fn warning(input: &'static str) -> Warning {
+    Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    }
 }
 pub(crate) fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
 pub(crate) fn inputs<T: Float, const N: usize>(
-    deviations: [T; N], names: [&'static str; N],
+    deviations: [T; N],
+    names: [&'static str; N],
 ) -> Result<[f64; N], UncertainError> {
     for (u, name) in deviations.into_iter().zip(names) {
-        if !u.is_finite() || u < T::ZERO { return Err(UncertainError::BadStdDev { input: name }); }
+        if !u.is_finite() || u < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: name });
+        }
     }
     Ok(deviations.map(Float::to_f64))
 }
 
 fn entry<const N: usize>(matrix: &[[f64; N]; N], i: usize, j: usize) -> f64 {
-    matrix.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
+    matrix
+        .get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(0.0)
 }
 
-pub(crate) fn factor<T: Float, const N: usize>(correlation: Option<[[T; N]; N]>) -> Result<[[f64; N]; N], UncertainError> {
+pub(crate) fn factor<T: Float, const N: usize>(
+    correlation: Option<[[T; N]; N]>,
+) -> Result<[[f64; N]; N], UncertainError> {
     let mut lower = [[0.0; N]; N];
     let Some(matrix) = correlation else {
         for (i, row) in lower.iter_mut().enumerate() {
-            if let Some(diagonal) = row.get_mut(i) { *diagonal = 1.0; }
+            if let Some(diagonal) = row.get_mut(i) {
+                *diagonal = 1.0;
+            }
         }
         return Ok(lower);
     };
     let matrix = matrix.map(|row| row.map(Float::to_f64));
     for (i, row) in matrix.iter().enumerate() {
         for (j, &x) in row.iter().enumerate() {
-            if !x.is_finite() || x.abs() > 1.0 || x != entry(&matrix, j, i) {
-                return Err(UncertainError::BadCorrelation { reason: "must be finite and symmetric with entries in [-1, 1]" });
+            if !x.is_finite() || x.abs() > 1.0 || (x - entry(&matrix, j, i)).abs() > 0.0 {
+                return Err(UncertainError::BadCorrelation {
+                    reason: "must be finite and symmetric with entries in [-1, 1]",
+                });
             }
-            if i == j && x != 1.0 { return Err(UncertainError::BadCorrelation { reason: "must have diagonal 1" }); }
+            if i == j && (x - 1.0).abs() > 0.0 {
+                return Err(UncertainError::BadCorrelation {
+                    reason: "must have diagonal 1",
+                });
+            }
         }
     }
     for i in 0..N {
         for j in 0..=i {
             let mut residual = entry(&matrix, i, j);
-            for k in 0..j { residual -= entry(&lower, i, k) * entry(&lower, j, k); }
+            for k in 0..j {
+                residual -= entry(&lower, i, k) * entry(&lower, j, k);
+            }
             let pivot = entry(&lower, j, j);
             let x = if i == j {
-                if residual < -32.0 * f64::EPSILON { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+                if residual < -32.0 * f64::EPSILON {
+                    return Err(UncertainError::BadCorrelation {
+                        reason: "must be positive semidefinite",
+                    });
+                }
                 libm::sqrt(residual.max(0.0))
-            } else if pivot > 0.0 { residual / pivot } else {
-                if residual.abs() > 32.0 * f64::EPSILON { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+            } else if pivot > 0.0 {
+                residual / pivot
+            } else {
+                if residual.abs() > 32.0 * f64::EPSILON {
+                    return Err(UncertainError::BadCorrelation {
+                        reason: "must be positive semidefinite",
+                    });
+                }
                 0.0
             };
-            if let Some(cell) = lower.get_mut(i).and_then(|row| row.get_mut(j)) { *cell = x; }
+            if let Some(cell) = lower.get_mut(i).and_then(|row| row.get_mut(j)) {
+                *cell = x;
+            }
         }
     }
     Ok(lower)
 }
 
-pub(crate) fn deviation<const N: usize>(gradient: [f64; N], u: [f64; N], lower: &[[f64; N]; N]) -> Result<f64, UncertainError> {
+pub(crate) fn deviation<const N: usize>(
+    gradient: [f64; N],
+    u: [f64; N],
+    lower: &[[f64; N]; N],
+) -> Result<f64, UncertainError> {
     let mut result = 0.0;
     for j in 0..N {
         let mut component = 0.0;
         for (i, (&g, &sigma)) in gradient.iter().zip(&u).enumerate() {
-            if sigma > 0.0 { component += (g * sigma) * entry(lower, i, j); }
+            if sigma > 0.0 {
+                component += (g * sigma) * entry(lower, i, j);
+            }
         }
         result = libm::hypot(result, component);
     }
-    if !result.is_finite() { return Err(unavailable("propagated std_dev is not finite")); }
+    if !result.is_finite() {
+        return Err(unavailable("propagated std_dev is not finite"));
+    }
     Ok(result)
 }
 pub(crate) fn finish<T: UncertainFloat, const N: usize>(
-    value: T, gradient: [f64; N], u: [f64; N], lower: &[[f64; N]; N], warning: Option<Warning>,
+    value: T,
+    gradient: [f64; N],
+    u: [f64; N],
+    lower: &[[f64; N]; N],
+    warning: Option<Warning>,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    if gradient.iter().any(|g| !g.is_finite()) { return Err(unavailable("an input has no finite derivative")); }
+    if gradient.iter().any(|g| !g.is_finite()) {
+        return Err(unavailable("an input has no finite derivative"));
+    }
     let std_dev = T::round_uncertain(deviation(gradient, u, lower)?);
     let gradient = gradient.map(T::round_uncertain);
-    if !std_dev.is_finite() || gradient.iter().any(|g| !g.is_finite()) { return Err(unavailable("std_dev or gradient exceeds the output type")); }
-    Ok(Propagated { output: Uncertain { value, std_dev, warning }, gradient })
+    if !std_dev.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
+        return Err(unavailable("std_dev or gradient exceeds the output type"));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev,
+            warning,
+        },
+        gradient,
+    })
 }
