@@ -385,7 +385,7 @@ const providers = {
   perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', R: 'r-base', Rscript: 'r-base',
   fpm: 'fortran-fpm', gfortran: 'gfortran', cobc: 'gnucobol', ruff: 'ruff==0.17.6',
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
-  wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  dotnet: 'dotnet-sdk-10.0', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
 };
 const modules = {
