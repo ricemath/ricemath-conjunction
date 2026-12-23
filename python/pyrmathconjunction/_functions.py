@@ -137,7 +137,7 @@ pc_monte_carlo, pc_monte_carlo_f32 = _pair(
     "pc_monte_carlo", "relative", "covariance", "r", "normals", "alpha"
 )
 for _function in (pc_monte_carlo, pc_monte_carlo_f32):
-    _function.__doc__ = """Estimate collision probability from caller-supplied standard normal draws.
+    _function.__doc__ = """Estimate collision probability from supplied standard normal draws.
 
     relative: State in L and L/t. covariance: 36 row-major entries ordered
     (rx, ry, rz, vx, vy, vz), with blocks in L^2, L^2/t and L^2/t^2.

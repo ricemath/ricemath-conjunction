@@ -249,3 +249,23 @@ def test_stubs_match_the_pyo3_module(pyo3: ModuleType) -> None:
     for name, params in stubs.items():
         got = list(inspect.signature(module_functions[name]).parameters)
         _require(params == got, f"{name}: stub {params} != module {got}")
+
+
+def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
+    """Given supplied draws, when either native route runs, then counts and errors agree."""
+    relative = ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+    for name in ("pc_monte_carlo", "pc_monte_carlo_f32"):
+        for covariance, normals, alpha in (
+            ((0.0,) * 36, (0.0,) * 12, 0.05),
+            ((0.0,) * 35, (0.0,) * 6, 0.05),
+            ((0.0,) * 37, (0.0,) * 6, 0.05),
+            ((0.0,) * 36, (), 0.05),
+            ((0.0,) * 36, (0.0,) * 5, 0.05),
+            ((0.0,) * 36, (math.nan,) * 6, 0.05),
+            ((0.0,) * 36, (0.0,) * 6, 0.0),
+            ((0.0,) * 36, (0.0,) * 6, 1.0),
+        ):
+            _same(pyo3, name, relative, covariance, 1.0, normals, alpha)
+        result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
+        _require(type(result.hits) is int and type(result.samples) is int)
+        _require(result.hits == result.samples == 2)

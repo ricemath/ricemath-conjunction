@@ -95,6 +95,8 @@ This page names the form in each section.
 
 Index:
 
+- Caller-draw sampling: [`pc_monte_carlo`](#pc_monte_carlo)
+
 - Geometry of the close pass: [`closest_approach`](#closest_approach), [`encounter_frame`](#encounter_frame), [`encounter_plane`](#encounter_plane)
 - Frames and covariances in RTN: [`rtn_frame`](#rtn_frame), [`cov_rtn_to_inertial`](#cov_rtn_to_inertial), [`cov_inertial_to_rtn`](#cov_inertial_to_rtn), [`relative_state_rtn`](#relative_state_rtn), [`miss_vector_rtn`](#miss_vector_rtn), [`encounter_plane_rtn`](#encounter_plane_rtn)
 - Uncertainty of the position: [`principal_2d`](#principal_2d), [`mahalanobis_2d`](#mahalanobis_2d)
@@ -1300,3 +1302,20 @@ For the full Python guide, read the [Python guide](https://github.com/ricemath/r
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### pc_monte_carlo
+
+`pc_monte_carlo(relative, covariance, r, normals, alpha)` estimates collision
+probability from draws you supply. The `_f32` form uses single precision.
+Give a relative `State` in L and L/t, 36 row-major covariance entries ordered
+`(rx, ry, rz, vx, vy, vz)` in blocks L², L²/t and L²/t², a positive radius
+`r` in L, and a flat sequence of dimensionless standard normal draws, six per
+sample. `alpha` is a dimensionless failure probability strictly between zero
+and one. There is no built-in random number generator.
+
+The frozen `MonteCarlo` result has integer `hits` and `samples`, dimensionless
+`pc`, and dimensionless conservative confidence bounds `lo` and `hi`.
+Coverage requires independent normal draws. Deterministic draws only reproduce
+counts. `InvalidInputError` names the bad argument; `NoValueError` reports
+unrepresentable arithmetic. Wrong covariance length raises `ValueError`.
+The covariance must be finite, symmetric and positive semidefinite.
