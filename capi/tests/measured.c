@@ -133,7 +133,6 @@ static int close_to(double got, double want) {
     }
 
 /* Each function is defined for both precisions; the function name carries the suffix before _u. */
-#define SUFFIXED_OUT rm_measured_out
 /* Double precision adapters. */
 #define SUFFIXED_OUT rm_measured_out
 DEF_ENC1(pc_foster, , double, rm_measured_out, 1)
@@ -384,7 +383,7 @@ static void notes(void) {
               of.note == 1 + 256 * 1,
           "single precision note");
     check(rm_conjunction_pc_max_small_radius_u(&e, r, &m, NULL) == 0 && m.pc.note == 0 && m.k.note == 0, "pc_max notes");
-    check(rm_conjunction_pc_foster_u(&ex, r, &o, NULL) == 0 && o.std_dev == 0.0 && o.note == 0, "exact inputs");
+    check(rm_conjunction_pc_foster_u(&ex, (rm_measured){0.3, 0}, &o, NULL) == 0 && o.std_dev == 0.0 && o.note == 0, "exact inputs");
     {
         /* A nearby seam: apsis perigees equal. */
         rm_measured_out g;
