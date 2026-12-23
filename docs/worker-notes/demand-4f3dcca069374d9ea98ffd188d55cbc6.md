@@ -12,3 +12,5 @@ Workspace tests and doctests, AVX2 checks, ARM64 NEON tests, and validation-repo
 Gate reached Go lint after passing Rust, no_std, C, and Java, then staticcheck could not write the default cache outside the sandbox. Rerun with XDG_CACHE_HOME in a writable temporary directory; no gate check is skipped.
 Full gate rerun uses a writable temporary cache; prior source-related failures are fixed and focused tests remain green. Waiting for the complete language-binding matrix.
 Rerun passed every Rust, C, and Java stage again and reached Go lint with the writable cache; waiting for remaining binding checks.
+Writable cache resolved the environment failure: Go lint reports zero issues and race-detector tests pass; gate continues with cross builds and remaining bindings.
+Go, Ada proofs, and WebAssembly fixture replay passed. WebAssembly README packaging hit npm's read-only default cache; rerun also sets npm_config_cache to a writable temporary directory.
