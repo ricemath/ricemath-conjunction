@@ -62,7 +62,7 @@ BLOCK = "import sys\nsys.modules['pyrmathconjunction._native_pyo3'] = None\n"
 
 def _probe(prefix: str) -> dict[str, typing.Any]:
     """Run the probe in a new interpreter after `prefix`, with the package of this checkout."""
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     result = subprocess.run(
         [sys.executable, "-"],
         input=prefix + PROBE % (ERRORS,),

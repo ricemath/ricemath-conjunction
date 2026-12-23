@@ -171,7 +171,7 @@ def test_same_input_raises_the_same_error_class(pyo3: ModuleType) -> None:
         ):
             outcome = _same(pyo3, name, *_args(name, **change))
             raised.add(outcome[1] if outcome[0] == "error" else "ok")
-    _require({"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, f"{raised}")
+    _require({"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, str(raised))
 
 
 def test_f64_and_f32_forms_exist_in_both(pyo3: ModuleType) -> None:
@@ -267,5 +267,5 @@ def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
         ):
             _same(pyo3, name, relative, covariance, 1.0, normals, alpha)
         result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
-        _require(type(result.hits) is int and type(result.samples) is int)
+        _require(type(result.hits) is type(result.samples) is int)
         _require(result.hits == result.samples == 2)
