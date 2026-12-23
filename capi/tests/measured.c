@@ -134,8 +134,6 @@ static int close_to(double got, double want) {
 
 /* Each function is defined for both precisions; the function name carries the suffix before _u. */
 #define SUFFIXED_OUT rm_measured_out
-#define BOTH(DEF, NAME, OUT, NO) DEF(NAME, , double, OUT, NO)
-#undef SUFFIXED_OUT
 /* Double precision adapters. */
 #define SUFFIXED_OUT rm_measured_out
 DEF_ENC1(pc_foster, , double, rm_measured_out, 1)

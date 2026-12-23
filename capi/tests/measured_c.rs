@@ -1,0 +1,91 @@
+//! Build the C99 measured test and the C and C++ header compatibility programs, and run them.
+use std::path::PathBuf;
+use std::process::Command;
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+fn target_dir() -> PathBuf {
+    std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root().join("target"), PathBuf::from)
+}
+fn library() -> PathBuf {
+    let build = Command::new("cargo")
+        .args(["build", "--offline", "-p", "ricemath-conjunction-capi"])
+        .current_dir(root())
+        .status()
+        .expect("run cargo");
+    assert!(build.success());
+    target_dir().join("debug/libricemath_conjunction_capi.a")
+}
+fn out_dir() -> PathBuf {
+    let dir = target_dir().join("capi-measured-test");
+    std::fs::create_dir_all(&dir).expect("create the output folder");
+    dir
+}
+
+/// Given the measured C99 test, when it is built with strict flags and run on the reference
+/// rows, then it exits zero (layouts, signatures, replay, notes, errors, concurrency).
+#[test]
+fn c99_measured_test_passes() {
+    let exe = out_dir().join("measured");
+    let compile = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/tests/measured.c"))
+        .arg(library())
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .status()
+        .expect("run cc");
+    assert!(compile.success());
+    let run = Command::new(&exe)
+        .arg(root().join("tests/data/uncertain_reference.tsv"))
+        .output()
+        .expect("run the C test");
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+}
+
+/// Given the optional header and the small types header, when C99 and C++ programs include
+/// them in both orders, then each compiles, links and runs.
+#[test]
+fn headers_compile_in_both_orders_in_c_and_cpp() {
+    let lib = library();
+    for (compiler, source, standard) in [
+        ("cc", "measured_compat.c", "-std=c99"),
+        ("c++", "measured_compat.cpp", "-std=c++11"),
+    ] {
+        for (order, define) in [("a", None), ("b", Some("-DSMALL_FIRST"))] {
+            let exe = out_dir().join(format!("compat-{compiler}-{order}"));
+            let mut command = Command::new(compiler);
+            command
+                .args([standard, "-Wall", "-Wextra", "-Werror", "-I"])
+                .arg(root().join("capi/include"));
+            if let Some(d) = define {
+                command.arg(d);
+            }
+            let status = command
+                .arg(root().join("capi/tests").join(source))
+                .arg(&lib)
+                .args(["-ldl", "-lpthread", "-lm", "-o"])
+                .arg(&exe)
+                .status()
+                .expect("run the compiler");
+            assert!(status.success(), "{compiler} {order}");
+            assert!(Command::new(&exe).status().expect("run").success());
+        }
+    }
+}
+
+/// Given the plain header, when the generator checks it, then it is unchanged and names no
+/// measured type.
+#[test]
+fn plain_header_is_unchanged() {
+    let status = Command::new("python3")
+        .args(["-I", "tools/gen_capi.py", "--check"])
+        .current_dir(root())
+        .status()
+        .expect("run python3");
+    assert!(status.success());
+    let plain = std::fs::read_to_string(root().join("capi/include/ricemath_conjunction.h")).unwrap();
+    assert!(!plain.contains("rm_measured"));
+}
