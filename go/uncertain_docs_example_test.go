@@ -30,5 +30,9 @@ func ExampleNormalCentredU() {
 	// docs:uncertain:end
 
 	// Output:
-	// x
+	// plain: 0.9269831334
+	// value: 0.9269831334
+	// std_dev: 0.01119892952
+	// warning: near_limit: half
+	// unavailable: true
 }

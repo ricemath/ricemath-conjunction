@@ -244,6 +244,58 @@ no value: true
 reason: the relative velocity is zero
 ```
 
+## Uncertainty calls
+
+Each plain function above has a `U` call and a `Propagate` call that also report a first-order uncertainty. The plain call is unchanged: same name, signature and result.
+The table shows the pairs for `NormalCentred`:
+
+| Plain call | Uncertainty call |
+|---|---|
+| `NormalCentred(centre, half)` | `NormalCentredU(centre, half)` with `Measured` arguments |
+| `NormalCentred(centre, half)` | `NormalCentredPropagate(values, stdDevs, corr)` with slices in plain-call order |
+
+A `Measured[T]` holds `Value` and `StdDev`. `StdDev` is a standard deviation in the unit of `Value`. Use `Exact(v)` for an input with no uncertainty.
+`NewMeasured` rejects a standard deviation that is negative, infinite or NaN with an `InvalidInput` error named `std_dev`.
+The nominal `Value` of the result has the same bits as the plain call on the same values. `Gradient` lists the partial derivatives of the result in argument order.
+
+A result of type `Uncertain[T]` can carry two further signals:
+
+- `Warning` is nonfatal. Its `Kind` is `near_limit` and its `Input` names the input concerned. The `Value` and `StdDev` are still usable; treat the linear estimate with care.
+- `Err` is set when the output has no linear uncertainty. `Value` and `StdDev` are then NaN. The error satisfies `errors.Is(err, conjunction.ErrUnavailable)` and its `Reason` says why. `Unusable` builds such a result.
+
+A call also returns an `error` for invalid input, with the same categories as the plain call.
+
+```go
+plain, err := conjunction.NormalCentred(0.5, 2.0)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+centre := conjunction.Measured[float64]{Value: 0.5, StdDev: 0.1}
+half := conjunction.Exact(2.0)
+u, err := conjunction.NormalCentredU(centre, half)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("plain: %.10g\n", plain)
+fmt.Printf("value: %.10g\n", u.Value)
+fmt.Printf("std_dev: %.10g\n", u.StdDev)
+fmt.Printf("warning: %v\n", u.Warning)
+bad := conjunction.Unusable[float64]("no linear uncertainty")
+fmt.Printf("unavailable: %t\n", errors.Is(bad.Err, conjunction.ErrUnavailable))
+```
+
+<!-- expected output of the uncertainty example -->
+
+```text
+plain: 0.9269831334
+value: 0.9269831334
+std_dev: 0.01119892952
+warning: near_limit: half
+unavailable: true
+```
+
 ## cgo package
 
 Import `ricemath.com/conjunction/cgo` as `conjunctioncgo`.
