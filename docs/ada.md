@@ -70,7 +70,6 @@ An error is a value, not an exception. Each function returns a record `Result` w
 The program in `ada/examples/` uses the main functions and has one error case. The code is `example_report.adb`. `example_main.adb` prints its text. Build it with `gprbuild -P ada/examples/examples.gpr`.
 
 ```ada
-
 with Ricemath_Conjunction;
 with Ricemath_Conjunction.Approach;
 with Ricemath_Conjunction.Encounter;
@@ -595,6 +594,33 @@ Result : constant Al.Pair_Result :=
 --  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
 ```
 
+### `Pc_Monte_Carlo`
+
+**In plain words:** Counts the simulated draws that pass within the hard-body radius, and gives the chance of a hit with a binomial interval. It has no random generator: the caller gives the normal draws, so the same input gives the same result. Use it as a check on the other Pc functions.
+
+**Call:** `Mc.Pc_Monte_Carlo (Relative : Ty.State; Covariance : Covariance6; R : Real; Normals : Draws; Alpha : Real) return Mc.Monte_Carlo_Result`
+
+**Inputs:**
+- `relative`: the mean relative state, with position in `L` and velocity in `L/t`.
+- `covariance`: a symmetric 6 by 6 covariance, ordered rx ry rz vx vy vz, in `L^2`, `L^2/t` and `L^2/t^2`.
+- `r`: the hard-body radius, in `L`, above 0.
+- `normals`: six independent standard normal values for each draw, in order.
+- `alpha`: the two-sided failure probability, strictly between 0 and 1.
+
+**Result:** A `Monte_Carlo_Value` with `Hits`, `Samples`, `Pc` (`Hits / Samples`), and the binomial bounds `Low` and `High`, in [0, 1]. No unit.
+
+**It fails when:** an input is not valid. The error names the first bad argument in call order: `relative`, `covariance`, `r`, `normals`, then `alpha`. It also fails when a result is not finite (`NoValue`).
+
+**Units, limits and errors in Ada:** The draws are not random: the same inputs give the same `Value`. Errors: `Invalid_Input` with the name of the argument; `No_Value` when a result is not finite.
+
+**Example:**
+
+```ada
+Result : constant Mc.Monte_Carlo_Result :=
+  Mc.Pc_Monte_Carlo (Relative, Covariance, R, Normals, Alpha);
+--  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
+```
+
 ### `Value`
 
 **In plain words:** Identity X, with its units; No_Value if X is not finite.
@@ -789,6 +815,86 @@ Result : constant No.Real_Result :=
   Sc.Ellipsoid_Duration (Dr, Dv, Axes);
 --  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
 ```
+
+### `Fabs`
+
+**In plain words:** Absolute value of a real number.
+
+**Call:** `Fo.Fabs (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Copysign`
+
+**In plain words:** The magnitude of X with the sign of Sign.
+
+**Call:** `Fo.Copysign (X, Sign : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Round`
+
+**In plain words:** Rounds to the nearest whole number, halves away from zero, as libm `round`.
+
+**Call:** `Fo.Round (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Sqrt`
+
+**In plain words:** Correctly rounded square root.
+
+**Call:** `Fo.Sqrt (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** A negative X gives NaN.
+
+### `Is_Finite`
+
+**In plain words:** True when X is neither infinite nor NaN.
+
+**Call:** `Sup.Is_Finite (X : Real) return Boolean`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** No error is raised.
+
+### `Hypot`
+
+**In plain words:** Length of the hypotenuse of X and Y, that is the square root of X squared plus Y squared.
+
+**Call:** `Sup.Hypot (X, Y : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result has the unit of X and Y. Nonfinite inputs propagate.
+
+### `Mahalanobis`
+
+**In plain words:** The Mahalanobis distance of a checked encounter. The function does not check for finite values.
+
+**Call:** `Sup.Mahalanobis (E : Ty.Encounter) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** Use `Check_Encounter` first. The result is dimensionless.
+
+### `Ln_Gamma`
+
+**In plain words:** Natural log of the absolute value of the gamma function, for X greater than 0.
+
+**Call:** `Sup.Ln_Gamma (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** X must be greater than 0. The result is dimensionless.
+
+### `Exp_M1`
+
+**In plain words:** exp (X) - 1, without loss of digits near 0.
+
+**Call:** `Sup.Exp_M1 (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result is dimensionless.
+
+### `Ln_1P`
+
+**In plain words:** ln (1 + X), without loss of digits near 0.
+
+**Call:** `Sup.Ln_1P (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result is dimensionless.
 
 ## Accuracy
 

@@ -492,13 +492,12 @@ tar -xf "$go_archive" -C "$go_alone"
 test -n "$go_alone" && find "$go_alone" -delete
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
+# AUnit is found through GPR_PROJECT_PATH. Keep the present value and the default folders.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -q -p -P ada/ricemath_conjunction.gpr
-else
-  echo "SKIPPED: gprbuild"
-fi
+require_tool gprbuild
+gprbuild -q -p -P ada/ricemath_conjunction.gpr
 
 step "Ada: version of ada/alire.toml and the Ada constant equal Cargo.toml"
 cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
@@ -526,13 +525,17 @@ else
   echo "SKIPPED: gnatprove"
 fi
 
-step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
-  gprbuild -q -p -P ada/tests/tests.gpr
-  "$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version"
-else
-  echo "SKIPPED: aunit"
-fi
+step "Ada: AUnit tests for Float and Long_Float (must run; a missing tool fails)"
+require_tool gprbuild
+command -v gprls >/dev/null 2>&1 || fail "required tool gprls is not installed"
+gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit (project aunit) is not found on GPR_PROJECT_PATH"
+# A clean build folder: gprbuild does not rebuild when only a compiler switch changes.
+rm -rf "$RICEMATH_ADA_OBJ/tests"
+gprbuild -q -p -P ada/tests/tests.gpr
+# The test program runs from the root of the repository; a failure or crash fails the step.
+test_status=0
+"$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version" || test_status=$?
+[ "$test_status" -eq 0 ] || fail "Ada AUnit tests failed (exit status $test_status)"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm

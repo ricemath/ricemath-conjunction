@@ -154,7 +154,7 @@ for (const reference of ['owner/repo@v4', `owner/repo@${'a'.repeat(39)} # v4`, `
 test('skip paths only guard repository files', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
   for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|aunit|no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|qemu-aarch64 or aarch64-linux-gnu-gcc is not installed)/);
+    assert.match(line, /SKIPPED: (?:gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|qemu-aarch64 or aarch64-linux-gnu-gcc is not installed)/);
   }
 });
 
@@ -387,6 +387,7 @@ const providers = {
   staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
   dotnet: 'dotnet-sdk-10.0', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
+  gnat: 'gnat', gprbuild: 'gprbuild', 'libaunit-dev': 'libaunit-dev',
 };
 const modules = {
   pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip', 'Python headers': 'python3-dev',
