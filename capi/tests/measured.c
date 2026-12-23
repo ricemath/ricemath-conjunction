@@ -43,16 +43,16 @@ static int close_to(double got, double want) {
 }
 
 /* Adapters: unpack plain arrays into the measured argument list of one function and back. */
-#define COPY_OUT(O, NO)                                                                          \
+#define PUT(I, F)                                                                                \
     do {                                                                                         \
-        const SUFFIXED_OUT *p_ = (const SUFFIXED_OUT *)&(O);                                     \
-        int k_;                                                                                  \
-        for (k_ = 0; k_ < (NO); k_++) {                                                          \
-            ov[k_] = (double)p_[k_].value;                                                       \
-            os[k_] = (double)p_[k_].std_dev;                                                     \
-            nt[k_] = p_[k_].note;                                                                \
-        }                                                                                        \
+        ov[I] = (double)(F).value;                                                               \
+        os[I] = (double)(F).std_dev;                                                             \
+        nt[I] = (F).note;                                                                        \
     } while (0)
+#define GET1(o) PUT(0, o)
+#define GETPC(o) PUT(0, (o).pc); PUT(1, (o).k)
+#define GETPAIR(o) PUT(0, (o).lo); PUT(1, (o).hi)
+#define GETPRIN(o) PUT(0, (o).var_major); PUT(1, (o).var_minor); PUT(2, (o).angle)
 #define ENC(R) {{(R)v[0], (R)u[0]}, {(R)v[1], (R)u[1]}, {(R)v[2], (R)u[2]}, {(R)v[3], (R)u[3]}, {(R)v[4], (R)u[4]}}
 #define MEAS(R, I) {(R)v[I], (R)u[I]}
 
@@ -64,7 +64,7 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(&e, r, &o, NULL);                             \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
@@ -77,7 +77,7 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(&e, r, x, &o, NULL);                          \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
@@ -88,7 +88,7 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(a, &o, NULL);                                 \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
@@ -100,7 +100,7 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(a, b, &o, NULL);                              \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
@@ -113,7 +113,7 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(a, b, c, &o, NULL);                           \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
@@ -127,54 +127,50 @@ static int close_to(double got, double want) {
         OUT##SUF o;                                                                              \
         int32_t s = rm_conjunction_##NAME##SUF##_u(a, b, c, d, &o, NULL);                        \
         if (s == 0) {                                                                            \
-            COPY_OUT(o, NO);                                                                     \
+            NO(o);                                                                     \
         }                                                                                        \
         return s;                                                                                \
     }
 
 /* Each function is defined for both precisions; the function name carries the suffix before _u. */
 /* Double precision adapters. */
-#define SUFFIXED_OUT rm_measured_out
-DEF_ENC1(pc_foster, , double, rm_measured_out, 1)
-DEF_ENC1(pc_chan, , double, rm_measured_out, 1)
-DEF_ENC1(pc_small_radius, , double, rm_measured_out, 1)
-DEF_ENC1(pc_equal_area_square, , double, rm_measured_out, 1)
-DEF_ENC1(pc_max_small_radius, , double, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_max_major_axis, , double, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_max_orientation_scale, , double, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_orientation_bounds, , double, rm_measured_pair_out, 2)
-DEF_ENC2(pc_small_radius_scaled, , double, rm_measured_out, 1)
-DEF_ENC2(pc_dilution_scales, , double, rm_measured_pair_out, 2)
-DEF_P3(principal_2d, , double, rm_measured_principal2_out, 3)
-DEF_P2(normal_interval, , double, rm_measured_out, 1)
-DEF_P2(normal_centred, , double, rm_measured_out, 1)
-DEF_P1(normal_upper_tail, , double, rm_measured_out, 1)
-DEF_P1(normal_upper_quantile, , double, rm_measured_out, 1)
-DEF_P1(normal_quantile, , double, rm_measured_out, 1)
-DEF_P4(apsis_gap, , double, rm_measured_out, 1)
-DEF_P3(encounter_duration, , double, rm_measured_out, 1)
-#undef SUFFIXED_OUT
+DEF_ENC1(pc_foster, , double, rm_measured_out, GET1)
+DEF_ENC1(pc_chan, , double, rm_measured_out, GET1)
+DEF_ENC1(pc_small_radius, , double, rm_measured_out, GET1)
+DEF_ENC1(pc_equal_area_square, , double, rm_measured_out, GET1)
+DEF_ENC1(pc_max_small_radius, , double, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_max_major_axis, , double, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_max_orientation_scale, , double, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_orientation_bounds, , double, rm_measured_pair_out, GETPAIR)
+DEF_ENC2(pc_small_radius_scaled, , double, rm_measured_out, GET1)
+DEF_ENC2(pc_dilution_scales, , double, rm_measured_pair_out, GETPAIR)
+DEF_P3(principal_2d, , double, rm_measured_principal2_out, GETPRIN)
+DEF_P2(normal_interval, , double, rm_measured_out, GET1)
+DEF_P2(normal_centred, , double, rm_measured_out, GET1)
+DEF_P1(normal_upper_tail, , double, rm_measured_out, GET1)
+DEF_P1(normal_upper_quantile, , double, rm_measured_out, GET1)
+DEF_P1(normal_quantile, , double, rm_measured_out, GET1)
+DEF_P4(apsis_gap, , double, rm_measured_out, GET1)
+DEF_P3(encounter_duration, , double, rm_measured_out, GET1)
 /* Single precision adapters. */
-#define SUFFIXED_OUT rm_measured_out_f32
-DEF_ENC1(pc_foster, _f32, float, rm_measured_out, 1)
-DEF_ENC1(pc_chan, _f32, float, rm_measured_out, 1)
-DEF_ENC1(pc_small_radius, _f32, float, rm_measured_out, 1)
-DEF_ENC1(pc_equal_area_square, _f32, float, rm_measured_out, 1)
-DEF_ENC1(pc_max_small_radius, _f32, float, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_max_major_axis, _f32, float, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_max_orientation_scale, _f32, float, rm_measured_pc_max_out, 2)
-DEF_ENC1(pc_orientation_bounds, _f32, float, rm_measured_pair_out, 2)
-DEF_ENC2(pc_small_radius_scaled, _f32, float, rm_measured_out, 1)
-DEF_ENC2(pc_dilution_scales, _f32, float, rm_measured_pair_out, 2)
-DEF_P3(principal_2d, _f32, float, rm_measured_principal2_out, 3)
-DEF_P2(normal_interval, _f32, float, rm_measured_out, 1)
-DEF_P2(normal_centred, _f32, float, rm_measured_out, 1)
-DEF_P1(normal_upper_tail, _f32, float, rm_measured_out, 1)
-DEF_P1(normal_upper_quantile, _f32, float, rm_measured_out, 1)
-DEF_P1(normal_quantile, _f32, float, rm_measured_out, 1)
-DEF_P4(apsis_gap, _f32, float, rm_measured_out, 1)
-DEF_P3(encounter_duration, _f32, float, rm_measured_out, 1)
-#undef SUFFIXED_OUT
+DEF_ENC1(pc_foster, _f32, float, rm_measured_out, GET1)
+DEF_ENC1(pc_chan, _f32, float, rm_measured_out, GET1)
+DEF_ENC1(pc_small_radius, _f32, float, rm_measured_out, GET1)
+DEF_ENC1(pc_equal_area_square, _f32, float, rm_measured_out, GET1)
+DEF_ENC1(pc_max_small_radius, _f32, float, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_max_major_axis, _f32, float, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_max_orientation_scale, _f32, float, rm_measured_pc_max_out, GETPC)
+DEF_ENC1(pc_orientation_bounds, _f32, float, rm_measured_pair_out, GETPAIR)
+DEF_ENC2(pc_small_radius_scaled, _f32, float, rm_measured_out, GET1)
+DEF_ENC2(pc_dilution_scales, _f32, float, rm_measured_pair_out, GETPAIR)
+DEF_P3(principal_2d, _f32, float, rm_measured_principal2_out, GETPRIN)
+DEF_P2(normal_interval, _f32, float, rm_measured_out, GET1)
+DEF_P2(normal_centred, _f32, float, rm_measured_out, GET1)
+DEF_P1(normal_upper_tail, _f32, float, rm_measured_out, GET1)
+DEF_P1(normal_upper_quantile, _f32, float, rm_measured_out, GET1)
+DEF_P1(normal_quantile, _f32, float, rm_measured_out, GET1)
+DEF_P4(apsis_gap, _f32, float, rm_measured_out, GET1)
+DEF_P3(encounter_duration, _f32, float, rm_measured_out, GET1)
 
 typedef struct {
     const char *name;
