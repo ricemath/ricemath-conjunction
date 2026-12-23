@@ -74,6 +74,43 @@ Plain structs perform no validation on assignment.
 | `encounter_duration` | `EncounterDuration` |
 | `ellipsoid_entry_exit` | `EllipsoidEntryExit` |
 | `ellipsoid_duration` | `EllipsoidDuration` |
+| `normal_interval_u` | `NormalIntervalU` |
+| `normal_interval_propagate` | `NormalIntervalPropagate` |
+| `normal_centred_u` | `NormalCentredU` |
+| `normal_centred_propagate` | `NormalCentredPropagate` |
+| `normal_upper_tail_u` | `NormalUpperTailU` |
+| `normal_upper_tail_propagate` | `NormalUpperTailPropagate` |
+| `normal_upper_quantile_u` | `NormalUpperQuantileU` |
+| `normal_upper_quantile_propagate` | `NormalUpperQuantilePropagate` |
+| `normal_quantile_u` | `NormalQuantileU` |
+| `normal_quantile_propagate` | `NormalQuantilePropagate` |
+| `apsis_gap_u` | `ApsisGapU` |
+| `apsis_gap_propagate` | `ApsisGapPropagate` |
+| `encounter_duration_u` | `EncounterDurationU` |
+| `encounter_duration_propagate` | `EncounterDurationPropagate` |
+| `pc_chan_u` | `PcChanU` |
+| `pc_chan_propagate` | `PcChanPropagate` |
+| `pc_foster_u` | `PcFosterU` |
+| `pc_foster_propagate` | `PcFosterPropagate` |
+| `pc_equal_area_square_u` | `PcEqualAreaSquareU` |
+| `pc_equal_area_square_propagate` | `PcEqualAreaSquarePropagate` |
+| `pc_small_radius_u` | `PcSmallRadiusU` |
+| `pc_small_radius_propagate` | `PcSmallRadiusPropagate` |
+| `principal_2d_u` | `Principal2dU` |
+| `principal_2d_propagate` | `Principal2dPropagate` |
+| `pc_max_small_radius_u` | `PcMaxSmallRadiusU` |
+| `pc_max_small_radius_propagate` | `PcMaxSmallRadiusPropagate` |
+| `pc_orientation_bounds_u` | `PcOrientationBoundsU` |
+| `pc_orientation_bounds_propagate` | `PcOrientationBoundsPropagate` |
+| `pc_max_major_axis_u` | `PcMaxMajorAxisU` |
+| `pc_max_major_axis_propagate` | `PcMaxMajorAxisPropagate` |
+| `pc_max_orientation_scale_u` | `PcMaxOrientationScaleU` |
+| `pc_max_orientation_scale_propagate` | `PcMaxOrientationScalePropagate` |
+| `pc_small_radius_scaled_u` | `PcSmallRadiusScaledU` |
+| `pc_small_radius_scaled_propagate` | `PcSmallRadiusScaledPropagate` |
+| `pc_dilution_scales_u` | `PcDilutionScalesU` |
+| `pc_dilution_scales_propagate` | `PcDilutionScalesPropagate` |
+| `pc_max_orientation_scale_propagate` | `PcMaxOrientationScalePropagate` |
 
 | Rust type or constant | Go name | Fields or meaning |
 |---|---|---|
