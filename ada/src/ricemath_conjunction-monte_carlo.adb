@@ -16,7 +16,7 @@ is
 
    function Bad_Covariance return Error
    is (Invalid
-         ("covariance", "must be finite, symmetric and positive semidefinite"));
+         ("covariance", "must be finite, symmetric, positive semidefinite"));
 
    function Not_Finite return Error is (No_Value_Error (Sup.Overflow_Text));
 
