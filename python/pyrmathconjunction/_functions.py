@@ -8,7 +8,7 @@ import typing
 from collections import abc
 
 from ._errors import check
-from ._native import CTYPES, LIB, PROTOTYPES, STRUCTS, Detail
+from ._native import CTYPES, LIB, MONTE_CARLO_DOC, PROTOTYPES, STRUCTS, Detail
 from ._types import (
     RESULTS,
 )
@@ -137,17 +137,4 @@ pc_monte_carlo, pc_monte_carlo_f32 = _pair(
     "pc_monte_carlo", "relative", "covariance", "r", "normals", "alpha"
 )
 for _function in (pc_monte_carlo, pc_monte_carlo_f32):
-    _function.__doc__ = """Estimate collision probability from supplied standard normal draws.
-
-    relative: State in L and L/t. covariance: 36 row-major entries ordered
-    (rx, ry, rz, vx, vy, vz), with blocks in L^2, L^2/t and L^2/t^2.
-    r: positive radius in L. normals: nonempty flat sequence, six finite
-    dimensionless standard normal values per sample. alpha: dimensionless
-    failure probability strictly between zero and one. No RNG is used.
-    Returns MonteCarlo(hits, samples, pc, lo, hi); counts are integers and
-    probability and conservative confidence bounds are dimensionless.
-    Independent draws are required for the coverage guarantee.
-    Raises InvalidInputError naming relative, covariance, r, normals or alpha;
-    NoValueError reports unrepresentable arithmetic. Wrong covariance length
-    raises ValueError before entering native code.
-    """
+    _function.__doc__ = MONTE_CARLO_DOC

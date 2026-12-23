@@ -158,3 +158,14 @@ def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it says the wheel uses the pyo3 module."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower()
     assert "the wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3`" in text
+
+
+def test_compiled_route_import_needs_no_c_library() -> None:
+    """Given only the compiled module, when importing the package, then ctypes stays unloaded."""
+    if not os.environ.get("RICEMATH_CONJUNCTION_PYO3"):
+        pytest.skip("RICEMATH_CONJUNCTION_PYO3 is not set (the gate sets it)")
+    probe = _probe(
+        PRELOAD + "os.environ['RICEMATH_CONJUNCTION_LIB'] = '/missing-conjunction-library'\n"
+    )
+    assert probe["route"] == "pyrmathconjunction._native_pyo3"
+    assert "pc_monte_carlo" in probe["names"]

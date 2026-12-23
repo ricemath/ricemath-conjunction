@@ -6,6 +6,21 @@ import os
 import sys
 from pathlib import Path
 
+MONTE_CARLO_DOC = """Estimate collision probability from supplied standard normal draws.
+
+    relative: State in L and L/t. covariance: 36 row-major entries ordered
+    (rx, ry, rz, vx, vy, vz), with blocks in L^2, L^2/t and L^2/t^2.
+    r: positive radius in L. normals: nonempty flat sequence, six finite
+    dimensionless standard normal values per sample. alpha: dimensionless
+    failure probability strictly between zero and one. No RNG is used.
+    Returns MonteCarlo(hits, samples, pc, lo, hi); counts are integers and
+    probability and conservative confidence bounds are dimensionless.
+    Independent draws are required for the coverage guarantee.
+    Raises InvalidInputError naming relative, covariance, r, normals or alpha;
+    NoValueError reports unrepresentable arithmetic. Wrong covariance length
+    raises ValueError before entering native code.
+    """
+
 ENV = "RICEMATH_CONJUNCTION_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 
