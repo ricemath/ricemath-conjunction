@@ -1,5 +1,5 @@
 /* Units: km and seconds; covariance entries are in km squared. */
-#include "ricemath_conjunction.h"
+#include "ricemath_conjunction_uncertain.h"
 #include <inttypes.h>
 #include <stdio.h>
 
@@ -22,6 +22,8 @@ int main(void)
     rm_conjunction_frame frame;
     rm_conjunction_pc_max maximum;
     rm_conjunction_error_detail detail;
+    const rm_measured_encounter me = {{0.5, 0.01}, {0, 0.01}, {1, 0.01}, {0, 0.001}, {1, 0.01}};
+    rm_measured_out measured;
     double pc;
     float pcf;
     int32_t code;
