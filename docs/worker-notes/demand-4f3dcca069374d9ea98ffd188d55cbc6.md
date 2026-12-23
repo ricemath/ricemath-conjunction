@@ -16,3 +16,4 @@ Writable cache resolved the environment failure: Go lint reports zero issues and
 Go, Ada proofs, and WebAssembly fixture replay passed. WebAssembly README packaging hit npm's read-only default cache; rerun also sets npm_config_cache to a writable temporary directory.
 Final gate rerun uses writable Go and npm caches only; source fixes are unchanged and no validation stage is bypassed.
 Full gate continues after Go tests with both cache paths redirected; no additional source failures have appeared.
+WebAssembly README examples pass with writable npm cache; Python package suite passes 185 tests with 2 existing skips. Gate continues with wheel build/install and remaining language checks.
