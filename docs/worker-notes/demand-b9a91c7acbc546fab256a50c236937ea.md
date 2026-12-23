@@ -4,3 +4,4 @@ Scope limit: only functions with a core _u/propagate in the crate are covered (f
 Rust export_measured! added (18 funcs x2); next generator+header+C test
 - 2026-12-23T22:59:17Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/include/ricemath_conjunction_uncertain.h, capi/include/ricemath_measured_types.h, capi/src/uncertain.rs, docs/pages/functions.md, docs/uncertainty-scope.md, docs/worker-notes/demand-b9a91c7acbc546fab256a50c236937ea.md, go/README.md, go/encounter_test.go, spec/uncertain_square.yaml, src/square.rs, tests/data/uncertain_reference.tsv, tests/uncertain_reference.rs.
 wrote measured.c, compat files, measured_c.rs; running tests
+gate: fmt fix; rerun

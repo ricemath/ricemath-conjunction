@@ -368,7 +368,10 @@ unsafe fn null_fault(detail: *mut RmConjunctionErrorDetail, field: &'static str,
 }
 
 /// Value, deviation and note of one output field.
-fn field_out<T: UncertainFloat, const N: usize>(names: &[&str], field: &Field<T, N>) -> (T, T, i32) {
+fn field_out<T: UncertainFloat, const N: usize>(
+    names: &[&str],
+    field: &Field<T, N>,
+) -> (T, T, i32) {
     match field {
         Ok(p) => (p.output.value, p.output.std_dev, note_of(names, p)),
         Err(u) => (
@@ -416,10 +419,16 @@ unsafe fn run_measured<T: UncertainFloat, const N: usize, const M: usize>(
                 d.set |= RM_CONJUNCTION_DETAIL_INDEX;
                 d.index = i;
                 let position = d.code >> 8;
-                if d.code & 255 == RM_CONJUNCTION_INVALID_INPUT && (position == 1 || position == 2) {
+                if d.code & 255 == RM_CONJUNCTION_INVALID_INPUT && (position == 1 || position == 2)
+                {
                     let at = usize::try_from(i).unwrap_or(0);
-                    let arg = if at < head { 0 } else { at - head + usize::from(head > 0) };
-                    d.code = RM_CONJUNCTION_INVALID_INPUT + 256 * i32::try_from(arg + 1).unwrap_or(0);
+                    let arg = if at < head {
+                        0
+                    } else {
+                        at - head + usize::from(head > 0)
+                    };
+                    d.code =
+                        RM_CONJUNCTION_INVALID_INPUT + 256 * i32::try_from(arg + 1).unwrap_or(0);
                 }
             }
             (d.code, d)
@@ -428,7 +437,13 @@ unsafe fn run_measured<T: UncertainFloat, const N: usize, const M: usize>(
             for (k, field) in fields.iter().enumerate() {
                 let (value, std_dev, note) = field_out(&names, field);
                 // SAFETY: out is non-null and holds M aligned writable entries by contract.
-                unsafe { out.wrapping_add(k).write(MeasuredOut { value, std_dev, note }) };
+                unsafe {
+                    out.wrapping_add(k).write(MeasuredOut {
+                        value,
+                        std_dev,
+                        note,
+                    });
+                }
             }
             (
                 0,

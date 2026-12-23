@@ -42,7 +42,11 @@ fn c99_measured_test_passes() {
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .output()
         .expect("run the C test");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
 }
 
 /// Given the optional header and the small types header, when C99 and C++ programs include
@@ -86,6 +90,7 @@ fn plain_header_is_unchanged() {
         .status()
         .expect("run python3");
     assert!(status.success());
-    let plain = std::fs::read_to_string(root().join("capi/include/ricemath_conjunction.h")).unwrap();
+    let plain =
+        std::fs::read_to_string(root().join("capi/include/ricemath_conjunction.h")).unwrap();
     assert!(!plain.contains("rm_measured"));
 }
