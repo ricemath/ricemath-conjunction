@@ -92,7 +92,27 @@ use Math::RiceMath::Conjunction::Error;
     use FFI::Platypus::Record;
     record_layout_1( float => 'x', float => 'y', float => 'z' );
 
-    package Math::RiceMath::Conjunction::FFI::Detail;         ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    package Math::RiceMath::Conjunction::FFI::MonteCarlo;     ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1(
+        uint64 => 'hits',
+        uint64 => 'samples',
+        double => 'pc',
+        double => 'lo',
+        double => 'hi'
+    );
+
+    package Math::RiceMath::Conjunction::FFI::MonteCarlo32;    ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
+    use FFI::Platypus::Record;
+    record_layout_1(
+        uint64 => 'hits',
+        uint64 => 'samples',
+        float  => 'pc',
+        float  => 'lo',
+        float  => 'hi'
+    );
+
+    package Math::RiceMath::Conjunction::FFI::Detail;          ## no critic (Modules::ProhibitMultiplePackages) -- C record layouts need separate classes.
     use FFI::Platypus::Record;
     record_layout_1(
         sint32        => 'code',
@@ -141,8 +161,44 @@ sub input_record {
     return $class->new(%vector);
 }
 
+sub monte_carlo_wrapper {
+    my ( $name, $c_name, $narrow ) = @_;
+    my $scalar      = $narrow ? 'float' : 'double';
+    my $suffix      = $narrow ? '32'    : q{};
+    my $prefix      = __PACKAGE__ . '::';
+    my $state_class = $prefix . 'State' . $suffix;
+    my $out_class   = $prefix . 'MonteCarlo' . $suffix;
+    my $function;
+    return sub {
+        croak "$name expects five arguments" if @_ != 5;
+        my ( $relative, $covariance, $r, $normals, $alpha ) = @_;
+        croak 'covariance must be an array of 36 row-major values'
+            if ref $covariance ne 'ARRAY' || @{$covariance} != 36;
+        croak 'normals must be an array' if ref $normals ne 'ARRAY';
+        $function //= library()->function(
+            $c_name,
+            [   "record($state_class)*", "${scalar}[]",
+                $scalar,                 "${scalar}[]",
+                'uint64',                $scalar,
+                "record($out_class)*",   "record(${prefix}Detail)*"
+            ],
+            'sint32'
+        );
+        my $state   = $state_class->new( %{$relative} );
+        my $out     = $out_class->new;
+        my $detail  = Math::RiceMath::Conjunction::FFI::Detail->new;
+        my $count   = scalar @{$normals};
+        my $backing = $count ? $normals : [0];
+        my $status
+            = $function->call( $state, $covariance, $r, $backing, $count, $alpha, $out, $detail );
+        Math::RiceMath::Conjunction::Error->from_detail($detail) if $status;
+        return { map { $_ => $out->$_() } qw(hits samples pc lo hi) };
+    };
+}
+
 sub wrapper {
     my ( $name, $c_name, $args, $result, $narrow ) = @_;
+    return monte_carlo_wrapper( $name, $c_name, $narrow ) if $result && $result eq "MonteCarlo";
     my $scalar       = $narrow ? 'float' : 'double';
     my $suffix       = $narrow ? '32'    : q{};
     my $prefix       = __PACKAGE__ . '::';

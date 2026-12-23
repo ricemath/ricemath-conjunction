@@ -37,6 +37,7 @@ my @catalog = (
     [ encounter_plane_rtn      => [qw(state state cov3 cov3)] ],
     [ relative_state_rtn       => [qw(state state)] ],
     [ miss_vector_rtn          => [qw(state state)] ],
+    [ pc_monte_carlo           => [qw(state matrix6 value normals value)] ],
 );
 my %functions;
 for my $entry (@catalog) {
@@ -115,7 +116,14 @@ sub call_arguments {
     my ($row)  = @_;
     my $entry  = $functions{ $row->{function} };
     my @values = @{ $row->{arguments} };
-    my %sizes  = ( value => 1, state => 6, cov3 => 6, encounter => 5, vec3 => 3 );
+    if ( $row->{function} eq 'pc_monte_carlo' ) {
+        my @state      = splice @values, 0, 6;
+        my @covariance = splice @values, 0, 36;
+        my ( $r, $alpha ) = splice @values, 0, 2;
+        return ( { r => [ @state[ 0 .. 2 ] ], v => [ @state[ 3 .. 5 ] ] },
+            \@covariance, $r, \@values, $alpha );
+    }
+    my %sizes = ( value => 1, state => 6, cov3 => 6, encounter => 5, vec3 => 3 );
     my @arguments;
     for my $kind ( @{ $entry->{kinds} } ) {
         my $size = $sizes{$kind};
@@ -151,9 +159,13 @@ sub flatten {
     return ($value)                      if !ref $value;
     return map { flatten($_) } @{$value} if ref $value eq 'ARRAY';
     my $keys = join q{ }, sort keys %{$value};
-    for my $fields ( [qw(t miss speed)], [qw(x y z)], [qw(r v)], [qw(xx xy xz yy yz zz)],
+    for my $fields (
+        [qw(t miss speed)],      [qw(x y z)],
+        [qw(r v)],               [qw(xx xy xz yy yz zz)],
         [qw(xm zm sxx sxz szz)], [qw(var_major var_minor angle)],
-        [qw(pc k)],              [qw(lo hi)] )
+        [qw(pc k)],              [qw(lo hi)],
+        [qw(hits samples pc lo hi)]
+        )
     {
         next if join( q{ }, sort @{$fields} ) ne $keys;
         return map { flatten( $value->{$_} ) } @{$fields};

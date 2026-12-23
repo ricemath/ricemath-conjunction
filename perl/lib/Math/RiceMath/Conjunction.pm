@@ -92,6 +92,9 @@ sub _library_missing {
 }
 
 my @functions = (
+    [   pc_monte_carlo => "rm_conjunction_pc_monte_carlo",
+        [qw(relative covariance r normals alpha)], "MonteCarlo"
+    ],
     [ principal_2d             => 'rm_conjunction_principal_2d', [qw(sxx sxy syy)], 'Principal' ],
     [ mahalanobis_2d           => 'rm_conjunction_mahalanobis_2d',           [qw(e)] ],
     [ pc_small_radius          => 'rm_conjunction_pc_small_radius',          [qw(e r)] ],
@@ -1183,6 +1186,28 @@ Output:
 Single-precision twin of L</encounter_plane>. It takes the same inputs, returns the same result shape and throws the same errors. It rounds the inputs to single precision and computes in single precision.
 
 Call: C<< encounter_plane_f32($s1, $s2, $c1, $c2) >>
+
+=head2 pc_monte_carlo
+
+Call: C<< pc_monte_carlo($relative, $covariance, $r, $normals, $alpha) >>.
+The relative state is a hash with C<r> in L and C<v> in L/t. The covariance
+is an array of exactly 36 row-major values, ordered rx ry rz vx vy vz, in
+blocks L^2, L^2/t and L^2/t^2. It must be finite, symmetric and positive
+semidefinite. The radius is positive in L. Normals are a nonempty array of
+finite dimensionless standard normal draws, six per sample. Alpha is a
+dimensionless failure probability strictly between zero and one.
+
+Returns a hash with integer C<hits> and C<samples>, dimensionless C<pc>,
+C<lo> and C<hi>. Coverage requires independent normal draws; deterministic
+draws only reproduce counts. There is no RNG and no covariance jitter.
+InvalidInput names relative, covariance, r, normals or alpha. NoValue reports
+arithmetic that cannot be represented finitely. Incorrect array shapes croak
+before the native call.
+
+=head2 pc_monte_carlo_f32
+
+Single-precision twin of L</pc_monte_carlo>, with the same inputs, output
+fields, units and named errors. Counts remain integers.
 
 =head1 ERRORS
 
