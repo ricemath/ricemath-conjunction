@@ -3,3 +3,4 @@ Run start: plan = add square _u and _propagate in src/uncertain.rs, reference ts
 19:10 square _u/_propagate written (src/square.rs); building
 19:11 tsv regenerated (+3 rows), dispatch arm added in tests/uncertain_reference.rs; running tests
 19:11 committed square _u/_propagate + reference
+19:12 wrote tests/uncertain_square.rs (MC, seams, near_limit); running
