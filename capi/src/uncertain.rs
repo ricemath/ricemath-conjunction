@@ -518,7 +518,6 @@ macro_rules! export_measured {
     };
 }
 
-export_propagate! { "Equal-area square Pc, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_equal_area_square_propagate, rm_conjunction_pc_equal_area_square_propagate_f32, square::pc_equal_area_square_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
 // Measured forms: the same inputs as the plain function, each real as value and std_dev.
 export_measured! { "Pc of Foster, inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_foster_u, rm_conjunction_pc_foster_f32_u, foster::pc_foster_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }
 export_measured! { "Pc of Chan, inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_chan_u, rm_conjunction_pc_chan_f32_u, chan::pc_chan_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }
