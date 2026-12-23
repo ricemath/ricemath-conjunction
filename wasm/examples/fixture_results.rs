@@ -128,6 +128,10 @@ fn main() -> Result<()> {
     }
     fixtures!("fixtures", "values"; "data", "ellipsoid"; "data", "encounter_rtn";
         "data", "pc_dilution"; "data", "pc_shape"; "data", "quantile"; "data", "rtn");
+    // The Monte Carlo rows are valid for both precisions: one file serves f64 and f32.
+    let monte = include_str!("../../tests/data/monte_carlo.tsv");
+    count += replay::<f64>(&mut out, "monte_carlo.tsv", monte, "f64")?;
+    count += replay::<f32>(&mut out, "monte_carlo_f32.tsv", monte, "f32")?;
     writeln!(out, "END {count}")?;
     out.flush()?;
     Ok(())

@@ -8,7 +8,7 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
-    encounter, foster, gauss2, normal, screen, square,
+    encounter, foster, gauss2, monte_carlo, normal, screen, square,
 };
 use ricemath_conjunction_capi::{
     RmConjunctionErrorDetail, fault_of, rm_conjunction_error_kind_name, rm_conjunction_version,
@@ -19,9 +19,9 @@ pub const RM_CONJUNCTION_WASM_BAD_CALL: i32 = 100;
 /// The longest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// The names of the functions; the index is the function number. Numbers 0 to 16 are the
-/// `capi/` exports in their source order; numbers 17 to 29 are the core functions that have no
+/// `capi/` exports in their source order; numbers 17 to 30 are the core functions that have no
 /// C export yet, in the order of the rows of the chain.
-pub const FUNCTION_NAMES: [&CStr; 30] = [
+pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"closest_approach",
     c"encounter_frame",
     c"rtn_frame",
@@ -52,6 +52,7 @@ pub const FUNCTION_NAMES: [&CStr; 30] = [
     c"encounter_plane_rtn",
     c"relative_state_rtn",
     c"miss_vector_rtn",
+    c"pc_monte_carlo",
 ];
 const E: &[&str] = &["e", "r", "out"];
 const SS: &[&str] = &["s1", "s2", "out"];
@@ -59,7 +60,7 @@ const S: &[&str] = &["s", "out"];
 const SC: &[&str] = &["s", "c", "out"];
 const V: &[&str] = &["dr", "dv", "axes", "out"];
 // The names of the inputs of each function, for the position in an error code.
-const PARAMS: [&[&str]; 30] = [
+const PARAMS: [&[&str]; 31] = [
     SS,
     SS,
     S,
@@ -90,6 +91,7 @@ const PARAMS: [&[&str]; 30] = [
     &["s1", "s2", "c1_rtn", "c2_rtn", "out"],
     SS,
     SS,
+    &["relative", "covariance", "r", "alpha", "normals", "out"],
 ];
 
 /// A failure of one call.
@@ -264,8 +266,33 @@ fn call_second<T: Num>(function: u32, r: &mut &[T], p: &[&str]) -> Result<Vec<f6
         27 => run!(r, p, approach::encounter_plane_rtn => o_enc; a_st, a_st, a_cov, a_cov),
         28 => run!(r, p, approach::relative_state_rtn => o_st; a_st, a_st),
         29 => run!(r, p, approach::miss_vector_rtn => o_arr; a_st, a_st),
+        30 => monte_carlo_args(r).and_then(|(s, c, x, alpha, draws)| {
+            monte_carlo::pc_monte_carlo(s, c, x, draws, alpha)
+                .map(o_mc)
+                .map_err(|e| Fault::Core(fault_of(&e, p)))
+        }),
         _ => Err(Fault::BadCall("unknown function number")),
     }
+}
+
+type McArgs<'a, T> = (State<T>, [[T; 6]; 6], T, T, &'a [T]);
+// The list is the state (6), the covariance (36, row-major), r, alpha, then the draws (six per sample).
+fn monte_carlo_args<'a, T: Float>(r: &mut &'a [T]) -> Result<McArgs<'a, T>, Fault> {
+    let s = a_st(r)?;
+    let flat = take::<36, T>(r)?;
+    let mut c = [[T::ZERO; 6]; 6];
+    for (cell, v) in c.iter_mut().flatten().zip(flat) {
+        *cell = v;
+    }
+    let (x, alpha) = (a_val(r)?, a_val(r)?);
+    let draws = core::mem::take(r);
+    Ok((s, c, x, alpha, draws))
+}
+fn o_mc<T: Float>(m: monte_carlo::MonteCarlo<T>) -> Vec<f64> {
+    let count = |n: usize| u32::try_from(n).map_or(f64::NAN, f64::from);
+    let mut v = vec![count(m.hits), count(m.samples)];
+    v.extend(w(&[m.pc, m.interval[0], m.interval[1]]));
+    v
 }
 
 /// Call function number `function` with `args` (rounded to `T`); the result values go to `out`.
@@ -683,7 +710,7 @@ mod tests {
         for (n, args) in [
             (7, vec![1.0; 4]),
             (7, vec![1.0; 6]),
-            (30, vec![]),
+            (31, vec![]),
             (99, vec![1.0]),
             (22, vec![]),
         ] {
@@ -702,8 +729,8 @@ mod tests {
         assert_eq!(rm_conjunction_wasm_args(1), rm_conjunction_wasm_args(1));
         assert_eq!(rm_conjunction_wasm_call_f32(22), 0);
         assert_eq!(rm_conjunction_wasm_result_len(), 1);
-        assert_eq!(rm_conjunction_wasm_function_count(), 30);
-        assert_eq!(rm_conjunction_wasm_function_name(30), 0);
+        assert_eq!(rm_conjunction_wasm_function_count(), 31);
+        assert_eq!(rm_conjunction_wasm_function_name(31), 0);
     }
     #[test]
     fn function_names_follow_c_exports() {
