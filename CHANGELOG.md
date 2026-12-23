@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- C#: the NuGet package `RiceMath.Conjunction` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64; the workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
+
 - No change for callers: a new test pins the plain signatures and results, a benchmark records the time of plain calls, and `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers.
 
 - C, Java and the Excel XLL expose caller-draw Monte Carlo collision estimates with hit counts and confidence bounds.
