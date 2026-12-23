@@ -1,5 +1,5 @@
 //! Uncertain forms of `pc_equal_area_square`: fixed-seed Monte Carlo, the degenerate axes
-//! (no slope, unavailable), near_limit warnings, and bit equality of the nominal value.
+//! (no slope, unavailable), `near_limit` warnings, and bit equality of the nominal value.
 use ricemath_conjunction::{
     Encounter,
     square::{pc_equal_area_square, pc_equal_area_square_propagate, pc_equal_area_square_u},
@@ -115,7 +115,7 @@ fn exact_equal_axes_give_zero_in_u_and_unavailable_in_propagate() {
     assert!(matches!(all, Err(UncertainError::Unavailable(_))));
 }
 
-/// A radius with nominal minus two standard deviations at or below zero gives a near_limit
+/// A radius with nominal minus two standard deviations at or below zero gives a `near_limit`
 /// warning that names `r`; the result is still returned.
 #[test]
 fn near_limit_names_the_radius() {
@@ -134,7 +134,7 @@ fn near_limit_names_the_radius() {
 }
 
 /// The covariance entry sxx with nominal minus two standard deviations at or below zero gives
-/// a near_limit warning that names `sxx`, with the axes well apart.
+/// a `near_limit` warning that names `sxx`, with the axes well apart.
 #[test]
 fn near_limit_names_sxx_when_axes_are_apart() {
     let result = pc_equal_area_square_u(
