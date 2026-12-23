@@ -41,6 +41,18 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_chan_u` | not in scope | already accepts measured inputs |
 | `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `encounter_plane` | in scope | finite states; finite covariances; positive combined covariance in the plane |
+| `pc_max_small_radius_u` | not in scope | already accepts measured inputs |
+| `pc_max_small_radius_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_orientation_bounds_u` | not in scope | already accepts measured inputs |
+| `pc_orientation_bounds_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_max_major_axis_u` | not in scope | already accepts measured inputs |
+| `pc_max_major_axis_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_max_orientation_scale_u` | not in scope | already accepts measured inputs |
+| `pc_max_orientation_scale_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_small_radius_scaled_u` | not in scope | already accepts measured inputs |
+| `pc_small_radius_scaled_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_dilution_scales_u` | not in scope | already accepts measured inputs |
+| `pc_dilution_scales_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
 | `mahalanobis_2d` | in scope | finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
