@@ -33,6 +33,8 @@
        COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==AX==.
        COPY RMVEC3 REPLACING LEADING ==RM-VEC3== BY ==OV==.
        COPY RMMC.
+       01 COVARIANCE-PTR USAGE POINTER.
+       01 NORMALS-PTR USAGE POINTER.
        01 NORMAL-COUNT USAGE BINARY-DOUBLE UNSIGNED.
        01 RES-PATH PIC X(512).
        01 W PIC 9 VALUE 8.
@@ -378,12 +380,13 @@
                MOVE OV TO OUTB(1:W * 3)
            WHEN 30
                MOVE ARGB(1:W * 6) TO S1
+               SET COVARIANCE-PTR TO ADDRESS OF ARG(7)
+               SET NORMALS-PTR TO ADDRESS OF ARG(45)
                COMPUTE NORMAL-COUNT = NARGS - 44
                CALL "rm_conjunction_pc_monte_carlo" USING
-                   BY REFERENCE S1 ARG(7)
-                   BY VALUE ARG(43)
-                   BY REFERENCE ARG(45)
-                   BY VALUE NORMAL-COUNT ARG(44)
+                   BY REFERENCE S1
+                   BY VALUE COVARIANCE-PTR ARG(43)
+                   BY VALUE NORMALS-PTR NORMAL-COUNT ARG(44)
                    BY REFERENCE RM-MC RM-ERROR-DETAIL RETURNING RC
                MOVE RM-MC-HITS TO OUT(1)
                MOVE RM-MC-SAMPLES TO OUT(2)

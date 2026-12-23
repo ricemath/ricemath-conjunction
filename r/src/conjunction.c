@@ -54,7 +54,7 @@ static SEXP call_c(SEXP fn_s, SEXP in_s, SEXP single_s) {
     float *b = (float *)R_alloc(length + 1, sizeof(float));
     float o[9];
     memset(o, 0, sizeof o);
-    for (int i = 0; (size_t)i < length; i++) b[i] = (float)in[i];
+    for (size_t i = 0; i < length; i++) b[i] = (float)in[i];
     st = dispatch_f32(fn, b, length, o, &d);
     for (int i = 0; i < N_OUT[fn]; i++) values[i] = (double)o[i];
   } else {
