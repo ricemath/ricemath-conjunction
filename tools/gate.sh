@@ -440,6 +440,8 @@ tar -xf "$go_archive" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
+  # An archive has no VCS metadata; its builds must not inspect a surrounding checkout.
+  export GOFLAGS="$GOFLAGS -buildvcs=false"
   export CGO_ENABLED=0
   test "$(go list -m)" = ricemath.com/conjunction
   go build ./...
