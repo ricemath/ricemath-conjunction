@@ -11,6 +11,7 @@ is at most 1 % of the std_dev that the caller can expect, else "jump".
 import pathlib
 import re
 from collections.abc import Callable
+from typing import Any
 
 from mpmath import (
     atan2,
@@ -32,17 +33,18 @@ D = mpf(10) ** (-40)
 H = mpf(10) ** (-20)
 
 
-def sci(x: mpf) -> str:
+# mpmath exposes mpf as a context constructor, so its numeric values use Any.
+def sci(x: Any) -> str:
     """Format six significant digits."""
-    return mp.nstr(x, 6)
+    return str(mp.nstr(x, 6))
 
 
-def classify(step: mpf, std: mpf) -> str:
+def classify(step: Any, std: Any) -> str:
     """Classify the step against one percent of the expected deviation."""
     return "corner" if abs(step) <= std / 100 else "jump"
 
 
-def slopes(f: Callable[[mpf], mpf], x0: mpf) -> tuple[mpf, mpf, mpf]:
+def slopes(f: Callable[[Any], Any], x0: Any) -> tuple[Any, Any, Any]:
     """Step across x0 and the one-sided slopes."""
     step = f(x0 + D) - f(x0 - D)
     left = (f(x0) - f(x0 - H)) / H
@@ -113,8 +115,8 @@ def row(
     fn: str,
     where: str,
     src: str,
-    values: tuple[mpf, mpf, mpf],
-    uncertainty: tuple[str, mpf, str],
+    values: tuple[Any, Any, Any],
+    uncertainty: tuple[str, Any, str],
 ) -> tuple[str, ...]:
     """Format one seam with its expected uncertainty and classification."""
     step, left, right = values
@@ -136,7 +138,7 @@ def gap_seams() -> list[tuple[str, ...]]:
     """Calculate the gap seam rows."""
     rows = []
 
-    def gap(a1: mpf, e1: mpf, a2: mpf, e2: mpf) -> mpf:
+    def gap(a1: Any, e1: Any, a2: Any, e2: Any) -> Any:
         return max(a1 * (1 - e1), a2 * (1 - e2)) - min(a1 * (1 + e1), a2 * (1 + e2))
 
     one, e1, e2 = (mpf(1), mpf(1) / 10, mpf(1) / 4)
@@ -171,7 +173,7 @@ def duration_seams() -> list[tuple[str, ...]]:
     rows = []
     d, v = (mpf(1), mpf(15) / 2)
 
-    def dur(m: mpf) -> mpf:
+    def dur(m: Any) -> Any:
         return 2 * sqrt((d - m) * (d + m)) / v if m < d else mpf(0)
 
     step = dur(d + D) - dur(d - D)
@@ -198,7 +200,7 @@ def normal_seams() -> list[tuple[str, ...]]:
     """Calculate the normal seam rows."""
     rows = []
 
-    def mass(h: mpf, c: mpf | None = None) -> mpf:
+    def mass(h: Any, c: Any | None = None) -> Any:
         if c is None:
             c = mpf(0)
         return (erf((c + h) / sqrt(2)) - erf((c - h) / sqrt(2))) / 2
@@ -239,7 +241,7 @@ def chan_seams() -> list[tuple[str, ...]]:
     rows = []
     y = mpf(1) / 2
 
-    def chan(x: mpf) -> mpf:
+    def chan(x: Any) -> Any:
         if x == 0:
             return 1 - exp(-y)
         return nsum(
@@ -274,7 +276,7 @@ def principal_seams() -> list[tuple[str, ...]]:
     """Calculate the principal seam rows."""
     rows = []
 
-    def major(sxx: mpf | int) -> tuple[mpf, mpf]:
+    def major(sxx: Any | int) -> tuple[Any, Any]:
         e, q = eigsy(matrix([[sxx, 0], [0, 1]]))
         i = 0 if e[0] > e[1] else 1
         return (e[i], atan2(q[1, i], q[0, i]) % pi)
@@ -394,7 +396,7 @@ def seam_section(w: Callable[[str], None]) -> None:
     for r in seams():
         w(
             "| "
-            + " | ".join((f"`{r[0]}`" if i == 0 else str(c) for i, c in enumerate(r)))
+            + " | ".join((f"`{r[0]}`" if i == 0 else c for i, c in enumerate(r)))
             + " |"
         )
     w("")
