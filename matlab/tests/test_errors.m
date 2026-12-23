@@ -34,3 +34,10 @@ end
 
 %!test
 %! test_errors();
+
+%!test
+%! [value, err] = ricemath.conjunction.pc_monte_carlo( ...
+%!     [0; 0; 0; 0; 1; 0], zeros(36, 1), 1, [], 0.05);
+%! assert(isempty(value));
+%! assert(strcmp(err.field, 'normals'));
+%! assert(strcmp(err.kind_name, 'invalid_input'));

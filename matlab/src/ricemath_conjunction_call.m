@@ -30,10 +30,7 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
             end
         end
     end
-    precision = 'double';
-    if any(cellfun(@(value) isa(value, 'single'), parts))
-        precision = 'single';
-    end
+    precision = floating_precision(parts);
     if all(cellfun(@isscalar, parts))
         parts = cellfun(@(value) cast(value, precision), parts, 'UniformOutput', false);
     else
@@ -72,10 +69,7 @@ function [result, err] = monte_carlo_call(relative, covariance, radius, normals,
     % MONTE_CARLO_CALL Validate shapes and preserve caller draw order.
     parts = {relative, covariance, radius, normals, alpha};
     counts = [6, 36, 1, numel(normals), 1];
-    precision = 'double';
-    if any(cellfun(@(value) isa(value, 'single'), parts))
-        precision = 'single';
-    end
+    precision = floating_precision(parts);
     for index = 1:numel(parts)
         value = parts{index};
         if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || ...
@@ -85,4 +79,12 @@ function [result, err] = monte_carlo_call(relative, covariance, radius, normals,
         parts{index} = cast(value(:), precision);
     end
     [result, err] = ricemath_conjunction_mex('pc_monte_carlo', parts{:});
+end
+
+function precision = floating_precision(parts)
+    % FLOATING_PRECISION Select single precision when any input uses single.
+    precision = 'double';
+    if any(cellfun(@(value) isa(value, 'single'), parts))
+        precision = 'single';
+    end
 end
