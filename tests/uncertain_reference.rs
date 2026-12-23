@@ -126,6 +126,12 @@ fn replay_other(name: &str, cells: &[&str]) {
             4,
             5
         ),
+        other => replay_rest(other, cells),
+    }
+}
+
+fn replay_rest(name: &str, cells: &[&str]) {
+    match name {
         "normal_centred" => replay!(
             cells,
             normal::normal_centred_propagate,
