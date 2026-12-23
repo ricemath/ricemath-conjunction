@@ -1,5 +1,5 @@
 //! Replay independent 50-digit derivative and standard-deviation references.
-use ricemath_conjunction::{Measured, normal, screen, uncertain::Propagated};
+use ricemath_conjunction::{Measured, chan, normal, screen, uncertain::Propagated};
 
 fn check<const N: usize>(p: Propagated<f64, N>, gradients: &[f64], sigma: f64, value: f64) {
     for (got, expected) in p.gradient.into_iter().zip(gradients) {
@@ -51,6 +51,17 @@ fn replay_mpmath_reference_derivatives_and_deviations() {
                 normal::normal_interval_u,
                 0,
                 1
+            ),
+            "pc_chan" => replay!(
+                &cells,
+                chan::pc_chan_propagate,
+                chan::pc_chan_u,
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
             ),
             "normal_centred" => replay!(
                 &cells,

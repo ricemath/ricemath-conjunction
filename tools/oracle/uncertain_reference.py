@@ -48,6 +48,17 @@ def duration(miss: Number, speed: Number, radius: Number) -> Number:
     return 2 * mp.sqrt(radius**2 - miss**2) / speed if miss < radius else mp.mpf(0)
 
 
+def chan(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+    """Chan series, spec/chan.yaml: sum of Poisson(x) weights times P(m + 1, y)."""
+    det = sxx * szz - sxz**2
+    y = r**2 / (2 * mp.sqrt(det))
+    x = (szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / (2 * det)
+    return mp.fsum(
+        mp.exp(-x) * x**m / mp.factorial(m) * mp.gammainc(m + 1, 0, y, regularized=True)
+        for m in range(80)
+    )
+
+
 def emit(name: str, formula: Callable[..., Number], values: str, deviations: str) -> None:
     """Write one independent and one fully correlated row for both API forms."""
     args = tuple(map(mp.mpf, values.split()))
@@ -80,6 +91,7 @@ def main() -> None:
         ("normal_upper_tail", tail, "2", "0.001"),
         ("normal_upper_quantile", upper_quantile, "0.03", "0.0001"),
         ("normal_quantile", quantile, "0.73", "0.0001"),
+        ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
     ):
