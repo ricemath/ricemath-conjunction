@@ -124,6 +124,7 @@ Each example below is the body of a program that starts with the import line and
 | [`encounterPlaneRtn`](#encounterplanertn) | Does the same work as `encounter_plane`, for uncertainties that you know in the RTN axes of each object. |
 | [`relativeStateRtn`](#relativestatertn) | Gives the position and the velocity of object 2 as seen from object 1, on the RTN axes of object 1. |
 | [`missVectorRtn`](#missvectorrtn) | Gives the vector from object 1 to object 2 on the RTN axes of object 1. |
+| [`pcMonteCarlo`](#pcmontecarlo) | Estimates the chance of a hit by counting hits among draws that you supply. |
 
 ### `closestApproach`
 
@@ -1032,6 +1033,37 @@ Each example below is the body of a program that starts with the import line and
 
 - **Method:** It subtracts the two positions and writes the difference on the RTN axes of the first object.
 
+### `pcMonteCarlo`
+
+- **In plain words:** Estimates the chance of a hit by counting the sample points that fall inside the hard-body sphere. You supply the random draws, so the result repeats exactly.
+- **Call:** `m.f64.pcMonteCarlo(relative, covariance, r, alpha, normals)`, or `m.f32.pcMonteCarlo(...)` for single precision (the same arguments; the inputs are rounded to f32 and the result is an exact f32 value).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `relative` | `State` | L, L/t | Mean relative state: position `r` and velocity `v`. | All six numbers must be finite. |
+  | `covariance` | `number[]` | L^2, L^2/t, L^2/t^2 | The 6 by 6 relative covariance, 36 numbers, row-major, order rx ry rz vx vy vz. | Finite, symmetric, positive semi-definite. |
+  | `r` | `number` | L | Combined hard-body radius. | Finite and greater than 0. |
+  | `alpha` | `number` | none | Total error level of the two-sided confidence interval. | In (0, 1). |
+  | `normals` | `number[]` | none | Standard normal draws, six per sample. | Not empty, a multiple of six, all finite. |
+- **Result:** `MonteCarlo`: `hits` (count), `samples` (count), `pc` (hits divided by samples), `lo` and `hi` (confidence bounds, in [0, 1]).
+- **Errors:**
+  - `ConjunctionError` with `code` `invalid_input`: An input is not finite or is out of range (the error names `relative`, `covariance`, `r`, `alpha` or `normals`). Correct the named input.
+  - `ConjunctionError` with `code` `no_value`: The covariance cannot be factored. Give a positive semi-definite covariance.
+- **Example:**
+
+  ```js
+  const relative = { r: [0, 0, 0], v: [0, 1, 0] };
+  const covariance = Array.from({ length: 36 }, (_, i) => (i % 7 === 0 && i < 18 ? 1 : 0));
+  const result = m.f64.pcMonteCarlo(relative, covariance, 1, 0.05, [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+  console.log(JSON.stringify(result));
+  ```
+  ```text
+  {"hits":1,"samples":3,"pc":0.3333333333333333,"lo":0,"hi":1}
+  ```
+
+- **Method:** It adds the draws, scaled by the Cholesky factor of the covariance, to the mean state, finds the closest approach of each sample on a straight line, and counts a hit when the miss distance is strictly below `r`. The bounds are the conservative binomial interval.
+
 ## Errors
 
 A failed call throws `ConjunctionError`, a subclass of `Error`. It has these fields:
@@ -1083,7 +1115,7 @@ Newest first. Only changes that a JavaScript or TypeScript user can see are here
 ### 0.1.1 (2026-12-10)
 
 - npm package `@ricemath/conjunction`.
-- A WebAssembly module with a JavaScript wrapper: 30 functions in f64 and f32.
+- A WebAssembly module with a JavaScript wrapper: 31 functions in f64 and f32.
 
 Read the [full change log](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
 

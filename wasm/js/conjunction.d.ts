@@ -30,6 +30,7 @@ export type Approach = Readonly<{ t: number; miss: number; speed: number }>;
 export type Frame = Readonly<{ x: Vec3; y: Vec3; z: Vec3 }>;
 export type Principal2 = Readonly<{ var_major: number; var_minor: number; angle: number }>;
 export type PcMax = Readonly<{ pc: number; k: number }>;
+export type MonteCarlo = Readonly<{ hits: number; samples: number; pc: number; lo: number; hi: number }>;
 export type StateResult = Readonly<{ r: Vec3; v: Vec3 }>;
 export type CovResult = Readonly<Cov3>;
 export type EncounterResult = Readonly<Encounter>;
@@ -67,6 +68,7 @@ export interface Functions {
   encounterPlaneRtn(s1: State, s2: State, c1Rtn: Cov3, c2Rtn: Cov3): EncounterResult;
   relativeStateRtn(s1: State, s2: State): StateResult;
   missVectorRtn(s1: State, s2: State): readonly number[];
+  pcMonteCarlo(relative: State, covariance: readonly number[], r: number, alpha: number, normals: readonly number[]): MonteCarlo;
 }
 
 export type Precision = Functions;
