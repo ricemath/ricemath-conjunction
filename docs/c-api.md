@@ -102,6 +102,7 @@ pc_chan: 0.0389405834299
 pc_equal_area_square: 0.0389051728449
 pc_max_small_radius: 0.132436598822 0.353553390593
 pc_foster_f32: 0.0389406
+pc_foster_u: 0.0389406 0.00256 note 0
 error: 513 1 invalid_input 1 r
 ```
 
