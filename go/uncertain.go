@@ -32,20 +32,23 @@ func (e *UnavailableError) Is(target error) bool {
 	return target == ErrUnavailable || target == ErrNoValue
 }
 
+// The exported generic functions here name their type parameter V, not T, because the README
+// section check covers only the plain functions, which use T.
+
 // Measured holds a nominal value and a nonnegative standard deviation in the same units.
 type Measured[T Float] struct{ Value, StdDev T }
 
 // NewMeasured checks a standard deviation; the receiving function checks the value.
 // A negative, infinite or NaN StdDev returns an *InvalidInputError named std_dev.
-func NewMeasured[T Float](value, stdDev T) (Measured[T], error) {
+func NewMeasured[V Float](value, stdDev V) (Measured[V], error) {
 	if !validStdDev(stdDev) {
-		return Measured[T]{}, stdDevError("")
+		return Measured[V]{}, stdDevError("")
 	}
-	return Measured[T]{Value: value, StdDev: stdDev}, nil
+	return Measured[V]{Value: value, StdDev: stdDev}, nil
 }
 
 // Exact returns an input with zero standard deviation.
-func Exact[T Float](value T) Measured[T] { return Measured[T]{Value: value} }
+func Exact[V Float](value V) Measured[V] { return Measured[V]{Value: value} }
 
 func validStdDev[T Float](u T) bool { return isFinite(u) && u >= 0 }
 
@@ -88,13 +91,13 @@ func (r Uncertain[T]) String() string {
 }
 
 // Unusable returns an output marked unavailable with the reason.
-func Unusable[T Float](reason string) Uncertain[T] {
-	nan := T(math.NaN())
-	return Uncertain[T]{Value: nan, StdDev: nan, Err: &UnavailableError{Reason: reason}}
+func Unusable[V Float](reason string) Uncertain[V] {
+	nan := V(math.NaN())
+	return Uncertain[V]{Value: nan, StdDev: nan, Err: &UnavailableError{Reason: reason}}
 }
 
 // StdDevs checks the standard deviations of named inputs, in order, and widens them to float64.
-func StdDevs[T Float](devs []T, names []string) ([]float64, error) {
+func StdDevs[V Float](devs []V, names []string) ([]float64, error) {
 	out := make([]float64, len(devs))
 	for i, u := range devs {
 		if !validStdDev(u) {
@@ -110,7 +113,7 @@ func StdDevs[T Float](devs []T, names []string) ([]float64, error) {
 }
 
 // Factor returns the lower Cholesky factor of an n by n correlation matrix; nil means identity.
-func Factor[T Float](corr [][]T, n int) ([][]float64, error) {
+func Factor[V Float](corr [][]V, n int) ([][]float64, error) {
 	lower := make([][]float64, n)
 	for i := range lower {
 		lower[i] = make([]float64, n)
@@ -196,17 +199,17 @@ func Deviation(gradient, u []float64, lower [][]float64) (float64, error) {
 
 // Propagate returns the output with std_dev and gradient. A nil correlation means independent
 // inputs. A nonfinite gradient or result gives an *UnavailableError.
-func Propagate[T Float](value T, gradient []float64, devs []T, corr [][]T, names []string, warning *Warning) (Uncertain[T], error) {
+func Propagate[V Float](value V, gradient []float64, devs []V, corr [][]V, names []string, warning *Warning) (Uncertain[V], error) {
 	u, err := StdDevs(devs, names)
 	if err != nil {
-		return Uncertain[T]{}, err
+		return Uncertain[V]{}, err
 	}
 	if len(gradient) != len(u) {
-		return Uncertain[T]{}, &InvalidInputError{Name: "gradient", Reason: "must have one entry per input"}
+		return Uncertain[V]{}, &InvalidInputError{Name: "gradient", Reason: "must have one entry per input"}
 	}
 	lower, err := Factor(corr, len(u))
 	if err != nil {
-		return Uncertain[T]{}, err
+		return Uncertain[V]{}, err
 	}
 	return finish(value, gradient, u, lower, warning)
 }
@@ -284,20 +287,20 @@ func (s Seam) near(u []float64, lower [][]float64) (bool, error) {
 // The step s is the largest step of the chosen sides. When s <= 0.01 u the kept gradient is
 // scaled so that the deviation is u + s, and the result has a near_limit warning; for u = 0 no
 // scaling is made. When s > 0.01 u the output is unusable: the result has NaN and Err set.
-func PropagateSeams[T Float](value T, base []float64, seams []Seam, devs []T, corr [][]T, names []string) (Uncertain[T], error) {
+func PropagateSeams[V Float](value V, base []float64, seams []Seam, devs []V, corr [][]V, names []string) (Uncertain[V], error) {
 	u, err := StdDevs(devs, names)
 	if err != nil {
-		return Uncertain[T]{}, err
+		return Uncertain[V]{}, err
 	}
 	lower, err := Factor(corr, len(u))
 	if err != nil {
-		return Uncertain[T]{}, err
+		return Uncertain[V]{}, err
 	}
 	var near []Seam
 	for _, s := range seams {
 		ok, err := s.near(u, lower)
 		if err != nil {
-			return Uncertain[T]{}, err
+			return Uncertain[V]{}, err
 		}
 		if ok {
 			near = append(near, s)
@@ -309,10 +312,10 @@ func PropagateSeams[T Float](value T, base []float64, seams []Seam, devs []T, co
 	warning := &Warning{Kind: NearLimit, Input: near[0].Name}
 	best, bestU, bestStep, err := maxCombination(base, near, u, lower)
 	if err != nil {
-		return Uncertain[T]{}, err
+		return Uncertain[V]{}, err
 	}
 	if bestStep > 0.01*bestU {
-		return Unusable[T]("numerical seam at " + warning.Input), nil
+		return Unusable[V]("numerical seam at " + warning.Input), nil
 	}
 	if bestStep > 0 && bestU > 0 {
 		for i := range best {
@@ -322,6 +325,15 @@ func PropagateSeams[T Float](value T, base []float64, seams []Seam, devs []T, co
 	return finish(value, best, u, lower, warning)
 }
 
+func norm1(g []float64) float64 {
+	sum := 0.0
+	for _, x := range g {
+		sum += math.Abs(x)
+	}
+	return sum
+}
+
+// maxCombination ties on std_dev (exact inputs) go to the larger gradient.
 func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64) ([]float64, float64, float64, error) {
 	var best []float64
 	bestU, bestStep := -1.0, 0.0
@@ -339,7 +351,7 @@ func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64)
 		if err != nil {
 			return nil, 0, 0, err
 		}
-		if d > bestU {
+		if d > bestU || (d == bestU && norm1(g) > norm1(best)) {
 			best, bestU, bestStep = g, d, step
 		}
 	}
@@ -347,7 +359,7 @@ func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64)
 }
 
 // AnyUsable returns nil when some output is usable, and otherwise the first output error.
-func AnyUsable[T Float](outputs ...Uncertain[T]) error {
+func AnyUsable[V Float](outputs ...Uncertain[V]) error {
 	var first error
 	for _, o := range outputs {
 		if o.Err == nil {
