@@ -2,3 +2,5 @@ Continue the retained plain-call implementation and reproduce the reported gate 
 Read repository rules and the declared gate before making a narrow correction.
 Preserve library sources and pinned API data; run focused checks and the full project gate.
 Record verification and any remaining limitations here.
+Reproduced cargo fmt --check failing in both retained tests; applied rustfmt only to those files and now run the focused tests and gate.
+Focused plain API and scope tests pass (four tests, 0.01s total execution); full gate rerun is in progress after the formatting-only fix.
