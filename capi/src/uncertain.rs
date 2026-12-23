@@ -337,7 +337,7 @@ export_propagate! { "Dilution scales (lo, hi), inputs xm zm sxx sxz szz r thresh
 
 /// One measured real in the C layout: nominal value, then standard deviation.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct MeasuredIn<T> {
     value: T,
     std_dev: T,
@@ -345,7 +345,7 @@ pub struct MeasuredIn<T> {
 
 /// One measured result in the C layout: value, standard deviation, then the 32-bit note.
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct MeasuredOut<T> {
     value: T,
     std_dev: T,
