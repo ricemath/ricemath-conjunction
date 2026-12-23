@@ -190,12 +190,31 @@ public final class BindingTest {
         return inputs.toArray(String[]::new);
     }
 
+    // Given no library property, when the direct C calls need a file, then the file comes from the jar.
+    private static Path libraryFile() throws java.io.IOException {
+        String property = System.getProperty("ricemath.conjunction.lib");
+        if (property != null) return Path.of(property);
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        os = os.startsWith("mac") ? "macos" : os.startsWith("win") ? "windows" : "linux";
+        arch = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64";
+        String file = System.mapLibraryName("ricemath_conjunction_capi");
+        try (var input = BindingTest.class.getResourceAsStream("/native/" + os + "-" + arch + "/" + file)) {
+            if (input == null) throw new IllegalStateException("no native library in the jar for " + os + "-" + arch);
+            Path target = Files.createTempDirectory("ricemath-replay-").resolve(file);
+            Files.copy(input, target);
+            target.toFile().deleteOnExit();
+            target.getParent().toFile().deleteOnExit();
+            return target;
+        }
+    }
+
     // Given functions without reference rows, when wrapped and direct C calls run, then bits and details agree.
     @SuppressWarnings("restricted") // Independent FFM test calls follow the C ABI and own all buffers.
     private static void cReplay() throws Throwable {
         String header = Files.readString(ROOT.resolve("capi/include/ricemath_conjunction.h"));
         var matcher = Pattern.compile("int32_t rm_conjunction_(\\w+)\\((.*?)\\);").matcher(header);
-        SymbolLookup library = SymbolLookup.libraryLookup(Path.of(System.getProperty("ricemath.conjunction.lib")), Arena.global());
+        SymbolLookup library = SymbolLookup.libraryLookup(libraryFile(), Arena.global());
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);

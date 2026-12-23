@@ -9,11 +9,39 @@ You supply the states and covariances. The library does not propagate orbits.
 
 ## Install
 
-Use Java 22 or later, a JDK, and the matching native C library for your operating system and processor.
+Use Java 22 or later. Add one dependency. No C library is needed: the jar holds it for each platform.
 The Java package has no third-party dependency. It uses the Foreign Function and Memory API, with no JNI.
-Get the [Java source](https://github.com/ricemath/ricemath-conjunction/tree/main/java)
-and the [C library](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md#install).
-From the source directory, compile the Java package:
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-conjunction</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-conjunction:0.1.2'
+```
+
+Gradle (Kotlin DSL): `implementation("com.ricemath:ricemath-conjunction:0.1.2")`.
+
+The jar holds the native library for these platforms, at `native/<os>-<arch>/<file>`:
+
+| Platform | Folder in the jar | File |
+| --- | --- | --- |
+| Linux, Intel or AMD 64 bit | `linux-x86_64` | `libricemath_conjunction_capi.so` |
+| Linux, ARM 64 bit | `linux-aarch64` | `libricemath_conjunction_capi.so` |
+| macOS, Intel | `macos-x86_64` | `libricemath_conjunction_capi.dylib` |
+| macOS, Apple silicon | `macos-aarch64` | `libricemath_conjunction_capi.dylib` |
+| Windows, Intel or AMD 64 bit | `windows-x86_64` | `ricemath_conjunction_capi.dll` |
+
+To build the jar from the source yourself, compile the Java package and add the C library:
 
 ```sh
 mkdir -p target/java/classes
@@ -21,26 +49,25 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/
 jar --create --file target/java/conjunction.jar -C target/java/classes .
 ```
 
-Save the program below as `Example.java`. Compile and run it on Linux:
+Save the program below as `Example.java`. Compile and run it with the jar (use `;` in place of `:` on Windows):
 
 ```sh
 javac --release 22 -cp target/java/conjunction.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.conjunction.lib=/absolute/path/libricemath_conjunction_capi.so -cp target/java/conjunction.jar:. Example
+java --enable-native-access=ALL-UNNAMED -cp target/java/conjunction.jar:. Example
 ```
 
-On macOS the native file is `libricemath_conjunction_capi.dylib`.
-On Windows it is `ricemath_conjunction_capi.dll`; use `;` in place of `:` in the class path.
 The native library loads in this order:
 
 1. The file named by `-Dricemath.conjunction.lib`.
 2. The file named by `RICEMATH_CONJUNCTION_LIB`.
-3. A library in the jar, at `/native/<platform>/<filename>`, `/native/<filename>` or `/<filename>`.
-   The platform is the lower case operating system name, with spaces replaced by hyphens, then `-` and `os.arch`.
+3. The library in the jar, at `/native/<os>-<arch>/<filename>`.
+   The os is `linux`, `macos` or `windows`; the arch is `x86_64` or `aarch64`.
 4. The system library path, as used by `System.loadLibrary` and `java.library.path`.
 
 An explicit property or environment path must name a valid library. A bad path reports an error.
 If loading fails, the message names the property and the expected file name.
-Packaged libraries are extracted to a temporary directory and removed at JVM exit where the operating system permits it.
+A packaged library is written to a private temporary folder of the process and removed at JVM exit where the operating system permits it.
+A platform that the jar does not hold gives an error that names the platform and the property `ricemath.conjunction.lib`.
 
 ## Quick start
 
