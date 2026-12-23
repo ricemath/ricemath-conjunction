@@ -5,3 +5,4 @@ Record verification and any remaining limitations here.
 Reproduced cargo fmt --check failing in both retained tests; applied rustfmt only to those files and now run the focused tests and gate.
 Focused plain API and scope tests pass (four tests, 0.01s total execution); full gate rerun is in progress after the formatting-only fix.
 Gate passed formatting, then exposed oversized generated test functions; split the macro into typed point groups and setup helpers without changing pinned inputs or expected bits.
+Rust clippy and focused tests pass; full gate then found lint violations in the retained page generator. Refactoring generator helpers and annotations under the unchanged lint policy; will compare generated output before rerunning the gate.
