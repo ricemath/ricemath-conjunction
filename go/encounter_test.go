@@ -19,6 +19,7 @@ var pendingGo = map[string]bool{
 	"encounter_duration_u": true, "encounter_duration_propagate": true,
 	"pc_chan_u": true, "pc_chan_propagate": true,
 	"pc_foster_u": true, "pc_foster_propagate": true,
+	"pc_equal_area_square_u": true, "pc_equal_area_square_propagate": true,
 	"pc_small_radius_u": true, "pc_small_radius_propagate": true,
 	"principal_2d_u": true, "principal_2d_propagate": true,
 	"pc_max_small_radius_u": true, "pc_max_small_radius_propagate": true,
