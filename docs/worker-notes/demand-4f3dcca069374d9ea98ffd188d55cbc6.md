@@ -6,3 +6,5 @@ Reproduced all 29 Pyright errors and the Refurb finding; corrected numeric annot
 Plain API tests passed. Ruff rejects Any annotations, so imported the actual mpf class directly instead; verifying lint and identical generated output while the full gate runs.
 The gate passed Rust, C, Java, page and scope tests, then Staticcheck hit a read-only cache path; rerunning with XDG_CACHE_HOME under target. Replaced the unsupported dynamic mpf annotation with a documented untyped numeric alias.
 Pyright now reports zero errors, Ruff and Refurb pass, and the generator output is byte-identical. Both focused Rust integration tests pass; full gate rerun is in progress with a writable cache.
+The writable-cache gate rerun has passed Go lint, race tests and cross builds as well as prior Rust/C/Java checks; it is now running Ada proof checks.
+Ada proved all 20 checks and WebAssembly fixture replay passed; npm pack then hit its read-only default cache. Rerunning with both XDG and npm caches under target, without changing the gate.
