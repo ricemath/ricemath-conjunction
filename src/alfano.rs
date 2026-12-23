@@ -363,7 +363,7 @@ fn ctx<T: UncertainFloat>(
     };
     let h = 0.5 * (sxx - szz);
     let s = libm::hypot(h, sxz);
-    let m = 0.5 * (sxx + szz);
+    let m = f64::midpoint(sxx, szz);
     let (l1, l2) = (m + s, m - s);
     let (gh, gz) = if s > 0.0 {
         (h / s, sxz / s)
@@ -859,10 +859,6 @@ fn scaled_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius_scaled`].
-#[allow(
-    clippy::too_many_arguments,
-    reason = "one measured number for each input, in the order of the plain call"
-)]
 pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -992,10 +988,6 @@ fn dilution_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_dilution_scales`].
-#[allow(
-    clippy::too_many_arguments,
-    reason = "one measured number for each input, in the order of the plain call"
-)]
 pub fn pc_dilution_scales_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
