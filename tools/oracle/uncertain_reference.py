@@ -98,37 +98,52 @@ def axes(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number) -> tuple
     return mp.sqrt(xm**2 + zm**2), mp.sqrt((sxx + szz) / 2 + s), mp.sqrt((sxx + szz) / 2 - s)
 
 
+SIG6 = "0.01 0.01 0.01 0.001 0.01 0.01"
+
+
 def max_small_radius(which: int) -> Callable[..., Number]:
-    """Maximum over the scale k (spec/alfano.yaml): pc = r^2 / (e d^2 sqrt(det)), k = d / sqrt(2)."""
-    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+    """Maximum over the scale k (spec/alfano.yaml): pc = r^2 / (e d^2 sqrt(det))."""
+
+    def f(*inputs: Number) -> Number:
+        xm, zm, sxx, sxz, szz, r = inputs
         det = sxx * szz - sxz**2
         d2 = (szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / det
         return (r**2 / (mp.e * d2 * mp.sqrt(det)), mp.sqrt(d2 / 2))[which]
+
     return f
 
 
 def major_axis(which: int) -> Callable[..., Number]:
     """Maximum over the major deviation (spec/pc_shape.yaml): pc and scale k."""
-    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+
+    def f(*inputs: Number) -> Number:
+        xm, zm, sxx, sxz, szz, r = inputs
         rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
         return ((r / rho) * (r / s2) / 2 / mp.sqrt(mp.e), rho / s1)[which]
+
     return f
 
 
 def orientation_scale(which: int) -> Callable[..., Number]:
     """Maximum over orientation and scale (spec/pc_shape.yaml): pc and scale k."""
-    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+
+    def f(*inputs: Number) -> Number:
+        xm, zm, sxx, sxz, szz, r = inputs
         rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
         return ((r / rho) ** 2 * (s1 / s2) / mp.e, rho / (s1 * mp.sqrt(2)))[which]
+
     return f
 
 
 def bounds(which: int) -> Callable[..., Number]:
     """Smallest and largest small-radius Pc over rotations (spec/pc_shape.yaml)."""
-    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+
+    def f(*inputs: Number) -> Number:
+        xm, zm, sxx, sxz, szz, r = inputs
         rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
         t = (rho / s2, rho / s1)[which]
         return (r / s1) * (r / s2) / 2 * mp.exp(-(t**2) / 2)
+
     return f
 
 
@@ -141,14 +156,16 @@ def scaled(*inputs: Number) -> Number:
 
 
 def dilution(which: int) -> Callable[..., Number]:
-    """The scale k below or above the maximum where scaled Pc equals the threshold."""
-    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number,
-          t: Number) -> Number:
+    """Return the scale k below or above the maximum where scaled Pc equals the threshold."""
+
+    def f(*inputs: Number) -> Number:
+        xm, zm, sxx, sxz, szz, r, t = inputs
         det = sxx * szz - sxz**2
         kmax = mp.sqrt((szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / (2 * det))
 
         def g(k: Number) -> Number:
             return scaled(xm, zm, sxx, sxz, szz, r, k) - t
+
         lo, hi = kmax / 2, kmax
         if which:
             lo, hi = kmax, kmax * 2
@@ -158,27 +175,40 @@ def dilution(which: int) -> Callable[..., Number]:
             while g(lo) > 0:
                 lo /= 2
         return mp.findroot(g, (lo, hi), solver="anderson", tol=mp.mpf(10) ** -48, maxsteps=200)
+
     return f
 
 
-def emit(name: str, formula: Callable[..., Number], values: str, deviations: str, step: Number = None) -> None:
+def emit(
+    name: str, formula: Callable[..., Number], values: str, deviations: str, step: Number = None
+) -> None:
     """Write one independent and one fully correlated row for both API forms."""
     args = tuple(map(mp.mpf, values.split()))
     sigma = tuple(map(mp.mpf, deviations.split()))
-    gradient = [mp.diff(formula, args, tuple(int(i == j) for i in range(len(args))), h=step)
-                for j in range(len(args))]
+    gradient = [
+        mp.diff(formula, args, tuple(int(i == j) for i in range(len(args))), h=step)
+        for j in range(len(args))
+    ]
     for linked in (False, True):
-        variance = sum(g * u for g, u in zip(gradient, sigma, strict=True)) ** 2 if linked else sum(
-            (g * u) ** 2 for g, u in zip(gradient, sigma, strict=True)
+        variance = (
+            sum(g * u for g, u in zip(gradient, sigma, strict=True)) ** 2
+            if linked
+            else sum((g * u) ** 2 for g, u in zip(gradient, sigma, strict=True))
         )
         for suffix in ("u", "propagate"):
             if linked and suffix == "u":
                 continue
             base, _, part = name.partition(":")
             variant = ("linked" if linked else "independent") + ("/" + part if part else "")
-            fields = [base + "_" + suffix, variant, values,
-                      deviations, " ".join(str(mp.nstr(g, 40)) for g in gradient),
-                      str(mp.nstr(mp.sqrt(variance), 40)), str(mp.nstr(formula(*args), 40))]
+            fields = [
+                base + "_" + suffix,
+                variant,
+                values,
+                deviations,
+                " ".join(str(mp.nstr(g, 40)) for g in gradient),
+                str(mp.nstr(mp.sqrt(variance), 40)),
+                str(mp.nstr(formula(*args), 40)),
+            ]
             print("\t".join(fields))
 
 
@@ -195,20 +225,35 @@ def main() -> None:
         ("normal_upper_tail", tail, "2", "0.001"),
         ("normal_upper_quantile", upper_quantile, "0.03", "0.0001"),
         ("normal_quantile", quantile, "0.73", "0.0001"),
-        ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_foster", foster, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_small_radius", small_radius, "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_small_radius:pc", max_small_radius(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_small_radius:k", max_small_radius(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_major_axis:pc", major_axis(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_major_axis:k", major_axis(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_orientation_scale:pc", orientation_scale(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_max_orientation_scale:k", orientation_scale(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_orientation_bounds:lo", bounds(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_orientation_bounds:hi", bounds(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
-        ("pc_small_radius_scaled", scaled, "1 0.5 4 0.5 2 0.3 1.5", "0.01 0.01 0.01 0.001 0.01 0.01 0.01"),
-        ("pc_dilution_scales:lo", dilution(0), "1 0.5 4 0.5 2 0.3 0.01", "0.01 0.01 0.01 0.001 0.01 0.01 0.0001"),
-        ("pc_dilution_scales:hi", dilution(1), "1 0.5 4 0.5 2 0.3 0.01", "0.01 0.01 0.01 0.001 0.01 0.01 0.0001"),
+        ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", SIG6),
+        ("pc_foster", foster, "1 0.5 4 0.5 2 1.5", SIG6),
+        ("pc_small_radius", small_radius, "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_small_radius:pc", max_small_radius(0), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_small_radius:k", max_small_radius(1), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_major_axis:pc", major_axis(0), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_major_axis:k", major_axis(1), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_orientation_scale:pc", orientation_scale(0), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_max_orientation_scale:k", orientation_scale(1), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_orientation_bounds:lo", bounds(0), "1 0.5 4 0.5 2 0.3", SIG6),
+        ("pc_orientation_bounds:hi", bounds(1), "1 0.5 4 0.5 2 0.3", SIG6),
+        (
+            "pc_small_radius_scaled",
+            scaled,
+            "1 0.5 4 0.5 2 0.3 1.5",
+            "0.01 0.01 0.01 0.001 0.01 0.01 0.01",
+        ),
+        (
+            "pc_dilution_scales:lo",
+            dilution(0),
+            "1 0.5 4 0.5 2 0.3 0.01",
+            "0.01 0.01 0.01 0.001 0.01 0.01 0.0001",
+        ),
+        (
+            "pc_dilution_scales:hi",
+            dilution(1),
+            "1 0.5 4 0.5 2 0.3 0.01",
+            "0.01 0.01 0.01 0.001 0.01 0.01 0.0001",
+        ),
         ("principal_2d", major, "3 0.5 1", "0.01 0.002 0.01"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
