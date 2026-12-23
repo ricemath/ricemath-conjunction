@@ -188,7 +188,7 @@ fn replay_mpmath_reference_derivatives_and_deviations() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 72);
+    assert_eq!(rows, 75);
 }
 
 /// Replay the rows of the alfano functions; return false when the row is not one of them.
