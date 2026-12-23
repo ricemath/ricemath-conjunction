@@ -20,8 +20,10 @@ func TestDocsGoUncertaintySection(t *testing.T) {
 	if !strings.Contains(head, "```go\np, err := conjunction.Principal2d") {
 		t.Error("docs/go.md: plain example missing before the uncertainty section")
 	}
-	for _, want := range []string{"NormalCentred(centre, half)", "NormalCentredU", "plain call is unchanged",
-		"standard deviation in the unit", "near_limit", "ErrUnavailable", "Exact("} {
+	for _, want := range []string{
+		"NormalCentred(centre, half)", "NormalCentredU", "plain call is unchanged",
+		"standard deviation in the unit", "near_limit", "ErrUnavailable", "Exact(",
+	} {
 		if !strings.Contains(section, want) {
 			t.Errorf("uncertainty section lacks %q", want)
 		}
