@@ -48,8 +48,9 @@ def duration(miss: Number, speed: Number, radius: Number) -> Number:
     return 2 * mp.sqrt(radius**2 - miss**2) / speed if miss < radius else mp.mpf(0)
 
 
-def chan(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+def chan(*inputs: Number) -> Number:
     """Chan series, spec/chan.yaml: sum of Poisson(x) weights times P(m + 1, y)."""
+    xm, zm, sxx, sxz, szz, r = inputs
     det = sxx * szz - sxz**2
     y = r**2 / (2 * mp.sqrt(det))
     x = (szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / (2 * det)
