@@ -299,7 +299,7 @@ const NO_SLOPE: Unavailable = Unavailable {
     reason: "an input has no finite derivative",
 };
 
-/// Which pole of the formula needs a near_limit warning.
+/// Which pole of the formula needs a `near_limit` warning.
 #[derive(Clone, Copy, PartialEq)]
 enum Pole {
     None,
@@ -325,6 +325,11 @@ struct Ctx {
     s2: f64,
     ds1: [f64; 6],
     ds2: [f64; 6],
+}
+
+/// Read an element, or 0 when the index is out of range (never the case for the fixed arrays).
+fn at(a: &[f64], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
 }
 
 fn ctx<T: UncertainFloat>(
@@ -512,9 +517,11 @@ fn max_small_radius_uncertain<T: UncertainFloat>(
     let c = ctx(values, dev, corr, exact_ok, false, Pole::Q)?;
     let (r, pc, k) = (values[5].to_f64(), m.pc.to_f64(), m.k.to_f64());
     let gp: [f64; 6] = core::array::from_fn(|i| {
-        pc * (if i == 5 { 2.0 / r } else { 0.0 } + c.ds[i] / (2.0 * c.det) - c.dq[i] / c.q)
+        pc * (if i == 5 { 2.0 / r } else { 0.0 } + at(&c.ds, i) / (2.0 * c.det)
+            - at(&c.dq, i) / c.q)
     });
-    let gk: [f64; 6] = core::array::from_fn(|i| 0.5 * k * (c.dq[i] / c.q - c.ds[i] / c.det));
+    let gk: [f64; 6] =
+        core::array::from_fn(|i| 0.5 * k * (at(&c.dq, i) / c.q - at(&c.ds, i) / c.det));
     Ok(PcMaxPropagated {
         pc: field(&c, m.pc, gp, c.u, &c.lower),
         k: field(&c, m.k, gk, c.u, &c.lower),
@@ -539,12 +546,13 @@ fn major_uncertain<T: UncertainFloat>(
     let gp: [f64; 6] = core::array::from_fn(|i| {
         let dr = if i == 5 { 2.0 / r } else { 0.0 };
         if scale {
-            pc * (dr - 2.0 * c.drho[i] / c.rho + c.ds1[i] / c.s1 - c.ds2[i] / c.s2)
+            pc * (dr - 2.0 * at(&c.drho, i) / c.rho + at(&c.ds1, i) / c.s1 - at(&c.ds2, i) / c.s2)
         } else {
-            pc * (dr - c.drho[i] / c.rho - c.ds2[i] / c.s2)
+            pc * (dr - at(&c.drho, i) / c.rho - at(&c.ds2, i) / c.s2)
         }
     });
-    let gk: [f64; 6] = core::array::from_fn(|i| k * (c.drho[i] / c.rho - c.ds1[i] / c.s1));
+    let gk: [f64; 6] =
+        core::array::from_fn(|i| k * (at(&c.drho, i) / c.rho - at(&c.ds1, i) / c.s1));
     Ok(PcMaxPropagated {
         pc: field(&c, m.pc, gp, c.u, &c.lower),
         k: field(&c, m.k, gk, c.u, &c.lower),
@@ -564,9 +572,9 @@ fn bounds_uncertain<T: UncertainFloat>(
     let side = |value: T, s: f64, other: f64, ds_side: &[f64; 6], ds_other: &[f64; 6]| {
         let g: [f64; 6] = core::array::from_fn(|i| {
             let dr = if i == 5 { 2.0 / r } else { 0.0 };
-            let l = dr - ds_side[i] / s - ds_other[i] / other
-                + (c.rho * c.rho / (s * s)) * (ds_side[i] / s)
-                - c.rho * c.drho[i] / (s * s);
+            let l = dr - at(ds_side, i) / s - at(ds_other, i) / other
+                + (c.rho * c.rho / (s * s)) * (at(ds_side, i) / s)
+                - c.rho * at(&c.drho, i) / (s * s);
             value.to_f64() * l
         });
         field(&c, value, g, c.u, &c.lower)
@@ -819,14 +827,17 @@ fn scaled_uncertain<T: UncertainFloat>(
         5 => w * y * 2.0 / r,
         6 => w * y * (-2.0 + 2.0 * x) / k,
         _ => {
-            let gx = 0.5 * (dq[i] - q / det * ds[i]) / (det * k2);
-            let gy = -y * ds[i] / (2.0 * det);
+            let gx = 0.5 * (at(&dq, i) - q / det * at(&ds, i)) / (det * k2);
+            let gy = -y * at(&ds, i) / (2.0 * det);
             w * (gy - y * gx)
         }
     });
     let mut warning = None;
     for (i, name) in names.iter().enumerate().skip(5) {
-        if warning.is_none() && u[i] > 0.0 && values[i].to_f64() - 2.0 * u[i] <= 0.0 {
+        if warning.is_none()
+            && at(&u, i) > 0.0
+            && values.get(i).map_or(0.0, |v| v.to_f64()) - 2.0 * at(&u, i) <= 0.0
+        {
             warning = Some(uncertain::warning(name));
         }
     }
@@ -848,7 +859,10 @@ fn scaled_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius_scaled`].
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one measured number for each input, in the order of the plain call"
+)]
 pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -915,7 +929,8 @@ fn dilution_uncertain<T: UncertainFloat>(
     let grad = |kk: f64| -> [f64; 7] {
         let fk = 2.0 * b / (kk * kk * kk) - 2.0 / kk;
         core::array::from_fn(|i| {
-            let mut fp = -ds[i] / (2.0 * det) - 0.5 * (dq[i] - q / det * ds[i]) / (det * kk * kk);
+            let mut fp = -at(&ds, i) / (2.0 * det)
+                - 0.5 * (at(&dq, i) - q / det * at(&ds, i)) / (det * kk * kk);
             if i == 5 {
                 fp += 2.0 / r;
             }
@@ -927,14 +942,17 @@ fn dilution_uncertain<T: UncertainFloat>(
     };
     // gradient of ln(pmax / T), for the warning near the maximum
     let gl: [f64; 7] = core::array::from_fn(|i| {
-        (if i == 5 { 2.0 / r } else { 0.0 }) + ds[i] / (2.0 * det)
-            - dq[i] / q
+        (if i == 5 { 2.0 / r } else { 0.0 }) + at(&ds, i) / (2.0 * det)
+            - at(&dq, i) / q
             - if i == 6 { 1.0 / th } else { 0.0 }
     });
     let mut warning = None;
     for i in [5, 6] {
-        if warning.is_none() && u[i] > 0.0 && values[i].to_f64() - 2.0 * u[i] <= 0.0 {
-            warning = Some(uncertain::warning(names[i]));
+        if warning.is_none()
+            && at(&u, i) > 0.0
+            && values.get(i).map_or(0.0, |v| v.to_f64()) - 2.0 * at(&u, i) <= 0.0
+        {
+            warning = Some(uncertain::warning(names.get(i).copied().unwrap_or("")));
         }
     }
     if any_u && warning.is_none() {
@@ -974,7 +992,10 @@ fn dilution_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_dilution_scales`].
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one measured number for each input, in the order of the plain call"
+)]
 pub fn pc_dilution_scales_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
