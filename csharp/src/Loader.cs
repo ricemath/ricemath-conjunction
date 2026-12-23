@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Conjunction;
@@ -13,7 +12,6 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_conjunction_capi.dylib"
         : "libricemath_conjunction_capi.so";
 
-    [ModuleInitializer]
     internal static void Register() =>
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
 

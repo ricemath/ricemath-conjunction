@@ -2,6 +2,11 @@ using System.Runtime.InteropServices;
 
 namespace RiceMath.Conjunction;
 
+internal static partial class Native
+{
+    static Native() => Loader.Register();
+}
+
 public static partial class Conjunction
 {
     /// <summary>The version of the C library.</summary>
