@@ -11,7 +11,7 @@
   "pc_orientation_bounds", "pc_max_major_axis", "pc_max_orientation_scale",
   "pc_small_radius_scaled", "pc_dilution_scales", "normal_upper_tail",
   "normal_upper_quantile", "normal_quantile", "ellipsoid_entry_exit",
-  "ellipsoid_duration", "encounter_plane_rtn", "relative_state_rtn", "miss_vector_rtn"
+  "ellipsoid_duration", "encounter_plane_rtn", "relative_state_rtn", "miss_vector_rtn", "pc_monte_carlo"
 )
 
 .result_names <- list(
@@ -20,7 +20,8 @@
   c("var_major", "var_minor", "angle"), NULL, NULL, NULL, NULL, NULL, NULL, NULL,
   c("pc", "k"), NULL, NULL, c("lo", "hi"), c("pc", "k"), c("pc", "k"), NULL,
   c("lo", "hi"), NULL, NULL, NULL, c("lo", "hi"), NULL, c("xm", "zm", "sxx", "sxz", "szz"),
-  c("rx", "ry", "rz", "vx", "vy", "vz"), c("x", "y", "z")
+  c("rx", "ry", "rz", "vx", "vy", "vz"), c("x", "y", "z"),
+  c("hits", "samples", "pc", "lo", "hi")
 )
 
 #' Names of the functions of the library.
@@ -168,3 +169,17 @@ relative_state_rtn <- function(s1, s2, single = FALSE) ricemath_call("relative_s
 #' @rdname ricemath
 #' @export
 miss_vector_rtn <- function(s1, s2, single = FALSE) ricemath_call("miss_vector_rtn", list(s1, s2), single)
+
+#' Collision probability from supplied standard normal draws.
+#' Relative state uses L and L/t; covariance is 36 row-major entries ordered
+#' rx ry rz vx vy vz with blocks L^2, L^2/t, L^2/t^2. Radius uses L.
+#' Normals are dimensionless, six per sample; alpha is in (0,1).
+#' Coverage requires independent normal draws. No RNG or jitter is used.
+#' @return Named numeric vector hits, samples, pc, lo, hi; counts are exact integers.
+#' @export
+pc_monte_carlo <- function(relative, covariance, r, normals, alpha, single = FALSE) {
+  if (length(relative) != 6L || length(covariance) != 36L || length(r) != 1L || length(alpha) != 1L) {
+    stop("relative, covariance, r and alpha require 6, 36, 1 and 1 entries", call. = FALSE)
+  }
+  ricemath_call("pc_monte_carlo", list(relative, covariance, r, alpha, normals), single)
+}

@@ -82,6 +82,21 @@ def generate() -> tuple[dict[str, str], list[str]]:
             f"ricemath_conjunction_call('{name}', "
             f"[{', '.join(map(str, counts))}], varargin{{:}});\nend\n"
         )
+    names.append("pc_monte_carlo")
+    rows.append('    {"pc_monte_carlo", 0, NULL, NULL, {"hits", "samples", "pc", "lo", "hi"}, {1, 1, 1, 1, 1}, 5, 1},')
+    files["+ricemath/+conjunction/pc_monte_carlo.m"] = (
+        "function varargout = pc_monte_carlo(varargin)\n"
+        "% PC_MONTE_CARLO Collision probability from caller-supplied draws.\n"
+        "%   Relative state L and L/t; covariance: 36 row-major entries ordered\n"
+        "%   rx ry rz vx vy vz, blocks L^2, L^2/t and L^2/t^2. Radius uses L.\n"
+        "%   Normals: dimensionless standard normals, six per sample; alpha in (0,1).\n"
+        "%   Result: integer hits, samples; dimensionless pc, lo and hi.\n"
+        "%   Coverage needs independent draws. No RNG or covariance jitter.\n"
+        "%   Errors: invalid_input names relative, covariance, r, normals or alpha;\n"
+        "%   no_value means unrepresentable arithmetic; bad shapes are invalid_input.\n"
+        + COPYRIGHT + "    [varargout{1:max(1, nargout)}] = ricemath_conjunction_call( ...\n"
+        "        'pc_monte_carlo', [6, 36, 1, -1, 1], varargin{:});\nend\n"
+    )
     files["+ricemath/+conjunction/version.m"] = ("function result = version()\n"
         "% VERSION Return the C library version string.\n"
         + COPYRIGHT + "    result = ricemath_conjunction_mex('version');\nend\n")

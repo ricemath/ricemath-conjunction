@@ -15,6 +15,7 @@
 \alias{normal_interval}
 \alias{normal_centred}
 \alias{pc_foster}
+\alias{pc_monte_carlo}
 \alias{pc_chan}
 \alias{pc_equal_area_square}
 \alias{pc_max_small_radius}
@@ -56,6 +57,7 @@ pc_small_radius(e, r, single = FALSE)
 normal_interval(lo, hi, single = FALSE)
 normal_centred(centre, half, single = FALSE)
 pc_foster(e, r, single = FALSE)
+pc_monte_carlo(relative, covariance, r, normals, alpha, single = FALSE)
 pc_chan(e, r, single = FALSE)
 pc_equal_area_square(e, r, single = FALSE)
 pc_max_small_radius(e, r, single = FALSE)

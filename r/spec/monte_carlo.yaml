@@ -1,0 +1,10 @@
+name: pc_monte_carlo
+status: implemented
+core: spec/monte_carlo.yaml
+inputs: "State L and L/t; 36 row-major covariance entries L^2, L^2/t, L^2/t^2; radius L; six dimensionless normal draws per sample; alpha in (0,1)"
+result: "hits, samples, pc, lo, hi; exact counts and dimensionless probabilities"
+errors: "invalid_input names the first invalid core argument; no_value reports unrepresentable arithmetic"
+validation:
+  O: "Generated tests/data/monte_carlo.tsv independent exact counts and mpmath bounds"
+  X: "Same fixture independently checked by numpy"
+  P: "Public binding fixture replay checks both precisions against Rust bits"

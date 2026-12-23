@@ -1432,3 +1432,16 @@ A child Octave failure fails the test with its exit status and captured stdout/s
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Monte Carlo with supplied draws
+
+`ricemath.conjunction.pc_monte_carlo(relative, covariance, r, normals, alpha)`
+returns a struct with uint64 hits and samples, and dimensionless pc, lo, hi.
+The relative state uses L and L/t; covariance is 36 row-major entries ordered
+rx ry rz vx vy vz in blocks L², L²/t and L²/t². Radius is positive in L;
+normals are six finite dimensionless standard normal values per sample;
+alpha is a dimensionless failure probability in (0,1). Single inputs select
+single precision. One draw sequence produces one result. Independent normal
+draws are required for coverage; no RNG or jitter is used. The two-output
+form returns named C error details; the one-output form throws invalid_input
+or no_value as appropriate. Wrong shapes raise invalid_input.

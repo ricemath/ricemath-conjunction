@@ -125,6 +125,60 @@ static mxArray *function_names(void)
     }
     return result;
 }
+/* One draw sequence yields one result, with integer count fields. */
+static mxArray *monte_result(uint64_t hits, uint64_t samples, double pc, double lo, double hi,
+                             bool single)
+{
+    const char *names[] = {"hits", "samples", "pc", "lo", "hi"};
+    const double probabilities[] = {pc, lo, hi};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, names);
+    mxSetField(result, 0, "hits", integer_detail(hits));
+    mxSetField(result, 0, "samples", integer_detail(samples));
+    for (int i = 0; i < 3; ++i) {
+        mxArray *field = mxCreateNumericMatrix(1, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+        store(field, 0, probabilities[i]);
+        mxSetFieldByNumber(result, 0, i + 2, field);
+    }
+    return result;
+}
+static mxArray *monte_call(int nrhs, const mxArray *args[], mxArray **error)
+{
+    if (nrhs != 6) { invalid("Expected relative, covariance, r, normals and alpha"); }
+    const size_t counts[] = {6, 36, 1, mxGetNumberOfElements(args[4]), 1};
+    for (int i = 1; i < 6; ++i) {
+        if ((!mxIsDouble(args[i]) && !mxIsSingle(args[i])) || mxIsComplex(args[i]) ||
+            mxIsSparse(args[i]) || mxGetClassID(args[i]) != mxGetClassID(args[1]) ||
+            mxGetNumberOfElements(args[i]) != counts[i - 1]) { invalid("Wrong Monte Carlo input shape"); }
+    }
+    const uint64_t n = (uint64_t)counts[3];
+    rm_conjunction_error_detail detail = {0};
+    int32_t code;
+    mxArray *result;
+    if (mxIsSingle(args[1])) {
+        const float *state = (const float *)mxGetData(args[1]);
+        const float dummy = 0;
+        rm_conjunction_state_f32 relative = {{state[0], state[1], state[2]}, {state[3], state[4], state[5]}};
+        rm_conjunction_monte_carlo_f32 out = {0};
+        code = rm_conjunction_pc_monte_carlo_f32(&relative, (const float *)mxGetData(args[2]),
+            (float)mxGetScalar(args[3]), n == 0 ? &dummy : (const float *)mxGetData(args[4]), n,
+            (float)mxGetScalar(args[5]), &out, &detail);
+        result = monte_result(out.hits, out.samples, (double)out.pc, (double)out.lo, (double)out.hi, true);
+    } else {
+        const double *state = mxGetPr(args[1]);
+        const double dummy = 0;
+        rm_conjunction_state relative = {{state[0], state[1], state[2]}, {state[3], state[4], state[5]}};
+        rm_conjunction_monte_carlo out = {0};
+        code = rm_conjunction_pc_monte_carlo(&relative, mxGetPr(args[2]), mxGetScalar(args[3]),
+            n == 0 ? &dummy : mxGetPr(args[4]), n, mxGetScalar(args[5]), &out, &detail);
+        result = monte_result(out.hits, out.samples, out.pc, out.lo, out.hi, false);
+    }
+    if (code != 0) {
+        mxDestroyArray(result);
+        *error = error_detail(&detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return result;
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
@@ -134,6 +188,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         if (nrhs != 1) { invalid("Command takes no arguments"); }
         if (strcmp(name, "version") == 0) { plhs[0] = mxCreateString(rm_conjunction_version()); }
         else { plhs[0] = function_names(); }
+        return;
+    }
+    if (strcmp(name, "pc_monte_carlo") == 0) {
+        mxArray *error = NULL;
+        plhs[0] = monte_call(nrhs, prhs, &error);
+        if (nlhs > 1) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
+        else if (error != NULL) { mxDestroyArray(error); }
         return;
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {

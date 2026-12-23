@@ -5,13 +5,13 @@
 #include <string.h>
 #include "ricemath_conjunction.h"
 
-#define N_FUNCTIONS 30
+#define N_FUNCTIONS 31
 
 /* Flat input length and flat result length of each function, in the order of the R function names. */
 static const int N_IN[N_FUNCTIONS] = {12, 12, 6, 12, 12, 24, 3, 5, 6, 2, 2, 6, 6, 6, 6,
-                                      4, 3, 6, 6, 6, 7, 7, 1, 1, 1, 9, 9, 24, 12, 12};
+                                      4, 3, 6, 6, 6, 7, 7, 1, 1, 1, 9, 9, 24, 12, 12, 44};
 static const int N_OUT[N_FUNCTIONS] = {3, 9, 9, 6, 6, 5, 3, 1, 1, 1, 1, 1, 1, 1, 2,
-                                       1, 1, 2, 2, 2, 1, 2, 1, 1, 1, 2, 1, 5, 6, 3};
+                                       1, 1, 2, 2, 2, 1, 2, 1, 1, 1, 2, 1, 5, 6, 3, 5};
 
 #define T double
 #define SUF
@@ -39,9 +39,10 @@ static SEXP call_c(SEXP fn_s, SEXP in_s, SEXP single_s) {
   if (fn < 0 || fn >= N_FUNCTIONS) {
     Rf_error("unknown function number %d", fn);
   }
-  if (XLENGTH(in_s) != N_IN[fn]) {
+  if (fn == 30 ? XLENGTH(in_s) < 44 : XLENGTH(in_s) != N_IN[fn]) {
     Rf_error("expected %d numbers, got %d", N_IN[fn], (int)XLENGTH(in_s));
   }
+  const size_t length = (size_t)XLENGTH(in_s);
   const int single = LOGICAL(single_s)[0] == 1;
   const double *in = REAL(in_s);
   rm_conjunction_error_detail d;
@@ -50,15 +51,15 @@ static SEXP call_c(SEXP fn_s, SEXP in_s, SEXP single_s) {
   memset(values, 0, sizeof values);
   int32_t st;
   if (single) {
-    float b[24], o[9];
+    float *b = (float *)R_alloc(length + 1, sizeof(float));
+    float o[9];
     memset(o, 0, sizeof o);
-    for (int i = 0; i < N_IN[fn]; i++) b[i] = (float)in[i];
-    st = dispatch_f32(fn, b, o, &d);
+    for (int i = 0; (size_t)i < length; i++) b[i] = (float)in[i];
+    st = dispatch_f32(fn, b, length, o, &d);
     for (int i = 0; i < N_OUT[fn]; i++) values[i] = (double)o[i];
   } else {
-    double b[24];
-    for (int i = 0; i < N_IN[fn]; i++) b[i] = in[i];
-    st = dispatch_f64(fn, b, values, &d);
+    const double *b = in;
+    st = dispatch_f64(fn, b, length, values, &d);
   }
   const int ok = st == RM_CONJUNCTION_OK;
   SEXP res = PROTECT(Rf_allocVector(VECSXP, 5));

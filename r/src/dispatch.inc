@@ -60,7 +60,7 @@
     LOAD(s, 0); LOAD(c, 6); \
     st = FN(name)(&s, &c, &out, d); STORE(out); return st; }
 
-static int32_t DISPATCH(int fn, const T *b, T *o, ERR) {
+static int32_t DISPATCH(int fn, const T *b, size_t n, T *o, ERR) {
   int32_t st;
   switch (fn) {
     CASE_SS(0, closest_approach, AP)
@@ -96,6 +96,14 @@ static int32_t DISPATCH(int fn, const T *b, T *o, ERR) {
     CASE_PLANE(27, encounter_plane_rtn)
     CASE_SS(28, relative_state_rtn, ST)
     CASE_SS(29, miss_vector_rtn, V3)
+    case 30: {
+      ST relative; TY(monte_carlo) out = {0}; T dummy = 0;
+      LOAD(relative, 0);
+      st = FN(pc_monte_carlo)(&relative, b + 6, b[42], n > 44 ? b + 44 : &dummy,
+          (uint64_t)(n - 44), b[43], &out, d);
+      o[0] = (T)out.hits; o[1] = (T)out.samples; o[2] = out.pc; o[3] = out.lo; o[4] = out.hi;
+      return st;
+    }
     default: return RM_CONJUNCTION_INVALID_INPUT;
   }
 }

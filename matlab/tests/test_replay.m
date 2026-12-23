@@ -100,6 +100,9 @@ function packed = pack_args(number, args)
             counts = 6;
         case {5, 27}
             counts = [6, 6, 6, 6];
+        case 30
+            packed = {args(1:6)', args(7:42)', args(43), args(45:end)', args(44)};
+            return
         case 7
             counts = 5;
         case {8, 11, 12, 13, 14, 17, 18, 19}
@@ -134,7 +137,7 @@ function text = result_bits(result)
     % RESULT_BITS Flatten C fields in declaration order and compare NaNs by bits too.
     if isstruct(result)
         fields = struct2cell(result);
-        values = cellfun(@(value) value(:), fields, 'UniformOutput', false);
+        values = cellfun(@(value) double(value(:)), fields, 'UniformOutput', false);
         result = vertcat(values{:});
     end
     text = strjoin(cellstr(num2hex(double(result(:)))), ' ');
