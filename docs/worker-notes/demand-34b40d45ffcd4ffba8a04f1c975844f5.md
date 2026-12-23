@@ -1,1 +1,2 @@
 Plan: read src/uncertain.rs and _u API; write C propagate in capi/src for a first function group, header ricemath_conjunction_uncertain.h, C99 test. Commit often.
+- 2026-12-23T17:18:30Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-34b40d45ffcd4ffba8a04f1c975844f5.md.
