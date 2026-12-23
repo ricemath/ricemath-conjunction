@@ -74,6 +74,9 @@ int32_t rm_conjunction_pc_max_orientation_scale_propagate_f32(const float *value
 /* Pc bounds over orientation (lo, hi), inputs xm zm sxx sxz szz r. 6 inputs, 2 outputs. */
 int32_t rm_conjunction_pc_orientation_bounds_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_pc_orientation_bounds_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Equal-area-square Pc, inputs xm zm sxx sxz szz r. 6 inputs, 1 outputs. */
+int32_t rm_conjunction_pc_equal_area_square_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_equal_area_square_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 /* Scaled small-radius Pc, inputs xm zm sxx sxz szz r k. 7 inputs, 1 outputs. */
 int32_t rm_conjunction_pc_small_radius_scaled_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_pc_small_radius_scaled_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
