@@ -110,9 +110,13 @@ def square(*inputs: Number) -> Number:
     for k in range(2):
         p = vectors[0, k] * xm + vectors[1, k] * zm
         s = mp.sqrt(eigenvalues[k])
-        total *= (
-            mp.erf((half - p) / (s * mp.sqrt(2))) - mp.erf((-half - p) / (s * mp.sqrt(2)))
-        ) / 2
+        upper, lower = (half - p) / s, (-half - p) / s
+        # erfc keeps the far tails: the difference of two erf values at 1 would be lost.
+        if upper + lower <= 0:
+            side = (mp.erfc(-upper / mp.sqrt(2)) - mp.erfc(-lower / mp.sqrt(2))) / 2
+        else:
+            side = (mp.erfc(-lower / mp.sqrt(2)) - mp.erfc(-upper / mp.sqrt(2))) / 2
+        total *= side
     return total
 
 
@@ -278,7 +282,7 @@ def main() -> None:
         (
             "pc_equal_area_square",
             square,
-            "0.5 0.2 0.0004 0.00002 0.0002 0.01",
+            "0.01 0.005 0.0004 0.00002 0.0002 0.01",
             "0.001 0.001 0.00001 0.000001 0.00001 0.0001",
         ),
     ):
