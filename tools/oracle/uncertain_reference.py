@@ -9,7 +9,7 @@ from typing import Any
 
 import mpmath as mp
 
-setattr(mp.mp, "dps", 50)
+mp.mp.dps = 50
 Number = Any
 
 
