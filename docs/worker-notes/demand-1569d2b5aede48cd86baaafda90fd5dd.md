@@ -1,2 +1,0 @@
-- start: gate failed at 'gate prerequisite regression tests' error 'dotnet'. Plan: inspect that test and fix prerequisites list.
-- added dotnet-sdk-10.0 provider; prerequisites tests pass (124/0)
