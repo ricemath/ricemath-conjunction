@@ -25,7 +25,9 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
     const [state, covariance, tail] = [flat.slice(0, 6), flat.slice(6, 42), flat.slice(42)];
     const [r = 0, alpha = 0, ...draws] = tail;
     const matrix = (v: number[], width: number): number[][] =>
-      Array.from({ length: Math.ceil(v.length / width) }, (_, i) => v.slice(i * width, i * width + width));
+      Array.from({ length: Math.ceil(v.length / width) }, (_, i) =>
+        v.slice(i * width, i * width + width),
+      );
     return [
       { r: state.slice(0, 3), v: state.slice(3, 6) },
       matrix(covariance, 6),

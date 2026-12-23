@@ -310,6 +310,14 @@ export function encounter_plane(s1: State, s2: State, c1: Cov3, c2: Cov3): numbe
  * @param normals Matrix: dimensionless standard normal draws, six per sample, read row by row; finite, not empty.
  * @returns One row: hits (count), samples (count), pc (dimensionless), lo and hi (dimensionless confidence bounds in 0 to 1).
  */
-export function pc_monte_carlo(relative: State, covariance: Matrix, r: number, alpha: number, normals: Matrix): number[][] {
-  return call(() => row(engine().f64.pcMonteCarlo(relative, covariance.flat(), r, alpha, normals.flat())));
+export function pc_monte_carlo(
+  relative: State,
+  covariance: Matrix,
+  r: number,
+  alpha: number,
+  normals: Matrix,
+): number[][] {
+  return call(() =>
+    row(engine().f64.pcMonteCarlo(relative, covariance.flat(), r, alpha, normals.flat())),
+  );
 }
