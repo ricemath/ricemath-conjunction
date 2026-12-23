@@ -1,5 +1,5 @@
 //! Replay independent 50-digit derivative and standard-deviation references.
-use ricemath_conjunction::{Measured, chan, gauss2, normal, screen, uncertain::Propagated};
+use ricemath_conjunction::{Measured, chan, foster, gauss2, normal, screen, uncertain::Propagated};
 
 fn check<const N: usize>(p: Propagated<f64, N>, gradients: &[f64], sigma: f64, value: f64) {
     for (got, expected) in p.gradient.into_iter().zip(gradients) {
@@ -102,6 +102,17 @@ fn replay_other(name: &str, cells: &[&str]) {
             4,
             5
         ),
+        "pc_foster" => replay!(
+            cells,
+            foster::pc_foster_propagate,
+            foster::pc_foster_u,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+        ),
         "normal_centred" => replay!(
             cells,
             normal::normal_centred_propagate,
@@ -164,7 +175,7 @@ fn replay_mpmath_reference_derivatives_and_deviations() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 69);
+    assert_eq!(rows, 72);
 }
 
 /// Replay the rows of the alfano functions; return false when the row is not one of them.
