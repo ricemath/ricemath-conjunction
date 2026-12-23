@@ -404,12 +404,22 @@ static int unchanged(const rm_measured_out *a, const rm_measured_out *b, int n) 
     return 1;
 }
 
+static int principal_unchanged(const rm_measured_principal2_out *a, const rm_measured_principal2_out *b) {
+    return unchanged(&a->var_major, &b->var_major, 1) && unchanged(&a->var_minor, &b->var_minor, 1) &&
+           unchanged(&a->angle, &b->angle, 1);
+}
+static int unchanged32(const rm_measured_out_f32 *a, const rm_measured_out_f32 *b) {
+    return same_bits32(a->value, b->value) && same_bits32(a->std_dev, b->std_dev) && a->note == b->note;
+}
+
 /* Scenario: Protect measured outputs. Sentinels stay unchanged after every failure. */
 static void errors(void) {
     rm_measured_out o;
     rm_measured_out keep;
     rm_measured_principal2_out p;
     rm_measured_principal2_out pkeep;
+    rm_measured_principal2_out_f32 pf;
+    rm_measured_principal2_out_f32 pfkeep;
     rm_conjunction_error_detail d;
     const double specials[3] = {-0.5, INFINITY, NAN};
     rm_measured_encounter e = {{0.5, 0.01}, {0, 0.01}, {1, 0.01}, {0, 0.001}, {1, 0.01}};
@@ -419,6 +429,8 @@ static void errors(void) {
     keep = o;
     memset(&p, 0x5a, sizeof p);
     pkeep = p;
+    memset(&pf, 0x5a, sizeof pf);
+    pfkeep = pf;
     for (k = 0; k < 3; k++) {
         s = rm_conjunction_normal_interval_u((rm_measured){-1, 0}, (rm_measured){2, specials[k]}, &o, &d);
         check(s == 1 + 256 * 2 && strcmp(d.field, "std_dev") == 0, "invalid std_dev names its argument");
@@ -440,10 +452,12 @@ static void errors(void) {
     check(s == 4 + 256 * 2, "NULL out and NULL detail");
     /* A jump that leaves no usable output. */
     s = rm_conjunction_principal_2d_u((rm_measured){1.0, 0}, (rm_measured){0.0, 0}, (rm_measured){1.0, 0}, &p, &d);
-    check(s == RM_CONJUNCTION_UNAVAILABLE && unchanged((const rm_measured_out *)&p, (const rm_measured_out *)&pkeep, 3), "complete jump");
+    check(s == RM_CONJUNCTION_UNAVAILABLE && principal_unchanged(&p, &pkeep), "complete jump");
     s = rm_conjunction_principal_2d_f32_u((rm_measured_f32){1.0f, 0}, (rm_measured_f32){0.0f, 0},
-                                          (rm_measured_f32){1.0f, 0}, (rm_measured_principal2_out_f32 *)&p, NULL);
-    check(s == RM_CONJUNCTION_UNAVAILABLE && unchanged((const rm_measured_out *)&p, (const rm_measured_out *)&pkeep, 3), "complete jump, single");
+                                          (rm_measured_f32){1.0f, 0}, &pf, NULL);
+    check(s == RM_CONJUNCTION_UNAVAILABLE && unchanged32(&pf.var_major, &pfkeep.var_major) && unchanged32(&pf.var_minor, &pfkeep.var_minor) &&
+              unchanged32(&pf.angle, &pfkeep.angle),
+          "complete jump, single");
 }
 
 /* Scenario: Call concurrently with valid and invalid inputs. */
