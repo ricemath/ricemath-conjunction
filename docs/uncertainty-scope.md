@@ -54,6 +54,8 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_dilution_scales_u` | not in scope | already accepts measured inputs |
 | `pc_dilution_scales_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
+| `pc_foster_u` | not in scope | already accepts measured inputs |
+| `pc_foster_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
 | `mahalanobis_2d` | in scope | finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
 | `pc_small_radius` | in scope | as mahalanobis_2d; r > 0; not clamped to 1 (the estimate can exceed 1 when r is not small) |
