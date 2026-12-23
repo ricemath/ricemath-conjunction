@@ -34,6 +34,7 @@ use crate::error::{Error, check_encounter, check_positive, value};
 use crate::float::Float;
 use crate::gauss2::mahalanobis;
 use crate::types::Encounter;
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, UncertainFloat};
 
 /// Gives the chance of a hit with a series, for a round uncertainty that has the same area as the
 /// real one. Use it as a second answer to compare with [`crate::pc_foster`], or when the
@@ -135,6 +136,137 @@ fn lower_gamma<T: Float>(shape: T, y: T, log_y: T) -> Result<T, Error> {
     Err(Error::NoConvergence {
         reason: "the Chan lower incomplete gamma series",
     })
+}
+
+/// Sum of `exp(-x-y) * x^m y^(m+k) / (m! (m+k)!)` for `k` of 0 or 1, in f64.
+fn bessel_weight(x: f64, y: f64, k: u32) -> Option<f64> {
+    let lead = if k == 0 { 0.0 } else { libm::log(y) };
+    if x == 0.0 {
+        return Some(libm::exp(-y + lead));
+    }
+    let log_xy = libm::log(x * y);
+    let mut log_term = -x - y + lead;
+    let mut sum = 0.0_f64;
+    let mut m = 0.0_f64;
+    for _ in 0..1_048_576 {
+        let term = libm::exp(log_term);
+        sum += term;
+        if m * m > x * y && term <= f64::EPSILON * sum * 0.25 {
+            return Some(sum);
+        }
+        log_term += log_xy - libm::log(m + 1.0) - libm::log(m + 1.0 + f64::from(k));
+        m += 1.0;
+    }
+    None
+}
+
+fn chan_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let u = uncertain::inputs(deviations, ["xm", "zm", "sxx", "sxz", "szz", "r"])?;
+    let lower = uncertain::factor(correlation)?;
+    let [xm, zm, sxx, sxz, szz, r] = values;
+    let nominal = pc_chan(
+        Encounter {
+            xm,
+            zm,
+            sxx,
+            sxz,
+            szz,
+        },
+        r,
+    )?;
+    let [xm, zm, sxx, sxz, szz, r] = values.map(Float::to_f64);
+    let det = sxx * szz - sxz * sxz;
+    let q = xm * xm * szz - 2.0 * xm * zm * sxz + zm * zm * sxx;
+    let x = 0.5 * q / det;
+    let y = r * r / (2.0 * libm::sqrt(det));
+    let det_slope = [0.0, 0.0, szz, -2.0 * sxz, sxx, 0.0];
+    let dq = [
+        2.0 * (xm * szz - zm * sxz),
+        2.0 * (zm * sxx - xm * sxz),
+        zm * zm,
+        -2.0 * xm * zm,
+        xm * xm,
+        0.0,
+    ];
+    let gx: [f64; 6] = core::array::from_fn(|i| {
+        0.5 * (dq.get(i).copied().unwrap_or(0.0) - q / det * det_slope.get(i).copied().unwrap_or(0.0))
+            / det
+    });
+    let mut gy: [f64; 6] =
+        core::array::from_fn(|i| -y * det_slope.get(i).copied().unwrap_or(0.0) / (2.0 * det));
+    if let Some(last) = gy.get_mut(5) {
+        *last = r / libm::sqrt(det);
+    }
+    let (Some(fy), Some(fx)) = (bessel_weight(x, y, 0), bessel_weight(x, y, 1)) else {
+        return Err(uncertain::unavailable(
+            "the Chan derivative series did not converge",
+        ));
+    };
+    let gradient: [f64; 6] = core::array::from_fn(|i| {
+        fy * gy.get(i).copied().unwrap_or(0.0) - fx * gx.get(i).copied().unwrap_or(0.0)
+    });
+    let miss_u = libm::hypot(u[0], u[1]);
+    let warning = if miss_u > 0.0 && libm::hypot(xm, zm) <= 2.0 * miss_u {
+        Some(uncertain::warning("xm"))
+    } else {
+        None
+    };
+    uncertain::finish(nominal, gradient, u, &lower, warning)
+}
+
+/// Return the nominal Chan probability and the input uncertainty of [`pc_chan`].
+/// # Usage
+/// Arguments are the encounter fields `xm zm sxx sxz szz` and the radius `r`, in the order of
+/// the plain call. Derivatives are exact Poisson-gamma series sums, calculated in f64.
+/// A warning means that the miss distance is within two standard deviations of 0.
+/// # Errors
+/// Returns the plain error, an invalid standard deviation, or unavailable when no finite
+/// derivative exists.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{chan::pc_chan_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let result = pc_chan_u(m(1.0), m(0.5), m(4.0), m(0.5), m(2.0), m(0.1)).unwrap();
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_chan`], [`crate::uncertain::Measured`].
+pub fn pc_chan_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let all = [xm, zm, sxx, sxz, szz, r];
+    chan_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None).map(|p| p.output)
+}
+
+/// Return the full gradient and correlated uncertainty of [`pc_chan`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`. The gradient holds all six partial derivatives.
+/// # Errors
+/// As [`pc_chan_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::chan::pc_chan_propagate;
+/// let v = [1.0_f64, 0.5, 4.0, 0.5, 2.0, 0.1];
+/// let result = pc_chan_propagate(v, [0.0; 6], None).unwrap();
+/// assert_eq!(result.output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_chan`], [`crate::uncertain::Measured`].
+pub fn pc_chan_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    chan_uncertain(values, std_dev, correlation)
 }
 
 #[cfg(test)]
