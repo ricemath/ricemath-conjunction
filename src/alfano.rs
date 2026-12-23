@@ -19,6 +19,9 @@ use crate::error::{Error, check_encounter, check_positive, no_value, value};
 use crate::float::Float;
 use crate::gauss2::{mahalanobis, principal_2d};
 use crate::types::{Encounter, PcMax};
+use crate::uncertain::{
+    self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, UncertainFloat,
+};
 
 /// Gives the worst chance of a hit that you can get when you do not trust the size of the
 /// uncertainty. Use it to see if a conjunction is safe for every plausible size of the uncertainty.
@@ -287,6 +290,736 @@ pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Resu
         maximum.k / lambert_u(ratio, log_ratio, false)?.sqrt()
     };
     Ok([value(lo)?, value(hi)?])
+}
+
+// ---- uncertain forms ----------------------------------------------------------------------
+
+const NAMES: [&str; 6] = ["xm", "zm", "sxx", "sxz", "szz", "r"];
+const NO_SLOPE: Unavailable = Unavailable {
+    reason: "an input has no finite derivative",
+};
+
+/// Which pole of the formula needs a `near_limit` warning.
+#[derive(Clone, Copy, PartialEq)]
+enum Pole {
+    None,
+    Rho,
+    Q,
+}
+
+/// Values and derivatives of the pieces that the uncertain forms share (all in f64).
+struct Ctx {
+    u: [f64; 6],
+    lower: [[f64; 6]; 6],
+    any_u: bool,
+    exact_ok: bool,
+    blocked: bool,
+    warning: Option<uncertain::Warning>,
+    det: f64,
+    q: f64,
+    ds: [f64; 6],
+    dq: [f64; 6],
+    rho: f64,
+    drho: [f64; 6],
+    s1: f64,
+    s2: f64,
+    ds1: [f64; 6],
+    ds2: [f64; 6],
+}
+
+/// Read an element, or 0 when the index is out of range (never the case for the fixed arrays).
+fn at(a: &[f64], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
+fn ctx<T: UncertainFloat>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    exact_ok: bool,
+    eigen: bool,
+    pole: Pole,
+) -> Result<Ctx, UncertainError> {
+    let u = uncertain::inputs(deviations, NAMES)?;
+    let lower = uncertain::factor(correlation)?;
+    let [xm, zm, sxx, sxz, szz, r] = values.map(Float::to_f64);
+    let det = sxx * szz - sxz * sxz;
+    let q = xm * xm * szz - 2.0 * xm * zm * sxz + zm * zm * sxx;
+    let ds = [0.0, 0.0, szz, -2.0 * sxz, sxx, 0.0];
+    let dq = [
+        2.0 * (xm * szz - zm * sxz),
+        2.0 * (zm * sxx - xm * sxz),
+        zm * zm,
+        -2.0 * xm * zm,
+        xm * xm,
+        0.0,
+    ];
+    let any_u = u.iter().any(|&x| x > 0.0);
+    let rho = libm::hypot(xm, zm);
+    let drho = if rho > 0.0 {
+        [xm / rho, zm / rho, 0.0, 0.0, 0.0, 0.0]
+    } else {
+        [0.0; 6]
+    };
+    let h = 0.5 * (sxx - szz);
+    let s = libm::hypot(h, sxz);
+    let m = f64::midpoint(sxx, szz);
+    let (l1, l2) = (m + s, m - s);
+    let (gh, gz) = if s > 0.0 {
+        (h / s, sxz / s)
+    } else {
+        (0.0, 0.0)
+    };
+    let dl1 = [0.0, 0.0, 0.5 + 0.5 * gh, gz, 0.5 - 0.5 * gh, 0.0];
+    let dl2 = [0.0, 0.0, 0.5 - 0.5 * gh, -gz, 0.5 + 0.5 * gh, 0.0];
+    let (s1, s2) = (libm::sqrt(l1), libm::sqrt(l2));
+    let ds1 = dl1.map(|x| x / (2.0 * s1));
+    let ds2 = dl2.map(|x| x / (2.0 * s2));
+    let blocked = eigen && s == 0.0 && (any_u || !exact_ok);
+    let mut warning = None;
+    if u[5] > 0.0 && r - 2.0 * u[5] <= 0.0 {
+        warning = Some(uncertain::warning("r"));
+    }
+    let near_iso = s > 0.0 && s <= 2.0 * libm::hypot(f64::midpoint(u[2], u[4]), u[3]);
+    if warning.is_none() && eigen && any_u && near_iso {
+        warning = Some(uncertain::warning("sxz"));
+    }
+    if warning.is_none() && any_u {
+        let (at, sd) = match pole {
+            Pole::None => (0.0, 1.0),
+            Pole::Rho => (rho, libm::hypot(u[0], u[1])),
+            Pole::Q => (q, uncertain::deviation(dq, u, &lower).unwrap_or(0.0)),
+        };
+        if pole != Pole::None && at <= 2.0 * sd {
+            warning = Some(uncertain::warning("xm"));
+        }
+    }
+    Ok(Ctx {
+        u,
+        lower,
+        any_u,
+        exact_ok,
+        blocked,
+        warning,
+        det,
+        q,
+        ds,
+        dq,
+        rho,
+        drho,
+        s1,
+        s2,
+        ds1,
+        ds2,
+    })
+}
+
+fn field<T: UncertainFloat, const N: usize>(
+    c: &Ctx,
+    value: T,
+    g: [f64; N],
+    u: [f64; N],
+    lower: &[[f64; N]; N],
+) -> Result<Propagated<T, N>, Unavailable> {
+    if c.blocked {
+        return Err(Unavailable {
+            reason: "no single slope where sxx = szz and sxz = 0",
+        });
+    }
+    if c.exact_ok && !c.any_u {
+        return Ok(exact_result(value));
+    }
+    uncertain::finish(value, g, u, lower, c.warning).map_err(|_| NO_SLOPE)
+}
+
+fn exact_result<T: UncertainFloat, const N: usize>(value: T) -> Propagated<T, N> {
+    Propagated {
+        output: Uncertain {
+            value,
+            std_dev: T::ZERO,
+            warning: None,
+        },
+        gradient: [T::ZERO; N],
+    }
+}
+
+/// The two outputs of the `pc_max_*_u` forms; each is available or has a reason.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct PcMaxUncertain<T> {
+    /// The largest probability.
+    pub pc: Field<T>,
+    /// The scale factor where it occurs.
+    pub k: Field<T>,
+}
+
+/// The two outputs of the `pc_max_*_propagate` forms, each with its gradient over `xm zm sxx sxz szz r`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct PcMaxPropagated<T> {
+    /// The largest probability.
+    pub pc: Result<Propagated<T, 6>, Unavailable>,
+    /// The scale factor where it occurs.
+    pub k: Result<Propagated<T, 6>, Unavailable>,
+}
+
+/// The two ends of [`pc_orientation_bounds_u`] or of [`pc_dilution_scales_u`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct PairUncertain<T> {
+    /// The lower end.
+    pub lo: Field<T>,
+    /// The upper end.
+    pub hi: Field<T>,
+}
+
+/// The two ends of the `_propagate` forms of a pair, with a gradient of `N` inputs each.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct PairPropagated<T, const N: usize> {
+    /// The lower end.
+    pub lo: Result<Propagated<T, N>, Unavailable>,
+    /// The upper end.
+    pub hi: Result<Propagated<T, N>, Unavailable>,
+}
+
+fn pair_u<T, const N: usize>(p: PairPropagated<T, N>) -> PairUncertain<T> {
+    PairUncertain {
+        lo: p.lo.map(|x| x.output),
+        hi: p.hi.map(|x| x.output),
+    }
+}
+
+fn max_u<T>(p: PcMaxPropagated<T>) -> PcMaxUncertain<T> {
+    PcMaxUncertain {
+        pc: p.pc.map(|x| x.output),
+        k: p.k.map(|x| x.output),
+    }
+}
+
+fn encounter<T: Float>(v: [T; 6]) -> Encounter<T> {
+    Encounter {
+        xm: v[0],
+        zm: v[1],
+        sxx: v[2],
+        sxz: v[3],
+        szz: v[4],
+    }
+}
+
+fn max_small_radius_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    dev: [T; 6],
+    corr: Option<[[T; 6]; 6]>,
+    exact_ok: bool,
+) -> Result<PcMaxPropagated<T>, UncertainError> {
+    let m = pc_max_small_radius(encounter(values), values[5])?;
+    let c = ctx(values, dev, corr, exact_ok, false, Pole::Q)?;
+    let (r, pc, k) = (values[5].to_f64(), m.pc.to_f64(), m.k.to_f64());
+    let gp: [f64; 6] = core::array::from_fn(|i| {
+        pc * (if i == 5 { 2.0 / r } else { 0.0 } + at(&c.ds, i) / (2.0 * c.det)
+            - at(&c.dq, i) / c.q)
+    });
+    let gk: [f64; 6] =
+        core::array::from_fn(|i| 0.5 * k * (at(&c.dq, i) / c.q - at(&c.ds, i) / c.det));
+    Ok(PcMaxPropagated {
+        pc: field(&c, m.pc, gp, c.u, &c.lower),
+        k: field(&c, m.k, gk, c.u, &c.lower),
+    })
+}
+
+fn major_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    dev: [T; 6],
+    corr: Option<[[T; 6]; 6]>,
+    exact_ok: bool,
+    scale: bool,
+) -> Result<PcMaxPropagated<T>, UncertainError> {
+    let e = encounter(values);
+    let m = if scale {
+        pc_max_orientation_scale(e, values[5])?
+    } else {
+        pc_max_major_axis(e, values[5])?
+    };
+    let c = ctx(values, dev, corr, exact_ok, true, Pole::Rho)?;
+    let (r, pc, k) = (values[5].to_f64(), m.pc.to_f64(), m.k.to_f64());
+    let gp: [f64; 6] = core::array::from_fn(|i| {
+        let dr = if i == 5 { 2.0 / r } else { 0.0 };
+        if scale {
+            pc * (dr - 2.0 * at(&c.drho, i) / c.rho + at(&c.ds1, i) / c.s1 - at(&c.ds2, i) / c.s2)
+        } else {
+            pc * (dr - at(&c.drho, i) / c.rho - at(&c.ds2, i) / c.s2)
+        }
+    });
+    let gk: [f64; 6] =
+        core::array::from_fn(|i| k * (at(&c.drho, i) / c.rho - at(&c.ds1, i) / c.s1));
+    Ok(PcMaxPropagated {
+        pc: field(&c, m.pc, gp, c.u, &c.lower),
+        k: field(&c, m.k, gk, c.u, &c.lower),
+    })
+}
+
+fn bounds_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    dev: [T; 6],
+    corr: Option<[[T; 6]; 6]>,
+    exact_ok: bool,
+) -> Result<PairPropagated<T, 6>, UncertainError> {
+    let [lo, hi] = pc_orientation_bounds(encounter(values), values[5])?;
+    let c = ctx(values, dev, corr, exact_ok, true, Pole::None)?;
+    let r = values[5].to_f64();
+    // value = r^2 exp(-rho^2 / (2 s^2)) / (2 s s_other)
+    let side = |value: T, s: f64, other: f64, ds_side: &[f64; 6], ds_other: &[f64; 6]| {
+        let g: [f64; 6] = core::array::from_fn(|i| {
+            let dr = if i == 5 { 2.0 / r } else { 0.0 };
+            let l = dr - at(ds_side, i) / s - at(ds_other, i) / other
+                + (c.rho * c.rho / (s * s)) * (at(ds_side, i) / s)
+                - c.rho * at(&c.drho, i) / (s * s);
+            value.to_f64() * l
+        });
+        field(&c, value, g, c.u, &c.lower)
+    };
+    // lo uses the minor deviation in the exponent, hi the major one.
+    Ok(PairPropagated {
+        lo: side(lo, c.s2, c.s1, &c.ds2, &c.ds1),
+        hi: side(hi, c.s1, c.s2, &c.ds1, &c.ds2),
+    })
+}
+
+/// Return the largest small-radius probability and its scale, from measured inputs.
+/// # Usage
+/// Arguments are `xm zm sxx sxz szz r`, in the order of [`pc_max_small_radius`] (the encounter
+/// fields one by one). A warning means the miss distance is within two standard deviations of 0
+/// (a pole) or `r` is within two standard deviations of 0.
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_max_small_radius_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_max_small_radius_u(m(1.0), m(0.0), m(1.0), m(0.0), m(1.0), m(0.1)).unwrap();
+/// assert_eq!(p.pc.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_max_small_radius`], [`crate::uncertain::Measured`].
+pub fn pc_max_small_radius_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<PcMaxUncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r];
+    max_small_radius_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true)
+        .map(max_u)
+}
+
+/// Return the gradients and correlated uncertainty of [`pc_max_small_radius`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`; the gradient holds all six partial derivatives.
+/// # Errors
+/// As [`pc_max_small_radius_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_max_small_radius_propagate;
+/// let v = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.1];
+/// let p = pc_max_small_radius_propagate(v, [0.0; 6], None).unwrap();
+/// assert_eq!(p.pc.unwrap().output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_max_small_radius`].
+pub fn pc_max_small_radius_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<PcMaxPropagated<T>, UncertainError> {
+    max_small_radius_uncertain(values, std_dev, correlation, false)
+}
+
+/// Return the bounds over orientations with their uncertainties, from measured inputs.
+/// # Usage
+/// Arguments as [`pc_max_small_radius_u`]. Both ends are unavailable where `sxx = szz` and
+/// `sxz = 0` (no single slope); a warning means `sxx szz sxz` are within two standard deviations
+/// of that point, or `r` of 0.
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_orientation_bounds_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_orientation_bounds_u(m(1.0), m(0.0), m(4.0), m(0.0), m(1.0), m(0.1)).unwrap();
+/// assert_eq!(p.lo.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_orientation_bounds`].
+pub fn pc_orientation_bounds_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<PairUncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r];
+    bounds_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true).map(pair_u)
+}
+
+/// Return the gradients and correlated uncertainty of [`pc_orientation_bounds`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`.
+/// # Errors
+/// As [`pc_orientation_bounds_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_orientation_bounds_propagate;
+/// let v = [1.0_f64, 0.0, 4.0, 0.0, 1.0, 0.1];
+/// assert!(pc_orientation_bounds_propagate(v, [0.0; 6], None).unwrap().hi.is_ok());
+/// ```
+/// # See also
+/// [`pc_orientation_bounds`].
+pub fn pc_orientation_bounds_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<PairPropagated<T, 6>, UncertainError> {
+    bounds_uncertain(values, std_dev, correlation, false)
+}
+
+/// Return the major-axis maximum and its scale with their uncertainties, from measured inputs.
+/// # Usage
+/// Arguments as [`pc_max_small_radius_u`]. Outputs are unavailable where `sxx = szz` and
+/// `sxz = 0`; a warning means the miss distance, `r` or that point is within two standard
+/// deviations.
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_max_major_axis_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_max_major_axis_u(m(1.0), m(0.0), m(4.0), m(0.0), m(1.0), m(0.1)).unwrap();
+/// assert_eq!(p.k.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_max_major_axis`].
+pub fn pc_max_major_axis_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<PcMaxUncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r];
+    major_uncertain(
+        a.map(Measured::value),
+        a.map(Measured::std_dev),
+        None,
+        true,
+        false,
+    )
+    .map(max_u)
+}
+
+/// Return the gradients and correlated uncertainty of [`pc_max_major_axis`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`.
+/// # Errors
+/// As [`pc_max_major_axis_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_max_major_axis_propagate;
+/// let v = [1.0_f64, 0.0, 4.0, 0.0, 1.0, 0.1];
+/// assert!(pc_max_major_axis_propagate(v, [0.0; 6], None).unwrap().pc.is_ok());
+/// ```
+/// # See also
+/// [`pc_max_major_axis`].
+pub fn pc_max_major_axis_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<PcMaxPropagated<T>, UncertainError> {
+    major_uncertain(values, std_dev, correlation, false, false)
+}
+
+/// Return the orientation-and-scale maximum and its scale with their uncertainties.
+/// # Usage
+/// Arguments and warnings as [`pc_max_major_axis_u`].
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_max_orientation_scale_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_max_orientation_scale_u(m(1.0), m(0.0), m(4.0), m(0.0), m(1.0), m(0.1)).unwrap();
+/// assert_eq!(p.pc.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_max_orientation_scale`].
+pub fn pc_max_orientation_scale_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<PcMaxUncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r];
+    major_uncertain(
+        a.map(Measured::value),
+        a.map(Measured::std_dev),
+        None,
+        true,
+        true,
+    )
+    .map(max_u)
+}
+
+/// Return the gradients and correlated uncertainty of [`pc_max_orientation_scale`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`.
+/// # Errors
+/// As [`pc_max_orientation_scale_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_max_orientation_scale_propagate;
+/// let v = [1.0_f64, 0.0, 4.0, 0.0, 1.0, 0.1];
+/// assert!(pc_max_orientation_scale_propagate(v, [0.0; 6], None).unwrap().k.is_ok());
+/// ```
+/// # See also
+/// [`pc_max_orientation_scale`].
+pub fn pc_max_orientation_scale_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<PcMaxPropagated<T>, UncertainError> {
+    major_uncertain(values, std_dev, correlation, false, true)
+}
+
+fn scaled_uncertain<T: UncertainFloat>(
+    values: [T; 7],
+    deviations: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let names = ["xm", "zm", "sxx", "sxz", "szz", "r", "k"];
+    let u = uncertain::inputs(deviations, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let [xm, zm, sxx, sxz, szz, r, k] = values;
+    let nominal = pc_small_radius_scaled(encounter([xm, zm, sxx, sxz, szz, r]), r, k)?;
+    let [xm, zm, sxx, sxz, szz, r, k] = values.map(Float::to_f64);
+    let det = sxx * szz - sxz * sxz;
+    let q = xm * xm * szz - 2.0 * xm * zm * sxz + zm * zm * sxx;
+    let ds = [0.0, 0.0, szz, -2.0 * sxz, sxx, 0.0, 0.0];
+    let dq = [
+        2.0 * (xm * szz - zm * sxz),
+        2.0 * (zm * sxx - xm * sxz),
+        zm * zm,
+        -2.0 * xm * zm,
+        xm * xm,
+        0.0,
+        0.0,
+    ];
+    let k2 = k * k;
+    let x = 0.5 * q / (det * k2);
+    let y = r * r / (2.0 * k2 * libm::sqrt(det));
+    let w = libm::exp(-x);
+    let gradient: [f64; 7] = core::array::from_fn(|i| match i {
+        5 => w * y * 2.0 / r,
+        6 => w * y * (-2.0 + 2.0 * x) / k,
+        _ => {
+            let gx = 0.5 * (at(&dq, i) - q / det * at(&ds, i)) / (det * k2);
+            let gy = -y * at(&ds, i) / (2.0 * det);
+            w * (gy - y * gx)
+        }
+    });
+    let mut warning = None;
+    for (i, name) in names.iter().enumerate().skip(5) {
+        if warning.is_none()
+            && at(&u, i) > 0.0
+            && values.get(i).map_or(0.0, |v| v.to_f64()) - 2.0 * at(&u, i) <= 0.0
+        {
+            warning = Some(uncertain::warning(name));
+        }
+    }
+    uncertain::finish(nominal, gradient, u, &lower, warning)
+}
+
+/// Return the scaled small-radius probability and its uncertainty, from measured inputs.
+/// # Usage
+/// Arguments are `xm zm sxx sxz szz r k`, in the order of [`pc_small_radius_scaled`] (the
+/// encounter fields one by one). A warning means `r` or `k` is within two standard deviations of 0.
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_small_radius_scaled_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_small_radius_scaled_u(m(1.0), m(0.0), m(1.0), m(0.0), m(1.0), m(0.1), m(2.0)).unwrap();
+/// assert_eq!(p.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_small_radius_scaled`].
+pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+    k: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r, k];
+    scaled_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None).map(|p| p.output)
+}
+
+/// Return the full gradient and correlated uncertainty of [`pc_small_radius_scaled`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r k`.
+/// # Errors
+/// As [`pc_small_radius_scaled_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_small_radius_scaled_propagate;
+/// let v = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.1, 2.0];
+/// assert_eq!(pc_small_radius_scaled_propagate(v, [0.0; 7], None).unwrap().output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_small_radius_scaled`].
+pub fn pc_small_radius_scaled_propagate<T: UncertainFloat>(
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    scaled_uncertain(values, std_dev, correlation)
+}
+
+fn dilution_uncertain<T: UncertainFloat>(
+    values: [T; 7],
+    deviations: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+    exact_ok: bool,
+) -> Result<PairPropagated<T, 7>, UncertainError> {
+    let names = ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"];
+    let [xm, zm, sxx, sxz, szz, r, th] = values;
+    let enc = encounter([xm, zm, sxx, sxz, szz, r]);
+    let [lo, hi] = pc_dilution_scales(enc, r, th)?;
+    let u = uncertain::inputs(deviations, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let m = pc_max_small_radius(enc, r)?;
+    let any_u = u.iter().any(|&x| x > 0.0);
+    let [xm, zm, sxx, sxz, szz, r, th] = values.map(Float::to_f64);
+    let det = sxx * szz - sxz * sxz;
+    let q = xm * xm * szz - 2.0 * xm * zm * sxz + zm * zm * sxx;
+    let ds = [0.0, 0.0, szz, -2.0 * sxz, sxx, 0.0, 0.0];
+    let dq = [
+        2.0 * (xm * szz - zm * sxz),
+        2.0 * (zm * sxx - xm * sxz),
+        zm * zm,
+        -2.0 * xm * zm,
+        xm * xm,
+        0.0,
+        0.0,
+    ];
+    let b = 0.5 * q / det;
+    // F = ln A - B / k^2 - 2 ln k - ln T = 0 with A = r^2 / (2 sqrt(det)); dk = -F_p / F_k.
+    let grad = |kk: f64| -> [f64; 7] {
+        let fk = 2.0 * b / (kk * kk * kk) - 2.0 / kk;
+        core::array::from_fn(|i| {
+            let mut fp = -at(&ds, i) / (2.0 * det)
+                - 0.5 * (at(&dq, i) - q / det * at(&ds, i)) / (det * kk * kk);
+            if i == 5 {
+                fp += 2.0 / r;
+            }
+            if i == 6 {
+                fp -= 1.0 / th;
+            }
+            -fp / fk
+        })
+    };
+    // gradient of ln(pmax / T), for the warning near the maximum
+    let gl: [f64; 7] = core::array::from_fn(|i| {
+        (if i == 5 { 2.0 / r } else { 0.0 }) + at(&ds, i) / (2.0 * det)
+            - at(&dq, i) / q
+            - if i == 6 { 1.0 / th } else { 0.0 }
+    });
+    let mut warning = None;
+    for i in [5, 6] {
+        if warning.is_none()
+            && at(&u, i) > 0.0
+            && values.get(i).map_or(0.0, |v| v.to_f64()) - 2.0 * at(&u, i) <= 0.0
+        {
+            warning = Some(uncertain::warning(names.get(i).copied().unwrap_or("")));
+        }
+    }
+    if any_u && warning.is_none() {
+        let gap = libm::log(m.pc.to_f64() / th);
+        if gap <= 2.0 * uncertain::deviation(gl, u, &lower).unwrap_or(0.0) {
+            warning = Some(uncertain::warning("threshold"));
+        }
+    }
+    let f = |value: T| {
+        if exact_ok && !any_u {
+            return Ok(exact_result(value));
+        }
+        let g = grad(value.to_f64());
+        uncertain::finish(value, g, u, &lower, warning).map_err(|_| NO_SLOPE)
+    };
+    Ok(PairPropagated {
+        lo: f(lo),
+        hi: f(hi),
+    })
+}
+
+/// Return the two dilution scales with their uncertainties, from measured inputs.
+/// # Usage
+/// Arguments are `xm zm sxx sxz szz r threshold`, in the order of [`pc_dilution_scales`] (the
+/// encounter fields one by one). The derivative is implicit, from the equation that the scale
+/// solves. At a threshold equal to the maximum both ends are unavailable (infinite slope); within
+/// two standard deviations of it, or with `r` or `threshold` within two standard deviations of 0,
+/// the result carries a warning.
+/// # Errors
+/// The plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{alfano::pc_dilution_scales_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_dilution_scales_u(m(1.0), m(0.0), m(1.0), m(0.0), m(1.0), m(0.1), m(0.001)).unwrap();
+/// assert_eq!(p.lo.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_dilution_scales`].
+pub fn pc_dilution_scales_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+    threshold: Measured<T>,
+) -> Result<PairUncertain<T>, UncertainError> {
+    let a = [xm, zm, sxx, sxz, szz, r, threshold];
+    dilution_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true).map(pair_u)
+}
+
+/// Return the gradients and correlated uncertainty of [`pc_dilution_scales`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r threshold`.
+/// # Errors
+/// As [`pc_dilution_scales_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::alfano::pc_dilution_scales_propagate;
+/// let v = [1.0_f64, 0.0, 1.0, 0.0, 1.0, 0.1, 0.001];
+/// assert!(pc_dilution_scales_propagate(v, [0.0; 7], None).unwrap().hi.is_ok());
+/// ```
+/// # See also
+/// [`pc_dilution_scales`].
+pub fn pc_dilution_scales_propagate<T: UncertainFloat>(
+    values: [T; 7],
+    std_dev: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<PairPropagated<T, 7>, UncertainError> {
+    dilution_uncertain(values, std_dev, correlation, false)
 }
 
 #[cfg(test)]

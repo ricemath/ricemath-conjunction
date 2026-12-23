@@ -1061,6 +1061,21 @@ First release of the Rust crate on crates.io.
 - The crate supports `no_std`, needs no allocation and has no unsafe code. `libm` is the only dependency.
 - The results agree with independent reference values. The [validation report](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/validation-report.json) lists the largest errors.
 
+## Numbers with uncertainty
+
+Use `Measured` inputs with the normal-distribution and screening functions to obtain a nominal
+value, a standard deviation, and any boundary warning. Plain calls stay the same:
+
+```rust
+use ricemath_conjunction::{normal, Measured};
+let plain = normal::normal_upper_tail(2.0_f64).unwrap();
+let measured = normal::normal_upper_tail_u(Measured::new(2.0, 0.01).unwrap()).unwrap();
+assert_eq!(plain.to_bits(), measured.value.to_bits());
+```
+
+The `_propagate` forms also accept correlations and return full analytic gradients. See the
+[uncertainty section](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/functions.md#numbers-with-uncertainty) for limits and seams.
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).

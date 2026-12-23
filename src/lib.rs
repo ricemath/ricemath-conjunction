@@ -56,6 +56,11 @@ pub mod monte_carlo;
 pub mod normal;
 pub mod screen;
 pub mod square;
+pub mod uncertain;
+
+pub use uncertain::{
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 
 pub use error::Error;
 pub use float::Float;

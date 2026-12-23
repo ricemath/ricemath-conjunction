@@ -1,0 +1,38 @@
+# Analytic uncertainty propagation of the two-dimensional Gaussian functions.
+name: uncertain_alfano
+module: alfano
+status: implemented
+row: CONJ-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [pc_max_small_radius_u, pc_orientation_bounds_u, pc_max_major_axis_u, pc_max_orientation_scale_u, pc_small_radius_scaled_u, pc_dilution_scales_u, pc_max_small_radius_propagate, pc_orientation_bounds_propagate, pc_max_major_axis_propagate, pc_max_orientation_scale_propagate, pc_small_radius_scaled_propagate, pc_dilution_scales_propagate]
+signatures: |
+  pub fn pc_max_small_radius_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_orientation_bounds_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_max_major_axis_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_max_orientation_scale_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_small_radius_scaled_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_dilution_scales_u<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_max_small_radius_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_orientation_bounds_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_max_major_axis_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_max_orientation_scale_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_small_radius_scaled_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+  pub fn pc_dilution_scales_propagate<T: UncertainFloat>(inputs of the plain call as Measured<T>, or arrays of value and std_dev) -> result
+fixture: ../data/uncertain_reference.tsv pc_small_radius_scaled_u
+summary: "measured-input and correlated forms of the alfano functions with the full analytic gradient"
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; dilution scales use the implicit derivative of ln P(k) = ln threshold"
+range_note: "plain domains are preserved; at sxx = szz with sxz = 0 the eigenvalue slopes depend on the direction and the orientation outputs are unavailable; threshold equal to the maximum has an infinite slope and is unavailable"
+citations:
+  - source: "Defining relations in spec/gauss2.yaml; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits differentiates pc_small_radius and the larger eigenvalue; relative f64 tolerance 1e-9"
+    test: tests/uncertain_reference.rs
+  - route: X
+    what: "central difference of the plain call at test points"
+    test: tests/uncertain_reference.rs
+  - route: P
+    what: "nominal bits, exact inputs, the jump of the angle, correlation checks"
+    test: tests/uncertain_reference.rs
+types: [f32, f64]
