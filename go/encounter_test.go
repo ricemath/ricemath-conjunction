@@ -21,6 +21,12 @@ var pendingGo = map[string]bool{
 	"pc_foster_u": true, "pc_foster_propagate": true,
 	"pc_small_radius_u": true, "pc_small_radius_propagate": true,
 	"principal_2d_u": true, "principal_2d_propagate": true,
+	"pc_max_small_radius_u": true, "pc_max_small_radius_propagate": true,
+	"pc_orientation_bounds_u": true, "pc_orientation_bounds_propagate": true,
+	"pc_max_major_axis_u": true, "pc_max_major_axis_propagate": true,
+	"pc_max_orientation_scale_u": true, "pc_max_orientation_scale_propagate": true,
+	"pc_small_radius_scaled_u": true, "pc_small_radius_scaled_propagate": true,
+	"pc_dilution_scales_u": true, "pc_dilution_scales_propagate": true,
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
