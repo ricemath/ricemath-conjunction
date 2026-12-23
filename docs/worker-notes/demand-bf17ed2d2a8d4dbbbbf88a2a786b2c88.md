@@ -1,6 +1,0 @@
-- Plan: make gate run Ada tests (GPR_PROJECT_PATH fix, fail on missing gprbuild/AUnit, exit status kept), update CI setup/prereq files, fix docs/ada.md vs test_docs.adb.
-- Checking current state of tools/gate.sh, ada/, .github/workflows first.
-- Gate.sh Ada steps already present (require_tool, GPR path, exit status). Node prereq tests pass (127). Direct gprbuild run was denied by permission; not retrying.
-- Remaining: docs/ada.md example drift and Pc_Monte_Carlo section; provider mapping in gate-prerequisites.mjs (owner asks array form).
-- Done on branch: gate Ada steps (gate.sh:494-538), test_main exit status, docs/ada.md Pc_Monte_Carlo, CHANGELOG. Kept string providers in gate-prerequisites.mjs (array form would need checkSetup change and gnatmake is not in setup text). Node prereq tests pass 127/127. Full gate not run here.
-- Last line: committing notes only; no source change needed.
