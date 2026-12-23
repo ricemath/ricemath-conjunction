@@ -83,7 +83,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
             f"[{', '.join(map(str, counts))}], varargin{{:}});\nend\n"
         )
     names.append("pc_monte_carlo")
-    rows.append('    {"pc_monte_carlo", 0, NULL, NULL, {"hits", "samples", "pc", "lo", "hi"}, {1, 1, 1, 1, 1}, 5, 1},')
+    rows.append('    {"pc_monte_carlo", 0, NULL, NULL, {"hits", "samples", "pc", "lo", "hi"}, '
+                '{1, 1, 1, 1, 1}, 5, 1},')
     files["+ricemath/+conjunction/pc_monte_carlo.m"] = (
         "function varargout = pc_monte_carlo(varargin)\n"
         "% PC_MONTE_CARLO Collision probability from caller-supplied draws.\n"
