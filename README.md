@@ -1061,18 +1061,6 @@ First release of the Rust crate on crates.io.
 - The crate supports `no_std`, needs no allocation and has no unsafe code. `libm` is the only dependency.
 - The results agree with independent reference values. The [validation report](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/validation-report.json) lists the largest errors.
 
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Numbers with uncertainty
 
 Use `Measured` inputs with the normal-distribution and screening functions to obtain a nominal
@@ -1087,3 +1075,14 @@ assert_eq!(plain.to_bits(), measured.value.to_bits());
 
 The `_propagate` forms also accept correlations and return full analytic gradients. See the
 [uncertainty section](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/functions.md#numbers-with-uncertainty) for limits and seams.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
