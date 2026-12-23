@@ -419,17 +419,18 @@ Each function in this group takes the same `e` and `r`:
 
 ### batch_kernel
 
-**In plain words:** The name of the batch kernel.
+**In plain words:** The name of the batch kernel: `scalar`, `avx2` or `neon`.
 
-**More detail:** The kernel is the code path that the batch functions use. Without the feature `simd` it is `scalar`. With the feature `simd` it can be `avx2` or `neon`, when the CPU has them. All kernels give the same bits as the scalar functions.
+**More detail:** It returns `scalar` when SIMD is unavailable, disabled, or forced off. With `simd` enabled, x86-64 builds that also enable `std` return `avx2` when the processor supports it; AArch64 builds return `neon` when the processor supports it. Otherwise it returns `scalar`. All kernels give the same bits as the scalar function.
 
 **How it fits:** Call it to log which code ran after [apsis_gap_batch](#apsis_gap_batch) or [encounter_duration_batch](#encounter_duration_batch).
 
-**Result:** The text `scalar`.
+**Result:** `scalar` when no enabled SIMD kernel is available, or when scalar is forced; `avx2` on supported x86-64 with `simd` and `std`; `neon` on supported AArch64 with `simd`.
 
 **It fails when:** it never fails.
 
-**Method:** It returns a fixed text.
+**Method:** It checks the enabled runtime kernel: AVX2 first, then NEON, and returns `scalar` if neither is available or scalar is forced.
+
 ## Sampling the relative state
 
 ### pc_monte_carlo

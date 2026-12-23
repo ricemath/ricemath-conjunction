@@ -947,7 +947,7 @@ time inside the sphere = 0.1400 s
 
 ### `batch_kernel`
 
-**In plain words:** The name of the batch kernel.
+**In plain words:** The name of the batch kernel: `scalar`, `avx2` or `neon`.
 
 **Call:** `batch_kernel() -> &'static str`
 
@@ -959,7 +959,7 @@ time inside the sphere = 0.1400 s
 
 **Example:** See the Rust docs of `batch_kernel`.
 
-**Method:** It returns a fixed text.
+**Method:** It checks the enabled runtime kernel: AVX2 first, then NEON, and returns `scalar` if neither is available or scalar is forced.
 
 ## Errors
 
@@ -1003,8 +1003,8 @@ cargo build --features simd
 ```
 
 The feature is off by default. Without it, the crate has no `unsafe` code. With it, the batch functions use
-AVX2 on x86-64 (with `std`) or NEON on ARM64. They check the processor at run time. `batch_kernel()` tells
-which kernel runs.
+AVX2 on x86-64 (with `std`) or NEON on ARM64 when supported by the processor. They check the processor at run time.
+`batch_kernel()` returns `avx2` or `neon` when that kernel is available and selected, and `scalar` otherwise.
 
 Results do not change. Each lane has the same bits as the scalar function. The gain depends on the function
 and on the number of elements. See `docs/benchmarks.md` for measured times and the command to repeat them.
