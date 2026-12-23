@@ -190,7 +190,7 @@ static const entry TABLE[] = {
     ROW(pc_foster, 6, 1, "", "", ""),
     ROW(pc_chan, 6, 1, "", "", ""),
     ROW(pc_small_radius, 6, 1, "", "", ""),
-    {"pc_equal_area_square", pc_equal_area_square_ad, pc_equal_area_square_f32_ad, 6, 1, {"", "", ""}, NULL, NULL},
+    ROW(pc_equal_area_square, 6, 1, "", "", ""),
     ROW(pc_max_small_radius, 6, 2, "pc", "k", ""),
     ROW(pc_max_major_axis, 6, 2, "pc", "k", ""),
     ROW(pc_max_orientation_scale, 6, 2, "pc", "k", ""),

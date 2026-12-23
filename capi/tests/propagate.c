@@ -23,6 +23,7 @@ typedef struct {
 static const entry TABLE[] = {
     {"pc_foster", rm_conjunction_pc_foster_propagate, 6, 1, {"", "", ""}},
     {"pc_chan", rm_conjunction_pc_chan_propagate, 6, 1, {"", "", ""}},
+    {"pc_equal_area_square", rm_conjunction_pc_equal_area_square_propagate, 6, 1, {"", "", ""}},
     {"pc_small_radius", rm_conjunction_pc_small_radius_propagate, 6, 1, {"", "", ""}},
     {"principal_2d", rm_conjunction_principal_2d_propagate, 3, 3, {"var_major", "var_minor", "angle"}},
     {"normal_interval", rm_conjunction_normal_interval_propagate, 2, 1, {"", "", ""}},
