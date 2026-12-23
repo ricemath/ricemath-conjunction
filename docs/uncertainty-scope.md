@@ -88,8 +88,8 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `encounter_duration_u` | not in scope | already accepts measured inputs |
 | `encounter_duration_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_equal_area_square` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
-| `pc_equal_area_square_u` | not in scope | already accepts measured inputs |
-| `pc_equal_area_square_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `pc_equal_area_square_u` | in scope | one Measured argument per real input; the analytic chain rule through the two normal masses |
+| `pc_equal_area_square_propagate` | in scope | arrays of value and std_dev with an optional correlation matrix; full gradient |
 
 ## Seams of the functions in scope
 

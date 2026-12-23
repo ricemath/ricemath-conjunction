@@ -38,7 +38,7 @@ fn encounter(xm: f64, zm: f64, sxx: f64, sxz: f64, szz: f64) -> Encounter<f64> {
     }
 }
 
-/// Given miss components with std_dev 0.001 and a fixed seed, the Monte Carlo std_dev of the
+/// Given miss components with `std_dev` 0.001 and a fixed seed, the Monte Carlo `std_dev` of the
 /// plain function agrees with the linear uncertain form within 5 percent.
 #[test]
 fn monte_carlo_std_dev_agrees_with_the_uncertain_form() {
@@ -98,7 +98,7 @@ fn equal_axes_with_uncertain_covariance_are_unavailable() {
 }
 
 /// All inputs exact at equal axes: the derivative of exact inputs is not used, so the value
-/// and std_dev 0 come out; the full gradient form promises the slope and is unavailable.
+/// and `std_dev` 0 come out; the full gradient form promises the slope and is unavailable.
 #[test]
 fn exact_equal_axes_give_zero_in_u_and_unavailable_in_propagate() {
     let u = pc_equal_area_square_u(
