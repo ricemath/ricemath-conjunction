@@ -128,6 +128,7 @@ A row result spills to the right and a column result spills down. Keep those cel
 | [normal_quantile](#normal_quantile) | `=CONJUNCTION.NORMAL_QUANTILE(p)` | Gives the number of standard deviations below which a normal value falls with probability `p`. |
 | [normal_upper_quantile](#normal_upper_quantile) | `=CONJUNCTION.NORMAL_UPPER_QUANTILE(q)` | Gives the number of standard deviations above which a normal value falls with probability `q`. |
 | [normal_upper_tail](#normal_upper_tail) | `=CONJUNCTION.NORMAL_UPPER_TAIL(x)` | Gives the probability that a normal value is more than `x` standard deviations above the mean. |
+| [pc_monte_carlo](#pc_monte_carlo) | `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)` | Estimates the chance of a hit by counting hits among draws that you supply. |
 | [pc_chan](#pc_chan) | `=CONJUNCTION.PC_CHAN(e, r)` | Gives the chance of a hit with a series. |
 | [pc_dilution_scales](#pc_dilution_scales) | `=CONJUNCTION.PC_DILUTION_SCALES(e, r, threshold)` | Gives the two scale factors of the uncertainty at which the collision probability equals a chosen threshold. |
 | [pc_equal_area_square](#pc_equal_area_square) | `=CONJUNCTION.PC_EQUAL_AREA_SQUARE(e, r)` | Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. |
@@ -533,6 +534,41 @@ The result line shows the values with 12 significant digits, separated by commas
 The result line shows the values with 12 significant digits, separated by commas.
 
 **Method:** It subtracts the positions and rotates the difference into the RTN axes of object 1.
+
+### pc_monte_carlo
+
+**In plain words:** Estimates the chance of a hit by counting the sample points that fall inside the hard-body sphere. You supply the random draws, so the result repeats exactly.
+
+**Call:** `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `relative` | 6 numbers in a row or a column | `L`, `L/t` | Mean relative state `[rx; ry; rz; vx; vy; vz]`. | Finite. |
+| `covariance` | 36 numbers, 6 by 6, read row by row | `L^2`, `L^2/t`, `L^2/t^2` | Relative covariance in the order rx ry rz vx vy vz. | Finite, symmetric, positive semi-definite. |
+| `r` | number | `L` | Combined hard-body radius. | Finite and greater than 0. |
+| `alpha` | number | none | Total error level of the two-sided confidence interval. | Between 0 and 1. |
+| `normals` | range of numbers, read row by row | none | Standard normal draws, six per sample. | Finite, not empty, a multiple of six. |
+
+**Result:** `hits`, `samples`, `pc`, `lo`, `hi`: counts, the hit fraction and the confidence bounds, all without unit. The cells spill to the right.
+
+**Errors:**
+
+- `#NUM!` with the hover text `name: reason` when an input breaks its limit. Correct the input named in the text.
+- `#NUM!` when the covariance cannot be factored. Give a positive semi-definite covariance.
+- `#VALUE!` when the calculation does not converge. Try other values.
+
+**Example:**
+
+```text
+=CONJUNCTION.PC_MONTE_CARLO({0,0,0,0,1,0}, covariance, 1, 0.05, draws)
+1, 3, 0.333333333333, 0, 1
+```
+
+Here `covariance` has ones on the first three diagonal cells, and `draws` holds the three samples 0 0 0 0 0 0, 2 0 0 0 0 0 and 1 0 0 0 0 0.
+
+**Method:** It scales the draws with the Cholesky factor of the covariance, adds the mean state, finds the closest approach of each sample on a straight line and counts a hit when the miss distance is below `r`.
 
 ### normal_centred
 

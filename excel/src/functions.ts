@@ -1,6 +1,9 @@
 import type { Cov3, Encounter, State, Vec3 } from "../../wasm/js/conjunction.js";
 import { call, engine } from "./engine.ts";
 
+/** A range of numbers: rows of cells. */
+export type Matrix = readonly (readonly number[])[];
+
 /**
  * Return the covariance eigenvalues and major-axis angle.
  * @customfunction PRINCIPAL_2D
@@ -297,4 +300,16 @@ export function miss_vector_rtn(s1: State, s2: State): number[][] {
  */
 export function encounter_plane(s1: State, s2: State, c1: Cov3, c2: Cov3): number[][] {
   return call(() => row(engine().f64.encounterPlane(s1, s2, c1, c2)));
+}
+/** Estimate the collision probability by counting hits among caller-supplied standard normal draws.
+ * @customfunction PC_MONTE_CARLO
+ * @param relative State: r in L, v in L/t; finite mean relative state.
+ * @param covariance Matrix: 36 numbers, 6 by 6 row-major, order rx ry rz vx vy vz, in L^2, L^2/t, L^2/t^2; finite, symmetric, positive semi-definite.
+ * @param r Hard-body radius in L; finite and positive.
+ * @param alpha Total error level of the confidence interval, dimensionless, between 0 and 1.
+ * @param normals Matrix: dimensionless standard normal draws, six per sample, read row by row; finite, not empty.
+ * @returns One row: hits (count), samples (count), pc (dimensionless), lo and hi (dimensionless confidence bounds in 0 to 1).
+ */
+export function pc_monte_carlo(relative: State, covariance: Matrix, r: number, alpha: number, normals: Matrix): number[][] {
+  return call(() => row(engine().f64.pcMonteCarlo(relative, covariance.flat(), r, alpha, normals.flat())));
 }

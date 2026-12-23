@@ -3,7 +3,7 @@
     {
       "id": "PRINCIPAL_2D",
       "name": "PRINCIPAL_2D",
-      "description": "Return the covariance eigenvalues and major-axis angle.",
+      "description": "A range of numbers: rows of cells. */ export type Matrix = readonly (readonly number[])[];  /** Return the covariance eigenvalues and major-axis angle.",
       "parameters": [
         {
           "name": "sxx",
@@ -723,6 +723,47 @@
         {
           "name": "c2",
           "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; finite, nonnegative variances and principal minors.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MONTE_CARLO",
+      "name": "PC_MONTE_CARLO",
+      "description": "Estimate the collision probability by counting hits among caller-supplied standard normal draws.",
+      "parameters": [
+        {
+          "name": "relative",
+          "description": "State: r in L, v in L/t; finite mean relative state.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "covariance",
+          "description": "Matrix: 36 numbers, 6 by 6 row-major, order rx ry rz vx vy vz, in L^2, L^2/t, L^2/t^2; finite, symmetric, positive semi-definite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Total error level of the confidence interval, dimensionless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "normals",
+          "description": "Matrix: dimensionless standard normal draws, six per sample, read row by row; finite, not empty.",
           "type": "number",
           "dimensionality": "matrix"
         }

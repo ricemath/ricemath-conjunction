@@ -38,6 +38,7 @@ export const registrations = {
   RELATIVE_STATE_RTN: functions.relative_state_rtn,
   MISS_VECTOR_RTN: functions.miss_vector_rtn,
   ENCOUNTER_PLANE: functions.encounter_plane,
+  PC_MONTE_CARLO: functions.pc_monte_carlo,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_conjunction_wasm.wasm", import.meta.url));

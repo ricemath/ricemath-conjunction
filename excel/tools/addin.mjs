@@ -30,7 +30,7 @@ function metadata() {
           const paramDoc = lines.find((s) => s.startsWith(`@param ${param} `));
           const text = paramDoc?.slice(param.length + 8).trim();
           if (!text) fail(`${id}: @param ${param} needs text`);
-          if (!["number", "Encounter", "State", "Cov3", "Vec3"].includes(type))
+          if (!["number", "Encounter", "State", "Cov3", "Vec3", "Matrix"].includes(type))
             fail(`${id}: unknown type ${type}`);
           return {
             name: param,
