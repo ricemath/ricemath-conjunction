@@ -19,3 +19,5 @@ Full gate continues after Go tests with both cache paths redirected; no addition
 WebAssembly README examples pass with writable npm cache; Python package suite passes 185 tests with 2 existing skips. Gate continues with wheel build/install and remaining language checks.
 Installed-wheel tests, Perl's 9198 tests, Fortran replay, and COBOL replay pass; gate is running the R and later binding stages.
 R, standalone Perl packaging, MATLAB generation/lint, and all Octave tests passed; gate reached Excel add-in checks.
+All 19 Excel tests pass; Windows XLL static-library and cross-build checks passed, with XLL lint and runtime checks still running.
+Completed: XDG_CACHE_HOME=/tmp/conjunction-gate-cache npm_config_cache=/tmp/conjunction-npm-cache nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN. Focused tests pass, generated uncertainty page remains byte-identical, and only test/generator lint fixes were needed.
