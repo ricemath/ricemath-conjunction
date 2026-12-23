@@ -248,7 +248,7 @@ Test("functions outside the fixtures give consistent results", () =>
     Check(m.Pc > 0 && Conjunction.PcSmallRadius(e, 0.01) <= m.Pc * (1 + 1e-9), "pc max");
     float f = Conjunction.PcFoster(new EncounterF32(0.1f, 0.1f, 0.04f, 0f, 0.04f), 0.01f);
     Check(f > 0f, "f32 foster");
-    MonteCarlo mc = Conjunction.PcMonteCarlo(new State(new Vec3(0, 0, 0), new Vec3(0, 0, 0)), Enumerable.Range(0, 36).Select(i => i % 7 == 0 ? 1.0 : 0.0).ToArray(), 1.0, new double[] { 0, 0, 0, 5, 5, 5, 0.1, 0.1, 0.1 }, 0.05);
+    MonteCarlo mc = Conjunction.PcMonteCarlo(new State(new Vec3(0, 0, 0), new Vec3(0, 0, 0)), Enumerable.Range(0, 36).Select(i => i % 7 == 0 ? 1.0 : 0.0).ToArray(), 1.0, new double[] { 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5 }, 0.05);
     Check(mc.Samples > 0, "monte carlo samples");
 });
 
