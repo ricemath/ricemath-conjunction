@@ -816,6 +816,86 @@ Result : constant No.Real_Result :=
 --  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
 ```
 
+### `Fabs`
+
+**In plain words:** Absolute value of a real number.
+
+**Call:** `Fo.Fabs (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Copysign`
+
+**In plain words:** The magnitude of X with the sign of Sign.
+
+**Call:** `Fo.Copysign (X, Sign : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Round`
+
+**In plain words:** Rounds to the nearest whole number, halves away from zero, as libm `round`.
+
+**Call:** `Fo.Round (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** The result has the unit of X. IEEE 754 gives one result for each input.
+
+### `Sqrt`
+
+**In plain words:** Correctly rounded square root.
+
+**Call:** `Fo.Sqrt (X : Real) return Real`, in the generic `Float_Ops`.
+
+**Units, limits and errors in Ada:** A negative X gives NaN.
+
+### `Is_Finite`
+
+**In plain words:** True when X is neither infinite nor NaN.
+
+**Call:** `Sup.Is_Finite (X : Real) return Boolean`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** No error is raised.
+
+### `Hypot`
+
+**In plain words:** Length of the hypotenuse of X and Y, that is the square root of X squared plus Y squared.
+
+**Call:** `Sup.Hypot (X, Y : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result has the unit of X and Y. Nonfinite inputs propagate.
+
+### `Mahalanobis`
+
+**In plain words:** The Mahalanobis distance of a checked encounter. The function does not check for finite values.
+
+**Call:** `Sup.Mahalanobis (E : Ty.Encounter) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** Use `Check_Encounter` first. The result is dimensionless.
+
+### `Ln_Gamma`
+
+**In plain words:** Natural log of the absolute value of the gamma function, for X greater than 0.
+
+**Call:** `Sup.Ln_Gamma (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** X must be greater than 0. The result is dimensionless.
+
+### `Exp_M1`
+
+**In plain words:** exp (X) - 1, without loss of digits near 0.
+
+**Call:** `Sup.Exp_M1 (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result is dimensionless.
+
+### `Ln_1P`
+
+**In plain words:** ln (1 + X), without loss of digits near 0.
+
+**Call:** `Sup.Ln_1P (X : Real) return Real`, in the generic `Support`.
+
+**Units, limits and errors in Ada:** The result is dimensionless.
+
 ## Accuracy
 
 The Ada functions take the same steps as the Rust code. The Ada tests compare each result with the same reference values as the Rust tests, with the same limits. Ada results can differ from Rust results in the last bits.
