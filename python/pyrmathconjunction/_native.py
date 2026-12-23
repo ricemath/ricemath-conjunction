@@ -19,6 +19,7 @@ STRUCTS = {
     "principal2": tuple((n, None) for n in ("var_major", "var_minor", "angle")),
     "pc_max": (("pc", None), ("k", None)),
     "pair": (("lo", None), ("hi", None)),
+    "monte_carlo": tuple((n, None) for n in ("hits", "samples", "pc", "lo", "hi")),
     "vec3": tuple((n, None) for n in ("x", "y", "z")),
 }
 
@@ -58,6 +59,7 @@ PROTOTYPES = tuple(
             "encounter_plane_rtn: state state cov3 cov3 -> encounter",
             "relative_state_rtn: state state -> state",
             "miss_vector_rtn: state state -> vec3",
+            "pc_monte_carlo: state matrix6 value normals value -> monte_carlo",
         )
     )
 )
@@ -86,7 +88,10 @@ class Detail(ctypes.Structure):
 
 
 def _struct(kind: str, scalar: type) -> type:
-    fields = tuple((n, scalar if k is None else scalar * k) for n, k in STRUCTS[kind])
+    fields = tuple(
+        (n, ctypes.c_uint64 if kind == "monte_carlo" and n in {"hits", "samples"}
+         else scalar if k is None else scalar * k) for n, k in STRUCTS[kind]
+    )
     return type(f"C_{kind}", (ctypes.Structure,), {"_fields_": fields})
 
 
@@ -135,9 +140,12 @@ def load() -> ctypes.CDLL:
         for f32 in (False, True):
             function = getattr(lib, f"rm_conjunction_{name}{'_f32' if f32 else ''}")
             args = [
-                CTYPES[kind, f32] if kind == "value" else ctypes.POINTER(CTYPES[kind, f32])
+                ctypes.POINTER(CTYPES["value", f32]) if kind in {"matrix6", "normals"}
+                else CTYPES[kind, f32] if kind == "value" else ctypes.POINTER(CTYPES[kind, f32])
                 for kind in inputs
             ]
+            if name == "pc_monte_carlo":
+                args.insert(4, ctypes.c_uint64)
             args += [ctypes.POINTER(CTYPES[result, f32]), ctypes.POINTER(Detail)]
             function.argtypes = args
             function.restype = ctypes.c_int32

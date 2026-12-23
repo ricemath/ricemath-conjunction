@@ -32,6 +32,8 @@ def _decode(bits: str) -> list[float]:
 
 def _arguments(kinds: tuple[str, ...], values: list[float]) -> list[object]:
     """Cut the flat input values into one argument for each input kind."""
+    if kinds == ("state", "matrix6", "value", "normals", "value"):
+        return [rc.State(tuple(values[:3]), tuple(values[3:6])), tuple(values[6:42]), values[42], tuple(values[44:]), values[43]]
     args: list[object] = []
     for kind in kinds:
         if kind == "value":

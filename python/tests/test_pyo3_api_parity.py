@@ -36,6 +36,8 @@ CLASS_NAMES = {
 # One input of each kind, given as plain numbers (arbitrary inputs, not fixture values).
 SAMPLES: dict[str, object] = {
     "value": 0.5,
+    "matrix6": (0.0,) * 36,
+    "normals": (0.0,) * 12,
     "state": ((7.0, 0.1, 0.0), (0.0, 7.5, 0.2)),
     "cov3": (1.0, 0.1, 0.0, 2.0, 0.0, 3.0),
     "encounter": (0.1, 0.2, 1.0, 0.1, 2.0),

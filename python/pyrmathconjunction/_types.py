@@ -8,11 +8,11 @@ from ._native import STRUCTS
 
 def _dataclass(kind: str) -> type:
     name = "".join(part.capitalize() for part in kind.split("_"))
-    fields = [(n, float if k is None else tuple[float, ...]) for n, k in STRUCTS[kind]]
+    fields = [(n, int if kind == "monte_carlo" and n in {"hits", "samples"} else float if k is None else tuple[float, ...]) for n, k in STRUCTS[kind]]
     cls = dataclasses.make_dataclass(name, fields, frozen=True)
     cls.__module__ = __package__ or "pyrmathconjunction"
     return cls
 
 
 RESULTS = {kind: _dataclass(kind) for kind in STRUCTS}
-State, Cov3, Approach, Frame, Encounter, Principal2, PcMax, Pair, Vec3 = RESULTS.values()
+State, Cov3, Approach, Frame, Encounter, Principal2, PcMax, Pair, MonteCarlo, Vec3 = RESULTS.values()
