@@ -78,24 +78,31 @@ func newAlfanoCtx[V Float](values, devs []V, corr [][]V, exactOK, eigen bool, p 
 		c.ds1[i], c.ds2[i] = dl1[i]/(2*c.s1), dl2[i]/(2*c.s2)
 	}
 	c.blocked = eigen && s == 0 && (c.anyU || !exactOK)
-	if u[5] > 0 && r-2*u[5] <= 0 {
-		c.warning = &Warning{Kind: NearLimit, Input: "r"}
-	}
-	nearIso := s > 0 && s <= 2*math.Hypot(u[2]/2+u[4]/2, u[3])
-	if c.warning == nil && eigen && c.anyU && nearIso {
-		c.warning = &Warning{Kind: NearLimit, Input: "sxz"}
-	}
-	if c.warning == nil && c.anyU && p != poleNone {
-		at, sd := c.rho, math.Hypot(u[0], u[1])
-		if p == poleQ {
-			at = c.q
-			sd, _ = Deviation(c.dq, u, lower)
-		}
-		if at <= 2*sd {
-			c.warning = &Warning{Kind: NearLimit, Input: "xm"}
-		}
-	}
+	nearIso := eigen && s > 0 && s <= 2*math.Hypot(u[2]/2+u[4]/2, u[3])
+	c.warning = c.pickWarning(r, nearIso, p, lower)
 	return c, nil
+}
+
+// pickWarning returns the first warning that applies: r, the isotropic seam, then the miss pole.
+func (c *alfanoCtx) pickWarning(r float64, nearIso bool, p pole, lower [][]float64) *Warning {
+	u := c.u
+	switch {
+	case u[5] > 0 && r-2*u[5] <= 0:
+		return &Warning{Kind: NearLimit, Input: "r"}
+	case c.anyU && nearIso:
+		return &Warning{Kind: NearLimit, Input: "sxz"}
+	case !c.anyU || p == poleNone:
+		return nil
+	}
+	at, sd := c.rho, math.Hypot(u[0], u[1])
+	if p == poleQ {
+		at = c.q
+		sd, _ = Deviation(c.dq, u, lower)
+	}
+	if at <= 2*sd {
+		return &Warning{Kind: NearLimit, Input: "xm"}
+	}
+	return nil
 }
 
 func exactResult[V Float](value V, n int) Uncertain[V] {
@@ -253,8 +260,62 @@ func scaledUncertain[V Float](values, devs []V, corr [][]V) (Uncertain[V], error
 	return finish(nominal, gradient, u, lower, warning)
 }
 
-func dilutionUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (PairUncertain[V], error) {
+// dilutionSlopes returns the gradient of a scale k with respect to the seven inputs, and the gradient
+// of ln(pmax / threshold), which decides the warning near the maximum.
+func dilutionSlopes(v []float64) (grad func(float64) []float64, gl []float64) {
+	xm, zm, sxx, sxz, szz, r, th := v[0], v[1], v[2], v[3], v[4], v[5], v[6]
+	det := sxx*szz - sxz*sxz
+	q := xm*xm*szz - 2*xm*zm*sxz + zm*zm*sxx
+	ds := []float64{0, 0, szz, -2 * sxz, sxx, 0, 0}
+	dq := []float64{2 * (xm*szz - zm*sxz), 2 * (zm*sxx - xm*sxz), zm * zm, -2 * xm * zm, xm * xm, 0, 0}
+	b := 0.5 * q / det
+	// F = ln A - B / k^2 - 2 ln k - ln T = 0 with A = r^2 / (2 sqrt(det)); dk = -F_p / F_k.
+	grad = func(kk float64) []float64 {
+		fk := 2*b/(kk*kk*kk) - 2/kk
+		g := make([]float64, 7)
+		for i := range g {
+			fp := -ds[i]/(2*det) - 0.5*(dq[i]-q/det*ds[i])/(det*kk*kk)
+			if i == 5 {
+				fp += 2 / r
+			}
+			if i == 6 {
+				fp -= 1 / th
+			}
+			g[i] = -fp / fk
+		}
+		return g
+	}
+	gl = make([]float64, 7)
+	for i := range gl {
+		gl[i] = ds[i]/(2*det) - dq[i]/q
+	}
+	gl[5] += 2 / r
+	gl[6] -= 1 / th
+	return grad, gl
+}
+
+func dilutionWarning(v, u, gl []float64, lower [][]float64, pc float64) *Warning {
 	names := []string{"xm", "zm", "sxx", "sxz", "szz", "r", "threshold"}
+	for _, i := range []int{5, 6} {
+		if u[i] > 0 && v[i]-2*u[i] <= 0 {
+			return &Warning{Kind: NearLimit, Input: names[i]}
+		}
+	}
+	anyU := false
+	for _, x := range u {
+		anyU = anyU || x > 0
+	}
+	if !anyU {
+		return nil
+	}
+	sd, _ := Deviation(gl, u, lower)
+	if math.Log(pc/v[6]) <= 2*sd {
+		return &Warning{Kind: NearLimit, Input: "threshold"}
+	}
+	return nil
+}
+
+func dilutionUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (PairUncertain[V], error) {
 	if err := propagateShape(values, devs, 7); err != nil {
 		return PairUncertain[V]{}, err
 	}
@@ -263,7 +324,7 @@ func dilutionUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Pai
 	if err != nil {
 		return PairUncertain[V]{}, err
 	}
-	u, err := StdDevs(devs, names)
+	u, err := StdDevs(devs, []string{"xm", "zm", "sxx", "sxz", "szz", "r", "threshold"})
 	if err != nil {
 		return PairUncertain[V]{}, err
 	}
@@ -280,51 +341,8 @@ func dilutionUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Pai
 		anyU = anyU || x > 0
 	}
 	v := alfanoValues(values)
-	xm, zm, sxx, sxz, szz, r, th := v[0], v[1], v[2], v[3], v[4], v[5], v[6]
-	det := sxx*szz - sxz*sxz
-	q := xm*xm*szz - 2*xm*zm*sxz + zm*zm*sxx
-	ds := []float64{0, 0, szz, -2 * sxz, sxx, 0, 0}
-	dq := []float64{2 * (xm*szz - zm*sxz), 2 * (zm*sxx - xm*sxz), zm * zm, -2 * xm * zm, xm * xm, 0, 0}
-	b := 0.5 * q / det
-	// F = ln A - B / k^2 - 2 ln k - ln T = 0 with A = r^2 / (2 sqrt(det)); dk = -F_p / F_k.
-	grad := func(kk float64) []float64 {
-		fk := 2*b/(kk*kk*kk) - 2/kk
-		g := make([]float64, 7)
-		for i := range g {
-			fp := -ds[i]/(2*det) - 0.5*(dq[i]-q/det*ds[i])/(det*kk*kk)
-			if i == 5 {
-				fp += 2 / r
-			}
-			if i == 6 {
-				fp -= 1 / th
-			}
-			g[i] = -fp / fk
-		}
-		return g
-	}
-	// gradient of ln(pmax / T), for the warning near the maximum
-	gl := make([]float64, 7)
-	for i := range gl {
-		if i == 5 {
-			gl[i] += 2 / r
-		}
-		gl[i] += ds[i]/(2*det) - dq[i]/q
-		if i == 6 {
-			gl[i] -= 1 / th
-		}
-	}
-	var warning *Warning
-	for _, i := range []int{5, 6} {
-		if warning == nil && u[i] > 0 && v[i]-2*u[i] <= 0 {
-			warning = &Warning{Kind: NearLimit, Input: names[i]}
-		}
-	}
-	if anyU && warning == nil {
-		sd, _ := Deviation(gl, u, lower)
-		if math.Log(float64(m.Pc)/th) <= 2*sd {
-			warning = &Warning{Kind: NearLimit, Input: "threshold"}
-		}
-	}
+	grad, gl := dilutionSlopes(v)
+	warning := dilutionWarning(v, u, gl, lower, float64(m.Pc))
 	f := func(value V) Uncertain[V] {
 		if exactOK && !anyU {
 			return exactResult(value, 7)

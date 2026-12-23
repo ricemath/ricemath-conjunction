@@ -90,17 +90,7 @@ func principalUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Pr
 		reason := "no single slope where sxx = syy and sxy = 0"
 		return Principal2Uncertain[V]{Unusable[V](reason), Unusable[V](reason), Unusable[V](reason)}, nil
 	}
-	ghh, gsy := 0.0, 0.0
-	if s > 0 {
-		ghh, gsy = h/s, sxy/s
-	}
-	major := []float64{0.5 + 0.5*ghh, gsy, 0.5 - 0.5*ghh}
-	minor := []float64{0.5 - 0.5*ghh, -gsy, 0.5 + 0.5*ghh}
-	angle := []float64{0, 0, 0}
-	if s > 0 {
-		s2 := s * s
-		angle = []float64{-0.25 * sxy / s2, 0.5 * h / s2, 0.25 * sxy / s2}
-	}
+	major, minor, angle := principalGradients(h, s, sxy)
 	out := Principal2Uncertain[V]{VarMajor: run(p.VarMajor, major), VarMinor: run(p.VarMinor, minor)}
 	if near && uncertainInput {
 		out.Angle = Unusable[V]("the angle jumps where sxx = syy and sxy = 0")
@@ -108,6 +98,21 @@ func principalUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Pr
 		out.Angle = run(p.Angle, angle)
 	}
 	return out, nil
+}
+
+func principalGradients(h, s, sxy float64) (major, minor, angle []float64) {
+	ghh, gsy := 0.0, 0.0
+	if s > 0 {
+		ghh, gsy = h/s, sxy/s
+	}
+	major = []float64{0.5 + 0.5*ghh, gsy, 0.5 - 0.5*ghh}
+	minor = []float64{0.5 - 0.5*ghh, -gsy, 0.5 + 0.5*ghh}
+	angle = []float64{0, 0, 0}
+	if s > 0 {
+		s2 := s * s
+		angle = []float64{-0.25 * sxy / s2, 0.5 * h / s2, 0.25 * sxy / s2}
+	}
+	return major, minor, angle
 }
 
 // Principal2dU returns Principal2d with the first-order uncertainty of each output.

@@ -2,44 +2,48 @@ package conjunction
 
 import "math"
 
-func fosterGradient(v []float64) ([]float64, bool) {
+func fosterRule(v []float64, n int) []float64 {
 	xm, zm, sxx, sxz, szz, r := v[0], v[1], v[2], v[3], v[4], v[5]
+	det := sxx*szz - sxz*sxz
+	norm := 1 / (2 * math.Pi * math.Sqrt(det))
+
+	sum := make([]float64, 6)
+	for k := 0; k < n; k++ {
+		angle := 2 * math.Pi * float64(k) / float64(n)
+		c, s := math.Cos(angle), math.Sin(angle)
+		dx, dz := r*c-xm, r*s-zm
+		q := (dx*dx*szz - 2*dx*dz*sxz + dz*dz*sxx) / det
+		p := norm * math.Exp(-0.5*q)
+		ax := (szz*dx - sxz*dz) / det
+		az := (sxx*dz - sxz*dx) / det
+		terms := [6]float64{-p * c, -p * s, -0.5 * p * ax * c, -p * az * c, -0.5 * p * az * s, p}
+		for i, t := range terms {
+			sum[i] += t
+		}
+	}
+	h := 2 * math.Pi / float64(n)
+	// every boundary integral has the arc element r dtheta
+	for i := range sum {
+		sum[i] *= h * r
+	}
+	return sum
+}
+
+func fosterGradient(v []float64) ([]float64, bool) {
+	sxx, sxz, szz, r := v[2], v[3], v[4], v[5]
 	det := sxx*szz - sxz*sxz
 	halfTrace := sxx/2 + szz/2
 	major := halfTrace + math.Sqrt(halfTrace*halfTrace-det)
 	minor := det / major
-	norm := 1 / (2 * math.Pi * math.Sqrt(det))
-	rule := func(n int) []float64 {
-		sum := make([]float64, 6)
-		for k := 0; k < n; k++ {
-			angle := 2 * math.Pi * float64(k) / float64(n)
-			c, s := math.Cos(angle), math.Sin(angle)
-			dx, dz := r*c-xm, r*s-zm
-			q := (dx*dx*szz - 2*dx*dz*sxz + dz*dz*sxx) / det
-			p := norm * math.Exp(-0.5*q)
-			ax := (szz*dx - sxz*dz) / det
-			az := (sxx*dz - sxz*dx) / det
-			terms := [6]float64{-p * c, -p * s, -0.5 * p * ax * c, -p * az * c, -0.5 * p * az * s, p}
-			for i, t := range terms {
-				sum[i] += t
-			}
-		}
-		h := 2 * math.Pi / float64(n)
-		// every boundary integral has the arc element r dtheta
-		for i := range sum {
-			sum[i] *= h * r
-		}
-		return sum
-	}
 	n := 64
 	wanted := 16 * r / math.Sqrt(minor)
 	for float64(n) < wanted && n < 1<<18 {
 		n *= 2
 	}
-	previous := rule(n)
+	previous := fosterRule(v, n)
 	for n < 1<<21 {
 		n *= 2
-		current := rule(n)
+		current := fosterRule(v, n)
 		scale, diff := 0.0, 0.0
 		for i := range current {
 			scale = math.Max(scale, math.Abs(current[i]))
