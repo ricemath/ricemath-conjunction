@@ -285,3 +285,229 @@ pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Res
         None => Ok(T::ZERO),
     }
 }
+
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, UncertainFloat};
+
+fn apsis_uncertain<T: UncertainFloat>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [a1, e1, a2, e2] = values;
+    let u = uncertain::inputs(deviations, ["a1", "e1", "a2", "e2"])?;
+    let lower = uncertain::factor(correlation)?;
+    let nominal = apsis_gap(a1, e1, a2, e2)?;
+    let [a1, e1, a2, e2] = values.map(Float::to_f64);
+    let (q1, q2) = (a1 * (1.0 - e1), a2 * (1.0 - e2));
+    let (apo1, apo2) = (a1 * (1.0 + e1), a2 * (1.0 + e2));
+    let q_gradients = [[1.0 - e1, -a1, 0.0, 0.0], [0.0, 0.0, 1.0 - e2, -a2]];
+    let apo_gradients = [[1.0 + e1, a1, 0.0, 0.0], [0.0, 0.0, 1.0 + e2, a2]];
+    let uq = uncertain::deviation([1.0 - e1, -a1, -(1.0 - e2), a2], u, &lower)?;
+    let ua = uncertain::deviation([1.0 + e1, a1, -(1.0 + e2), -a2], u, &lower)?;
+    let near_q = uq > 0.0 && (q1 - q2).abs() <= 2.0 * uq;
+    let near_apo = ua > 0.0 && (apo1 - apo2).abs() <= 2.0 * ua;
+    let mut selected = [0.0; 4];
+    let mut largest = -1.0;
+    for (i, q) in q_gradients.into_iter().enumerate() {
+        if !near_q && i != usize::from(q2 > q1) {
+            continue;
+        }
+        for (j, apo) in apo_gradients.into_iter().enumerate() {
+            if !near_apo && j != usize::from(apo2 < apo1) {
+                continue;
+            }
+            let gradient = core::array::from_fn(|k| {
+                q.get(k).copied().unwrap_or(0.0) - apo.get(k).copied().unwrap_or(0.0)
+            });
+            let sigma = uncertain::deviation(gradient, u, &lower)?;
+            if sigma > largest {
+                largest = sigma;
+                selected = gradient;
+            }
+        }
+    }
+    let mut warning = None;
+    for ((&x, &sigma), name) in [a1, e1, a2, e2]
+        .iter()
+        .zip(&u)
+        .zip(["a1", "e1", "a2", "e2"])
+    {
+        let eccentricity = name.starts_with('e');
+        if sigma > 0.0
+            && (x - 2.0 * sigma < 0.0
+                || (eccentricity && x + 2.0 * sigma >= 1.0)
+                || (!eccentricity && x - 2.0 * sigma <= 0.0))
+        {
+            warning = Some(uncertain::warning(name));
+            break;
+        }
+    }
+    if near_q || near_apo {
+        warning = Some(uncertain::warning("a2"));
+    }
+    // Each side is the same polynomial at the tie. Compare the cancellation-free
+    // and subtracted-radius forms at that tie to include their numerical step.
+    let mut step = 0.0_f64;
+    for (near, tie) in [(near_q, q1 / (1.0 - e2)), (near_apo, apo1 / (1.0 + e2))] {
+        if near {
+            step = step.max((-(tie * e2) * 2.0 - (tie * (1.0 - e2) - tie * (1.0 + e2))).abs());
+        }
+    }
+    if step > 0.0 {
+        if step > 0.01 * largest {
+            return Err(uncertain::unavailable("apsis numerical jump at a2"));
+        }
+        selected = selected.map(|g| g * (1.0 + step / largest));
+    }
+    uncertain::finish(nominal, selected, u, &lower, warning)
+}
+
+fn duration_uncertain<T: UncertainFloat>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let [miss, speed, d] = values;
+    let u = uncertain::inputs(deviations, ["miss", "speed", "d"])?;
+    let lower = uncertain::factor(correlation)?;
+    let nominal = encounter_duration(miss, speed, d)?;
+    let [miss, speed, d] = values.map(Float::to_f64);
+    let [um, uv, ud] = u;
+    let distance_u = uncertain::deviation([-1.0, 0.0, 1.0], u, &lower)?;
+    let near = distance_u > 0.0 && (d - miss).abs() <= 2.0 * distance_u;
+    if miss >= d && (near || (miss <= d && (full || um > 0.0 || ud > 0.0))) {
+        return Err(uncertain::unavailable(
+            "miss or d has no finite derivative at the tangent",
+        ));
+    }
+    let mut gradient = if miss < d {
+        let root = libm::sqrt((d - miss) * (d + miss));
+        [
+            -2.0 * (miss / root) / speed,
+            -2.0 * (root / speed) / speed,
+            2.0 * (d / root) / speed,
+        ]
+    } else {
+        [0.0; 3]
+    };
+    if !full {
+        for (g, sigma) in gradient.iter_mut().zip(u) {
+            if sigma <= 0.0 {
+                *g = 0.0;
+            }
+        }
+    }
+    let warning = if um > 0.0 && miss < 2.0 * um {
+        Some(uncertain::warning("miss"))
+    } else if uv > 0.0 && speed <= 2.0 * uv {
+        Some(uncertain::warning("speed"))
+    } else if ud > 0.0 && d <= 2.0 * ud {
+        Some(uncertain::warning("d"))
+    } else if near {
+        Some(uncertain::warning("miss"))
+    } else {
+        None
+    };
+    uncertain::finish(nominal, gradient, u, &lower, warning)
+}
+
+/// Propagate input uncertainty through [`apsis_gap`].
+/// # Usage
+/// Input order and units match the plain function. Corners compare complete side
+/// gradients, including correlations. A tangent has no finite miss or radius slope.
+/// # Errors
+/// Returns plain input errors, invalid standard deviation/correlation errors, or
+/// unavailable when no finite linear uncertainty exists.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{screen::apsis_gap_u, uncertain::Measured};
+/// let result = apsis_gap_u(Measured::exact(2.0_f64), Measured::exact(0.1_f64), Measured::exact(3.0_f64), Measured::exact(0.2_f64)).unwrap();
+/// ```
+/// # See also
+/// [`apsis_gap`], [`crate::uncertain::Measured`].
+pub fn apsis_gap_u<T: UncertainFloat>(
+    a1: Measured<T>,
+    e1: Measured<T>,
+    a2: Measured<T>,
+    e2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    apsis_uncertain(
+        [a1.value(), e1.value(), a2.value(), e2.value()],
+        [a1.std_dev(), e1.std_dev(), a2.std_dev(), e2.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Propagate input uncertainty through [`apsis_gap`].
+/// # Usage
+/// Input order and units match the plain function. Corners compare complete side
+/// gradients, including correlations. A tangent has no finite miss or radius slope.
+/// # Errors
+/// Returns plain input errors, invalid standard deviation/correlation errors, or
+/// unavailable when no finite linear uncertainty exists.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{screen::apsis_gap_propagate, uncertain::Measured};
+/// let result = apsis_gap_propagate([2.0, 0.1, 3.0, 0.2], [0.0; 4], None).unwrap();
+/// ```
+/// # See also
+/// [`apsis_gap`], [`crate::uncertain::Measured`].
+pub fn apsis_gap_propagate<T: UncertainFloat>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    apsis_uncertain(values, std_dev, correlation)
+}
+
+/// Propagate input uncertainty through [`encounter_duration`].
+/// # Usage
+/// Input order and units match the plain function. Corners compare complete side
+/// gradients, including correlations. A tangent has no finite miss or radius slope.
+/// # Errors
+/// Returns plain input errors, invalid standard deviation/correlation errors, or
+/// unavailable when no finite linear uncertainty exists.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{screen::encounter_duration_u, uncertain::Measured};
+/// let result = encounter_duration_u(Measured::exact(0.5_f64), Measured::exact(2.0_f64), Measured::exact(1.0_f64)).unwrap();
+/// ```
+/// # See also
+/// [`encounter_duration`], [`crate::uncertain::Measured`].
+pub fn encounter_duration_u<T: UncertainFloat>(
+    miss: Measured<T>,
+    speed: Measured<T>,
+    d: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    duration_uncertain(
+        [miss.value(), speed.value(), d.value()],
+        [miss.std_dev(), speed.std_dev(), d.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Propagate input uncertainty through [`encounter_duration`].
+/// # Usage
+/// Input order and units match the plain function. Corners compare complete side
+/// gradients, including correlations. A tangent has no finite miss or radius slope.
+/// # Errors
+/// Returns plain input errors, invalid standard deviation/correlation errors, or
+/// unavailable when no finite linear uncertainty exists.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{screen::encounter_duration_propagate, uncertain::Measured};
+/// let result = encounter_duration_propagate([0.5, 2.0, 1.0], [0.0; 3], None).unwrap();
+/// ```
+/// # See also
+/// [`encounter_duration`], [`crate::uncertain::Measured`].
+pub fn encounter_duration_propagate<T: UncertainFloat>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    duration_uncertain(values, std_dev, correlation, true)
+}
