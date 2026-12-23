@@ -161,11 +161,14 @@ def test_docs_name_the_compiled_module() -> None:
 
 
 def test_compiled_route_import_needs_no_c_library() -> None:
-    """Given only the compiled module, when importing the package, then ctypes stays unloaded."""
+    """Given compiled code and version metadata, when importing, then ctypes stays unloaded."""
     if not os.environ.get("RICEMATH_CONJUNCTION_PYO3"):
         pytest.skip("RICEMATH_CONJUNCTION_PYO3 is not set (the gate sets it)")
     probe = _probe(
-        PRELOAD + "os.environ['RICEMATH_CONJUNCTION_LIB'] = '/missing-conjunction-library'\n"
+        PRELOAD
+        + "import importlib.metadata\n"
+        + f"importlib.metadata.version = lambda name: {rc.__version__!r}\n"
+        + "os.environ['RICEMATH_CONJUNCTION_LIB'] = '/missing-conjunction-library'\n"
     )
     assert probe["route"] == "pyrmathconjunction._native_pyo3"
     assert "pc_monte_carlo" in probe["names"]
