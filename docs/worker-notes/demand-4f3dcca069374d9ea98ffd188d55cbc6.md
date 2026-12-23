@@ -12,3 +12,4 @@ Final gate run with writable XDG and npm caches passed the Rust, C and Java stag
 Final gate passed Go, Ada proofs, WebAssembly package/examples, and Python package/wheel tests; Perl and remaining language checks are continuing.
 Perl, Fortran, COBOL and R checks passed; MATLAB generation and lint are clean, with Octave tests and the final Excel checks still running.
 MATLAB/Octave fixture replay passed with zero differences; all 19 Excel tests passed. The gate is running the final XLL checks.
+Complete: the full gate exited 0 with final line GATE GREEN using writable XDG/npm caches. Pyright, Ruff and Refurb pass; focused API/scope tests pass and regenerated scope output is unchanged.
