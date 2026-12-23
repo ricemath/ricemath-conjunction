@@ -24,6 +24,7 @@ function metadata() {
       if (!description) fail(`${id}: missing description`);
       const parameters = args
         .split(",")
+        .map((arg) => arg.trim())
         .filter(Boolean)
         .map((arg) => {
           const [param, type] = arg.trim().split(/:\s*/);
