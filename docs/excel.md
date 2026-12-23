@@ -128,7 +128,6 @@ A row result spills to the right and a column result spills down. Keep those cel
 | [normal_quantile](#normal_quantile) | `=CONJUNCTION.NORMAL_QUANTILE(p)` | Gives the number of standard deviations below which a normal value falls with probability `p`. |
 | [normal_upper_quantile](#normal_upper_quantile) | `=CONJUNCTION.NORMAL_UPPER_QUANTILE(q)` | Gives the number of standard deviations above which a normal value falls with probability `q`. |
 | [normal_upper_tail](#normal_upper_tail) | `=CONJUNCTION.NORMAL_UPPER_TAIL(x)` | Gives the probability that a normal value is more than `x` standard deviations above the mean. |
-| [pc_monte_carlo](#pc_monte_carlo) | `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)` | Estimates the chance of a hit by counting hits among draws that you supply. |
 | [pc_chan](#pc_chan) | `=CONJUNCTION.PC_CHAN(e, r)` | Gives the chance of a hit with a series. |
 | [pc_dilution_scales](#pc_dilution_scales) | `=CONJUNCTION.PC_DILUTION_SCALES(e, r, threshold)` | Gives the two scale factors of the uncertainty at which the collision probability equals a chosen threshold. |
 | [pc_equal_area_square](#pc_equal_area_square) | `=CONJUNCTION.PC_EQUAL_AREA_SQUARE(e, r)` | Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. |
@@ -136,6 +135,7 @@ A row result spills to the right and a column result spills down. Keep those cel
 | [pc_max_major_axis](#pc_max_major_axis) | `=CONJUNCTION.PC_MAX_MAJOR_AXIS(e, r)` | Gives the largest collision probability when the uncertainty grows along its longest axis. |
 | [pc_max_orientation_scale](#pc_max_orientation_scale) | `=CONJUNCTION.PC_MAX_ORIENTATION_SCALE(e, r)` | Gives the largest collision probability over the turn of the uncertainty and its scale. |
 | [pc_max_small_radius](#pc_max_small_radius) | `=CONJUNCTION.PC_MAX_SMALL_RADIUS(e, r)` | Tells you the worst chance of a hit that you can get when you do not trust the size of the uncertainty. |
+| [pc_monte_carlo](#pc_monte_carlo) | `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)` | Estimates the chance of a hit by counting hits among draws that you supply. |
 | [pc_orientation_bounds](#pc_orientation_bounds) | `=CONJUNCTION.PC_ORIENTATION_BOUNDS(e, r)` | Gives the lowest and the highest collision probability when the uncertainty is turned to any direction. |
 | [pc_small_radius](#pc_small_radius) | `=CONJUNCTION.PC_SMALL_RADIUS(e, r)` | Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. |
 | [pc_small_radius_scaled](#pc_small_radius_scaled) | `=CONJUNCTION.PC_SMALL_RADIUS_SCALED(e, r, k)` | Gives the small-radius collision probability when the uncertainty is multiplied by a scale factor. |
