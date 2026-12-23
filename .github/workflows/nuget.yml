@@ -129,7 +129,7 @@ jobs:
         run: |
           unset RICEMATH_CONJUNCTION_LIB
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          dotnet build csharp/tests -o target/csharp/replay --nologo -v q -p:PackageVersion="$version" -p:RestoreSources="$PWD/dist" -p:RestorePackagesPath="$RUNNER_TEMP/packages"
+          dotnet build csharp/tests -o target/csharp/replay --nologo -v q -p:ReplayPackageVersion="$version" -p:RestoreSources="$PWD/dist" -p:RestorePackagesPath="$RUNNER_TEMP/packages"
           dotnet target/csharp/replay/ConjunctionTests.dll
 
   publish:
