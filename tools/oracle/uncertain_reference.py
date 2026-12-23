@@ -72,6 +72,76 @@ def major(sxx: Number, sxy: Number, syy: Number) -> Number:
     return (sxx + syy) / 2 + mp.sqrt(((sxx - syy) / 2) ** 2 + sxy**2)
 
 
+def axes(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number) -> tuple[Number, ...]:
+    """Miss distance and principal standard deviations (spec/pc_shape.yaml): rho, s1, s2."""
+    h = (sxx - szz) / 2
+    s = mp.sqrt(h**2 + sxz**2)
+    return mp.sqrt(xm**2 + zm**2), mp.sqrt((sxx + szz) / 2 + s), mp.sqrt((sxx + szz) / 2 - s)
+
+
+def max_small_radius(which: int) -> Callable[..., Number]:
+    """Maximum over the scale k (spec/alfano.yaml): pc = r^2 / (e d^2 sqrt(det)), k = d / sqrt(2)."""
+    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+        det = sxx * szz - sxz**2
+        d2 = (szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / det
+        return (r**2 / (mp.e * d2 * mp.sqrt(det)), mp.sqrt(d2 / 2))[which]
+    return f
+
+
+def major_axis(which: int) -> Callable[..., Number]:
+    """Maximum over the major deviation (spec/pc_shape.yaml): pc and scale k."""
+    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+        rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
+        return ((r / rho) * (r / s2) / 2 / mp.sqrt(mp.e), rho / s1)[which]
+    return f
+
+
+def orientation_scale(which: int) -> Callable[..., Number]:
+    """Maximum over orientation and scale (spec/pc_shape.yaml): pc and scale k."""
+    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+        rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
+        return ((r / rho) ** 2 * (s1 / s2) / mp.e, rho / (s1 * mp.sqrt(2)))[which]
+    return f
+
+
+def bounds(which: int) -> Callable[..., Number]:
+    """Smallest and largest small-radius Pc over rotations (spec/pc_shape.yaml)."""
+    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number) -> Number:
+        rho, s1, s2 = axes(xm, zm, sxx, sxz, szz)
+        t = (rho / s2, rho / s1)[which]
+        return (r / s1) * (r / s2) / 2 * mp.exp(-(t**2) / 2)
+    return f
+
+
+def scaled(*inputs: Number) -> Number:
+    """Small-radius Pc at covariance k^2 C (spec/pc_dilution.yaml)."""
+    xm, zm, sxx, sxz, szz, r, k = inputs
+    det = sxx * szz - sxz**2
+    q = szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2
+    return (r / k) ** 2 / (2 * mp.sqrt(det)) * mp.exp(-q / (2 * det * k**2))
+
+
+def dilution(which: int) -> Callable[..., Number]:
+    """The scale k below or above the maximum where scaled Pc equals the threshold."""
+    def f(xm: Number, zm: Number, sxx: Number, sxz: Number, szz: Number, r: Number,
+          t: Number) -> Number:
+        det = sxx * szz - sxz**2
+        kmax = mp.sqrt((szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2) / (2 * det))
+
+        def g(k: Number) -> Number:
+            return scaled(xm, zm, sxx, sxz, szz, r, k) - t
+        lo, hi = kmax / 2, kmax
+        if which:
+            lo, hi = kmax, kmax * 2
+            while g(hi) > 0:
+                hi *= 2
+        else:
+            while g(lo) > 0:
+                lo /= 2
+        return mp.findroot(g, (lo, hi), solver="anderson", tol=mp.mpf(10) ** -48, maxsteps=200)
+    return f
+
+
 def emit(name: str, formula: Callable[..., Number], values: str, deviations: str) -> None:
     """Write one independent and one fully correlated row for both API forms."""
     args = tuple(map(mp.mpf, values.split()))
@@ -106,6 +176,17 @@ def main() -> None:
         ("normal_quantile", quantile, "0.73", "0.0001"),
         ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
         ("pc_small_radius", small_radius, "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_small_radius:pc", max_small_radius(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_small_radius:k", max_small_radius(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_major_axis:pc", major_axis(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_major_axis:k", major_axis(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_orientation_scale:pc", orientation_scale(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_max_orientation_scale:k", orientation_scale(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_orientation_bounds:lo", bounds(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_orientation_bounds:hi", bounds(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_small_radius_scaled", scaled, "1 0.5 4 0.5 2 0.3 1.5", "0.01 0.01 0.01 0.001 0.01 0.01 0.01"),
+        ("pc_dilution_scales:lo", dilution(0), "1 0.5 4 0.5 2 0.3 0.01", "0.01 0.01 0.01 0.001 0.01 0.01 0.0001"),
+        ("pc_dilution_scales:hi", dilution(1), "1 0.5 4 0.5 2 0.3 0.01", "0.01 0.01 0.01 0.001 0.01 0.01 0.0001"),
         ("principal_2d", major, "3 0.5 1", "0.01 0.002 0.01"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
