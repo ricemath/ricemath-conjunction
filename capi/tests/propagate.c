@@ -119,9 +119,9 @@ static const entry *row_entry(char **cell, int *out) {
     return e;
 }
 static void check_row(char **cell, const entry *e, int out) {
-    double v[8];
-    double u[8];
-    double g[8];
+    double v[8] = {0};
+    double u[8] = {0};
+    double g[8] = {0};
     double want_u = 0;
     double want_v = 0;
     double corr[64];
@@ -181,9 +181,17 @@ static void linked_and_exact(void) {
     const double v[6] = {1, 0.5, 4, 0.5, 2, 1.5};
     const double u[6] = {0.01, 0.01, 0.01, 0.001, 0.01, 0.01};
     const double zero[6] = {0, 0, 0, 0, 0, 0};
-    double corr[36], ov, os, gr[6], ov2, os2, gr2[6], sum = 0.0;
+    double corr[36];
+    double ov;
+    double os;
+    double gr[6];
+    double ov2;
+    double os2;
+    double gr2[6];
+    double sum = 0.0;
     int32_t note;
-    int i, j;
+    int i;
+    int j;
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 6; j++) {
             corr[i * 6 + j] = i == j ? 1.0 : 0.25;
@@ -210,7 +218,9 @@ static void linked_and_exact(void) {
 static void near_limit(void) {
     const double v[1] = {0.9995};
     const double u[1] = {0.001};
-    double ov, os, gr[1];
+    double ov;
+    double os;
+    double gr[1];
     int32_t note = -1;
     check(rm_conjunction_normal_quantile_propagate(v, u, NULL, &ov, &os, gr, &note, NULL) == 0, "near limit status");
     check(note == 1 + 256 * 1, "note kind 1 at position 1");
@@ -223,7 +233,9 @@ static void near_limit(void) {
 static void corners(void) {
     const double v[4] = {2.0, 0.1, 3.0, 0.4};
     const double u[4] = {0.0, 0.0, 0.01, 0.0};
-    double ov, os, gr[4];
+    double ov;
+    double os;
+    double gr[4];
     int32_t note = -1;
     int i;
     check(rm_conjunction_apsis_gap_propagate(v, u, NULL, &ov, &os, gr, &note, NULL) == 0, "corner status");
@@ -238,13 +250,16 @@ static void corners(void) {
 static void jumps(void) {
     const double v[3] = {1.0, 0.0, 1.0};
     const double exact[3] = {0.0, 0.0, 0.0};
-    double ov[3] = {7, 7, 7}, os[3] = {7, 7, 7}, gr[9], keep[3] = {7, 7, 7};
+    double ov[3] = {7, 7, 7};
+    double os[3] = {7, 7, 7};
+    double gr[9];
+    const double keep[3] = {7, 7, 7};
     int32_t note[3] = {-1, -1, -1};
     int32_t status;
     /* No public input found that leaves one output valid and another unavailable. */
     status = rm_conjunction_principal_2d_propagate(v, exact, NULL, ov, os, gr, note, NULL);
     check(status == RM_CONJUNCTION_UNAVAILABLE, "no valid output: reason-specific error");
-    check(ov[0] == 7 && os[0] == 7 && note[0] == -1 && memcmp(ov, keep, sizeof keep) == 0,
+    check(ov[0] == 7 && os[0] == 7 && note[0] == -1 && same_bits(ov[1], keep[1]) && same_bits(os[2], keep[2]),
           "no output written after a complete jump");
 }
 
@@ -252,8 +267,11 @@ static void jumps(void) {
 static void invalid(void) {
     const double v[2] = {-1.0, 2.0};
     double bad[2][2] = {{-0.1, 0.0}, {0.0, 0.0}};
-    double ov = 5, os = 5, gr[2] = {5, 5};
-    int32_t note = 9, status;
+    double ov = 5;
+    double os = 5;
+    double gr[2] = {5, 5};
+    int32_t note = 9;
+    int32_t status;
     rm_conjunction_error_detail d;
     int k;
     const double specials[3] = {-0.5, INFINITY, NAN};
@@ -296,7 +314,10 @@ static void *worker(void *arg) {
     int i;
     j->ok = 1;
     for (i = 0; i < 2000; i++) {
-        double v[1], ov, os, gr[1];
+        double v[1];
+        double ov;
+        double os;
+        double gr[1];
         int32_t note;
         v[0] = j->x;
         if (rm_conjunction_normal_upper_tail_propagate(v, u, NULL, &ov, &os, gr, &note, NULL) != 0 ||
@@ -312,7 +333,8 @@ static void concurrent(void) {
     int i;
     for (i = 0; i < 4; i++) {
         const double u[1] = {0.001};
-        double v[1], gr[1];
+        double v[1];
+        double gr[1];
         int32_t note;
         v[0] = 0.5 + (double)i;
         jobs[i].x = v[0];
