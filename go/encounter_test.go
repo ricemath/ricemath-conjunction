@@ -21,8 +21,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"encounter_duration": EncounterDuration[float64], "ellipsoid_entry_exit": EllipsoidEntryExit[float64], "ellipsoid_duration": EllipsoidDuration[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	check(t, len(ports) == 30, len(ports))
-	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 normal screen square") {
+	check(t, len(ports) == 31, len(ports))
+	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 monte_carlo normal screen square") {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 		check(t, err == nil, err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
