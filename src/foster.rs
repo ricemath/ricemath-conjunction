@@ -316,6 +316,152 @@ pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     value(probability.min(T::ONE))
 }
 
+/// Boundary integrals of the encounter density on the circle of radius `r`, by the periodic
+/// trapezoid rule (exponentially convergent), doubled until two rules agree.
+/// Returns the derivatives of the probability for `xm zm sxx sxz szz r`.
+fn foster_gradient(v: [f64; 6]) -> Option<[f64; 6]> {
+    let [xm, zm, sxx, sxz, szz, r] = v;
+    let det = sxx * szz - sxz * sxz;
+    let half_trace = 0.5 * (sxx + szz);
+    let major = half_trace + libm::sqrt(half_trace * half_trace - det);
+    let minor = det / major;
+    let norm = 1.0 / (2.0 * core::f64::consts::PI * libm::sqrt(det));
+    let rule = |n: usize| -> [f64; 6] {
+        let mut sum = [0.0_f64; 6];
+        for k in 0..n {
+            let angle = 2.0 * core::f64::consts::PI * (k as f64) / (n as f64);
+            let (c, s) = (libm::cos(angle), libm::sin(angle));
+            let (dx, dz) = (r * c - xm, r * s - zm);
+            let q = (dx * dx * szz - 2.0 * dx * dz * sxz + dz * dz * sxx) / det;
+            let p = norm * libm::exp(-0.5 * q);
+            let ax = (szz * dx - sxz * dz) / det;
+            let az = (sxx * dz - sxz * dx) / det;
+            let terms = [
+                -p * c,
+                -p * s,
+                -0.5 * p * ax * c,
+                -p * az * c,
+                -0.5 * p * az * s,
+                p,
+            ];
+            for (acc, t) in sum.iter_mut().zip(terms) {
+                *acc += t;
+            }
+        }
+        let h = 2.0 * core::f64::consts::PI / (n as f64);
+        // every boundary integral has the arc element r dtheta
+        sum.map(|x| x * h * r)
+    };
+    let mut n = 64_usize;
+    let wanted = 16.0 * r / libm::sqrt(minor);
+    while (n as f64) < wanted && n < (1 << 18) {
+        n *= 2;
+    }
+    let mut previous = rule(n);
+    while n < (1 << 21) {
+        n *= 2;
+        let current = rule(n);
+        let scale = current.iter().fold(0.0_f64, |m, x| m.max(x.abs()));
+        let diff = current
+            .iter()
+            .zip(previous)
+            .fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
+        if diff <= 1e-15 * scale {
+            // d/dr of the area integral is the density integral times r: divide the last term
+            let mut g = current;
+            if let Some(last) = g.last_mut() {
+                *last /= r;
+                *last *= r;
+            }
+            return g.iter().all(|x| x.is_finite()).then_some(g);
+        }
+        previous = current;
+    }
+    None
+}
+
+fn foster_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let u = uncertain::inputs(deviations, ["xm", "zm", "sxx", "sxz", "szz", "r"])?;
+    let lower = uncertain::factor(correlation)?;
+    let [xm, zm, sxx, sxz, szz, r] = values;
+    let nominal = pc_foster(
+        Encounter {
+            xm,
+            zm,
+            sxx,
+            sxz,
+            szz,
+        },
+        r,
+    )?;
+    let Some(gradient) = foster_gradient(values.map(Float::to_f64)) else {
+        return Err(uncertain::unavailable(
+            "the Foster boundary integral did not converge",
+        ));
+    };
+    let warning = if u[5] > 0.0 && r.to_f64() <= 2.0 * u[5] {
+        Some(uncertain::warning("r"))
+    } else {
+        None
+    };
+    uncertain::finish(nominal, gradient, u, &lower, warning)
+}
+
+/// Return the nominal Foster probability and the input uncertainty of [`pc_foster`].
+/// # Usage
+/// Arguments are the encounter fields `xm zm sxx sxz szz` and the radius `r`, in the order of
+/// the plain call. Derivatives are exact boundary integrals of the density on the circle,
+/// calculated in f64. A warning means that `r` is within two standard deviations of 0.
+/// # Errors
+/// Returns the plain error, an invalid standard deviation, or unavailable when the integral
+/// does not converge.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{foster::pc_foster_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let result = pc_foster_u(m(1.0), m(0.5), m(4.0), m(0.5), m(2.0), m(0.1)).unwrap();
+/// assert_eq!(result.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_foster`], [`crate::uncertain::Measured`].
+pub fn pc_foster_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let all = [xm, zm, sxx, sxz, szz, r];
+    foster_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None).map(|p| p.output)
+}
+
+/// Return the full gradient and correlated uncertainty of [`pc_foster`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`. The gradient holds all six partial derivatives.
+/// # Errors
+/// As [`pc_foster_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::foster::pc_foster_propagate;
+/// let v = [1.0_f64, 0.5, 4.0, 0.5, 2.0, 0.1];
+/// let result = pc_foster_propagate(v, [0.0; 6], None).unwrap();
+/// assert_eq!(result.output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_foster`], [`crate::uncertain::Measured`].
+pub fn pc_foster_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    foster_uncertain(values, std_dev, correlation)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
