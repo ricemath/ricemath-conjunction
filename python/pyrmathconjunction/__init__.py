@@ -112,8 +112,7 @@ else:
     for _name in (
         "ConjunctionError",
         "InvalidInputError",
-        "MonteCarlo",
-    "NoConvergenceError",
+        "NoConvergenceError",
         "NoValueError",
         "NullPointerError",
         "PanicError",
@@ -137,6 +136,7 @@ __all__ = [
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
+    "MonteCarlo",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",

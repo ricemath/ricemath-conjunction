@@ -36,8 +36,11 @@ def _from_c(kind: str, out: object) -> object:
     if kind == "value":
         return float(typing.cast("ctypes.c_double | ctypes.c_float", out).value)
     values = [
-        int(getattr(out, n)) if kind == "monte_carlo" and n in {"hits", "samples"}
-        else tuple(float(x) for x in getattr(out, n)) if k else float(getattr(out, n))
+        int(getattr(out, n))
+        if kind == "monte_carlo" and n in {"hits", "samples"}
+        else tuple(float(x) for x in getattr(out, n))
+        if k
+        else float(getattr(out, n))
         for n, k in STRUCTS[kind]
     ]
     return RESULTS[kind](*values)
@@ -48,7 +51,12 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
     full = f"{name}_f32" if f32 else name
     function = getattr(LIB, f"rm_conjunction_{full}")
     annotations = {
-        p: float if k == "value" else tuple[float, ...] if k in {"matrix6", "normals"} else RESULTS[k] for p, k in zip(params, inputs, strict=True)
+        p: float
+        if k == "value"
+        else tuple[float, ...]
+        if k in {"matrix6", "normals"}
+        else RESULTS[k]
+        for p, k in zip(params, inputs, strict=True)
     }
     signature = inspect.Signature(
         [

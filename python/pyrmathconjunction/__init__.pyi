@@ -249,5 +249,17 @@ class MonteCarlo:
     lo: float
     hi: float
 
-def pc_monte_carlo(relative: State, covariance: tuple[float, ...], r: float, normals: tuple[float, ...], alpha: float) -> MonteCarlo: ...
-def pc_monte_carlo_f32(relative: State, covariance: tuple[float, ...], r: float, normals: tuple[float, ...], alpha: float) -> MonteCarlo: ...
+def pc_monte_carlo(
+    relative: State,
+    covariance: tuple[float, ...],
+    r: float,
+    normals: tuple[float, ...],
+    alpha: float,
+) -> MonteCarlo: ...
+def pc_monte_carlo_f32(
+    relative: State,
+    covariance: tuple[float, ...],
+    r: float,
+    normals: tuple[float, ...],
+    alpha: float,
+) -> MonteCarlo: ...
