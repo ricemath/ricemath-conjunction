@@ -111,7 +111,7 @@ func TestReadmeEveryFunctionHasASection(t *testing.T) {
 			}
 		}
 	}
-	if count != 30 {
-		t.Errorf("found %d generic functions, want 30", count)
+	if count != 31 {
+		t.Errorf("found %d generic functions, want 31", count)
 	}
 }
