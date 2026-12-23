@@ -1,0 +1,28 @@
+# Analytic uncertainty propagation of the equal-area square collision probability.
+name: uncertain_square
+module: square
+status: implemented
+row: CONJ-UNCERTAIN-02-REST-EQUAL-AREA-SQUARE
+functions: [pc_equal_area_square_u, pc_equal_area_square_propagate]
+signatures: |
+  pub fn pc_equal_area_square_u<T: UncertainFloat>( xm: Measured<T>, zm: Measured<T>, sxx: Measured<T>, sxz: Measured<T>, szz: Measured<T>, r: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn pc_equal_area_square_propagate<T: UncertainFloat>( values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>, ) -> Result<Propagated<T, 6>, UncertainError>
+summary: "independent measured calls and lower-level correlated propagation of pc_equal_area_square with the full analytic gradient, with the seams of the square side"
+fixture: ../data/uncertain_reference.tsv pc_equal_area_square_u
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; the gradient is the chain rule through the two normal masses of spec/square.yaml"
+range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one; a seam within 2 standard deviations gives a corner or a jump as in docs/uncertainty-scope.md"
+citations:
+  - source: "Defining relations in spec/square.yaml; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits differentiates the square product; relative f64 tolerance 1e-9"
+    test: tests/uncertain_reference.rs
+  - route: X
+    what: "fixed-seed Monte Carlo of the plain call on the square, with a correlated run; corner std_dev at least 0.99 of the sample"
+    test: tests/uncertain_monte_carlo.rs
+  - route: P
+    what: "nominal bits, exact inputs, near_limit, seam corner and jump, correlation checks"
+    test: tests/uncertain_square.rs
+types: [f32, f64]
