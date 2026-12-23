@@ -59,6 +59,19 @@ def chan(*inputs: Number) -> Number:
     )
 
 
+def small_radius(*inputs: Number) -> Number:
+    """Small-radius probability, spec/gauss2.yaml: r^2 / (2 sqrt(det)) exp(-d^2 / 2)."""
+    xm, zm, sxx, sxz, szz, r = inputs
+    det = sxx * szz - sxz**2
+    q = szz * xm**2 - 2 * sxz * xm * zm + sxx * zm**2
+    return r**2 / (2 * mp.sqrt(det)) * mp.exp(-q / (2 * det))
+
+
+def major(sxx: Number, sxy: Number, syy: Number) -> Number:
+    """Larger eigenvalue of [[sxx, sxy], [sxy, syy]], spec/gauss2.yaml."""
+    return (sxx + syy) / 2 + mp.sqrt(((sxx - syy) / 2) ** 2 + sxy**2)
+
+
 def emit(name: str, formula: Callable[..., Number], values: str, deviations: str) -> None:
     """Write one independent and one fully correlated row for both API forms."""
     args = tuple(map(mp.mpf, values.split()))
@@ -92,6 +105,8 @@ def main() -> None:
         ("normal_upper_quantile", upper_quantile, "0.03", "0.0001"),
         ("normal_quantile", quantile, "0.73", "0.0001"),
         ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_small_radius", small_radius, "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("principal_2d", major, "3 0.5 1", "0.01 0.002 0.01"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
     ):

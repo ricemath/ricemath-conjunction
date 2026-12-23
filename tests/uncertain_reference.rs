@@ -1,5 +1,5 @@
 //! Replay independent 50-digit derivative and standard-deviation references.
-use ricemath_conjunction::{Measured, chan, normal, screen, uncertain::Propagated};
+use ricemath_conjunction::{Measured, chan, gauss2, normal, screen, uncertain::Propagated};
 
 fn check<const N: usize>(p: Propagated<f64, N>, gradients: &[f64], sigma: f64, value: f64) {
     for (got, expected) in p.gradient.into_iter().zip(gradients) {
@@ -52,6 +52,50 @@ fn replay_mpmath_reference_derivatives_and_deviations() {
                 0,
                 1
             ),
+            "pc_small_radius" => replay!(
+                &cells,
+                gauss2::pc_small_radius_propagate,
+                gauss2::pc_small_radius_u,
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ),
+            "principal_2d" => {
+                let numbers = |text: &str| {
+                    text.split_whitespace()
+                        .map(|s| s.parse::<f64>().unwrap())
+                        .collect::<Vec<_>>()
+                };
+                let (v, u) = (numbers(cells[2]), numbers(cells[3]));
+                let correlation = (cells[1] == "linked").then_some([[1.0; 3]; 3]);
+                let p = gauss2::principal_2d_propagate(
+                    [v[0], v[1], v[2]],
+                    [u[0], u[1], u[2]],
+                    correlation,
+                )
+                .unwrap()
+                .var_major
+                .unwrap();
+                check(
+                    p,
+                    &numbers(cells[4]),
+                    cells[5].parse().unwrap(),
+                    cells[6].parse().unwrap(),
+                );
+                if cells[0].ends_with("_u") {
+                    let m = |i: usize| Measured::new(v[i], u[i]).unwrap();
+                    assert_eq!(
+                        gauss2::principal_2d_u(m(0), m(1), m(2))
+                            .unwrap()
+                            .var_major
+                            .unwrap(),
+                        p.output
+                    );
+                }
+            }
             "pc_chan" => replay!(
                 &cells,
                 chan::pc_chan_propagate,

@@ -18,6 +18,8 @@ var pendingGo = map[string]bool{
 	"apsis_gap_u": true, "apsis_gap_propagate": true,
 	"encounter_duration_u": true, "encounter_duration_propagate": true,
 	"pc_chan_u": true, "pc_chan_propagate": true,
+	"pc_small_radius_u": true, "pc_small_radius_propagate": true,
+	"principal_2d_u": true, "principal_2d_propagate": true,
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
