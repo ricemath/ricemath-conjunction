@@ -58,6 +58,10 @@ pub mod screen;
 pub mod square;
 pub mod uncertain;
 
+pub use uncertain::{
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
+
 pub use error::Error;
 pub use float::Float;
 pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};

@@ -191,7 +191,8 @@ def duration_seams() -> list[tuple[str, ...]]:
             (
                 "a miss std_dev of 0.1 (the slope is unbounded at the seam)",
                 mpf(1) / 10,
-                "left slope tends to -inf",
+                "no finite miss/radius slope at the tangent; exact inputs give zero uncertainty; "
+                "interior points near the tangent give near_limit",
             ),
         )
     )
@@ -451,6 +452,10 @@ def scope_table(names: list[tuple[str, str]], w: Callable[[str], None]) -> None:
         seen.add(name)
         if name in LIMITS:
             w(f"| `{name}` | {IN} | {LIMITS[name]} |")
+        elif name.endswith("_propagate") and name.removesuffix("_propagate") in LIMITS:
+            w(f"| `{name}` | not in scope | already propagates arrays of uncertain inputs |")
+        elif name.endswith("_u") and name.removesuffix("_u") in LIMITS:
+            w(f"| `{name}` | not in scope | already accepts measured inputs |")
         elif name in OUT:
             w(f"| `{name}` | not in scope | {OUT[name]} |")
         else:

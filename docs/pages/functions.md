@@ -469,3 +469,36 @@ Small probabilities need many draws. A probability of one in a million needs abo
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Numbers with uncertainty
+
+Plain calls keep their arguments and result types. To propagate uncertainty, give one
+`Measured::new(value, std_dev)` per real argument in the same order. The `_u` form assumes
+independent inputs. The `_propagate` form takes value and standard-deviation arrays and an
+optional correlation matrix, and returns the full gradient. Standard deviations use the input
+unit. Correlation matrices must be symmetric, positive semidefinite, and have diagonal one.
+
+```rust
+use ricemath_conjunction::{normal, Measured};
+let plain = normal::normal_centred(0.6_f64, 0.1)?;
+let measured = normal::normal_centred_u(Measured::exact(0.6), Measured::new(0.1, 0.001)?)?;
+assert_eq!(plain.to_bits(), measured.value.to_bits());
+# Ok::<(), ricemath_conjunction::UncertainError>(())
+```
+
+| Plain function | Uncertain forms | Limits and seams |
+| --- | --- | --- |
+| `normal_interval` | `normal_interval_u`, `normal_interval_propagate` | Warn when the uncertain width crosses zero, half width 1/8, or absolute centre times half width 1. Infinite bounds retain zero limiting slopes. |
+| `normal_centred` | `normal_centred_u`, `normal_centred_propagate` | Warn when half width crosses zero, half width 1/8, or absolute centre times half width 1. |
+| `normal_upper_tail` | `normal_upper_tail_u`, `normal_upper_tail_propagate` | No finite input boundary or branch seam. |
+| `normal_upper_quantile` | `normal_upper_quantile_u`, `normal_upper_quantile_propagate` | Warn when the probability reaches 0 or 1 within two standard deviations. |
+| `normal_quantile` | `normal_quantile_u`, `normal_quantile_propagate` | Warn when the probability reaches 0 or 1 within two standard deviations. |
+| `apsis_gap` | `apsis_gap_u`, `apsis_gap_propagate` | Warn near either radius tie and the semi-major axis or eccentricity limits. Compare all nearby combinations of side gradients, including linked inputs. |
+| `encounter_duration` | `encounter_duration_u`, `encounter_duration_propagate` | Warn near the miss, speed, radius limits or inside near tangency. At tangency, an uncertain miss/radius has no finite slope and is unavailable; full propagation is unavailable even for exact inputs. Outside near tangency is also unavailable. |
+
+Nominal values have the same bits as the plain call. All exact inputs give zero standard deviation
+in `_u`. A nominal value outside the plain domain retains the plain error. A numerical seam whose
+step exceeds one percent of the propagated deviation is unavailable; smaller steps are included
+in the deviation and full gradient. Unrepresentable deviations or gradients are also unavailable.
+`Uncertain` displays any warning with its input name.

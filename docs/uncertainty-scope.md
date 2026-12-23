@@ -49,10 +49,24 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `normal_upper_tail` | in scope | x not NaN |
 | `normal_upper_quantile` | in scope | 0 < q < 1 |
 | `normal_quantile` | in scope | 0 < p < 1 |
+| `normal_interval_u` | not in scope | already accepts measured inputs |
+| `normal_interval_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `normal_centred_u` | not in scope | already accepts measured inputs |
+| `normal_centred_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `normal_upper_tail_u` | not in scope | already accepts measured inputs |
+| `normal_upper_tail_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `normal_upper_quantile_u` | not in scope | already accepts measured inputs |
+| `normal_upper_quantile_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `normal_quantile_u` | not in scope | already accepts measured inputs |
+| `normal_quantile_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `apsis_gap` | in scope | a > 0 and 0 <= e < 1 for both orbits |
 | `encounter_duration` | in scope | miss >= 0, speed > 0, d > 0 |
 | `ellipsoid_entry_exit` | in scope | finite dr, dv; axes > 0; relative velocity not zero; a miss gives NoValue |
 | `ellipsoid_duration` | in scope | finite dr, dv; axes > 0; relative velocity not zero; a miss gives 0 |
+| `apsis_gap_u` | not in scope | already accepts measured inputs |
+| `apsis_gap_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `encounter_duration_u` | not in scope | already accepts measured inputs |
+| `encounter_duration_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_equal_area_square` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 
 ## Seams of the functions in scope
@@ -64,7 +78,7 @@ on the right minus the value on the left, with a probe of 1e-40. The slopes use 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `apsis_gap` | q1 = q2 (a2 varied) | src/screen.rs:99-104 | 7.5e-41 | 0.0 | 0.75 | corner | a std_dev of 0.01 (length unit of a) |  |
 | `apsis_gap` | apo1 = apo2 (a2 varied) | src/screen.rs:99-104 | 8.5e-41 | -0.1 | 0.95 | corner | a std_dev of 0.01 (length unit of a) |  |
-| `encounter_duration` | miss = d (left slope at d - 1e-12) | src/screen.rs:151 | -3.77124e-21 | -156210.0 | 0.0 | corner | a miss std_dev of 0.1 (the slope is unbounded at the seam) | left slope tends to -inf |
+| `encounter_duration` | miss = d (left slope at d - 1e-12) | src/screen.rs:151 | -3.77124e-21 | -156210.0 | 0.0 | corner | a miss std_dev of 0.1 (the slope is unbounded at the seam) | no finite miss/radius slope at the tangent; exact inputs give zero uncertainty; interior points near the tangent give near_limit |
 | `normal_interval / normal_centred` | half width h = 1/8 (series to erf) | src/normal.rs:54-63 | 1.58335e-40 | 0.791675 | 0.791675 | corner | any std_dev (the value is continuous) | two formulas for one value; no change of the true function |
 | `normal_interval / normal_centred` | |c| h = 1 (series to erf), c = 8, h = 1/8 | src/normal.rs:54 | 0.0 | 1.54708e-14 | 1.54708e-14 | corner | any std_dev (the value is continuous) | two formulas for one value |
 | `pc_chan` | Mahalanobis distance d = 0 (x = 0) | src/chan.rs:92 | -3.03265e-41 | -1.51633e-11 | -1.51633e-11 | corner | a Pc std_dev of 1e-3 of the value | slope in d, not in x |
