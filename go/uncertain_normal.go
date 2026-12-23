@@ -96,7 +96,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 			return Uncertain[V]{}, err
 		}
 		if step > 0.01*sigma {
-			return Unusable[V]("normal interval numerical seam at half"), nil
+			return Uncertain[V]{}, &UnavailableError{Reason: "normal interval numerical seam at half"}
 		}
 		for i := range gradient {
 			gradient[i] *= 1 + step/sigma
