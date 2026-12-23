@@ -1,0 +1,10 @@
+name: pc_monte_carlo
+status: implemented
+core: spec/monte_carlo.yaml
+inputs: "Relative state L and L/t; 36 row-major covariance entries L^2, L^2/t, L^2/t^2; positive radius L; six finite dimensionless normal draws per sample; alpha in (0,1)"
+result: "Integer hits and samples, dimensionless pc, lo and hi"
+errors: "InvalidInput names relative, covariance, r, normals or alpha; NoValue reports unrepresentable arithmetic"
+validation:
+  O: "Generated tests/data/monte_carlo.tsv independent exact counts and mpmath bounds"
+  X: "Same rows independently checked with numpy"
+  P: "t/10-replay.t: all caller-draw Rust fixture results replay through the public binding"

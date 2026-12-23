@@ -11,7 +11,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RESULTS.
-       01 LINE-TEXT PIC X(8192).
+       01 LINE-TEXT PIC X(24000).
        WORKING-STORAGE SECTION.
        COPY RMSTATUS.
        COPY RMERROR.
@@ -32,21 +32,23 @@
        COPY RMVEC3F REPLACING LEADING ==RM-VEC3-F32== BY ==DV==.
        COPY RMVEC3F REPLACING LEADING ==RM-VEC3-F32== BY ==AX==.
        COPY RMVEC3F REPLACING LEADING ==RM-VEC3-F32== BY ==OV==.
+       COPY RMMCF.
+       01 NORMAL-COUNT USAGE BINARY-DOUBLE UNSIGNED.
        01 RES-PATH PIC X(512).
        01 W PIC 9 VALUE 4.
        01 RC USAGE BINARY-LONG.
        01 ARGA.
-          05 ARG USAGE COMP-1 OCCURS 32.
-       01 ARGB REDEFINES ARGA PIC X(128).
+          05 ARG USAGE COMP-1 OCCURS 1024.
+       01 ARGB REDEFINES ARGA PIC X(4096).
       *> GnuCOBOL 3.2 passes a COMP-1 BY VALUE as a double, which the C
       *> function reads wrongly. Put the float in the low four bytes of an
       *> eight-byte item and pass that item as COMP-2 BY VALUE.
        01 FARGA.
-          05 FA OCCURS 32.
+          05 FA OCCURS 1024.
              10 FA-F USAGE COMP-1.
              10 FA-PAD PIC X(4).
        01 FVA REDEFINES FARGA.
-          05 FV USAGE COMP-2 OCCURS 32.
+          05 FV USAGE COMP-2 OCCURS 1024.
        01 WANTA.
           05 WANT USAGE COMP-2 OCCURS 32.
        01 CMPA.
@@ -63,7 +65,7 @@
        01 F-PREC PIC X(8).
        01 F-FUNC PIC X(8).
        01 F-CASE PIC X(80).
-       01 F-ARGS PIC X(800).
+       01 F-ARGS PIC X(20000).
        01 F-RES PIC X(800).
        01 F-STATUS PIC X(16).
        01 F-FIELD PIC X(64).
@@ -82,7 +84,7 @@
        01 LO-D PIC 9(4).
        01 BYTE-V PIC 9(4).
        01 SEEN-TABLE.
-          05 SEEN PIC 9 OCCURS 30 VALUE 0.
+          05 SEEN PIC 9 OCCURS 31 VALUE 0.
        01 AT-END PIC 9 VALUE 0.
        01 OK-FLAG PIC 9.
        01 PRECISION-WANTED PIC X(8) VALUE "f32".
@@ -107,7 +109,7 @@
                MOVE 1 TO RETURN-CODE
                STOP RUN
            END-IF
-           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 30
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 31
                IF SEEN(I) = 0
                    DISPLAY "a function has no case: " I
                    MOVE 1 TO RETURN-CODE
@@ -176,7 +178,7 @@
        LOAD-ARGS.
            MOVE 0 TO NARGS
            MOVE LOW-VALUES TO ARGA
-           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 32
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 1024
                IF F-ARGS((I - 1) * 17 + 1:1) NOT = SPACE
                    MOVE F-ARGS((I - 1) * 17 + 1:16) TO HEX-TEXT
                    PERFORM PARSE-HEX
@@ -385,6 +387,20 @@
                CALL "rm_conjunction_miss_vector_rtn_f32" USING
                    BY REFERENCE S1 S2 OV RM-ERROR-DETAIL RETURNING RC
                MOVE OV TO OUTB(1:W * 3)
+           WHEN 30
+               MOVE ARGB(1:W * 6) TO S1
+               COMPUTE NORMAL-COUNT = NARGS - 44
+               CALL "rm_conjunction_pc_monte_carlo_f32" USING
+                   BY REFERENCE S1 ARG(7)
+                   BY VALUE FV(43)
+                   BY REFERENCE ARG(45)
+                   BY VALUE NORMAL-COUNT FV(44)
+                   BY REFERENCE RM-MC RM-ERROR-DETAIL RETURNING RC
+               MOVE RM-MC-HITS TO OUT(1)
+               MOVE RM-MC-SAMPLES TO OUT(2)
+               MOVE RM-MC-PC TO OUT(3)
+               MOVE RM-MC-LO TO OUT(4)
+               MOVE RM-MC-HI TO OUT(5)
            WHEN OTHER
                DISPLAY "unknown function number " FN
                MOVE 1 TO RETURN-CODE
