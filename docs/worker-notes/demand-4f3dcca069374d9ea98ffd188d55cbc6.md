@@ -3,3 +3,4 @@ Fix the reported uncertainty-scope generator typing and lint findings with minim
 Run focused plain API checks, regenerate only through the generator if needed, then run the declared gate.
 Preserve library behavior, pinned data, and the task's acceptance criteria.
 Reproduced all 29 Pyright errors and the Refurb finding; corrected numeric annotations and redundant string conversion, then started focused validation.
+Plain API tests passed. Ruff rejects Any annotations, so imported the actual mpf class directly instead; verifying lint and identical generated output while the full gate runs.
