@@ -1,0 +1,20 @@
+name: pc_monte_carlo
+status: implemented
+functions: [pc_monte_carlo, pc_monte_carlo_f32]
+signature: "pc_monte_carlo(relative, covariance, r, normals, alpha) -> MonteCarlo"
+core: spec/monte_carlo.yaml
+inputs:
+  relative: "State, position in L and velocity in L/t"
+  covariance: "36 row-major entries ordered rx ry rz vx vy vz; blocks in L^2, L^2/t, L^2/t^2; finite symmetric positive semidefinite"
+  r: "Positive finite radius in L"
+  normals: "Nonempty flat finite dimensionless standard normal draws, six per sample"
+  alpha: "Dimensionless failure probability, strictly between zero and one"
+result: "Integer hits and samples; dimensionless pc, lo and hi"
+errors:
+  InvalidInputError: "First invalid core argument: relative, covariance, r, normals or alpha"
+  NoValueError: "Unrepresentable factorization or sample arithmetic"
+  ValueError: "Covariance does not have exactly 36 entries"
+validation:
+  O: "tests/data/monte_carlo.tsv independent exact counts and mpmath bounds, replayed against Rust in both precisions"
+  X: "Same fixture rows independently checked by numpy, replayed against Rust in both precisions"
+  P: "python/tests/test_replay.py; python/tests/test_threads.py; python/tests/test_pyo3_api_parity.py"

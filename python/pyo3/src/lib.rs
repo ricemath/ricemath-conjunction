@@ -611,6 +611,7 @@ mod sampling {
         normals: Vec<T>,
         alpha: T,
     ) -> Result<MonteCarlo<T>, Error> {
+        let normals = normals.into_boxed_slice();
         monte_carlo::pc_monte_carlo(relative, covariance, r, &normals, alpha)
     }
 }

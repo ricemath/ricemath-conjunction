@@ -23,7 +23,4 @@ validation:
   - route: P
     what: "Known hit counts, repeatability, strict tangent exclusion, deterministic and correlated covariances, stationary states, velocity uncertainty, argument errors, swap symmetry, extreme speeds and short-encounter disk containment"
     test: tests/monte_carlo.rs
-  - route: P
-    what: "Python ctypes and pyo3 replay all caller-draw Rust fixture results in f64 and f32, including named errors; concurrent replay preserves serial bits"
-    test: python/tests/test_replay.py python/tests/test_threads.py python/tests/test_pyo3_api_parity.py
 types: [f32, f64]
