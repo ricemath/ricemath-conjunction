@@ -143,40 +143,35 @@ fn square_slopes(v: [f64; 6]) -> [f64; 6] {
     let delta = libm::hypot(sxx - szz, 2.0 * sxz);
     let theta = 0.5 * libm::atan2(2.0 * sxz, sxx - szz);
     let (c, s) = (libm::cos(theta), libm::sin(theta));
-    let mean = (sxx + szz) / 2.0;
+    let mean = sxx.midpoint(szz);
     let lambda = [mean + delta / 2.0, mean - delta / 2.0];
-    let p = [c * xm + s * zm, -s * xm + c * zm];
+    let [p1, p2] = [c * xm + s * zm, -s * xm + c * zm];
     let a = r * libm::sqrt(core::f64::consts::PI) / 2.0;
-    let sd = [
-        libm::sqrt(lambda[0].max(0.0)),
-        libm::sqrt(lambda[1].max(0.0)),
-    ];
-    let mass = |k: usize| -> f64 {
-        let upper = (a - p[k]) / sd[k];
-        let lower = (-a - p[k]) / sd[k];
+    let [sd1, sd2] = lambda.map(|l| libm::sqrt(l.max(0.0)));
+    let mass = |p: f64, sd: f64| -> f64 {
+        let upper = (a - p) / sd;
+        let lower = (-a - p) / sd;
         normal_cdf(upper) - normal_cdf(lower)
     };
-    let (m1, m2) = (mass(0), mass(1));
+    let (m1, m2) = (mass(p1, sd1), mass(p2, sd2));
     // Per input: (dp1, dp2, dlambda1, dlambda2, da). Covariance entries: q = v2' dS v1.
     let cov = |q: f64, dl1: f64, dl2: f64| -> (f64, f64, f64, f64) {
-        (q / delta * p[1], -q / delta * p[0], dl1, dl2)
+        (q / delta * p2, -q / delta * p1, dl1, dl2)
     };
-    let (sxx_1, sxx_2, sxx_l1, sxx_l2) = cov(-c * s, c * c, s * s);
-    let (sxz_1, sxz_2, sxz_l1, sxz_l2) = cov(c * c - s * s, 2.0 * c * s, -2.0 * c * s);
-    let (szz_1, szz_2, szz_l1, szz_l2) = cov(c * s, s * s, c * c);
+    let ext = |t: (f64, f64, f64, f64)| (t.0, t.1, t.2, t.3, 0.0);
     let da_r = libm::sqrt(core::f64::consts::PI) / 2.0;
     let inputs = [
         (c, -s, 0.0, 0.0, 0.0),
         (s, c, 0.0, 0.0, 0.0),
-        (sxx_1, sxx_2, sxx_l1, sxx_l2, 0.0),
-        (sxz_1, sxz_2, sxz_l1, sxz_l2, 0.0),
-        (szz_1, szz_2, szz_l1, szz_l2, 0.0),
+        ext(cov(-c * s, c * c, s * s)),
+        ext(cov(c * c - s * s, 2.0 * c * s, -2.0 * c * s)),
+        ext(cov(c * s, s * s, c * c)),
         (0.0, 0.0, 0.0, 0.0, da_r),
     ];
     let mut out = [0.0; 6];
     for (slot, (dp1, dp2, dl1, dl2, da)) in out.iter_mut().zip(inputs) {
-        let d1 = side_slope(p[0], sd[0], a, dp1, dl1, da);
-        let d2 = side_slope(p[1], sd[1], a, dp2, dl2, da);
+        let d1 = side_slope(p1, sd1, a, dp1, dl1, da);
+        let d2 = side_slope(p2, sd2, a, dp2, dl2, da);
         *slot = m2 * d1 + m1 * d2;
     }
     out
@@ -202,8 +197,10 @@ fn square_uncertain<T: UncertainFloat>(
         values[5],
     )?;
     let v = values.map(Float::to_f64);
-    let cov_sd = u[2] + u[4] + 2.0 * u[3];
-    let delta = libm::hypot(v[2] - v[4], 2.0 * v[3]);
+    let [_, _, v_sxx, v_cross, v_szz, v_r] = v;
+    let [_, _, sd_sxx, sd_cross, sd_szz, sd_r] = u;
+    let cov_sd = sd_sxx + sd_szz + 2.0 * sd_cross;
+    let delta = libm::hypot(v_sxx - v_szz, 2.0 * v_cross);
     if (full || cov_sd > 0.0) && delta <= 2.0 * cov_sd {
         return Err(uncertain::unavailable(
             "the principal axes are equal within 2 standard deviations, so the slope depends on the direction",
@@ -217,10 +214,14 @@ fn square_uncertain<T: UncertainFloat>(
             }
         }
     }
-    let warning = [(5, "r"), (2, "sxx"), (4, "szz")]
-        .into_iter()
-        .find(|&(i, _)| u[i] > 0.0 && v[i] - 2.0 * u[i] <= 0.0)
-        .map(|(_, name)| uncertain::warning(name));
+    let warning = [
+        (sd_r, v_r, "r"),
+        (sd_sxx, v_sxx, "sxx"),
+        (sd_szz, v_szz, "szz"),
+    ]
+    .into_iter()
+    .find(|&(sd, val, _)| sd > 0.0 && val - 2.0 * sd <= 0.0)
+    .map(|(_, _, name)| uncertain::warning(name));
     uncertain::finish(nominal, gradient, u, &lower, warning)
 }
 
