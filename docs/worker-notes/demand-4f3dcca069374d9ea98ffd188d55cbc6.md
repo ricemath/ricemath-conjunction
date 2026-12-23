@@ -14,3 +14,4 @@ Full gate rerun uses a writable temporary cache; prior source-related failures a
 Rerun passed every Rust, C, and Java stage again and reached Go lint with the writable cache; waiting for remaining binding checks.
 Writable cache resolved the environment failure: Go lint reports zero issues and race-detector tests pass; gate continues with cross builds and remaining bindings.
 Go, Ada proofs, and WebAssembly fixture replay passed. WebAssembly README packaging hit npm's read-only default cache; rerun also sets npm_config_cache to a writable temporary directory.
+Final gate rerun uses writable Go and npm caches only; source fixes are unchanged and no validation stage is bypassed.
