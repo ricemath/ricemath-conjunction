@@ -21,12 +21,12 @@ const groups = [
   [1, 1, 1], [5], [5, 1], [1, 1], [1, 1], [5, 1], [5, 1],
   [5, 1], [5, 1], [1, 1, 1, 1], [1, 1, 1], [5, 1], [5, 1],
   [5, 1], [5, 1, 1], [5, 1, 1], [1], [1], [1], [3, 3, 3],
-  [3, 3, 3], [6, 6, 6, 6], [6, 6], [6, 6],
+  [3, 3, 3], [6, 6, 6, 6], [6, 6], [6, 6], [6, 36, 1, 1, -1],
 ];
 const flattenResult = value => typeof value === 'number' ? [value]
   : Object.values(value).flatMap(flattenResult);
-assert.equal(m.functionNames.length, 30);
-assert.equal(new Set(m.functionNames).size, 30);
+assert.equal(m.functionNames.length, 31);
+assert.equal(new Set(m.functionNames).size, 31);
 assert.equal(m.version, readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1]);
 const seen = new Set();
 const cases = new Set();
@@ -76,7 +76,7 @@ for (const line of text.trimEnd().split('\n')) {
   const member = fname.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase());
   let at = 0;
   const namedArgs = groups[Number(number)].map(length => {
-    const values = args.slice(at, at += length);
+    const values = length < 0 ? args.slice(at, at = args.length) : args.slice(at, at += length);
     return length === 1 ? values[0] : values;
   });
   assert.equal(at, args.length);
@@ -129,6 +129,6 @@ for (const [name, status] of Object.entries(STATUS)) {
   assert.equal(statusText(status), name.toLowerCase());
 }
 assert.equal(m.exports.rm_conjunction_wasm_args(16777217), 0);
-assert.equal(m.exports.rm_conjunction_wasm_call(30), STATUS.BAD_CALL);
+assert.equal(m.exports.rm_conjunction_wasm_call(31), STATUS.BAD_CALL);
 assert.equal(m.exports.rm_conjunction_wasm_result_len(), 0);
 console.log(`wasm replay: ${count} fixture rows with equal bits`);

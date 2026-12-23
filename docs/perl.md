@@ -1172,3 +1172,18 @@ API errors, and fixture results against the Rust core with identical bits.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Monte Carlo from supplied draws
+
+| Perl names | Inputs | Result |
+|---|---|---|
+| `pc_monte_carlo`, `pc_monte_carlo_f32` | relative, covariance, r, normals, alpha | Hash: hits, samples, pc, lo, hi |
+
+The relative state uses L and L/t. The covariance is an array of 36 row-major
+values ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The
+radius is positive in L. Normals are a nonempty flat array of dimensionless
+standard normal draws, six per sample. Alpha is dimensionless and strictly
+between zero and one. Counts are integers; probabilities and bounds have no
+unit. Independent normal draws are required for confidence coverage. No RNG
+or jitter is used. InvalidInput names the bad argument; NoValue reports
+unrepresentable arithmetic. Incorrect array shapes croak before the C call.

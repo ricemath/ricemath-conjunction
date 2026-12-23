@@ -18,7 +18,7 @@ export function results(): string[][] {
 }
 export function fixtures(): Map<string, { name: string; args: number[] }> {
   const cases = new Map<string, { name: string; args: number[] }>();
-  const stems = "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn";
+  const stems = "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn monte_carlo";
   for (const stem of stems.split(" ")) {
     const folder = stem === "values" ? "fixtures" : "data";
     const text = readFileSync(

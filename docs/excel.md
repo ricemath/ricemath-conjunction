@@ -135,6 +135,7 @@ A row result spills to the right and a column result spills down. Keep those cel
 | [pc_max_major_axis](#pc_max_major_axis) | `=CONJUNCTION.PC_MAX_MAJOR_AXIS(e, r)` | Gives the largest collision probability when the uncertainty grows along its longest axis. |
 | [pc_max_orientation_scale](#pc_max_orientation_scale) | `=CONJUNCTION.PC_MAX_ORIENTATION_SCALE(e, r)` | Gives the largest collision probability over the turn of the uncertainty and its scale. |
 | [pc_max_small_radius](#pc_max_small_radius) | `=CONJUNCTION.PC_MAX_SMALL_RADIUS(e, r)` | Tells you the worst chance of a hit that you can get when you do not trust the size of the uncertainty. |
+| [pc_monte_carlo](#pc_monte_carlo) | `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)` | Estimates the chance of a hit by counting hits among draws that you supply. |
 | [pc_orientation_bounds](#pc_orientation_bounds) | `=CONJUNCTION.PC_ORIENTATION_BOUNDS(e, r)` | Gives the lowest and the highest collision probability when the uncertainty is turned to any direction. |
 | [pc_small_radius](#pc_small_radius) | `=CONJUNCTION.PC_SMALL_RADIUS(e, r)` | Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. |
 | [pc_small_radius_scaled](#pc_small_radius_scaled) | `=CONJUNCTION.PC_SMALL_RADIUS_SCALED(e, r, k)` | Gives the small-radius collision probability when the uncertainty is multiplied by a scale factor. |
@@ -533,6 +534,41 @@ The result line shows the values with 12 significant digits, separated by commas
 The result line shows the values with 12 significant digits, separated by commas.
 
 **Method:** It subtracts the positions and rotates the difference into the RTN axes of object 1.
+
+### pc_monte_carlo
+
+**In plain words:** Estimates the chance of a hit by counting the sample points that fall inside the hard-body sphere. You supply the random draws, so the result repeats exactly.
+
+**Call:** `=CONJUNCTION.PC_MONTE_CARLO(relative, covariance, r, alpha, normals)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `relative` | 6 numbers in a row or a column | `L`, `L/t` | Mean relative state `[rx; ry; rz; vx; vy; vz]`. | Finite. |
+| `covariance` | 36 numbers, 6 by 6, read row by row | `L^2`, `L^2/t`, `L^2/t^2` | Relative covariance in the order rx ry rz vx vy vz. | Finite, symmetric, positive semi-definite. |
+| `r` | number | `L` | Combined hard-body radius. | Finite and greater than 0. |
+| `alpha` | number | none | Total error level of the two-sided confidence interval. | Between 0 and 1. |
+| `normals` | range of numbers, read row by row | none | Standard normal draws, six per sample. | Finite, not empty, a multiple of six. |
+
+**Result:** `hits`, `samples`, `pc`, `lo`, `hi`: counts, the hit fraction and the confidence bounds, all without unit. The cells spill to the right.
+
+**Errors:**
+
+- `#NUM!` with the hover text `name: reason` when an input breaks its limit. Correct the input named in the text.
+- `#NUM!` when the covariance cannot be factored. Give a positive semi-definite covariance.
+- `#VALUE!` when the calculation does not converge. Try other values.
+
+**Example:**
+
+```text
+=CONJUNCTION.PC_MONTE_CARLO({0,0,0,0,1,0}, covariance, 1, 0.05, draws)
+1, 3, 0.333333333333, 0, 1
+```
+
+Here `covariance` has ones on the first three diagonal cells, and `draws` holds the three samples 0 0 0 0 0 0, 2 0 0 0 0 0 and 1 0 0 0 0 0.
+
+**Method:** It scales the draws with the Cholesky factor of the covariance, adds the mean state, finds the closest approach of each sample on a straight line and counts a hit when the miss distance is below `r`.
 
 ### normal_centred
 

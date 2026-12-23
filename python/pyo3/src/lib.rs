@@ -7,9 +7,7 @@
 
 use pyo3::IntoPyObjectExt;
 use pyo3::buffer::PyBuffer;
-use pyo3::exceptions::{
-    PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError,
-};
+use pyo3::exceptions::{PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyFloat, PyTuple, PyType};
@@ -288,7 +286,9 @@ fn value(obj: &Bound<'_, PyAny>) -> PyResult<f64> {
 fn items<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>> {
     let py = obj.py();
     let dataclasses = py.import("dataclasses")?;
-    let is_instance = dataclasses.call_method1("is_dataclass", (obj,))?.is_truthy()?
+    let is_instance = dataclasses
+        .call_method1("is_dataclass", (obj,))?
+        .is_truthy()?
         && !obj.is_instance_of::<PyType>();
     let tuple = if is_instance {
         dataclasses.call_method1("astuple", (obj,))?
@@ -302,10 +302,16 @@ fn items<'py>(obj: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyTuple>> {
 /// buffer. A buffer may be non-contiguous; `to_vec` copies it in index order.
 fn buffer(obj: &Bound<'_, PyAny>) -> PyResult<Option<Vec<f64>>> {
     let py = obj.py();
-    if let Some(b) = PyBuffer::<f64>::get(obj).ok().filter(|b| b.dimensions() == 1) {
+    if let Some(b) = PyBuffer::<f64>::get(obj)
+        .ok()
+        .filter(|b| b.dimensions() == 1)
+    {
         return b.to_vec(py).map(Some);
     }
-    if let Some(b) = PyBuffer::<f32>::get(obj).ok().filter(|b| b.dimensions() == 1) {
+    if let Some(b) = PyBuffer::<f32>::get(obj)
+        .ok()
+        .filter(|b| b.dimensions() == 1)
+    {
         return Ok(Some(b.to_vec(py)?.into_iter().map(f64::from).collect()));
     }
     Ok(None)
@@ -351,7 +357,9 @@ fn state(obj: &Bound<'_, PyAny>) -> PyResult<[[f64; 3]; 2]> {
             )));
         };
         if vector.len() > 3 {
-            return Err(PyRuntimeError::new_err("(array of 3) IndexError: invalid index"));
+            return Err(PyRuntimeError::new_err(
+                "(array of 3) IndexError: invalid index",
+            ));
         }
         for (s, x) in slot.iter_mut().zip(vector.iter()) {
             *s = x
@@ -398,6 +406,42 @@ macro_rules! conversions {
         impl Input for $t {
             fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
                 narrow(obj.py(), value(obj)?)
+            }
+        }
+        impl Input for Vec<$t> {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                items(obj)?
+                    .iter()
+                    .map(|x| narrow(obj.py(), value(&x)?))
+                    .collect()
+            }
+        }
+        impl Input for [[$t; 6]; 6] {
+            fn read(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
+                let values = <Vec<$t> as Input>::read(obj)?;
+                if values.len() != 36 {
+                    return Err(PyValueError::new_err(
+                        "covariance must contain exactly 36 row-major values",
+                    ));
+                }
+                let mut out = [[0.0; 6]; 6];
+                for (slot, x) in out.iter_mut().flatten().zip(values) {
+                    *slot = x;
+                }
+                Ok(out)
+            }
+        }
+        impl Output for ricemath_conjunction::monte_carlo::MonteCarlo<$t> {
+            type Out = (usize, usize, f64, f64, f64);
+            fn out(self) -> Self::Out {
+                let [lo, hi] = self.interval;
+                (
+                    self.hits,
+                    self.samples,
+                    self.pc.to_f64(),
+                    lo.to_f64(),
+                    hi.to_f64(),
+                )
             }
         }
         impl Input for State<$t> {
@@ -520,7 +564,14 @@ macro_rules! function {
             $(let $arg = Input::read($arg)?;)+
             match py.detach(|| $module::$core::<$t>($($arg),+)) {
                 Ok(result) => result.out().into_py_any(py),
-                Err(e) => Err(core_error(py, &e, &[$(stringify!($arg),)+ "out"])?),
+                Err(e) => {
+                    let params: &[&str] = if stringify!($core) == "pc_monte_carlo" {
+                        &["relative", "covariance", "r", "normals", "normals_len", "alpha", "out"]
+                    } else {
+                        &[$(stringify!($arg),)+ "out"]
+                    };
+                    Err(core_error(py, &e, params)?)
+                },
             }
         }
     };
@@ -546,7 +597,29 @@ macro_rules! functions {
     };
 }
 
+/// Accept owned draws so the wrapper can release the Python lock during sampling.
+mod sampling {
+    use ricemath_conjunction::{
+        Error, Float, State,
+        monte_carlo::{self, MonteCarlo},
+    };
+
+    pub(super) fn pc_monte_carlo<T: Float>(
+        relative: State<T>,
+        covariance: [[T; 6]; 6],
+        r: T,
+        normals: Vec<T>,
+        alpha: T,
+    ) -> Result<MonteCarlo<T>, Error> {
+        let normals = normals.into_boxed_slice();
+        monte_carlo::pc_monte_carlo(relative, covariance, r, &normals, alpha)
+    }
+}
+
 functions! {
+    sampling {
+        pc_monte_carlo, pc_monte_carlo_f32 (relative, covariance, r, normals, alpha);
+    }
     approach {
         closest_approach, closest_approach_f32 (s1, s2);
         encounter_frame, encounter_frame_f32 (s1, s2);

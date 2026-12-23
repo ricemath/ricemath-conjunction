@@ -17,6 +17,7 @@ __all__ = [
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
+    "MonteCarlo",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
@@ -76,6 +77,8 @@ __all__ = [
     "pc_max_orientation_scale_f32",
     "pc_max_small_radius",
     "pc_max_small_radius_f32",
+    "pc_monte_carlo",
+    "pc_monte_carlo_f32",
     "pc_orientation_bounds",
     "pc_orientation_bounds_f32",
     "pc_small_radius",
@@ -237,3 +240,26 @@ def miss_vector_rtn(s1: State, s2: State) -> Vec3: ...
 def miss_vector_rtn_f32(s1: State, s2: State) -> Vec3: ...
 def encounter_plane(s1: State, s2: State, c1: Cov3, c2: Cov3) -> Encounter: ...
 def encounter_plane_f32(s1: State, s2: State, c1: Cov3, c2: Cov3) -> Encounter: ...
+
+@dataclass(frozen=True)
+class MonteCarlo:
+    hits: int
+    samples: int
+    pc: float
+    lo: float
+    hi: float
+
+def pc_monte_carlo(
+    relative: State,
+    covariance: tuple[float, ...],
+    r: float,
+    normals: tuple[float, ...],
+    alpha: float,
+) -> MonteCarlo: ...
+def pc_monte_carlo_f32(
+    relative: State,
+    covariance: tuple[float, ...],
+    r: float,
+    normals: tuple[float, ...],
+    alpha: float,
+) -> MonteCarlo: ...

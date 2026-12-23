@@ -45,6 +45,7 @@ const FIELDS = {
   principal: ['var_major', 'var_minor', 'angle'],
   pcmax: ['pc', 'k'],
   frame: ['x', 'y', 'z'],
+  montecarlo: ['hits', 'samples', 'pc', 'lo', 'hi'],
 };
 // Fields that hold a 3-vector instead of one number.
 const VECTOR = new Set(['state', 'frame']);
@@ -83,6 +84,7 @@ const TABLE = [
   ['encounterPlaneRtn', 'encounter_plane_rtn', ['s1', 's2', 'c1_rtn', 'c2_rtn'], 'enc'],
   ['relativeStateRtn', 'relative_state_rtn', ['s1', 's2'], 'state'],
   ['missVectorRtn', 'miss_vector_rtn', ['s1', 's2'], 'list'],
+  ['pcMonteCarlo', 'pc_monte_carlo', ['relative', 'covariance', 'r', 'alpha', 'normals'], 'montecarlo'],
 ];
 
 /**

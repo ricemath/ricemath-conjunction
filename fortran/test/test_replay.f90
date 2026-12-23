@@ -9,9 +9,9 @@ program test_replay
   character(len=8192) :: line
   integer :: unit, ios, plen, ncase, nbad, nend, nrows
   integer :: tabs(8), nt, i, fn, want_status, nargs, nres
-  real(dp) :: a(32), want(16), out(16)
+  real(dp) :: a(1024), want(16), out(16)
   type(rm_error) :: err
-  logical :: seen(0:29), same
+  logical :: seen(0:30), same
   character(len=64) :: field_want
 
   call get_environment_variable('RICEMATH_CONJUNCTION_RESULTS', length=plen)
@@ -53,7 +53,7 @@ program test_replay
       field_want = line(tabs(7) + 1:len_trim(line))
     end if
     if (trim(field_want) == '-') field_want = ''
-    call run(fn, a, out, err)
+    call run(fn, a(:nargs), out, err)
     ncase = ncase + 1
     seen(fn) = .true.
     same = err%status == want_status
@@ -118,6 +118,7 @@ contains
     real(dp), intent(in) :: a(:)
     real(dp), intent(out) :: o(:)
     type(rm_error), intent(out) :: err
+    type(rm_monte_carlo) :: mc
     o = 0.0_dp
     select case (fn)
     case (0); call closest_approach(a(1:6), a(7:12), o(1:3), err)
@@ -150,6 +151,9 @@ contains
     case (27); call encounter_plane_rtn(a(1:6), a(7:12), a(13:18), a(19:24), o(1:5), err)
     case (28); call relative_state_rtn(a(1:6), a(7:12), o(1:6), err)
     case (29); call miss_vector_rtn(a(1:6), a(7:12), o(1:3), err)
+    case (30)
+      call pc_monte_carlo(a(1:6), a(7:42), a(43), a(45:), a(44), mc, err)
+      o(1:5) = [real(mc%hits, dp), real(mc%samples, dp), mc%pc, mc%lo, mc%hi]
     case default
       err%status = -1
     end select

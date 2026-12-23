@@ -9,7 +9,7 @@ import functools
 from collections import abc
 from types import ModuleType
 
-from ._native import PROTOTYPES
+from ._native import MONTE_CARLO_DOC, PROTOTYPES
 from ._types import RESULTS
 
 
@@ -36,4 +36,6 @@ def functions(module: ModuleType) -> dict[str, abc.Callable[..., object]]:
     for name, _inputs, result in PROTOTYPES:
         for full in (name, f"{name}_f32"):
             out[full] = _wrap(getattr(module, full), result)
+            if name == "pc_monte_carlo":
+                out[full].__doc__ = MONTE_CARLO_DOC
     return out

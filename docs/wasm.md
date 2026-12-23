@@ -8,7 +8,7 @@ the detail struct of the C library (`capi/`, see `docs/c-api.md`). Lengths use L
 
 | Part | Content | State |
 | --- | --- | --- |
-| 1 | module `wasm/`, 30 function calls, this document | done |
+| 1 | module `wasm/`, 31 function calls, this document | done |
 | 2 | JavaScript wrapper | done |
 | 3 | gate step: types check and fixture replay | done |
 | 4 | document and example | done |
@@ -144,6 +144,7 @@ directly. A later C row adds the missing C exports at the end in the same order.
 | 27 | `encounter_plane_rtn` | `encounterPlaneRtn` | s1, s2, c1_rtn, c2_rtn | encounter (5) |
 | 28 | `relative_state_rtn` | `relativeStateRtn` | s1, s2 | state (6) |
 | 29 | `miss_vector_rtn` | `missVectorRtn` | s1, s2 | 3 values |
+| 30 | `pc_monte_carlo` | `pcMonteCarlo` | relative (6), covariance (36, row-major), r, alpha, normals (6 per sample) | hits, samples, pc, lo, hi (5 values) |
 
 ## JavaScript wrapper
 
@@ -170,7 +171,7 @@ A member takes the arguments of the table of function numbers above, in order. A
 member gives a number, a list, or a frozen object with the field names of the Rust struct (`closestApproach`
 gives `{ t, miss, speed }`; a frame gives `{ x, y, z }`). The member name is the function name in camelCase
 (`pc_foster` is `pcFoster`, `principal_2d` is `principal2d`); the member, function name, argument names and result kind are listed in one table in the source.
-`Functions` in the declarations lists these 30 members and `call`, exactly the keys of either precision.
+`Functions` in the declarations lists these 31 members and `call`, exactly the keys of either precision.
 
 ```js
 import { readFileSync } from 'node:fs';

@@ -59,7 +59,7 @@ await test("document covers every id, required sections and owner steps", (): vo
   const document = readFileSync(documentUrl, "utf8");
   const metadata = readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8");
   const ids = [...metadata.matchAll(/"id": "([A-Z_0-9]+)"/g)];
-  assert.equal(ids.length, 30);
+  assert.equal(ids.length, 31);
   for (const match of ids) {
     assert.ok(
       match[1] && document.includes(`CONJUNCTION.${match[1]}`),

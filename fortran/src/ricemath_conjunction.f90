@@ -35,7 +35,23 @@ module ricemath_conjunction
     character(kind=c_char) :: reason(128)
   end type detail_t
 
+  !> Counts are integers; pc, lo and hi are dimensionless probabilities.
+  type, bind(c), public :: rm_monte_carlo
+    integer(c_int64_t) :: hits, samples
+    real(c_double) :: pc, lo, hi
+  end type rm_monte_carlo
+
   interface
+    function c_pc_monte_carlo(relative, covariance, r, normals, n, alpha, out, det) &
+      bind(c, name='rm_conjunction_pc_monte_carlo') result(st)
+      import :: c_double, c_int32_t, c_int64_t, detail_t, rm_monte_carlo
+      real(c_double), intent(in) :: relative(*), covariance(*), normals(*)
+      real(c_double), value :: r, alpha
+      integer(c_int64_t), value :: n
+      type(rm_monte_carlo), intent(out) :: out
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_monte_carlo
     function c_kind(code) bind(c, name='rm_conjunction_error_kind') result(k)
       import :: c_int32_t
       integer(c_int32_t), value :: code
@@ -312,6 +328,7 @@ module ricemath_conjunction
   public :: pc_small_radius
   public :: normal_interval
   public :: normal_centred
+  public :: pc_monte_carlo
   public :: pc_foster
   public :: pc_chan
   public :: pc_equal_area_square
@@ -333,6 +350,29 @@ module ricemath_conjunction
   public :: miss_vector_rtn
 
 contains
+
+  !> Relative state uses L and L/t; covariance is 36 row-major entries with
+  !! blocks L^2, L^2/t, L^2/t^2. Radius uses L, normals are dimensionless,
+  !! six per sample, and alpha is in (0,1). Independent normal draws are
+  !! required for coverage. InvalidInput names the first invalid argument;
+  !! NoValue reports unrepresentable arithmetic. No RNG or jitter is used.
+  subroutine pc_monte_carlo(relative, covariance, r, normals, alpha, out, err)
+    real(dp), intent(in) :: relative(6), covariance(36), r, normals(:), alpha
+    type(rm_monte_carlo), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    type(detail_t) :: det
+    integer(c_int32_t) :: st
+    real(dp) :: dummy(1)
+    call clear(det)
+    dummy = 0.0_dp
+    out = rm_monte_carlo(0_c_int64_t, 0_c_int64_t, 0.0_dp, 0.0_dp, 0.0_dp)
+    if (size(normals, kind=c_int64_t) == 0_c_int64_t) then
+      st = c_pc_monte_carlo(relative, covariance, r, dummy, 0_c_int64_t, alpha, out, det)
+    else
+      st = c_pc_monte_carlo(relative, covariance, r, normals, size(normals, kind=c_int64_t), alpha, out, det)
+    end if
+    call finish(st, det, err)
+  end subroutine pc_monte_carlo
 
   function from_c(p) result(s)
     type(c_ptr), intent(in) :: p

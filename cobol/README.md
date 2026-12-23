@@ -323,3 +323,16 @@ The source of this package is in the [cobol folder](https://github.com/ricemath/
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### pc_monte_carlo
+
+The relative state uses L and L/t; the 36 covariance values are row-major,
+ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The radius
+uses L. Normals are supplied by the caller, six dimensionless finite values
+per sample. Alpha is a dimensionless failure probability in (0,1). Integer
+hits and samples accompany dimensionless pc, lo and hi. Independent normal
+draws are required for coverage. No RNG or covariance jitter is used.
+InvalidInput names the first invalid argument; NoValue reports unrepresentable
+arithmetic. The replay test reads the same draws as Rust and checks all bits.
+
+Call the C symbol with relative, covariance, r, normals, normals_len, alpha, RM-MC and RM-ERROR-DETAIL; use COPY RMMC (f64) or RMMCF (f32).

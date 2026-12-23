@@ -669,3 +669,20 @@ The source of this package is in the [source folder](https://github.com/ricemath
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `pc_monte_carlo`
+
+- **In plain words:** Counts hits from position and velocity draws supplied by you.
+- **Call:** `pc_monte_carlo(relative, covariance, r, normals, alpha, single = FALSE)`.
+- **Inputs:** Relative state uses L and L/t; covariance contains 36 row-major
+  entries ordered rx ry rz vx vy vz with blocks in L², L²/t and L²/t².
+  Radius is positive in L. Normals are finite dimensionless standard normal
+  draws, six per sample. Alpha is dimensionless and strictly between zero and one.
+- **Result:** Named numeric vector hits, samples, pc, lo, hi. Counts are exact
+  integers; probabilities and confidence bounds are dimensionless.
+- **Errors:** `ricemath_error` names the invalid argument in `field` with kind
+  `invalid_input`; `no_value` reports unrepresentable arithmetic. Wrong shapes stop.
+- **Example:** Supply a six-component state, 36 covariance entries and a flat
+  sequence of draws; select `single = TRUE` for single precision.
+- **Method:** Calls the C library's Gaussian sampling and conservative binomial
+  bounds. Independent normal draws are required for coverage. No RNG or jitter.

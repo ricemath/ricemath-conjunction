@@ -2,7 +2,7 @@
 
 ## Status
 
-`python/pyrmathconjunction` is the Python package. It exposes all 30 C calculations in f64 and f32.
+`python/pyrmathconjunction` is the Python package. It exposes all 31 C calculations in f64 and f32.
 The wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3` (built from `python/pyo3` by
 maturin, abi3 for CPython 3.11 or later). The wheel also holds the ctypes layer (`_native.py`,
 `_functions.py`, `_errors.py`). `import pyrmathconjunction` imports the pyo3 module when it is present;
@@ -92,6 +92,8 @@ supplies states and covariances; no orbit propagation is performed.
 
 | Python names | C function or representation | Result / fields |
 |---|---|---|
+| `MonteCarlo` | Frozen dataclass | `hits, samples` (integer counts), `pc, lo, hi` (dimensionless) |
+| `pc_monte_carlo`, `pc_monte_carlo_f32` | `rm_conjunction_pc_monte_carlo[_f32]` | `MonteCarlo` |
 | `Approach` | Frozen dataclass | `t, miss, speed` |
 | `ConjunctionError` | Python type | Base class for C status errors |
 | `Cov3` | Frozen dataclass | `xx, xy, xz, yy, yz, zz` |
@@ -112,7 +114,9 @@ supplies states and covariances; no orbit propagation is performed.
 | `Vec3` | Frozen dataclass | `x, y, z` |
 | `__version__` | `rm_conjunction_version` | C library version string |
 | `apsis_gap`, `apsis_gap_f32` | `rm_conjunction_apsis_gap`, `rm_conjunction_apsis_gap_f32` | `float` |
-| `closest_approach`, `closest_approach_f32` | `rm_conjunction_closest_approach`, `rm_conjunction_closest_approach_f32` | `Approach` |
+| `closest_approach`, `closest_approach_f32` | `rm_conjunction_closest_approach`, `rm_conjunction_closest_approach_f32` | `MonteCarlo` | Frozen dataclass | `hits, samples` (integer counts), `pc, lo, hi` (dimensionless) |
+| `pc_monte_carlo`, `pc_monte_carlo_f32` | `rm_conjunction_pc_monte_carlo[_f32]` | `MonteCarlo` |
+| `Approach` |
 | `cov_inertial_to_rtn`, `cov_inertial_to_rtn_f32` | `rm_conjunction_cov_inertial_to_rtn`, `rm_conjunction_cov_inertial_to_rtn_f32` | `Cov3` |
 | `cov_rtn_to_inertial`, `cov_rtn_to_inertial_f32` | `rm_conjunction_cov_rtn_to_inertial`, `rm_conjunction_cov_rtn_to_inertial_f32` | `Cov3` |
 | `ellipsoid_duration`, `ellipsoid_duration_f32` | `rm_conjunction_ellipsoid_duration`, `rm_conjunction_ellipsoid_duration_f32` | `float` |
@@ -208,3 +212,23 @@ pc_max_small_radius: 0.132436598822 0.353553390593
 pc_foster_f32: 0.0389406
 error: 513 1 invalid_input 1 r
 ```
+
+## Monte Carlo with supplied draws
+
+`pc_monte_carlo(relative, covariance, r, normals, alpha)` and its `_f32` form
+use the caller's draws in order, without an RNG. `relative` is a `State` in L
+and L/t. `covariance` contains exactly 36 row-major entries ordered
+`(rx, ry, rz, vx, vy, vz)`; its blocks use L², L²/t and L²/t². `r` is a
+positive radius in L. `normals` is a nonempty flat sequence of finite,
+dimensionless standard normals, six per sample. `alpha` is dimensionless,
+strictly between zero and one. The frozen `MonteCarlo` result holds integer
+`hits` and `samples`, dimensionless `pc`, and confidence bounds `lo` and `hi`.
+Independent normal draws are required for the conservative coverage guarantee.
+Deterministic draws reproduce counts but do not guarantee coverage.
+
+`InvalidInputError` names `relative`, `covariance`, `r`, `normals` or `alpha`;
+`NoValueError` reports arithmetic that cannot be represented finitely.
+A covariance with a length other than 36 raises `ValueError` before the native
+call. Nonsymmetric or indefinite covariance is rejected; no jitter is added.
+Both the ctypes route and the compiled route replay every Monte Carlo fixture
+against the Rust results, including errors and both precisions.

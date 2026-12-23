@@ -92,5 +92,16 @@ my ($decoded)     = Replay::decode_bits( Replay::value_bits( $negative_zero, 'f6
 is( Replay::value_bits( $decoded, 'f64' ), '8000000000000000', 'f64 signed zero' );
 is( Replay::value_bits( $decoded, 'f32' ), '80000000',         'f32 signed zero' );
 
+# Given malformed draws, When sampling in both precisions, Then normals is named.
+for my $suffix ( q{}, '_f32' ) {
+    my $call  = Math::RiceMath::Conjunction->can( 'pc_monte_carlo' . $suffix );
+    my $state = { r => [ 0, 0, 0 ], v => [ 0, 1, 0 ] };
+    my $error = dies { $call->( $state, [ (0) x 36 ], 1, [], 0.05 ) };
+    isa_ok( $error, 'Math::RiceMath::Conjunction::Error' );
+    is( $error->field, 'normals', 'empty draws retain the core named error' );
+    like( dies { $call->( $state, [ (0) x 35 ], 1, [ (0) x 6 ], 0.05 ) },
+        qr/covariance/xms, 'short covariance rejected before pointer use' );
+}
+
 done_testing;
 1;

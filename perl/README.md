@@ -18,3 +18,9 @@ printf "Normal mass: %.12g\n", normal_interval(-1, 1);
 
 Read the [Perl guide](https://github.com/ricemath/ricemath-conjunction/blob/HEAD/docs/perl.md).
 The licence is MIT OR Apache-2.0. Copyright Kevin J. Rice.
+
+## Monte Carlo with supplied draws
+
+`pc_monte_carlo(relative, covariance, r, normals, alpha)` and `_f32`
+return hits, samples, pc, lo and hi. See the module POD for units, named
+errors, draw independence requirements and covariance layout.

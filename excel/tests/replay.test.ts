@@ -20,6 +20,22 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
     c: ["xx", "xy", "xz", "yy", "yz", "zz"],
     e: ["xm", "zm", "sxx", "sxz", "szz"],
   };
+  if (name === "pc_monte_carlo") {
+    // Given the flat fixture list: state (6), covariance (36), r, alpha, then the draws.
+    const [state, covariance, tail] = [flat.slice(0, 6), flat.slice(6, 42), flat.slice(42)];
+    const [r = 0, alpha = 0, ...draws] = tail;
+    const matrix = (v: number[], width: number): number[][] =>
+      Array.from({ length: Math.ceil(v.length / width) }, (_, i) =>
+        v.slice(i * width, i * width + width),
+      );
+    return [
+      { r: state.slice(0, 3), v: state.slice(3, 6) },
+      matrix(covariance, 6),
+      r,
+      alpha,
+      matrix(draws, 6),
+    ];
+  }
   const layout =
     name.startsWith("pc_") || name === "mahalanobis_2d"
       ? ["e"]

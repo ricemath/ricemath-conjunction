@@ -477,6 +477,8 @@ tar -xf "$go_archive" -C "$go_alone"
 (
   cd "$go_alone/go"
   unset RICEMATH_REPO_TESTS
+  # An archive has no VCS metadata; its builds must not inspect a surrounding checkout.
+  export GOFLAGS="$GOFLAGS -buildvcs=false"
   export CGO_ENABLED=0
   test "$(go list -m)" = ricemath.com/conjunction
   go build ./...
@@ -652,11 +654,14 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/perl target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 fortran_root="$PWD"
+# Stage the module so fpm versions without --builddir keep all build output under target.
+mkdir -p target/fortran/source
+cp -R fortran/. target/fortran/source/
 (
-  cd fortran
+  cd target/fortran/source
   export LD_LIBRARY_PATH="$fortran_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   RICEMATH_CONJUNCTION_RESULTS="$fortran_root/target/perl/fixture_results.tsv" \
-    fpm test --builddir "$fortran_root/target/fortran" --link-flag "-L$fortran_root/target/release"
+    fpm test --link-flag "-L$fortran_root/target/release"
 )
 
 step "COBOL: cobc build and test (cobol/) over the C library"
@@ -801,7 +806,8 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 printf 'XLL C lint: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: UDF harness under wine"
-cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/xll/fixture_results.tsv
+# The harness replays variable-length Monte Carlo draws through its dedicated native-C route.
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results -- --fixed-arity > target/xll/fixture_results.tsv
 mkdir -p target/xll/wine
 XLL_HOST_CC=gcc
 "$XLL_HOST_CC" -shared -fPIC -o target/xll/wine_redir.so excel-xll/tests/wine_redir.c -ldl

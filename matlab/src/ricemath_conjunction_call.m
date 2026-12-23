@@ -5,6 +5,11 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
     if numel(varargin) ~= numel(counts)
         error('ricemath:conjunction:invalid_input', 'Wrong number of arguments');
     end
+    if strcmp(name, 'pc_monte_carlo')
+        [result, err] = monte_carlo_call(varargin{:});
+        err = check_error(err, nargout);
+        return
+    end
     parts = {};
     for index = 1:numel(counts)
         value = varargin{index};
@@ -25,10 +30,7 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
             end
         end
     end
-    precision = 'double';
-    if any(cellfun(@(value) isa(value, 'single'), parts))
-        precision = 'single';
-    end
+    precision = floating_precision(parts);
     if all(cellfun(@isscalar, parts))
         parts = cellfun(@(value) cast(value, precision), parts, 'UniformOutput', false);
     else
@@ -60,5 +62,29 @@ function err = check_error(err, outputs)
         if outputs < 2
             error(['ricemath:conjunction:' err.kind_name], '%s', err.message);
         end
+    end
+end
+
+function [result, err] = monte_carlo_call(relative, covariance, radius, normals, alpha)
+    % MONTE_CARLO_CALL Validate shapes and preserve caller draw order.
+    parts = {relative, covariance, radius, normals, alpha};
+    counts = [6, 36, 1, numel(normals), 1];
+    precision = floating_precision(parts);
+    for index = 1:numel(parts)
+        value = parts{index};
+        if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || ...
+           issparse(value) || numel(value) ~= counts(index)
+            error('ricemath:conjunction:invalid_input', 'Wrong Monte Carlo input shape');
+        end
+        parts{index} = cast(value(:), precision);
+    end
+    [result, err] = ricemath_conjunction_mex('pc_monte_carlo', parts{:});
+end
+
+function precision = floating_precision(parts)
+    % FLOATING_PRECISION Select single precision when any input uses single.
+    precision = 'double';
+    if any(cellfun(@(value) isa(value, 'single'), parts))
+        precision = 'single';
     end
 end

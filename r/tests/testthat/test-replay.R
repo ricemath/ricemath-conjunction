@@ -31,5 +31,15 @@ test_that("every replay line agrees with the C result", {
     seen <- c(seen, paste(f[2], fn))
   }
   expect_equal(bad, 0L)
-  expect_equal(length(unique(seen)), 60L)
+  expect_equal(length(unique(seen)), 62L)
+})
+
+test_that("public Monte Carlo preserves named errors and exact counts", {
+  for (single in c(FALSE, TRUE)) {
+    out <- pc_monte_carlo(c(0, 0, 0, 0, 1, 0), rep(0, 36), 1, rep(0, 12), 0.05, single)
+    expect_equal(unname(out[c("hits", "samples", "pc")]), c(2, 2, 1))
+    err <- tryCatch(pc_monte_carlo(c(0, 0, 0, 0, 1, 0), rep(0, 36), 1, numeric(), 0.05, single),
+      ricemath_error = function(x) x)
+    expect_equal(err$field, "normals")
+  }
 })

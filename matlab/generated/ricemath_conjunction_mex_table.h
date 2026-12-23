@@ -688,4 +688,5 @@ static const Binding bindings[] = {
     {"encounter_plane_rtn", 24, call_encounter_plane_rtn, call_encounter_plane_rtn_f32, {"xm", "zm", "sxx", "sxz", "szz"}, {1, 1, 1, 1, 1}, 5, 1},
     {"relative_state_rtn", 12, call_relative_state_rtn, call_relative_state_rtn_f32, {"r", "v"}, {3, 3}, 2, 1},
     {"miss_vector_rtn", 12, call_miss_vector_rtn, call_miss_vector_rtn_f32, {"x", "y", "z"}, {1, 1, 1}, 3, 1},
+    {"pc_monte_carlo", 0, NULL, NULL, {"hits", "samples", "pc", "lo", "hi"}, {1, 1, 1, 1, 1}, 5, 1},
 };

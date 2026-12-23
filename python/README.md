@@ -95,6 +95,8 @@ This page names the form in each section.
 
 Index:
 
+- Caller-draw sampling: [`pc_monte_carlo`](#pc_monte_carlo)
+
 - Geometry of the close pass: [`closest_approach`](#closest_approach), [`encounter_frame`](#encounter_frame), [`encounter_plane`](#encounter_plane)
 - Frames and covariances in RTN: [`rtn_frame`](#rtn_frame), [`cov_rtn_to_inertial`](#cov_rtn_to_inertial), [`cov_inertial_to_rtn`](#cov_inertial_to_rtn), [`relative_state_rtn`](#relative_state_rtn), [`miss_vector_rtn`](#miss_vector_rtn), [`encounter_plane_rtn`](#encounter_plane_rtn)
 - Uncertainty of the position: [`principal_2d`](#principal_2d), [`mahalanobis_2d`](#mahalanobis_2d)
@@ -588,6 +590,45 @@ Index:
   ```
 
 - **Method:** It multiplies the area of the disk by the Gaussian density at the miss point. Use it only when the radius is small, compared with the uncertainty.
+
+### `pc_monte_carlo`
+
+- **In plain words:** Counts hits from the position and velocity draws you supply.
+- **Call:** `pc_monte_carlo(relative: State, covariance: tuple, r: float, normals: tuple, alpha: float) -> MonteCarlo`. The single precision form is `pc_monte_carlo_f32(...)`.
+- **Inputs:** The relative state is in L and L/t. The covariance has exactly 36
+  row-major entries ordered `(rx, ry, rz, vx, vy, vz)` with blocks in L²,
+  L²/t and L²/t². It is finite, symmetric and positive semidefinite. The
+  radius `r` is positive, in L. The finite, dimensionless standard normal
+  draws are a nonempty flat sequence with six values per sample. The failure
+  probability `alpha` is dimensionless and strictly between zero and one.
+- **Result:** A frozen `MonteCarlo` with integer `hits` and `samples`,
+  dimensionless probability `pc`, and dimensionless confidence bounds `lo`
+  and `hi`. Coverage requires independent normal draws. Deterministic draws
+  reproduce counts but give no coverage guarantee.
+- **Errors:** `InvalidInputError` names `relative`, `covariance`, `r`,
+  `normals` or `alpha`. `NoValueError` reports arithmetic that cannot be
+  represented finitely. Wrong covariance length raises `ValueError`.
+- **Example:**
+
+  ```python
+  import pyrmathconjunction as rc
+
+  relative = rc.State((0, 0, 0), (0, 1, 0))
+  covariance = (0.0,) * 36
+  # These deterministic draws illustrate the call, not a random experiment.
+  result = rc.pc_monte_carlo(relative, covariance, 1.0, (0.0,) * 12, 0.05)
+  print(result.hits, result.samples, result.pc)
+  ```
+
+  Output:
+
+  ```text
+  2 2 1.0
+  ```
+
+- **Method:** Forms Gaussian samples from a semidefinite Cholesky factor,
+  counts strict hits over all real time, and gives conservative binomial
+  confidence bounds. It adds no jitter and has no random number generator.
 
 ### `pc_foster`
 

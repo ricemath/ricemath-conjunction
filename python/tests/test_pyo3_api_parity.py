@@ -36,6 +36,8 @@ CLASS_NAMES = {
 # One input of each kind, given as plain numbers (arbitrary inputs, not fixture values).
 SAMPLES: dict[str, object] = {
     "value": 0.5,
+    "matrix6": (0.0,) * 36,
+    "normals": (0.0,) * 12,
     "state": ((7.0, 0.1, 0.0), (0.0, 7.5, 0.2)),
     "cov3": (1.0, 0.1, 0.0, 2.0, 0.0, 3.0),
     "encounter": (0.1, 0.2, 1.0, 0.1, 2.0),
@@ -169,7 +171,7 @@ def test_same_input_raises_the_same_error_class(pyo3: ModuleType) -> None:
         ):
             outcome = _same(pyo3, name, *_args(name, **change))
             raised.add(outcome[1] if outcome[0] == "error" else "ok")
-    _require({"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, f"{raised}")
+    _require({"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, str(raised))
 
 
 def test_f64_and_f32_forms_exist_in_both(pyo3: ModuleType) -> None:
@@ -247,3 +249,23 @@ def test_stubs_match_the_pyo3_module(pyo3: ModuleType) -> None:
     for name, params in stubs.items():
         got = list(inspect.signature(module_functions[name]).parameters)
         _require(params == got, f"{name}: stub {params} != module {got}")
+
+
+def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
+    """Given supplied draws, when either native route runs, then counts and errors agree."""
+    relative = ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+    for name in ("pc_monte_carlo", "pc_monte_carlo_f32"):
+        for covariance, normals, alpha in (
+            ((0.0,) * 36, (0.0,) * 12, 0.05),
+            ((0.0,) * 35, (0.0,) * 6, 0.05),
+            ((0.0,) * 37, (0.0,) * 6, 0.05),
+            ((0.0,) * 36, (), 0.05),
+            ((0.0,) * 36, (0.0,) * 5, 0.05),
+            ((0.0,) * 36, (math.nan,) * 6, 0.05),
+            ((0.0,) * 36, (0.0,) * 6, 0.0),
+            ((0.0,) * 36, (0.0,) * 6, 1.0),
+        ):
+            _same(pyo3, name, relative, covariance, 1.0, normals, alpha)
+        result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
+        _require(type(result.hits) is type(result.samples) is int)
+        _require(result.hits == result.samples == 2)

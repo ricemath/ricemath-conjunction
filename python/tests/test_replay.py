@@ -46,6 +46,7 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[str, ...], tuple[int, ...]]] = {
     "encounter_plane_rtn": (rc.encounter_plane_rtn, ("state", "state", "cov3", "cov3"), ()),
     "relative_state_rtn": (rc.relative_state_rtn, ("state", "state"), ()),
     "miss_vector_rtn": (rc.miss_vector_rtn, ("state", "state"), ()),
+    "pc_monte_carlo": (rc.pc_monte_carlo, ("state", "matrix6", "value", "normals", "value"), ()),
 }
 
 
@@ -111,6 +112,15 @@ def load_records() -> tuple[list[Record], int]:
 
 def call_arguments(record: Record) -> tuple[object, ...]:
     """Build public input records from the Rust flat argument layout."""
+    if record.function == "pc_monte_carlo":
+        values = record.arguments
+        return (
+            rc.State(values[:3], values[3:6]),
+            values[6:42],
+            values[42],
+            values[44:],
+            values[43],
+        )
     _, kinds, integers = FUNCTIONS[record.function]
     values = record.arguments
     arguments: list[object] = []
