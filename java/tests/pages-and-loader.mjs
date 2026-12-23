@@ -9,6 +9,16 @@ const library = resolve('target/release/libricemath_conjunction_capi.so');
 const classes = resolve('target/java/classes');
 const main = 'com.ricemath.conjunction.BindingTest';
 
+// Given the Maven build, when compiling the binding, then an explicit compiler supports release 22.
+test('Maven pins a compiler that supports the Java release', () => {
+  const pom = readFileSync('java/pom.xml', 'utf8');
+  const compiler = pom.match(/<plugin>\s*<groupId>org\.apache\.maven\.plugins<\/groupId>\s*<artifactId>maven-compiler-plugin<\/artifactId>\s*<version>([^<]+)<\/version>/);
+  assert.ok(compiler, 'pin maven-compiler-plugin rather than the Maven default');
+  const [major, minor] = compiler[1].split('.').map(Number);
+  assert.ok(major > 3 || (major === 3 && minor >= 6), 'compiler supports maven.compiler.release');
+  assert.match(pom, /<maven\.compiler\.release>22<\/maven\.compiler\.release>/);
+});
+
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', timeout: 20000, ...options });
   assert.ifError(result.error);
