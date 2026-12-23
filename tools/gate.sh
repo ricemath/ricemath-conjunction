@@ -404,6 +404,43 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.conjunction.lib="$PWD/target/
 node --test java/tests/pages-and-loader.mjs
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/conjunction/*.java
 
+step "Java: jar with the library, replay from the jar, pom.xml and Cargo.toml version"
+rm -rf target/java/jar-root target/java/jar-tests
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) java_platform=linux-x86_64 ;;
+  Linux-aarch64) java_platform=linux-aarch64 ;;
+  Darwin-x86_64) java_platform=macos-x86_64 ;;
+  Darwin-arm64) java_platform=macos-aarch64 ;;
+  *) fail "no Java platform folder for this host" ;;
+esac
+mkdir -p "target/java/jar-root/native/$java_platform" target/java/jar-tests
+cp -R target/java/classes/com target/java/jar-root/
+find target/java/jar-root/com -name 'BindingTest*.class' -delete
+cp target/release/libricemath_conjunction_capi.so "target/java/jar-root/native/$java_platform/"
+jar --create --file target/java/conjunction-platform.jar -C target/java/jar-root .
+javac --release 22 -Xlint:all -Werror -cp target/java/conjunction-platform.jar -d target/java/jar-tests java/src/test/java/com/ricemath/conjunction/*.java
+env -u RICEMATH_CONJUNCTION_LIB -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS -u LD_LIBRARY_PATH \
+  java --enable-native-access=ALL-UNNAMED -cp target/java/conjunction-platform.jar:target/java/jar-tests com.ricemath.conjunction.BindingTest
+python3 - <<'PY'
+import re
+import xml.etree.ElementTree as ET
+ns = '{http://maven.apache.org/POM/4.0.0}'
+root = ET.parse('java/pom.xml').getroot()
+def text(tag):
+    node = root.find(ns + tag)
+    assert node is not None and node.text and node.text.strip(), 'pom.xml lacks ' + tag
+    return node.text.strip()
+for tag in ('groupId', 'artifactId', 'version', 'name', 'description', 'url'):
+    text(tag)
+assert text('groupId') == 'com.ricemath' and text('artifactId') == 'ricemath-conjunction'
+assert len(root.findall(ns + 'licenses/' + ns + 'license')) == 2
+assert root.find(ns + 'developers/' + ns + 'developer') is not None
+assert root.find(ns + 'scm/' + ns + 'url') is not None
+assert root.find(ns + 'dependencies') is None
+cargo = re.search(r'^version = "([^"]+)"', open('Cargo.toml').read(), re.M).group(1)
+assert text('version') == cargo, 'pom.xml version differs from Cargo.toml'
+PY
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
