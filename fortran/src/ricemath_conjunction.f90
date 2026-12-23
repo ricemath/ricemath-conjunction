@@ -366,10 +366,10 @@ contains
     call clear(det)
     dummy = 0.0_dp
     out = rm_monte_carlo(0_c_int64_t, 0_c_int64_t, 0.0_dp, 0.0_dp, 0.0_dp)
-    if (size(normals) == 0) then
+    if (size(normals, kind=c_int64_t) == 0_c_int64_t) then
       st = c_pc_monte_carlo(relative, covariance, r, dummy, 0_c_int64_t, alpha, out, det)
     else
-      st = c_pc_monte_carlo(relative, covariance, r, normals, int(size(normals), c_int64_t), alpha, out, det)
+      st = c_pc_monte_carlo(relative, covariance, r, normals, size(normals, kind=c_int64_t), alpha, out, det)
     end if
     call finish(st, det, err)
   end subroutine pc_monte_carlo
