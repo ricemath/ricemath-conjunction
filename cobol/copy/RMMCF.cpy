@@ -5,3 +5,4 @@
           05 RM-MC-PC USAGE COMP-1.
           05 RM-MC-LO USAGE COMP-1.
           05 RM-MC-HI USAGE COMP-1.
+          05 RM-MC-PADDING PIC X(4).
