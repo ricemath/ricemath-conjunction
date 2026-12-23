@@ -55,8 +55,10 @@ test('environment library path', () => {
 // Given no configured file, when a native file is in the jar, then it is extracted and loaded.
 test('jar resource precedes the system path', () => {
   const dir = resolve('target/java/packed');
-  mkdirSync(`${dir}/native`, { recursive: true });
-  copyFileSync(library, `${dir}/native/libricemath_conjunction_capi.so`);
+  mkdirSync(`${dir}/native/linux-x86_64`, { recursive: true });
+  mkdirSync(`${dir}/native/linux-aarch64`, { recursive: true });
+  copyFileSync(library, `${dir}/native/linux-x86_64/libricemath_conjunction_capi.so`);
+  copyFileSync(library, `${dir}/native/linux-aarch64/libricemath_conjunction_capi.so`);
   const jar = resolve('target/java/packed-test.jar');
   const packed = run('jar', ['--create', '--file', jar, '-C', classes, '.', '-C', dir, 'native']);
   assert.equal(packed.status, 0, packed.stderr);
@@ -78,4 +80,13 @@ test('failed loading names the property and file', () => {
     assert.match(result.stderr, /ricemath\.conjunction\.lib/);
     assert.match(result.stderr, /libricemath_conjunction_capi\.so/);
   }
+});
+
+// Given a jar with no folder for this platform, when the loader runs, then the error names the platform and the property.
+test('missing platform names the platform and the property', () => {
+  const jar = resolve('target/java/packed-test.jar');
+  const result = probe(['-Dos.name=Plan9', '-Dos.arch=riscv64', '-Djava.library.path=/missing/path'], {}, jar);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /plan9-riscv64/);
+  assert.match(result.stderr, /ricemath\.conjunction\.lib/);
 });
