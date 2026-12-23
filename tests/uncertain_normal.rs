@@ -111,7 +111,7 @@ fn f32_values_keep_plain_bits_and_derivatives_use_f64() {
     ] {
         let a = f64::from(f32::from_bits(bits));
         let b = f64::from(f32::from_bits(bits + 1));
-        let tie = (a + b) * 0.5;
+        let tie = a.midpoint(b);
         let expected = if bits & 1 == 0 { bits } else { bits + 1 };
         assert_eq!(f32::round_uncertain(tie).to_bits(), expected);
     }

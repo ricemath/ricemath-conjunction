@@ -192,7 +192,8 @@ def duration_seams() -> list[tuple[str, ...]]:
                 "a miss std_dev of 0.1 (the slope is unbounded at the seam)",
                 mpf(1) / 10,
                 (
-                    "no finite miss/radius slope at the tangent; exact inputs give zero uncertainty; "
+                    "no finite miss/radius slope at the tangent; "
+                    "exact inputs give zero uncertainty; "
                     "interior points near the tangent give near_limit"
                 ),
             ),
