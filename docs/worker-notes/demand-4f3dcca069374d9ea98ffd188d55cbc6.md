@@ -9,3 +9,4 @@ Pyright now reports zero errors, Ruff and Refurb pass, and the generator output 
 The writable-cache gate rerun has passed Go lint, race tests and cross builds as well as prior Rust/C/Java checks; it is now running Ada proof checks.
 Ada proved all 20 checks and WebAssembly fixture replay passed; npm pack then hit its read-only default cache. Rerunning with both XDG and npm caches under target, without changing the gate.
 Final gate run with writable XDG and npm caches passed the Rust, C and Java stages again; remaining binding checks are running. No further source edits were needed.
+Final gate passed Go, Ada proofs, WebAssembly package/examples, and Python package/wheel tests; Perl and remaining language checks are continuing.
