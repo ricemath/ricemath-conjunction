@@ -49,6 +49,7 @@ package body Test_Monte_Carlo is
       end Expect_Invalid;
 
       procedure Properties is
+         pragma Suppress (Validity_Check);  --  IEEE infinity is a value
          First  : constant M.Monte_Carlo_Result :=
            M.Pc_Monte_Carlo (Mean, Unit_Covariance, 1.0, Z, 0.05);
          Second : constant M.Monte_Carlo_Result :=
@@ -90,6 +91,7 @@ package body Test_Monte_Carlo is
       end Properties;
 
       procedure Replay is
+         pragma Suppress (Validity_Check);
          use Fixture_Reader;
          Table   : constant Fixture_Reader.Table :=
            Read ("tests/data/monte_carlo.tsv");
