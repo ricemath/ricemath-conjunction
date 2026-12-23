@@ -617,11 +617,14 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/perl target/fortran
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/perl/fixture_results.tsv
 fortran_root="$PWD"
+# Stage the module so fpm versions without --builddir keep all build output under target.
+mkdir -p target/fortran/source
+cp -R fortran/. target/fortran/source/
 (
-  cd fortran
+  cd target/fortran/source
   export LD_LIBRARY_PATH="$fortran_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   RICEMATH_CONJUNCTION_RESULTS="$fortran_root/target/perl/fixture_results.tsv" \
-    fpm test --builddir "$fortran_root/target/fortran" --link-flag "-L$fortran_root/target/release"
+    fpm test --link-flag "-L$fortran_root/target/release"
 )
 
 step "COBOL: cobc build and test (cobol/) over the C library"
