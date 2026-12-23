@@ -9,12 +9,12 @@ import (
 
 func ExampleNormalCentredU() {
 	// docs:uncertain:start
-	plain, err := conjunction.NormalCentred(0.0, 2.0)
+	plain, err := conjunction.NormalCentred(0.5, 2.0)
 	if err != nil {
 		fmt.Printf("error: %v\n", err)
 		return
 	}
-	centre := conjunction.Measured[float64]{Value: 0.0, StdDev: 0.1}
+	centre := conjunction.Measured[float64]{Value: 0.5, StdDev: 0.1}
 	half := conjunction.Exact(2.0)
 	u, err := conjunction.NormalCentredU(centre, half)
 	if err != nil {
@@ -24,7 +24,7 @@ func ExampleNormalCentredU() {
 	fmt.Printf("plain: %.10g\n", plain)
 	fmt.Printf("value: %.10g\n", u.Value)
 	fmt.Printf("std_dev: %.10g\n", u.StdDev)
-	fmt.Printf("warning: %t\n", u.Warning != nil)
+	fmt.Printf("warning: %v\n", u.Warning)
 	bad := conjunction.Unusable[float64]("no linear uncertainty")
 	fmt.Printf("unavailable: %t\n", errors.Is(bad.Err, conjunction.ErrUnavailable))
 	// docs:uncertain:end
