@@ -196,7 +196,6 @@ fn replay_alfano(name: &str, cells: &[&str]) -> bool {
     let uu: [f64; 6] = core::array::from_fn(|i| u.get(i).copied().unwrap_or(0.0));
     let c6 = linked.then_some([[1.0; 6]; 6]);
     let is_u = cells[0].ends_with("_u");
-    let func = name;
     macro_rules! pc_max {
         ($prop:path, $meas:path) => {{
             let p = $prop(vv, uu, c6).unwrap();
@@ -208,18 +207,42 @@ fn replay_alfano(name: &str, cells: &[&str]) -> bool {
             }
         }};
     }
-    let v7: [f64; 7] = core::array::from_fn(|i| v.get(i).copied().unwrap_or(0.0));
-    let u7: [f64; 7] = core::array::from_fn(|i| u.get(i).copied().unwrap_or(0.0));
-    let c7 = linked.then_some([[1.0; 7]; 7]);
-    match func {
+    match name {
         "pc_max_small_radius" => {
-            pc_max!(a::pc_max_small_radius_propagate, a::pc_max_small_radius_u)
+            pc_max!(a::pc_max_small_radius_propagate, a::pc_max_small_radius_u);
         }
         "pc_max_major_axis" => pc_max!(a::pc_max_major_axis_propagate, a::pc_max_major_axis_u),
         "pc_max_orientation_scale" => pc_max!(
             a::pc_max_orientation_scale_propagate,
             a::pc_max_orientation_scale_u
         ),
+        _ => return replay_alfano_rest(name, cells),
+    }
+    true
+}
+
+/// The orientation and scale rows of the alfano functions.
+fn replay_alfano_rest(name: &str, cells: &[&str]) -> bool {
+    use ricemath_conjunction::alfano as a;
+    let numbers = |text: &str| {
+        text.split_whitespace()
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+    };
+    let (v, u) = (numbers(cells[2]), numbers(cells[3]));
+    let g = numbers(cells[4]);
+    let (sigma, value): (f64, f64) = (cells[5].parse().unwrap(), cells[6].parse().unwrap());
+    let (variant, field) = cells[1].split_once('/').unwrap_or((cells[1], ""));
+    let linked = variant == "linked";
+    let m = |i: usize| Measured::new(v[i], u[i]).unwrap();
+    let vv: [f64; 6] = core::array::from_fn(|i| v.get(i).copied().unwrap_or(0.0));
+    let uu: [f64; 6] = core::array::from_fn(|i| u.get(i).copied().unwrap_or(0.0));
+    let c6 = linked.then_some([[1.0; 6]; 6]);
+    let is_u = cells[0].ends_with("_u");
+    let v7: [f64; 7] = core::array::from_fn(|i| v.get(i).copied().unwrap_or(0.0));
+    let u7: [f64; 7] = core::array::from_fn(|i| u.get(i).copied().unwrap_or(0.0));
+    let c7 = linked.then_some([[1.0; 7]; 7]);
+    match name {
         "pc_orientation_bounds" => {
             let p = a::pc_orientation_bounds_propagate(vv, uu, c6).unwrap();
             let p = if field == "lo" { p.lo } else { p.hi }.unwrap();
