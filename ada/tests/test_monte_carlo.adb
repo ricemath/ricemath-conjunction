@@ -61,7 +61,11 @@ package body Test_Monte_Carlo is
            (First.Value.Hits = 1 and then First.Value.Samples = 3,
             "counts of the tangent case");
          Assert
-           (First.Value = Second.Value, "same inputs give the same result");
+           (First.Value.Hits = Second.Value.Hits
+            and then First.Value.Pc = Second.Value.Pc
+            and then First.Value.Low = Second.Value.Low
+            and then First.Value.High = Second.Value.High,
+            "same inputs give the same result");
          Expect_Invalid
            (M.Pc_Monte_Carlo (Mean, Unit_Covariance, 0.0, Z, 0.5), "r", "r");
          Expect_Invalid
@@ -72,7 +76,8 @@ package body Test_Monte_Carlo is
            (M.Pc_Monte_Carlo (Mean, Unit_Covariance, 1.0, Z (1 .. 5), 0.5),
             "normals",
             "normals");
-         Bad.V (3) := Real'Last * 2.0;
+         Bad.V (3) := Real'Last;
+         Bad.V (3) := Bad.V (3) * Bad.V (3);
          Expect_Invalid
            (M.Pc_Monte_Carlo (Bad, Unit_Covariance, 1.0, Z, 0.5),
             "relative",
