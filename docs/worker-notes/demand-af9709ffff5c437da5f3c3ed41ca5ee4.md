@@ -6,3 +6,4 @@ Added pc_chan_u/_propagate rows to scope table; rerun gate.
 - 2026-12-23T11:39:43Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-af9709ffff5c437da5f3c3ed41ca5ee4.md.
 - 2026-12-23T11:40:43Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-af9709ffff5c437da5f3c3ed41ca5ee4.md.
 - 2026-12-23T11:41:44Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-af9709ffff5c437da5f3c3ed41ca5ee4.md.
+- 2026-12-23T11:42:44Z launcher: no commit for 60 s; 484 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-af9709ffff5c437da5f3c3ed41ca5ee4.md.
