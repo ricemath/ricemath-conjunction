@@ -1,0 +1,22 @@
+# Analytic uncertainty propagation of the Chan collision probability.
+name: uncertain_chan
+module: chan
+status: implemented
+row: CONJ-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [pc_chan_u, pc_chan_propagate]
+signatures: |
+  pub fn pc_chan_u<T: UncertainFloat>( xm: Measured<T>, zm: Measured<T>, sxx: Measured<T>, sxz: Measured<T>, szz: Measured<T>, r: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn pc_chan_propagate<T: UncertainFloat>( values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>, ) -> Result<Propagated<T, 6>, UncertainError>
+summary: "independent measured calls and lower-level correlated propagation of pc_chan with the full analytic gradient"
+fixture: none
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; the gradient follows the Chan series of spec/chan.yaml"
+range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one"
+citations:
+  - source: "Defining relations in spec/chan.yaml; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: P
+    what: "nominal bits, exact inputs, central difference of the plain call, correlation checks"
+    test: tests/uncertain_chan.rs
+types: [f32, f64]
