@@ -1,0 +1,293 @@
+RUST src/alfano.rs pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+RUST src/alfano.rs pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error>
+RUST src/alfano.rs pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+RUST src/alfano.rs pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error>
+RUST src/alfano.rs pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error>
+RUST src/alfano.rs pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error>
+RUST src/approach.rs pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach<T>, Error>
+RUST src/approach.rs pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error>
+RUST src/approach.rs pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error>
+RUST src/approach.rs pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error>
+RUST src/approach.rs pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error>
+RUST src/approach.rs pub fn encounter_plane_rtn<T: Float>( s1: State<T>, s2: State<T>, c1_rtn: Cov3<T>, c2_rtn: Cov3<T>, ) -> Result<Encounter<T>, Error>
+RUST src/approach.rs pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<T>, Error>
+RUST src/approach.rs pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], Error>
+RUST src/batch.rs pub fn batch_kernel() -> &'static str
+RUST src/batch.rs pub fn batch_force_scalar(force: bool)
+RUST src/batch.rs pub fn apsis_gap_batch<T: Float>( a1: &[T], e1: &[T], a2: &[T], e2: &[T], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+RUST src/batch.rs pub fn encounter_duration_batch<T: Float>( miss: &[T], speed: &[T], d: &[T], out: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+RUST src/chan.rs pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+RUST src/encounter.rs pub fn encounter_plane<T: Float>( s1: State<T>, s2: State<T>, c1: Cov3<T>, c2: Cov3<T>, ) -> Result<Encounter<T>, Error>
+RUST src/foster.rs pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+RUST src/gauss2.rs pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, Error>
+RUST src/gauss2.rs pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error>
+RUST src/gauss2.rs pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+RUST src/lib.rs pub use error::Error;
+RUST src/lib.rs pub use float::Float;
+RUST src/lib.rs pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
+RUST src/lib.rs pub use alfano::pc_max_small_radius;
+RUST src/lib.rs pub use approach::{closest_approach, encounter_frame};
+RUST src/lib.rs pub use batch::{BatchError, apsis_gap_batch, batch_kernel, encounter_duration_batch};
+RUST src/lib.rs pub use chan::pc_chan;
+RUST src/lib.rs pub use encounter::encounter_plane;
+RUST src/lib.rs pub use foster::pc_foster;
+RUST src/lib.rs pub use gauss2::{mahalanobis_2d, pc_small_radius, principal_2d};
+RUST src/lib.rs pub use normal::{normal_centred, normal_interval};
+RUST src/lib.rs pub use screen::{apsis_gap, encounter_duration};
+RUST src/lib.rs pub use square::pc_equal_area_square;
+RUST src/monte_carlo.rs pub fn pc_monte_carlo<T: Float>( relative: State<T>, covariance: [[T; 6]; 6], r: T, normals: &[T], alpha: T, ) -> Result<MonteCarlo<T>, Error>
+RUST src/normal.rs pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error>
+RUST src/normal.rs pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error>
+RUST src/normal.rs pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error>
+RUST src/normal.rs pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error>
+RUST src/normal.rs pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error>
+RUST src/screen.rs pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error>
+RUST src/screen.rs pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
+RUST src/screen.rs pub fn ellipsoid_entry_exit<T: Float>( dr: [T; 3], dv: [T; 3], axes: [T; 3], ) -> Result<[T; 2], Error>
+RUST src/screen.rs pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error>
+RUST src/square.rs pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error>
+CAPI int32_t rm_conjunction_closest_approach(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_approach *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_closest_approach_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_approach_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_frame(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_frame *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_frame_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_frame_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_rtn_frame(const rm_conjunction_state *s, rm_conjunction_frame *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_rtn_frame_f32(const rm_conjunction_state_f32 *s, rm_conjunction_frame_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_cov_rtn_to_inertial(const rm_conjunction_state *s, const rm_conjunction_cov3 *c, rm_conjunction_cov3 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_cov_rtn_to_inertial_f32(const rm_conjunction_state_f32 *s, const rm_conjunction_cov3_f32 *c, rm_conjunction_cov3_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_cov_inertial_to_rtn(const rm_conjunction_state *s, const rm_conjunction_cov3 *c, rm_conjunction_cov3 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_cov_inertial_to_rtn_f32(const rm_conjunction_state_f32 *s, const rm_conjunction_cov3_f32 *c, rm_conjunction_cov3_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_plane(const rm_conjunction_state *s1, const rm_conjunction_state *s2, const rm_conjunction_cov3 *c1, const rm_conjunction_cov3 *c2, rm_conjunction_encounter *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_plane_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, const rm_conjunction_cov3_f32 *c1, const rm_conjunction_cov3_f32 *c2, rm_conjunction_encounter_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_principal_2d(double sxx, double sxy, double syy, rm_conjunction_principal2 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_principal_2d_f32(float sxx, float sxy, float syy, rm_conjunction_principal2_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_mahalanobis_2d(const rm_conjunction_encounter *e, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_mahalanobis_2d_f32(const rm_conjunction_encounter_f32 *e, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_small_radius(const rm_conjunction_encounter *e, double r, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_small_radius_f32(const rm_conjunction_encounter_f32 *e, float r, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_interval(double lo, double hi, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_interval_f32(float lo, float hi, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_centred(double centre, double half, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_centred_f32(float centre, float half, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_foster(const rm_conjunction_encounter *e, double r, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_foster_f32(const rm_conjunction_encounter_f32 *e, float r, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_chan(const rm_conjunction_encounter *e, double r, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_chan_f32(const rm_conjunction_encounter_f32 *e, float r, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_equal_area_square(const rm_conjunction_encounter *e, double r, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_equal_area_square_f32(const rm_conjunction_encounter_f32 *e, float r, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_small_radius(const rm_conjunction_encounter *e, double r, rm_conjunction_pc_max *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_small_radius_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pc_max_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_apsis_gap(double a1, double e1, double a2, double e2, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_apsis_gap_f32(float a1, float e1, float a2, float e2, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_duration(double miss, double speed, double d, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_duration_f32(float miss, float speed, float d, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_orientation_bounds(const rm_conjunction_encounter *e, double r, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_orientation_bounds_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_major_axis(const rm_conjunction_encounter *e, double r, rm_conjunction_pc_max *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_major_axis_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pc_max_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_orientation_scale(const rm_conjunction_encounter *e, double r, rm_conjunction_pc_max *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_max_orientation_scale_f32(const rm_conjunction_encounter_f32 *e, float r, rm_conjunction_pc_max_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_small_radius_scaled(const rm_conjunction_encounter *e, double r, double k, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_small_radius_scaled_f32(const rm_conjunction_encounter_f32 *e, float r, float k, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_dilution_scales(const rm_conjunction_encounter *e, double r, double threshold, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_pc_dilution_scales_f32(const rm_conjunction_encounter_f32 *e, float r, float threshold, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_upper_tail(double x, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_upper_tail_f32(float x, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_upper_quantile(double q, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_upper_quantile_f32(float q, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_quantile(double p, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_normal_quantile_f32(float p, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_ellipsoid_entry_exit(const rm_conjunction_vec3 *dr, const rm_conjunction_vec3 *dv, const rm_conjunction_vec3 *axes, rm_conjunction_pair *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_ellipsoid_entry_exit_f32(const rm_conjunction_vec3_f32 *dr, const rm_conjunction_vec3_f32 *dv, const rm_conjunction_vec3_f32 *axes, rm_conjunction_pair_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_ellipsoid_duration(const rm_conjunction_vec3 *dr, const rm_conjunction_vec3 *dv, const rm_conjunction_vec3 *axes, double *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_ellipsoid_duration_f32(const rm_conjunction_vec3_f32 *dr, const rm_conjunction_vec3_f32 *dv, const rm_conjunction_vec3_f32 *axes, float *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_plane_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, const rm_conjunction_cov3 *c1_rtn, const rm_conjunction_cov3 *c2_rtn, rm_conjunction_encounter *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_encounter_plane_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, const rm_conjunction_cov3_f32 *c1_rtn, const rm_conjunction_cov3_f32 *c2_rtn, rm_conjunction_encounter_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_relative_state_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_state *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_relative_state_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_state_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_miss_vector_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_vec3 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_miss_vector_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_vec3_f32 *out, rm_conjunction_error_detail *detail);
+CAPI int32_t rm_conjunction_error_kind(int32_t code);
+CAPI const char * rm_conjunction_error_kind_name(int32_t code);
+CAPI const char * rm_conjunction_version(void);
+CAPI int32_t rm_conjunction_pc_monte_carlo(const rm_conjunction_state * relative, const double * covariance, double r, const double * normals, uint64_t normals_len, double alpha, rm_conjunction_monte_carlo * out, rm_conjunction_error_detail * detail);
+CAPI int32_t rm_conjunction_pc_monte_carlo_f32(const rm_conjunction_state_f32 * relative, const float * covariance, float r, const float * normals, uint64_t normals_len, float alpha, rm_conjunction_monte_carlo_f32 * out, rm_conjunction_error_detail * detail);
+BITS f64 closest_approach 0 3fb165f60136e169,3fe656f69b58f6d3,402d9d0f05017ed9
+BITS f64 encounter_frame 0 3fe5ac395959e0c5,bf8120a0b3ab8aa9,3fe78ab8e2f56937,bf9ba9bd99e7857c,bfeffc4339f3b258,3f8ba9bd99e7857c,3fe7870c1ad85185,bf9db80f4a549cdd,bfe5ab8b263307b7
+BITS f64 rtn_frame 0 3feffef48eaa92da,3f8d40df98617052,3f7d40df98617052,bf8dd0b6fed2d130,3feff8962499845c,3fa4764043a20e2d,bf7ae383eb1e85fe,bfa483360c4e5819,3feff93f0ab32d90
+BITS f64 cov_rtn_to_inertial 0 3fa475c3c822e2a7,3f2ad92404be40c7,3f5349aea9659833,3fb702ea7b641d85,3f2ca1ffc0146f30,3fc47fd22230bdb2
+BITS f64 cov_inertial_to_rtn 0 3fa4849669c3b97d,3f5e4ce69d0ed5c8,3f6729be590b0578,3fb71e839ee84f25,3f7787ec646e6f06,3fc46e50e8066f2d
+BITS f64 encounter_plane 0 3fe656f69b58f6d3,0,3fdf258a2007e16d,bfc6f28875d2b846,3fdd16e5f77b87f8
+BITS f64 encounter_plane_rtn 0 3fe656f69b58f6d3,0,3fdec81360d0bb39,bfc6deef1106b00e,3fdd2f74662fb270
+BITS f64 relative_state_rtn 0 3fe091bea54f309e,3ff030535c5c7796,3fdd331141532581,bfe3847b947768f1,c02d8bab291a31bd,3fe973ee370ecc9f
+BITS f64 miss_vector_rtn 0 3fde7c58d4967684,3f7ffc7779fd58c6,3fe0545ea4d318e1
+BITS f64 principal_2d 0 3fb72aafcc80b330,3fa439fc8ff45c2f,3ff78db734b4bab8
+BITS f64 mahalanobis_2d 0 400455ecd64d901d
+BITS f64 pc_small_radius 0 3f4b13f82ed7ee68
+BITS f64 pc_foster 0 3f4c127e42c44051
+BITS f64 pc_chan 0 3f4bb57c2e61605c
+BITS f64 pc_equal_area_square 0 3f4c1e60e78733a5
+BITS f64 pc_max_small_radius 0 3f63804f2a2b784e,3ffcc24a39d1ede6
+BITS f64 pc_orientation_bounds 0 3f4171f402c9a8ae,3f713fbcdb2e65b0
+BITS f64 pc_max_major_axis 0 3f7d036c6cfa1d5e,3ffca4679337d68c
+BITS f64 pc_max_orientation_scale 0 3f73a9165f97f0c1,3ff440cb0293cdbc
+BITS f64 pc_small_radius_scaled 0 3f621bb7e9e9b349
+BITS f64 pc_dilution_scales 0 3fed04b3ebcea594,4018ccf0681fd31d
+BITS f64 closest_approach 1 3fb10e598e3f5b89,3ff6a184e9fa114f,402e026392ffb65c
+BITS f64 encounter_frame 1 3fe86ec48ecc463f,3f75182f3adf27b0,3fe4aa14e6b21e0e,3fb4793fe8935998,bfefc6db30fa0865,bfb62e053bf4f665,3fe481866ec3b0b4,3fbe27e3d010b88f,bfe84682e8c5c7c6
+BITS f64 rtn_frame 1 3feffc8d62442894,bf9dab2dce28f568,3f57bc24a4ed9120,3f9d36110e0fc0a8,3fefb485393094a8,3fc0f262e25fcc57,bf75975b472bf1fe,bfc0ef34cc5c0246,3fefb7e00ddcd917
+BITS f64 cov_rtn_to_inertial 1 3fcff0446f89cceb,bf7bd93f0d3e0372,bf5a642d35878808,3fd6e1824b1f2454,3f629cb3aeacf840,3fdf8cc1e3825b9c
+BITS f64 cov_inertial_to_rtn 1 3fd00afbce63a031,bf8abca2d53933a1,3f58b924d83c4558,3fd77ad0c64c8803,3fa2aa8f91767c19,3fdee099d1b63e32
+BITS f64 encounter_plane 1 3ff6a184e9fa114f,0,4000b39636da4411,bff0e4c2e8f3baa8,40050202f3e67c1a
+BITS f64 encounter_plane_rtn 1 3ff6a184e9fa114f,0,4002430905409afb,bff1ed81ecd27d9f,40036dedf5b5decc
+BITS f64 relative_state_rtn 1 3fef1b12062557b2,3ff26d673d1c82e2,3feb50e4243780a2,3ffa11ab8c3f3aac,c02dcd1b3b9f8cbc,3fe5a4fc8c266b30
+BITS f64 miss_vector_rtn 1 3ff14a2b7d656ec8,3fc4589d14c614b9,3fecc20f81b86400
+BITS f64 principal_2d 1 3f847ae147ae147b,3f847ae147ae147b,0
+BITS f64 mahalanobis_2d 1 3ff0000000000000
+BITS f64 pc_small_radius 1 3f88d7ef579911f8
+BITS f64 pc_foster 1 3f88b83045921dcb
+BITS f64 pc_chan 1 3f88b83045921dc8
+BITS f64 pc_equal_area_square 1 3f88b6aff172985e
+BITS f64 pc_max_small_radius 1 3f8e22fdb5fc137b,3fe6a09e667f3bcd
+BITS f64 pc_orientation_bounds 1 3f88d7ef579911f7,3f88d7ef579911f7
+BITS f64 pc_max_major_axis 1 3f88d7ef579911f7,3ff0000000000000
+BITS f64 pc_max_orientation_scale 1 3f8e22fdb5fc137a,3fe6a09e667f3bcd
+BITS f64 pc_small_radius_scaled 1 3f7212d34ad57201
+BITS f64 pc_dilution_scales 1 3fd1132318155589,4021d516b5d7b3b7
+BITS f64 closest_approach 2 3fc24eaf6f7b1ebb,3ff4bdfb046fcc9c,402d0fdf686bb015
+BITS f64 encounter_frame 2 3fe79ffc248cd7a8,bfad2dd3553c6364,bfe581b44efa4df9,bf95241907a41d66,bfefee85ce353713,3fafb6258b762c1a,bfe592dfc2d2b472,bfa04ec55cd7b6c3,bfe79cb86e6dab4b
+BITS f64 rtn_frame 2 3feff8e5ec29137e,0,3fa55099481b6253,3f6748b57cf354e5,3fefece2827f78c5,bfb176881db67fad,bfa543ddc875357e,3fb17a692301a6b4,3fefe5ccacafd03d
+BITS f64 cov_rtn_to_inertial 2 3ff0324ac8878e52,3fb4ef2d138a5aea,bfc81336895144aa,40004158984886cd,3fd145da8a6f2646,4007a5820373b207
+BITS f64 cov_inertial_to_rtn 2 3fefd83f2de03ba3,3fbbeeb1eeb8be21,bf828185941c109a,3fffa60189ee3ec4,3fc00cea31b8b8b3,400836ef6f90d1b3
+BITS f64 encounter_plane 2 3ff4bdfb046fcc9c,0,4000d7ac2d2fc3ee,3ff139d699741e38,4000e4ca8f8c9ecf
+BITS f64 encounter_plane_rtn 2 3ff4bdfb046fcc9c,0,4001907b49fced56,3ff0faf9084a3afa,3ffffc071ed116d5
+BITS f64 relative_state_rtn 2 3feea3dc57a75d59,400087f7af8cad35,bfecdb704076b9e8,bfd0c9124f2f2a3c,c02d0e8bfeacf282,bfb4949e5bc7b438
+BITS f64 miss_vector_rtn 2 3fed709049bf2651,bf87a9d1b93af15c,bfed39a1e1c7601b
+BITS f64 principal_2d 2 3fe15352e14ca590,3fd08c8d7099e813,bfd921fb54442d18
+BITS f64 mahalanobis_2d 2 4002040fcbb36be8
+BITS f64 pc_small_radius 2 3f515759081c6e12
+BITS f64 pc_foster 2 3f516bccd128e7b8
+BITS f64 pc_chan 2 3f5184c949a13c44
+BITS f64 pc_equal_area_square 2 3f516caeb6014cf9
+BITS f64 pc_max_small_radius 2 3f5fc3820a19ab6e,3ff97a70b190da68
+BITS f64 pc_orientation_bounds 2 3f1184731ba848a9,3f516f1b3d4aefde
+BITS f64 pc_max_major_axis 2 3f6d83cf84ef0147,4001ff347ed13725
+BITS f64 pc_max_orientation_scale 2 3f5fd4a9170a1c98,3ff9739266c447e9
+BITS f64 pc_small_radius_scaled 2 3f525a896d33938d
+BITS f64 pc_dilution_scales 2 3fed12a102075eb1,400f0a9244485723
+BITS f64 apsis_gap 0 4053b33333333380
+BITS f64 encounter_duration 0 3fef5a7cecdb684a
+BITS f64 normal_interval 0 3fe5d897a241a6fb
+BITS f64 normal_centred 0 3fe5d897a241a6fb
+BITS f64 normal_upper_tail 0 3fd3bf143b9aa712
+BITS f64 normal_upper_quantile 0 3ff4813c36e26d32
+BITS f64 normal_quantile 0 3ff4813c36e26d32
+BITS f64 ellipsoid_entry_exit 0 3ff767bf65f4dc2b,4003c3fc097518c4
+BITS f64 ellipsoid_duration 0 3ff02038acf5555d
+BITS f64 apsis_gap 1 3fe0000000000000
+BITS f64 encounter_duration 1 3fe08654a2d4f6db
+BITS f64 normal_interval 1 3fd24a57436e098c
+BITS f64 normal_centred 1 3fcef1050aea2a2e
+BITS f64 normal_upper_tail 1 3fb11a46d89647ed
+BITS f64 normal_upper_quantile 1 40029c5c4630ff0e
+BITS f64 normal_quantile 1 bfff5c0331eeff84
+BITS f64 ellipsoid_entry_exit 1 3feed57f6ae776a8,400940de4f5200f1
+BITS f64 ellipsoid_duration 1 40018b7e74982347
+BITS f64 apsis_gap 2 408cc00000000000
+BITS f64 encounter_duration 2 3ff970399636e239
+BITS f64 normal_interval 2 3fe27e3cb7810b42
+BITS f64 normal_centred 2 3feaec4b373bbbed
+BITS f64 normal_upper_tail 2 3f561de1f985b5d0
+BITS f64 normal_upper_quantile 2 3fd036d6c4a04b59
+BITS f64 normal_quantile 2 3fd036d6c4a04b59
+BITS f64 ellipsoid_entry_exit 2 3ffae91ac3ae29d3,4006ba2278cf6f5f
+BITS f64 ellipsoid_duration 2 3ff28b2a2df0b4e8
+BITS f32 closest_approach 0 3d8b2faf,3f32b7b4,416ce879
+BITS f32 encounter_frame 0 3f2d61ca,bc090505,3f3c55c7,bcdd4dec,bf7fe219,3c5d4deb,3f3c3861,bcedc07b,bf2d5c59
+BITS f32 rtn_frame 0 3f7ff7a4,3c6a06fd,3bea06fd,bc6e85b7,3f7fc4b0,3d23b201,bbd71c1e,bd2419b0,3f7fc9f7
+BITS f32 cov_rtn_to_inertial 0 3d23ae1e,3956c921,3a9a4d74,3db81752,39651010,3e23fe90
+BITS f32 cov_inertial_to_rtn 0 3d2424b2,3af26733,3b394df2,3db8f41c,3bbc3f5f,3e237286
+BITS f32 encounter_plane 0 3f32b7b4,0,3ef92c50,be379444,3ee8b72f
+BITS f32 encounter_plane_rtn 0 3f32b7b4,0,3ef64098,be36f779,3ee97ba1
+BITS f32 relative_state_rtn 0 3f048df5,3f81829b,3ee99889,bf1c23dd,c16c5d59,3f4b9f70
+BITS f32 miss_vector_rtn 0 3ef3e2c6,3bffe45c,3f02a2f4
+BITS f32 principal_2d 0 3db9557e,3d21cfe5,3fbc6dba
+BITS f32 mahalanobis_2d 0 4022af67
+BITS f32 pc_small_radius 0 3a589fbf
+BITS f32 pc_foster 0 3a6093f5
+BITS f32 pc_chan 0 3a5dabe1
+BITS f32 pc_equal_area_square 0 3a60f309
+BITS f32 pc_max_small_radius 0 3b1c0278,3fe61252
+BITS f32 pc_orientation_bounds 0 3a0b8fa6,3b89fde7
+BITS f32 pc_max_major_axis 0 3be81b65,3fe5233d
+BITS f32 pc_max_orientation_scale 0 3b9d48b4,3fa20658
+BITS f32 pc_small_radius_scaled 0 3b10ddbf
+BITS f32 pc_dilution_scales 0 3f6825a0,40c66781
+BITS f32 closest_approach 1 3d8872cd,3fb50c28,4170131c
+BITS f32 encounter_frame 1 3f437624,3ba8c180,3f2550a7,3da3ca00,bf7e36da,bdb1702a,3f240c33,3df13f1e,bf423417
+BITS f32 rtn_frame 1 3f7fe46b,bced596f,3abde126,3ce9b089,3f7da42a,3e079318,bbacbadc,be0779a8,3f7dbf01
+BITS f32 cov_rtn_to_inertial 1 3e7f8223,bbdec9f6,bad3216d,3eb70c13,3b14e590,3efc6610
+BITS f32 cov_inertial_to_rtn 1 3e8057de,bc55e519,3ac5c92d,3ebbd687,3d15547f,3ef704cf
+BITS f32 encounter_plane 1 3fb50c28,0,40059cb1,bf872616,40281017
+BITS f32 encounter_plane_rtn 1 3fb50c28,0,40121848,bf8f6c0e,401b6f70
+BITS f32 relative_state_rtn 1 3f78d891,3f936b3a,3f5a8721,3fd08d5c,c16e68da,3f2d27e8
+BITS f32 miss_vector_rtn 1 3f8a515c,3e22c4e8,3f66107d
+BITS f32 principal_2d 1 3c23d70a,3c23d70a,0
+BITS f32 mahalanobis_2d 1 3f800000
+BITS f32 pc_small_radius 1 3c46bf7b
+BITS f32 pc_foster 1 3c45c182
+BITS f32 pc_chan 1 3c45c182
+BITS f32 pc_equal_area_square 1 3c45b57e
+BITS f32 pc_max_small_radius 1 3c7117ee,3f3504f3
+BITS f32 pc_orientation_bounds 1 3c46bf79,3c46bf79
+BITS f32 pc_max_major_axis 1 3c46bf7a,3f800000
+BITS f32 pc_max_orientation_scale 1 3c7117ec,3f3504f3
+BITS f32 pc_small_radius_scaled 1 3b90969a
+BITS f32 pc_dilution_scales 1 3e889919,410ea8b5
+BITS f32 closest_approach 2 3e12757c,3fa5efd8,41687efb
+BITS f32 encounter_frame 2 3f3cffe2,bd696e9c,bf2c0da4,bca920c9,bf7f742f,3d7db12c,bf2c96ff,bd02762b,bf3ce5c4
+BITS f32 rtn_frame 2 3f7fc72f,0,3d2a84ca,3b3a45ac,3f7f6715,bd8bb441,bd2a1eef,3d8bd349,3f7f2e66
+BITS f32 cov_rtn_to_inertial 2 3f819257,3da7796a,be4099b5,40020ac6,3e8a2ed4,403d2c10
+BITS f32 cov_inertial_to_rtn 2 3f7ec1f9,3ddf758f,bc140c32,3ffd300e,3e006752,4041b77c
+BITS f32 encounter_plane 2 3fa5efd8,0,4006bd64,3f89ceb7,40072655
+BITS f32 encounter_plane_rtn 2 3fa5efd8,0,400c83dd,3f87d7c9,3fffe03c
+BITS f32 relative_state_rtn 2 3f751ee2,40043fbe,bf66db83,be864893,c1687461,bda4a4f0
+BITS f32 miss_vector_rtn 2 3f6b8482,bc3d4ea8,bf69cd0f
+BITS f32 principal_2d 2 3f0a9a97,3e84646c,bec90fdc
+BITS f32 mahalanobis_2d 2 4010207f
+BITS f32 pc_small_radius 2 3a8abac5
+BITS f32 pc_foster 2 3a8b5e69
+BITS f32 pc_chan 2 3a8c264a
+BITS f32 pc_equal_area_square 2 3a8b657b
+BITS f32 pc_max_small_radius 2 3afe1c0d,3fcbd386
+BITS f32 pc_orientation_bounds 2 388c239b,3a8b78da
+BITS f32 pc_max_major_axis 2 3b6c1e7c,400ff9a4
+BITS f32 pc_max_orientation_scale 2 3afea548,3fcb9c93
+BITS f32 pc_small_radius_scaled 2 3a92d44c
+BITS f32 pc_dilution_scales 2 3f68950a,40785490
+BITS f32 apsis_gap 0 429d9980
+BITS f32 encounter_duration 0 3f7ad3e8
+BITS f32 normal_interval 0 3f2ec4bd
+BITS f32 normal_centred 0 3f2ec4bd
+BITS f32 normal_upper_tail 0 3e9df8a2
+BITS f32 normal_upper_quantile 0 3fa409e2
+BITS f32 normal_quantile 0 3fa409e1
+BITS f32 ellipsoid_entry_exit 0 3fbb3dfb,401e1fe1
+BITS f32 ellipsoid_duration 0 3f8101c5
+BITS f32 apsis_gap 1 3f000000
+BITS f32 encounter_duration 1 3f0432a5
+BITS f32 normal_interval 1 3e9252ba
+BITS f32 normal_centred 1 3e778828
+BITS f32 normal_upper_tail 1 3d88d238
+BITS f32 normal_upper_quantile 1 4014e2e2
+BITS f32 normal_quantile 1 bffae01a
+BITS f32 ellipsoid_entry_exit 1 3f76abfd,404a06f3
+BITS f32 ellipsoid_duration 1 400c5bf4
+BITS f32 apsis_gap 2 44660000
+BITS f32 encounter_duration 2 3fcb81cd
+BITS f32 normal_interval 2 3f13f1e6
+BITS f32 normal_centred 2 3f57625a
+BITS f32 normal_upper_tail 2 3ab0ef15
+BITS f32 normal_upper_quantile 2 3e81b6b6
+BITS f32 normal_quantile 2 3e81b6b9
+BITS f32 ellipsoid_entry_exit 2 3fd748d7,4035d113
+BITS f32 ellipsoid_duration 2 3f945951
