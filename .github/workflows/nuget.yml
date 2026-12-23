@@ -96,7 +96,8 @@ jobs:
           dotnet pack csharp/src -c Release --nologo -p:NativeStaging="$PWD/native-staging" -p:Version="$version" -o dist
           test -f "dist/RiceMath.Conjunction.$version.nupkg"
           for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
-            unzip -l "dist/RiceMath.Conjunction.$version.nupkg" | grep -q "runtimes/$rid/native/"
+            unzip -l "dist/RiceMath.Conjunction.$version.nupkg" > "$RUNNER_TEMP/nupkg-list.txt"
+            grep -q "runtimes/$rid/native/" "$RUNNER_TEMP/nupkg-list.txt"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
