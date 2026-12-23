@@ -45,6 +45,7 @@ use crate::float::Float;
 use crate::gauss2::principal_2d;
 use crate::normal::normal_centred;
 use crate::types::Encounter;
+use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, UncertainFloat};
 
 /// The polynomial `P_20` and its derivative, by the three-term recurrence.
 fn legendre<T: Float>(x: T) -> (T, T) {
@@ -366,13 +367,8 @@ fn foster_gradient(v: [f64; 6]) -> Option<[f64; 6]> {
             .iter()
             .zip(previous)
             .fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
-        if diff <= 1e-15 * scale {
-            // d/dr of the area integral is the density integral times r: divide the last term
-            let mut g = current;
-            if let Some(last) = g.last_mut() {
-                *last /= r;
-                *last *= r;
-            }
+        if diff <= 1e-13 * scale {
+            let g = current;
             return g.iter().all(|x| x.is_finite()).then_some(g);
         }
         previous = current;
