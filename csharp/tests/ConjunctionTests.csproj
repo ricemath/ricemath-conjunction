@@ -8,7 +8,11 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>RiceMath.Conjunction.Tests</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(PackageVersion)' == ''">
     <ProjectReference Include="../src/RiceMath.Conjunction.csproj" />
+  </ItemGroup>
+  <!-- The gate and nuget.yml set PackageVersion and RestoreSources: the replay then runs against the package. -->
+  <ItemGroup Condition="'$(PackageVersion)' != ''">
+    <PackageReference Include="RiceMath.Conjunction" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>

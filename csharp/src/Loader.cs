@@ -12,6 +12,10 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_conjunction_capi.dylib"
         : "libricemath_conjunction_capi.so";
 
+    internal static string PortableRid =>
+        (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux")
+        + "-" + RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
+
     internal static void Register() =>
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
 
@@ -33,11 +37,13 @@ internal static class Loader
             throw new DllNotFoundException($"The file named by {Variable} cannot be loaded: {path}. Expected file name: {FileName}.");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
-        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", FileName);
-        if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out nint fromPackage))
+        foreach (string rid in new[] { PortableRid, RuntimeInformation.RuntimeIdentifier })
         {
-            return fromPackage;
+            string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", FileName);
+            if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out nint fromPackage))
+            {
+                return fromPackage;
+            }
         }
 
         if (NativeLibrary.TryLoad(FileName, assembly, searchPath, out nint fromSystem))
