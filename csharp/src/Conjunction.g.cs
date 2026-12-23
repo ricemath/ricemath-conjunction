@@ -149,9 +149,9 @@ public static partial class Conjunction
     }
 
     /// <summary>Calls rm_conjunction_principal_2d.</summary>
-    public static Principal2 Principal2d(double sxx, double sxy, double syy)
+    public static Principal2 Principal2D(double sxx, double sxy, double syy)
     {
-        int code = Native.Principal2d(sxx, sxy, syy, out Principal2 result, out ErrorDetail detail);
+        int code = Native.Principal2D(sxx, sxy, syy, out Principal2 result, out ErrorDetail detail);
         if (code != 0)
         {
             throw ConjunctionException.From(code, in detail);
@@ -161,9 +161,9 @@ public static partial class Conjunction
     }
 
     /// <summary>Calls rm_conjunction_principal_2d_f32.</summary>
-    public static Principal2F32 Principal2d(float sxx, float sxy, float syy)
+    public static Principal2F32 Principal2D(float sxx, float sxy, float syy)
     {
-        int code = Native.Principal2dF32(sxx, sxy, syy, out Principal2F32 result, out ErrorDetail detail);
+        int code = Native.Principal2DF32(sxx, sxy, syy, out Principal2F32 result, out ErrorDetail detail);
         if (code != 0)
         {
             throw ConjunctionException.From(code, in detail);
@@ -173,9 +173,9 @@ public static partial class Conjunction
     }
 
     /// <summary>Calls rm_conjunction_mahalanobis_2d.</summary>
-    public static double Mahalanobis2d(Encounter e)
+    public static double Mahalanobis2D(Encounter e)
     {
-        int code = Native.Mahalanobis2d(in e, out double result, out ErrorDetail detail);
+        int code = Native.Mahalanobis2D(in e, out double result, out ErrorDetail detail);
         if (code != 0)
         {
             throw ConjunctionException.From(code, in detail);
@@ -185,9 +185,9 @@ public static partial class Conjunction
     }
 
     /// <summary>Calls rm_conjunction_mahalanobis_2d_f32.</summary>
-    public static float Mahalanobis2d(EncounterF32 e)
+    public static float Mahalanobis2D(EncounterF32 e)
     {
-        int code = Native.Mahalanobis2dF32(in e, out float result, out ErrorDetail detail);
+        int code = Native.Mahalanobis2DF32(in e, out float result, out ErrorDetail detail);
         if (code != 0)
         {
             throw ConjunctionException.From(code, in detail);

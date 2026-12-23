@@ -44,16 +44,16 @@ internal static unsafe partial class Native
     internal static partial int EncounterPlaneF32(in StateF32 s1, in StateF32 s2, in Cov3F32 c1, in Cov3F32 c2, out EncounterF32 result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_principal_2d")]
-    internal static partial int Principal2d(double sxx, double sxy, double syy, out Principal2 result, out ErrorDetail detail);
+    internal static partial int Principal2D(double sxx, double sxy, double syy, out Principal2 result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_principal_2d_f32")]
-    internal static partial int Principal2dF32(float sxx, float sxy, float syy, out Principal2F32 result, out ErrorDetail detail);
+    internal static partial int Principal2DF32(float sxx, float sxy, float syy, out Principal2F32 result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_2d")]
-    internal static partial int Mahalanobis2d(in Encounter e, out double result, out ErrorDetail detail);
+    internal static partial int Mahalanobis2D(in Encounter e, out double result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_2d_f32")]
-    internal static partial int Mahalanobis2dF32(in EncounterF32 e, out float result, out ErrorDetail detail);
+    internal static partial int Mahalanobis2DF32(in EncounterF32 e, out float result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_pc_small_radius")]
     internal static partial int PcSmallRadius(in Encounter e, double r, out double result, out ErrorDetail detail);
