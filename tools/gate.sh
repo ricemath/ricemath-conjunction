@@ -781,6 +781,13 @@ if [ -f excel/tools/addin.mjs ]; then
 else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
 printf 'Excel steps: %s seconds\n' "$((SECONDS - EXCEL_SECONDS))"
 
+step "C#: build without a package source, format check, tests"
+require_tool dotnet
+export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet build csharp/tests -o target/csharp/tests --nologo -v q
+dotnet format csharp/tests/ConjunctionTests.csproj --verify-no-changes --no-restore
+RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" dotnet target/csharp/tests/ConjunctionTests.dll
+
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"

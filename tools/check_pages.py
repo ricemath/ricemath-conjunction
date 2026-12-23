@@ -12,7 +12,7 @@ ITEMS = (
     "JavaScript and TypeScript|wasm/js/README.md;"
     "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;"
     "Fortran|fortran/README.md;COBOL|cobol/README.md;"
-    "MATLAB and Octave|docs/matlab.md;C# and .NET|#csharp;Excel|docs/excel.md;PHP|#php;"
+    "MATLAB and Octave|docs/matlab.md;C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;"
     "Swift|#swift;Visual Basic|#vb"
 )
 LANG_ITEMS = [
@@ -41,6 +41,7 @@ PAGES = [
     "r/README.md",
     "fortran/README.md",
     "cobol/README.md",
+    "csharp/README.md",
 ]
 NOTES = "\n## Technical notes"
 M = re.MULTILINE
