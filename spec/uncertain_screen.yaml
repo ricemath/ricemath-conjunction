@@ -1,0 +1,30 @@
+# Analytic uncertainty propagation from the defining plain formulas.
+name: uncertain_screen
+module: screen
+status: implemented
+row: CONJ-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [apsis_gap_u, apsis_gap_propagate, encounter_duration_u, encounter_duration_propagate]
+signatures: |
+  pub fn apsis_gap_u<T: UncertainFloat>( a1: Measured<T>, e1: Measured<T>, a2: Measured<T>, e2: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn apsis_gap_propagate<T: UncertainFloat>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+  pub fn encounter_duration_u<T: UncertainFloat>( miss: Measured<T>, speed: Measured<T>, d: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn encounter_duration_propagate<T: UncertainFloat>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+summary: "independent measured calls and lower-level correlated propagation with full analytic gradients"
+fixture: ../data/uncertain_reference.tsv apsis_gap_u
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; normal inverse derivatives follow from Phi(x)=p; screening derivatives follow the piecewise polynomials and sphere equation"
+range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one; finite output and gradient required; tangent duration has no finite miss/radius slope"
+citations:
+  - source: "Defining relations in spec/normal.yaml, spec/quantile.yaml and spec/screen.yaml; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits differentiates the independent defining formulas, including linked-input rows; relative f64 tolerance 1e-9"
+    test: tests/uncertain_reference.rs
+  - route: X
+    what: "float64 replay of the independent reference gradients and standard deviations; f32 comparison to rounded f64 inputs"
+    test: tests/uncertain_reference.rs
+  - route: P
+    what: "nominal bits, exact inputs, domain warnings, correlation checks, seam side combinations and fixed-seed Monte Carlo"
+    test: tests/uncertain_screen.rs
+types: [f32, f64]

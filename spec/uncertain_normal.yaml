@@ -1,0 +1,36 @@
+# Analytic uncertainty propagation from the defining plain formulas.
+name: uncertain_normal
+module: normal
+status: implemented
+row: CONJ-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [normal_interval_u, normal_interval_propagate, normal_centred_u, normal_centred_propagate, normal_upper_tail_u, normal_upper_tail_propagate, normal_upper_quantile_u, normal_upper_quantile_propagate, normal_quantile_u, normal_quantile_propagate]
+signatures: |
+  pub fn normal_interval_u<T: UncertainFloat>( lo: Measured<T>, hi: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn normal_interval_propagate<T: UncertainFloat>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn normal_centred_u<T: UncertainFloat>( centre: Measured<T>, half: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn normal_centred_propagate<T: UncertainFloat>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn normal_upper_tail_u<T: UncertainFloat>( x: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn normal_upper_tail_propagate<T: UncertainFloat>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn normal_upper_quantile_u<T: UncertainFloat>( q: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn normal_upper_quantile_propagate<T: UncertainFloat>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn normal_quantile_u<T: UncertainFloat>( p: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+  pub fn normal_quantile_propagate<T: UncertainFloat>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+summary: "independent measured calls and lower-level correlated propagation with full analytic gradients"
+fixture: ../data/uncertain_reference.tsv normal_interval_u
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; normal inverse derivatives follow from Phi(x)=p; screening derivatives follow the piecewise polynomials and sphere equation"
+range_note: "plain domains are preserved; standard deviations must be finite and nonnegative; correlation must be symmetric positive semidefinite with diagonal one; finite output and gradient required; tangent duration has no finite miss/radius slope"
+citations:
+  - source: "Defining relations in spec/normal.yaml, spec/quantile.yaml and spec/screen.yaml; no external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits differentiates the independent defining formulas, including linked-input rows; relative f64 tolerance 1e-9"
+    test: tests/uncertain_reference.rs
+  - route: X
+    what: "float64 replay of the independent reference gradients and standard deviations; f32 comparison to rounded f64 inputs"
+    test: tests/uncertain_reference.rs
+  - route: P
+    what: "nominal bits, exact inputs, domain warnings, correlation checks, seam side combinations and fixed-seed Monte Carlo"
+    test: tests/uncertain_normal.rs
+types: [f32, f64]
