@@ -74,6 +74,7 @@ Plain structs perform no validation on assignment.
 | `encounter_duration` | `EncounterDuration` |
 | `ellipsoid_entry_exit` | `EllipsoidEntryExit` |
 | `ellipsoid_duration` | `EllipsoidDuration` |
+| `pc_max_orientation_scale_propagate` | `PcMaxOrientationScalePropagate` |
 
 | Rust type or constant | Go name | Fields or meaning |
 |---|---|---|

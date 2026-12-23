@@ -242,7 +242,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			return true
 		})
 	}
-	if count != 31 {
-		t.Fatalf("function map has %d entries, want 31", count)
+	if count != 67 {
+		t.Fatalf("function map has %d entries, want 67", count)
 	}
 }
