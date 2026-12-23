@@ -1,0 +1,2 @@
+- Plan: make gate run Ada tests (GPR_PROJECT_PATH fix, fail on missing gprbuild/AUnit, exit status kept), update CI setup/prereq files, fix docs/ada.md vs test_docs.adb.
+- Checking current state of tools/gate.sh, ada/, .github/workflows first.
