@@ -113,8 +113,10 @@ func TestUncertainSeamCorner(t *testing.T) {
 	e := seamCase(0, 0)
 	check(t, e.Err == nil && e.Warning != nil && e.StdDev == 0 && e.Gradient[0] == 3 && !math.IsNaN(e.StdDev), e)
 	// A seam far from its decider has no effect.
-	far := []Seam{{Name: "x0", Decider: 5, DeciderGradient: []float64{1}, Boundary: 1,
-		Sides: [2]Side{{Gradient: []float64{9}}, {Gradient: []float64{9}}}}}
+	far := []Seam{{
+		Name: "x0", Decider: 5, DeciderGradient: []float64{1}, Boundary: 1,
+		Sides: [2]Side{{Gradient: []float64{9}}, {Gradient: []float64{9}}},
+	}}
 	f := must[Uncertain[float64]](t)(PropagateSeams(0.0, []float64{2}, far, []float64{0.1}, nil, nil))
 	check(t, f.Warning == nil && near(f.StdDev, 0.2))
 	// Two near seams: all four combinations are compared.
