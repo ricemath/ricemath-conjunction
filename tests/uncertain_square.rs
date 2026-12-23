@@ -111,11 +111,7 @@ fn exact_equal_axes_give_zero_in_u_and_unavailable_in_propagate() {
     )
     .unwrap();
     assert_eq!(u.std_dev, 0.0);
-    let all = pc_equal_area_square_propagate(
-        [0.01, 0.005, 1e-4, 0.0, 1e-4, 0.01],
-        [0.0; 6],
-        None,
-    );
+    let all = pc_equal_area_square_propagate([0.01, 0.005, 1e-4, 0.0, 1e-4, 0.01], [0.0; 6], None);
     assert!(matches!(all, Err(UncertainError::Unavailable(_))));
 }
 
@@ -163,5 +159,8 @@ fn negative_std_dev_is_rejected() {
         [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
         None,
     );
-    assert!(matches!(all, Err(UncertainError::BadStdDev { input: "xm" })));
+    assert!(matches!(
+        all,
+        Err(UncertainError::BadStdDev { input: "xm" })
+    ));
 }

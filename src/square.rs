@@ -147,7 +147,10 @@ fn square_slopes(v: [f64; 6]) -> [f64; 6] {
     let lambda = [mean + delta / 2.0, mean - delta / 2.0];
     let p = [c * xm + s * zm, -s * xm + c * zm];
     let a = r * libm::sqrt(core::f64::consts::PI) / 2.0;
-    let sd = [libm::sqrt(lambda[0].max(0.0)), libm::sqrt(lambda[1].max(0.0))];
+    let sd = [
+        libm::sqrt(lambda[0].max(0.0)),
+        libm::sqrt(lambda[1].max(0.0)),
+    ];
     let mass = |k: usize| -> f64 {
         let upper = (a - p[k]) / sd[k];
         let lower = (-a - p[k]) / sd[k];
@@ -261,8 +264,13 @@ pub fn pc_equal_area_square_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [xm, zm, sxx, sxz, szz, r];
-    square_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None, false)
-        .map(|p| p.output)
+    square_uncertain(
+        all.map(Measured::value),
+        all.map(Measured::std_dev),
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// Return the full gradient and correlated uncertainty of [`pc_equal_area_square`].
