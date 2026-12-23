@@ -28,7 +28,8 @@ def _to_c(kind: str, value: object, *, f32: bool) -> object:
         if kind == "matrix6" and len(items) != 36:
             message = "covariance must contain exactly 36 row-major values"
             raise ValueError(message)
-        return (CTYPES["value", f32] * len(items))(*items)
+        scalar = ctypes.c_float if f32 else ctypes.c_double
+        return (scalar * len(items))(*items)
     return ctypes.byref(CTYPES[kind, f32](*items))
 
 
@@ -72,7 +73,7 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
             _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
         ]
         if name == "pc_monte_carlo":
-            cargs.insert(4, len(cargs[3]))
+            cargs.insert(4, len(typing.cast("abc.Sized", cargs[3])))
         out, detail = CTYPES[result, f32](), Detail()
         check(function(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
         return _from_c(result, out)
