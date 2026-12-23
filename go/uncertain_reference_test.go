@@ -21,64 +21,80 @@ func pick(field string, lo, hi Uncertain[float64]) Uncertain[float64] {
 	return hi
 }
 
+func refSingle(p func(v, u []float64, c [][]float64) (Uncertain[float64], error),
+	m func(a []Measured[float64]) (Uncertain[float64], error),
+) refForm {
+	return refForm{
+		func(v, u []float64, c [][]float64, _ string) (Uncertain[float64], error) { return p(v, u, c) },
+		func(a []Measured[float64], _ string) (Uncertain[float64], error) { return m(a) },
+	}
+}
+
+func refPair(p func(v, u []float64, c [][]float64) (PairUncertain[float64], error),
+	m func(a []Measured[float64]) (PairUncertain[float64], error),
+) refForm {
+	return refForm{
+		func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
+			r, err := p(v, u, c)
+			return pick(f, r.Lo, r.Hi), err
+		},
+		func(a []Measured[float64], f string) (Uncertain[float64], error) {
+			r, err := m(a)
+			return pick(f, r.Lo, r.Hi), err
+		},
+	}
+}
+
+func refMaxed(p func(v, u []float64, c [][]float64) (PcMaxUncertain[float64], error),
+	m func(a []Measured[float64]) (PcMaxUncertain[float64], error),
+) refForm {
+	return refForm{
+		func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
+			r, err := p(v, u, c)
+			return pick(f, r.Pc, r.K), err
+		},
+		func(a []Measured[float64], f string) (Uncertain[float64], error) {
+			r, err := m(a)
+			return pick(f, r.Pc, r.K), err
+		},
+	}
+}
+
 func refForms() map[string]refForm {
-	single := func(p func(v, u []float64, c [][]float64) (Uncertain[float64], error),
-		m func(a []Measured[float64]) (Uncertain[float64], error),
-	) refForm {
-		return refForm{
-			func(v, u []float64, c [][]float64, _ string) (Uncertain[float64], error) { return p(v, u, c) },
-			func(a []Measured[float64], _ string) (Uncertain[float64], error) { return m(a) },
-		}
+	forms := refFormsAnalytic()
+	for name, form := range refFormsPc() {
+		forms[name] = form
 	}
-	pair := func(p func(v, u []float64, c [][]float64) (PairUncertain[float64], error),
-		m func(a []Measured[float64]) (PairUncertain[float64], error),
-	) refForm {
-		return refForm{
-			func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
-				r, err := p(v, u, c)
-				return pick(f, r.Lo, r.Hi), err
-			},
-			func(a []Measured[float64], f string) (Uncertain[float64], error) {
-				r, err := m(a)
-				return pick(f, r.Lo, r.Hi), err
-			},
-		}
-	}
-	maxed := func(p func(v, u []float64, c [][]float64) (PcMaxUncertain[float64], error),
-		m func(a []Measured[float64]) (PcMaxUncertain[float64], error),
-	) refForm {
-		return refForm{
-			func(v, u []float64, c [][]float64, f string) (Uncertain[float64], error) {
-				r, err := p(v, u, c)
-				return pick(f, r.Pc, r.K), err
-			},
-			func(a []Measured[float64], f string) (Uncertain[float64], error) {
-				r, err := m(a)
-				return pick(f, r.Pc, r.K), err
-			},
-		}
-	}
+	return forms
+}
+
+func refFormsAnalytic() map[string]refForm {
 	return map[string]refForm{
-		"normal_interval":       single(NormalIntervalPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalIntervalU(a[0], a[1]) }),
-		"normal_centred":        single(NormalCentredPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalCentredU(a[0], a[1]) }),
-		"normal_upper_tail":     single(NormalUpperTailPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalUpperTailU(a[0]) }),
-		"normal_upper_quantile": single(NormalUpperQuantilePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalUpperQuantileU(a[0]) }),
-		"normal_quantile":       single(NormalQuantilePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalQuantileU(a[0]) }),
-		"apsis_gap":             single(ApsisGapPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return ApsisGapU(a[0], a[1], a[2], a[3]) }),
-		"encounter_duration":    single(EncounterDurationPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return EncounterDurationU(a[0], a[1], a[2]) }),
-		"pc_chan": single(PcChanPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
+		"normal_interval":       refSingle(NormalIntervalPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalIntervalU(a[0], a[1]) }),
+		"normal_centred":        refSingle(NormalCentredPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalCentredU(a[0], a[1]) }),
+		"normal_upper_tail":     refSingle(NormalUpperTailPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalUpperTailU(a[0]) }),
+		"normal_upper_quantile": refSingle(NormalUpperQuantilePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalUpperQuantileU(a[0]) }),
+		"normal_quantile":       refSingle(NormalQuantilePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return NormalQuantileU(a[0]) }),
+		"apsis_gap":             refSingle(ApsisGapPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return ApsisGapU(a[0], a[1], a[2], a[3]) }),
+		"encounter_duration":    refSingle(EncounterDurationPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) { return EncounterDurationU(a[0], a[1], a[2]) }),
+		"pc_chan": refSingle(PcChanPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
 			return PcChanU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_foster": single(PcFosterPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
+		"pc_foster": refSingle(PcFosterPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
 			return PcFosterU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_equal_area_square": single(PcEqualAreaSquarePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
+		"pc_equal_area_square": refSingle(PcEqualAreaSquarePropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
 			return PcEqualAreaSquareU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_small_radius": single(PcSmallRadiusPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
+	}
+}
+
+func refFormsPc() map[string]refForm {
+	return map[string]refForm{
+		"pc_small_radius": refSingle(PcSmallRadiusPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
 			return PcSmallRadiusU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_small_radius_scaled": single(PcSmallRadiusScaledPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
+		"pc_small_radius_scaled": refSingle(PcSmallRadiusScaledPropagate[float64], func(a []Measured[float64]) (Uncertain[float64], error) {
 			return PcSmallRadiusScaledU(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
 		}),
 		"principal_2d": {
@@ -91,27 +107,28 @@ func refForms() map[string]refForm {
 				return r.VarMajor, err
 			},
 		},
-		"pc_max_small_radius": maxed(PcMaxSmallRadiusPropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
+		"pc_max_small_radius": refMaxed(PcMaxSmallRadiusPropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
 			return PcMaxSmallRadiusU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_max_major_axis": maxed(PcMaxMajorAxisPropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
+		"pc_max_major_axis": refMaxed(PcMaxMajorAxisPropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
 			return PcMaxMajorAxisU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_max_orientation_scale": maxed(PcMaxOrientationScalePropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
+		"pc_max_orientation_scale": refMaxed(PcMaxOrientationScalePropagate[float64], func(a []Measured[float64]) (PcMaxUncertain[float64], error) {
 			return PcMaxOrientationScaleU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_orientation_bounds": pair(PcOrientationBoundsPropagate[float64], func(a []Measured[float64]) (PairUncertain[float64], error) {
+		"pc_orientation_bounds": refPair(PcOrientationBoundsPropagate[float64], func(a []Measured[float64]) (PairUncertain[float64], error) {
 			return PcOrientationBoundsU(a[0], a[1], a[2], a[3], a[4], a[5])
 		}),
-		"pc_dilution_scales": pair(PcDilutionScalesPropagate[float64], func(a []Measured[float64]) (PairUncertain[float64], error) {
+		"pc_dilution_scales": refPair(PcDilutionScalesPropagate[float64], func(a []Measured[float64]) (PairUncertain[float64], error) {
 			return PcDilutionScalesU(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
 		}),
 	}
 }
 
 func numbers(t *testing.T, text string) []float64 {
-	var out []float64
-	for _, s := range strings.Fields(text) {
+	fields := strings.Fields(text)
+	out := make([]float64, 0, len(fields))
+	for _, s := range fields {
 		out = append(out, must[float64](t)(strconv.ParseFloat(s, 64)))
 	}
 	return out
