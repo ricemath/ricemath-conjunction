@@ -1,9 +1,10 @@
 //! C uncertainty propagation: values and standard deviations in, values, deviations, notes and
 //! optional full gradients out. Every call validates and computes before it writes any output.
 use crate::{
-    Fault, RM_CONJUNCTION_DETAIL_INDEX, RM_CONJUNCTION_INVALID_INPUT, RM_CONJUNCTION_NO_CONVERGENCE,
-    RM_CONJUNCTION_NO_VALUE, RM_CONJUNCTION_NULL_POINTER, RM_CONJUNCTION_PANIC,
-    RM_CONJUNCTION_UNKNOWN_ERROR, RmConjunctionErrorDetail, alfano, chan, foster, gauss2, normal, screen,
+    Fault, RM_CONJUNCTION_DETAIL_INDEX, RM_CONJUNCTION_INVALID_INPUT,
+    RM_CONJUNCTION_NO_CONVERGENCE, RM_CONJUNCTION_NO_VALUE, RM_CONJUNCTION_NULL_POINTER,
+    RM_CONJUNCTION_PANIC, RM_CONJUNCTION_UNKNOWN_ERROR, RmConjunctionErrorDetail, alfano, chan,
+    foster, gauss2, normal, screen,
 };
 use core::ffi::{CStr, c_char};
 use ricemath_conjunction::Error;
@@ -86,7 +87,10 @@ fn position_in_text(names: &[&str], text: &str) -> i32 {
         .unwrap_or(0)
 }
 
-fn fault_detail(error: &UncertainError, names: &[&str]) -> RmConjunctionErrorDetail {
+/// A boundary failure with an optional input index; the detail struct is built only at the write.
+type Failure = (Fault, Option<u64>);
+
+fn fault_detail(error: &UncertainError, names: &[&str]) -> Failure {
     let (code, field, reason, index) = match error {
         UncertainError::BadStdDev { input } => (
             RM_CONJUNCTION_INVALID_INPUT + 256 * 2,
@@ -114,17 +118,14 @@ fn fault_detail(error: &UncertainError, names: &[&str]) -> RmConjunctionErrorDet
         },
         _ => (RM_CONJUNCTION_UNKNOWN_ERROR, "", "", None),
     };
-    let mut detail = Fault {
-        code,
-        field,
-        reason,
-    }
-    .detail();
-    if let Some(i) = index.and_then(|i| u64::try_from(i).ok()) {
-        detail.set |= RM_CONJUNCTION_DETAIL_INDEX;
-        detail.index = i;
-    }
-    detail
+    (
+        Fault {
+            code,
+            field,
+            reason,
+        },
+        index.and_then(|i| u64::try_from(i).ok()),
+    )
 }
 
 fn single<T, const N: usize>(
@@ -150,14 +151,12 @@ fn principal<T>(
 
 fn note_of<T: UncertainFloat, const N: usize>(names: &[&str], p: &Propagated<T, N>) -> i32 {
     p.output.warning.map_or(0, |w| match w.kind {
-        WarningKind::NearLimit => {
-            RM_CONJUNCTION_NOTE_NEAR_LIMIT + 256 * position(names, w.input)
-        }
+        WarningKind::NearLimit => RM_CONJUNCTION_NOTE_NEAR_LIMIT + 256 * position(names, w.input),
         _ => RM_CONJUNCTION_NOTE_NEAR_LIMIT,
     })
 }
 
-type Outcome<T, const N: usize, const M: usize> = Result<[Field<T, N>; M], RmConjunctionErrorDetail>;
+type Outcome<T, const N: usize, const M: usize> = Result<[Field<T, N>; M], Failure>;
 
 fn compute<T: UncertainFloat, const N: usize, const M: usize>(
     names: &[&'static str; N],
@@ -172,21 +171,23 @@ fn compute<T: UncertainFloat, const N: usize, const M: usize>(
         ("note", a.note.is_null(), 7),
     ];
     if let Some((name, _, p)) = required.iter().find(|r| r.1) {
-        return Err(Fault {
-            code: RM_CONJUNCTION_NULL_POINTER + 256 * p,
-            field: name,
-            reason: "the pointer is null",
-        }
-        .detail());
+        return Err((
+            Fault {
+                code: RM_CONJUNCTION_NULL_POINTER + 256 * p,
+                field: name,
+                reason: "the pointer is null",
+            },
+            None,
+        ));
     }
     // SAFETY: the null checks passed; the caller guarantees N readable values.
-    let values: [T; N] = core::array::from_fn(|i| unsafe { a.value.add(i).read() });
+    let values: [T; N] = core::array::from_fn(|i| unsafe { a.value.wrapping_add(i).read() });
     // SAFETY: as above for the deviations.
-    let devs: [T; N] = core::array::from_fn(|i| unsafe { a.std_dev.add(i).read() });
+    let devs: [T; N] = core::array::from_fn(|i| unsafe { a.std_dev.wrapping_add(i).read() });
     let matrix = (!a.correlation.is_null()).then(|| {
-        // SAFETY: a non-null correlation holds N*N readable values in row-major order.
         core::array::from_fn(|i| {
-            core::array::from_fn(|j| unsafe { a.correlation.add(i * N + j).read() })
+            // SAFETY: a non-null correlation holds N*N readable values in row-major order.
+            core::array::from_fn(|j| unsafe { a.correlation.wrapping_add(i * N + j).read() })
         })
     });
     #[cfg(feature = "std")]
@@ -194,12 +195,14 @@ fn compute<T: UncertainFloat, const N: usize, const M: usize>(
     #[cfg(not(feature = "std"))]
     let r: Result<_, ()> = Ok(f(values, devs, matrix));
     match r {
-        Err(_) => Err(Fault {
-            code: RM_CONJUNCTION_PANIC,
-            field: "",
-            reason: "the library had an internal error",
-        }
-        .detail()),
+        Err(_) => Err((
+            Fault {
+                code: RM_CONJUNCTION_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            },
+            None,
+        )),
         Ok(Err(e)) => Err(fault_detail(&e, names)),
         Ok(Ok(fields)) => {
             if fields.iter().all(Result::is_err) {
@@ -227,11 +230,23 @@ unsafe fn run<T: UncertainFloat, const N: usize, const M: usize>(
     f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<[Field<T, N>; M], UncertainError>,
 ) -> i32 {
     let (code, d) = match compute(&names, a, f) {
-        Err(d) => (d.code, d),
+        Err((fault, index)) => {
+            let mut d = fault.detail();
+            if let Some(i) = index {
+                d.set |= RM_CONJUNCTION_DETAIL_INDEX;
+                d.index = i;
+            }
+            (d.code, d)
+        }
         Ok(fields) => {
             for (k, field) in fields.iter().enumerate() {
                 let (v, s, g, n) = match field {
-                    Ok(p) => (p.output.value, p.output.std_dev, p.gradient, note_of(&names, p)),
+                    Ok(p) => (
+                        p.output.value,
+                        p.output.std_dev,
+                        p.gradient,
+                        note_of(&names, p),
+                    ),
                     Err(u) => (
                         T::NAN,
                         T::NAN,
@@ -240,14 +255,15 @@ unsafe fn run<T: UncertainFloat, const N: usize, const M: usize>(
                     ),
                 };
                 // SAFETY: the required outputs were checked non-null and hold M values by contract.
-                unsafe {
-                    a.out_value.add(k).write(v);
-                    a.out_std_dev.add(k).write(s);
-                    a.note.add(k).write(n);
-                    if !a.gradient.is_null() {
-                        for (i, x) in g.iter().enumerate() {
-                            a.gradient.add(k * N + i).write(*x);
-                        }
+                unsafe { a.out_value.wrapping_add(k).write(v) };
+                // SAFETY: as above.
+                unsafe { a.out_std_dev.wrapping_add(k).write(s) };
+                // SAFETY: as above.
+                unsafe { a.note.wrapping_add(k).write(n) };
+                if !a.gradient.is_null() {
+                    for (i, x) in g.iter().enumerate() {
+                        // SAFETY: a non-null gradient holds M*N writable values.
+                        unsafe { a.gradient.wrapping_add(k * N + i).write(*x) };
                     }
                 }
             }
@@ -304,7 +320,7 @@ macro_rules! export_propagate {
 export_propagate! { "Pc of Foster, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_foster_propagate, rm_conjunction_pc_foster_propagate_f32, foster::pc_foster_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
 export_propagate! { "Pc of Chan, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_chan_propagate, rm_conjunction_pc_chan_propagate_f32, chan::pc_chan_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
 export_propagate! { "Small-radius Pc, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_small_radius_propagate, rm_conjunction_pc_small_radius_propagate_f32, gauss2::pc_small_radius_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
-export_propagate! { "Principal form (var_major, var_minor, angle), inputs sxx sxy syy.", rm_conjunction_principal_2d_propagate, rm_conjunction_principal_2d_propagate_f32, gauss2::principal_2d_propagate, principal, 3, 3, ["sxx", "sxy", "syy"] }
+export_propagate! { "Principal form (major variance, minor variance, angle), inputs sxx sxy syy.", rm_conjunction_principal_2d_propagate, rm_conjunction_principal_2d_propagate_f32, gauss2::principal_2d_propagate, principal, 3, 3, ["sxx", "sxy", "syy"] }
 export_propagate! { "Normal interval probability, inputs lo hi.", rm_conjunction_normal_interval_propagate, rm_conjunction_normal_interval_propagate_f32, normal::normal_interval_propagate, single, 1, 2, ["lo", "hi"] }
 export_propagate! { "Normal centred interval probability, inputs centre half.", rm_conjunction_normal_centred_propagate, rm_conjunction_normal_centred_propagate_f32, normal::normal_centred_propagate, single, 1, 2, ["centre", "half"] }
 export_propagate! { "Normal upper tail, input x.", rm_conjunction_normal_upper_tail_propagate, rm_conjunction_normal_upper_tail_propagate_f32, normal::normal_upper_tail_propagate, single, 1, 1, ["x"] }

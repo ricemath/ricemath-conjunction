@@ -38,7 +38,7 @@ int32_t rm_conjunction_pc_chan_propagate_f32(const float *value, const float *st
 /* Small-radius Pc, inputs xm zm sxx sxz szz r. 6 inputs, 1 outputs. */
 int32_t rm_conjunction_pc_small_radius_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_pc_small_radius_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
-/* Principal form (var_major, var_minor, angle), inputs sxx sxy syy. 3 inputs, 3 outputs. */
+/* Principal form (major variance, minor variance, angle), inputs sxx sxy syy. 3 inputs, 3 outputs. */
 int32_t rm_conjunction_principal_2d_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_principal_2d_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 /* Normal interval probability, inputs lo hi. 2 inputs, 1 outputs. */
