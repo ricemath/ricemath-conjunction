@@ -9,26 +9,7 @@ import (
 
 // pendingGo lists the new uncertain-number functions of Rust that Go does not have yet.
 // The Go row for uncertain numbers empties this list.
-var pendingGo = map[string]bool{
-	"normal_interval_u": true, "normal_interval_propagate": true,
-	"normal_centred_u": true, "normal_centred_propagate": true,
-	"normal_upper_tail_u": true, "normal_upper_tail_propagate": true,
-	"normal_upper_quantile_u": true, "normal_upper_quantile_propagate": true,
-	"normal_quantile_u": true, "normal_quantile_propagate": true,
-	"apsis_gap_u": true, "apsis_gap_propagate": true,
-	"encounter_duration_u": true, "encounter_duration_propagate": true,
-	"pc_chan_u": true, "pc_chan_propagate": true,
-	"pc_foster_u": true, "pc_foster_propagate": true,
-	"pc_equal_area_square_u": true, "pc_equal_area_square_propagate": true,
-	"pc_small_radius_u": true, "pc_small_radius_propagate": true,
-	"principal_2d_u": true, "principal_2d_propagate": true,
-	"pc_max_small_radius_u": true, "pc_max_small_radius_propagate": true,
-	"pc_orientation_bounds_u": true, "pc_orientation_bounds_propagate": true,
-	"pc_max_major_axis_u": true, "pc_max_major_axis_propagate": true,
-	"pc_max_orientation_scale_u": true, "pc_max_orientation_scale_propagate": true,
-	"pc_small_radius_scaled_u": true, "pc_small_radius_scaled_propagate": true,
-	"pc_dilution_scales_u": true, "pc_dilution_scales_propagate": true,
-}
+var pendingGo = map[string]bool{}
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -43,8 +24,48 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"normal_upper_quantile": NormalUpperQuantile[float64], "normal_quantile": NormalQuantile[float64], "apsis_gap": ApsisGap[float64],
 		"encounter_duration": EncounterDuration[float64], "ellipsoid_entry_exit": EllipsoidEntryExit[float64], "ellipsoid_duration": EllipsoidDuration[float64],
 	}
+	for name, port := range map[string]any{
+		"normal_interval_u":                  NormalIntervalU[float64],
+		"normal_interval_propagate":          NormalIntervalPropagate[float64],
+		"normal_centred_u":                   NormalCentredU[float64],
+		"normal_centred_propagate":           NormalCentredPropagate[float64],
+		"normal_upper_tail_u":                NormalUpperTailU[float64],
+		"normal_upper_tail_propagate":        NormalUpperTailPropagate[float64],
+		"normal_upper_quantile_u":            NormalUpperQuantileU[float64],
+		"normal_upper_quantile_propagate":    NormalUpperQuantilePropagate[float64],
+		"normal_quantile_u":                  NormalQuantileU[float64],
+		"normal_quantile_propagate":          NormalQuantilePropagate[float64],
+		"apsis_gap_u":                        ApsisGapU[float64],
+		"apsis_gap_propagate":                ApsisGapPropagate[float64],
+		"encounter_duration_u":               EncounterDurationU[float64],
+		"encounter_duration_propagate":       EncounterDurationPropagate[float64],
+		"pc_chan_u":                          PcChanU[float64],
+		"pc_chan_propagate":                  PcChanPropagate[float64],
+		"pc_foster_u":                        PcFosterU[float64],
+		"pc_foster_propagate":                PcFosterPropagate[float64],
+		"pc_equal_area_square_u":             PcEqualAreaSquareU[float64],
+		"pc_equal_area_square_propagate":     PcEqualAreaSquarePropagate[float64],
+		"pc_small_radius_u":                  PcSmallRadiusU[float64],
+		"pc_small_radius_propagate":          PcSmallRadiusPropagate[float64],
+		"principal_2d_u":                     Principal2dU[float64],
+		"principal_2d_propagate":             Principal2dPropagate[float64],
+		"pc_max_small_radius_u":              PcMaxSmallRadiusU[float64],
+		"pc_max_small_radius_propagate":      PcMaxSmallRadiusPropagate[float64],
+		"pc_orientation_bounds_u":            PcOrientationBoundsU[float64],
+		"pc_orientation_bounds_propagate":    PcOrientationBoundsPropagate[float64],
+		"pc_max_major_axis_u":                PcMaxMajorAxisU[float64],
+		"pc_max_major_axis_propagate":        PcMaxMajorAxisPropagate[float64],
+		"pc_max_orientation_scale_u":         PcMaxOrientationScaleU[float64],
+		"pc_max_orientation_scale_propagate": PcMaxOrientationScalePropagate[float64],
+		"pc_small_radius_scaled_u":           PcSmallRadiusScaledU[float64],
+		"pc_small_radius_scaled_propagate":   PcSmallRadiusScaledPropagate[float64],
+		"pc_dilution_scales_u":               PcDilutionScalesU[float64],
+		"pc_dilution_scales_propagate":       PcDilutionScalesPropagate[float64],
+	} {
+		ports[name] = port
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
-	check(t, len(ports) == 31, len(ports))
+	check(t, len(ports) == 31+36, len(ports))
 	seen := map[string]bool{}
 	for _, module := range strings.Fields("alfano approach chan encounter foster gauss2 monte_carlo normal screen square") {
 		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
