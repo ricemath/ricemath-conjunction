@@ -494,6 +494,8 @@ assert_eq!(plain.to_bits(), measured.value.to_bits());
 | `normal_upper_tail` | `normal_upper_tail_u`, `normal_upper_tail_propagate` | No finite input boundary or branch seam. |
 | `normal_upper_quantile` | `normal_upper_quantile_u`, `normal_upper_quantile_propagate` | Warn when the probability reaches 0 or 1 within two standard deviations. |
 | `normal_quantile` | `normal_quantile_u`, `normal_quantile_propagate` | Warn when the probability reaches 0 or 1 within two standard deviations. |
+| `pc_small_radius` | `pc_small_radius_u`, `pc_small_radius_propagate` | Warn when the radius is within two standard deviations of 0. No other seam; the result is not clamped. |
+| `principal_2d` | `principal_2d_u`, `principal_2d_propagate` | Three outputs. At `sxx = syy` with `sxy = 0` the slopes depend on the direction: all outputs are unavailable. Within two standard deviations of that point the angle jumps and is unavailable, and the eigenvalues give the near_limit warning. Warn also near a zero variance. |
 | `apsis_gap` | `apsis_gap_u`, `apsis_gap_propagate` | Warn near either radius tie and the semi-major axis or eccentricity limits. Compare all nearby combinations of side gradients, including linked inputs. |
 | `encounter_duration` | `encounter_duration_u`, `encounter_duration_propagate` | Warn near the miss, speed, radius limits or inside near tangency. At tangency, an uncertain miss/radius has no finite slope and is unavailable; full propagation is unavailable even for exact inputs. Outside near tangency is also unavailable. |
 
