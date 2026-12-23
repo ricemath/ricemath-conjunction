@@ -18,7 +18,8 @@ is
    is (Invalid
          ("covariance", "must be finite, symmetric, positive semidefinite"));
 
-   function Not_Finite return Error is (No_Value_Error (Sup.Overflow_Text));
+   function Not_Finite return Error
+   is (No_Value_Error (Sup.Overflow_Text));
 
    function Symmetric_And_Finite (C : Covariance6) return Boolean is
    begin
@@ -94,8 +95,9 @@ is
       Scale : constant Real :=
         Real'Max (Real'Max (abs V (1), abs V (2)), abs V (3));
       S     : constant Ty.Vector3 :=
-        (if Scale = 0.0 then V else [V (1) / Scale, V (2) / Scale,
-                                     V (3) / Scale]);
+        (if Scale = 0.0
+         then V
+         else [V (1) / Scale, V (2) / Scale, V (3) / Scale]);
       Len   : Real;
    begin
       if Scale = 0.0 then
@@ -120,19 +122,19 @@ is
       Normals    : Draws;
       Alpha      : Real) return Monte_Carlo_Result
    is
-      L          : Lower_Matrix;
-      Ok         : Boolean;
-      Err        : Error;
-      Samples    : constant Natural := Normals'Length / 6;
-      Limit      : constant Long_Long_Integer :=
+      L        : Lower_Matrix;
+      Ok       : Boolean;
+      Err      : Error;
+      Samples  : constant Natural := Normals'Length / 6;
+      Limit    : constant Long_Long_Integer :=
         2**Positive (Real'Machine_Mantissa);
-      Hits       : Natural := 0;
-      Sample     : array (Index) of Real;
-      Dist, Pc   : Real;
-      Count      : Real;
-      Width      : Real;
-      Base       : Integer;
-      Sum        : Real;
+      Hits     : Natural := 0;
+      Sample   : array (Index) of Real;
+      Dist, Pc : Real;
+      Count    : Real;
+      Width    : Real;
+      Base     : Integer;
+      Sum      : Real;
    begin
       for I in 1 .. 3 loop
          if not Sup.Is_Finite (Relative.R (I))
