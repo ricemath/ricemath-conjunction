@@ -9,7 +9,7 @@ from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 Number = Any
 
 
@@ -62,8 +62,8 @@ def emit(name: str, formula: Callable[..., Number], values: str, deviations: str
             if linked and suffix == "u":
                 continue
             fields = [name + "_" + suffix, "linked" if linked else "independent", values,
-                      deviations, " ".join(mp.nstr(g, 40) for g in gradient),
-                      mp.nstr(mp.sqrt(variance), 40), mp.nstr(formula(*args), 40)]
+                      deviations, " ".join(str(mp.nstr(g, 40)) for g in gradient),
+                      str(mp.nstr(mp.sqrt(variance), 40)), str(mp.nstr(formula(*args), 40))]
             print("\t".join(fields))
 
 
@@ -72,7 +72,7 @@ def main() -> None:
     print(f"# Generator: tools/oracle/uncertain_reference.py v1; mpmath {mp.__version__}; dps=50")
     print("# function\tvariant\tvalues\tstd_dev\tgradient\toutput_std_dev\tvalue")
     print("# f64 relative tolerance 1e-9; f32 relative tolerance 2e-6; no absolute tolerance")
-    for name, formula, values, deviations in [
+    for name, formula, values, deviations in (
         ("normal_interval", interval, "-1 2", "0.001 0.002"),
         ("normal_interval", interval, "8 8.01", "0.0001 0.0002"),
         ("normal_centred", centred, "0.6 0.1", "0.002 0.001"),
@@ -82,7 +82,7 @@ def main() -> None:
         ("normal_quantile", quantile, "0.73", "0.0001"),
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
-    ]:
+    ):
         emit(name, formula, values, deviations)
 
 
