@@ -42,6 +42,9 @@ int main(void)
     (void)printf("pc_max_small_radius: %.12g %.12g\n", maximum.pc, maximum.k);
     if (!checked(rm_conjunction_pc_foster_f32(&ef, 0.3f, &pcf, NULL))) { return 1; }
     (void)printf("pc_foster_f32: %.6g\n", (double)pcf);
+    if (!checked(rm_conjunction_pc_foster_u(&me, (rm_measured){0.3, 0.01}, &measured, NULL))) { return 1; }
+    /* Inspect note, also when the status is zero: zero is a clean result. */
+    (void)printf("pc_foster_u: %.6g %.3g note %" PRId32 "\n", measured.value, measured.std_dev, measured.note);
     code = rm_conjunction_pc_foster(&e, 0, &pc, &detail);
     (void)printf("error: %" PRId32 " %" PRId32 " %s %" PRId32 " %s\n",
                  code, rm_conjunction_error_kind(code), rm_conjunction_error_kind_name(code),
