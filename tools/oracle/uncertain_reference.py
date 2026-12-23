@@ -14,7 +14,7 @@ Number = Any
 
 
 def interval(lo: Number, hi: Number) -> Number:
-    """Normal mass, spec/normal.yaml."""
+    """Evaluate normal mass, spec/normal.yaml."""
     return (mp.erf(hi / mp.sqrt(2)) - mp.erf(lo / mp.sqrt(2))) / 2
 
 
@@ -24,7 +24,7 @@ def centred(centre: Number, half: Number) -> Number:
 
 
 def tail(x: Number) -> Number:
-    """Normal upper tail, spec/quantile.yaml."""
+    """Evaluate the normal upper tail, spec/quantile.yaml."""
     return mp.erfc(x / mp.sqrt(2)) / 2
 
 

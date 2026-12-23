@@ -317,45 +317,6 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     normal_upper_quantile(p).map(|x| -x)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{normal_centred, normal_interval, series};
-    use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn series_and_erfc_forms_join() {
-        // At h = 1/8 both forms hold; they agree to a few units of the rounding.
-        let (lo, hi) = (0.5_f64, 0.75);
-        let s = series(0.625_f64, 0.125);
-        let e = (Float::erfc(lo * core::f64::consts::FRAC_1_SQRT_2)
-            - Float::erfc(hi * core::f64::consts::FRAC_1_SQRT_2))
-            * 0.5;
-        assert!(Float::abs(s - e) <= 16.0 * f64::EPSILON * e);
-    }
-
-    #[test]
-    fn input_rules() {
-        assert!(matches!(
-            normal_interval(1.0_f64, 0.0),
-            Err(Error::InvalidInput { name: "hi", .. })
-        ));
-        assert!(matches!(
-            normal_interval(f32::NAN, 0.0),
-            Err(Error::InvalidInput { name: "lo", .. })
-        ));
-        assert_eq!(normal_interval(2.0_f32, 2.0).map(f32::to_bits), Ok(0));
-        assert!(matches!(
-            normal_centred(1.0_f64, -1.0),
-            Err(Error::InvalidInput { name: "half", .. })
-        ));
-        assert!(matches!(
-            normal_centred(f64::INFINITY, 1.0),
-            Err(Error::InvalidInput { name: "centre", .. })
-        ));
-    }
-}
-
 use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, UncertainFloat};
 
 fn density(x: f64) -> f64 {
@@ -711,4 +672,43 @@ pub fn normal_quantile_propagate<T: UncertainFloat>(
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     normal_single(values, std_dev, correlation, 2, true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{normal_centred, normal_interval, series};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn series_and_erfc_forms_join() {
+        // At h = 1/8 both forms hold; they agree to a few units of the rounding.
+        let (lo, hi) = (0.5_f64, 0.75);
+        let s = series(0.625_f64, 0.125);
+        let e = (Float::erfc(lo * core::f64::consts::FRAC_1_SQRT_2)
+            - Float::erfc(hi * core::f64::consts::FRAC_1_SQRT_2))
+            * 0.5;
+        assert!(Float::abs(s - e) <= 16.0 * f64::EPSILON * e);
+    }
+
+    #[test]
+    fn input_rules() {
+        assert!(matches!(
+            normal_interval(1.0_f64, 0.0),
+            Err(Error::InvalidInput { name: "hi", .. })
+        ));
+        assert!(matches!(
+            normal_interval(f32::NAN, 0.0),
+            Err(Error::InvalidInput { name: "lo", .. })
+        ));
+        assert_eq!(normal_interval(2.0_f32, 2.0).map(f32::to_bits), Ok(0));
+        assert!(matches!(
+            normal_centred(1.0_f64, -1.0),
+            Err(Error::InvalidInput { name: "half", .. })
+        ));
+        assert!(matches!(
+            normal_centred(f64::INFINITY, 1.0),
+            Err(Error::InvalidInput { name: "centre", .. })
+        ));
+    }
 }
