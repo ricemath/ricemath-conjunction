@@ -25,19 +25,59 @@ func propagateShape[V Float](values, devs []V, n int) error {
 	return nil
 }
 
+// normalGeometry returns the centre c, the half width h, the gradient and the gradients of c and h.
+func normalGeometry(a, b float64, centred bool) (c, h float64, gradient, cg, hg []float64) {
+	if centred {
+		lo, hi := a-b, a+b
+		gc := -density(hi) * math.Expm1(2*a*b)
+		if a >= 0 {
+			gc = density(lo) * math.Expm1(-2*a*b)
+		}
+		return a, b, []float64{gc, density(lo) + density(hi)}, []float64{1, 0}, []float64{0, 1}
+	}
+	return a*0.5 + b*0.5, b*0.5 - a*0.5, []float64{-density(a), density(b)}, []float64{0.5, 0.5}, []float64{-0.5, 0.5}
+}
+
+// normalSeamStep returns the numerical step between the series and the erfc forms at a nearby seam,
+// and whether a seam is near.
+func normalSeamStep(c, h, uh float64, cg, hg, u []float64, lower [][]float64) (float64, bool, error) {
+	if math.IsInf(c, 0) || math.IsNaN(c) || math.IsInf(h, 0) || math.IsNaN(h) {
+		return 0, false, nil
+	}
+	pg := []float64{cg[0]*h + hg[0]*c, cg[1]*h + hg[1]*c}
+	pu, err := Deviation(pg, u, lower)
+	if err != nil {
+		return 0, false, err
+	}
+	nearWidth := uh > 0 && math.Abs(h-0.125) <= 2*uh
+	nearProduct := pu > 0 && math.Abs(math.Abs(c)*h-1) <= 2*pu
+	if !nearWidth && !nearProduct {
+		return 0, false, nil
+	}
+	seam := 1 / math.Abs(c)
+	if nearWidth {
+		seam = 0.125
+	}
+	s := 1 / math.Sqrt2
+	l, r := (c-seam)*s, (c+seam)*s
+	var direct float64
+	switch {
+	case l >= 0:
+		direct = (math.Erfc(l) - math.Erfc(r)) * 0.5
+	case r <= 0:
+		direct = (math.Erfc(-r) - math.Erfc(-l)) * 0.5
+	default:
+		direct = (math.Erf(r) - math.Erf(l)) * 0.5
+	}
+	return math.Abs(normalSeries(c, seam) - direct), true, nil
+}
+
 func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[V], error) {
 	names := []string{"lo", "hi"}
 	if centred {
 		names = []string{"centre", "half"}
 	}
-	if err := propagateShape(values, devs, 2); err != nil {
-		return Uncertain[V]{}, err
-	}
-	u, err := StdDevs(devs, names)
-	if err != nil {
-		return Uncertain[V]{}, err
-	}
-	lower, err := Factor(corr, 2)
+	u, lower, err := prepare(values, devs, corr, names)
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
@@ -50,22 +90,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
-	a, b := float64(values[0]), float64(values[1])
-	var c, h, lo, hi float64
-	var gradient, cg, hg []float64
-	if centred {
-		c, h, lo, hi = a, b, a-b, a+b
-		gc := -density(hi) * math.Expm1(2*c*h)
-		if c >= 0 {
-			gc = density(lo) * math.Expm1(-2*c*h)
-		}
-		gradient = []float64{gc, density(lo) + density(hi)}
-		cg, hg = []float64{1, 0}, []float64{0, 1}
-	} else {
-		c, h, lo, hi = a*0.5+b*0.5, b*0.5-a*0.5, a, b
-		gradient = []float64{-density(lo), density(hi)}
-		cg, hg = []float64{0.5, 0.5}, []float64{-0.5, 0.5}
-	}
+	c, h, gradient, cg, hg := normalGeometry(float64(values[0]), float64(values[1]), centred)
 	uh, err := Deviation(hg, u, lower)
 	if err != nil {
 		return Uncertain[V]{}, err
@@ -74,34 +99,12 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 	if uh > 0 && h < 2*uh {
 		warning = &Warning{Kind: NearLimit, Input: names[1]}
 	}
-	step := 0.0
-	if !math.IsInf(c, 0) && !math.IsNaN(c) && !math.IsInf(h, 0) && !math.IsNaN(h) {
-		pg := []float64{cg[0]*h + hg[0]*c, cg[1]*h + hg[1]*c}
-		pu, err := Deviation(pg, u, lower)
-		if err != nil {
-			return Uncertain[V]{}, err
-		}
-		nearWidth := uh > 0 && math.Abs(h-0.125) <= 2*uh
-		nearProduct := pu > 0 && math.Abs(math.Abs(c)*h-1) <= 2*pu
-		if nearWidth || nearProduct {
-			warning = &Warning{Kind: NearLimit, Input: names[1]}
-			seam := 1 / math.Abs(c)
-			if nearWidth {
-				seam = 0.125
-			}
-			s := 1 / math.Sqrt2
-			l, r := (c-seam)*s, (c+seam)*s
-			var direct float64
-			switch {
-			case l >= 0:
-				direct = (math.Erfc(l) - math.Erfc(r)) * 0.5
-			case r <= 0:
-				direct = (math.Erfc(-r) - math.Erfc(-l)) * 0.5
-			default:
-				direct = (math.Erf(r) - math.Erf(l)) * 0.5
-			}
-			step = math.Abs(normalSeries(c, seam) - direct)
-		}
+	step, near, err := normalSeamStep(c, h, uh, cg, hg, u, lower)
+	if err != nil {
+		return Uncertain[V]{}, err
+	}
+	if near {
+		warning = &Warning{Kind: NearLimit, Input: names[1]}
 	}
 	if step > 0 {
 		sigma, err := Deviation(gradient, u, lower)
