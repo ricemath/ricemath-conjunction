@@ -59,6 +59,25 @@ def chan(*inputs: Number) -> Number:
     )
 
 
+def foster(*inputs: Number) -> Number:
+    """Disk probability, spec/foster.yaml: the Gaussian mass in the disk of radius r.
+
+    Chord form: integrate the marginal of x over [-r, r] times the conditional mass of z.
+    """
+    xm, zm, sxx, sxz, szz, r = inputs
+    slope = sxz / sxx
+    cvar = szz - sxz**2 / sxx
+
+    def chord(x: Number) -> Number:
+        half = mp.sqrt(max(r**2 - x**2, mp.mpf(0)))
+        centre = zm + slope * (x - xm)
+        scale = mp.sqrt(2 * cvar)
+        mass = (mp.erf((centre + half) / scale) - mp.erf((centre - half) / scale)) / 2
+        return mp.exp(-((x - xm) ** 2) / (2 * sxx)) / mp.sqrt(2 * mp.pi * sxx) * mass
+
+    return mp.quad(chord, [-r, 0, r])
+
+
 def small_radius(*inputs: Number) -> Number:
     """Small-radius probability, spec/gauss2.yaml: r^2 / (2 sqrt(det)) exp(-d^2 / 2)."""
     xm, zm, sxx, sxz, szz, r = inputs
@@ -142,11 +161,11 @@ def dilution(which: int) -> Callable[..., Number]:
     return f
 
 
-def emit(name: str, formula: Callable[..., Number], values: str, deviations: str) -> None:
+def emit(name: str, formula: Callable[..., Number], values: str, deviations: str, step: Number = None) -> None:
     """Write one independent and one fully correlated row for both API forms."""
     args = tuple(map(mp.mpf, values.split()))
     sigma = tuple(map(mp.mpf, deviations.split()))
-    gradient = [mp.diff(formula, args, tuple(int(i == j) for i in range(len(args))))
+    gradient = [mp.diff(formula, args, tuple(int(i == j) for i in range(len(args))), h=step)
                 for j in range(len(args))]
     for linked in (False, True):
         variance = sum(g * u for g, u in zip(gradient, sigma, strict=True)) ** 2 if linked else sum(
@@ -177,6 +196,7 @@ def main() -> None:
         ("normal_upper_quantile", upper_quantile, "0.03", "0.0001"),
         ("normal_quantile", quantile, "0.73", "0.0001"),
         ("pc_chan", chan, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
+        ("pc_foster", foster, "1 0.5 4 0.5 2 1.5", "0.01 0.01 0.01 0.001 0.01 0.01"),
         ("pc_small_radius", small_radius, "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
         ("pc_max_small_radius:pc", max_small_radius(0), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
         ("pc_max_small_radius:k", max_small_radius(1), "1 0.5 4 0.5 2 0.3", "0.01 0.01 0.01 0.001 0.01 0.01"),
@@ -193,7 +213,8 @@ def main() -> None:
         ("apsis_gap", gap, "2 0.1 3 0.2", "0.001 0.0001 0.002 0.0002"),
         ("encounter_duration", duration, "0.5 2 1", "0.0001 0.0002 0.0001"),
     ):
-        emit(name, formula, values, deviations)
+        step = mp.mpf("1e-12") if name == "pc_foster" else None
+        emit(name, formula, values, deviations, step)
 
 
 if __name__ == "__main__":
