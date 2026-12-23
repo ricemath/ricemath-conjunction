@@ -206,6 +206,23 @@ static void corners(void) {
     }
 }
 
+static void probe(void) {
+    const char *names[4] = {"pc_max_orientation_scale", "pc_max_major_axis", "pc_orientation_bounds", "pc_max_small_radius"};
+    int a, k;
+    for (a = 0; a < 4; a++) {
+        const entry *e = find(names[a]);
+        const double v[6] = {1, 0, 1, 0, 1, 0.1};
+        const double u[6] = {0, 0, 0.01, 0, 0.01, 0};
+        const double ex[6] = {0, 0, 0, 0, 0, 0};
+        double ov[2], os[2], gr[12];
+        int32_t note[2] = {-1, -1};
+        int32_t st = e->fn(v, u, NULL, ov, os, gr, note, NULL);
+        (void)fprintf(stderr, "PROBE %s st=%d notes=%d %d\n", names[a], (int)st, (int)note[0], (int)note[1]);
+        st = e->fn(v, ex, NULL, ov, os, gr, note, NULL);
+        (void)fprintf(stderr, "PROBE exact %s st=%d notes=%d %d\n", names[a], (int)st, (int)note[0], (int)note[1]);
+        (void)k;
+    }
+}
 /* Scenario: Handle partial and complete jumps. */
 static void jumps(void) {
     const double v[3] = {1.0, 0.0, 1.0};
@@ -215,7 +232,8 @@ static void jumps(void) {
     int32_t note[3] = {-1, -1, -1};
     int32_t status = rm_conjunction_principal_2d_propagate(v, u, NULL, ov, os, gr, note, NULL);
     int valid = 0, gone = 0, k;
-    if (status == 0) {
+    check(status == 0, "a partial jump has status zero");
+    {
         for (k = 0; k < 3; k++) {
             if ((note[k] & 255) == 2) {
                 gone++;
@@ -317,6 +335,7 @@ int main(int argc, char **argv) {
     linked_and_exact();
     near_limit();
     corners();
+    probe();
     jumps();
     invalid();
     concurrent();
