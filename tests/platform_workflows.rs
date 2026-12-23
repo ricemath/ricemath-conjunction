@@ -150,3 +150,32 @@ fn maven_workflow_publishes_only_on_version_tags() {
         assert!(text.contains(target.trim()), "{target}");
     }
 }
+
+/// Given nuget.yml, when read, then only a `v*` tag publishes, each action has a full commit id, and no `uses:` line names a workflow of another repository.
+#[test]
+fn nuget_workflow_publishes_only_on_version_tags() {
+    let text = read(".github/workflows/nuget.yml");
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("environment: nuget"));
+    assert_eq!(
+        text.matches("startsWith(github.ref, 'refs/tags/v')")
+            .count(),
+        1
+    );
+    assert!(!text.contains("uses: ricemath/"));
+    for line in text.lines().filter(|l| l.contains("uses:")) {
+        let spec = line.split_once("uses:").unwrap().1.trim();
+        let (action, revision) = spec.split_once('@').unwrap();
+        assert!(!action.contains("/.github/workflows/"), "{line}");
+        let pin = revision.split_whitespace().next().unwrap();
+        assert_eq!(pin.len(), 40, "{line}");
+        assert!(pin.bytes().all(|b| b.is_ascii_hexdigit()), "{line}");
+    }
+    let c_release = read(".github/workflows/c-release.yml");
+    for target in c_release
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- target:"))
+    {
+        assert!(text.contains(target.trim()), "{target}");
+    }
+}

@@ -788,6 +788,26 @@ dotnet build csharp/tests -o target/csharp/tests --nologo -v q
 dotnet format csharp/tests/ConjunctionTests.csproj --verify-no-changes --no-restore
 RICEMATH_CONJUNCTION_LIB="$PWD/target/release/libricemath_conjunction_capi.so" dotnet target/csharp/tests/ConjunctionTests.dll
 
+step "C#: pack for this platform, check the version, replay against the package alone"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+CS_STAGE=target/csharp/native
+CS_PACK=target/csharp/pkg
+CS_WORK=$(mktemp -d)
+mkdir -p "$CS_STAGE/linux-x64/native" "$CS_PACK"
+cp target/release/libricemath_conjunction_capi.so "$CS_STAGE/linux-x64/native/"
+dotnet pack csharp/src -c Release --nologo -v q -p:NativeStaging="$PWD/$CS_STAGE" -p:Version="$CS_VERSION" -o "$CS_PACK"
+CS_NUPKG="$CS_PACK/RiceMath.Conjunction.$CS_VERSION.nupkg"
+test -f "$CS_NUPKG" || fail "package version is not the version of Cargo.toml ($CS_VERSION)"
+grep -q "<Version>$CS_VERSION</Version>" csharp/src/RiceMath.Conjunction.csproj || fail "csharp/src/RiceMath.Conjunction.csproj version is not $CS_VERSION"
+unzip -p "$CS_NUPKG" RiceMath.Conjunction.nuspec > "$CS_WORK/package.nuspec"
+for field in "<id>RiceMath.Conjunction</id>" "<version>$CS_VERSION</version>" "<license type=\"expression\">MIT OR Apache-2.0</license>" "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-conjunction\""; do
+  grep -qF "$field" "$CS_WORK/package.nuspec" || fail "package metadata lacks $field"
+done
+unzip -l "$CS_NUPKG" | grep -q 'runtimes/linux-x64/native/libricemath_conjunction_capi.so' || fail "package lacks the Linux library"
+env -u RICEMATH_CONJUNCTION_LIB dotnet build csharp/tests -o target/csharp/replay --nologo -v q -p:ReplayPackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/$CS_PACK" -p:RestorePackagesPath="$CS_WORK/packages"
+env -u RICEMATH_CONJUNCTION_LIB dotnet target/csharp/replay/ConjunctionTests.dll
+printf 'C# package replay: version %s\n' "$CS_VERSION"
+
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
