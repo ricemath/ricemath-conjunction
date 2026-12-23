@@ -18,11 +18,11 @@ fn check<const N: usize>(p: Propagated<f64, N>, gradients: &[f64], sigma: f64, v
 
 macro_rules! replay {
     ($cells:expr, $propagate:path, $measured:path, $($i:literal),+) => {{
+        const N: usize = [$(stringify!($i)),+].len();
         let cells = $cells;
         let numbers = |text: &str| text.split_whitespace().map(|s| s.parse::<f64>().unwrap()).collect::<Vec<_>>();
         let v = numbers(cells[2]);
         let u = numbers(cells[3]);
-        const N: usize = [$(stringify!($i)),+].len();
         let correlation = (cells[1] == "linked").then_some([[1.0; N]; N]);
         let p = $propagate([$(v[$i]),+], [$(u[$i]),+], correlation).unwrap();
         check(p, &numbers(cells[4]), cells[5].parse().unwrap(), cells[6].parse().unwrap());

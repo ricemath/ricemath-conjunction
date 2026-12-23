@@ -17,6 +17,7 @@ var pendingGo = map[string]bool{
 	"normal_quantile_u": true, "normal_quantile_propagate": true,
 	"apsis_gap_u": true, "apsis_gap_propagate": true,
 	"encounter_duration_u": true, "encounter_duration_propagate": true,
+	"pc_chan_u": true, "pc_chan_propagate": true,
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
