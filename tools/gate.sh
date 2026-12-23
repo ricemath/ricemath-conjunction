@@ -769,7 +769,8 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 printf 'XLL C lint: %s seconds\n' "$((SECONDS - XLL_SECONDS))"
 XLL_SECONDS=$SECONDS
 step "XLL: UDF harness under wine"
-cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/xll/fixture_results.tsv
+# The harness replays variable-length Monte Carlo draws through its dedicated native-C route.
+cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results -- --fixed-arity > target/xll/fixture_results.tsv
 mkdir -p target/xll/wine
 XLL_HOST_CC=gcc
 "$XLL_HOST_CC" -shared -fPIC -o target/xll/wine_redir.so excel-xll/tests/wine_redir.c -ldl

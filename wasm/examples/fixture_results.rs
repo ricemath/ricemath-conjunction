@@ -116,6 +116,14 @@ fn replay<T: Num>(
 }
 
 fn main() -> Result<()> {
+    let fixed_arity = match std::env::args().nth(1).as_deref() {
+        None => false,
+        Some("--fixed-arity") => true,
+        Some(_) => return Err("expected --fixed-arity or no arguments".into()),
+    };
+    if std::env::args().nth(2).is_some() {
+        return Err("unexpected extra argument".into());
+    }
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
     macro_rules! fixtures {
@@ -129,9 +137,11 @@ fn main() -> Result<()> {
     fixtures!("fixtures", "values"; "data", "ellipsoid"; "data", "encounter_rtn";
         "data", "pc_dilution"; "data", "pc_shape"; "data", "quantile"; "data", "rtn");
     // The Monte Carlo rows are valid for both precisions: one file serves f64 and f32.
-    let monte = include_str!("../../tests/data/monte_carlo.tsv");
-    count += replay::<f64>(&mut out, "monte_carlo.tsv", monte, "f64")?;
-    count += replay::<f32>(&mut out, "monte_carlo_f32.tsv", monte, "f32")?;
+    if !fixed_arity {
+        let monte = include_str!("../../tests/data/monte_carlo.tsv");
+        count += replay::<f64>(&mut out, "monte_carlo.tsv", monte, "f64")?;
+        count += replay::<f32>(&mut out, "monte_carlo_f32.tsv", monte, "f32")?;
+    }
     writeln!(out, "END {count}")?;
     out.flush()?;
     Ok(())
