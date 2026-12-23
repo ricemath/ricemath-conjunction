@@ -24,6 +24,9 @@ use crate::error::{Error, check_encounter, check_finite, check_non_negative, che
 use crate::error::{invalid, value};
 use crate::float::Float;
 use crate::types::{Encounter, Principal2};
+use crate::uncertain::{
+    self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, UncertainFloat,
+};
 
 /// The Mahalanobis distance of the miss point (no input check; the crate-internal helper of
 /// [`mahalanobis_2d`] for the row modules, which check the encounter first).
@@ -203,6 +206,270 @@ pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     let d = mahalanobis(&e);
     let det = e.sxx * e.szz - e.sxz * e.sxz;
     value(r * r / (T::TWO * det.sqrt()) * (-(d * d) * T::HALF).exp())
+}
+
+/// First input whose nominal value minus two standard deviations reaches 0 (an input limit).
+fn near_zero(
+    values: [f64; 6],
+    u: [f64; 6],
+    names: [&'static str; 6],
+    from: usize,
+) -> Option<uncertain::Warning> {
+    for i in from..6 {
+        if let (Some(&v), Some(&s), Some(&n)) = (values.get(i), u.get(i), names.get(i)) {
+            if s > 0.0 && v - 2.0 * s <= 0.0 {
+                return Some(uncertain::warning(n));
+            }
+        }
+    }
+    None
+}
+
+fn small_radius_uncertain<T: UncertainFloat>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let names = ["xm", "zm", "sxx", "sxz", "szz", "r"];
+    let u = uncertain::inputs(deviations, names)?;
+    let lower = uncertain::factor(correlation)?;
+    let [xm, zm, sxx, sxz, szz, r] = values;
+    let nominal = pc_small_radius(
+        Encounter {
+            xm,
+            zm,
+            sxx,
+            sxz,
+            szz,
+        },
+        r,
+    )?;
+    let [xm, zm, sxx, sxz, szz, r] = values.map(Float::to_f64);
+    let det = sxx * szz - sxz * sxz;
+    let q = xm * xm * szz - 2.0 * xm * zm * sxz + zm * zm * sxx;
+    let x = 0.5 * q / det;
+    let y = r * r / (2.0 * libm::sqrt(det));
+    let det_slope = [0.0, 0.0, szz, -2.0 * sxz, sxx, 0.0];
+    let dq = [
+        2.0 * (xm * szz - zm * sxz),
+        2.0 * (zm * sxx - xm * sxz),
+        zm * zm,
+        -2.0 * xm * zm,
+        xm * xm,
+        0.0,
+    ];
+    let weight = libm::exp(-x);
+    let gradient: [f64; 6] = core::array::from_fn(|i| {
+        let ds = det_slope.get(i).copied().unwrap_or(0.0);
+        let gx = 0.5 * (dq.get(i).copied().unwrap_or(0.0) - q / det * ds) / det;
+        let gy = if i == 5 {
+            r / libm::sqrt(det)
+        } else {
+            -y * ds / (2.0 * det)
+        };
+        weight * (gy - y * gx)
+    });
+    let warning = near_zero(values.map(Float::to_f64), u, names, 5);
+    uncertain::finish(nominal, gradient, u, &lower, warning)
+}
+
+/// Return the small-radius probability and its uncertainty, from measured inputs.
+/// # Usage
+/// Arguments are the encounter fields `xm zm sxx sxz szz` and the radius `r`, in the order of
+/// the plain call [`pc_small_radius`] (the encounter fields come one by one). Derivatives are
+/// exact. A warning means that `r` is within two standard deviations of 0.
+/// # Errors
+/// Returns the plain error, an invalid standard deviation, or unavailable.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{gauss2::pc_small_radius_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = pc_small_radius_u(m(0.0), m(0.0), m(1.0), m(0.0), m(1.0), m(0.1)).unwrap();
+/// assert_eq!(p.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_small_radius`], [`crate::uncertain::Measured`].
+pub fn pc_small_radius_u<T: UncertainFloat>(
+    xm: Measured<T>,
+    zm: Measured<T>,
+    sxx: Measured<T>,
+    sxz: Measured<T>,
+    szz: Measured<T>,
+    r: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let all = [xm, zm, sxx, sxz, szz, r];
+    small_radius_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None)
+        .map(|p| p.output)
+}
+
+/// Return the full gradient and correlated uncertainty of [`pc_small_radius`].
+/// # Usage
+/// Input order is `xm zm sxx sxz szz r`. The gradient holds all six partial derivatives.
+/// # Errors
+/// As [`pc_small_radius_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::gauss2::pc_small_radius_propagate;
+/// let v = [0.0_f64, 0.0, 1.0, 0.0, 1.0, 0.1];
+/// let p = pc_small_radius_propagate(v, [0.0; 6], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`pc_small_radius`], [`crate::uncertain::Measured`].
+pub fn pc_small_radius_propagate<T: UncertainFloat>(
+    values: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    small_radius_uncertain(values, std_dev, correlation)
+}
+
+/// The three outputs of [`principal_2d_u`]; each is available or has a reason.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct Principal2Uncertain<T> {
+    /// The larger eigenvalue.
+    pub var_major: Field<T>,
+    /// The smaller eigenvalue.
+    pub var_minor: Field<T>,
+    /// The angle of the major axis.
+    pub angle: Field<T>,
+}
+
+/// The three outputs of [`principal_2d_propagate`], each with its gradient over `sxx sxy syy`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[must_use]
+pub struct Principal2Propagated<T> {
+    /// The larger eigenvalue.
+    pub var_major: Result<Propagated<T, 3>, Unavailable>,
+    /// The smaller eigenvalue.
+    pub var_minor: Result<Propagated<T, 3>, Unavailable>,
+    /// The angle of the major axis.
+    pub angle: Result<Propagated<T, 3>, Unavailable>,
+}
+
+fn principal_uncertain<T: UncertainFloat>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    exact_ok: bool,
+) -> Result<Principal2Propagated<T>, UncertainError> {
+    let u = uncertain::inputs(deviations, ["sxx", "sxy", "syy"])?;
+    let lower = uncertain::factor(correlation)?;
+    let [sxx_t, sxy_t, syy_t] = values;
+    let p = principal_2d(sxx_t, sxy_t, syy_t)?;
+    let [sxx, sxy, syy] = values.map(Float::to_f64);
+    let h = 0.5 * sxx - 0.5 * syy;
+    let s = libm::hypot(h, sxy);
+    let uncertain_input = u.iter().any(|&x| x > 0.0);
+    let u_h = 0.5 * (u[0] + u[2]);
+    let near = uncertain_input && s <= 2.0 * libm::hypot(u_h, u[1]);
+    let unavailable = |reason: &'static str| Err(Unavailable { reason });
+    let warning = [("sxx", sxx), ("syy", syy)]
+        .iter()
+        .zip([u[0], u[2]])
+        .find(|((_, v), sd)| *sd > 0.0 && *v - 2.0 * *sd <= 0.0)
+        .map(|((n, _), _)| uncertain::warning(n))
+        .or_else(|| {
+            if near {
+                Some(uncertain::warning("sxy"))
+            } else {
+                None
+            }
+        });
+    let slope_missing = s == 0.0 && !(exact_ok && !uncertain_input);
+    let run = |value: T, g: [f64; 3], w: Option<uncertain::Warning>| {
+        uncertain::finish(value, g, u, &lower, w)
+            .or_else(|_| unavailable("an input has no finite derivative"))
+    };
+    if slope_missing {
+        let reason = "no single slope where sxx = syy and sxy = 0";
+        return Ok(Principal2Propagated {
+            var_major: unavailable(reason),
+            var_minor: unavailable(reason),
+            angle: unavailable(reason),
+        });
+    }
+    let (ghh, gsy) = if s > 0.0 {
+        (h / s, sxy / s)
+    } else {
+        (0.0, 0.0)
+    };
+    let major = [0.5 + 0.5 * ghh, gsy, 0.5 - 0.5 * ghh];
+    let minor = [0.5 - 0.5 * ghh, -gsy, 0.5 + 0.5 * ghh];
+    let angle = if s > 0.0 {
+        let s2 = s * s;
+        [-0.25 * sxy / s2, 0.5 * h / s2, 0.25 * sxy / s2]
+    } else {
+        [0.0; 3]
+    };
+    Ok(Principal2Propagated {
+        var_major: run(p.var_major, major, warning),
+        var_minor: run(p.var_minor, minor, warning),
+        angle: if near && uncertain_input {
+            unavailable("the angle jumps where sxx = syy and sxy = 0")
+        } else {
+            run(p.angle, angle, warning)
+        },
+    })
+}
+
+/// Return the eigenvalues and angle of [`principal_2d`] with their uncertainties.
+/// # Usage
+/// Arguments are `sxx sxy syy`. The angle is unavailable within two standard deviations of the
+/// point `sxx = syy`, `sxy = 0`, where it jumps; all outputs are unavailable at that point.
+/// A warning means an input is within two standard deviations of its limit or of that point.
+/// # Errors
+/// Returns the plain error or an invalid standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{gauss2::principal_2d_u, uncertain::Measured};
+/// let m = |v: f64| Measured::exact(v);
+/// let p = principal_2d_u(m(2.0), m(0.0), m(1.0)).unwrap();
+/// assert_eq!(p.var_major.unwrap().std_dev, 0.0);
+/// ```
+/// # See also
+/// [`principal_2d`], [`crate::uncertain::Measured`].
+pub fn principal_2d_u<T: UncertainFloat>(
+    sxx: Measured<T>,
+    sxy: Measured<T>,
+    syy: Measured<T>,
+) -> Result<Principal2Uncertain<T>, UncertainError> {
+    let all = [sxx, sxy, syy];
+    let r = principal_uncertain(
+        all.map(Measured::value),
+        all.map(Measured::std_dev),
+        None,
+        true,
+    )?;
+    let f = |x: Result<Propagated<T, 3>, Unavailable>| x.map(|p| p.output);
+    Ok(Principal2Uncertain {
+        var_major: f(r.var_major),
+        var_minor: f(r.var_minor),
+        angle: f(r.angle),
+    })
+}
+
+/// Return the full gradients and correlated uncertainty of [`principal_2d`].
+/// # Usage
+/// Input order is `sxx sxy syy`. Each gradient holds three partial derivatives. At the point
+/// `sxx = syy`, `sxy = 0` all outputs are unavailable, also for exact inputs.
+/// # Errors
+/// As [`principal_2d_u`], and a correlation matrix that is not valid.
+/// # Examples
+/// ```
+/// use ricemath_conjunction::gauss2::principal_2d_propagate;
+/// let p = principal_2d_propagate([2.0_f64, 0.0, 1.0], [0.0; 3], None).unwrap();
+/// assert_eq!(p.var_major.unwrap().output.std_dev, 0.0);
+/// ```
+/// # See also
+/// [`principal_2d`], [`crate::uncertain::Measured`].
+pub fn principal_2d_propagate<T: UncertainFloat>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Principal2Propagated<T>, UncertainError> {
+    principal_uncertain(values, std_dev, correlation, false)
 }
 
 #[cfg(test)]
