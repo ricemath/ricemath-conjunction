@@ -14,6 +14,7 @@ result for later calculations.
 import ctypes
 import dataclasses
 import inspect
+import itertools
 import sys
 import typing
 import warnings
@@ -148,7 +149,7 @@ def _covariance(a: object, b: object, sa: float, sb: float) -> float:
     """Covariance of two inputs from the caller's own operations; zero when none is known."""
     method = getattr(a, "covariance", None)
     if callable(method):
-        return float(typing.cast("float", method(b)))
+        return typing.cast("float", method(b))
     package = sys.modules.get("uncertainties")
     matrix = getattr(package, "covariance_matrix", None)
     if matrix is not None:
@@ -175,7 +176,7 @@ def _correlation(objects: abc.Sequence[object], devs: abc.Sequence[float]) -> li
             r = _covariance(objects[i], objects[j], devs[i], devs[j]) / (devs[i] * devs[j])
             matrix[i][j] = max(-1.0, min(1.0, r))
             linked = linked or matrix[i][j] != 0.0
-    return [x for row in matrix for x in row] if linked else None
+    return list(itertools.chain.from_iterable(matrix)) if linked else None
 
 
 def _input_names(base: str) -> list[str]:
