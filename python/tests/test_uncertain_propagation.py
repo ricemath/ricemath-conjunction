@@ -9,6 +9,7 @@ import warnings
 import pyrmathconjunction as rc
 import pytest
 from pyrmathconjunction import _uncertain
+
 from uncertain_type import Lin
 
 TSV = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"

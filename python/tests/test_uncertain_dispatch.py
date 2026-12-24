@@ -8,6 +8,7 @@ import sys
 
 import pyrmathconjunction as rc
 import pytest
+
 from uncertain_type import Lin
 
 
