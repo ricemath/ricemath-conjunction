@@ -268,16 +268,32 @@ contains
     ! A clean call has an empty note.
     call normal_quantile(measured(0.5_dp, 0.001_dp), r1, err)
     if (len(note_text(r1)) /= 0) call fail('clean call has a note')
-    ! principal_2d at sxx = syy, sxy = 0 jumps in the angle: only the angle is unavailable.
-    call principal_2d(measured(1.0_dp, 0.01_dp), measured(0.0_dp, 0.0_dp), measured(1.0_dp, 0.01_dp), r3, err)
-    if (err%status /= 0) then
-      print '(i0,1x,a,1x,a)', err%status, trim(err%field), trim(err%reason)
-      call fail('principal_2d at the jump fails')
-    end if
+    ! A nearby corner (q1 = q2 of apsis_gap): success, with a near_limit note for an input of the seam.
+    call apsis_gap(measured(2.0_dp, 0.001_dp), measured(0.1_dp, 0.0_dp), measured(3.0_dp, 0.001_dp), &
+                   measured(0.4_dp, 0.0_dp), r1, err)
+    if (err%status /= 0) call fail('corner call failed')
+    if (index(note_text(r1), 'near_limit: a') /= 1) call fail('corner note does not name an input')
+    if (.not. (r1%std_dev > 0.0_dp)) call fail('corner deviation missing')
+    ! Next to the tangent the slope is large but the step is small: near_limit naming miss.
+    call encounter_duration(measured(0.999999_dp, 0.0001_dp), measured(2.0_dp, 0.0001_dp), &
+                            measured(1.0_dp, 0.0_dp), r1, err)
+    if (err%status /= 0) call fail('near tangent call failed')
+    if (note_text(r1) /= 'near_limit: miss') call fail('near tangent note does not name miss')
+    ! At the tangent no output is available: the call fails with status 7 and leaves the result at zero.
+    call encounter_duration(measured(1.0_dp, 0.0001_dp), measured(2.0_dp, 0.0001_dp), &
+                            measured(1.0_dp, 0.0_dp), r1, err)
+    if (err%status /= 7) call fail('no available output does not fail with status 7')
+    if (r1%value /= 0.0_dp) call fail('failed call wrote a value')
+    ! principal_2d next to sxx = syy: only the angle is unavailable; the variances stay usable.
+    call principal_2d(measured(1.001_dp, 0.01_dp), measured(0.0_dp, 0.0_dp), measured(1.0_dp, 0.01_dp), r3, err)
+    if (err%status /= 0) call fail('principal_2d near the jump fails')
     if (.not. r3(1)%available .or. .not. r3(2)%available) call fail('var_major or var_minor lost')
-    if (r3(3)%available) call fail('angle at the jump is not unavailable')
+    if (r3(3)%available) call fail('angle near the jump is not unavailable')
     if (.not. ieee_is_nan(r3(3)%std_dev)) call fail('unavailable output has a deviation')
     if (index(note_text(r3(3)), 'unavailable') /= 1) call fail('unavailable note text')
+    ! principal_2d exactly at the seam: every output is unavailable, so the call fails.
+    call principal_2d(measured(1.0_dp, 0.01_dp), measured(0.0_dp, 0.0_dp), measured(1.0_dp, 0.01_dp), r3, err)
+    if (err%status /= 7) call fail('principal_2d at the seam does not fail with status 7')
   end subroutine limits_and_jumps
 
   subroutine plain_unchanged()
