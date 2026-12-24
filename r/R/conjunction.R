@@ -44,6 +44,10 @@ ricemath_version <- function() .Call(C_version_c)
 ricemath_call <- function(name, args, single = FALSE) {
   fn <- match(name, .function_names)
   if (is.na(fn)) stop("unknown function: ", name, call. = FALSE)
+  # The plain path first: only an argument that is not numeric makes the code look for the class.
+  if (!all(vapply(args, is.numeric, logical(1L))) && any(vapply(args, .is_uncertain, logical(1L)))) {
+    return(.uncertain_call(name, args, single))
+  }
   res <- ricemath_raw(fn - 1L, as.numeric(unlist(args)), single)
   if (res$status != 0L) {
     msg <- paste0(name, ": ", res$kind, if (nzchar(res$field)) paste0(" (", res$field, ")") else "",
