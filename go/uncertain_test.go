@@ -86,7 +86,7 @@ func TestUncertainInvalidNominal(t *testing.T) {
 	check(t, errors.As(err, &got))
 }
 
-func seamCase(step float64, u float64) Uncertain[float64] {
+func seamCase(step, u float64) Uncertain[float64] {
 	// Two inputs linked by correlation 1; the seam decider is x0.
 	seams := []Seam{{
 		Name: "x0", Decider: 1, DeciderGradient: []float64{1, 0}, Boundary: 1,

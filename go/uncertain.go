@@ -273,7 +273,7 @@ type Seam struct {
 	Sides           [2]Side
 }
 
-func (s Seam) near(u []float64, lower [][]float64) (bool, error) {
+func (s *Seam) near(u []float64, lower [][]float64) (bool, error) {
 	d, err := Deviation(s.DeciderGradient, u, lower)
 	if err != nil {
 		return false, err
@@ -298,7 +298,7 @@ func PropagateSeams[V Float](value V, base []float64, seams []Seam, devs []V, co
 	}
 	var near []Seam
 	for _, s := range seams {
-		ok, err := s.near(u, lower)
+		ok, nearErr := s.near(u, lower)
 		if err != nil {
 			return Uncertain[V]{}, err
 		}

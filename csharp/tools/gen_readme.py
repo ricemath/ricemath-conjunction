@@ -1,4 +1,6 @@
-"""Write csharp/README.md from docs/pages/functions.md, csharp/tools/readme_head.md and the C# signatures.
+"""Write csharp/README.md from the function docs, the readme head and the C# signatures.
+
+The inputs are docs/pages/functions.md and csharp/tools/readme_head.md.
 
 Run from the repository root: python3 -I csharp/tools/gen_readme.py
 """
@@ -44,6 +46,8 @@ for i in range(1, len(parts), 2):
         if m and m.group(1) in LABELS:
             keep.append(b.strip())
     c = cands[0]
-    out.append(f"### {c}\n\n{keep[0]}\n\n```csharp\n{sigs[c]}\n```\n\n" + "\n\n".join(keep[1:]) + "\n")
+    out.append(
+        f"### {c}\n\n{keep[0]}\n\n```csharp\n{sigs[c]}\n```\n\n" + "\n\n".join(keep[1:]) + "\n",
+    )
 
 Path("csharp/README.md").write_text(head + "\n".join(out) + "\n" + tailtext + "\n" + footer)

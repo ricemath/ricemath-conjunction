@@ -1,4 +1,6 @@
-"""Generate the C# P/Invoke layer and the public methods from capi/include/ricemath_conjunction.h.
+"""Generate the C# P/Invoke layer and the public methods.
+
+The input is capi/include/ricemath_conjunction.h.
 
 Run from the repository root: python3 -I csharp/tools/gen_bindings.py
 """
@@ -68,7 +70,8 @@ for name, args in funcs:
     nsig = ", ".join(("in " if ct[0].isupper() else "") + ct + " " + n for ct, n in params)
     nat.append(
         f'    [LibraryImport(Lib, EntryPoint = "{name}")]\n'
-        f"    internal static partial int {pas(short)}({nsig}, out {rt} result, out ErrorDetail detail);",
+        f"    internal static partial int {pas(short)}({nsig}, "
+        f"out {rt} result, out ErrorDetail detail);",
     )
     sig = ", ".join(f"{ct} {n}" for ct, n in params)
     call = ", ".join(("in " if ct[0].isupper() else "") + n for ct, n in params)
