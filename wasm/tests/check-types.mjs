@@ -10,7 +10,7 @@ const exported = names(source, /^export\s+(?:async\s+)?(?:const|class|function)\
 assert.deepEqual(exported, Object.keys(wrapper).sort());
 assert.deepEqual(names(declarations, /^export\s+(?:declare\s+)?(?:const|class|function)\s+(\w+)/gm), exported);
 const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricemath_conjunction_wasm.wasm'));
-const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/s);
+const body = declarations.match(/export interface Functions\s*\{(.*?)\n\}/s);
 assert.ok(body, 'Functions declaration missing');
 assert.deepEqual(names(body[1], /^\s+(\w+)\(/gm), Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
