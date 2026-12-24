@@ -1,0 +1,6 @@
+CONJ-UNCERTAIN-04-PYTHON-AND-R-1: repair the Python API table in docs/python.md
+
+The table had a damaged closest_approach row and lacked the Measured* names,
+so test_document_sections_and_api_table failed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
