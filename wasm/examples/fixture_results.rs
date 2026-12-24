@@ -32,6 +32,9 @@ fn emit<T: Num>(
     let (status, field, actual) = match call::<T>(u32::try_from(function)?, &args, &mut values) {
         Ok(()) => (0, String::new(), "-".to_owned()),
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: BadCall: {reason}").into()),
+        Err(Fault::Uncertain(code, ..)) => {
+            return Err(format!("{case}: uncertain status {code}").into());
+        }
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             let field = String::from_utf8(

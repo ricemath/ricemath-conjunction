@@ -156,7 +156,7 @@ Exports:
 
 | Export | Meaning |
 | --- | --- |
-| `STATUS` | frozen object: the C kinds (`OK` 0 to `UNKNOWN_ERROR` 6) and `BAD_CALL: 100` |
+| `STATUS` | frozen object: the C kinds (`OK` 0 to `UNAVAILABLE` 7) and `BAD_CALL: 100` |
 | `ConjunctionError` | error class with `status` (full code), `code` (status name), `input` (the `field` of the detail struct) and `reason` |
 | `load(source)` | `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`; gives a promise of an object with exactly `version`, `exports`, `functionNames`, `f64`, `f32` |
 
@@ -218,6 +218,36 @@ console.log('PASS: calls, errors, declaration parity, both precisions, memory gr
 JS
 nice -n 10 tools/gate.sh
 ```
+
+## Numbers with an uncertainty
+
+The plain call comes first and does not change: same signature, same errors, same return type, same
+result bits. A call with records uses the same function name and also takes `{ value, stdDev }` records
+mixed with numbers:
+
+```js
+const lo = { value: -1, stdDev: 0.01 };
+const hi = { value: 1, stdDev: 0.02 };
+m.f64.normalInterval(-1, 1);          // plain: 0.682689492137086
+const r = m.f64.normalInterval(lo, hi); // r.value, r.stdDev, r.gradient
+```
+
+The wrapper looks for records only after the numeric path rejects an argument as not a number. The
+module has one more export, `rm_conjunction_wasm_call_u(function)`: the argument list holds the values,
+the deviations and optionally a row-major correlation matrix; the result holds, for each output, the value,
+the deviation, a note kind (0 none, 1 near_limit, 2 unavailable), the position of the input of the note and
+the full gradient.
+
+- Records are independent, and plain numbers are exact (deviation 0). The deviation is in the unit of the input.
+- For correlated inputs use `gradient` and compute the variance
+  `sum of g[i] g[j] u[i] u[j] r[i][j]` over all pairs. The module export also takes the correlation
+  matrix after the deviations.
+- RiceMath `Uncertain` objects are rejected: their correlations would be lost.
+- A near_limit result is complete and has a warning that names the input, in `warnings` and in
+  `console.warn`. An output across a seam with a step of more than 0.01 of the deviation is `null` and is
+  named in `unavailable`; a call with no available output throws `ConjunctionError` (`unavailable`, 7).
+- Only the `f64` functions take records, for the functions listed in `docs/uncertainty-scope.md` that
+  have a core propagation.
 
 ## Tests and proof of equal bits
 
