@@ -363,6 +363,7 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --self-test
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_cobol_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
@@ -682,7 +683,7 @@ cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example f
 cobol_root="$PWD"
 (
   export LD_LIBRARY_PATH="$cobol_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob; do
+  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob cobol/examples/uncertain.cob; do
     name=$(basename "$src" .cob)
     cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$name" "$src" \
       -L "$cobol_root/target/release" -lricemath_conjunction_capi

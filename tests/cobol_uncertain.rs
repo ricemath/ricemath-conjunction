@@ -61,7 +61,7 @@ const IN_LEN: usize = 40 + 4 + 112;
 const OUT_LEN: usize = 4 + 32 + 24 + 24 + 168 + 12 + 120;
 
 fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
-    let exe = build("cobol/test/uncertain.cob", "unctest");
+    let exe = build("cobol/test/uncertain.cob", &format!("unctest_{tag}"));
     let dir = root().join("target/cobol_uncertain_test");
     let (inp, outp) = (dir.join(format!("{tag}.in")), dir.join(format!("{tag}.out")));
     let mut bytes = Vec::new();
@@ -233,4 +233,23 @@ fn cobol_copybook_covers_the_declared_scope() {
         .output()
         .expect("run the generator");
     assert!(check.status.success(), "copybooks are stale");
+}
+
+/// Given the COBOL user page, when it is read, then the first code block has no uncertainty terms and a later
+/// section shows both calls, the note access and the sentence that plain calls do not change.
+#[test]
+fn cobol_page_documents_both_call_forms() {
+    let page = read("cobol/README.md");
+    let first = page.find("```cobol").expect("a first COBOL example");
+    let end = first + 10 + page[first + 10..].find("```").expect("end of the first example");
+    let block = page[first..end].to_lowercase();
+    for word in ["measured", "std_dev", "uncertain", "note_text", "correlation", "-u"] {
+        assert!(!block.contains(word), "the first example uses {word}");
+    }
+    let section = page.find("## Measured inputs").expect("the section Measured inputs");
+    assert!(section > end, "the section comes before the plain example");
+    let tail = &page[section..];
+    assert!(tail.contains("*> Plain call.") && tail.contains("*> Measured call"), "no side by side calls");
+    assert!(tail.contains("rm_conjunction_note_text"), "no note access");
+    assert!(tail.contains("A plain call does not change"), "no sentence on plain calls");
 }
