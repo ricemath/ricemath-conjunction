@@ -168,6 +168,32 @@ Numeric details are currently unset for core errors. Argument binding or convers
 can also raise Python errors such as `TypeError` before any C call. Catch
 `InvalidInputError` for invalid numeric input or `ConjunctionError` for all C failures.
 
+## Numbers with an uncertainty
+
+You can call the same function by the same name with numbers that carry an uncertainty. The plain call
+above does not change: plain numbers give the same type and the same bits as before, and no other package
+is loaded. Only when an argument is not a plain number does the call take the uncertainty path.
+
+An uncertain number is any object that has the attributes `nominal` and `std_dev`, and that supports `+`,
+`-` and `*` with floats. Give the arguments in the same order as in the plain call.
+
+```python
+import pyrmathconjunction as rc
+
+plain = rc.normal_quantile(0.3)                  # plain call
+measured = rc.normal_quantile(Measured(0.3, 0.01))  # same name, same argument order
+
+print(plain)             # the plain number
+print(measured.nominal)  # the same number, bit for bit
+print(measured.std_dev)  # the uncertainty of the result
+```
+
+`Measured` is a number of your own uncertainty type. The nominal value of the result is equal to the plain
+result bit for bit. If two arguments come from one source, the result keeps that link, so the difference of
+two results has the standard deviation of the combined derivative. When the C function gives an error at the
+nominal point, the call raises the error class of the binding with the name of the input or output. Near a
+corner or the limit of an input, you get the result with a `NearLimitWarning`.
+
 ## Threads
 
 The C library has no mutable call state. Each Python call allocates its own input,
