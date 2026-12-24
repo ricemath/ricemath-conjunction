@@ -39,16 +39,18 @@ is
    end Bessel_Weight;
 
    function Pc_Chan
-     (XM, ZM, SXX, SXZ, SZZ, R : Measured; Corr : Correlation) return Result
+     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured;
+      Corr : Correlation) return Result
    is
       V       : constant Vec :=
-        [XM.Value, ZM.Value, SXX.Value, SXZ.Value, SZZ.Value, R.Value];
+        [Xm_In.Value, Zm_In.Value, Sxx_In.Value, Sxz_In.Value, Szz_In.Value,
+         R.Value];
       S       : constant Vec :=
-        [XM.Std_Dev,
-         ZM.Std_Dev,
-         SXX.Std_Dev,
-         SXZ.Std_Dev,
-         SZZ.Std_Dev,
+        [Xm_In.Std_Dev,
+         Zm_In.Std_Dev,
+         Sxx_In.Std_Dev,
+         Sxz_In.Std_Dev,
+         Szz_In.Std_Dev,
          R.Std_Dev];
       Names   : constant Name_Array :=
         [To_Text ("xm"),
@@ -68,22 +70,22 @@ is
       declare
          Plain : constant Chn.Real_Result :=
            Chn.Pc_Chan
-             ((Xm  => XM.Value,
-               Zm  => ZM.Value,
-               Sxx => SXX.Value,
-               Sxz => SXZ.Value,
-               Szz => SZZ.Value),
+             ((Xm  => Xm_In.Value,
+               ZM  => Zm_In.Value,
+               SXX => Sxx_In.Value,
+               SXZ => Sxz_In.Value,
+               SZZ => Szz_In.Value),
               R.Value);
       begin
          if not Plain.Ok then
             return (Ok => False, Err => Plain.Err);
          end if;
          declare
-            Xm_V  : constant Real := XM.Value;
-            Zm_V  : constant Real := ZM.Value;
-            Sx    : constant Real := SXX.Value;
-            Sxz_V : constant Real := SXZ.Value;
-            Sz    : constant Real := SZZ.Value;
+            Xm_V  : constant Real := Xm_In.Value;
+            Zm_V  : constant Real := Zm_In.Value;
+            Sx    : constant Real := Sxx_In.Value;
+            Sxz_V : constant Real := Sxz_In.Value;
+            Sz    : constant Real := Szz_In.Value;
             R_V   : constant Real := R.Value;
             Det   : constant Real := Sx * Sz - Sxz_V * Sxz_V;
             Q     : constant Real :=
@@ -148,6 +150,7 @@ is
       end;
    end Pc_Chan;
 
-   function Pc_Chan (XM, ZM, SXX, SXZ, SZZ, R : Measured) return Result
-   is (Pc_Chan (XM, ZM, SXX, SXZ, SZZ, R, Identity (6)));
+   function Pc_Chan
+     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured) return Result
+   is (Pc_Chan (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R, Identity (6)));
 end Ricemath_Conjunction.Chan_Measured;

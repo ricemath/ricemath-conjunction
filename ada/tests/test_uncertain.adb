@@ -195,7 +195,7 @@ package body Test_Uncertain is
       H : constant Long_Float := 1.0E-6;
       function Plain (R : Long_Float) return Chn.Real_Result
       is (Chn.Pc_Chan
-            ((Xm => 1.0, Zm => 0.5, Sxx => 4.0, Sxz => 0.5, Szz => 2.0), R));
+            ((XM => 1.0, ZM => 0.5, SXX => 4.0, SXZ => 0.5, SZZ => 2.0), R));
       P : constant Chn.Real_Result := Plain (0.1);
       M : constant Result :=
         Pc_Chan
