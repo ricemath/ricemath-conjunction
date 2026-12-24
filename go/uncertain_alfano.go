@@ -97,7 +97,11 @@ func (c *alfanoCtx) pickWarning(r float64, nearIso bool, p pole, lower [][]float
 	at, sd := c.rho, math.Hypot(u[0], u[1])
 	if p == poleQ {
 		at = c.q
-		sd, _ = Deviation(c.dq, u, lower) //nolint:errcheck // the inputs were checked by the caller
+		var devErr error
+		sd, devErr = Deviation(c.dq, u, lower)
+		if devErr != nil {
+			sd = 0 // an unusable deviation counts as 0, as before
+		}
 	}
 	if at <= 2*sd {
 		return &Warning{Kind: NearLimit, Input: "xm"}
@@ -308,7 +312,10 @@ func dilutionWarning(v, u, gl []float64, lower [][]float64, pc float64) *Warning
 	if !anyU {
 		return nil
 	}
-	sd, _ := Deviation(gl, u, lower) //nolint:errcheck // the inputs were checked by the caller
+	sd, devErr := Deviation(gl, u, lower)
+	if devErr != nil {
+		sd = 0 // an unusable deviation counts as 0, as before
+	}
 	if math.Log(pc/v[6]) <= 2*sd {
 		return &Warning{Kind: NearLimit, Input: "threshold"}
 	}
