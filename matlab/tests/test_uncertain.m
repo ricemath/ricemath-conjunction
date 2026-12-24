@@ -132,7 +132,9 @@ function check_inputs()
         end
     end
     [result, err] = ricemath.conjunction.normal_quantile(measured(1.5, 0.1));
-    assert(isempty(result) && err.status == 513);
+    [plain_result, plain_err] = ricemath.conjunction.normal_quantile(1.5);
+    assert(isempty(result) && err.status == plain_err.status && strcmp(err.field, 'p'));
+    assert(strcmp(err.reason, plain_err.reason));
     [result, err] = ricemath.conjunction.normal_quantile(measured(0.5, 0.1));
     assert(~isempty(result) && isempty(err));
     for bad = {struct('value', 1), 'text', {1}, struct('value', [1 2], 'std_dev', 0)}
@@ -172,6 +174,7 @@ end
 
 function check_jump()
     % Given a jump, When an output is unavailable, Then it is NaN with a reason and others stay.
+    warning('off', 'ricemath:conjunction:near_limit');
     out = ricemath.conjunction.principal_2d(measured(1.001, 0.01), 0, 1);
     assert(isnan(out.value.angle) && isnan(out.std_dev.angle) && all(isnan(out.gradient.angle)));
     assert(~isempty(strfind(out.unavailable.angle, 'unavailable')));
@@ -179,4 +182,5 @@ function check_jump()
     assert(~isfield(out.unavailable, 'var_major'));
     out = ricemath.conjunction.principal_2d(measured(1, 0.01), 0, 1);
     assert(isnan(out.value.var_major) && isfield(out.unavailable, 'var_major'));
+    warning('on', 'ricemath:conjunction:near_limit');
 end
