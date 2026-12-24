@@ -1110,7 +1110,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 Newest first. Only what a Perl user can see.
 
 - **Unreleased:** the C library `capi/` has functions in `f64` and `f32`. It returns status codes and an error detail that the caller owns. The Perl module calls it. Build it from a checkout.
-- **Perl, not released.** The module is not on CPAN. It is at version 0.1.2 in this repository.
+- **Perl, version 0.1.2.** The distribution is on CPAN: `cpanm Math::RiceMath::Conjunction` installs it. The same version is in this repository.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
 
@@ -1122,8 +1122,8 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ### Status
 
-`perl/` contains the private, unpublished `Math::RiceMath::Conjunction`
-distribution. It is not on CPAN. It exposes all 30 C calculations in f64 and f32;
+`perl/` contains the `Math::RiceMath::Conjunction` distribution, version 0.1.2,
+which is on CPAN. It exposes all 30 C calculations in f64 and f32;
 nothing is exported by default. No numerical method is reimplemented in Perl.
 
 ### Why this route
