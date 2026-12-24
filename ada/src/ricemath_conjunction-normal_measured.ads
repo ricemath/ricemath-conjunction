@@ -3,6 +3,7 @@ with Ricemath_Conjunction.Uncertain;
 
 --  Measured overloads of the Normal functions: same names, one Measured per
 --  input in the plain order, an optional correlation matrix.
+
 generic
    type Real is digits <>;
    with package Unc is new Ricemath_Conjunction.Uncertain (Real);

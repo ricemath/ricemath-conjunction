@@ -3,6 +3,7 @@ with Ricemath_Conjunction.Uncertain;
 
 --  Measured overloads of Apsis_Gap and Encounter_Duration. A seam within two
 --  standard deviations of the input gives the near_limit note.
+
 generic
    type Real is digits <>;
    with package Unc is new Ricemath_Conjunction.Uncertain (Real);

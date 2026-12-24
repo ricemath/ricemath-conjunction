@@ -22,7 +22,8 @@ is
       return R.Std_Dev;
    end Std_Dev;
 
-   function Nominal (R : Result) return Real is (R.Value);
+   function Nominal (R : Result) return Real
+   is (R.Value);
 
    function Image (R : Result) return String is
    begin
@@ -41,8 +42,10 @@ is
    end Image;
 
    function Unavailable (Reason : String) return Result
-   is (Ok => True, Available => False, Reason => To_Text (Reason),
-       others => <>);
+   is (Ok        => True,
+       Available => False,
+       Reason    => To_Text (Reason),
+       others    => <>);
 
    function Identity (N : Positive) return Correlation is
       M : Correlation (1 .. N, 1 .. N) := [others => [others => 0.0]];
@@ -66,7 +69,8 @@ is
    function Bad_Std_Dev (Name : Text) return Error
    is (Invalid
          ("std_dev",
-          "of input " & To_String (Name)
+          "of input "
+          & To_String (Name)
           & " must be finite and not negative"));
 
    function Correlation_Problem (C : Correlation; N : Positive) return String

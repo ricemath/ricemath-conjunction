@@ -79,8 +79,7 @@ is
    function Correlation_Problem (C : Correlation; N : Positive) return String;
 
    --  sqrt (g' D C D g): the propagated deviation.
-   function Propagate
-     (G : Vec; S : Vec; C : Correlation) return Real;
+   function Propagate (G : Vec; S : Vec; C : Correlation) return Real;
 
    --  Build the result: checks the interval of two deviations against the
    --  limits Lo .. Hi of each input (no limit: Real'First / Real'Last).
