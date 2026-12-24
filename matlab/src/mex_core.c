@@ -198,57 +198,77 @@ static bool is_row(const mxArray *array, size_t count)
     return mxIsDouble(array) && !mxIsComplex(array) && !mxIsSparse(array) &&
            mxGetNumberOfElements(array) == count;
 }
-/* Measured call: values and deviations arrive as double rows; one struct leaves. */
-static void run_propagation(const Propagation *p, const mxArray *args[], bool single,
-                            mxArray **error, mxArray **result)
+typedef struct {
+    double value[MAX_OUTPUTS];
+    double std_dev[MAX_OUTPUTS];
+    double gradient[MAX_OUTPUTS * MAX_INPUTS];
+    int32_t note[MAX_OUTPUTS];
+} Propagated;
+static int32_t call_single(const Propagation *p, const double *value, const double *dev,
+                           Propagated *out, rm_conjunction_error_detail *detail)
 {
-    const size_t n = p->inputs, m = p->outputs;
-    double in_value[MAX_INPUTS], in_dev[MAX_INPUTS], out_value[MAX_OUTPUTS] = {0};
-    double out_dev[MAX_OUTPUTS] = {0}, gradient[MAX_OUTPUTS * MAX_INPUTS] = {0};
-    int32_t note[MAX_OUTPUTS] = {0};
-    float f_value[MAX_INPUTS], f_dev[MAX_INPUTS], fo_value[MAX_OUTPUTS] = {0};
-    float fo_dev[MAX_OUTPUTS] = {0}, f_gradient[MAX_OUTPUTS * MAX_INPUTS] = {0};
-    rm_conjunction_error_detail detail = {0};
-    for (size_t i = 0; i < n; ++i) {
-        in_value[i] = mxGetPr(args[1])[i];
-        in_dev[i] = mxGetPr(args[2])[i];
-        f_value[i] = (float)in_value[i];
-        f_dev[i] = (float)in_dev[i];
+    float in_value[MAX_INPUTS] = {0};
+    float in_dev[MAX_INPUTS] = {0};
+    float out_value[MAX_OUTPUTS] = {0};
+    float out_dev[MAX_OUTPUTS] = {0};
+    float gradient[MAX_OUTPUTS * MAX_INPUTS] = {0};
+    for (size_t i = 0; i < p->inputs; ++i) {
+        in_value[i] = (float)value[i];
+        in_dev[i] = (float)dev[i];
     }
-    const int32_t code = single ?
-        p->f32(f_value, f_dev, NULL, fo_value, fo_dev, f_gradient, note, &detail) :
-        p->f64(in_value, in_dev, NULL, out_value, out_dev, gradient, note, &detail);
-    if (code != 0 && code != RM_CONJUNCTION_UNAVAILABLE) { *error = error_detail(&detail); return; }
-    for (size_t k = 0; k < m; ++k) {
-        if (code == RM_CONJUNCTION_UNAVAILABLE) { note[k] = RM_CONJUNCTION_NOTE_UNAVAILABLE; }
-        out_value[k] = single ? (double)fo_value[k] : out_value[k];
-        out_dev[k] = single ? (double)fo_dev[k] : out_dev[k];
-        for (size_t i = 0; i < n; ++i) {
-            gradient[k * n + i] = single ? (double)f_gradient[k * n + i] : gradient[k * n + i];
-        }
+    const int32_t code = p->f32(in_value, in_dev, NULL, out_value, out_dev, gradient, out->note,
+                                detail);
+    for (size_t k = 0; k < p->outputs; ++k) {
+        out->value[k] = (double)out_value[k];
+        out->std_dev[k] = (double)out_dev[k];
     }
+    for (size_t i = 0; i < p->outputs * p->inputs; ++i) { out->gradient[i] = (double)gradient[i]; }
+    return code;
+}
+static mxArray *propagated_struct(const Propagation *p, const Propagated *r, int32_t code,
+                                  const rm_conjunction_error_detail *detail)
+{
+    const size_t n = p->inputs;
+    const size_t m = p->outputs;
     const char *names[] = {"value", "std_dev", "gradient", "note", "labels", "reason", "fields"};
-    *result = mxCreateStructMatrix(1, 1, 7, names);
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, names);
     mxArray *values = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
     mxArray *devs = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
     mxArray *grads = mxCreateDoubleMatrix((mwSize)m, (mwSize)n, mxREAL);
     mxArray *notes = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
     for (size_t k = 0; k < m; ++k) {
-        const bool lost = (note[k] & 255) == RM_CONJUNCTION_NOTE_UNAVAILABLE;
-        mxGetPr(values)[k] = lost ? mxGetNaN() : out_value[k];
-        mxGetPr(devs)[k] = lost ? mxGetNaN() : out_dev[k];
-        mxGetPr(notes)[k] = (double)note[k];
+        const bool lost = code != 0 || (r->note[k] & 255) == RM_CONJUNCTION_NOTE_UNAVAILABLE;
+        mxGetPr(values)[k] = lost ? mxGetNaN() : r->value[k];
+        mxGetPr(devs)[k] = lost ? mxGetNaN() : r->std_dev[k];
+        mxGetPr(notes)[k] = code != 0 ? (double)RM_CONJUNCTION_NOTE_UNAVAILABLE : (double)r->note[k];
         for (size_t i = 0; i < n; ++i) {
-            mxGetPr(grads)[i * m + k] = lost ? mxGetNaN() : gradient[k * n + i];
+            mxGetPr(grads)[i * m + k] = lost ? mxGetNaN() : r->gradient[k * n + i];
         }
     }
-    mxSetField(*result, 0, "value", values);
-    mxSetField(*result, 0, "std_dev", devs);
-    mxSetField(*result, 0, "gradient", grads);
-    mxSetField(*result, 0, "note", notes);
-    mxSetField(*result, 0, "labels", mxCreateString(p->labels));
-    mxSetField(*result, 0, "fields", mxCreateString(p->fields));
-    mxSetField(*result, 0, "reason", mxCreateString(code == 0 ? "" : detail.reason));
+    mxSetField(result, 0, "value", values);
+    mxSetField(result, 0, "std_dev", devs);
+    mxSetField(result, 0, "gradient", grads);
+    mxSetField(result, 0, "note", notes);
+    mxSetField(result, 0, "labels", mxCreateString(p->labels));
+    mxSetField(result, 0, "fields", mxCreateString(p->fields));
+    mxSetField(result, 0, "reason", mxCreateString(code == 0 ? "" : detail->reason));
+    return result;
+}
+/* Measured call: values and deviations arrive as double rows; one struct leaves. */
+static void run_propagation(const Propagation *p, const mxArray *args[], bool single,
+                            mxArray **error, mxArray **result)
+{
+    Propagated out = {{0}, {0}, {0}, {0}};
+    rm_conjunction_error_detail detail = {0};
+    const double *value = mxGetPr(args[1]);
+    const double *dev = mxGetPr(args[2]);
+    const int32_t code = single ? call_single(p, value, dev, &out, &detail) :
+        p->f64(value, dev, NULL, out.value, out.std_dev, out.gradient, out.note, &detail);
+    if (code != 0 && code != RM_CONJUNCTION_UNAVAILABLE) {
+        *error = error_detail(&detail);
+        return;
+    }
+    *result = propagated_struct(p, &out, code, &detail);
 }
 static mxArray *propagate_call(int nrhs, const mxArray *args[], mxArray **error)
 {
