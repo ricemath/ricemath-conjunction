@@ -197,7 +197,7 @@ contains
       do i = 1, n
         corr(i, i) = 1.0_dp
       end do
-      if (variant(1:6) == 'linked') corr = 1.0_dp
+      if (index(variant, 'linked') == 1) corr = 1.0_dp
       nrows = nrows + 1
       call call_measured(fname, v(1:n), s(1:n), corr(1:n, 1:n), m, res, err)
       if (err%status /= 0) then
@@ -215,7 +215,7 @@ contains
         if (transfer(plain, 1_c_int64_t) /= transfer(res(1)%value, 1_c_int64_t)) &
           call fail(fname // ' nominal value differs from the plain call')
       end if
-      if (variant(1:11) == 'independent') then
+      if (index(variant, 'independent') == 1) then
         ! The call without the optional matrix is the independent case.
         call call_measured(fname, v(1:n), s(1:n), m=m, res=res, err=err)
         call near(res(sel)%std_dev, want(1), 1.0e-9_dp, fname // ' std_dev without matrix')
