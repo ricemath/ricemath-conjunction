@@ -1278,10 +1278,35 @@ The report does not give an error bound for every input. It does not compare the
 ## Prebuilt archives
 
 Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-conjunction/releases).
-A release has one archive for each target.
-The name is `ricemath-conjunction-capi-<version>-<target>.tar.gz`.
+A release has ten archives.
+The name of a normal archive is `ricemath-conjunction-capi-<version>-<target>.tar.gz`.
+The name of an archive for a fixed processor level is `ricemath-conjunction-capi-<version>-<target>-<level>.tar.gz`.
 On Windows, the name ends in `.zip`.
-Each archive holds the header, the shared library, the static library and the licence files.
+Each archive holds the headers, the shared library, the static library and the licence files.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-conjunction-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | Normal. Recommended. |
+| `ricemath-conjunction-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | Only for a processor with this level. |
+| `ricemath-conjunction-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | Only for a processor with this level. |
+| `ricemath-conjunction-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64 | x86-64-v3 | Only for a processor with this level. |
+| `ricemath-conjunction-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | Only for a processor with this level. |
+
+Use the normal archive unless you have a reason to use another one.
+The level archives are built with fused multiply-add off, so they give the same result bits as the normal archive.
+The factory replays the fixture results through each archive before it packs the archive.
+If the build machine has no processor with the x86-64-v4 level, the archive is built and not run.
+The release text then has a line `<target> <level>: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The end of the output lists the levels, for example `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
+If the processor has no level line for the archive, use the normal archive.
 
 The supported targets are:
 
@@ -1290,6 +1315,7 @@ The supported targets are:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each release also has a `SHA256SUMS.txt` file.
 Put it in the same folder as the archives.

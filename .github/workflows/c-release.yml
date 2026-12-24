@@ -12,6 +12,8 @@ permissions:
 env:
   LIB_CAPI_PACKAGE: ricemath-conjunction-capi
   LIB_CAPI_FILE: ricemath_conjunction_capi
+  LIB_WASM_PACKAGE: ricemath-conjunction-wasm
+  LIB_REPLAY_EXAMPLE: fixture_results
   LIB_HEADER: ricemath_conjunction.h
   LIB_HEADER_UNCERTAIN: ricemath_conjunction_uncertain.h
   LIB_HEADER_TYPES: ricemath_measured_types.h
@@ -37,28 +39,59 @@ jobs:
             os: ubuntu-24.04
             shared: so
             static: a
+            level: baseline
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
             shared: so
             static: a
+            level: baseline
           - target: x86_64-apple-darwin
             os: macos-15-intel
             shared: dylib
             static: a
+            level: baseline
           - target: aarch64-apple-darwin
             os: macos-15
             shared: dylib
             static: a
+            level: baseline
           - target: x86_64-pc-windows-msvc
             os: windows-2025
             shared: dll
             static: lib
+            level: baseline
+          - target: aarch64-pc-windows-msvc
+            os: windows-11-arm
+            shared: dll
+            static: lib
+            level: baseline
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+            level: x86-64-v3
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+            level: x86-64-v4
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+            level: x86-64-v3
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+            level: x86-64-v4
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
+      LEVEL: ${{ matrix.level }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
@@ -68,16 +101,35 @@ jobs:
       - name: Fetch locked dependencies before the offline build
         run: cargo fetch --locked --target "$TARGET"
       - name: Build the C libraries
-        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+        run: |
+          # A fixed level never uses native, and fused multiply-add is off so that no result bit changes.
+          if [[ "$LEVEL" != baseline ]]; then
+            export RUSTFLAGS="-C target-cpu=$LEVEL -C target-feature=-fma"
+          fi
+          cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
       - name: Name the library files
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
           echo "SHARED=${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}" >> "$GITHUB_ENV"
           echo "STATIC=${prefix}${LIB_CAPI_FILE}.${{ matrix.static }}" >> "$GITHUB_ENV"
+      - name: Check which processor level this runner has
+        run: |
+          rustc --edition 2021 -O tests/c-archives/cpu.rs -o target/cpu-level
+          if target/cpu-level "$LEVEL"; then
+            echo "CAN_RUN=yes" >> "$GITHUB_ENV"
+          elif [[ "$LEVEL" == x86-64-v4 ]]; then
+            echo "CAN_RUN=no" >> "$GITHUB_ENV"
+            mkdir -p notes
+            echo "$TARGET $LEVEL: built and not run" > "notes/${TARGET}-${LEVEL}.txt"
+          else
+            echo "ERROR: this runner lacks $LEVEL" >&2
+            exit 1
+          fi
       - name: Stage the archive files
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)
           package="${LIB_CAPI_PACKAGE}-${version}-${TARGET}"
+          if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" capi/include/"$LIB_HEADER_UNCERTAIN" capi/include/"$LIB_HEADER_TYPES" "$package/include/"
@@ -90,7 +142,7 @@ jobs:
             cp "target/$TARGET/release/${LIB_CAPI_FILE}.dll.lib" "$package/lib/"
           fi
       - name: Compile and link the staged Unix libraries
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && env.CAN_RUN == 'yes'
         run: |
           flags=()
           libs=(-lm)
@@ -105,15 +157,30 @@ jobs:
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
           fi
       - name: Compile, link and run the staged Windows DLL
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && env.CAN_RUN == 'yes'
         shell: pwsh
         run: |
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $arch = if ($env:TARGET -like 'aarch64*') { 'arm64' } else { 'x64' }
+          $component = if ($arch -eq 'arm64') { 'Microsoft.VisualStudio.Component.VC.Tools.ARM64' } else { 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64' }
+          $vs = & $vswhere -latest -products '*' -requires $component -property installationPath
           if (-not $vs) { throw 'MSVC was not found' }
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
-          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=x64 && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
+          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
+      - name: Replay the fixture results through the library of the archive
+        if: env.CAN_RUN == 'yes'
+        run: |
+          python -m pip install pytest
+          cargo run --release --locked -j 2 -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p python/pyrmathconjunction/_lib
+          cp "$PACKAGE/lib/$SHARED" python/pyrmathconjunction/_lib/
+          export RICEMATH_CONJUNCTION_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv"
+          export PYTHONPATH="$GITHUB_WORKSPACE/python"
+          unset RICEMATH_CONJUNCTION_LIB
+          # The ctypes layer must load the copied library, and the pyo3 module must not be present.
+          python -c "import pyrmathconjunction as p; from pyrmathconjunction import _native; assert p._compiled is None; assert _native.LIB._name == str(_native._bundled_path()), _native.LIB._name"
+          python -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - name: Pack with stable entry order and timestamps
         run: |
           python - <<'PY'
@@ -166,8 +233,14 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: c-archive-${{ matrix.target }}
+          name: c-archive-${{ matrix.target }}-${{ matrix.level }}
           path: dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.CAN_RUN == 'no'
+        with:
+          name: c-note-${{ matrix.target }}-${{ matrix.level }}
+          path: notes/*
           if-no-files-found: error
 
   release:
@@ -183,6 +256,12 @@ jobs:
           pattern: c-archive-*
           merge-multiple: true
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: c-note-*
+          merge-multiple: true
+          path: notes
+        continue-on-error: true
       - name: Check the tag, archive set and checksums
         shell: bash
         run: |
@@ -192,19 +271,30 @@ jobs:
           test "${tag_version#v}" = "$version"
           test "$capi_version" = "$version"
           cd dist
-          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
             extension=tar.gz
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             test -s "${LIB_CAPI_PACKAGE}-${version}-${target}.${extension}"
           done
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+            extension=tar.gz
+            if [[ "$target" == *windows* ]]; then extension=zip; fi
+            for level in x86-64-v3 x86-64-v4; do
+              test -s "${LIB_CAPI_PACKAGE}-${version}-${target}-${level}.${extension}"
+            done
+          done
+          shopt -s nullglob
           archives=(*.tar.gz *.zip)
-          test "${#archives[@]}" -eq 5
-          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
+          test "${#archives[@]}" -eq 10
+          sha256sum "${archives[@]}" > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach the verified archives to the tag release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
+          text='Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
+          shopt -s nullglob
+          for note in notes/*.txt; do text="$text"$'\n\n'"$(cat "$note")"; done
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$text"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber
