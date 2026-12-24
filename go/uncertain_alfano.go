@@ -97,7 +97,7 @@ func (c *alfanoCtx) pickWarning(r float64, nearIso bool, p pole, lower [][]float
 	at, sd := c.rho, math.Hypot(u[0], u[1])
 	if p == poleQ {
 		at = c.q
-		sd, _ = Deviation(c.dq, u, lower)
+		sd, _ = Deviation(c.dq, u, lower) //nolint:errcheck // the inputs were checked by the caller
 	}
 	if at <= 2*sd {
 		return &Warning{Kind: NearLimit, Input: "xm"}
@@ -308,7 +308,7 @@ func dilutionWarning(v, u, gl []float64, lower [][]float64, pc float64) *Warning
 	if !anyU {
 		return nil
 	}
-	sd, _ := Deviation(gl, u, lower)
+	sd, _ := Deviation(gl, u, lower) //nolint:errcheck // the inputs were checked by the caller
 	if math.Log(pc/v[6]) <= 2*sd {
 		return &Warning{Kind: NearLimit, Input: "threshold"}
 	}
@@ -356,8 +356,8 @@ func dilutionUncertain[V Float](values, devs []V, corr [][]V, exactOK bool) (Pai
 	return PairUncertain[V]{Lo: f(scales[0]), Hi: f(scales[1])}, nil
 }
 
-func measuredSplit[V Float](a ...Measured[V]) ([]V, []V) {
-	values, devs := make([]V, len(a)), make([]V, len(a))
+func measuredSplit[V Float](a ...Measured[V]) (values, devs []V) {
+	values, devs = make([]V, len(a)), make([]V, len(a))
 	for i, m := range a {
 		values[i], devs[i] = m.Value, m.StdDev
 	}
