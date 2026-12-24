@@ -23,7 +23,7 @@ is
       Corr   : Correlation;
       Names  : Name_Array;
       Lo, Hi : Vec;
-      Grad   : not null access function (Nominal : Real) return Vec)
+      Grad   : not null access function return Vec)
       return Result
    is
       Problem : constant String := Correlation_Problem (Corr, V'Length);
@@ -35,16 +35,16 @@ is
       elsif not Plain.Ok then
          return (Ok => False, Err => Plain.Err);
       end if;
-      return Finish (Plain.Value, Grad (Plain.Value), V, S, Corr, Names, Lo, Hi);
+      return
+        Finish (Plain.Value, Grad.all, V, S, Corr, Names, Lo, Hi);
    end Run;
 
    function Normal_Interval
      (Lo, Hi : Measured; Corr : Correlation) return Result
    is
       V : constant Vec := [Lo.Value, Hi.Value];
-      function G (Nominal : Real) return Vec
+      function G return Vec
       is ([-Phi (Lo.Value), Phi (Hi.Value)]);
-      pragma Unreferenced (Nominal);
    begin
       return
         Run
@@ -60,7 +60,7 @@ is
    function Normal_Centred
      (Centre, Half : Measured; Corr : Correlation) return Result
    is
-      function G (Nominal : Real) return Vec
+      function G return Vec
       is ([Phi (Centre.Value + Half.Value) - Phi (Centre.Value - Half.Value),
            Phi (Centre.Value + Half.Value) + Phi (Centre.Value - Half.Value)]);
    begin
@@ -78,7 +78,7 @@ is
    function Normal_Upper_Tail
      (X : Measured; Corr : Correlation) return Result
    is
-      function G (Nominal : Real) return Vec is ([-Phi (X.Value)]);
+      function G return Vec is ([-Phi (X.Value)]);
    begin
       return
         Run
@@ -92,11 +92,12 @@ is
    function Normal_Upper_Quantile
      (Q : Measured; Corr : Correlation) return Result
    is
-      function G (Nominal : Real) return Vec is ([-1.0 / Phi (Nominal)]);
+      Plain : constant Nrm.Real_Result := Nrm.Normal_Upper_Quantile (Q.Value);
+      function G return Vec is ([-1.0 / Phi (Plain.Value)]);
    begin
       return
         Run
-          (Nrm.Normal_Upper_Quantile (Q.Value), [Q.Value], [Q.Std_Dev], Corr,
+          (Plain, [Q.Value], [Q.Std_Dev], Corr,
            [To_Text ("q")], [0.0], [1.0], G'Access);
    end Normal_Upper_Quantile;
 
@@ -106,11 +107,12 @@ is
    function Normal_Quantile
      (P : Measured; Corr : Correlation) return Result
    is
-      function G (Nominal : Real) return Vec is ([1.0 / Phi (Nominal)]);
+      Plain : constant Nrm.Real_Result := Nrm.Normal_Quantile (P.Value);
+      function G return Vec is ([1.0 / Phi (Plain.Value)]);
    begin
       return
         Run
-          (Nrm.Normal_Quantile (P.Value), [P.Value], [P.Std_Dev], Corr,
+          (Plain, [P.Value], [P.Std_Dev], Corr,
            [To_Text ("p")], [0.0], [1.0], G'Access);
    end Normal_Quantile;
 
