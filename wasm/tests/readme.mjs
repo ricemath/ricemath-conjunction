@@ -23,7 +23,7 @@ function run(cmd, args, options = {}) {
 
 test('sections are in the order of the row', () => {
   const found = lines.filter((l) => /^## /.test(l));
-  assert.deepEqual(found, ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types',
+  assert.deepEqual(found, ['## Install', '## Quick start', '## Functions', '## Numbers with an uncertainty', '## Errors', '## Number types',
     '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
   assert.ok(lines[0].startsWith('# @ricemath/conjunction, for JavaScript and TypeScript'));
   assert.ok(text.includes('npm install @ricemath/conjunction'));
@@ -33,7 +33,7 @@ test('sections are in the order of the row', () => {
 test('every public function has its own section with all parts', () => {
   // Given the member names of conjunction.d.ts.
   const names = [...readFileSync(join(jsDir, 'conjunction.d.ts'), 'utf8').matchAll(/^ {2}([a-z][A-Za-z0-9]*)\(/gm)]
-    .map((m) => m[1]).filter((n) => n !== 'call' && n !== 'constructor');
+    .map((m) => m[1]).filter((n, i, all) => n !== 'call' && n !== 'constructor' && all.indexOf(n) === i);
   assert.equal(names.length, 31);
   for (const n of names) {
     // When the page is searched, then the section of the function has each part.

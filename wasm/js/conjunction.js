@@ -10,6 +10,7 @@ export const STATUS = Object.freeze({
   NULL_POINTER: 4,
   PANIC: 5,
   UNKNOWN_ERROR: 6,
+  UNAVAILABLE: 7,
   BAD_CALL: 100,
 });
 
@@ -124,6 +125,70 @@ function shape(kind, v) {
   return Object.freeze(out);
 }
 
+// Uncertain forms: the members whose function has a core propagation, with the result fields.
+// The 'e' argument is the encounter record; every other argument is one number.
+/** @type {Record<string, string[] | number>} */
+const UNCERTAIN = {
+  principal2d: FIELDS.principal, pcSmallRadius: 1, normalInterval: 1, normalCentred: 1, pcFoster: 1,
+  pcChan: 1, pcEqualAreaSquare: 1, pcMaxSmallRadius: FIELDS.pcmax, apsisGap: 1, encounterDuration: 1,
+  pcOrientationBounds: 2, pcMaxMajorAxis: FIELDS.pcmax, pcMaxOrientationScale: FIELDS.pcmax,
+  pcSmallRadiusScaled: 1, pcDilutionScales: 2, normalUpperTail: 1, normalUpperQuantile: 1, normalQuantile: 1,
+};
+
+/** @param {any} x */
+const isMeasured = (x) =>
+  x !== null && typeof x === 'object' && !Array.isArray(x) && 'value' in x && 'stdDev' in x;
+/** RiceMath Uncertain objects carry correlations that a record cannot hold.
+ * @param {any} x */
+const isUncertain = (x) =>
+  x !== null && typeof x === 'object' && !isMeasured(x) && x.constructor?.name === 'Uncertain';
+/** @param {any} x */
+const hasMeasured = (x) =>
+  isMeasured(x) || (x !== null && typeof x === 'object' && !Array.isArray(x) && Object.values(x).some(isMeasured));
+
+/**
+ * Split the arguments of a call into names, values and deviations (plain numbers are exact).
+ * @param {string} member
+ * @param {string[]} names
+ * @param {any[]} args
+ */
+function leaves(member, names, args) {
+  /** @type {string[]} */
+  const labels = [];
+  /** @type {number[]} */
+  const values = [];
+  /** @type {number[]} */
+  const devs = [];
+  /** @param {string} label @param {any} x */
+  const leaf = (label, x) => {
+    if (isUncertain(x)) {
+      throw new ConjunctionError(STATUS.INVALID_INPUT, 'invalid_input', label,
+        'an Uncertain object would lose its correlations: pass { value, stdDev } records and use the gradient');
+    }
+    labels.push(label);
+    if (typeof x === 'number') {
+      values.push(x);
+      devs.push(0);
+    } else if (isMeasured(x) && typeof x.value === 'number' && typeof x.stdDev === 'number') {
+      values.push(x.value);
+      devs.push(x.stdDev);
+    } else {
+      throw new TypeError(`${member}: argument ${label} must be a number or a { value, stdDev } record`);
+    }
+  };
+  names.forEach((name, i) => {
+    const x = args[i];
+    if (name === 'e') {
+      if (x === null || typeof x !== 'object') throw new TypeError(`${member}: e must be a record`);
+      if (isUncertain(x)) leaf('e', x);
+      for (const f of FIELDS.enc) leaf(f, x[f]);
+    } else {
+      leaf(name, x);
+    }
+  });
+  return { labels, values, devs };
+}
+
 /** File name of the module in the npm package, next to this file. */
 const PACKAGED_WASM = 'conjunction.wasm';
 
@@ -203,6 +268,70 @@ export async function load(source) {
       const resultPtr = x.rm_conjunction_wasm_result_ptr();
       return Array.from(new Float64Array(x.memory.buffer, resultPtr, len));
     };
+    /**
+     * Uncertain call by module name: values, deviations and an optional row-major correlation matrix.
+     * Returns the raw list: per output field value, stdDev, note kind, note position, gradient.
+     * @param {string} name @param {number[]} values @param {number[]} devs @param {number[]} [correlation]
+     */
+    const callUncertain = (name, values, devs, correlation) => {
+      const n = functionNames.indexOf(name);
+      if (n < 0) throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'unknown function name');
+      if (entry !== 'rm_conjunction_wasm_call') {
+        throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'uncertain calls need the f64 precision');
+      }
+      const flat = [...values, ...devs, ...(correlation ?? [])];
+      const ptr = x.rm_conjunction_wasm_args(flat.length);
+      if (ptr === 0) throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'argument list too long');
+      new Float64Array(x.memory.buffer, ptr, flat.length).set(flat);
+      const status = x.rm_conjunction_wasm_call_u(n);
+      if (status !== 0) throw fail(status);
+      const len = x.rm_conjunction_wasm_result_len();
+      return Array.from(new Float64Array(x.memory.buffer, x.rm_conjunction_wasm_result_ptr(), len));
+    };
+    /**
+     * @param {string} member @param {string} fname @param {string[]} names @param {any[]} values
+     */
+    const measured = (member, fname, names, values) => {
+      const spec = UNCERTAIN[member];
+      if (spec === undefined) throw new TypeError(`${member} does not take { value, stdDev } records`);
+      const { labels, values: v, devs } = leaves(member, names, values);
+      const raw = callUncertain(fname, v, devs);
+      const stride = 4 + labels.length;
+      const fields = Array.isArray(spec) ? spec : spec === 2 ? ['0', '1'] : ['0'];
+      /** @type {any[]} */ const warnings = [];
+      /** @type {unknown[]} */ const unavailable = [];
+      /** @type {Record<string, any>} */ const value = {};
+      /** @type {Record<string, any>} */ const stdDev = {};
+      /** @type {Record<string, any>} */ const gradient = {};
+      fields.forEach((f, k) => {
+        const row = raw.slice(k * stride, (k + 1) * stride);
+        const input = row[3] > 0 ? (labels[row[3] - 1] ?? '') : '';
+        if (row[2] === 2) {
+          value[f] = null;
+          stdDev[f] = null;
+          gradient[f] = null;
+          unavailable.push(Object.freeze({ output: f, input, reason: input ? `unavailable: input ${input}` : 'unavailable: no single linear uncertainty' }));
+        } else {
+          value[f] = row[0];
+          stdDev[f] = row[1];
+          gradient[f] = Object.freeze(row.slice(4));
+          if (row[2] === 1) warnings.push(Object.freeze({ kind: 'near_limit', output: f, input }));
+        }
+      });
+      for (const w of warnings) console.warn(`${member}: near_limit: input ${w.input || 'unknown'}`);
+      const one = spec === 1;
+      const list = spec === 2;
+      /** @param {Record<string, any>} r */
+      const pick = (r) => (one ? r[0] : list ? Object.freeze([r[0], r[1]]) : Object.freeze(r));
+      return Object.freeze({
+        value: pick(value),
+        stdDev: pick(stdDev),
+        gradient: pick(gradient),
+        inputs: Object.freeze(labels),
+        warnings: Object.freeze(warnings),
+        unavailable: Object.freeze(unavailable),
+      });
+    };
     /** @type {Record<string, (...args: any[]) => any>} */
     const api = { call };
     for (const [member, fname, names, kind] of TABLE) {
@@ -210,7 +339,15 @@ export async function load(source) {
         if (values.length !== names.length) {
           throw new ConjunctionError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
         }
-        return shape(kind, call(fname, values));
+        try {
+          return shape(kind, call(fname, values));
+        } catch (error) {
+          // Records are looked for only after the numeric path rejected an argument.
+          if (error instanceof TypeError && values.some((a) => isUncertain(a) || hasMeasured(a))) {
+            return measured(member, fname, names, values);
+          }
+          throw error;
+        }
       };
     }
     return Object.freeze(api);
