@@ -161,8 +161,7 @@ def _reject_array_elements(
 
 def _any_measured(inputs: abc.Sequence[str], values: abc.Sequence[object]) -> bool:
     return any(
-        is_measured(v)
-        or (kind == "encounter" and any(is_measured(i) for i in _items(v)))
+        is_measured(v) or (kind == "encounter" and any(is_measured(i) for i in _items(v)))
         for kind, v in zip(inputs, values, strict=False)
     )
 

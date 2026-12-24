@@ -134,9 +134,6 @@ else:
         __version__ = LIB.rm_conjunction_version().decode()
 
 __all__ = [
-    "MeasuredPair",
-    "MeasuredPcMax",
-    "MeasuredPrincipal2",
     "Approach",
     "ConjunctionError",
     "Cov3",
@@ -145,6 +142,9 @@ __all__ = [
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
+    "MeasuredPair",
+    "MeasuredPcMax",
+    "MeasuredPrincipal2",
     "MonteCarlo",
     "NoConvergenceError",
     "NoValueError",

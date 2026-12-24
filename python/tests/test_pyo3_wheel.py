@@ -79,9 +79,7 @@ def _probe(prefix: str) -> dict[str, typing.Any]:
 def _wheel() -> Path:
     path = os.environ.get("RICEMATH_CONJUNCTION_WHEEL")
     if not path:
-        pytest.skip(
-            "RICEMATH_CONJUNCTION_WHEEL is not set (the gate wheel step sets it)"
-        )
+        pytest.skip("RICEMATH_CONJUNCTION_WHEEL is not set (the gate wheel step sets it)")
     return Path(path)
 
 
@@ -106,10 +104,7 @@ def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     with zipfile.ZipFile(_wheel()) as wheel:
         names = set(wheel.namelist())
-    assert any(
-        re.fullmatch(r"pyrmathconjunction/_native_pyo3\.abi3\.(so|pyd)", n)
-        for n in names
-    )
+    assert any(re.fullmatch(r"pyrmathconjunction/_native_pyo3\.abi3\.(so|pyd)", n) for n in names)
     for layer in ("__init__", "_errors", "_functions", "_native", "_pyo3", "_types"):
         assert f"pyrmathconjunction/{layer}.py" in names, layer
 
@@ -119,9 +114,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
     if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get(
         "RICEMATH_CONJUNCTION_LIB"
     ):
-        pytest.skip(
-            "runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_LIB"
-        )
+        pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_LIB")
     ctypes_route = _probe(BLOCK)
     assert ctypes_route["route"] is None
     assert set(ctypes_route["errors"].values()) == {"pyrmathconjunction._errors"}
@@ -133,9 +126,7 @@ def test_both_routes_have_the_same_public_names() -> None:
     if os.environ.get("RICEMATH_CONJUNCTION_WHEEL") or not os.environ.get(
         "RICEMATH_CONJUNCTION_PYO3"
     ):
-        pytest.skip(
-            "runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_PYO3"
-        )
+        pytest.skip("runs in the checkout, where the gate sets RICEMATH_CONJUNCTION_PYO3")
     ctypes_route = _probe(BLOCK)
     pyo3_route = _probe(PRELOAD)
     assert pyo3_route["route"] == "pyrmathconjunction._native_pyo3"
@@ -166,10 +157,7 @@ def test_wheel_workflow_publishes_only_on_py_tag() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it says the wheel uses the pyo3 module."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8").lower()
-    assert (
-        "the wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3`"
-        in text
-    )
+    assert "the wheel uses the compiled pyo3 module `pyrmathconjunction._native_pyo3`" in text
 
 
 def test_compiled_route_import_needs_no_c_library() -> None:

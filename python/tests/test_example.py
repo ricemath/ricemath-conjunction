@@ -26,15 +26,13 @@ def test_example_matches_python_and_c_documents() -> None:
     """Given the example, when run, then its output equals both documented blocks."""
     expected = output_block(ROOT / "docs/python.md", "python/examples/example.py")
     assert expected == output_block(ROOT / "docs/c-api.md", "capi/examples/example.c")
-    result = (
-        subprocess.run(  # The checked-in example runs with the current interpreter.
-            [sys.executable, "python/examples/example.py"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+    result = subprocess.run(  # The checked-in example runs with the current interpreter.
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
     assert result.stdout == expected
     assert not result.stderr

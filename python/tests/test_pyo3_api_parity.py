@@ -126,26 +126,19 @@ def _args(name: str, **change: object) -> list[object]:
 
 def _signature(function: abc.Callable[..., object]) -> list[tuple[object, ...]]:
     """Return the name, kind and default of each parameter."""
-    return [
-        (p.name, p.kind, p.default)
-        for p in inspect.signature(function).parameters.values()
-    ]
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
 def test_every_public_name_has_the_same_signature(pyo3: ModuleType) -> None:
     """Scenario 'every public name has the same signature'."""
     public = _public()
-    _require(
-        len(public) == 2 * len(_native.PROTOTYPES), f"{len(public)} public functions"
-    )
+    _require(len(public) == 2 * len(_native.PROTOTYPES), f"{len(public)} public functions")
     for name, function in public.items():
         ours = getattr(pyo3, name, None)
         _require(callable(ours), f"pyo3 has no function {name}")
         want = _signature(function)
         got = _signature(ours)
-        _require(
-            all(p[2] is inspect.Parameter.empty for p in want), f"{name} has a default"
-        )
+        _require(all(p[2] is inspect.Parameter.empty for p in want), f"{name} has a default")
         _require(got == want, f"{name}: {got} != {want}")
         # Defaults omitted: no parameter has a default, so a short call fails in both layers.
         _require(
@@ -178,9 +171,7 @@ def test_same_input_raises_the_same_error_class(pyo3: ModuleType) -> None:
         ):
             outcome = _same(pyo3, name, *_args(name, **change))
             raised.add(outcome[1] if outcome[0] == "error" else "ok")
-    _require(
-        {"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, str(raised)
-    )
+    _require({"InvalidInputError", "TypeError", "RuntimeError", "ok"} <= raised, str(raised))
 
 
 def test_f64_and_f32_forms_exist_in_both(pyo3: ModuleType) -> None:
@@ -216,9 +207,7 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
     with pytest.raises(TypeError):
         pyo3.pc_foster(wrong, 1.0)
     encounter = array.array("d", _tuple(SAMPLES["encounter"]))
-    _require(
-        pyo3.pc_foster(encounter, 0.5) == pyrmathconjunction.pc_foster(encounter, 0.5)
-    )
+    _require(pyo3.pc_foster(encounter, 0.5) == pyrmathconjunction.pc_foster(encounter, 0.5))
 
 
 def _tuple(value: object) -> tuple[float, ...]:
@@ -232,16 +221,10 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
     for path in (ROOT / "python/pyo3/src").rglob("*.rs"):
         text = path.read_text(encoding="utf-8")
         _require(re.search(r"\bunsafe\b", text) is None, f"{path} has unsafe")
-    package = tomllib.loads(
-        (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
-    )
-    names = set(package.get("dependencies", {})) | set(
-        package.get("dev-dependencies", {})
-    )
+    package = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    names = set(package.get("dependencies", {})) | set(package.get("dev-dependencies", {}))
     _require("numpy" not in names, f"dependencies {names}")
-    _require(
-        "numpy" not in (ROOT / "python/pyo3/Cargo.lock").read_text(encoding="utf-8")
-    )
+    _require("numpy" not in (ROOT / "python/pyo3/Cargo.lock").read_text(encoding="utf-8"))
 
 
 def _stub_functions() -> dict[str, list[str]]:
@@ -259,15 +242,10 @@ def test_stubs_match_the_pyo3_module(pyo3: ModuleType) -> None:
     tree = ast.parse(STUB.read_text(encoding="utf-8"))
     classes = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
     module_functions = {
-        n: f
-        for n in dir(pyo3)
-        if not n.startswith("_") and callable(f := getattr(pyo3, n))
+        n: f for n in dir(pyo3) if not n.startswith("_") and callable(f := getattr(pyo3, n))
     }
     _require(classes == CLASS_NAMES, f"stub classes {classes}")
-    _require(
-        set(stubs) | classes == set(module_functions),
-        "stub names differ from the module",
-    )
+    _require(set(stubs) | classes == set(module_functions), "stub names differ from the module")
     for name, params in stubs.items():
         got = list(inspect.signature(module_functions[name]).parameters)
         _require(params == got, f"{name}: stub {params} != module {got}")
@@ -288,8 +266,6 @@ def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
             ((0.0,) * 36, (0.0,) * 6, 1.0),
         ):
             _same(pyo3, name, relative, covariance, 1.0, normals, alpha)
-        result = getattr(pyrmathconjunction, name)(
-            relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05
-        )
+        result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
         _require(type(result.hits) is type(result.samples) is int)
         _require(result.hits == result.samples == 2)
