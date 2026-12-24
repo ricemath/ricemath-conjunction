@@ -76,7 +76,7 @@ class MeasuredEncounter:
 '''
 DEF = re.compile(r"^def (\w+)\((.*)\) -> (\w+): \.\.\.$")
 MAX_LINE = 100
-WIDE_ENCOUNTER ="Encounter | MeasuredEncounter"
+WIDE_ENCOUNTER = "Encounter | MeasuredEncounter"
 
 
 def _overload(match: re.Match[str]) -> str:
@@ -109,7 +109,8 @@ def main() -> None:
         else:
             out.append(line)
     text = "\n".join(_wrap(line) for line in out)
-    text = text.replace('    """An object with a nominal value and a standard deviation."""\n\n', "")
+    doc = '    """An object with a nominal value and a standard deviation."""\n\n'
+    text = text.replace(doc, "")
     if "class Uncertain(Protocol)" not in text:
         text = text.replace(
             "from types import ModuleType\n",
