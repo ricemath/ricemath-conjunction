@@ -46,8 +46,10 @@ def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> s
     stem = const(name)
     names = ", ".join(f'"{i}"' for i in inputs)
     out = [
-        (f"    private static final MethodHandle {stem}_PROPAGATE = NativeLibrary.bind("
-         f'"rm_conjunction_{name}_propagate", Propagation.descriptor());'),
+        (
+            f"    private static final MethodHandle {stem}_PROPAGATE = NativeLibrary.bind("
+            f'"rm_conjunction_{name}_propagate", Propagation.descriptor());'
+        ),
         f"    private static final String[] {stem}_INPUTS = {{{names}}};",
         "",
     ]
@@ -84,7 +86,7 @@ def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> s
         f"    /** {doc} Takes arrays and a correlation matrix.\n"
         "     * @param value the nominal values, in the order of the plain function\n"
         "     * @param stdDev the standard deviations, in the same units, zero for an exact input\n"
-        "     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity\n"
+        "     * @param correlation a symmetric square matrix with unit diagonal, or null\n"
         "     * @return the result with its uncertainty\n"
         "     * @throws ConjunctionException if the input is rejected or no output remains\n"
         "     */\n"
@@ -106,8 +108,9 @@ def generate() -> str:
         names = re.findall(r'"(\w+)"', inputs)
         if len(names) != int(count):
             sys.exit(f"input count differs for {name}")
-        items.append(method(name, doc.split(", inputs")[0].rstrip(".") + ".", names,
-                            int(outputs), kind))
+        items.append(
+            method(name, doc.split(", inputs")[0].rstrip(".") + ".", names, int(outputs), kind)
+        )
     if len(items) != source.count("\nexport_propagate! {"):
         sys.exit("cannot read an export_propagate! line")
     return BEGIN + "\n".join(items) + END

@@ -1091,7 +1091,7 @@ public final class Conjunction {
     private static final MethodHandle PC_FOSTER_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_foster_propagate", Propagation.descriptor());
     private static final String[] PC_FOSTER_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Pc of Foster. Uses one measured value per input, in the order of the plain function.
+    /** Pc of Foster. Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1099,7 +1099,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcFoster(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_FOSTER_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1110,7 +1110,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcFosterPropagate(double[] value, double[] stdDev) {
         return pcFosterPropagate(value, stdDev, null);
@@ -1119,19 +1119,20 @@ public final class Conjunction {
     /** Pc of Foster. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcFosterPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_FOSTER_PROPAGATE, PC_FOSTER_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_FOSTER_PROPAGATE, PC_FOSTER_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PC_CHAN_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_chan_propagate", Propagation.descriptor());
     private static final String[] PC_CHAN_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Pc of Chan. Uses one measured value per input, in the order of the plain function.
+    /** Pc of Chan. Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1139,7 +1140,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcChan(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_CHAN_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1150,7 +1151,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcChanPropagate(double[] value, double[] stdDev) {
         return pcChanPropagate(value, stdDev, null);
@@ -1159,19 +1160,20 @@ public final class Conjunction {
     /** Pc of Chan. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcChanPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_CHAN_PROPAGATE, PC_CHAN_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_CHAN_PROPAGATE, PC_CHAN_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PC_SMALL_RADIUS_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_small_radius_propagate", Propagation.descriptor());
     private static final String[] PC_SMALL_RADIUS_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Small-radius Pc. Uses one measured value per input, in the order of the plain function.
+    /** Small-radius Pc. Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1179,7 +1181,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadius(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_SMALL_RADIUS_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1190,7 +1192,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadiusPropagate(double[] value, double[] stdDev) {
         return pcSmallRadiusPropagate(value, stdDev, null);
@@ -1199,24 +1201,25 @@ public final class Conjunction {
     /** Small-radius Pc. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadiusPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_SMALL_RADIUS_PROPAGATE, PC_SMALL_RADIUS_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_SMALL_RADIUS_PROPAGATE, PC_SMALL_RADIUS_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PRINCIPAL_2D_PROPAGATE = NativeLibrary.bind("rm_conjunction_principal_2d_propagate", Propagation.descriptor());
     private static final String[] PRINCIPAL_2D_INPUTS = {"sxx", "sxy", "syy"};
 
-    /** Principal form (major variance, minor variance, angle). Uses one measured value per input, in the order of the plain function.
+    /** Principal form (major variance, minor variance, angle). Uses one measured value per input in plain order.
      * @param sxx the measured input sxx
      * @param sxy the measured input sxy
      * @param syy the measured input syy
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPrincipal2 principal2d(Measured sxx, Measured sxy, Measured syy) {
         double[][] vs = Propagation.split(PRINCIPAL_2D_INPUTS, sxx, sxy, syy);
@@ -1227,7 +1230,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPrincipal2 principal2dPropagate(double[] value, double[] stdDev) {
         return principal2dPropagate(value, stdDev, null);
@@ -1236,23 +1239,24 @@ public final class Conjunction {
     /** Principal form (major variance, minor variance, angle). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPrincipal2 principal2dPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PRINCIPAL_2D_PROPAGATE, PRINCIPAL_2D_INPUTS, 3, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PRINCIPAL_2D_PROPAGATE, PRINCIPAL_2D_INPUTS,
+            3, value, stdDev, correlation);
         return new UncertainPrincipal2(r[0], r[1], r[2]);
     }
 
     private static final MethodHandle NORMAL_INTERVAL_PROPAGATE = NativeLibrary.bind("rm_conjunction_normal_interval_propagate", Propagation.descriptor());
     private static final String[] NORMAL_INTERVAL_INPUTS = {"lo", "hi"};
 
-    /** Normal interval probability. Uses one measured value per input, in the order of the plain function.
+    /** Normal interval probability. Uses one measured value per input in plain order.
      * @param lo the measured input lo
      * @param hi the measured input hi
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalInterval(Measured lo, Measured hi) {
         double[][] vs = Propagation.split(NORMAL_INTERVAL_INPUTS, lo, hi);
@@ -1263,7 +1267,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalIntervalPropagate(double[] value, double[] stdDev) {
         return normalIntervalPropagate(value, stdDev, null);
@@ -1272,23 +1276,24 @@ public final class Conjunction {
     /** Normal interval probability. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalIntervalPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(NORMAL_INTERVAL_PROPAGATE, NORMAL_INTERVAL_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(NORMAL_INTERVAL_PROPAGATE, NORMAL_INTERVAL_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle NORMAL_CENTRED_PROPAGATE = NativeLibrary.bind("rm_conjunction_normal_centred_propagate", Propagation.descriptor());
     private static final String[] NORMAL_CENTRED_INPUTS = {"centre", "half"};
 
-    /** Normal centred interval probability. Uses one measured value per input, in the order of the plain function.
+    /** Normal centred interval probability. Uses one measured value per input in plain order.
      * @param centre the measured input centre
      * @param half the measured input half
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalCentred(Measured centre, Measured half) {
         double[][] vs = Propagation.split(NORMAL_CENTRED_INPUTS, centre, half);
@@ -1299,7 +1304,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalCentredPropagate(double[] value, double[] stdDev) {
         return normalCentredPropagate(value, stdDev, null);
@@ -1308,22 +1313,23 @@ public final class Conjunction {
     /** Normal centred interval probability. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalCentredPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(NORMAL_CENTRED_PROPAGATE, NORMAL_CENTRED_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(NORMAL_CENTRED_PROPAGATE, NORMAL_CENTRED_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle NORMAL_UPPER_TAIL_PROPAGATE = NativeLibrary.bind("rm_conjunction_normal_upper_tail_propagate", Propagation.descriptor());
     private static final String[] NORMAL_UPPER_TAIL_INPUTS = {"x"};
 
-    /** Normal upper tail, input x. Uses one measured value per input, in the order of the plain function.
+    /** Normal upper tail, input x. Uses one measured value per input in plain order.
      * @param x the measured input x
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperTail(Measured x) {
         double[][] vs = Propagation.split(NORMAL_UPPER_TAIL_INPUTS, x);
@@ -1334,7 +1340,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperTailPropagate(double[] value, double[] stdDev) {
         return normalUpperTailPropagate(value, stdDev, null);
@@ -1343,22 +1349,23 @@ public final class Conjunction {
     /** Normal upper tail, input x. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperTailPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(NORMAL_UPPER_TAIL_PROPAGATE, NORMAL_UPPER_TAIL_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(NORMAL_UPPER_TAIL_PROPAGATE, NORMAL_UPPER_TAIL_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle NORMAL_UPPER_QUANTILE_PROPAGATE = NativeLibrary.bind("rm_conjunction_normal_upper_quantile_propagate", Propagation.descriptor());
     private static final String[] NORMAL_UPPER_QUANTILE_INPUTS = {"q"};
 
-    /** Normal upper quantile, input q. Uses one measured value per input, in the order of the plain function.
+    /** Normal upper quantile, input q. Uses one measured value per input in plain order.
      * @param q the measured input q
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperQuantile(Measured q) {
         double[][] vs = Propagation.split(NORMAL_UPPER_QUANTILE_INPUTS, q);
@@ -1369,7 +1376,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperQuantilePropagate(double[] value, double[] stdDev) {
         return normalUpperQuantilePropagate(value, stdDev, null);
@@ -1378,22 +1385,23 @@ public final class Conjunction {
     /** Normal upper quantile, input q. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalUpperQuantilePropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(NORMAL_UPPER_QUANTILE_PROPAGATE, NORMAL_UPPER_QUANTILE_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(NORMAL_UPPER_QUANTILE_PROPAGATE, NORMAL_UPPER_QUANTILE_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle NORMAL_QUANTILE_PROPAGATE = NativeLibrary.bind("rm_conjunction_normal_quantile_propagate", Propagation.descriptor());
     private static final String[] NORMAL_QUANTILE_INPUTS = {"p"};
 
-    /** Normal quantile, input p. Uses one measured value per input, in the order of the plain function.
+    /** Normal quantile, input p. Uses one measured value per input in plain order.
      * @param p the measured input p
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalQuantile(Measured p) {
         double[][] vs = Propagation.split(NORMAL_QUANTILE_INPUTS, p);
@@ -1404,7 +1412,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalQuantilePropagate(double[] value, double[] stdDev) {
         return normalQuantilePropagate(value, stdDev, null);
@@ -1413,25 +1421,26 @@ public final class Conjunction {
     /** Normal quantile, input p. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult normalQuantilePropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(NORMAL_QUANTILE_PROPAGATE, NORMAL_QUANTILE_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(NORMAL_QUANTILE_PROPAGATE, NORMAL_QUANTILE_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle APSIS_GAP_PROPAGATE = NativeLibrary.bind("rm_conjunction_apsis_gap_propagate", Propagation.descriptor());
     private static final String[] APSIS_GAP_INPUTS = {"a1", "e1", "a2", "e2"};
 
-    /** Apsis gap. Uses one measured value per input, in the order of the plain function.
+    /** Apsis gap. Uses one measured value per input in plain order.
      * @param a1 the measured input a1
      * @param e1 the measured input e1
      * @param a2 the measured input a2
      * @param e2 the measured input e2
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult apsisGap(Measured a1, Measured e1, Measured a2, Measured e2) {
         double[][] vs = Propagation.split(APSIS_GAP_INPUTS, a1, e1, a2, e2);
@@ -1442,7 +1451,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult apsisGapPropagate(double[] value, double[] stdDev) {
         return apsisGapPropagate(value, stdDev, null);
@@ -1451,24 +1460,25 @@ public final class Conjunction {
     /** Apsis gap. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult apsisGapPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(APSIS_GAP_PROPAGATE, APSIS_GAP_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(APSIS_GAP_PROPAGATE, APSIS_GAP_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle ENCOUNTER_DURATION_PROPAGATE = NativeLibrary.bind("rm_conjunction_encounter_duration_propagate", Propagation.descriptor());
     private static final String[] ENCOUNTER_DURATION_INPUTS = {"miss", "speed", "d"};
 
-    /** Encounter duration. Uses one measured value per input, in the order of the plain function.
+    /** Encounter duration. Uses one measured value per input in plain order.
      * @param miss the measured input miss
      * @param speed the measured input speed
      * @param d the measured input d
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult encounterDuration(Measured miss, Measured speed, Measured d) {
         double[][] vs = Propagation.split(ENCOUNTER_DURATION_INPUTS, miss, speed, d);
@@ -1479,7 +1489,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult encounterDurationPropagate(double[] value, double[] stdDev) {
         return encounterDurationPropagate(value, stdDev, null);
@@ -1488,19 +1498,20 @@ public final class Conjunction {
     /** Encounter duration. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult encounterDurationPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(ENCOUNTER_DURATION_PROPAGATE, ENCOUNTER_DURATION_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(ENCOUNTER_DURATION_PROPAGATE, ENCOUNTER_DURATION_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PC_MAX_SMALL_RADIUS_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_max_small_radius_propagate", Propagation.descriptor());
     private static final String[] PC_MAX_SMALL_RADIUS_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Maximum Pc and scale (pc, k). Uses one measured value per input, in the order of the plain function.
+    /** Maximum Pc and scale (pc, k). Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1508,7 +1519,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxSmallRadius(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_MAX_SMALL_RADIUS_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1519,7 +1530,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxSmallRadiusPropagate(double[] value, double[] stdDev) {
         return pcMaxSmallRadiusPropagate(value, stdDev, null);
@@ -1528,19 +1539,20 @@ public final class Conjunction {
     /** Maximum Pc and scale (pc, k). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxSmallRadiusPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_MAX_SMALL_RADIUS_PROPAGATE, PC_MAX_SMALL_RADIUS_INPUTS, 2, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_MAX_SMALL_RADIUS_PROPAGATE, PC_MAX_SMALL_RADIUS_INPUTS,
+            2, value, stdDev, correlation);
         return new UncertainPcMax(r[0], r[1]);
     }
 
     private static final MethodHandle PC_MAX_MAJOR_AXIS_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_max_major_axis_propagate", Propagation.descriptor());
     private static final String[] PC_MAX_MAJOR_AXIS_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Maximum Pc and scale with the major axis (pc, k). Uses one measured value per input, in the order of the plain function.
+    /** Maximum Pc and scale with the major axis (pc, k). Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1548,7 +1560,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxMajorAxis(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_MAX_MAJOR_AXIS_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1559,7 +1571,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxMajorAxisPropagate(double[] value, double[] stdDev) {
         return pcMaxMajorAxisPropagate(value, stdDev, null);
@@ -1568,19 +1580,20 @@ public final class Conjunction {
     /** Maximum Pc and scale with the major axis (pc, k). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxMajorAxisPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_MAX_MAJOR_AXIS_PROPAGATE, PC_MAX_MAJOR_AXIS_INPUTS, 2, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_MAX_MAJOR_AXIS_PROPAGATE, PC_MAX_MAJOR_AXIS_INPUTS,
+            2, value, stdDev, correlation);
         return new UncertainPcMax(r[0], r[1]);
     }
 
     private static final MethodHandle PC_MAX_ORIENTATION_SCALE_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_max_orientation_scale_propagate", Propagation.descriptor());
     private static final String[] PC_MAX_ORIENTATION_SCALE_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Maximum Pc and scale over orientation (pc, k). Uses one measured value per input, in the order of the plain function.
+    /** Maximum Pc and scale over orientation (pc, k). Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1588,7 +1601,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxOrientationScale(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_MAX_ORIENTATION_SCALE_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1599,7 +1612,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxOrientationScalePropagate(double[] value, double[] stdDev) {
         return pcMaxOrientationScalePropagate(value, stdDev, null);
@@ -1608,19 +1621,20 @@ public final class Conjunction {
     /** Maximum Pc and scale over orientation (pc, k). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPcMax pcMaxOrientationScalePropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_MAX_ORIENTATION_SCALE_PROPAGATE, PC_MAX_ORIENTATION_SCALE_INPUTS, 2, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_MAX_ORIENTATION_SCALE_PROPAGATE, PC_MAX_ORIENTATION_SCALE_INPUTS,
+            2, value, stdDev, correlation);
         return new UncertainPcMax(r[0], r[1]);
     }
 
     private static final MethodHandle PC_ORIENTATION_BOUNDS_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_orientation_bounds_propagate", Propagation.descriptor());
     private static final String[] PC_ORIENTATION_BOUNDS_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Pc bounds over orientation (lo, hi). Uses one measured value per input, in the order of the plain function.
+    /** Pc bounds over orientation (lo, hi). Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1628,7 +1642,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcOrientationBounds(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_ORIENTATION_BOUNDS_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1639,7 +1653,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcOrientationBoundsPropagate(double[] value, double[] stdDev) {
         return pcOrientationBoundsPropagate(value, stdDev, null);
@@ -1648,19 +1662,20 @@ public final class Conjunction {
     /** Pc bounds over orientation (lo, hi). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcOrientationBoundsPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_ORIENTATION_BOUNDS_PROPAGATE, PC_ORIENTATION_BOUNDS_INPUTS, 2, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_ORIENTATION_BOUNDS_PROPAGATE, PC_ORIENTATION_BOUNDS_INPUTS,
+            2, value, stdDev, correlation);
         return new UncertainPair(r[0], r[1]);
     }
 
     private static final MethodHandle PC_EQUAL_AREA_SQUARE_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_equal_area_square_propagate", Propagation.descriptor());
     private static final String[] PC_EQUAL_AREA_SQUARE_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r"};
 
-    /** Equal-area-square Pc. Uses one measured value per input, in the order of the plain function.
+    /** Equal-area-square Pc. Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1668,7 +1683,7 @@ public final class Conjunction {
      * @param szz the measured input szz
      * @param r the measured input r
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcEqualAreaSquare(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r) {
         double[][] vs = Propagation.split(PC_EQUAL_AREA_SQUARE_INPUTS, xm, zm, sxx, sxz, szz, r);
@@ -1679,7 +1694,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcEqualAreaSquarePropagate(double[] value, double[] stdDev) {
         return pcEqualAreaSquarePropagate(value, stdDev, null);
@@ -1688,19 +1703,20 @@ public final class Conjunction {
     /** Equal-area-square Pc. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcEqualAreaSquarePropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_EQUAL_AREA_SQUARE_PROPAGATE, PC_EQUAL_AREA_SQUARE_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_EQUAL_AREA_SQUARE_PROPAGATE, PC_EQUAL_AREA_SQUARE_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PC_SMALL_RADIUS_SCALED_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_small_radius_scaled_propagate", Propagation.descriptor());
     private static final String[] PC_SMALL_RADIUS_SCALED_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r", "k"};
 
-    /** Scaled small-radius Pc. Uses one measured value per input, in the order of the plain function.
+    /** Scaled small-radius Pc. Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1709,7 +1725,7 @@ public final class Conjunction {
      * @param r the measured input r
      * @param k the measured input k
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadiusScaled(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r, Measured k) {
         double[][] vs = Propagation.split(PC_SMALL_RADIUS_SCALED_INPUTS, xm, zm, sxx, sxz, szz, r, k);
@@ -1720,7 +1736,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadiusScaledPropagate(double[] value, double[] stdDev) {
         return pcSmallRadiusScaledPropagate(value, stdDev, null);
@@ -1729,19 +1745,20 @@ public final class Conjunction {
     /** Scaled small-radius Pc. Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainResult pcSmallRadiusScaledPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_SMALL_RADIUS_SCALED_PROPAGATE, PC_SMALL_RADIUS_SCALED_INPUTS, 1, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_SMALL_RADIUS_SCALED_PROPAGATE, PC_SMALL_RADIUS_SCALED_INPUTS,
+            1, value, stdDev, correlation);
         return r[0];
     }
 
     private static final MethodHandle PC_DILUTION_SCALES_PROPAGATE = NativeLibrary.bind("rm_conjunction_pc_dilution_scales_propagate", Propagation.descriptor());
     private static final String[] PC_DILUTION_SCALES_INPUTS = {"xm", "zm", "sxx", "sxz", "szz", "r", "threshold"};
 
-    /** Dilution scales (lo, hi). Uses one measured value per input, in the order of the plain function.
+    /** Dilution scales (lo, hi). Uses one measured value per input in plain order.
      * @param xm the measured input xm
      * @param zm the measured input zm
      * @param sxx the measured input sxx
@@ -1750,7 +1767,7 @@ public final class Conjunction {
      * @param r the measured input r
      * @param threshold the measured input threshold
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcDilutionScales(Measured xm, Measured zm, Measured sxx, Measured sxz, Measured szz, Measured r, Measured threshold) {
         double[][] vs = Propagation.split(PC_DILUTION_SCALES_INPUTS, xm, zm, sxx, sxz, szz, r, threshold);
@@ -1761,7 +1778,7 @@ public final class Conjunction {
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
      * @return the result with its uncertainty, independent inputs
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcDilutionScalesPropagate(double[] value, double[] stdDev) {
         return pcDilutionScalesPropagate(value, stdDev, null);
@@ -1770,12 +1787,13 @@ public final class Conjunction {
     /** Dilution scales (lo, hi). Takes arrays and a correlation matrix.
      * @param value the nominal values, in the order of the plain function
      * @param stdDev the standard deviations, in the same units, zero for an exact input
-     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity
+     * @param correlation a symmetric square matrix with unit diagonal, or null
      * @return the result with its uncertainty
-     * @throws ConjunctionException if the C library rejects the input or no output remains
+     * @throws ConjunctionException if the input is rejected or no output remains
      */
     public static UncertainPair pcDilutionScalesPropagate(double[] value, double[] stdDev, double[][] correlation) {
-        UncertainResult[] r = Propagation.run(PC_DILUTION_SCALES_PROPAGATE, PC_DILUTION_SCALES_INPUTS, 2, value, stdDev, correlation);
+        UncertainResult[] r = Propagation.run(PC_DILUTION_SCALES_PROPAGATE, PC_DILUTION_SCALES_INPUTS,
+            2, value, stdDev, correlation);
         return new UncertainPair(r[0], r[1]);
     }
     // END GENERATED UNCERTAIN
