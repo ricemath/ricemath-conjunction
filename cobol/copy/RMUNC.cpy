@@ -3,7 +3,8 @@
       *> _propagate function. Use CALL entry-U USING BY REFERENCE value std-dev
       *> BY VALUE correlation-pointer BY REFERENCE out-value out-std gradient note
       *> RM-ERROR-DETAIL RETURNING status. Entry-U-IN and entry-U-OUT give the counts.
-      *> Note bits: kind in the low byte, 256 * (one-based input position) above, as in C.
+      *> Note bits: kind in the low byte, 256 * (one-based input position) above,
+      *> as in C.
        78 RM-CONJUNCTION-NOTE-NONE VALUE 0.
        78 RM-CONJUNCTION-NOTE-NEAR-LIMIT VALUE 1.
        78 RM-CONJUNCTION-NOTE-UNAVAILABLE VALUE 2.
