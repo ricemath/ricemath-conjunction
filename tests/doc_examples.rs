@@ -790,15 +790,31 @@ mod readme_example_17 {
 // Given plain and measured inputs, when pc_foster and pc_foster_u run, then the values have the same bits.
 #[test]
 fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_conjunction::{Encounter, Measured, pc_foster};
     use ricemath_conjunction::foster::pc_foster_u;
+    use ricemath_conjunction::{Encounter, Measured, pc_foster};
     use std::io::Write;
-    let e = Encounter { xm: 3.0_f64, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 };
+    let e = Encounter {
+        xm: 3.0_f64,
+        zm: 0.0,
+        sxx: 4.0,
+        sxz: 0.0,
+        szz: 1.0,
+    };
     let plain = pc_foster(e, 0.5)?;
     let m = |value: f64, std_dev: f64| Measured::new(value, std_dev);
-    let measured = pc_foster_u(m(3.0, 0.1)?, m(0.0, 0.1)?, m(4.0, 0.2)?, m(0.0, 0.0)?, m(1.0, 0.05)?, m(0.5, 0.01)?)?;
+    let measured = pc_foster_u(
+        m(3.0, 0.1)?,
+        m(0.0, 0.1)?,
+        m(4.0, 0.2)?,
+        m(0.0, 0.0)?,
+        m(1.0, 0.05)?,
+        m(0.5, 0.01)?,
+    )?;
     writeln!(std::io::stdout(), "plain: {plain:.6e}")?;
-    let line = format!("measured: {:.6e} +/- {:.3e}", measured.value, measured.std_dev);
+    let line = format!(
+        "measured: {:.6e} +/- {:.3e}",
+        measured.value, measured.std_dev
+    );
     writeln!(std::io::stdout(), "{line}")?;
     assert_eq!(line, "measured: 1.986792e-2 +/- 1.824e-3");
     assert_eq!(plain.to_bits(), measured.value.to_bits());
@@ -812,7 +828,14 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Erro
     use ricemath_conjunction::{Measured, foster::pc_foster_u};
     use std::io::Write;
     let m = |value: f64, std_dev: f64| Measured::new(value, std_dev);
-    let near = pc_foster_u(m(3.0, 0.1)?, m(0.0, 0.1)?, m(4.0, 0.2)?, m(0.0, 0.0)?, m(1.0, 0.05)?, m(0.5, 0.3)?)?;
+    let near = pc_foster_u(
+        m(3.0, 0.1)?,
+        m(0.0, 0.1)?,
+        m(4.0, 0.2)?,
+        m(0.0, 0.0)?,
+        m(1.0, 0.05)?,
+        m(0.5, 0.3)?,
+    )?;
     writeln!(std::io::stdout(), "{near}")?;
     assert_eq!(
         near.to_string(),
