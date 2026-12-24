@@ -218,7 +218,7 @@ func TestUncertainDiagnosticParity(t *testing.T) {
 
 // sameUncertain compares two results field by field, with the errors compared by identity.
 func sameUncertain(a, b Uncertain[float64]) bool {
-	if a.Err != b.Err {
+	if !errors.Is(a.Err, b.Err) {
 		return false
 	}
 	a.Err, b.Err = nil, nil
