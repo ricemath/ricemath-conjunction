@@ -42,6 +42,7 @@ public final class BindingTest {
     private static Method method(String name, boolean narrow) {
         return Arrays.stream(Conjunction.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals(camel(name)))
+                .filter(m -> m.getParameterTypes()[0] != Measured.class)
                 .filter(m -> (m.getParameterTypes()[0] == float.class
                         || m.getParameterTypes()[0].getSimpleName().endsWith("F32")) == narrow)
                 .findFirst().orElseThrow(() -> new AssertionError("missing Java method: " + name));
@@ -354,6 +355,153 @@ public final class BindingTest {
         System.out.println("uncertain types: pass");
     }
 
+
+    private static Object recordPart(Object result, String part) throws Exception {
+        if (part.isEmpty() || result instanceof Double) return result;
+        return result.getClass().getMethod(camel(part)).invoke(result);
+    }
+
+    private static void close(double actual, double expected, String message) {
+        require(Math.abs(actual - expected) <= 1e-9 * Math.abs(expected) + 1e-300, message + ": " + actual + " vs " + expected);
+    }
+
+    // Given the reference table, when the Measured overloads and Propagate methods run, then they agree with it.
+    private static void propagationReplay() throws Exception {
+        int checked = 0;
+        for (String line : Files.readAllLines(ROOT.resolve("tests/data/uncertain_reference.tsv"))) {
+            if (line.startsWith("#") || line.isBlank()) continue;
+            String[] c = line.split("\t");
+            boolean viaMeasured = c[0].endsWith("_u");
+            String name = c[0].replaceFirst("_(u|propagate)$", "");
+            String[] variant = c[1].split("/");
+            boolean linked = variant[0].equals("linked");
+            String part = variant.length > 1 ? variant[1] : name.equals("principal_2d") ? "var_major" : "";
+            double[] v = Arrays.stream(c[2].split(" ")).mapToDouble(Double::parseDouble).toArray();
+            double[] u = Arrays.stream(c[3].split(" ")).mapToDouble(Double::parseDouble).toArray();
+            double[] g = Arrays.stream(c[4].split(" ")).mapToDouble(Double::parseDouble).toArray();
+            double[][] corr = null;
+            if (linked) {
+                corr = new double[v.length][v.length];
+                for (double[] row : corr) Arrays.fill(row, 1.0);
+            }
+            Object raw;
+            Method plain = Arrays.stream(Conjunction.class.getDeclaredMethods())
+                    .filter(m -> m.getName().equals(camel(name))
+                            && m.getParameterTypes()[0] != Measured.class && m.getParameterTypes()[0] != float.class
+                            && !m.getParameterTypes()[0].getSimpleName().endsWith("F32")).findFirst().orElseThrow();
+            if (viaMeasured) {
+                Method m = Arrays.stream(Conjunction.class.getDeclaredMethods())
+                        .filter(x -> x.getName().equals(camel(name)) && x.getParameterTypes()[0] == Measured.class)
+                        .findFirst().orElseThrow();
+                Object[] args = new Object[v.length];
+                for (int i = 0; i < v.length; i++) args[i] = new Measured(v[i], u[i]);
+                raw = m.invoke(null, args);
+            } else {
+                raw = Conjunction.class.getMethod(camel(name) + "Propagate", double[].class, double[].class,
+                        double[][].class).invoke(null, v, u, corr);
+            }
+            UncertainResult r = (UncertainResult) recordPart(raw, part);
+            close(r.value(), Double.parseDouble(c[6]), "value " + line);
+            close(r.stdDev(), Double.parseDouble(c[5]), "std_dev " + line);
+            for (int i = 0; i < g.length; i++) close(r.gradient()[i], g[i], "gradient " + line);
+            Object[] plainArgs;
+            if (plain.getParameterTypes()[0] == Encounter.class) {
+                plainArgs = new Object[plain.getParameterCount()];
+                plainArgs[0] = new Encounter(v[0], v[1], v[2], v[3], v[4]);
+                for (int i = 1; i < plainArgs.length; i++) plainArgs[i] = v[4 + i];
+            } else {
+                plainArgs = Arrays.stream(v).boxed().toArray();
+            }
+            Object expected = recordPart(plain.invoke(null, plainArgs), part);
+            require(Double.doubleToLongBits(r.value()) == Double.doubleToLongBits((Double) expected),
+                    "nominal bits " + line);
+            checked++;
+        }
+        require(checked >= 40, "too few propagation rows: " + checked);
+        System.out.println("propagation replay: " + checked + " rows");
+    }
+
+    // Given correlated, exact and warning inputs, when the Java methods run, then they follow the C rules.
+    private static void propagationRules() throws Exception {
+        // Scenario Preserve plain Java calls: mixed numeric arguments resolve without casts.
+        double mixed = Conjunction.normalInterval(1.0f, 2.0);
+        require(Double.doubleToLongBits(mixed) == Double.doubleToLongBits(Conjunction.normalInterval(1.0, 2.0)), "mixed call");
+        float narrow = Conjunction.normalInterval(1.0f, 2.0f);
+        require(narrow == Conjunction.normalInterval(1.0f, 2.0f), "float call");
+        // Scenario Propagate correlated and exact inputs.
+        double[] v = {-1.0, 2.0};
+        double[] u = {0.001, 0.002};
+        UncertainResult ind = Conjunction.normalIntervalPropagate(v, u);
+        UncertainResult eye = Conjunction.normalIntervalPropagate(v, u, new double[][] {{1, 0}, {0, 1}});
+        require(ind.stdDev() == eye.stdDev(), "omitted correlation is identity");
+        double rho = 0.5;
+        UncertainResult cor = Conjunction.normalIntervalPropagate(v, u, new double[][] {{1, rho}, {rho, 1}});
+        double[] g = ind.gradient();
+        double var = g[0] * g[0] * u[0] * u[0] + g[1] * g[1] * u[1] * u[1] + 2 * rho * g[0] * g[1] * u[0] * u[1];
+        close(cor.stdDev(), Math.sqrt(var), "correlated std_dev");
+        UncertainResult exact = Conjunction.normalInterval(Measured.exact(-1), Measured.exact(2));
+        require(exact.stdDev() == 0.0 && exact.gradient().length == 2, "all exact");
+        UncertainResult part = Conjunction.normalInterval(Measured.exact(-1), new Measured(2, 0.002));
+        close(part.stdDev(), Math.abs(g[1]) * 0.002, "partially exact");
+        // Scenario Warn at an input limit: one WARNING record per call.
+        java.util.logging.Logger jul = java.util.logging.Logger.getLogger("com.ricemath.conjunction");
+        List<java.util.logging.LogRecord> records = new ArrayList<>();
+        java.util.logging.Handler handler = new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord record) { records.add(record); }
+            @Override public void flush() { }
+            @Override public void close() { }
+        };
+        jul.addHandler(handler);
+        UncertainResult near = Conjunction.normalQuantile(new Measured(0.001, 0.0006));
+        jul.removeHandler(handler);
+        require(near.isAvailable() && !near.warnings().isEmpty(), "near_limit warning");
+        require(near.warnings().get(0).kind().equals("near_limit") && near.warnings().get(0).input().equals("p"), "warning input");
+        require(near.toString().contains("near_limit") && near.toString().contains("p"), "warning text");
+        long warnings = records.stream().filter(r -> r.getLevel() == java.util.logging.Level.WARNING).count();
+        require(warnings == 1, "one warning record: " + warnings);
+        // Scenario Translate C propagation errors.
+        try {
+            Conjunction.normalQuantile(new Measured(1.5, 0.01));
+            throw new AssertionError("out of range accepted");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.INVALID_INPUT && error.field().equals("p"), "range error: " + error);
+        }
+        try {
+            Conjunction.normalIntervalPropagate(v, u, new double[][] {{1, 0.5}, {0.2, 1}});
+            throw new AssertionError("asymmetric correlation accepted");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.INVALID_INPUT && error.argumentPosition() == 2, "correlation error: " + error);
+        }
+        try {
+            Conjunction.normalIntervalPropagate(new double[] {1.0}, u);
+            throw new AssertionError("short array accepted");
+        } catch (ConjunctionException error) {
+            require(error.field().equals("value"), "length error");
+        }
+        // Scenario Handle a discontinuous output: the angle jumps at sxx = syy, the variances stay usable.
+        try {
+            Conjunction.principal2d(new Measured(2, 0.01), Measured.exact(0), new Measured(2, 0.01));
+            throw new AssertionError("all outputs unavailable accepted");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.UNAVAILABLE, "no output remains");
+        }
+        UncertainPrincipal2 jump = Conjunction.principal2d(new Measured(2, 0.01), new Measured(1e-4, 0.001),
+                new Measured(2, 0.01));
+        require(jump.varMajor().isAvailable() && !jump.angle().isAvailable(), "jump output unavailable");
+        try {
+            jump.angle().stdDev();
+            throw new AssertionError("unavailable read");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.UNAVAILABLE && !error.reason().isEmpty(), "reason");
+        }
+        // Scenario Propagate a corner with linked inputs: a tangent in encounter duration.
+        UncertainResult corner = Conjunction.encounterDurationPropagate(new double[] {0.999999, 1.0, 1.0},
+                new double[] {1e-3, 0.0, 0.0}, null);
+        require(corner.isAvailable() && corner.warnings().stream().anyMatch(w -> w.kind().equals("near_limit")),
+                "corner near_limit: " + corner);
+        System.out.println("propagation rules: pass");
+    }
+
     // Given four callers, when native calls overlap, then all results and errors remain deterministic.
     private static void threads() throws Exception {
         try (var executor = Executors.newFixedThreadPool(4)) {
@@ -450,6 +598,8 @@ public final class BindingTest {
         monteCarlo();
         errors();
         uncertain();
+        propagationReplay();
+        propagationRules();
         threads();
         System.out.println("JAVA TESTS GREEN");
     }
