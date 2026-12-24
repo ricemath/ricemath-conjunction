@@ -18,7 +18,7 @@ use ricemath_conjunction::{
 use ricemath_conjunction_capi::{
     RM_CONJUNCTION_INVALID_INPUT, RM_CONJUNCTION_NO_CONVERGENCE, RM_CONJUNCTION_NO_VALUE,
     RM_CONJUNCTION_NULL_POINTER, RM_CONJUNCTION_OK, RM_CONJUNCTION_PANIC,
-    RM_CONJUNCTION_UNKNOWN_ERROR, error_code,
+    RM_CONJUNCTION_UNAVAILABLE, RM_CONJUNCTION_UNKNOWN_ERROR, error_code,
 };
 
 /// The full name of this module.
@@ -29,7 +29,7 @@ const BASE: &str = "ConjunctionError";
 
 /// Each subclass: its name, its second (builtin) base, its status kind, and its doc line.
 /// `UnknownError` has kind 6 and is also the class of every kind without an own class.
-const CLASSES: [(&str, Builtin, i32, &str); 6] = [
+const CLASSES: [(&str, Builtin, i32, &str); 7] = [
     (
         "InvalidInputError",
         Builtin::Value,
@@ -59,6 +59,12 @@ const CLASSES: [(&str, Builtin, i32, &str); 6] = [
         Builtin::Runtime,
         RM_CONJUNCTION_PANIC,
         "The library had an internal error.",
+    ),
+    (
+        "UnavailableError",
+        Builtin::Arithmetic,
+        RM_CONJUNCTION_UNAVAILABLE,
+        "No output has a finite linear uncertainty; the detail names the output and the reason.",
     ),
     (
         "UnknownError",
@@ -149,6 +155,7 @@ const fn kind_name(status: i32) -> &'static str {
         RM_CONJUNCTION_NO_CONVERGENCE => "no_convergence",
         RM_CONJUNCTION_NULL_POINTER => "null_pointer",
         RM_CONJUNCTION_PANIC => "panic",
+        RM_CONJUNCTION_UNAVAILABLE => "unavailable",
         RM_CONJUNCTION_UNKNOWN_ERROR => "unknown_error",
         _ => "unknown",
     }

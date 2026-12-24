@@ -105,6 +105,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `MeasuredPair`, `MeasuredPcMax`, `MeasuredPrincipal2` | Frozen dataclass | Uncertain-input results: the plain record fields with an uncertainty |
 | `NoConvergenceError` | Python type | Kind 3; also ArithmeticError |
 | `NoValueError` | Python type | Kind 2; also ArithmeticError |
+| `NearLimitWarning` | Python type | UserWarning: an input interval of two standard deviations reaches a limit or seam |
 | `NullPointerError` | Python type | Kind 4; also ValueError |
 | `Pair` | Frozen dataclass | `lo, hi` |
 | `PanicError` | Python type | Kind 5; also RuntimeError |
@@ -112,6 +113,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `Principal2` | Frozen dataclass | `var_major, var_minor, angle` |
 | `State` | Frozen dataclass | `r, v` |
 | `UnknownError` | Python type | Unknown kind; also RuntimeError |
+| `UnavailableError` | Python type | No output has finite linear uncertainty; also ArithmeticError |
 | `Vec3` | Frozen dataclass | `x, y, z` |
 | `__version__` | `rm_conjunction_version` | C library version string |
 | `apsis_gap`, `apsis_gap_f32` | `rm_conjunction_apsis_gap`, `rm_conjunction_apsis_gap_f32` | `float` |

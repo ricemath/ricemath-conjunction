@@ -442,6 +442,7 @@ pub extern "C" fn rm_conjunction_error_kind_name(code: i32) -> *const c_char {
         RM_CONJUNCTION_NULL_POINTER => c"null_pointer",
         RM_CONJUNCTION_PANIC => c"panic",
         RM_CONJUNCTION_UNKNOWN_ERROR => c"unknown_error",
+        RM_CONJUNCTION_UNAVAILABLE => c"unavailable",
         _ => c"unknown",
     }
     .as_ptr()
@@ -884,6 +885,7 @@ mod tests {
             (4, c"null_pointer"),
             (5, c"panic"),
             (6, c"unknown_error"),
+            (7, c"unavailable"),
             (99, c"unknown"),
             (513, c"invalid_input"),
         ] {
