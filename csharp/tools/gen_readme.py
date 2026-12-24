@@ -26,7 +26,8 @@ head = Path("csharp/tools/readme_head.md").read_text().replace("@@LANGUAGES@@", 
 tailtext = Path("csharp/tools/readme_tail.md").read_text()
 
 
-def norm(s):
+def norm(s: str) -> str:
+    """Return a name without underscores, in lower case."""
     return s.replace("_", "").lower()
 
 
