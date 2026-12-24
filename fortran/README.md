@@ -319,6 +319,45 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 The batch functions are in the Rust library only. The `f32` functions are not in this package.
 
+## Measured inputs
+
+You can give a function a measured number for each input: a value and its standard deviation.
+The same name takes both forms, so you keep your plain calls. A plain call does not change: same arguments, same result bits, same errors.
+The measured form takes one `type(measured)` per input, in the order of the plain arguments (an encounter is five measured numbers in an array).
+It returns a `type(measured_result)` for each output, and an optional last argument `correlation` (a square matrix, one row per input; no matrix means independent inputs).
+The measured form is in the 18 functions that the C library propagates: `pc_foster`, `pc_chan`, `pc_small_radius`, `pc_equal_area_square`, `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_small_radius_scaled`, `pc_dilution_scales`, `principal_2d`, `normal_interval`, `normal_centred`, `normal_upper_tail`, `normal_upper_quantile`, `normal_quantile`, `apsis_gap` and `encounter_duration`.
+
+Both calls side by side:
+
+```fortran
+program both
+  use ricemath_conjunction
+  implicit none
+  real(dp) :: plain
+  type(measured_result) :: res
+  type(rm_error) :: err
+
+  ! Plain call.
+  call normal_quantile(0.999_dp, plain, err)
+  ! Measured call: the same name, a measured p with a standard deviation of 0.001.
+  call normal_quantile(measured(0.999_dp, 0.001_dp), res, err)
+  if (err%status /= 0) error stop 'normal_quantile failed'
+  print '(a,f8.4)', 'plain value  =', plain
+  print '(a,f8.4)', 'measured     =', res%value        ! the same bits as the plain value
+  print '(a,f8.4)', 'std_dev      =', res%std_dev
+  print '(a,f8.4)', 'd value/d p  =', res%gradient(1)
+  print '(a)', 'note: ' // note_text(res)              ! near_limit: p
+end program both
+```
+
+Rules of the measured form:
+
+- A `std_dev` of zero means exact. A negative, infinite or NaN `std_dev` sets `err` with `field` equal to `std_dev`.
+- A nominal value out of range gives the same error as the plain call.
+- `res%value` equals the plain result. `res%gradient(i)` is the derivative with respect to input `i`; `res%std_dev` uses all of them and the matrix.
+- Read the note with `note_text(res)`. It is empty for a clean result. `near_limit: p` means that the interval of two standard deviations of input `p` leaves its range, or that a seam of the formula is near.
+- Near a jump the C library gives no single linear uncertainty for the affected output. That output has `res%available` false, NaN for value and std_dev, and a note that starts with `unavailable`. The other outputs stay usable. When no output is available, the call fails with status 7.
+
 ## Release notes
 
 Newest first. The full list is in the [changelog](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
