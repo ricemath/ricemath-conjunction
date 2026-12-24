@@ -184,3 +184,6 @@ function check_jump()
     assert(isnan(out.value.var_major) && isfield(out.unavailable, 'var_major'));
     warning('on', 'ricemath:conjunction:near_limit');
 end
+
+%!test
+%! test_uncertain();
