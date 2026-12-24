@@ -82,7 +82,11 @@ test('Propagated variance', () => {
   const v = [1, 0.5, 4, 0.5, 2, 1.5];
   const r = Array.from({ length: 36 }, (_, k) => (k % 7 === 0 ? 1 : 0));
   r[0 * 6 + 5] = r[5 * 6 + 0] = 0.6;
-  const raw = f.callUncertain('pc_foster', v, u, r);
+  const flat = [...v, ...u, ...r];
+  const ptr = m.exports.rm_conjunction_wasm_args(flat.length);
+  new Float64Array(m.exports.memory.buffer, ptr, flat.length).set(flat);
+  assert.equal(m.exports.rm_conjunction_wasm_call_u(m.functionNames.indexOf('pc_foster')), 0);
+  const raw = Array.from(new Float64Array(m.exports.memory.buffer, m.exports.rm_conjunction_wasm_result_ptr(), m.exports.rm_conjunction_wasm_result_len()));
   const g = raw.slice(4);
   let var2 = 0;
   for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) var2 += g[i] * g[j] * u[i] * u[j] * r[i * 6 + j];

@@ -240,8 +240,8 @@ the full gradient.
 
 - Records are independent, and plain numbers are exact (deviation 0). The deviation is in the unit of the input.
 - For correlated inputs use `gradient` and compute the variance
-  `sum of g[i] g[j] u[i] u[j] r[i][j]` over all pairs, or give the correlation matrix to
-  `callUncertain(name, values, devs, correlation)`.
+  `sum of g[i] g[j] u[i] u[j] r[i][j]` over all pairs. The module export also takes the correlation
+  matrix after the deviations.
 - RiceMath `Uncertain` objects are rejected: their correlations would be lost.
 - A near_limit result is complete and has a warning that names the input, in `warnings` and in
   `console.warn`. An output across a seam with a step of more than 0.01 of the deviation is `null` and is

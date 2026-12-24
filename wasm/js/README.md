@@ -1100,8 +1100,7 @@ nothing more.
   variance yourself: `sum over i, j of g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `g` the gradient, `u` the
   deviations and `r` the correlations. For two inputs with a correlation of 0.5, the deviation is
   `Math.sqrt((g0*u0)**2 + (g1*u1)**2 + 2*0.5*g0*g1*u0*u1)`. For the example above it is
-  `0.004191055888114086`. `callUncertain(name, values, devs, correlation)` takes a row-major
-  correlation matrix and returns the raw list.
+  `0.004191055888114086`.
 - The result has `value`, `stdDev` and `gradient` (the partial derivatives in the order of the arguments;
   the encounter record gives `xm zm sxx sxz szz` first), the names of the `inputs`, a list `warnings` and a
   list `unavailable`. A function with more than one output gives `value`, `stdDev` and `gradient` in the

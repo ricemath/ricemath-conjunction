@@ -56,12 +56,6 @@ export type UncertainResult<V, G> = Readonly<{
 export interface Functions {
   /** Call by module name with flat or nested arguments; return raw result values. */
   call(name: string, args: ArrayLike<unknown>): number[];
-  /**
-   * Uncertain call by module name (f64 only): values, standard deviations and an optional row-major
-   * correlation matrix. The raw list holds, for each output, value, std_dev, note kind, note position
-   * and the gradient.
-   */
-  callUncertain(name: string, values: readonly number[], devs: readonly number[], correlation?: readonly number[]): number[];
   closestApproach(s1: State, s2: State): Approach;
   encounterFrame(s1: State, s2: State): Frame;
   rtnFrame(s: State): Frame;

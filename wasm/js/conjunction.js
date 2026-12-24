@@ -333,7 +333,7 @@ export async function load(source) {
       });
     };
     /** @type {Record<string, (...args: any[]) => any>} */
-    const api = { call, callUncertain };
+    const api = { call };
     for (const [member, fname, names, kind] of TABLE) {
       api[member] = (...values) => {
         if (values.length !== names.length) {
