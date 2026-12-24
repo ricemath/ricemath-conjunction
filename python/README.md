@@ -96,10 +96,10 @@ An uncertain number is any object that has the attributes `nominal` and `std_dev
 ```python
 import pyrmathconjunction as rc
 
-plain = rc.normal_quantile(0.3)                  # plain call
+plain = rc.normal_quantile(0.3)  # plain call
 measured = rc.normal_quantile(Measured(0.3, 0.01))  # same name, same argument order
 
-print(plain)             # the plain number
+print(plain)  # the plain number
 print(measured.nominal)  # the same number, bit for bit
 print(measured.std_dev)  # the uncertainty of the result
 ```
