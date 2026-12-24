@@ -142,7 +142,7 @@ The tests compare this code and this output with the files. A changed line in th
 
 ## Measured inputs
 
-Each function of the packages `Normal_Measured` and `Screen_Measured` has a second call with the same name. It takes one `Measured` value (a value and a standard deviation) for each input, in the plain order. Plain calls do not change: the same names, types, error messages and result bits as before.
+Each function of the packages `Normal_Measured`, `Screen_Measured` and `Chan_Measured` has a second call with the same name. It takes one `Measured` value (a value and a standard deviation) for each input, in the plain order. Plain calls do not change: the same names, types, error messages and result bits as before.
 
 Both calls side by side:
 

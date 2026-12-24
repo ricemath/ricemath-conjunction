@@ -70,7 +70,7 @@ is
       declare
          Plain : constant Chn.Real_Result :=
            Chn.Pc_Chan
-             ((Xm  => Xm_In.Value,
+             ((XM  => Xm_In.Value,
                ZM  => Zm_In.Value,
                SXX => Sxx_In.Value,
                SXZ => Sxz_In.Value,
