@@ -86,11 +86,4 @@ is
       C       : Correlation;
       Names   : Name_Array;
       Lo, Hi  : Vec) return Result;
-
-   --  Result of a nearby seam: Std_Dev = U + Step (U the largest deviation of
-   --  the sides), with the gradient of the winning side.
-   function Near_Seam
-     (Nominal : Real;
-      G       : Vec;
-      Input   : Text) return Result;
 end Ricemath_Conjunction.Uncertain;

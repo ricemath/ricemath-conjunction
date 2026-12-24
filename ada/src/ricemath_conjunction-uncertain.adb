@@ -78,8 +78,10 @@ is
       for I in 1 .. N loop
          for J in 1 .. N loop
             declare
-               X : constant Real := C (C'First (1) + I - 1, C'First (2) + J - 1);
-               Y : constant Real := C (C'First (1) + J - 1, C'First (2) + I - 1);
+               R1 : constant Positive := C'First (1);
+               C1 : constant Positive := C'First (2);
+               X  : constant Real := C (R1 + I - 1, C1 + J - 1);
+               Y  : constant Real := C (R1 + J - 1, C1 + I - 1);
             begin
                if not (abs X <= 1.0) or else X /= Y then
                   return "correlation must be symmetric, entries in -1 .. 1";
@@ -146,19 +148,4 @@ is
       end loop;
       return R;
    end Finish;
-
-   function Near_Seam
-     (Nominal : Real; G : Vec; Input : Text) return Result
-   is
-      R : Result (True);
-   begin
-      R.Value := Nominal;
-      R.Count := G'Length;
-      for I in G'Range loop
-         R.Gradient (I - G'First + 1) := G (I);
-      end loop;
-      R.Note := Near_Limit;
-      R.Input := Input;
-      return R;
-   end Near_Seam;
 end Ricemath_Conjunction.Uncertain;
