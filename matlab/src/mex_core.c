@@ -218,7 +218,7 @@ static int32_t call_single(const Propagation *p, const double *value, const doub
     }
     const int32_t code = p->f32(in_value, in_dev, NULL, out_value, out_dev, gradient, out->note,
                                 detail);
-    for (size_t k = 0; k < p->outputs; ++k) {
+    for (size_t k = 0; k < p->outputs && k < MAX_OUTPUTS; ++k) {
         out->value[k] = (double)out_value[k];
         out->std_dev[k] = (double)out_dev[k];
     }
