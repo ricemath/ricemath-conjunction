@@ -18,7 +18,7 @@ my %takes_e   = map { $_ => 1 } qw(
     pc_max_major_axis pc_max_orientation_scale pc_small_radius_scaled pc_dilution_scales
 );
 
-sub record { my ( $v, $s ) = @_; return { value => $v, std_dev => $s }; }
+sub measured { my ( $v, $s ) = @_; return { value => $v, std_dev => $s }; }
 
 sub arguments {
     my ( $name, $items ) = @_;
@@ -28,9 +28,15 @@ sub arguments {
     return ( \%e, @{$items}[ 5 .. $#{$items} ] );
 }
 
-sub numbers { return map { $_ + 0 } split /\s+/xms, $_[0]; }
+sub numbers {
+    my ($text) = @_;
+    return map { $_ + 0 } split /\s+/xms, $text;
+}
 
-sub function { return Math::RiceMath::Conjunction->can( $_[0] ) || croak "no $_[0]"; }
+sub function {
+    my ($name) = @_;
+    return Math::RiceMath::Conjunction->can($name) || croak "no $name";
+}
 
 sub close_to {
     my ( $got, $want, $label ) = @_;
@@ -39,7 +45,8 @@ sub close_to {
 
 sub read_rows {
     open my $fh, '<', $data or croak "Cannot open $data: $!";
-    my @rows = map { [ split /\t/xms, $_ ] } grep { !/^\#/xms && /_u\t/xms } map { chomp; $_ } <$fh>;
+    chomp( my @lines = <$fh> );
+    my @rows = map { [ split /\t/xms, $_ ] } grep { !/^\#/xms && /_u\t/xms } @lines;
     close $fh or croak "Cannot close $data";
     return @rows;
 }
@@ -62,7 +69,7 @@ for my $row ( read_rows() ) {
     my ( undef, $field ) = split m{/}xms, $variant;
     my @v   = numbers($vals);
     my @u   = numbers($devs);
-    my @rec = map { record( $v[$_], $u[$_] ) } 0 .. $#v;
+    my @rec = map { measured( $v[$_], $u[$_] ) } 0 .. $#v;
     my $out = function($name)->( arguments( $name, \@rec ) );
     my $pick = sub { my ($x) = @_; return ref $x eq 'HASH' ? $x->{ $field // 'var_major' } : $x; };
     my $label = "$fn $variant";
@@ -81,27 +88,24 @@ for my $row ( read_rows() ) {
 
 # Given zero deviations, When a call has records, Then no variance is added.
 {
-    my $e = { xm => record( 1, 0 ), zm => 0.5, sxx => 4, sxz => 0.5, szz => 2 };
-    my $out = Math::RiceMath::Conjunction::pc_foster( $e, record( 1.5, 0 ) );
+    my $e = { xm => measured( 1, 0 ), zm => 0.5, sxx => 4, sxz => 0.5, szz => 2 };
+    my $out = Math::RiceMath::Conjunction::pc_foster( $e, measured( 1.5, 0 ) );
     is( $out->{std_dev}, 0, 'all-exact inputs give zero deviation' );
 }
 
 # Given bad input, When a call runs, Then the error names the problem.
 {
-    package Math::RiceMath::Uncertain;
-    sub new { return bless {}, shift }
-    package main;
-    my $error = dies { Math::RiceMath::Conjunction::normal_quantile( Math::RiceMath::Uncertain->new ) };
+    my $error = dies { Math::RiceMath::Conjunction::normal_quantile( bless( {}, 'Math::RiceMath::Uncertain' ) ) };
     isa_ok( $error, ['Math::RiceMath::Conjunction::Error::InvalidInput'], 'Uncertain object rejected' );
     like( "$error", qr/correlation/xms, 'explains correlation loss' );
     for my $bad ( -1, 9**9**9, -sin(9**9**9) ) {
-        my $e = dies { Math::RiceMath::Conjunction::normal_quantile( record( 0.5, $bad ) ) };
+        my $e = dies { Math::RiceMath::Conjunction::normal_quantile( measured( 0.5, $bad ) ) };
         isa_ok( $e, ['Math::RiceMath::Conjunction::Error'], "bad std_dev $bad" );
         is( $e->field, 'std_dev', 'names std_dev' );
     }
-    ok( dies { Math::RiceMath::Conjunction::normal_quantile( record( 1.5, 0.1 ) ) }, 'invalid nominal value' );
+    ok( dies { Math::RiceMath::Conjunction::normal_quantile( measured( 1.5, 0.1 ) ) }, 'invalid nominal value' );
     like(
-        dies { Math::RiceMath::Conjunction::normal_quantile( record( 'a', 1 ) ) },
+        dies { Math::RiceMath::Conjunction::normal_quantile( measured( 'a', 1 ) ) },
         qr/value must be a number/xms,
         'value is a number'
     );
@@ -111,7 +115,7 @@ for my $row ( read_rows() ) {
 {
     my @seen;
     local $SIG{__WARN__} = sub { push @seen, @_ };
-    my $out = Math::RiceMath::Conjunction::normal_quantile( record( 0.001, 0.0006 ) );
+    my $out = Math::RiceMath::Conjunction::normal_quantile( measured( 0.001, 0.0006 ) );
     is( scalar @{ $out->{warnings} }, 1, 'one warning' );
     is( $out->{warnings}[0]{input}, 'p', 'names p' );
     ok( defined $out->{value} && defined $out->{std_dev}, 'full result' );
@@ -122,15 +126,15 @@ for my $row ( read_rows() ) {
 # Given a seam, When the interval crosses it, Then the whole gradient is returned.
 {
     local $SIG{__WARN__} = sub { };
-    my $out = Math::RiceMath::Conjunction::normal_centred( record( 8, 0.001 ), record( 0.125, 0.001 ) );
+    my $out = Math::RiceMath::Conjunction::normal_centred( measured( 8, 0.001 ), measured( 0.125, 0.001 ) );
     ok( $out->{std_dev} >= 0, 'corner deviation' );
     is( scalar @{ $out->{gradient} }, 2, 'whole gradient' );
 }
 
 # Given a jump, When an output is unavailable, Then it is undef with a reason and the others stay normal.
 {
-    ok( dies { Math::RiceMath::Conjunction::principal_2d( record( 1, 0.01 ), 0, 1 ) }, 'all unavailable dies' );
-    my $out = Math::RiceMath::Conjunction::principal_2d( record( 1.001, 0.01 ), 0, 1 );
+    ok( dies { Math::RiceMath::Conjunction::principal_2d( measured( 1, 0.01 ), 0, 1 ) }, 'all unavailable dies' );
+    my $out = Math::RiceMath::Conjunction::principal_2d( measured( 1.001, 0.01 ), 0, 1 );
     is( $out->{value}{angle},   undef, 'angle value undef' );
     is( $out->{std_dev}{angle}, undef, 'angle std_dev undef' );
     like( $out->{unavailable}{angle}, qr/unavailable/xms, 'reason in unavailable' );

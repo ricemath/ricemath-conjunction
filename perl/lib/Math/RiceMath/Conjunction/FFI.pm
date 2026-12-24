@@ -189,7 +189,8 @@ my %uncertain = (
 # True when an argument is not a plain number: a reference that is not a plain encounter hash, or a hash
 # that holds a reference or a std_dev key. The plain path never goes further than this test.
 sub has_nonnumber {
-    for my $x (@_) {
+    my @args = @_;
+    for my $x (@args) {
         next if !ref $x;
         return 1 if ref $x ne 'HASH' || exists $x->{std_dev};
         for my $y ( values %{$x} ) { return 1 if ref $y; }
@@ -255,7 +256,7 @@ sub measured_leaves {
 }
 
 # Call the C propagation function; return value, std_dev, gradient, warnings and unavailable outputs.
-sub uncertain_call {
+sub uncertain_call {    ## no critic (Subroutines::ProhibitManyArgs) -- one call site passes the fixed per-function table entries.
     my ( $name, $c_name, $spec, $narrow, $function_ref, $args ) = @_;
     my ( $labels, $values, $devs ) = measured_leaves( $name, $spec->[0], $args );
     my @fields = @{ $spec->[1] };
