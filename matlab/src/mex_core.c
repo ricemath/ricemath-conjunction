@@ -15,6 +15,7 @@ typedef struct {
     Propagator f64;
     PropagatorF32 f32;
     const char *labels;
+    const char *fields;
 } Propagation;
 enum { MAX_INPUTS = 8, MAX_OUTPUTS = 3 };
 typedef struct {
@@ -226,8 +227,8 @@ static void run_propagation(const Propagation *p, const mxArray *args[], bool si
             gradient[k * n + i] = single ? (double)f_gradient[k * n + i] : gradient[k * n + i];
         }
     }
-    const char *names[] = {"value", "std_dev", "gradient", "note", "labels", "reason"};
-    *result = mxCreateStructMatrix(1, 1, 6, names);
+    const char *names[] = {"value", "std_dev", "gradient", "note", "labels", "reason", "fields"};
+    *result = mxCreateStructMatrix(1, 1, 7, names);
     mxArray *values = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
     mxArray *devs = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
     mxArray *grads = mxCreateDoubleMatrix((mwSize)m, (mwSize)n, mxREAL);
@@ -246,6 +247,7 @@ static void run_propagation(const Propagation *p, const mxArray *args[], bool si
     mxSetField(*result, 0, "gradient", grads);
     mxSetField(*result, 0, "note", notes);
     mxSetField(*result, 0, "labels", mxCreateString(p->labels));
+    mxSetField(*result, 0, "fields", mxCreateString(p->fields));
     mxSetField(*result, 0, "reason", mxCreateString(code == 0 ? "" : detail.reason));
 }
 static mxArray *propagate_call(int nrhs, const mxArray *args[], mxArray **error)

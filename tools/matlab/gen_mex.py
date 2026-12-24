@@ -62,7 +62,8 @@ def propagate_rows(structs: dict[str, list[tuple[str, str]]]) -> dict[str, str]:
         assert len(labels.split()) == int(inputs) <= 8 and int(count) <= 3, name
         assert len(outputs[name]) == int(count), name
         rows[name] = (f'    {{"{name}", {inputs}, {count}, rm_conjunction_{name}_propagate, '
-                      f'rm_conjunction_{name}_propagate_f32, "{labels}"}},')
+                      f'rm_conjunction_{name}_propagate_f32, "{labels}", '
+                      f'"{" ".join(outputs[name])}"}},')
     return rows
 
 def generate() -> tuple[dict[str, str], list[str]]:
