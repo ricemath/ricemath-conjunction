@@ -6,11 +6,11 @@
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
+use ricemath_conjunction::uncertain::{Propagated, Unavailable, UncertainError, WarningKind};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
     encounter, foster, gauss2, monte_carlo, normal, screen, square,
 };
-use ricemath_conjunction::uncertain::{Propagated, Unavailable, UncertainError, WarningKind};
 use ricemath_conjunction_capi::{
     RmConjunctionErrorDetail, fault_of, rm_conjunction_error_kind_name, rm_conjunction_version,
 };
@@ -103,7 +103,7 @@ pub enum Fault {
     /// The core function returned an error.
     Core(ricemath_conjunction_capi::Fault),
     /// An uncertain call failed: the code, the field and the reason text.
-    Uncertain(i32, &'static str, [u8; 128]),
+    Uncertain(i32, &'static str, &'static str),
 }
 
 /// A float that takes an `f64` argument of the list.
@@ -361,8 +361,8 @@ fn run_with(f: impl FnOnce(&[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
                 for (to, b) in d.field.iter_mut().zip(field.bytes().take(31)) {
                     *to = c_char::from_ne_bytes([b]);
                 }
-                for (to, b) in d.reason.iter_mut().zip(reason.iter().take(127)) {
-                    *to = c_char::from_ne_bytes([*b]);
+                for (to, b) in d.reason.iter_mut().zip(reason.bytes().take(127)) {
+                    *to = c_char::from_ne_bytes([b]);
                 }
                 d
             }
@@ -382,7 +382,7 @@ fn run_with(f: impl FnOnce(&[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
 
 /// The status of an output with no finite linear uncertainty (as in the C library).
 const UNAVAILABLE: i32 = 7;
-/// Values written per output field before its gradient: value, std_dev, note kind, note position.
+/// Values written per output field before its gradient: value, `std_dev`, note kind, note position.
 pub const U_HEAD: usize = 4;
 
 type Field<const N: usize> = Result<Propagated<f64, N>, Unavailable>;
@@ -396,25 +396,19 @@ fn position_in_text(names: &[&str], text: &str) -> usize {
         .find(|p| *p > 0)
         .unwrap_or(0)
 }
-fn text_bytes(text: &str) -> [u8; 128] {
-    let mut out = [0_u8; 128];
-    for (to, b) in out.iter_mut().zip(text.bytes().take(127)) {
-        *to = b;
-    }
-    out
-}
 fn uncertain_fault(e: &UncertainError, names: &[&str]) -> Fault {
-    let unknown = || Fault::Uncertain(6, "", text_bytes(""));
     match e {
-        UncertainError::BadStdDev { .. } => {
-            Fault::Uncertain(1 + 256 * 2, "std_dev", text_bytes(&e.to_string()))
+        UncertainError::BadStdDev { .. } => Fault::Uncertain(
+            1 + 256 * 2,
+            "std_dev",
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            Fault::Uncertain(1 + 256 * 3, "correlation", reason)
         }
-        UncertainError::BadCorrelation { .. } => {
-            Fault::Uncertain(1 + 256 * 3, "correlation", text_bytes(&e.to_string()))
-        }
-        UncertainError::Unavailable(u) => Fault::Uncertain(UNAVAILABLE, "", text_bytes(u.reason)),
+        UncertainError::Unavailable(u) => Fault::Uncertain(UNAVAILABLE, "", u.reason),
         UncertainError::Plain(p) => Fault::Core(fault_of(p, names)),
-        _ => unknown(),
+        _ => Fault::Uncertain(6, "", ""),
     }
 }
 
@@ -432,11 +426,18 @@ fn propagate<const N: usize, const M: usize>(
     let at = |i: usize| args.get(i).copied().unwrap_or(f64::NAN);
     let values: [f64; N] = core::array::from_fn(at);
     let devs: [f64; N] = core::array::from_fn(|i| at(N + i));
-    let corr = matrix.then(|| core::array::from_fn(|i| core::array::from_fn(|j| at(2 * N + i * N + j))));
+    let corr =
+        matrix.then(|| core::array::from_fn(|i| core::array::from_fn(|j| at(2 * N + i * N + j))));
     let fields = f(values, devs, corr).map_err(|e| uncertain_fault(&e, &names))?;
     if fields.iter().all(Result::is_err) {
-        let reason = fields.iter().find_map(|x| x.as_ref().err()).map_or("", |u| u.reason);
-        return Err(uncertain_fault(&UncertainError::Unavailable(Unavailable { reason }), &names));
+        let reason = fields
+            .iter()
+            .find_map(|x| x.as_ref().err())
+            .map_or("", |u| u.reason);
+        return Err(uncertain_fault(
+            &UncertainError::Unavailable(Unavailable { reason }),
+            &names,
+        ));
     }
     let mut out = Vec::with_capacity(M * (U_HEAD + N));
     for field in &fields {
@@ -446,12 +447,22 @@ fn propagate<const N: usize, const M: usize>(
                     WarningKind::NearLimit => (1.0, position(&names, w.input)),
                     _ => (1.0, 0),
                 });
-                out.extend([p.output.value, p.output.std_dev, kind, f64::from(u32::try_from(at).unwrap_or(0))]);
+                out.extend([
+                    p.output.value,
+                    p.output.std_dev,
+                    kind,
+                    f64::from(u32::try_from(at).unwrap_or(0)),
+                ]);
                 out.extend(p.gradient);
             }
             Err(u) => {
                 let at = position_in_text(&names, u.reason);
-                out.extend([f64::NAN, f64::NAN, 2.0, f64::from(u32::try_from(at).unwrap_or(0))]);
+                out.extend([
+                    f64::NAN,
+                    f64::NAN,
+                    2.0,
+                    f64::from(u32::try_from(at).unwrap_or(0)),
+                ]);
                 out.extend([f64::NAN; N]);
             }
         }
@@ -459,7 +470,9 @@ fn propagate<const N: usize, const M: usize>(
     Ok(out)
 }
 
-fn one<const N: usize>(r: Result<Propagated<f64, N>, UncertainError>) -> Result<[Field<N>; 1], UncertainError> {
+fn one<const N: usize>(
+    r: Result<Propagated<f64, N>, UncertainError>,
+) -> Result<[Field<N>; 1], UncertainError> {
     r.map(|p| [Ok(p)])
 }
 fn pair_of<const N: usize>(
@@ -506,26 +519,57 @@ pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
     }
     let r = match function {
         6 => propagate(args, ["sxx", "sxy", "syy"], |v, s, c| {
-            gauss2::principal_2d_propagate(v, s, c)
-                .map(|p| [p.var_major, p.var_minor, p.angle])
+            gauss2::principal_2d_propagate(v, s, c).map(|p| [p.var_major, p.var_minor, p.angle])
         }),
-        8 => propagate(args, ENC, |v, s, c| one(gauss2::pc_small_radius_propagate(v, s, c))),
-        9 => propagate(args, ["lo", "hi"], |v, s, c| one(normal::normal_interval_propagate(v, s, c))),
-        10 => propagate(args, ["centre", "half"], |v, s, c| one(normal::normal_centred_propagate(v, s, c))),
-        11 => propagate(args, ENC, |v, s, c| one(foster::pc_foster_propagate(v, s, c))),
+        8 => propagate(args, ENC, |v, s, c| {
+            one(gauss2::pc_small_radius_propagate(v, s, c))
+        }),
+        9 => propagate(args, ["lo", "hi"], |v, s, c| {
+            one(normal::normal_interval_propagate(v, s, c))
+        }),
+        10 => propagate(args, ["centre", "half"], |v, s, c| {
+            one(normal::normal_centred_propagate(v, s, c))
+        }),
+        11 => propagate(args, ENC, |v, s, c| {
+            one(foster::pc_foster_propagate(v, s, c))
+        }),
         12 => propagate(args, ENC, |v, s, c| one(chan::pc_chan_propagate(v, s, c))),
-        13 => propagate(args, ENC, |v, s, c| one(square::pc_equal_area_square_propagate(v, s, c))),
-        14 => propagate(args, ENC, |v, s, c| pc_max_of(alfano::pc_max_small_radius_propagate(v, s, c))),
-        15 => propagate(args, ["a1", "e1", "a2", "e2"], |v, s, c| one(screen::apsis_gap_propagate(v, s, c))),
-        16 => propagate(args, ["miss", "speed", "d"], |v, s, c| one(screen::encounter_duration_propagate(v, s, c))),
-        17 => propagate(args, ENC, |v, s, c| pair_of(alfano::pc_orientation_bounds_propagate(v, s, c))),
-        18 => propagate(args, ENC, |v, s, c| pc_max_of(alfano::pc_max_major_axis_propagate(v, s, c))),
-        19 => propagate(args, ENC, |v, s, c| pc_max_of(alfano::pc_max_orientation_scale_propagate(v, s, c))),
-        20 => propagate(args, ENC_K, |v, s, c| one(alfano::pc_small_radius_scaled_propagate(v, s, c))),
-        21 => propagate(args, ENC_T, |v, s, c| pair_of(alfano::pc_dilution_scales_propagate(v, s, c))),
-        22 => propagate(args, ["x"], |v, s, c| one(normal::normal_upper_tail_propagate(v, s, c))),
-        23 => propagate(args, ["q"], |v, s, c| one(normal::normal_upper_quantile_propagate(v, s, c))),
-        24 => propagate(args, ["p"], |v, s, c| one(normal::normal_quantile_propagate(v, s, c))),
+        13 => propagate(args, ENC, |v, s, c| {
+            one(square::pc_equal_area_square_propagate(v, s, c))
+        }),
+        14 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_small_radius_propagate(v, s, c))
+        }),
+        15 => propagate(args, ["a1", "e1", "a2", "e2"], |v, s, c| {
+            one(screen::apsis_gap_propagate(v, s, c))
+        }),
+        16 => propagate(args, ["miss", "speed", "d"], |v, s, c| {
+            one(screen::encounter_duration_propagate(v, s, c))
+        }),
+        17 => propagate(args, ENC, |v, s, c| {
+            pair_of(alfano::pc_orientation_bounds_propagate(v, s, c))
+        }),
+        18 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_major_axis_propagate(v, s, c))
+        }),
+        19 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_orientation_scale_propagate(v, s, c))
+        }),
+        20 => propagate(args, ENC_K, |v, s, c| {
+            one(alfano::pc_small_radius_scaled_propagate(v, s, c))
+        }),
+        21 => propagate(args, ENC_T, |v, s, c| {
+            pair_of(alfano::pc_dilution_scales_propagate(v, s, c))
+        }),
+        22 => propagate(args, ["x"], |v, s, c| {
+            one(normal::normal_upper_tail_propagate(v, s, c))
+        }),
+        23 => propagate(args, ["q"], |v, s, c| {
+            one(normal::normal_upper_quantile_propagate(v, s, c))
+        }),
+        24 => propagate(args, ["p"], |v, s, c| {
+            one(normal::normal_quantile_propagate(v, s, c))
+        }),
         _ => Err(Fault::BadCall("function has no uncertain form")),
     }?;
     *out = r;
