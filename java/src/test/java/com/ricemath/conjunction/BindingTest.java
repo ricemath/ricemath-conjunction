@@ -42,6 +42,7 @@ public final class BindingTest {
     private static Method method(String name, boolean narrow) {
         return Arrays.stream(Conjunction.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals(camel(name)))
+                .filter(m -> m.getParameterTypes()[0] != Measured.class)
                 .filter(m -> (m.getParameterTypes()[0] == float.class
                         || m.getParameterTypes()[0].getSimpleName().endsWith("F32")) == narrow)
                 .findFirst().orElseThrow(() -> new AssertionError("missing Java method: " + name));
