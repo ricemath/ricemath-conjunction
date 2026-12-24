@@ -1,3 +1,0 @@
-CONJ-UNCERTAIN-04: fix E501 in stub generator
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
