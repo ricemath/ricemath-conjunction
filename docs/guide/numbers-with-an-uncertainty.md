@@ -59,6 +59,7 @@ measured: 1.986792e-2 +/- 1.824e-3
 ```
 
 In Python the same name takes uncertain numbers: `rc.normal_quantile(0.3)` is the plain call and `rc.normal_quantile(Measured(0.3, 0.01))` is the uncertain call. The Python README has a full example.
+In C# the same name takes measured numbers: `Conjunction.NormalQuantile(0.3)` is the plain call and `Conjunction.NormalQuantile(new Measured(0.3, 0.01))` is the uncertain call; `Measured.Exact(x)` is an exact input. The C# README has a full example.
 In JavaScript, Perl and MATLAB the inputs count as independent.
 
 ## Warnings

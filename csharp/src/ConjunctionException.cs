@@ -24,6 +24,9 @@ public enum ErrorKind
 
     /// <summary>Any other error.</summary>
     Unknown = 6,
+
+    /// <summary>An output of a call with numbers that have an uncertainty is unavailable.</summary>
+    Unavailable = 7,
 }
 
 [InlineArray(32)]
@@ -99,7 +102,7 @@ public sealed class ConjunctionException : Exception
     internal static ConjunctionException From(int code, in ErrorDetail detail)
     {
         int rawKind = Native.ErrorKind(code);
-        ErrorKind kind = rawKind is >= 1 and <= 5 ? (ErrorKind)rawKind : ErrorKind.Unknown;
+        ErrorKind kind = rawKind is (>= 1 and <= 5) or 7 ? (ErrorKind)rawKind : ErrorKind.Unknown;
         int position = (int)((uint)code >> 8);
         int? argument = position > 0 ? position - 1 : null;
         ErrorDetail copy = detail;
