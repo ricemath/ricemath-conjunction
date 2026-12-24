@@ -5,6 +5,7 @@ Release notes for users of `ricemath-conjunction`.
 ## Unreleased
 
 - Python and R: an uncertain argument now goes to the `_propagate` functions of the C library with a correlation matrix. Each result is the plain nominal value plus the sum of gradient times (input minus nominal), made with the operators of the caller's own type, so correlations survive later calculations. A near limit gives `NearLimitWarning` (Python) or a `ricemath_near_limit` warning (R); an unavailable output is `None` (Python) or `NA` (R); when no output is available the call raises `UnavailableError` (Python) or a `ricemath_error` of kind `unavailable` (R). The C library names status 7 `unavailable`.
+- Ada: measured overloads with the same names for `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap` and `Encounter_Duration`, and `Pc_Chan` (packages `Uncertain`, `Normal_Measured`, `Screen_Measured`, `Chan_Measured`). Plain calls do not change. The other functions in scope are not done yet.
 
 - Ada: the gate runs the AUnit tests and fails when gprbuild or AUnit is missing, or when a test fails; it no longer prints SKIPPED for them. `docs/ada.md` has the example as it is in `ada/examples/` and a section for `Pc_Monte_Carlo`.
 
