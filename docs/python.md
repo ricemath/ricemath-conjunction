@@ -105,6 +105,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `MeasuredPair`, `MeasuredPcMax`, `MeasuredPrincipal2` | Frozen dataclass | Uncertain-input results: the plain record fields with an uncertainty |
 | `NoConvergenceError` | Python type | Kind 3; also ArithmeticError |
 | `NoValueError` | Python type | Kind 2; also ArithmeticError |
+| `NearLimitWarning` | Python type | UserWarning: an input interval of two standard deviations reaches a limit or seam |
 | `NullPointerError` | Python type | Kind 4; also ValueError |
 | `Pair` | Frozen dataclass | `lo, hi` |
 | `PanicError` | Python type | Kind 5; also RuntimeError |
