@@ -140,6 +140,24 @@ error: no value: the relative velocity is zero
 
 The tests compare this code and this output with the files. A changed line in this page fails the test and names the line.
 
+## Measured inputs
+
+Each function of the packages `Normal_Measured` and `Screen_Measured` has a second call with the same name. It takes one `Measured` value (a value and a standard deviation) for each input, in the plain order. Plain calls do not change: the same names, types, error messages and result bits as before.
+
+Both calls side by side:
+
+```ada
+Plain : constant No.Real_Result := No.Normal_Interval (-1.0, 2.0);
+Meas  : constant Un.Result :=
+  Nm.Normal_Interval (Un.Measure (-1.0, 0.1), Un.Measure (2.0, 0.1));
+--  Plain.Value and Meas.Value have the same bits.
+--  Un.Image (Meas) is, for example, "value +/- deviation".
+```
+
+Read the result with `Un.Value (Meas)`, `Un.Std_Dev (Meas)`, `Meas.Gradient (I)` and `Meas.Note`. `Un.Image` gives the text of the note, for example `near_limit: q` when the interval of two standard deviations of input `q` leaves its range, or `near_limit: miss` when a seam lies within two standard deviations. A value with a standard deviation of 0 is exact (`Un.Exact`). A negative or not finite standard deviation gives an `Invalid_Input` error that names `std_dev`. Add a correlation matrix as the last argument; the default is the identity. If an output is not available, `Un.Image` gives the reason and `Un.Value` raises `Unavailable_Error`.
+
+This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap` and `Encounter_Duration`.
+
 ## Functions
 
 Each section gives the call, the input types, the units and limits, the result, the errors and an example. A length is in `L`, a time in `t`. A covariance is in `L^2`. A probability has no unit.
@@ -895,6 +913,102 @@ Result : constant No.Real_Result :=
 **Call:** `Sup.Ln_1P (X : Real) return Real`, in the generic `Support`.
 
 **Units, limits and errors in Ada:** The result is dimensionless.
+
+### `Exact`
+
+**In plain words:** Makes an input with no standard deviation.
+
+**Call:** `Exact (Value : Real) return Measured`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Measure`
+
+**In plain words:** Makes an input from a value and its standard deviation.
+
+**Call:** `Measure (Value, Std_Dev : Real) return Measured`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Std_Dev`
+
+**In plain words:** Reads the standard deviation of a result; it raises `Unavailable_Error` for an unavailable output.
+
+**Call:** `Std_Dev (R : Result) return Real`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Nominal`
+
+**In plain words:** Reads the value of an available result.
+
+**Call:** `Nominal (R : Result) return Real`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Image`
+
+**In plain words:** Gives the value, the standard deviation and the note as text.
+
+**Call:** `Image (R : Result) return String`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Unavailable`
+
+**In plain words:** Makes a result that is not available, with its reason.
+
+**Call:** `Unavailable (Reason : String) return Result`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Identity`
+
+**In plain words:** Makes the identity correlation matrix, the default.
+
+**Call:** `Identity (N : Positive) return Correlation`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `First_Bad_Std_Dev`
+
+**In plain words:** Finds the first standard deviation that is negative or not finite.
+
+**Call:** `First_Bad_Std_Dev (S : Vec) return Natural`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Bad_Std_Dev`
+
+**In plain words:** Makes the error that names `std_dev`.
+
+**Call:** `Bad_Std_Dev (Name : Text) return Error`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Correlation_Problem`
+
+**In plain words:** Gives the reason a correlation matrix is not usable.
+
+**Call:** `Correlation_Problem (C : Correlation; N : Positive) return String`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Propagate`
+
+**In plain words:** Combines the gradient, the deviations and the correlation into one deviation.
+
+**Call:** `Propagate (G, S : Vec; C : Correlation) return Real`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
+
+### `Finish`
+
+**In plain words:** Builds a result and sets the near_limit note.
+
+**Call:** `Finish (...) return Result`
+
+**Units, limits and errors in Ada:** see the section Measured inputs.
 
 ## Accuracy
 
