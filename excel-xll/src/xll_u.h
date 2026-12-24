@@ -15,10 +15,10 @@ static int32_t deviations(XLOPER12 *input, double *out, XllSize count) {
     int32_t status = RM_CONJUNCTION_INVALID_INPUT;
     if ((value.xltype & 0xfffU) == xltypeMulti && value.val.array.lparray != NULL && value.val.array.rows > 0 &&
         value.val.array.columns > 0) {
-        const uint64_t cells = (uint64_t)value.val.array.rows * (uint64_t)value.val.array.columns;
+        const uint64_t total = (uint64_t)value.val.array.rows * (uint64_t)value.val.array.columns;
         const XLOPER12 *first = value.val.array.lparray;
-        if (cells == 1 && (first->xltype == xltypeNil || first->xltype == xltypeMissing)) { status = 0; }
-        else if (cells == count) {
+        if (total == 1 && (first->xltype == xltypeNil || first->xltype == xltypeMissing)) { status = 0; }
+        else if (total == count) {
             status = 0;
             for (XllSize i = 0; i < count; ++i) {
                 const XLOPER12 *cell = &value.val.array.lparray[i];
@@ -40,14 +40,14 @@ static XllSize label_text(const char *labels, int32_t position, char *out, XllSi
     return n;
 }
 static void note_cell(XLOPER12 *cell, XCHAR *buffer, int32_t note, const char *labels) {
-    char label[64]; char text[200]; const int32_t kind = note & 255;
+    char label[64]; char message[200]; const int32_t kind = note & 255;
     (void)label_text(labels, note >> 8, label, sizeof label);
-    text[0] = 0;
-    if (kind == RM_CONJUNCTION_NOTE_NEAR_LIMIT) { (void)snprintf(text, sizeof text, "near_limit: input %s", label[0] != 0 ? label : "unknown"); }
+    message[0] = 0;
+    if (kind == RM_CONJUNCTION_NOTE_NEAR_LIMIT) { (void)snprintf(message, sizeof message, "near_limit: input %s", label[0] != 0 ? label : "unknown"); }
     else if (kind == RM_CONJUNCTION_NOTE_UNAVAILABLE) {
-        (void)snprintf(text, sizeof text, "unavailable: %s%s", label[0] != 0 ? "input " : "no single linear uncertainty", label);
+        (void)snprintf(message, sizeof message, "unavailable: %s%s", label[0] != 0 ? "input " : "no single linear uncertainty", label);
     }
-    *cell = text(text, buffer);
+    *cell = text(message, buffer);
 }
 static XLOPER12 *propagate_u(int32_t status, Propagate fn, const double *value, const double *dev, XllSize nout, const char *labels) {
     double ov[3] = {0}; double os[3] = {0}; int32_t on[3] = {0};
