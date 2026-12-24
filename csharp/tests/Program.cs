@@ -331,6 +331,32 @@ Test("near_limit warning names the input and ToString shows it; a negative std_d
     Assert.Throws<ConjunctionException>(() => Conjunction.NormalQuantile(new Measured(1.5, 0.1)));
 });
 
+// The two examples of the README section "Numbers with an uncertainty": the code is repeated here and its output must equal the page.
+static string[] ReadmeExample()
+{
+    Encounter e = new(3.0, 0.0, 4.0, 0.0, 1.0);
+    double plain = Conjunction.PcFoster(e, 0.5);
+    MeasuredResult measured = Conjunction.PcFoster(
+        new MeasuredEncounter(new Measured(3.0, 0.1), new Measured(0.0, 0.1), new Measured(4.0, 0.2), Measured.Exact(0.0), new Measured(1.0, 0.05)),
+        new Measured(0.5, 0.01));
+    MeasuredResult edge = Conjunction.NormalQuantile(new Measured(0.999, 0.001));
+    return
+    [
+        "plain: " + plain.ToString("E6", CultureInfo.InvariantCulture),
+        "measured: " + measured.Value.ToString("E6", CultureInfo.InvariantCulture) + " +/- " + measured.StdDev.ToString("E3", CultureInfo.InvariantCulture),
+        "edge: " + edge.Warnings[0],
+    ];
+}
+
+Test("README example output equals the page", () =>
+{
+    string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+    Match m = Regex.Match(readme, @"## Numbers with an uncertainty.*?Output:\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
+    Check(m.Success, "no output block in the section");
+    string[] page = m.Groups[1].Value.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    Check(page.SequenceEqual(ReadmeExample()), "page: " + string.Join(" | ", page) + " code: " + string.Join(" | ", ReadmeExample()));
+});
+
 Test("loader names the variable and the file when the library is missing", () =>
 {
     string self = Environment.ProcessPath ?? "dotnet";
