@@ -56,6 +56,7 @@ OUTPUTS = {
 ENCOUNTER_FIELDS = ("xm", "zm", "sxx", "sxz", "szz")
 _ARRAY_KINDS = {"matrix6", "normals"}
 _KINDS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
+PROTOTYPES_BY_NAME = _KINDS
 _STATUS_UNAVAILABLE = 7
 _NOTE_NEAR_LIMIT = 1
 _NOTE_UNAVAILABLE = 2

@@ -119,7 +119,7 @@ def test_jump_isolates_unavailable_field() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         got = rc.principal_2d(Lin.var(4.0, 0.01), 0.0, 4.0001)
-    _require(got.angle is None and got.var_major.std_dev > 0.0)
+    _require(got.angle is None and got.var_minor.std_dev > 0.0)
     _require(set(got.unavailable) == {"angle"})
     _require("angle" in repr(got) and "unavailable" in repr(got))
 
