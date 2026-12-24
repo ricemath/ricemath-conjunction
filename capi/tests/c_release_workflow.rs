@@ -129,3 +129,66 @@ fn uncertainty_section_comes_last_with_its_parts() {
         at += p.unwrap_or(0);
     }
 }
+
+/// The build matrix entries as (target, level) pairs, read from the text of the workflow.
+fn matrix_entries(w: &str) -> Vec<(String, String)> {
+    let mut entries = Vec::new();
+    let mut target = String::new();
+    for line in w.lines() {
+        let line = line.trim();
+        if let Some(t) = line.strip_prefix("- target: ") {
+            target = t.to_string();
+        } else if let Some(l) = line.strip_prefix("level: ") {
+            entries.push((target.clone(), l.to_string()));
+        }
+    }
+    entries
+}
+
+#[test]
+fn matrix_has_ten_entries_with_levels() {
+    let e = matrix_entries(&read(WORKFLOW));
+    assert_eq!(e.len(), 10, "{e:?}");
+    let base = e.iter().filter(|(_, l)| l == "baseline").count();
+    assert_eq!(base, 6);
+    assert!(e.contains(&("aarch64-pc-windows-msvc".into(), "baseline".into())));
+    for t in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for l in ["x86-64-v3", "x86-64-v4"] {
+            assert!(e.contains(&(t.into(), l.into())), "{t} {l}");
+        }
+    }
+    assert!(read(WORKFLOW).contains("os: windows-11-arm"));
+}
+
+#[test]
+fn level_builds_turn_fma_off_and_are_replayed() {
+    let w = read(WORKFLOW);
+    for t in [
+        "RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\"",
+        "test_replay.py",
+        "python/pyrmathconjunction/_lib/",
+        "--example \"$LIB_REPLAY_EXAMPLE\"",
+        "built and not run",
+        "tests/c-archives/cpu.rs",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "name: c-archive-${{ matrix.target }}-${{ matrix.level }}",
+        "test \"${#archives[@]}\" -eq 10",
+    ] {
+        assert!(w.contains(t), "workflow lacks {t}");
+    }
+    assert!(!w.contains("target-cpu=native"));
+    assert!(!w.contains("-arch=x64 "));
+}
+
+#[test]
+fn docs_list_the_archives_with_the_normal_one_first() {
+    let d = read(DOC);
+    let at = |t: &str| d.find(t).unwrap_or(usize::MAX);
+    let normal = at("| `ricemath-conjunction-capi-<version>-x86_64-unknown-linux-gnu` |");
+    let level = at("-x86_64-unknown-linux-gnu-x86-64-v3` |");
+    assert!(normal < level, "normal archive is not first");
+    assert!(at("aarch64-pc-windows-msvc") < usize::MAX);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(d.contains("A program stops on a processor below the level"));
+}

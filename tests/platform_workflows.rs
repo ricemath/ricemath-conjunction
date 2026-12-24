@@ -158,7 +158,22 @@ fn release_and_c_archives_match_pinned_sources() {
         if name == "c-release.yml" {
             expected = add_uncertain_headers(&expected);
         }
-        assert_eq!(read(&format!(".github/workflows/{name}")), expected);
+        let actual = read(&format!(".github/workflows/{name}"));
+        if name == "c-release.yml" {
+            // This workflow adds Windows ARM64 and the x86-64 levels, so it no longer equals the
+            // pinned copy. The header and every pinned action line must still come from the copy.
+            let head = |t: &str| t.split("\njobs:\n").next().unwrap_or("").to_string();
+            let head_expected = head(&expected).replace(
+                "  LIB_HEADER: ",
+                "  LIB_WASM_PACKAGE: ricemath-conjunction-wasm\n  LIB_REPLAY_EXAMPLE: fixture_results\n  LIB_HEADER: ",
+            );
+            assert_eq!(head(&actual), head_expected);
+            for line in expected.lines().filter(|l| l.contains("uses:")) {
+                assert!(actual.contains(line), "pinned line lost: {line}");
+            }
+            continue;
+        }
+        assert_eq!(actual, expected);
     }
 }
 
@@ -178,6 +193,8 @@ fn maven_workflow_publishes_only_on_version_tags() {
     for target in c_release
         .lines()
         .filter(|l| l.trim_start().starts_with("- target:"))
+        // The Maven and NuGet packages do not bundle the Windows ARM64 library yet.
+        .filter(|l| !l.contains("aarch64-pc-windows-msvc"))
     {
         assert!(text.contains(target.trim()), "{target}");
     }
@@ -207,6 +224,8 @@ fn nuget_workflow_publishes_only_on_version_tags() {
     for target in c_release
         .lines()
         .filter(|l| l.trim_start().starts_with("- target:"))
+        // The Maven and NuGet packages do not bundle the Windows ARM64 library yet.
+        .filter(|l| !l.contains("aarch64-pc-windows-msvc"))
     {
         assert!(text.contains(target.trim()), "{target}");
     }
