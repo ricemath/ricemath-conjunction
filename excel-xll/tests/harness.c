@@ -66,33 +66,38 @@ static int text_is(const XLOPER12 *v, const char *s) {
     return 1;
 }
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+static int register_plain(XLOPER12 **args) {
+    for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        char name[80]; char proc[80];
+        (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
+        (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
+        if (text_is(args[3], name)) {
+            check(text_is(args[1], proc) && text_is(args[2], types[i]));
+            check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
+            ++registered[i]; return 1;
+        }
+    }
+    return 0;
+}
+static int register_uncertain(XLOPER12 **args) {
+    for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
+        char name[80]; char proc[80];
+        (void)snprintf(name, sizeof name, "CONJUNCTION.%s", uncertain_udfs[i].name);
+        (void)snprintf(proc, sizeof proc, "xll_%s", uncertain_udfs[i].proc);
+        if (text_is(args[3], name)) {
+            check(text_is(args[1], proc) && text_is(args[2], uncertain_udfs[i].type));
+            ++registered_u[i]; return 1;
+        }
+    }
+    return 0;
+}
 int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister && count == 10) {
-        for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) {
-            char name[80]; char proc[80];
-            (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
-            (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
-            if (text_is(args[3], name)) {
-                check(text_is(args[1], proc) && text_is(args[2], types[i]));
-                check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
-                ++registered[i]; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
-            }
-        }
-    }
-    if (fn == xlfRegister && count == 10) {
-        for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
-            char name[80]; char proc[80];
-            (void)snprintf(name, sizeof name, "CONJUNCTION.%s", uncertain_udfs[i].name);
-            (void)snprintf(proc, sizeof proc, "xll_%s", uncertain_udfs[i].proc);
-            if (text_is(args[3], name)) {
-                check(text_is(args[1], proc) && text_is(args[2], uncertain_udfs[i].type));
-                ++registered_u[i]; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
-            }
-        }
+    if (fn == xlfRegister && count == 10 && (register_plain(args) || register_uncertain(args))) {
+        result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
     }
     ++failures; return 1;
 }

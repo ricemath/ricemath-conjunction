@@ -1,6 +1,7 @@
 /* Uncertain forms of the UDFs: one row for each output with value, std_dev and note.
  * Included by xll.c after finish() and numbers(). */
 #include "ricemath_conjunction_uncertain.h"
+#include <stdio.h>
 static _Thread_local XLOPER12 u_cells[9];
 static _Thread_local XCHAR u_notes[3][256];
 typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *, double *, int32_t *,

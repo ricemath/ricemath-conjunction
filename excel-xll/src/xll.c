@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <stdio.h>
 static _Thread_local XLOPER12 result, cells[9];
 static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     XllProc proc = xll_symbol(xll_host(), "MdCallBack12");

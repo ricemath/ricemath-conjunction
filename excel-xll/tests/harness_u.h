@@ -19,8 +19,9 @@ static int close_to(const XLOPER12 *cell, double expected) {
     return cell->xltype == xltypeNum && fabs(cell->val.num - expected) <= 1e-9 * fabs(expected);
 }
 static XLOPER12 *call_u(XllProc address, const char *shape, const double *v, const double *s, XllSize n) {
-    XLOPER12 vc[5] = {0}; XLOPER12 sc[5] = {0};
-    XLOPER12 ev = operand(v, 5, vc); XLOPER12 es = operand(s, 5, sc);
+    static XLOPER12 vc[5]; static XLOPER12 sc[5];
+    static XLOPER12 ev; static XLOPER12 es;
+    ev = operand(v, 5, vc); es = operand(s, 5, sc);
     if (strcmp(shape, "UN1") == 0) { UFn1 f = NULL; memcpy((void *)&f, (const void *)&address, sizeof f); return f(v[0], s[0]); }
     if (strcmp(shape, "UN2") == 0) { UFn2 f = NULL; memcpy((void *)&f, (const void *)&address, sizeof f); return f(v[0], v[1], s[0], s[1]); }
     if (strcmp(shape, "UN3") == 0 || strcmp(shape, "UPR") == 0) {
@@ -32,30 +33,32 @@ static XLOPER12 *call_u(XllProc address, const char *shape, const double *v, con
     if (n == 6) { UFnE f = NULL; memcpy((void *)&f, (const void *)&address, sizeof f); return f(&ev, v[5], &es, s[5]); }
     UFnK f = NULL; memcpy((void *)&f, (const void *)&address, sizeof f); return f(&ev, v[5], v[6], &es, s[5], s[6]);
 }
+/* One reference row; returns 1 when the row names an uncertain function and it disagrees. */
+static int replay_row(XllModule dll, char **fields, int *found) {
+    for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
+        if (strcmp(fields[0], uncertain_udfs[i].proc) != 0) { continue; }
+        char symbol[96]; (void)snprintf(symbol, sizeof symbol, "xll_%s", uncertain_udfs[i].proc);
+        double v[8] = {0}; double s[8] = {0}; const XllSize n = numbers_of(fields[2], v, 8); (void)numbers_of(fields[3], s, 8);
+        const char *slash = strchr(fields[1], '/');
+        const XllSize row = slash != NULL && (strcmp(slash + 1, "k") == 0 || strcmp(slash + 1, "hi") == 0) ? 1U : 0U;
+        const XLOPER12 *out = call_u(xll_symbol(dll, symbol), uncertain_udfs[i].shape, v, s, n);
+        *found = 1;
+        if (out == NULL || out->xltype != xltypeMulti || (XllSize)out->val.array.rows <= row || out->val.array.columns != 3) { return 1; }
+        const XLOPER12 *cells_out = &out->val.array.lparray[3 * row];
+        return !(close_to(&cells_out[0], strtod(fields[6], NULL)) && close_to(&cells_out[1], strtod(fields[5], NULL)));
+    }
+    return 0;
+}
 static unsigned uncertain_replay(XllModule dll) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
     if (file == NULL) { (void)printf("Missing tests/data/uncertain_reference.tsv\n"); return 1; }
     unsigned errors = 0; unsigned rows = 0; static char line[8192];
     while (fgets(line, sizeof line, file) != NULL) {
-        char *fields[8] = {0}; XllSize columns = 0; char *at = line;
-        if (line[0] == '#') { continue; }
-        while (columns < 8) { fields[columns++] = at; at = strchr(at, '\t'); if (at == NULL) { break; } *at++ = 0; }
+        char *fields[8] = {0}; XllSize columns = 0; char *at = line; int found = 0;
+        while (line[0] != '#' && columns < 8 && at != NULL) { fields[columns++] = at; at = strchr(at, '\t'); if (at != NULL) { *at++ = 0; } }
         if (columns != 7 || strncmp(fields[1], "independent", 11) != 0) { continue; }
-        for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
-            char expected[96]; (void)snprintf(expected, sizeof expected, "%s", uncertain_udfs[i].proc);
-            if (strcmp(fields[0], expected) != 0) { continue; }
-            char symbol[96]; (void)snprintf(symbol, sizeof symbol, "xll_%s", uncertain_udfs[i].proc);
-            double v[8] = {0}; double s[8] = {0}; const XllSize n = numbers_of(fields[2], v, 8); (void)numbers_of(fields[3], s, 8);
-            const char *slash = strchr(fields[1], '/'); XllSize row = 0;
-            if (slash != NULL) { row = (strcmp(slash + 1, "k") == 0 || strcmp(slash + 1, "hi") == 0) ? 1U : 0U; }
-            const XLOPER12 *out = call_u(xll_symbol(dll, symbol), uncertain_udfs[i].shape, v, s, n);
-            XllSize rowcount = out != NULL && out->xltype == xltypeMulti ? (XllSize)out->val.array.rows : 0;
-            int ok = rowcount > row && out->val.array.columns == 3;
-            if (ok) { ok = close_to(&out->val.array.lparray[3 * row], strtod(fields[6], NULL)) &&
-                           close_to(&out->val.array.lparray[3 * row + 1], strtod(fields[5], NULL)); }
-            if (!ok && errors++ < 10) { (void)printf("Uncertain difference: %s %s\n", fields[0], fields[1]); }
-            ++rows; break;
-        }
+        if (replay_row(dll, fields, &found) != 0 && errors++ < 10) { (void)printf("Uncertain difference: %s %s\n", fields[0], fields[1]); }
+        rows += (unsigned)found;
     }
     (void)fclose(file);
     if (rows < 18) { (void)printf("Uncertain rows checked: %u\n", rows); ++errors; }
@@ -75,7 +78,7 @@ static void uncertain_checks(XllModule dll) {
     /* An empty std_dev range counts as 0: the value has the bits of the plain call and std_dev is 0. */
     const double values[] = {2, 1, 4, 0.5, 3}; XLOPER12 cells[5] = {0}; XLOPER12 blank[5] = {0};
     XLOPER12 e = operand(values, 5, cells); XLOPER12 none = operand(values, 5, blank);
-    for (XllSize i = 0; i < 5; ++i) { blank[i].xltype = xltypeNil; }
+    for (XllSize i = 0; i < 5; ++i) { none.val.array.lparray[i].xltype = xltypeNil; }
     rm_conjunction_encounter plain = {2, 1, 4, 0.5, 3}; double expected = 0;
     check(rm_conjunction_pc_small_radius(&plain, 0.1, &expected, NULL) == 0);
     const XLOPER12 *out = radius(&e, 0.1, &none, 0);
