@@ -18,7 +18,11 @@ C2 = rc.Cov3(0.5, 0.0, 0.0625, 1.5, 0.0, 2.5)
 E1 = rc.Encounter(3.0, 0.5, 9.0, 0.5, 1.0)
 E2 = rc.Encounter(-1.5, 2.0, 4.0, -0.25, 2.25)
 V1, V2, V3 = rc.Vec3(10.0, 1.0, 0.5), rc.Vec3(-1.0, 0.125, 0.0), rc.Vec3(2.0, 3.0, 4.0)
-V4, V5, V6 = rc.Vec3(12.0, -2.0, 1.0), rc.Vec3(-1.5, 0.25, 0.0625), rc.Vec3(3.0, 2.5, 4.5)
+V4, V5, V6 = (
+    rc.Vec3(12.0, -2.0, 1.0),
+    rc.Vec3(-1.5, 0.25, 0.0625),
+    rc.Vec3(3.0, 2.5, 4.5),
+)
 
 # Inputs of two valid calls for each function of this row.
 INPUTS = {
@@ -195,7 +199,11 @@ ERRORS = [
     ("apsis_gap", (7000.0, -0.5, 7100.0, 0.02), rc.InvalidInputError),
     ("pc_equal_area_square", (E1, -0.3), rc.InvalidInputError),
     ("rtn_frame", (rc.State((0.0, 0.0, 0.0), (0.0, 7.5, 0.0)),), rc.NoValueError),
-    ("encounter_plane", (S1, S2, rc.Cov3(-1.0, 0.0, 0.0, 1.0, 0.0, 1.0), C2), rc.InvalidInputError),
+    (
+        "encounter_plane",
+        (S1, S2, rc.Cov3(-1.0, 0.0, 0.0, 1.0, 0.0, 1.0), C2),
+        rc.InvalidInputError,
+    ),
 ]
 
 
@@ -209,7 +217,9 @@ def _c_call(name: str, args: tuple, *, f32: bool) -> tuple[int, _native.Detail]:
     ]
     output, detail = _native.CTYPES[result_kind, f32](), _native.Detail()
     full = "rm_conjunction_" + name + ("_f32" if f32 else "")
-    status = getattr(_native.LIB, full)(*cargs, ctypes.byref(output), ctypes.byref(detail))
+    status = getattr(_native.LIB, full)(
+        *cargs, ctypes.byref(output), ctypes.byref(detail)
+    )
     return status, detail
 
 

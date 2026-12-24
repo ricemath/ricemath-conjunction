@@ -79,7 +79,11 @@ PROTOTYPES = tuple(
     )
 )
 PROTOTYPES = tuple((n, i, o.strip()) for n, i, o in PROTOTYPES)
-FIXED = ("rm_conjunction_error_kind", "rm_conjunction_error_kind_name", "rm_conjunction_version")
+FIXED = (
+    "rm_conjunction_error_kind",
+    "rm_conjunction_error_kind_name",
+    "rm_conjunction_version",
+)
 
 
 class LibraryNotFoundError(OSError):
@@ -153,9 +157,7 @@ def load() -> ctypes.CDLL:
     else:
         path = default
     if not path.is_file():
-        message = (
-            f"C library not found: {ENV}={given!r}; installed wheel: {bundled}; checkout: {default}"
-        )
+        message = f"C library not found: {ENV}={given!r}; installed wheel: {bundled}; checkout: {default}"
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     for name, inputs, result in PROTOTYPES:

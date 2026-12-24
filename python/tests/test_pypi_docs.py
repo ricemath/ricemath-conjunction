@@ -89,11 +89,14 @@ def test_wheel_table_matches_the_workflow() -> None:
         ("windows-2022", "AMD64"),
     )
     for runner, arch in pairs:
-        assert any(f"`{runner}`" in row and f"| {arch} |" in row for row in rows), runner
+        assert any(f"`{runner}`" in row and f"| {arch} |" in row for row in rows), (
+            runner
+        )
 
 
 @pytest.mark.parametrize(
-    ("name", "code"), [(name, code) for name in (INSTALL, NOTES) for code in blocks(name)]
+    ("name", "code"),
+    [(name, code) for name in (INSTALL, NOTES) for code in blocks(name)],
 )
 def test_python_blocks_run(name: str, code: str) -> None:
     """Given a Python block of a document, when it runs, then there is no error."""

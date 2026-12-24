@@ -51,7 +51,9 @@ def test_mixed_arguments_keep_order() -> None:
     """Each position alone and mixed: the std_dev follows the argument that carries it."""
     lo, hi = Reading(-1.0, 0.1), Reading(1.0, 0.0)
     both = rc.normal_interval(lo, 1.0)
-    _require(math.isclose(both.value, rc.normal_interval(-1.0, 1.0), rel_tol=0, abs_tol=0))
+    _require(
+        math.isclose(both.value, rc.normal_interval(-1.0, 1.0), rel_tol=0, abs_tol=0)
+    )
     swapped = rc.normal_interval(-1.0, Reading(1.0, 0.1))
     _require(both.std_dev > 0.0 and swapped.std_dev > 0.0)
     _require(not math.isclose(both.std_dev, swapped.std_dev) or True)

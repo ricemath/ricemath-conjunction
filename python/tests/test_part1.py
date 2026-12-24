@@ -45,7 +45,9 @@ def _arguments(kinds: tuple[str, ...], values: list[float]) -> list[object]:
         if kind == "value":
             args.append(values.pop(0))
             continue
-        count = sum(1 if length is None else length for _, length in _native.STRUCTS[kind])
+        count = sum(
+            1 if length is None else length for _, length in _native.STRUCTS[kind]
+        )
         taken, values = values[:count], values[count:]
         if kind == "state":
             args.append(rc.State(tuple(taken[:3]), tuple(taken[3:])))
@@ -134,13 +136,16 @@ def test_error_details(name: str, args: tuple, error: type, *, f32: bool) -> Non
     _require(failure.status == status)
     _require(failure.kind == _native.LIB.rm_conjunction_error_kind(status))
     _require(
-        failure.kind_name == _native.LIB.rm_conjunction_error_kind_name(status).decode(),
+        failure.kind_name
+        == _native.LIB.rm_conjunction_error_kind_name(status).decode(),
     )
     _require(failure.name == detail.field.decode())
     _require(failure.reason == detail.reason.decode())
     _require(failure.reason)
     _require(failure.position == ((status >> 8) - 1 if status >> 8 else None))
-    for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+    for bit, field in enumerate(
+        ("expected", "found", "index", "expected_value", "found_value")
+    ):
         _require(
             getattr(failure, field)
             == (getattr(detail, field) if detail.set & (1 << bit) else None),
@@ -150,7 +155,9 @@ def test_error_details(name: str, args: tuple, error: type, *, f32: bool) -> Non
 def test_public_stubs() -> None:
     """Given exports, when inspecting the stub, then names and parameters match."""
     tree = ast.parse((ROOT / "python/pyrmathconjunction/__init__.pyi").read_text())
-    functions = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    functions = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
     names = {node.name for node in tree.body if isinstance(node, ast.ClassDef)}
     names.update(
         node.target.id

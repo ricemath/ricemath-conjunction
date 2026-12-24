@@ -14,10 +14,14 @@ from ._native import MONTE_CARLO_DOC, PROTOTYPES
 from ._types import RESULTS
 
 
-def _wrap(native: abc.Callable[..., object], result: str, full: str) -> abc.Callable[..., object]:
+def _wrap(
+    native: abc.Callable[..., object], result: str, full: str
+) -> abc.Callable[..., object]:
     base, f32 = (full[:-4], True) if full.endswith("_f32") else (full, False)
 
-    def measured(args: tuple[object, ...], kwargs: dict[str, object], error: TypeError) -> object:
+    def measured(
+        args: tuple[object, ...], kwargs: dict[str, object], error: TypeError
+    ) -> object:
         # The plain path found a nonnumeric argument: only now look for nominal and std_dev.
         return _uncertain.fallback(base, f32=f32, args=args, kwargs=kwargs, error=error)
 

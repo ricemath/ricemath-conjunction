@@ -62,9 +62,9 @@ class Measured:
 
 def _result_class(kind: str) -> type:
     name = "Measured" + "".join(p.capitalize() for p in kind.split("_"))
-    cls = dataclasses.make_dataclass(name, [(f, Measured) for f in OUTPUTS[kind]], frozen=True)
-    cls.__module__ = __package__ or "pyrmathconjunction"
-    return cls
+    fields = [(f, Measured) for f in OUTPUTS[kind]]
+    namespace = {"__module__": __package__ or "pyrmathconjunction"}
+    return dataclasses.make_dataclass(name, fields, frozen=True, namespace=namespace)
 
 
 RESULT_CLASSES = {kind: _result_class(kind) for kind in OUTPUTS if kind != "value"}
@@ -75,15 +75,10 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-class _Measurable(typing.Protocol):
-    nominal: float
-    std_dev: float
-
-
 def split(value: object) -> tuple[float, float]:
     """Return the nominal value and the standard deviation; a plain number is exact."""
     if is_measured(value):
-        measured = typing.cast("_Measurable", value)
+        measured = typing.cast("typing.Any", value)
         return float(measured.nominal), float(measured.std_dev)
     return float(typing.cast("typing.SupportsFloat", value)), 0.0
 
@@ -91,12 +86,20 @@ def split(value: object) -> tuple[float, float]:
 def _structs(*, f32: bool) -> dict[str, type]:
     scalar = ctypes.c_float if f32 else ctypes.c_double
     pair = type(
-        "Measured_in", (ctypes.Structure,), {"_fields_": (("value", scalar), ("std_dev", scalar))}
+        "Measured_in",
+        (ctypes.Structure,),
+        {"_fields_": (("value", scalar), ("std_dev", scalar))},
     )
     out = type(
         "Measured_out",
         (ctypes.Structure,),
-        {"_fields_": (("value", scalar), ("std_dev", scalar), ("note", ctypes.c_int32))},
+        {
+            "_fields_": (
+                ("value", scalar),
+                ("std_dev", scalar),
+                ("note", ctypes.c_int32),
+            )
+        },
     )
     encounter = type(
         "Measured_encounter",
@@ -105,7 +108,9 @@ def _structs(*, f32: bool) -> dict[str, type]:
     )
     outs = {
         kind: type(
-            f"Out_{kind}", (ctypes.Structure,), {"_fields_": tuple((f, out) for f in fields)}
+            f"Out_{kind}",
+            (ctypes.Structure,),
+            {"_fields_": tuple((f, out) for f in fields)},
         )
         for kind, fields in OUTPUTS.items()
     }
@@ -156,7 +161,8 @@ def _reject_array_elements(
 
 def _any_measured(inputs: abc.Sequence[str], values: abc.Sequence[object]) -> bool:
     return any(
-        is_measured(v) or (kind == "encounter" and any(is_measured(i) for i in _items(v)))
+        is_measured(v)
+        or (kind == "encounter" and any(is_measured(i) for i in _items(v)))
         for kind, v in zip(inputs, values, strict=False)
     )
 
@@ -181,7 +187,10 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
         else:
             cargs.append(types["in"](*split(value)))
     out, detail = types[result](), Detail()
-    check(_function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
+    check(
+        _function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)),
+        detail,
+    )
     fields = [
         Measured(float(o.value), float(o.std_dev), int(o.note))
         for o in (getattr(out, f) for f in OUTPUTS[result])
@@ -190,7 +199,12 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
 
 
 def fallback(
-    base: str, *, f32: bool, args: tuple[object, ...], kwargs: dict[str, object], error: TypeError
+    base: str,
+    *,
+    f32: bool,
+    args: tuple[object, ...],
+    kwargs: dict[str, object],
+    error: TypeError,
 ) -> object:
     """Handle a TypeError of the plain path: a measured call, an array message, or the error."""
     params = PARAMS.get(base) or ARRAY_PARAMS.get(base)

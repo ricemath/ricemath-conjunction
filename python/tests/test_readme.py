@@ -52,14 +52,16 @@ def test_examples_output_matches() -> None:
         code = textwrap.dedent(pair["code"])
         out_lines = pair["out"].splitlines(keepends=True)
         expected = "".join(line.removeprefix(indent) for line in out_lines)
-        result = subprocess.run(  # The checked-in example runs with the current interpreter.
-            [sys.executable, "-"],
-            input=code,
-            cwd=PACKAGE,
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=20,
+        result = (
+            subprocess.run(  # The checked-in example runs with the current interpreter.
+                [sys.executable, "-"],
+                input=code,
+                cwd=PACKAGE,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
         )
         assert result.stdout == expected, code
 
@@ -102,7 +104,9 @@ def test_links_are_absolute_and_text_is_for_users() -> None:
 
 def test_metadata() -> None:
     """Given pyproject.toml, when read, then it has a plain description, keywords and links."""
-    project = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    project = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
     assert project["keywords"]

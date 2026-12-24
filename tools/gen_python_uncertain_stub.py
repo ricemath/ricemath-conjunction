@@ -110,6 +110,9 @@ def main() -> None:
         else:
             out.append(line)
     text = "\n".join(_wrap(line) for line in out)
+    head = "# pyright: reportOverlappingOverload=false\n"
+    if head not in text:
+        text = head + text
     doc = '    """An object with a nominal value and a standard deviation."""\n\n'
     text = text.replace(doc, "")
     if "class Uncertain(Protocol)" not in text:

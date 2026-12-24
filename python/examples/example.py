@@ -17,7 +17,9 @@ sys.stdout.write(
     f"{plane.sxx:.12g} {plane.sxz:.12g} {plane.szz:.12g}\n"
 )
 frame = rc.rtn_frame(s1)
-sys.stdout.write(f"rtn_frame y: {frame.y[0]:.12g} {frame.y[1]:.12g} {frame.y[2]:.12g}\n")
+sys.stdout.write(
+    f"rtn_frame y: {frame.y[0]:.12g} {frame.y[1]:.12g} {frame.y[2]:.12g}\n"
+)
 sys.stdout.write(f"pc_foster: {rc.pc_foster(e, 0.3):.12g}\n")
 sys.stdout.write(f"pc_chan: {rc.pc_chan(e, 0.3):.12g}\n")
 sys.stdout.write(f"pc_equal_area_square: {rc.pc_equal_area_square(e, 0.3):.12g}\n")

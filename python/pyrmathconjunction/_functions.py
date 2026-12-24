@@ -48,7 +48,9 @@ def _from_c(kind: str, out: object) -> object:
     return RESULTS[kind](*values)
 
 
-def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[..., object]:
+def _make(
+    name: str, params: tuple[str, ...], *, f32: bool
+) -> abc.Callable[..., object]:
     inputs, result = _SPECS[name]
     full = f"{name}_f32" if f32 else name
     function = getattr(LIB, f"rm_conjunction_{full}")
@@ -72,11 +74,14 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
         bound = signature.bind(*args, **kwargs)
         try:
             cargs = [
-                _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
+                _to_c(k, v, f32=f32)
+                for k, v in zip(inputs, bound.arguments.values(), strict=True)
             ]
         except TypeError as error:
             # The plain path found a nonnumeric argument: only now look for nominal and std_dev.
-            return _uncertain.fallback(name, f32=f32, args=args, kwargs=kwargs, error=error)
+            return _uncertain.fallback(
+                name, f32=f32, args=args, kwargs=kwargs, error=error
+            )
         if name == "pc_monte_carlo":
             cargs.insert(4, len(typing.cast("abc.Sized", cargs[3])))
         out, detail = CTYPES[result, f32](), Detail()
@@ -93,7 +98,9 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
     return call
 
 
-def _pair(name: str, *params: str) -> tuple[abc.Callable[..., object], abc.Callable[..., object]]:
+def _pair(
+    name: str, *params: str
+) -> tuple[abc.Callable[..., object], abc.Callable[..., object]]:
     return _make(name, params, f32=False), _make(name, params, f32=True)
 
 
@@ -101,15 +108,21 @@ principal_2d, principal_2d_f32 = _pair("principal_2d", "sxx", "sxy", "syy")
 mahalanobis_2d, mahalanobis_2d_f32 = _pair("mahalanobis_2d", "e")
 pc_small_radius, pc_small_radius_f32 = _pair("pc_small_radius", "e", "r")
 pc_max_small_radius, pc_max_small_radius_f32 = _pair("pc_max_small_radius", "e", "r")
-pc_orientation_bounds, pc_orientation_bounds_f32 = _pair("pc_orientation_bounds", "e", "r")
+pc_orientation_bounds, pc_orientation_bounds_f32 = _pair(
+    "pc_orientation_bounds", "e", "r"
+)
 pc_max_major_axis, pc_max_major_axis_f32 = _pair("pc_max_major_axis", "e", "r")
 pc_max_orientation_scale, pc_max_orientation_scale_f32 = _pair(
     "pc_max_orientation_scale",
     "e",
     "r",
 )
-pc_small_radius_scaled, pc_small_radius_scaled_f32 = _pair("pc_small_radius_scaled", "e", "r", "k")
-pc_dilution_scales, pc_dilution_scales_f32 = _pair("pc_dilution_scales", "e", "r", "threshold")
+pc_small_radius_scaled, pc_small_radius_scaled_f32 = _pair(
+    "pc_small_radius_scaled", "e", "r", "k"
+)
+pc_dilution_scales, pc_dilution_scales_f32 = _pair(
+    "pc_dilution_scales", "e", "r", "threshold"
+)
 pc_chan, pc_chan_f32 = _pair("pc_chan", "e", "r")
 normal_interval, normal_interval_f32 = _pair("normal_interval", "lo", "hi")
 normal_centred, normal_centred_f32 = _pair("normal_centred", "centre", "half")
@@ -119,9 +132,15 @@ normal_quantile, normal_quantile_f32 = _pair("normal_quantile", "p")
 pc_foster, pc_foster_f32 = _pair("pc_foster", "e", "r")
 pc_equal_area_square, pc_equal_area_square_f32 = _pair("pc_equal_area_square", "e", "r")
 apsis_gap, apsis_gap_f32 = _pair("apsis_gap", "a1", "e1", "a2", "e2")
-encounter_duration, encounter_duration_f32 = _pair("encounter_duration", "miss", "speed", "d")
-ellipsoid_entry_exit, ellipsoid_entry_exit_f32 = _pair("ellipsoid_entry_exit", "dr", "dv", "axes")
-ellipsoid_duration, ellipsoid_duration_f32 = _pair("ellipsoid_duration", "dr", "dv", "axes")
+encounter_duration, encounter_duration_f32 = _pair(
+    "encounter_duration", "miss", "speed", "d"
+)
+ellipsoid_entry_exit, ellipsoid_entry_exit_f32 = _pair(
+    "ellipsoid_entry_exit", "dr", "dv", "axes"
+)
+ellipsoid_duration, ellipsoid_duration_f32 = _pair(
+    "ellipsoid_duration", "dr", "dv", "axes"
+)
 closest_approach, closest_approach_f32 = _pair("closest_approach", "s1", "s2")
 encounter_frame, encounter_frame_f32 = _pair("encounter_frame", "s1", "s2")
 rtn_frame, rtn_frame_f32 = _pair("rtn_frame", "s")

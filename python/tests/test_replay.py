@@ -35,18 +35,34 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[str, ...], tuple[int, ...]]] = {
     "encounter_duration": (rc.encounter_duration, ("value", "value", "value"), ()),
     "pc_orientation_bounds": (rc.pc_orientation_bounds, ("encounter", "value"), ()),
     "pc_max_major_axis": (rc.pc_max_major_axis, ("encounter", "value"), ()),
-    "pc_max_orientation_scale": (rc.pc_max_orientation_scale, ("encounter", "value"), ()),
-    "pc_small_radius_scaled": (rc.pc_small_radius_scaled, ("encounter", "value", "value"), ()),
+    "pc_max_orientation_scale": (
+        rc.pc_max_orientation_scale,
+        ("encounter", "value"),
+        (),
+    ),
+    "pc_small_radius_scaled": (
+        rc.pc_small_radius_scaled,
+        ("encounter", "value", "value"),
+        (),
+    ),
     "pc_dilution_scales": (rc.pc_dilution_scales, ("encounter", "value", "value"), ()),
     "normal_upper_tail": (rc.normal_upper_tail, ("value",), ()),
     "normal_upper_quantile": (rc.normal_upper_quantile, ("value",), ()),
     "normal_quantile": (rc.normal_quantile, ("value",), ()),
     "ellipsoid_entry_exit": (rc.ellipsoid_entry_exit, ("vec3", "vec3", "vec3"), ()),
     "ellipsoid_duration": (rc.ellipsoid_duration, ("vec3", "vec3", "vec3"), ()),
-    "encounter_plane_rtn": (rc.encounter_plane_rtn, ("state", "state", "cov3", "cov3"), ()),
+    "encounter_plane_rtn": (
+        rc.encounter_plane_rtn,
+        ("state", "state", "cov3", "cov3"),
+        (),
+    ),
     "relative_state_rtn": (rc.relative_state_rtn, ("state", "state"), ()),
     "miss_vector_rtn": (rc.miss_vector_rtn, ("state", "state"), ()),
-    "pc_monte_carlo": (rc.pc_monte_carlo, ("state", "matrix6", "value", "normals", "value"), ()),
+    "pc_monte_carlo": (
+        rc.pc_monte_carlo,
+        ("state", "matrix6", "value", "normals", "value"),
+        (),
+    ),
 }
 
 
@@ -133,7 +149,9 @@ def call_arguments(record: Record) -> tuple[object, ...]:
         elif kind == "value":
             arguments.append(taken[0])
         else:
-            constructor = {"cov3": rc.Cov3, "encounter": rc.Encounter, "vec3": rc.Vec3}[kind]
+            constructor = {"cov3": rc.Cov3, "encounter": rc.Encounter, "vec3": rc.Vec3}[
+                kind
+            ]
             arguments.append(constructor(*taken))
     assert not values, f"unused arguments: {record.case}"
     for position in integers:
@@ -187,7 +205,9 @@ def test_fixture_rows_replay() -> None:
             if len(differences) < 10:
                 differences.append(difference)
     assert len(records) == end, f"END count: expected {end}, got {len(records)}"
-    assert not count, f"{count} replay differences (first ten):\n" + "\n".join(differences)
+    assert not count, f"{count} replay differences (first ten):\n" + "\n".join(
+        differences
+    )
 
 
 def test_every_function_covered() -> None:
@@ -225,7 +245,9 @@ def test_concurrent_error_details() -> None:
             if index % 3:
                 getattr(rc, "normal_interval" + suffix)(float("nan"), float("nan"))
             else:
-                getattr(rc, "pc_max_small_radius" + suffix)(rc.Encounter(0, 0, 1, 0, 1), 1)
+                getattr(rc, "pc_max_small_radius" + suffix)(
+                    rc.Encounter(0, 0, 1, 0, 1), 1
+                )
         except rc.ConjunctionError as error:
             return (
                 type(error),
