@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Perl: the in-scope functions accept `{ value => ..., std_dev => ... }` records and return `value`, `std_dev` and `gradient`; plain calls do not change. See `docs/perl.md`.
+
 - Ada: the gate runs the AUnit tests and fails when gprbuild or AUnit is missing, or when a test fails; it no longer prints SKIPPED for them. `docs/ada.md` has the example as it is in `ada/examples/` and a section for `Pc_Monte_Carlo`.
 
 - C#: the NuGet package `RiceMath.Conjunction` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64; the workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.

@@ -14,6 +14,7 @@ examples/example.pl
 t/20-docs.t
 t/21-dist.t
 t/22-pod.t
+t/30-uncertain.t
 Changes
 LICENSE
 README.md
