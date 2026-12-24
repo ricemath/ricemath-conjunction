@@ -13,7 +13,7 @@ function metadata() {
     if (!file.endsWith(".ts")) continue;
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(
-      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*(number(?:\[\]\[\])?)/g,
+      /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\):\s*(number(?:\[\]\[\])?|Cell\[\]\[\])/g,
     )) {
       const [, doc, , args, result] = match;
       const lines = doc.split("\n").map((s) => s.trim().replace(/^\*\s?/, ""));
@@ -45,7 +45,10 @@ function metadata() {
         name: id,
         description,
         parameters,
-        result: { type: "number", dimensionality: result === "number" ? "scalar" : "matrix" },
+        result: {
+          type: result === "Cell[][]" ? "any" : "number",
+          dimensionality: result === "number" ? "scalar" : "matrix",
+        },
       });
     }
   }

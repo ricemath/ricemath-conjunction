@@ -19,6 +19,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
 
+/** An Excel error value or error object for one cell, made by the registered error factory. */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}
+
 export function call<T>(fn: () => T): T {
   try {
     return fn();
