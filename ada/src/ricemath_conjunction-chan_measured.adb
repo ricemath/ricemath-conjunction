@@ -39,11 +39,15 @@ is
    end Bessel_Weight;
 
    function Pc_Chan
-     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured;
-      Corr : Correlation) return Result
+     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured; Corr : Correlation)
+      return Result
    is
       V       : constant Vec :=
-        [Xm_In.Value, Zm_In.Value, Sxx_In.Value, Sxz_In.Value, Szz_In.Value,
+        [Xm_In.Value,
+         Zm_In.Value,
+         Sxx_In.Value,
+         Sxz_In.Value,
+         Szz_In.Value,
          R.Value];
       S       : constant Vec :=
         [Xm_In.Std_Dev,
@@ -81,19 +85,19 @@ is
             return (Ok => False, Err => Plain.Err);
          end if;
          declare
-            Xm_V  : constant Real := Xm_In.Value;
-            Zm_V  : constant Real := Zm_In.Value;
-            Sx    : constant Real := Sxx_In.Value;
-            Sxz_V : constant Real := Sxz_In.Value;
-            Sz    : constant Real := Szz_In.Value;
-            R_V   : constant Real := R.Value;
-            Det   : constant Real := Sx * Sz - Sxz_V * Sxz_V;
-            Q     : constant Real :=
+            Xm_V    : constant Real := Xm_In.Value;
+            Zm_V    : constant Real := Zm_In.Value;
+            Sx      : constant Real := Sxx_In.Value;
+            Sxz_V   : constant Real := Sxz_In.Value;
+            Sz      : constant Real := Szz_In.Value;
+            R_V     : constant Real := R.Value;
+            Det     : constant Real := Sx * Sz - Sxz_V * Sxz_V;
+            Q       : constant Real :=
               Xm_V * Xm_V * Sz - 2.0 * Xm_V * Zm_V * Sxz_V + Zm_V * Zm_V * Sx;
-            X     : constant Real := 0.5 * Q / Det;
-            Y     : constant Real := R_V * R_V / (2.0 * Fn.Sqrt (Det));
-            Det_G : constant Vec := [0.0, 0.0, Sz, -2.0 * Sxz_V, Sx, 0.0];
-            Dq    : constant Vec :=
+            X       : constant Real := 0.5 * Q / Det;
+            Y       : constant Real := R_V * R_V / (2.0 * Fn.Sqrt (Det));
+            Det_G   : constant Vec := [0.0, 0.0, Sz, -2.0 * Sxz_V, Sx, 0.0];
+            Dq      : constant Vec :=
               [2.0 * (Xm_V * Sz - Zm_V * Sxz_V),
                2.0 * (Zm_V * Sx - Xm_V * Sxz_V),
                Zm_V * Zm_V,
@@ -102,13 +106,13 @@ is
                0.0];
             Lo_None : constant Vec (1 .. 6) := [others => Real'First];
             Hi_None : constant Vec (1 .. 6) := [others => Real'Last];
-            Gx    : Vec (1 .. 6);
-            Gy    : Vec (1 .. 6);
-            G     : Vec (1 .. 6);
-            Fy    : Real;
-            Fx    : Real;
-            Ok_Y  : Boolean;
-            Ok_X  : Boolean;
+            Gx      : Vec (1 .. 6);
+            Gy      : Vec (1 .. 6);
+            G       : Vec (1 .. 6);
+            Fy      : Real;
+            Fx      : Real;
+            Ok_Y    : Boolean;
+            Ok_X    : Boolean;
          begin
             for I in 1 .. 6 loop
                Gx (I) := 0.5 * (Dq (I) - Q / Det * Det_G (I)) / Det;
@@ -126,15 +130,7 @@ is
             end loop;
             declare
                Res    : Result :=
-                 Finish
-                   (Plain.Value,
-                    G,
-                    V,
-                    S,
-                    Corr,
-                    Names,
-                    Lo_None,
-                    Hi_None);
+                 Finish (Plain.Value, G, V, S, Corr, Names, Lo_None, Hi_None);
                Miss_U : constant Real :=
                  Fn.Sqrt (S (1) * S (1) + S (2) * S (2));
             begin

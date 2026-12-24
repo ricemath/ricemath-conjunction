@@ -19,6 +19,6 @@ is
    function Pc_Chan
      (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured) return Result;
    function Pc_Chan
-     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured;
-      Corr : Correlation) return Result;
+     (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured; Corr : Correlation)
+      return Result;
 end Ricemath_Conjunction.Chan_Measured;
