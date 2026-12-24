@@ -14,9 +14,7 @@ from ._native import MONTE_CARLO_DOC, PROTOTYPES
 from ._types import RESULTS
 
 
-def _wrap(
-    native: abc.Callable[..., object], result: str, full: str
-) -> abc.Callable[..., object]:
+def _wrap(native: abc.Callable[..., object], result: str, full: str) -> abc.Callable[..., object]:
     base, f32 = (full[:-4], True) if full.endswith("_f32") else (full, False)
 
     def measured(args: tuple[object, ...], kwargs: dict[str, object], error: TypeError) -> object:
