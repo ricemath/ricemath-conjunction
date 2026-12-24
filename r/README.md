@@ -86,6 +86,33 @@ The error has these fields:
 A wrong number of values in an input is an ordinary R error with a message such as `expected 12 numbers, got 3`.
 The R session goes on after every error.
 
+## Numbers with an uncertainty
+
+You can call the same function by the same name with numbers that carry an uncertainty. The plain call
+above does not change: plain numbers give the same type and the same bits as before. Only when an argument
+is an object of the S3 class `uncertain` does the call take the uncertainty path.
+
+An uncertain object has the accessors `nominal()` and `std_dev()`, and works with `+`, `-` and `*`. Give
+the arguments in the same order as in the plain call.
+
+```r
+library(ricemathconjunction)
+
+plain <- normal_quantile(0.3)                      # plain call
+measured <- normal_quantile(measured_number(0.3, 0.01))  # same name, same argument order
+
+print(plain)
+print(nominal(measured))  # the same number, bit for bit
+print(std_dev(measured))  # the uncertainty of the result
+```
+
+`measured_number` stands for the constructor of your own uncertainty class. The nominal value of the result
+is equal to the plain result bit for bit. If two arguments come from one source, the result keeps that
+link, so the difference of two results has the standard deviation of the combined derivative. When the C
+function gives an error at the nominal point, the call raises the error of the binding with the name of
+the input or output. Near a corner or the limit of an input, you get the result with a `near_limit`
+warning.
+
 ## Functions
 
 Lengths use one unit L and times use one unit t. You choose the units, and you use them in all inputs.

@@ -84,6 +84,64 @@ the relative velocity is zero
 ```
 
 
+## Numbers with an uncertainty
+
+You can call the same function by the same name with numbers that carry an uncertainty. The plain call
+above does not change: plain numbers give the same type and the same bits as before, and no other package
+is loaded. Only when an argument is not a plain number does the call take the uncertainty path.
+
+An uncertain number is any object that has the attributes `nominal` and `std_dev`, and that supports `+`,
+`-` and `*` with floats. Give the arguments in the same order as in the plain call.
+
+```python
+import pyrmathconjunction as rc
+
+
+class Measured:
+    """A number with a nominal value and one source of uncertainty."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __add__(self, other):
+        return Measured(self.nominal + float(other), self.std_dev)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return Measured(self.nominal - float(other), self.std_dev)
+
+    def __rsub__(self, other):
+        return Measured(float(other) - self.nominal, self.std_dev)
+
+    def __mul__(self, factor):
+        return Measured(self.nominal * factor, self.std_dev * abs(factor))
+
+    __rmul__ = __mul__
+
+
+plain = rc.normal_quantile(0.3)  # plain call
+measured = rc.normal_quantile(Measured(0.3, 0.01))  # same name, same argument order
+
+print(f"plain: {plain:.6g}")
+print(f"same bits: {measured.nominal == plain}")
+print(f"std_dev: {measured.std_dev:.4g}")
+```
+
+Output:
+
+```text
+plain: -0.524401
+same bits: True
+std_dev: 0.02876
+```
+
+`Measured` here is a small type for the example; use the uncertainty type of your own package. The nominal value of the result is equal to the plain
+result bit for bit. If two arguments come from one source, the result keeps that link, so the difference of
+two results has the standard deviation of the combined derivative. When the C function gives an error at the
+nominal point, the call raises the error class of the binding with the name of the input or output. Near a
+corner or the limit of an input, you get the result with a `NearLimitWarning`.
+
 ## Functions
 
 Lengths use one unit L and times use one unit t. You choose the units, and you use them in all inputs.

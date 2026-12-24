@@ -17,7 +17,7 @@ This package, `conjunction`, is the Go version of the library. It is a port of t
 
 ## Install
 
-Go has no release today, so `go get ricemath.com/conjunction` does not work yet. Build from a checkout of the repository. Put your program in a folder inside the module `go/` of the checkout, then run it:
+Install the module with `go get ricemath.com/conjunction@v0.1.2`. It is on the module proxy, proxy.golang.org. To build from a checkout of the repository instead, put your program in a folder inside the module `go/` of the checkout, then run it:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-conjunction.git
@@ -1231,7 +1231,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, p
 
 Newest first. Only what a Go user can see.
 
-- **Go, not released.** Go has no release today. The first Go release will have the version of the Rust crate, 0.1.2, and the git tag `go/v0.1.2`. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
+- **Go, version 0.1.2.** The module `ricemath.com/conjunction` v0.1.2 is on the module proxy, so `go get ricemath.com/conjunction@v0.1.2` works. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the crate on crates.io. The Go package follows its functions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
