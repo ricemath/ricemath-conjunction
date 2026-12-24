@@ -25,6 +25,7 @@ CLASS_NAMES = (
     "NoConvergenceError",
     "NullPointerError",
     "PanicError",
+    "UnavailableError",
     "UnknownError",
 )
 # Statuses for every kind, with and without an argument position, and kinds without a class.

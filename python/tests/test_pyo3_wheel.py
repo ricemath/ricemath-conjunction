@@ -27,6 +27,7 @@ ERRORS = (
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "UnavailableError",
     "UnknownError",
 )
 # Prints the route, the public names with their signatures, and the module of each error class.
