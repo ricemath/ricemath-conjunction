@@ -3,7 +3,21 @@
 #include <stdbool.h>
 #include <string.h>
 #include "ricemath_conjunction.h"
+#include "ricemath_conjunction_uncertain.h"
 typedef int32_t (*Adapter)(const double *, double *, rm_conjunction_error_detail *);
+typedef int32_t (*Propagator)(const double *, const double *, const double *, double *, double *,
+                              double *, int32_t *, rm_conjunction_error_detail *);
+typedef int32_t (*PropagatorF32)(const float *, const float *, const float *, float *, float *,
+                                 float *, int32_t *, rm_conjunction_error_detail *);
+typedef struct {
+    const char *name;
+    size_t inputs, outputs;
+    Propagator f64;
+    PropagatorF32 f32;
+    const char *labels;
+    const char *fields;
+} Propagation;
+enum { MAX_INPUTS = 8, MAX_OUTPUTS = 3 };
 typedef struct {
     const char *name;
     size_t inputs;
@@ -179,6 +193,102 @@ static mxArray *monte_call(int nrhs, const mxArray *args[], mxArray **error)
     }
     return result;
 }
+static bool is_row(const mxArray *array, size_t count)
+{
+    return mxIsDouble(array) && !mxIsComplex(array) && !mxIsSparse(array) &&
+           mxGetNumberOfElements(array) == count;
+}
+typedef struct {
+    double value[MAX_OUTPUTS];
+    double std_dev[MAX_OUTPUTS];
+    double gradient[MAX_OUTPUTS * MAX_INPUTS];
+    int32_t note[MAX_OUTPUTS];
+} Propagated;
+static int32_t call_single(const Propagation *p, const double *value, const double *dev,
+                           Propagated *out, rm_conjunction_error_detail *detail)
+{
+    float in_value[MAX_INPUTS] = {0};
+    float in_dev[MAX_INPUTS] = {0};
+    float out_value[MAX_OUTPUTS] = {0};
+    float out_dev[MAX_OUTPUTS] = {0};
+    float gradient[MAX_OUTPUTS * MAX_INPUTS] = {0};
+    for (size_t i = 0; i < p->inputs; ++i) {
+        in_value[i] = (float)value[i];
+        in_dev[i] = (float)dev[i];
+    }
+    const int32_t code = p->f32(in_value, in_dev, NULL, out_value, out_dev, gradient, out->note,
+                                detail);
+    for (size_t k = 0; k < p->outputs && k < MAX_OUTPUTS; ++k) {
+        out->value[k] = (double)out_value[k];
+        out->std_dev[k] = (double)out_dev[k];
+    }
+    for (size_t i = 0; i < p->outputs * p->inputs; ++i) { out->gradient[i] = (double)gradient[i]; }
+    return code;
+}
+static mxArray *propagated_struct(const Propagation *p, const Propagated *r, int32_t code,
+                                  const rm_conjunction_error_detail *detail)
+{
+    const size_t n = p->inputs;
+    const size_t m = p->outputs;
+    const char *names[] = {"value", "std_dev", "gradient", "note", "labels", "reason", "fields"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 7, names);
+    mxArray *values = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
+    mxArray *devs = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
+    mxArray *grads = mxCreateDoubleMatrix((mwSize)m, (mwSize)n, mxREAL);
+    mxArray *notes = mxCreateDoubleMatrix((mwSize)m, 1, mxREAL);
+    for (size_t k = 0; k < m; ++k) {
+        const bool lost = code != 0 || (r->note[k] & 255) == RM_CONJUNCTION_NOTE_UNAVAILABLE;
+        mxGetPr(values)[k] = lost ? mxGetNaN() : r->value[k];
+        mxGetPr(devs)[k] = lost ? mxGetNaN() : r->std_dev[k];
+        mxGetPr(notes)[k] = code != 0 ? (double)RM_CONJUNCTION_NOTE_UNAVAILABLE : (double)r->note[k];
+        for (size_t i = 0; i < n; ++i) {
+            mxGetPr(grads)[i * m + k] = lost ? mxGetNaN() : r->gradient[k * n + i];
+        }
+    }
+    mxSetField(result, 0, "value", values);
+    mxSetField(result, 0, "std_dev", devs);
+    mxSetField(result, 0, "gradient", grads);
+    mxSetField(result, 0, "note", notes);
+    mxSetField(result, 0, "labels", mxCreateString(p->labels));
+    mxSetField(result, 0, "fields", mxCreateString(p->fields));
+    mxSetField(result, 0, "reason", mxCreateString(code == 0 ? "" : detail->reason));
+    return result;
+}
+/* Measured call: values and deviations arrive as double rows; one struct leaves. */
+static void run_propagation(const Propagation *p, const mxArray *args[], bool single,
+                            mxArray **error, mxArray **result)
+{
+    Propagated out = {{0}, {0}, {0}, {0}};
+    rm_conjunction_error_detail detail = {0};
+    const double *value = mxGetPr(args[1]);
+    const double *dev = mxGetPr(args[2]);
+    const int32_t code = single ? call_single(p, value, dev, &out, &detail) :
+        p->f64(value, dev, NULL, out.value, out.std_dev, out.gradient, out.note, &detail);
+    if (code != 0 && code != RM_CONJUNCTION_UNAVAILABLE) {
+        *error = error_detail(&detail);
+        return;
+    }
+    *result = propagated_struct(p, &out, code, &detail);
+}
+static mxArray *propagate_call(int nrhs, const mxArray *args[], mxArray **error)
+{
+    char name[96];
+    if (nrhs != 5 || !mxIsChar(args[1]) || mxGetString(args[1], name, sizeof(name)) != 0) {
+        invalid("Expected a function name, values, deviations and a precision flag");
+    }
+    for (size_t i = 0; i < sizeof(propagations) / sizeof(propagations[0]); ++i) {
+        const Propagation *p = &propagations[i];
+        if (strcmp(name, p->name) != 0) { continue; }
+        if (!is_row(args[2], p->inputs) || !is_row(args[3], p->inputs) || !mxIsScalar(args[4])) {
+            invalid("Wrong measured input shape");
+        }
+        mxArray *result = NULL;
+        run_propagation(p, args + 1, mxGetScalar(args[4]) != 0.0, error, &result);
+        return result != NULL ? result : mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    invalid("Function has no measured form");
+    return NULL;
+}
 static void finish_outputs(int nlhs, mxArray *plhs[], mxArray *error)
 {
     if (nlhs > 1) { plhs[1] = error != NULL ? error : mxCreateDoubleMatrix(0, 0, mxREAL); }
@@ -198,6 +308,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "pc_monte_carlo") == 0) {
         mxArray *error = NULL;
         plhs[0] = monte_call(nrhs, prhs, &error);
+        finish_outputs(nlhs, plhs, error);
+        return;
+    }
+    if (strcmp(name, "propagate") == 0) {
+        mxArray *error = NULL;
+        plhs[0] = propagate_call(nrhs, prhs, &error);
         finish_outputs(nlhs, plhs, error);
         return;
     }
