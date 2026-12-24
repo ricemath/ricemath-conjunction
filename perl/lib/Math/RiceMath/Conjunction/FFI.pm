@@ -272,8 +272,9 @@ sub uncertain_call {
     my $grad   = "\0" x ( $size * $m * $n );
     my $notes  = "\0" x ( 4 * $m );
     my $detail = Math::RiceMath::Conjunction::FFI::Detail->new;
+    ( my $base = $c_name ) =~ s/_f32\z//xms;
     ${$function_ref} //= library()->function(
-        $c_name . '_propagate' . ( $narrow ? '_f32' : q{} ),
+        $base . '_propagate' . ( $narrow ? '_f32' : q{} ),
         [ ('opaque') x 7, "record(" . __PACKAGE__ . '::Detail)*' ],
         'sint32'
     );
