@@ -814,6 +814,9 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Erro
     let m = |value: f64, std_dev: f64| Measured::new(value, std_dev);
     let near = pc_foster_u(m(3.0, 0.1)?, m(0.0, 0.1)?, m(4.0, 0.2)?, m(0.0, 0.0)?, m(1.0, 0.05)?, m(0.5, 0.3)?)?;
     writeln!(std::io::stdout(), "{near}")?;
-    assert!(near.warning.is_some());
+    assert_eq!(
+        near.to_string(),
+        "0.019867922605577473 +/- 0.023407570181102323 (warning: near_limit: r)"
+    );
     Ok(())
 }

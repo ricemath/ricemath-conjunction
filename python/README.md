@@ -141,6 +141,7 @@ result bit for bit. If two arguments come from one source, the result keeps that
 two results has the standard deviation of the combined derivative. When the C function gives an error at the
 nominal point, the call raises the error class of the binding with the name of the input or output. Near a
 corner or the limit of an input, you get the result with a `NearLimitWarning`.
+See the [guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/guide/numbers-with-an-uncertainty.md) for the plain and the uncertain call side by side.
 
 ## Functions
 
