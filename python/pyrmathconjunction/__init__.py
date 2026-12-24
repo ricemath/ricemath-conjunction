@@ -36,6 +36,12 @@ from ._types import (
     State,
     Vec3,
 )
+from ._uncertain import RESULT_CLASSES
+from ._uncertain import Measured as Measured
+
+MeasuredPair = RESULT_CLASSES["pair"]
+MeasuredPcMax = RESULT_CLASSES["pc_max"]
+MeasuredPrincipal2 = RESULT_CLASSES["principal2"]
 
 if _compiled is None:
     from ._functions import (
@@ -136,6 +142,9 @@ __all__ = [
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
+    "MeasuredPair",
+    "MeasuredPcMax",
+    "MeasuredPrincipal2",
     "MonteCarlo",
     "NoConvergenceError",
     "NoValueError",

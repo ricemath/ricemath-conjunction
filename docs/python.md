@@ -102,6 +102,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `InvalidInputError` | Python type | Kind 1; also ValueError |
 | `Kind` | Python type | IntEnum: INVALID_INPUT=1, NO_VALUE=2, NO_CONVERGENCE=3, NULL_POINTER=4, PANIC=5, UNKNOWN_ERROR=6 |
 | `LibraryNotFoundError` | Python type | Missing shared library; also OSError |
+| `MeasuredPair`, `MeasuredPcMax`, `MeasuredPrincipal2` | Frozen dataclass | Uncertain-input results: the plain record fields with an uncertainty |
 | `NoConvergenceError` | Python type | Kind 3; also ArithmeticError |
 | `NoValueError` | Python type | Kind 2; also ArithmeticError |
 | `NullPointerError` | Python type | Kind 4; also ValueError |
@@ -114,9 +115,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `Vec3` | Frozen dataclass | `x, y, z` |
 | `__version__` | `rm_conjunction_version` | C library version string |
 | `apsis_gap`, `apsis_gap_f32` | `rm_conjunction_apsis_gap`, `rm_conjunction_apsis_gap_f32` | `float` |
-| `closest_approach`, `closest_approach_f32` | `rm_conjunction_closest_approach`, `rm_conjunction_closest_approach_f32` | `MonteCarlo` | Frozen dataclass | `hits, samples` (integer counts), `pc, lo, hi` (dimensionless) |
-| `pc_monte_carlo`, `pc_monte_carlo_f32` | `rm_conjunction_pc_monte_carlo[_f32]` | `MonteCarlo` |
-| `Approach` |
+| `closest_approach`, `closest_approach_f32` | `rm_conjunction_closest_approach`, `rm_conjunction_closest_approach_f32` | `Approach` |
 | `cov_inertial_to_rtn`, `cov_inertial_to_rtn_f32` | `rm_conjunction_cov_inertial_to_rtn`, `rm_conjunction_cov_inertial_to_rtn_f32` | `Cov3` |
 | `cov_rtn_to_inertial`, `cov_rtn_to_inertial_f32` | `rm_conjunction_cov_rtn_to_inertial`, `rm_conjunction_cov_rtn_to_inertial_f32` | `Cov3` |
 | `ellipsoid_duration`, `ellipsoid_duration_f32` | `rm_conjunction_ellipsoid_duration`, `rm_conjunction_ellipsoid_duration_f32` | `float` |

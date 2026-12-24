@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
 # Types of the public names.
 
 from dataclasses import dataclass
 from enum import IntEnum
 from types import ModuleType
+from typing import Protocol, overload
 
 # The compiled pyo3 module in use, or None when the ctypes layer is in use.
 _compiled: ModuleType | None
@@ -99,6 +101,42 @@ class State:
     r: tuple[float, ...]
     v: tuple[float, ...]
 
+class Uncertain(Protocol):
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
+
+@dataclass(frozen=True)
+class Measured:
+    value: float
+    std_dev: float
+    note: int
+
+@dataclass(frozen=True)
+class MeasuredPrincipal2:
+    var_major: Measured
+    var_minor: Measured
+    angle: Measured
+
+@dataclass(frozen=True)
+class MeasuredPcMax:
+    pc: Measured
+    k: Measured
+
+@dataclass(frozen=True)
+class MeasuredPair:
+    lo: Measured
+    hi: Measured
+
+@dataclass(frozen=True)
+class MeasuredEncounter:
+    xm: float | Uncertain
+    zm: float | Uncertain
+    sxx: float | Uncertain
+    sxz: float | Uncertain
+    szz: float | Uncertain
+
 @dataclass(frozen=True)
 class Cov3:
     xx: float
@@ -180,44 +218,218 @@ class NullPointerError(ConjunctionError, ValueError): ...
 class PanicError(ConjunctionError, RuntimeError): ...
 class UnknownError(ConjunctionError, RuntimeError): ...
 
+@overload
 def principal_2d(sxx: float, sxy: float, syy: float) -> Principal2: ...
+@overload
+def principal_2d(
+    sxx: float | Uncertain,
+    sxy: float | Uncertain,
+    syy: float | Uncertain,
+) -> MeasuredPrincipal2: ...
+@overload
 def principal_2d_f32(sxx: float, sxy: float, syy: float) -> Principal2: ...
+@overload
+def principal_2d_f32(
+    sxx: float | Uncertain,
+    sxy: float | Uncertain,
+    syy: float | Uncertain,
+) -> MeasuredPrincipal2: ...
 def mahalanobis_2d(e: Encounter) -> float: ...
 def mahalanobis_2d_f32(e: Encounter) -> float: ...
+@overload
 def pc_small_radius(e: Encounter, r: float) -> float: ...
+@overload
+def pc_small_radius(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_small_radius_f32(e: Encounter, r: float) -> float: ...
+@overload
+def pc_small_radius_f32(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_max_small_radius(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_small_radius(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPcMax: ...
+@overload
 def pc_max_small_radius_f32(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_small_radius_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPcMax: ...
+@overload
 def pc_orientation_bounds(e: Encounter, r: float) -> Pair: ...
+@overload
+def pc_orientation_bounds(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPair: ...
+@overload
 def pc_orientation_bounds_f32(e: Encounter, r: float) -> Pair: ...
+@overload
+def pc_orientation_bounds_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPair: ...
+@overload
 def pc_max_major_axis(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_major_axis(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> MeasuredPcMax: ...
+@overload
 def pc_max_major_axis_f32(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_major_axis_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPcMax: ...
+@overload
 def pc_max_orientation_scale(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_orientation_scale(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPcMax: ...
+@overload
 def pc_max_orientation_scale_f32(e: Encounter, r: float) -> PcMax: ...
+@overload
+def pc_max_orientation_scale_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> MeasuredPcMax: ...
+@overload
 def pc_small_radius_scaled(e: Encounter, r: float, k: float) -> float: ...
+@overload
+def pc_small_radius_scaled(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+    k: float | Uncertain,
+) -> Measured: ...
+@overload
 def pc_small_radius_scaled_f32(e: Encounter, r: float, k: float) -> float: ...
+@overload
+def pc_small_radius_scaled_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+    k: float | Uncertain,
+) -> Measured: ...
+@overload
 def pc_dilution_scales(e: Encounter, r: float, threshold: float) -> Pair: ...
+@overload
+def pc_dilution_scales(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+    threshold: float | Uncertain,
+) -> MeasuredPair: ...
+@overload
 def pc_dilution_scales_f32(e: Encounter, r: float, threshold: float) -> Pair: ...
+@overload
+def pc_dilution_scales_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+    threshold: float | Uncertain,
+) -> MeasuredPair: ...
+@overload
 def pc_chan(e: Encounter, r: float) -> float: ...
+@overload
+def pc_chan(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_chan_f32(e: Encounter, r: float) -> float: ...
+@overload
+def pc_chan_f32(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def normal_interval(lo: float, hi: float) -> float: ...
+@overload
+def normal_interval(lo: float | Uncertain, hi: float | Uncertain) -> Measured: ...
+@overload
 def normal_interval_f32(lo: float, hi: float) -> float: ...
+@overload
+def normal_interval_f32(lo: float | Uncertain, hi: float | Uncertain) -> Measured: ...
+@overload
 def normal_centred(centre: float, half: float) -> float: ...
+@overload
+def normal_centred(centre: float | Uncertain, half: float | Uncertain) -> Measured: ...
+@overload
 def normal_centred_f32(centre: float, half: float) -> float: ...
+@overload
+def normal_centred_f32(centre: float | Uncertain, half: float | Uncertain) -> Measured: ...
+@overload
 def normal_upper_tail(x: float) -> float: ...
+@overload
+def normal_upper_tail(x: float | Uncertain) -> Measured: ...
+@overload
 def normal_upper_tail_f32(x: float) -> float: ...
+@overload
+def normal_upper_tail_f32(x: float | Uncertain) -> Measured: ...
+@overload
 def normal_upper_quantile(q: float) -> float: ...
+@overload
+def normal_upper_quantile(q: float | Uncertain) -> Measured: ...
+@overload
 def normal_upper_quantile_f32(q: float) -> float: ...
+@overload
+def normal_upper_quantile_f32(q: float | Uncertain) -> Measured: ...
+@overload
 def normal_quantile(p: float) -> float: ...
+@overload
+def normal_quantile(p: float | Uncertain) -> Measured: ...
+@overload
 def normal_quantile_f32(p: float) -> float: ...
+@overload
+def normal_quantile_f32(p: float | Uncertain) -> Measured: ...
+@overload
 def pc_foster(e: Encounter, r: float) -> float: ...
+@overload
+def pc_foster(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_foster_f32(e: Encounter, r: float) -> float: ...
+@overload
+def pc_foster_f32(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_equal_area_square(e: Encounter, r: float) -> float: ...
+@overload
+def pc_equal_area_square(e: Encounter | MeasuredEncounter, r: float | Uncertain) -> Measured: ...
+@overload
 def pc_equal_area_square_f32(e: Encounter, r: float) -> float: ...
+@overload
+def pc_equal_area_square_f32(
+    e: Encounter | MeasuredEncounter,
+    r: float | Uncertain,
+) -> Measured: ...
+@overload
 def apsis_gap(a1: float, e1: float, a2: float, e2: float) -> float: ...
+@overload
+def apsis_gap(
+    a1: float | Uncertain,
+    e1: float | Uncertain,
+    a2: float | Uncertain,
+    e2: float | Uncertain,
+) -> Measured: ...
+@overload
 def apsis_gap_f32(a1: float, e1: float, a2: float, e2: float) -> float: ...
+@overload
+def apsis_gap_f32(
+    a1: float | Uncertain,
+    e1: float | Uncertain,
+    a2: float | Uncertain,
+    e2: float | Uncertain,
+) -> Measured: ...
+@overload
 def encounter_duration(miss: float, speed: float, d: float) -> float: ...
+@overload
+def encounter_duration(
+    miss: float | Uncertain,
+    speed: float | Uncertain,
+    d: float | Uncertain,
+) -> Measured: ...
+@overload
 def encounter_duration_f32(miss: float, speed: float, d: float) -> float: ...
+@overload
+def encounter_duration_f32(
+    miss: float | Uncertain,
+    speed: float | Uncertain,
+    d: float | Uncertain,
+) -> Measured: ...
 def ellipsoid_entry_exit(dr: Vec3, dv: Vec3, axes: Vec3) -> Pair: ...
 def ellipsoid_entry_exit_f32(dr: Vec3, dv: Vec3, axes: Vec3) -> Pair: ...
 def ellipsoid_duration(dr: Vec3, dv: Vec3, axes: Vec3) -> float: ...
