@@ -241,7 +241,7 @@ export async function load(source) {
   /** @param {number} status */
   const fail = (status) => {
     const at = x.rm_conjunction_wasm_error_ptr();
-    const name = status === STATUS.UNAVAILABLE ? 'unavailable' : text(x.rm_conjunction_wasm_status_name(status));
+    const name = text(x.rm_conjunction_wasm_status_name(status));
     return new ConjunctionError(status, name, decode(bytes(at + 48, 32)), decode(bytes(at + 80, 128)));
   };
 

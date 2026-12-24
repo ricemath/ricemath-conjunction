@@ -651,6 +651,9 @@ pub extern "C" fn rm_conjunction_wasm_status_name(status: i32) -> u32 {
     if status == RM_CONJUNCTION_WASM_BAD_CALL {
         return address(c"bad_call".as_ptr());
     }
+    if status == UNAVAILABLE {
+        return address(c"unavailable".as_ptr());
+    }
     address(rm_conjunction_error_kind_name(status))
 }
 /// The address of the NUL-terminated crate version.
