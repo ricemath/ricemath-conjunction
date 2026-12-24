@@ -1,22 +1,29 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Uncertainty dispatch: measured arguments go to the `_u` functions of the C library.
+"""Uncertainty dispatch: uncertain arguments go to the `_propagate` functions of the C library.
 
-An argument is measured when it has the attributes `nominal` and `std_dev`. The plain call never
+An argument is uncertain when it has the attributes `nominal` and `std_dev`. The plain call never
 comes here: the plain path runs first, and this module is used only after it has found a
 nonnumeric argument. No other package is imported.
+
+The C library gets the nominal values, the standard deviations and a correlation matrix. Each
+available result is the plain nominal value plus the sum of gradient times (input - nominal),
+made with the operators of the caller's own type, so the correlations of the inputs stay in the
+result for later calculations.
 """
 
 import ctypes
 import dataclasses
 import inspect
+import sys
 import typing
+import warnings
 from collections import abc
 
 from . import _native
-from ._errors import check
+from ._errors import NearLimitWarning, check
 from ._native import PROTOTYPES, Detail
 
-# Parameter names of the functions that have a measured form, in the order of the plain call.
+# Parameter names of the functions that have an uncertain form, in the order of the plain call.
 PARAMS = {
     "principal_2d": ("sxx", "sxy", "syy"),
     "pc_small_radius": ("e", "r"),
@@ -37,9 +44,9 @@ PARAMS = {
     "apsis_gap": ("a1", "e1", "a2", "e2"),
     "encounter_duration": ("miss", "speed", "d"),
 }
-# A function with array arguments has no measured form; the names are for the error message.
+# A function with array arguments has no uncertain form; the names are for the error message.
 ARRAY_PARAMS = {"pc_monte_carlo": ("relative", "covariance", "r", "normals", "alpha")}
-# Output fields of each result kind of the measured functions.
+# Output fields of each result kind of the uncertain functions.
 OUTPUTS = {
     "value": ("value",),
     "principal2": ("var_major", "var_minor", "angle"),
@@ -49,6 +56,8 @@ OUTPUTS = {
 ENCOUNTER_FIELDS = ("xm", "zm", "sxx", "sxz", "szz")
 _ARRAY_KINDS = {"matrix6", "normals"}
 _KINDS = {name: (inputs, result) for name, inputs, result in PROTOTYPES}
+_NOTE_NEAR_LIMIT = 1
+_NOTE_UNAVAILABLE = 2
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,8 +70,12 @@ class Measured:
 
 
 def _result_class(kind: str) -> type:
+    """Make the result class of a kind: one field per output and the unavailable mapping."""
     name = "Measured" + "".join(p.capitalize() for p in kind.split("_"))
-    fields = [(f, Measured) for f in OUTPUTS[kind]]
+    fields: list[tuple[str, typing.Any, typing.Any]] = [
+        (f, typing.Any, dataclasses.field(default=None)) for f in OUTPUTS[kind]
+    ]
+    fields.append(("unavailable", dict, dataclasses.field(default_factory=dict)))
     namespace = {"__module__": __package__ or "pyrmathconjunction"}
     return dataclasses.make_dataclass(name, fields, frozen=True, namespace=namespace)
 
@@ -83,46 +96,19 @@ def split(value: object) -> tuple[float, float]:
     return float(typing.cast("typing.SupportsFloat", value)), 0.0
 
 
-def _structs(*, f32: bool) -> dict[str, type]:
-    scalar = ctypes.c_float if f32 else ctypes.c_double
-    pair = type(
-        "Measured_in", (ctypes.Structure,), {"_fields_": (("value", scalar), ("std_dev", scalar))}
-    )
-    out = type(
-        "Measured_out",
-        (ctypes.Structure,),
-        {"_fields_": (("value", scalar), ("std_dev", scalar), ("note", ctypes.c_int32))},
-    )
-    encounter = type(
-        "Measured_encounter",
-        (ctypes.Structure,),
-        {"_fields_": tuple((n, pair) for n in ENCOUNTER_FIELDS)},
-    )
-    outs = {
-        kind: type(
-            f"Out_{kind}", (ctypes.Structure,), {"_fields_": tuple((f, out) for f in fields)}
-        )
-        for kind, fields in OUTPUTS.items()
-    }
-    return {"in": pair, "out": out, "encounter": encounter, **outs}
-
-
-_TYPES = {False: _structs(f32=False), True: _structs(f32=True)}
 _READY: set[str] = set()
 
 
 def _function(base: str, *, f32: bool) -> abc.Callable[..., int]:
-    full = f"rm_conjunction_{base}{'_f32' if f32 else ''}_u"
+    full = f"rm_conjunction_{base}{'_f32' if f32 else ''}_propagate"
     function = getattr(_native.LIB, full)
     if full not in _READY:
-        types = _TYPES[f32]
-        inputs, result = _KINDS[base]
-        args = [
-            ctypes.POINTER(types["encounter"]) if kind == "encounter" else types["in"]
-            for kind in inputs
+        scalar = ctypes.POINTER(ctypes.c_float if f32 else ctypes.c_double)
+        function.argtypes = [
+            *([scalar] * 6),
+            ctypes.POINTER(ctypes.c_int32),
+            ctypes.POINTER(Detail),
         ]
-        args += [ctypes.POINTER(types[result]), ctypes.POINTER(Detail)]
-        function.argtypes = args
         function.restype = ctypes.c_int32
         _READY.add(full)
     return typing.cast("abc.Callable[..., int]", function)
@@ -156,38 +142,130 @@ def _any_measured(inputs: abc.Sequence[str], values: abc.Sequence[object]) -> bo
     )
 
 
-def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
-    """Call the measured form; `values` are the bound arguments in the plain order.
+def _covariance(a: object, b: object, sa: float, sb: float) -> float:
+    """Covariance of two inputs from the caller's own operations; zero when none is known."""
+    method = getattr(a, "covariance", None)
+    if callable(method):
+        return float(method(b))
+    package = sys.modules.get("uncertainties")
+    matrix = getattr(package, "covariance_matrix", None)
+    if matrix is not None:
+        try:
+            return float(matrix([a, b])[0][1])
+        except (TypeError, AttributeError, ValueError):
+            return sa * sb if a is b else 0.0
+    return sa * sb if a is b else 0.0
 
-    Returns NotImplemented when no argument is measured or the function has no measured form.
+
+def _correlation(objects: abc.Sequence[object], devs: abc.Sequence[float]) -> list[float] | None:
+    """Row-major correlation matrix; None when all inputs are independent.
+
+    An exact input (zero std_dev) has no correlation, so there is no division by zero.
+    """
+    n = len(objects)
+    matrix = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    linked = False
+    for i in range(n):
+        for j in range(n):
+            both = is_measured(objects[i]) and is_measured(objects[j])
+            if i == j or not both or not (devs[i] > 0.0 and devs[j] > 0.0):
+                continue
+            r = _covariance(objects[i], objects[j], devs[i], devs[j]) / (devs[i] * devs[j])
+            matrix[i][j] = max(-1.0, min(1.0, r))
+            linked = linked or matrix[i][j] != 0.0
+    return [x for row in matrix for x in row] if linked else None
+
+
+def _input_names(base: str) -> list[str]:
+    inputs, _ = _KINDS[base]
+    names: list[str] = []
+    for kind, param in zip(inputs, PARAMS[base], strict=True):
+        names.extend(ENCOUNTER_FIELDS if kind == "encounter" else (param,))
+    return names
+
+
+def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
+    """Call the uncertain form; `values` are the bound arguments in the plain order.
+
+    Returns NotImplemented when no argument is measured or the function has no uncertain form.
     """
     inputs, result = _KINDS[base]
     if base not in PARAMS or not _any_measured(inputs, values):
         return NotImplemented
-    types = _TYPES[f32]
-    cargs: list[object] = []
+    objects: list[object] = []
     for kind, value in zip(inputs, values, strict=True):
         if kind == "encounter":
-            items = [split(i) for i in _items(value)]
+            items = _items(value)
             if len(items) != len(ENCOUNTER_FIELDS):
                 message = "encounter must have 5 fields: xm, zm, sxx, sxz, szz"
                 raise ValueError(message)
-            cargs.append(ctypes.byref(types["encounter"](*items)))
+            objects.extend(items)
         else:
-            cargs.append(types["in"](*split(value)))
-    out, detail = types[result](), Detail()
-    check(_function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
-    fields = [
-        Measured(float(o.value), float(o.std_dev), int(o.note))
-        for o in (getattr(out, f) for f in OUTPUTS[result])
-    ]
-    return fields[0] if result == "value" else RESULT_CLASSES[result](*fields)
+            objects.append(value)
+    nominals, devs = zip(*(split(o) for o in objects), strict=True)
+    scalar = ctypes.c_float if f32 else ctypes.c_double
+    n, m = len(objects), len(OUTPUTS[result])
+    correlation = _correlation(objects, devs)
+    c_corr = (scalar * (n * n))(*correlation) if correlation else None
+    out_value, out_dev, gradient = (scalar * m)(), (scalar * m)(), (scalar * (m * n))()
+    notes, detail = (ctypes.c_int32 * m)(), Detail()
+    status = _function(base, f32=f32)(
+        (scalar * n)(*nominals),
+        (scalar * n)(*devs),
+        c_corr,
+        out_value,
+        out_dev,
+        gradient,
+        notes,
+        ctypes.byref(detail),
+    )
+    check(status, detail)
+    return _build(base, objects, nominals, (out_value, gradient, notes), result)
+
+
+def _build(
+    base: str,
+    objects: abc.Sequence[object],
+    nominals: abc.Sequence[float],
+    raw: tuple[typing.Any, typing.Any, typing.Any],
+    result: str,
+) -> object:
+    """Make each output from its plain nominal value and the caller's own deviations."""
+    out_value, gradient, notes = raw
+    names = _input_names(base)
+    n = len(objects)
+    fields: list[object] = []
+    unavailable: dict[str, str] = {}
+    for k, label in enumerate(OUTPUTS[result]):
+        note = int(notes[k])
+        where = names[(note >> 8) - 1] if 1 <= (note >> 8) <= len(names) else ""
+        if note & 255 == _NOTE_UNAVAILABLE:
+            unavailable[label] = f"input {where}" if where else "no single linear uncertainty"
+            fields.append(None)
+            continue
+        if note & 255 == _NOTE_NEAR_LIMIT:
+            warnings.warn(
+                NearLimitWarning(
+                    f"{base}: near_limit: {label} is near a limit of "
+                    f"{where or 'a branch quantity or an input'}"
+                ),
+                stacklevel=4,
+            )
+        x = typing.cast("typing.Any", float(out_value[k]))
+        for i in range(n):
+            if is_measured(objects[i]):
+                deviation = typing.cast("typing.Any", objects[i]) - nominals[i]
+                x = x + float(gradient[k * n + i]) * deviation
+        fields.append(x)
+    if result == "value":
+        return fields[0]
+    return RESULT_CLASSES[result](*fields, unavailable=unavailable)
 
 
 def fallback(
     base: str, *, f32: bool, args: tuple[object, ...], kwargs: dict[str, object], error: TypeError
 ) -> object:
-    """Handle a TypeError of the plain path: a measured call, an array message, or the error."""
+    """Handle a TypeError of the plain path: an uncertain call, an array message, or the error."""
     params = PARAMS.get(base) or ARRAY_PARAMS.get(base)
     if params is None:
         raise error
