@@ -107,7 +107,11 @@ fn uncertainty_section_comes_last_with_its_parts() {
     let tail_at = d.find("## Numbers with an uncertainty").unwrap_or(0);
     assert!(plain < tail_at, "section missing or before the plain part");
     let tail = d.get(tail_at..).unwrap_or("");
-    assert_eq!(tail.matches("\n## ").count(), 0, "the section is not the last");
+    assert_eq!(
+        tail.matches("\n## ").count(),
+        0,
+        "the section is not the last"
+    );
     let order = [
         "rm_conjunction_normal_upper_tail(",
         "rm_conjunction_normal_upper_tail_u(",
