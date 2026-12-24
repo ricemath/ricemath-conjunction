@@ -69,9 +69,15 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        cargs = [
-            _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
-        ]
+        try:
+            cargs = [
+                _to_c(k, v, f32=f32) for k, v in zip(inputs, bound.arguments.values(), strict=True)
+            ]
+        except TypeError as error:
+            # The plain path found a nonnumeric argument: only now look for nominal and std_dev.
+            from . import _uncertain  # noqa: PLC0415
+
+            return _uncertain.fallback(name, f32=f32, args=args, kwargs=kwargs, error=error)
         if name == "pc_monte_carlo":
             cargs.insert(4, len(typing.cast("abc.Sized", cargs[3])))
         out, detail = CTYPES[result, f32](), Detail()

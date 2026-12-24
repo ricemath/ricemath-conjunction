@@ -36,6 +36,8 @@ PARAMS = {
     "apsis_gap": ("a1", "e1", "a2", "e2"),
     "encounter_duration": ("miss", "speed", "d"),
 }
+# A function with array arguments has no measured form; the names are for the error message.
+ARRAY_PARAMS = {"pc_monte_carlo": ("relative", "covariance", "r", "normals", "alpha")}
 # Output fields of each result kind of the measured functions.
 OUTPUTS = {
     "value": ("value",),
@@ -58,15 +60,13 @@ class Measured:
 
 
 def _result_class(kind: str) -> type:
-    if kind == "value":
-        return Measured
     name = "Measured" + "".join(p.capitalize() for p in kind.split("_"))
     cls = dataclasses.make_dataclass(name, [(f, Measured) for f in OUTPUTS[kind]], frozen=True)
     cls.__module__ = __package__ or "pyrmathconjunction"
     return cls
 
 
-RESULT_CLASSES = {kind: _result_class(kind) for kind in OUTPUTS}
+RESULT_CLASSES = {kind: _result_class(kind) for kind in OUTPUTS if kind != "value"}
 
 
 def is_measured(value: object) -> bool:
@@ -74,25 +74,32 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def split(value: object) -> tuple[float, float]:
+def split(value: typing.Any) -> tuple[float, float]:
     """Return the nominal value and the standard deviation; a plain number is exact."""
     if is_measured(value):
-        nominal = float(typing.cast("typing.SupportsFloat", getattr(value, "nominal")))  # noqa: B009
-        return nominal, float(typing.cast("typing.SupportsFloat", getattr(value, "std_dev")))  # noqa: B009
-    return float(typing.cast("typing.SupportsFloat", value)), 0.0
+        return float(value.nominal), float(value.std_dev)
+    return float(value), 0.0
 
 
-def _structs(f32: bool) -> dict[str, type]:
+def _structs(*, f32: bool) -> dict[str, type]:
     scalar = ctypes.c_float if f32 else ctypes.c_double
-    pair = type("Measured_in", (ctypes.Structure,), {"_fields_": (("value", scalar), ("std_dev", scalar))})
+    pair = type(
+        "Measured_in", (ctypes.Structure,), {"_fields_": (("value", scalar), ("std_dev", scalar))}
+    )
     out = type(
         "Measured_out",
         (ctypes.Structure,),
         {"_fields_": (("value", scalar), ("std_dev", scalar), ("note", ctypes.c_int32))},
     )
-    encounter = type("Measured_encounter", (ctypes.Structure,), {"_fields_": tuple((n, pair) for n in ENCOUNTER_FIELDS)})
+    encounter = type(
+        "Measured_encounter",
+        (ctypes.Structure,),
+        {"_fields_": tuple((n, pair) for n in ENCOUNTER_FIELDS)},
+    )
     outs = {
-        kind: type(f"Out_{kind}", (ctypes.Structure,), {"_fields_": tuple((f, out) for f in fields)})
+        kind: type(
+            f"Out_{kind}", (ctypes.Structure,), {"_fields_": tuple((f, out) for f in fields)}
+        )
         for kind, fields in OUTPUTS.items()
     }
     return {"in": pair, "out": out, "encounter": encounter, **outs}
@@ -119,33 +126,32 @@ def _function(base: str, *, f32: bool) -> abc.Callable[..., int]:
     return typing.cast("abc.Callable[..., int]", function)
 
 
-def _encounter_items(value: object) -> tuple[object, ...]:
+def _items(value: object) -> tuple[object, ...]:
+    """The fields of an encounter-like argument, or the elements of an array argument."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return tuple(getattr(value, f.name) for f in dataclasses.fields(value))
-    return tuple(typing.cast("abc.Iterable[object]", value))
+    try:
+        return tuple(typing.cast("abc.Iterable[object]", value))
+    except TypeError:
+        return ()
 
 
-def _arrays_hold_measured(inputs: tuple[str, ...], values: abc.Sequence[object]) -> str | None:
-    for kind, value in zip(inputs, values, strict=False):
-        if kind in _ARRAY_KINDS:
-            try:
-                items = tuple(typing.cast("abc.Iterable[object]", value))
-            except TypeError:
-                continue
-            if any(is_measured(item) for item in items):
-                return kind
-    return None
-
-
-def reject_array_elements(base: str, params: tuple[str, ...], values: abc.Sequence[object]) -> None:
+def _reject_array_elements(
+    base: str, params: abc.Sequence[str], values: abc.Sequence[object]
+) -> None:
     """Raise a TypeError that names an array argument with a measured element."""
     inputs, _ = _KINDS[base]
-    if _arrays_hold_measured(inputs, values) is None:
-        return
     for kind, name, value in zip(inputs, params, values, strict=False):
-        if kind in _ARRAY_KINDS and any(is_measured(i) for i in typing.cast("abc.Iterable[object]", value)):
-            message = f"{base}: argument {name} is an array; a measured element is not allowed in it"
+        if kind in _ARRAY_KINDS and any(is_measured(item) for item in _items(value)):
+            message = f"{base}: argument {name} is an array; a measured element is not allowed"
             raise TypeError(message)
+
+
+def _any_measured(inputs: abc.Sequence[str], values: abc.Sequence[object]) -> bool:
+    return any(
+        is_measured(v) or (kind == "encounter" and any(is_measured(i) for i in _items(v)))
+        for kind, v in zip(inputs, values, strict=False)
+    )
 
 
 def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
@@ -153,17 +159,14 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
 
     Returns NotImplemented when no argument is measured or the function has no measured form.
     """
-    if base not in PARAMS or not any(
-        is_measured(v) or any(is_measured(i) for i in _encounter_items(v) if True)
-        for v in _safe(values)
-    ):
-        return NotImplemented
     inputs, result = _KINDS[base]
+    if base not in PARAMS or not _any_measured(inputs, values):
+        return NotImplemented
     types = _TYPES[f32]
     cargs: list[object] = []
     for kind, value in zip(inputs, values, strict=True):
         if kind == "encounter":
-            items = [split(i) for i in _encounter_items(value)]
+            items = [split(i) for i in _items(value)]
             if len(items) != len(ENCOUNTER_FIELDS):
                 message = "encounter must have 5 fields: xm, zm, sxx, sxz, szz"
                 raise ValueError(message)
@@ -174,36 +177,27 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
     check(_function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
     fields = [
         Measured(float(o.value), float(o.std_dev), int(o.note))
-        for o in (getattr(out, f) for f in (OUTPUTS[result]))
+        for o in (getattr(out, f) for f in OUTPUTS[result])
     ]
     return fields[0] if result == "value" else RESULT_CLASSES[result](*fields)
-
-
-def _safe(values: abc.Sequence[object]) -> abc.Iterator[object]:
-    """Yield each argument; an encounter-like argument is replaced by its items (the plain path failed)."""
-    for value in values:
-        yield value
 
 
 def fallback(
     base: str, *, f32: bool, args: tuple[object, ...], kwargs: dict[str, object], error: TypeError
 ) -> object:
-    """Handle a TypeError of the plain path: measured call, array message, or the same error."""
-    params = PARAMS.get(base) or inspect.signature(lambda: None).parameters
-    try:
-        bound = _bind(params, args, kwargs)
-    except TypeError:
-        raise error from None
-    if base in _KINDS:
-        reject_array_elements(base, tuple(params), bound)
-    result = dispatch(base, f32=f32, values=bound) if base in PARAMS else NotImplemented
-    if result is NotImplemented:
+    """Handle a TypeError of the plain path: a measured call, an array message, or the error."""
+    params = PARAMS.get(base) or ARRAY_PARAMS.get(base)
+    if params is None:
         raise error
-    return result
-
-
-def _bind(params: abc.Sequence[str], args: tuple[object, ...], kwargs: dict[str, object]) -> list[object]:
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params]
     )
-    return list(signature.bind(*args, **kwargs).arguments.values())
+    try:
+        values = list(signature.bind(*args, **kwargs).arguments.values())
+    except TypeError:
+        raise error from None
+    _reject_array_elements(base, params, values)
+    result = dispatch(base, f32=f32, values=values)
+    if result is NotImplemented:
+        raise error
+    return result
