@@ -145,8 +145,8 @@ function check_inputs()
             assert(strcmp(fault.identifier, 'ricemath:conjunction:invalid_input'));
         end
     end
-    [result, err] = ricemath.conjunction.pc_max_small_radius( ...
-        {measured(0, 0), 0, 1, 0, 1}, measured(1, 0.1));
+    zero_miss = {measured(0, 0), 0, 1, 0, 1};
+    [result, err] = ricemath.conjunction.pc_max_small_radius(zero_miss, measured(1, 0.1));
     assert(isempty(result) && err.status == 2, 'core no_value reason is kept');
     packed = struct('value', [1; 0.5; 4; 0.5; 2], 'std_dev', [0.1; 0; 0; 0; 0]);
     cells = {measured(1, 0.1), 0.5, 4, 0.5, 2};

@@ -13,7 +13,7 @@ function [result, err] = ricemath_conjunction_call(name, counts, varargin)
     parts = {};
     for index = 1:numel(counts)
         value = varargin{index};
-        if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
+        if ~is_real_array(value)
             if isstruct(value) || iscell(value)
                 [result, err] = measured_call(name, counts, varargin);
                 err = check_error(err, nargout);
@@ -198,4 +198,9 @@ function out = pick(fields, items)
     else
         out = cell2struct(items(:), fields(:), 1);
     end
+end
+
+function ok = is_real_array(value)
+    % IS_REAL_ARRAY True for a full real double or single array.
+    ok = (isa(value, 'double') || isa(value, 'single')) && isreal(value) && ~issparse(value);
 end
