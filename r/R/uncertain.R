@@ -74,7 +74,9 @@
   for (i in seq_len(n)) for (j in seq_len(n)) {
     a <- slots[[i]]
     b <- slots[[j]]
-    if (i == j || !a$uncertain || !b$uncertain || !(a$std_dev > 0) || !(b$std_dev > 0)) next
+    if (i == j || !a$uncertain || !b$uncertain) next
+    if (!isTRUE(a$std_dev > 0 && is.finite(a$std_dev))) next
+    if (!isTRUE(b$std_dev > 0 && is.finite(b$std_dev))) next
     r <- .covariance(a$object, b$object, a$std_dev, b$std_dev) / (a$std_dev * b$std_dev)
     m[i, j] <- max(-1, min(1, r))
     linked <- linked || m[i, j] != 0

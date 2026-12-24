@@ -17,7 +17,12 @@ covariance <- function(a, b) {
   keys <- intersect(names(da), names(db))
   sum(da[keys] * db[keys])
 }
-new_u <- function(n, d) structure(list(nominal = n, derivs = d), class = "uncertain")
+# The package finds the accessors and covariance() on the search path of the global environment.
+for (f in c("nominal", "std_dev", "covariance")) assign(f, get(f), envir = globalenv())
+new_u <- function(n, d) {
+  sd <- if (any(is.na(d)) || any(d < 0) || any(is.infinite(d))) d[[1L]] else sqrt(sum(d^2))
+  structure(list(nominal = n, std_dev = sd, derivs = d), class = "uncertain")
+}
 u <- function(n, s) new_u(n, setNames(s, as.character(.next_source())))
 linked <- function(n, s) {
   key <- as.character(.next_source())
