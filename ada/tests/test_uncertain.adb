@@ -130,9 +130,13 @@ package body Test_Uncertain is
 
    procedure Test_Validation (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      pragma Suppress (Validity_Check);
+      pragma Suppress (Division_Check);
+      pragma Suppress (Overflow_Check);
+      Zero : Long_Float := 0.0;  --  not static: 1/0 is IEEE infinity
+      Inf  : constant Long_Float := 1.0 / Zero;
       R : constant Result := Normal_Upper_Tail (Measure (0.0, -1.0));
-      N : constant Result :=
-        Normal_Upper_Tail (Measure (0.0, Long_Float'Last * 2.0));
+      N : constant Result := Normal_Upper_Tail (Measure (0.0, Inf));
       Q : constant Result := Normal_Upper_Quantile (Measure (1.5, 0.1));
       P : constant Nrm.Real_Result := Nrm.Normal_Upper_Quantile (1.5);
    begin
