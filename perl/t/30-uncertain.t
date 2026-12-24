@@ -56,11 +56,8 @@ sub read_rows {
     my $e     = { xm => 1, zm => 0.5, sxx => 4, sxz => 0.5, szz => 2 };
     my $plain = Math::RiceMath::Conjunction::pc_foster( $e, 1.5 );
     ok( !ref $plain, 'plain result is a number' );
-    like(
-        dies { Math::RiceMath::Conjunction::pc_foster($e) },
-        qr/expects 2 arguments/xms,
-        'argument count'
-    );
+    like( dies { Math::RiceMath::Conjunction::pc_foster($e) },
+        qr/expects\s2\sarguments/xms, 'argument count' );
     isa_ok(
         dies { Math::RiceMath::Conjunction::pc_foster( $e, -1 ) },
         ['Math::RiceMath::Conjunction::Error::InvalidInput'],
@@ -121,7 +118,7 @@ for my $row ( read_rows() ) {
         'invalid nominal value' );
     like(
         dies { Math::RiceMath::Conjunction::normal_quantile( measured( 'a', 1 ) ) },
-        qr/value must be a number/xms,
+        qr/value\smust\sbe\sa\snumber/xms,
         'value is a number'
     );
 }
