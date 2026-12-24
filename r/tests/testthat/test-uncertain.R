@@ -49,6 +49,8 @@ Ops.uncertain <- function(e1, e2) {
     stop("unsupported operator"))
 }
 e <- c(100, 50, 400, 0, 900)
+# The operators of the class are found the same way, from the package code.
+assign("Ops.uncertain", Ops.uncertain, envir = globalenv())
 dev <- function(x) sqrt(sum(unclass(x)$derivs^2))
 
 test_that("a plain call returns the plain numeric result", {
