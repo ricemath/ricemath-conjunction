@@ -431,6 +431,7 @@ static unsigned docs_check(XllModule dll) {
     if (fclose(file) != 0) { ok = 0; }
     return ok ? 0U : 1U;
 }
+#include "harness_u.h"
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
@@ -480,9 +481,11 @@ int main(int argc, char **argv) {
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
     input_checks(dll);
+    for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) { check(registered_u[i] == 1); }
+    uncertain_checks(dll); failures += uncertain_replay(dll);
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 31 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 31 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
