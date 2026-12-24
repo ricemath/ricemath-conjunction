@@ -14,6 +14,7 @@ STUB = (PACKAGE / "pyrmathconjunction" / "__init__.pyi").read_text(encoding="utf
 SECTIONS = [
     "Install",
     "Quick start",
+    "Numbers with an uncertainty",
     "Functions",
     "Geometry of the close pass",
     "Frames and covariances in RTN",

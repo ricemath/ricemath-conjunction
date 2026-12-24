@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-# pyright: reportAttributeAccessIssue=false, reportArgumentType=false
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportOptionalMemberAccess=false
 """Propagation through the C `_propagate` functions with correlations, warnings and errors."""
 
+import itertools
 import math
 import pathlib
 import warnings
@@ -60,7 +61,7 @@ def test_reference_rows(row: tuple) -> None:
     if variant == "linked":
         objects = list(Lin.linked(values, devs))
     else:
-        objects = [Lin.var(v, s) for v, s in zip(values, devs, strict=True)]
+        objects = list(itertools.starmap(Lin.var, zip(values, devs, strict=True)))
     plain, mixed = _arguments(base, values, objects)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
