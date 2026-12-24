@@ -112,6 +112,7 @@ supplies states and covariances; no orbit propagation is performed.
 | `Principal2` | Frozen dataclass | `var_major, var_minor, angle` |
 | `State` | Frozen dataclass | `r, v` |
 | `UnknownError` | Python type | Unknown kind; also RuntimeError |
+| `UnavailableError` | Python type | No output has finite linear uncertainty; also ArithmeticError |
 | `Vec3` | Frozen dataclass | `x, y, z` |
 | `__version__` | `rm_conjunction_version` | C library version string |
 | `apsis_gap`, `apsis_gap_f32` | `rm_conjunction_apsis_gap`, `rm_conjunction_apsis_gap_f32` | `float` |
