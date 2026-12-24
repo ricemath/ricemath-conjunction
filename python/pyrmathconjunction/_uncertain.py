@@ -102,7 +102,7 @@ _READY: set[str] = set()
 
 
 def _function(base: str, *, f32: bool) -> abc.Callable[..., int]:
-    full = f"rm_conjunction_{base}{'_f32' if f32 else ''}_propagate"
+    full = f"rm_conjunction_{base}_propagate{'_f32' if f32 else ''}"
     function = getattr(_native.LIB, full)
     if full not in _READY:
         scalar = ctypes.POINTER(ctypes.c_float if f32 else ctypes.c_double)

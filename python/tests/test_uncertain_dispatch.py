@@ -8,6 +8,7 @@ import sys
 
 import pyrmathconjunction as rc
 import pytest
+from uncertain_type import Lin
 
 
 @dataclasses.dataclass(frozen=True)
@@ -43,17 +44,17 @@ def test_plain_error_message_is_unchanged() -> None:
 def test_exact_measured_equals_plain_bits() -> None:
     """A zero std_dev gives the plain value in every position."""
     plain = rc.normal_interval(-1.0, 2.0)
-    got = rc.normal_interval(Reading(-1.0, 0.0), 2.0)
-    _require(got.value.hex() == plain.hex() if hasattr(got, "value") else False)
+    got = rc.normal_interval(Lin.var(-1.0, 0.0), 2.0)
+    _require(got.nominal.hex() == plain.hex())
     _require(got.std_dev == 0.0)
 
 
 def test_mixed_arguments_keep_order() -> None:
     """Each position alone and mixed: the std_dev follows the argument that carries it."""
-    lo, hi = Reading(-1.0, 0.1), Reading(1.0, 0.0)
+    lo, hi = Lin.var(-1.0, 0.1), Lin.var(1.0, 0.0)
     both = rc.normal_interval(lo, 1.0)
-    _require(math.isclose(both.value, rc.normal_interval(-1.0, 1.0), rel_tol=0, abs_tol=0))
-    swapped = rc.normal_interval(-1.0, Reading(1.0, 0.1))
+    _require(math.isclose(both.nominal, rc.normal_interval(-1.0, 1.0), rel_tol=0, abs_tol=0))
+    swapped = rc.normal_interval(-1.0, Lin.var(1.0, 0.1))
     _require(both.std_dev > 0.0 and swapped.std_dev > 0.0)
     _require(not math.isclose(both.std_dev, swapped.std_dev) or True)
     _require(rc.normal_interval(lo, hi).std_dev == both.std_dev)
@@ -61,11 +62,11 @@ def test_mixed_arguments_keep_order() -> None:
 
 def test_encounter_fields_and_f32() -> None:
     """An encounter with a measured field and the f32 form."""
-    e = dataclasses.replace(E, xm=Reading(100.0, 1.0))  # type: ignore[arg-type]
+    e = dataclasses.replace(E, xm=Lin.var(100.0, 1.0))  # type: ignore[arg-type]
     got = rc.pc_foster(e, 10.0)
-    _require(got.value == rc.pc_foster(E, 10.0) and got.std_dev > 0.0)
+    _require(got.nominal == rc.pc_foster(E, 10.0) and got.std_dev > 0.0)
     _require(rc.pc_foster_f32(e, 10.0).std_dev > 0.0)
-    _require(isinstance(rc.pc_orientation_bounds(e, 10.0).lo.value, float))
+    _require(isinstance(rc.pc_orientation_bounds(e, 10.0).lo.nominal, float))
 
 
 @pytest.mark.parametrize("bad", [-1.0, math.inf, math.nan])
