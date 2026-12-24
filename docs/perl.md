@@ -1016,6 +1016,41 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 
 - **Method:** It finds the entry and exit times and gives their difference.
 
+## Measured inputs
+
+Every call above stays as it is. A call with plain numbers has the same arguments, the same errors, the same result type and the same result bits as before.
+
+A function that finds a measured value can also take a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument order. Numbers and records can be mixed. The functions are `principal_2d`, `pc_small_radius`, `pc_foster`, `pc_chan`, `pc_equal_area_square`, `pc_small_radius_scaled`, `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_dilution_scales`, `normal_interval`, `normal_centred`, `normal_upper_tail`, `normal_upper_quantile`, `normal_quantile`, `apsis_gap` and `encounter_duration`, with their `_f32` twins.
+
+Both calls side by side:
+
+```perl
+my $e = { xm => 1, zm => 0.5, sxx => 4, sxz => 0.5, szz => 2 };
+
+# Plain call: a number.
+my $pc = pc_foster( $e, 1.5 );
+
+# Measured call: the same name, a hash reference with value, std_dev and gradient.
+my $m = pc_foster(
+    {   xm  => { value => 1,   std_dev => 0.01 },
+        zm  => 0.5,
+        sxx => 4,
+        sxz => { value => 0.5, std_dev => 0.001 },
+        szz => 2
+    },
+    { value => 1.5, std_dev => 0.01 }
+);
+printf "%.6g %.6g\n", $m->{value}, $m->{std_dev};
+```
+
+- **Plain calls do not change.** `$m->{value}` has the bits of `$pc`.
+- **Independence.** A plain number is exact (`std_dev` 0). The measured inputs are independent of each other: the library adds the variances `gradient[i]**2 * std_dev[i]**2`.
+- **Result.** `value`, `std_dev` and `gradient` (one derivative per input, in the order listed in `inputs`, also for the exact ones). A function with two or three outputs gives a hash reference for each key, with the output names of the plain result.
+- **Correlated inputs.** If two inputs come from the same source, they are not independent. Use the gradient `g` and the correlation `c` yourself: the variance is the sum over `i` and `j` of `g[i] * g[j] * std_dev[i] * std_dev[j] * c[i][j]`. A RiceMath Uncertain object is refused with an error, because it would lose these correlations.
+- **Warnings.** When the interval of two standard deviations around an input crosses a limit of the function, or a nearby seam changes the formula, the result is complete and `carp` writes `near_limit` with the input name. The same fact is in `warnings`.
+- **Unavailable outputs.** When an output jumps at a seam, its `value`, `std_dev` and `gradient` are `undef` and the reason is in the `unavailable` hash reference (key: output name). The other outputs stay normal. When no output is available, the call dies.
+- **Errors.** A `std_dev` that is negative, infinite or not a number gives an error that names `std_dev`. An invalid `value` keeps the reason of the plain call.
+
 ## Errors
 
 A failed call throws an object. Its class is a subclass of `Math::RiceMath::Conjunction::Error`. Catch it with `eval`, save `$@` at once, and test it with `->isa`:
