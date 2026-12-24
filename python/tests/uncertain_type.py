@@ -23,7 +23,7 @@ class Lin:
 
     @classmethod
     def var(cls, nominal: float, std_dev: float) -> "Lin":
-        """A new independent source."""
+        """Return a new independent source."""
         return cls(nominal, {next(_IDS): std_dev})
 
     @classmethod
@@ -38,7 +38,7 @@ class Lin:
         return math.sqrt(sum(d * d for d in self.derivs.values()))
 
     def covariance(self, other: "Lin") -> float:
-        """The covariance with another number of this type."""
+        """Return the covariance with another number of this type."""
         return sum(d * other.derivs.get(k, 0.0) for k, d in self.derivs.items())
 
     def _combine(self, other: object, sign: float) -> "Lin":
@@ -60,7 +60,8 @@ class Lin:
 
     def __rsub__(self, other: object) -> "Lin":
         """Reversed difference."""
-        return Lin(float(typing.cast("float", other)) - self.nominal, {k: -d for k, d in self.derivs.items()})
+        derivs = {k: -d for k, d in self.derivs.items()}
+        return Lin(float(typing.cast("float", other)) - self.nominal, derivs)
 
     def __mul__(self, factor: float) -> "Lin":
         """Product with a plain number."""

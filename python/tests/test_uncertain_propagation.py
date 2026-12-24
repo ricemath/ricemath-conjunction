@@ -9,7 +9,6 @@ import warnings
 import pyrmathconjunction as rc
 import pytest
 from pyrmathconjunction import _uncertain
-
 from uncertain_type import Lin
 
 TSV = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
@@ -39,7 +38,7 @@ def _rows() -> list[tuple[str, str, list[float], list[float], float, float]]:
 
 
 def _arguments(base: str, values: list[float], objects: list[object]) -> tuple[list, list]:
-    """Plain and uncertain arguments in the plain order (the first five fields are the encounter)."""
+    """Return plain and uncertain arguments in plain order (five encounter fields first)."""
     inputs = _uncertain.PROTOTYPES_BY_NAME[base][0]
     plain, mixed, at = [], [], 0
     for kind in inputs:
@@ -127,6 +126,6 @@ def test_jump_isolates_unavailable_field() -> None:
 
 def test_jump_without_usable_output_raises() -> None:
     """When every output is unavailable the error names the outputs and the reason."""
-    with pytest.raises(rc.UnavailableError, match="var_major.*angle.*sxx = syy") as seen:
+    with pytest.raises(rc.UnavailableError, match=r"var_major.*angle.*sxx = syy") as seen:
         rc.principal_2d(Lin.var(4.0, 0.01), 0.0, 4.0)
     _require(seen.value.name == "var_major,var_minor,angle")
