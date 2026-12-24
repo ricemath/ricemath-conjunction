@@ -98,6 +98,8 @@ is
                -2.0 * Xm_V * Zm_V,
                Xm_V * Xm_V,
                0.0];
+            Lo_None : constant Vec (1 .. 6) := [others => Real'First];
+            Hi_None : constant Vec (1 .. 6) := [others => Real'Last];
             Gx    : Vec (1 .. 6);
             Gy    : Vec (1 .. 6);
             G     : Vec (1 .. 6);
@@ -129,8 +131,8 @@ is
                     S,
                     Corr,
                     Names,
-                    [others => Real'First],
-                    [others => Real'Last]);
+                    Lo_None,
+                    Hi_None);
                Miss_U : constant Real :=
                  Fn.Sqrt (S (1) * S (1) + S (2) * S (2));
             begin
