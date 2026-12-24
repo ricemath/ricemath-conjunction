@@ -17,10 +17,12 @@ from ._errors import (
     ConjunctionError,
     InvalidInputError,
     Kind,
+    NearLimitWarning,
     NoConvergenceError,
     NoValueError,
     NullPointerError,
     PanicError,
+    UnavailableError,
     UnknownError,
 )
 from ._native import LibraryNotFoundError
@@ -122,6 +124,7 @@ else:
         "NoValueError",
         "NullPointerError",
         "PanicError",
+        "UnavailableError",
         "UnknownError",
     ):
         globals()[_name] = getattr(_compiled, _name)
@@ -146,6 +149,7 @@ __all__ = [
     "MeasuredPcMax",
     "MeasuredPrincipal2",
     "MonteCarlo",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
@@ -154,6 +158,7 @@ __all__ = [
     "PcMax",
     "Principal2",
     "State",
+    "UnavailableError",
     "UnknownError",
     "Vec3",
     "__version__",

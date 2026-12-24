@@ -12,3 +12,4 @@ export(ellipsoid_entry_exit, ellipsoid_duration, encounter_plane_rtn)
 export(relative_state_rtn, miss_vector_rtn)
 
 export(pc_monte_carlo)
+S3method(print, ricemath_measured)

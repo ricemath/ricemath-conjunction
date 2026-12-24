@@ -732,6 +732,37 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Uncertainty propagation
 
+Plain calls do not change. A plain call keeps its name, its input order and its result, bit for bit. The
+measured call is a second overload with the same name and the same input order, and it takes one
+`Measured` (a value and a standard deviation) for each input. This program shows both calls side by side.
+
+```java
+import com.ricemath.conjunction.Conjunction;
+import com.ricemath.conjunction.Measured;
+import com.ricemath.conjunction.UncertainResult;
+import java.util.Locale;
+
+public final class Side {
+    public static void main(String[] args) {
+        double plain = Conjunction.normalQuantile(0.975);
+        UncertainResult measured = Conjunction.normalQuantile(new Measured(0.975, 0.001));
+        System.out.printf(Locale.ROOT, "plain: %.6g%n", plain);
+        System.out.printf(Locale.ROOT, "measured value: %.6g%n", measured.value());
+        System.out.printf(Locale.ROOT, "measured stdDev: %.6g%n", measured.stdDev());
+        System.out.println("same bits: " + (Double.doubleToLongBits(plain) == Double.doubleToLongBits(measured.value())));
+    }
+}
+```
+
+Output:
+
+```text
+plain: 1.95996
+measured value: 1.95996
+measured stdDev: 0.0171101
+same bits: true
+```
+
 Every function that takes real inputs has a same-name overload that takes one `Measured` per input, in the
 order of the plain function, and a lower-level `...Propagate` method that takes `double[] value`,
 `double[] stdDev` and an optional `double[][] correlation` (null means independent inputs). Both call the C
