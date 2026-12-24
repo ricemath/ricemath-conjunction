@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/conjunction.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain_functions from "./uncertain_functions.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
@@ -39,6 +40,24 @@ export const registrations = {
   MISS_VECTOR_RTN: functions.miss_vector_rtn,
   ENCOUNTER_PLANE: functions.encounter_plane,
   PC_MONTE_CARLO: functions.pc_monte_carlo,
+  PRINCIPAL_2D_U: uncertain_functions.principal_2d_u,
+  PC_SMALL_RADIUS_U: uncertain_functions.pc_small_radius_u,
+  PC_MAX_SMALL_RADIUS_U: uncertain_functions.pc_max_small_radius_u,
+  PC_ORIENTATION_BOUNDS_U: uncertain_functions.pc_orientation_bounds_u,
+  PC_MAX_MAJOR_AXIS_U: uncertain_functions.pc_max_major_axis_u,
+  PC_MAX_ORIENTATION_SCALE_U: uncertain_functions.pc_max_orientation_scale_u,
+  PC_SMALL_RADIUS_SCALED_U: uncertain_functions.pc_small_radius_scaled_u,
+  PC_DILUTION_SCALES_U: uncertain_functions.pc_dilution_scales_u,
+  PC_CHAN_U: uncertain_functions.pc_chan_u,
+  NORMAL_INTERVAL_U: uncertain_functions.normal_interval_u,
+  NORMAL_CENTRED_U: uncertain_functions.normal_centred_u,
+  NORMAL_UPPER_TAIL_U: uncertain_functions.normal_upper_tail_u,
+  NORMAL_UPPER_QUANTILE_U: uncertain_functions.normal_upper_quantile_u,
+  NORMAL_QUANTILE_U: uncertain_functions.normal_quantile_u,
+  PC_FOSTER_U: uncertain_functions.pc_foster_u,
+  APSIS_GAP_U: uncertain_functions.apsis_gap_u,
+  ENCOUNTER_DURATION_U: uncertain_functions.encounter_duration_u,
+  PC_EQUAL_AREA_SQUARE_U: uncertain_functions.pc_equal_area_square_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_conjunction_wasm.wasm", import.meta.url));

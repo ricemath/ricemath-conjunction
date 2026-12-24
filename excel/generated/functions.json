@@ -772,6 +772,672 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "PRINCIPAL_2D_U",
+      "name": "PRINCIPAL_2D_U",
+      "description": "Return the covariance eigenvalues and major-axis angle with standard deviations.",
+      "parameters": [
+        {
+          "name": "sxx",
+          "description": "Variance in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sxy",
+          "description": "Covariance in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "syy",
+          "description": "Variance in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sxx_sd",
+          "description": "Standard deviation of sxx, same unit as sxx; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sxy_sd",
+          "description": "Standard deviation of sxy, same unit as sxy; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "syy_sd",
+          "description": "Standard deviation of syy, same unit as syy; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_SMALL_RADIUS_U",
+      "name": "PC_SMALL_RADIUS_U",
+      "description": "Approximate collision probability with its standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MAX_SMALL_RADIUS_U",
+      "name": "PC_MAX_SMALL_RADIUS_U",
+      "description": "Maximize the small-radius probability over covariance scales, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_ORIENTATION_BOUNDS_U",
+      "name": "PC_ORIENTATION_BOUNDS_U",
+      "description": "Bound the small-radius probability over covariance rotations, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MAX_MAJOR_AXIS_U",
+      "name": "PC_MAX_MAJOR_AXIS_U",
+      "description": "Maximize the small-radius probability over the major standard deviation, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_MAX_ORIENTATION_SCALE_U",
+      "name": "PC_MAX_ORIENTATION_SCALE_U",
+      "description": "Maximize the small-radius probability over rotation and scale, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_SMALL_RADIUS_SCALED_U",
+      "name": "PC_SMALL_RADIUS_SCALED_U",
+      "description": "Approximate collision probability at covariance k^2 C, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Standard-deviation scale, dimensionless; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, same unit as k; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_DILUTION_SCALES_U",
+      "name": "PC_DILUTION_SCALES_U",
+      "description": "Find the covariance scales where the probability equals the threshold, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Probability threshold, dimensionless; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold_sd",
+          "description": "Standard deviation of threshold, same unit as threshold; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_CHAN_U",
+      "name": "PC_CHAN_U",
+      "description": "Estimate collision probability with the Chan series, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_INTERVAL_U",
+      "name": "NORMAL_INTERVAL_U",
+      "description": "Return standard-normal probability between two bounds, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "lo",
+          "description": "Lower standard-normal bound; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "Upper standard-normal bound; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lo_sd",
+          "description": "Standard deviation of lo, same unit as lo; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi_sd",
+          "description": "Standard deviation of hi, same unit as hi; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_CENTRED_U",
+      "name": "NORMAL_CENTRED_U",
+      "description": "Return standard-normal probability within a half width of the centre, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "centre",
+          "description": "Standard-normal centre; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "half",
+          "description": "Standard-normal half width; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "centre_sd",
+          "description": "Standard deviation of centre, same unit as centre; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "half_sd",
+          "description": "Standard deviation of half, same unit as half; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_UPPER_TAIL_U",
+      "name": "NORMAL_UPPER_TAIL_U",
+      "description": "Return standard-normal probability above a threshold, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Standard-normal threshold; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_sd",
+          "description": "Standard deviation of x, same unit as x; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_UPPER_QUANTILE_U",
+      "name": "NORMAL_UPPER_QUANTILE_U",
+      "description": "Invert a standard-normal upper-tail probability, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Upper-tail probability; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, same unit as q; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE_U",
+      "name": "NORMAL_QUANTILE_U",
+      "description": "Invert a standard-normal cumulative probability, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Cumulative probability; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_sd",
+          "description": "Standard deviation of p, same unit as p; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_FOSTER_U",
+      "name": "PC_FOSTER_U",
+      "description": "Integrate collision probability over the hard-body disk, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APSIS_GAP_U",
+      "name": "APSIS_GAP_U",
+      "description": "Return the radial gap between two orbit shells, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "First semi-major axis in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e1",
+          "description": "First eccentricity, dimensionless; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Second semi-major axis in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2",
+          "description": "Second eccentricity, dimensionless; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1_sd",
+          "description": "Standard deviation of a1, same unit as a1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e1_sd",
+          "description": "Standard deviation of e1, same unit as e1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2_sd",
+          "description": "Standard deviation of a2, same unit as a2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e2_sd",
+          "description": "Standard deviation of e2, same unit as e2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_DURATION_U",
+      "name": "ENCOUNTER_DURATION_U",
+      "description": "Return time inside a screening sphere, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "miss",
+          "description": "Miss distance in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Relative speed in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Screening radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "miss_sd",
+          "description": "Standard deviation of miss, same unit as miss; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_sd",
+          "description": "Standard deviation of speed, same unit as speed; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d_sd",
+          "description": "Standard deviation of d, same unit as d; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PC_EQUAL_AREA_SQUARE_U",
+      "name": "PC_EQUAL_AREA_SQUARE_U",
+      "description": "Estimate collision probability with a square of area pi r^2, with its standard deviation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Hard-body radius in L; same as the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, same unit as r; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

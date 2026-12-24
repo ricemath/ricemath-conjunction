@@ -22,12 +22,12 @@ function edit(dir: string, file: string, from: string, to: string): void {
   const name = path.join(dir, "excel", file);
   writeFileSync(name, readFileSync(name, "utf8").replace(from, to));
 }
-// Given current JSDoc, when checked, then metadata contains all 31 functions.
+// Given current JSDoc, when checked, then metadata contains all 49 functions.
 await test("metadata is current and complete", (): void => {
   const result = run(root, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const text = readFileSync(path.join(root, "excel/generated/functions.json"), "utf8");
-  assert.equal((text.match(/"id":/g) ?? []).length, 31);
+  assert.equal((text.match(/"id":/g) ?? []).length, 49);
   assert.match(text, /"name": "e",[\s\S]*?"type": "number",\s*"dimensionality": "matrix"/);
   assert.match(text, /"name": "sxx",[\s\S]*?"type": "number",\s*"dimensionality": "scalar"/);
 });
@@ -70,7 +70,9 @@ await test("registration map covers precisely the metadata", (): void => {
   const json = readFileSync(path.join(root, "excel/generated/functions.json"), "utf8");
   const source = readFileSync(path.join(root, "excel/src/register.ts"), "utf8");
   const ids = [...json.matchAll(/"id": "([A-Z_0-9]+)"/g)].map((m) => m[1]).sort();
-  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]).sort();
+  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): (?:uncertain_)?functions\./gm)]
+    .map((m) => m[1])
+    .sort();
   assert.deepEqual(registered, ids);
 });
 // Given build inputs, when built, then sources, imports and resources retain their layout.
@@ -121,7 +123,7 @@ await test(
       Error: class extends Error { constructor(code, message) { super(code + ': ' + message); } }, ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' } };
     globalThis.fetch = async () => new Response(await readFile(process.env.RICEMATH_CONJUNCTION_WASM));
     await import('./excel/src/register.ts'); await ready;
-    assert.equal(ids.size, 31);
+    assert.equal(ids.size, 49);
     assert.throws(() => ids.get('PRINCIPAL_2D')(-1, 0, 1), /NUM:.*sxx/);
     assert.deepEqual(ids.get('PRINCIPAL_2D')(2, 0, 1), [[2, 1, 0]]);
   `,

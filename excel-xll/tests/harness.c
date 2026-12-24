@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <math.h>
-static unsigned registered[31], failures, freed;
+static unsigned registered[31], registered_u[18], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -44,6 +44,20 @@ static const char *const types[] = {
 #include "udf_list.h"
 #undef UDF
 };
+#define TEST_TYPE_UE1 "QQBQB$"
+#define TEST_TYPE_UE2 "QQBQB$"
+#define TEST_TYPE_UEK "QQBBQBB$"
+#define TEST_TYPE_UEK2 "QQBBQBB$"
+#define TEST_TYPE_UPR "QBBBBBB$"
+#define TEST_TYPE_UN1 "QBB$"
+#define TEST_TYPE_UN2 "QBBBB$"
+#define TEST_TYPE_UN3 "QBBBBBB$"
+#define TEST_TYPE_UN4 "QBBBBBBBB$"
+static const struct { const char *name, *proc, *type, *shape; } uncertain_udfs[] = {
+#define UDFU(base, id, shape, args, help, labels) {#id "_U", #base "_u", TEST_TYPE_##shape, #shape},
+#include "udf_list_u.h"
+#undef UDFU
+};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *v, const char *s) {
     XllSize n = strlen(s);
@@ -52,22 +66,38 @@ static int text_is(const XLOPER12 *v, const char *s) {
     return 1;
 }
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+static int register_plain(XLOPER12 **args) {
+    for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        char name[80]; char proc[80];
+        (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
+        (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
+        if (text_is(args[3], name)) {
+            check(text_is(args[1], proc) && text_is(args[2], types[i]));
+            check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
+            ++registered[i]; return 1;
+        }
+    }
+    return 0;
+}
+static int register_uncertain(XLOPER12 **args) {
+    for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
+        char name[80]; char proc[80];
+        (void)snprintf(name, sizeof name, "CONJUNCTION.%s", uncertain_udfs[i].name);
+        (void)snprintf(proc, sizeof proc, "xll_%s", uncertain_udfs[i].proc);
+        if (text_is(args[3], name)) {
+            check(text_is(args[1], proc) && text_is(args[2], uncertain_udfs[i].type));
+            ++registered_u[i]; return 1;
+        }
+    }
+    return 0;
+}
 int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { ++freed; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) { *result = *args[0]; return xlretSuccess; }
-    if (fn == xlfRegister && count == 10) {
-        for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) {
-            char name[80]; char proc[80];
-            (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
-            (void)snprintf(proc, sizeof proc, "xll_%s", procedures[i]);
-            if (text_is(args[3], name)) {
-                check(text_is(args[1], proc) && text_is(args[2], types[i]));
-                check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
-                ++registered[i]; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
-            }
-        }
+    if (fn == xlfRegister && count == 10 && (register_plain(args) || register_uncertain(args))) {
+        result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
     }
     ++failures; return 1;
 }
@@ -406,6 +436,7 @@ static unsigned docs_check(XllModule dll) {
     if (fclose(file) != 0) { ok = 0; }
     return ok ? 0U : 1U;
 }
+#include "harness_u.h"
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
@@ -455,9 +486,11 @@ int main(int argc, char **argv) {
     input.val.array.columns = 2; num_error(distance(&input));
     input.val.array.columns = 1; num_error(distance(&input));
     input_checks(dll);
+    for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) { check(registered_u[i] == 1); }
+    uncertain_checks(dll); failures += uncertain_replay(dll);
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 31 registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 31 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Excel add-in and XLL: a function with `_U` at the end beside each of the 18 functions that the C library propagates (for example `CONJUNCTION.PC_CHAN_U`). The arguments are the inputs, then one standard deviation for each input; the result has one row for each output with value, std_dev and note. Existing formulas do not change. See `docs/excel.md` and `docs/excel-xll.md`.
 - MATLAB and Octave: the in-scope functions accept scalar structs with `value` and `std_dev` and return `value`, `std_dev` and `gradient`; plain calls do not change. See `docs/matlab.md`.
 - COBOL: the copybook `RMUNC` with an entry ending in `-U` for each of the 18 functions that the C library propagates, the copybooks `RMUNCREC` and `RMUNCTAB`, and the example `cobol/examples/uncertain.cob`. Plain calls do not change.
 - Python and R: an uncertain argument now goes to the `_propagate` functions of the C library with a correlation matrix. Each result is the plain nominal value plus the sum of gradient times (input minus nominal), made with the operators of the caller's own type, so correlations survive later calculations. A near limit gives `NearLimitWarning` (Python) or a `ricemath_near_limit` warning (R); an unavailable output is `None` (Python) or `NA` (R); when no output is available the call raises `UnavailableError` (Python) or a `ricemath_error` of kind `unavailable` (R). The C library names status 7 `unavailable`.

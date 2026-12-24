@@ -37,7 +37,7 @@ _Static_assert(sizeof(XCHAR) == 2, "UTF-16 code unit");
 _Static_assert(sizeof(XLOPER12) == 32, "64-bit XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "64-bit type offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
-       xltypeInt = 2048, xlretSuccess = 0, xlerrValue = 15, xlerrNum = 36,
+       xltypeMissing = 128, xltypeNil = 256, xltypeInt = 2048, xlretSuccess = 0, xlerrValue = 15, xlerrNum = 36, xlerrNA = 42,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial + 2,
        xlGetName = xlSpecial + 9, xlfRegister = 149 };
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);

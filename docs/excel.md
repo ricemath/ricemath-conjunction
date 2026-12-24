@@ -1145,6 +1145,56 @@ The result line shows the values with 12 significant digits, separated by commas
 
 **Method:** It builds the axes from the position and the angular momentum of the state.
 
+## Uncertainty
+
+Existing formulas do not change. A plain formula such as `=CONJUNCTION.NORMAL_QUANTILE(0.975)` gives the
+same number as before.
+
+Excel cannot give one name two jobs: a cell holds one number, and a measured number needs a value, a
+standard deviation and a note. For this reason each function that can take measured inputs has a second
+name that ends in `_U`. Its arguments are the inputs in the same order as the plain function, then one
+standard deviation for each input in the same order. A record argument such as `e` takes a second range of
+the same size with its five standard deviations. A standard deviation has the unit of its input. An empty
+standard deviation cell counts as 0, which means an exact input.
+
+| Plain formula | Uncertain formula |
+|---|---|
+| `=CONJUNCTION.NORMAL_QUANTILE(0.975)` | `=CONJUNCTION.NORMAL_QUANTILE_U(0.975, 0.001)` |
+| `=CONJUNCTION.APSIS_GAP(7000, 0.001, 7100, 0.002)` | `=CONJUNCTION.APSIS_GAP_U(7000, 0.001, 7100, 0.002, 1, 0, 1, 0)` |
+
+The result is a block with one row for each output and three columns: value, std_dev and note. The value
+has the same bits as the plain result. The note is empty, or it holds the text `near_limit: input <name>`
+when the input, plus or minus two standard deviations, leaves its range; the result is still complete.
+An output that is not available shows `#N/A` in the first two cells and the reason in the note cell; the
+other outputs stay normal. A call with one output that is not available gives an error. A negative,
+infinite or NaN standard deviation shows `#NUM!`, and the message names `std_dev`.
+
+Functions with a `_U` form:
+
+- `CONJUNCTION.PRINCIPAL_2D_U`
+- `CONJUNCTION.PC_SMALL_RADIUS_U`
+- `CONJUNCTION.PC_MAX_SMALL_RADIUS_U`
+- `CONJUNCTION.PC_ORIENTATION_BOUNDS_U`
+- `CONJUNCTION.PC_MAX_MAJOR_AXIS_U`
+- `CONJUNCTION.PC_MAX_ORIENTATION_SCALE_U`
+- `CONJUNCTION.PC_SMALL_RADIUS_SCALED_U`
+- `CONJUNCTION.PC_DILUTION_SCALES_U`
+- `CONJUNCTION.PC_CHAN_U`
+- `CONJUNCTION.NORMAL_INTERVAL_U`
+- `CONJUNCTION.NORMAL_CENTRED_U`
+- `CONJUNCTION.NORMAL_UPPER_TAIL_U`
+- `CONJUNCTION.NORMAL_UPPER_QUANTILE_U`
+- `CONJUNCTION.NORMAL_QUANTILE_U`
+- `CONJUNCTION.PC_FOSTER_U`
+- `CONJUNCTION.APSIS_GAP_U`
+- `CONJUNCTION.ENCOUNTER_DURATION_U`
+- `CONJUNCTION.PC_EQUAL_AREA_SQUARE_U`
+
+No `_U` form exists yet for `MAHALANOBIS_2D`, `ELLIPSOID_ENTRY_EXIT`, `ELLIPSOID_DURATION`,
+`CLOSEST_APPROACH`, `ENCOUNTER_FRAME`, `RTN_FRAME`, `COV_RTN_TO_INERTIAL`, `COV_INERTIAL_TO_RTN`,
+`ENCOUNTER_PLANE_RTN`, `ENCOUNTER_PLANE`, `RELATIVE_STATE_RTN`, `MISS_VECTOR_RTN` and `PC_MONTE_CARLO`:
+the library has no propagation for them.
+
 ## Errors
 
 A failed calculation shows an Excel error in the cell.

@@ -151,14 +151,18 @@ XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c) { \
     if (s == 0) { s = rm_conjunction_##name(&dr,&dv,&axes,&p,NULL); } RETURN_RECORD(count); }
 #define ENTRY(name) ELLIPSOID(name,rm_conjunction_pair,2)
 #define DURATION(name) ELLIPSOID(name,double,1)
-#define UDF(name, id, shape, args, help) shape(name)
-#include "udf_list.h"
-#undef UDF
 static XLOPER12 text(const char *s, XCHAR *buffer) {
     XllSize n = strlen(s); if (n > 255) { n = 255; }
     for (XllSize i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
 }
+#include "xll_u.h"
+#define UDF(name, id, shape, args, help) shape(name)
+#include "udf_list.h"
+#undef UDF
+#define UDFU(base, id, shape, args, help, labels) shape(base, labels)
+#include "udf_list_u.h"
+#undef UDFU
 #define TYPE_PRINCIPAL "QBBB$"
 #define TYPE_DISTANCE "QQ$"
 #define TYPE_SMALL "QQB$"
@@ -184,6 +188,9 @@ static const struct { const char *proc, *type, *name, *args, *help; } registrati
 #define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "CONJUNCTION." #id, args, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(base, id, shape, args, help, labels) {"xll_" #base "_u", TYPE_##shape, "CONJUNCTION." #id "_U", args, help},
+#include "udf_list_u.h"
+#undef UDFU
 };
 int xlAutoOpen(void) {
     XLOPER12 module = {0};
