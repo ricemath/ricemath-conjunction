@@ -153,7 +153,7 @@ contains
   subroutine replay_reference()
     character(len=:), allocatable :: path, fname, variant
     character(len=8192) :: line
-    integer :: plen, unit, ios, cells(2, 8), ncell, n, ng, m, k, i, sel
+    integer :: plen, unit, ios, cells(2, 8), ncell, n, ng, m, i, sel
     real(dp) :: v(16), s(16), g(64), want(2), corr(7, 7), plain
     logical :: ok
     type(measured_result) :: res(3)
@@ -185,7 +185,8 @@ contains
       call parse(line(cells(1, 3):cells(2, 3)), v, n)
       call parse(line(cells(1, 4):cells(2, 4)), s, n)
       call parse(line(cells(1, 5):cells(2, 5)), g, ng)
-      call parse(line(cells(1, 6):cells(2, 7)), want, k)
+      read (line(cells(1, 6):cells(2, 6)), *) want(1)
+      read (line(cells(1, 7):cells(2, 7)), *) want(2)
       sel = 1
       if (index(variant, '/') > 0) then
         select case (variant(index(variant, '/') + 1:))
@@ -269,7 +270,10 @@ contains
     if (len(note_text(r1)) /= 0) call fail('clean call has a note')
     ! principal_2d at sxx = syy, sxy = 0 jumps in the angle: only the angle is unavailable.
     call principal_2d(measured(1.0_dp, 0.01_dp), measured(0.0_dp, 0.0_dp), measured(1.0_dp, 0.01_dp), r3, err)
-    if (err%status /= 0) call fail('principal_2d at the jump fails')
+    if (err%status /= 0) then
+      print '(i0,1x,a,1x,a)', err%status, trim(err%field), trim(err%reason)
+      call fail('principal_2d at the jump fails')
+    end if
     if (.not. r3(1)%available .or. .not. r3(2)%available) call fail('var_major or var_minor lost')
     if (r3(3)%available) call fail('angle at the jump is not unavailable')
     if (.not. ieee_is_nan(r3(3)%std_dev)) call fail('unavailable output has a deviation')

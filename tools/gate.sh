@@ -667,6 +667,7 @@ cp -R fortran/. target/fortran/source/
 (
   cd target/fortran/source
   export LD_LIBRARY_PATH="$fortran_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  RICEMATH_UNCERTAIN_REFERENCE="$fortran_root/tests/data/uncertain_reference.tsv" \
   RICEMATH_CONJUNCTION_RESULTS="$fortran_root/target/perl/fixture_results.tsv" \
     fpm test --link-flag "-L$fortran_root/target/release"
 )
