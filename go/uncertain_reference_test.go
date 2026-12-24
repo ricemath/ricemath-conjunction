@@ -178,7 +178,7 @@ func TestUncertainReferenceReplay(t *testing.T) {
 				m[i] = must[Measured[float64]](t)(NewMeasured(v[i], u[i]))
 			}
 			q, err := form.measured(m, field)
-			check(t, err == nil && reflect.DeepEqual(q, p), cells[0], err, q, p)
+			check(t, err == nil && sameUncertain(q, p), cells[0], err, q, p)
 		}
 	}
 	check(t, len(seen) == len(forms), len(seen), len(forms))
@@ -214,4 +214,13 @@ func TestUncertainDiagnosticParity(t *testing.T) {
 	check(t, errors.As(err, &gone), err)
 	r := must[Principal2Uncertain[float64]](t)(Principal2dU(Measured[float64]{Value: 1, StdDev: 0.1}, Exact(0.0), Exact(1.0)))
 	check(t, r.Angle.Err != nil && r.VarMajor.Err != nil, r)
+}
+
+// sameUncertain compares two results field by field, with the errors compared by identity.
+func sameUncertain(a, b Uncertain[float64]) bool {
+	if !errors.Is(a.Err, b.Err) {
+		return false
+	}
+	a.Err, b.Err = nil, nil
+	return reflect.DeepEqual(a, b)
 }

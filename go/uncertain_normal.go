@@ -6,7 +6,7 @@ func density(x float64) float64 { return math.Exp(-0.5*x*x) / math.Sqrt(2*math.P
 
 // prepare checks the counts, the standard deviations and the correlation matrix, in this order.
 func prepare[V Float](values, devs []V, corr [][]V, names []string) (u []float64, lower [][]float64, err error) {
-	if err = propagateShape(values, devs, len(names)); err != nil {
+	if err := propagateShape(values, devs, len(names)); err != nil {
 		return nil, nil, err
 	}
 	u, err = StdDevs(devs, names)
