@@ -18,7 +18,8 @@ public final class ConjunctionException extends RuntimeException {
         /** Iteration did not converge. */ NO_CONVERGENCE,
         /** Null native pointer. */ NULL_POINTER,
         /** Caught native panic. */ PANIC,
-        /** Unknown error. */ UNKNOWN_ERROR;
+        /** Unknown error. */ UNKNOWN_ERROR,
+        /** Output has no single linear uncertainty. */ UNAVAILABLE;
 
         static Kind fromCode(int code) {
             int low = code & 255;
@@ -60,6 +61,20 @@ public final class ConjunctionException extends RuntimeException {
         foundValue = detail.get(JAVA_DOUBLE, 40);
         field = detail.getString(48);
         reason = detail.getString(80);
+    }
+
+    ConjunctionException(Kind kind, String field, String reason, int position) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        this.code = kind.ordinal() | ((position + 1) << 8);
+        this.set = 0;
+        this.expected = 0;
+        this.found = 0;
+        this.index = 0;
+        this.expectedValue = 0;
+        this.foundValue = 0;
+        this.field = field;
+        this.reason = reason;
     }
 
     /** Returns the native category.

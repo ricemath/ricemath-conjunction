@@ -321,6 +321,39 @@ public final class BindingTest {
         System.out.println("error diagnostics: pass");
     }
 
+    // Given measured inputs and results, when built and read, then the uncertainty criteria hold.
+    private static void uncertain() {
+        Measured m = new Measured(2.5, 0.25);
+        require(m.value() == 2.5 && m.stdDev() == 0.25, "measured fields");
+        require(Measured.exact(3.0).stdDev() == 0.0 && Measured.exact(3.0).value() == 3.0, "exact");
+        for (double bad : new double[] {-1.0, Double.POSITIVE_INFINITY, Double.NaN}) {
+            try {
+                new Measured(1.0, bad);
+                throw new AssertionError("bad std_dev accepted: " + bad);
+            } catch (ConjunctionException error) {
+                require(error.field().equals("std_dev"), "std_dev field");
+                require(error.kind() == ConjunctionException.Kind.INVALID_INPUT, "std_dev kind");
+            }
+        }
+        var warn = new UncertainResult.Warning("near_limit", "hbr");
+        var r = new UncertainResult(1e-4, 1e-5, new double[] {0.5, -0.25}, List.of(warn));
+        require(r.gradient()[1] == -0.25 && r.isAvailable(), "gradient");
+        require(r.warnings().get(0).kind().equals("near_limit")
+            && r.warnings().toString().contains("hbr"), "warnings");
+        require(r.toString().contains("near_limit") && r.toString().contains("hbr"), "toString");
+        var u = UncertainResult.unavailable("seam");
+        require(!u.isAvailable() && r.isAvailable(), "availability");
+        require(r.value() == 1e-4, "available read");
+        try {
+            u.value();
+            throw new AssertionError("unavailable read succeeded");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.UNAVAILABLE, "unavailable kind");
+            require(error.reason().equals("seam"), "unavailable reason");
+        }
+        System.out.println("uncertain types: pass");
+    }
+
     // Given four callers, when native calls overlap, then all results and errors remain deterministic.
     private static void threads() throws Exception {
         try (var executor = Executors.newFixedThreadPool(4)) {
@@ -416,6 +449,7 @@ public final class BindingTest {
         cReplay();
         monteCarlo();
         errors();
+        uncertain();
         threads();
         System.out.println("JAVA TESTS GREEN");
     }
