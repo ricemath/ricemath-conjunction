@@ -145,8 +145,8 @@ fn close(got: f64, want: f64, what: &str) {
     );
 }
 
-/// Given tests/data/uncertain_reference.tsv, when every row runs through its COBOL -U entry with the
-/// default or the linked correlation, then value, std_dev and the gradient row agree with the reference.
+/// Given `tests/data/uncertain_reference.tsv`, when every row runs through its COBOL -U entry with the
+/// default or the linked correlation, then value, `std_dev` and the gradient row agree with the reference.
 #[test]
 fn cobol_agrees_with_uncertainty_references() {
     let table = read("tests/data/uncertain_reference.tsv");
@@ -193,7 +193,7 @@ fn cobol_agrees_with_uncertainty_references() {
 }
 
 /// Given exact inputs, bad deviations and an out-of-range nominal value, when COBOL -U calls run, then exact
-/// inputs give zero deviation, bad deviations give an error naming std_dev and a bad value names its input.
+/// inputs give zero deviation, bad deviations give an error naming `std_dev` and a bad value names its input.
 #[test]
 fn cobol_validates_measured_inputs() {
     let case = |p: f64, s: f64| Case {
@@ -223,7 +223,7 @@ fn cobol_validates_measured_inputs() {
 }
 
 /// Given an input interval that leaves its range and a seam that cannot be linearised, when the COBOL driver
-/// reads the note field and the note text, then success carries near_limit naming the input and a call with
+/// reads the note field and the note text, then success carries `near_limit` naming the input and a call with
 /// no available output gives status 7.
 #[test]
 fn cobol_reports_limits_and_unavailable_outputs() {
@@ -251,7 +251,7 @@ fn cobol_reports_limits_and_unavailable_outputs() {
 }
 
 /// Given the example program, when it is built and run, then it prints the plain value, the uncertain value,
-/// the near_limit text and the std_dev error.
+/// the `near_limit` text and the `std_dev` error.
 #[test]
 fn cobol_example_prints_notes() {
     let exe = build("cobol/examples/uncertain.cob", "uncertain");
