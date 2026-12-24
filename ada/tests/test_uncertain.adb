@@ -1,6 +1,8 @@
 with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Ricemath_Conjunction;
+with Ricemath_Conjunction.Chan;
+with Ricemath_Conjunction.Chan_Measured;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Normal_Measured;
 with Ricemath_Conjunction.Screen;
@@ -21,8 +23,11 @@ package body Test_Uncertain is
      (Long_Float, Unc, Nrm);
    package Sm is new Ricemath_Conjunction.Screen_Measured
      (Long_Float, Unc, Scr);
+   package Chn is new Ricemath_Conjunction.Chan (Long_Float, Ty);
+   package Cm is new Ricemath_Conjunction.Chan_Measured
+     (Long_Float, Ty, Unc, Chn);
    --  Plain and measured calls side by side, without qualification.
-   use Nrm, Nm, Scr, Sm, Unc;
+   use Nrm, Nm, Scr, Sm, Unc, Cm;
 
    function Has (Text, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Text, Part) > 0);
@@ -192,6 +197,7 @@ package body Test_Uncertain is
       Register_Routine (T, Test_Validation'Access, "validation");
       Register_Routine (T, Test_Limits'Access, "limits and seams");
       Register_Routine (T, Test_Unavailable'Access, "unavailable output");
+      Register_Routine (T, Test_Chan'Access, "chan measured");
    end Register_Tests;
 
    overriding function Name (T : Uncertain_Case) return AUnit.Message_String
