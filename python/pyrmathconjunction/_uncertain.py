@@ -12,8 +12,9 @@ import inspect
 import typing
 from collections import abc
 
+from . import _native
 from ._errors import check
-from ._native import LIB, PROTOTYPES, Detail
+from ._native import PROTOTYPES, Detail
 
 # Parameter names of the functions that have a measured form, in the order of the plain call.
 PARAMS = {
@@ -111,7 +112,7 @@ _READY: set[str] = set()
 
 def _function(base: str, *, f32: bool) -> abc.Callable[..., int]:
     full = f"rm_conjunction_{base}{'_f32' if f32 else ''}_u"
-    function = getattr(LIB, full)
+    function = getattr(_native.LIB, full)
     if full not in _READY:
         types = _TYPES[f32]
         inputs, result = _KINDS[base]

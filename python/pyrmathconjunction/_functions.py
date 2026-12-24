@@ -7,6 +7,7 @@ import inspect
 import typing
 from collections import abc
 
+from . import _uncertain
 from ._errors import check
 from ._native import CTYPES, LIB, MONTE_CARLO_DOC, PROTOTYPES, STRUCTS, Detail
 from ._types import (
@@ -75,8 +76,6 @@ def _make(name: str, params: tuple[str, ...], *, f32: bool) -> abc.Callable[...,
             ]
         except TypeError as error:
             # The plain path found a nonnumeric argument: only now look for nominal and std_dev.
-            from . import _uncertain  # noqa: PLC0415
-
             return _uncertain.fallback(name, f32=f32, args=args, kwargs=kwargs, error=error)
         if name == "pc_monte_carlo":
             cargs.insert(4, len(typing.cast("abc.Sized", cargs[3])))
