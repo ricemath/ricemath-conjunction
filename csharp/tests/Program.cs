@@ -352,7 +352,7 @@ Test("README example output equals the page", () =>
 {
     string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
     Match m = Regex.Match(readme, @"## Numbers with an uncertainty.*?Output:\s*```text\r?\n(.*?)```", RegexOptions.Singleline);
-    Check(m.Success, "no output block in the section");
+    Check(m.Success, "no output block in the section; code gives " + string.Join(" / ", ReadmeExample()));
     string[] page = m.Groups[1].Value.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     Check(page.SequenceEqual(ReadmeExample()), "page: " + string.Join(" | ", page) + " code: " + string.Join(" | ", ReadmeExample()));
 });
