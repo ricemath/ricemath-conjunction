@@ -270,7 +270,7 @@ Test("replay uncertain reference: Measured overloads and Propagate agree with th
         double[] v = row["values"].Split(' ').Select(ParseNumber).ToArray();
         double[] s = row["std_dev"].Split(' ').Select(ParseNumber).ToArray();
         double[]? corr = parts[0] == "linked" ? Enumerable.Repeat(1.0, v.Length * v.Length).ToArray() : null;
-        IReadOnlyList<MeasuredResult> outs = Replay.Call(name, measured, v, s, corr);
+        IReadOnlyList<MeasuredResult> outs = UncertainReplay.Call(name, measured, v, s, corr);
         int index = parts.Length > 1 && (parts[1] == "k" || parts[1] == "hi" || parts[1] == "var_minor") ? 1 : 0;
         if (parts.Length > 1 && parts[1] == "angle")
         {

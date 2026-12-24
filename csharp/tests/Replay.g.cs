@@ -2,7 +2,7 @@
 #nullable enable
 using RiceMath.Conjunction;
 
-internal static class Replay
+internal static class UncertainReplay
 {
     internal static IReadOnlyList<MeasuredResult> Call(string name, bool measured, double[] v, double[] s, double[]? c)
     {
