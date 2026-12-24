@@ -10,3 +10,4 @@ Fixed /x regex in 30-uncertain.t; prove passes. Running gate.
 - 2026-12-24T06:05:40Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-429270f3c8fe46ef9b919d6ffba3f00b.md, perl/lib/Math/RiceMath/Conjunction/FFI.pm, perl/t/30-uncertain.t.
 - 2026-12-24T06:06:41Z launcher: no commit for 60 s; 669 s elapsed. Files changed so far: docs/worker-notes/demand-429270f3c8fe46ef9b919d6ffba3f00b.md, perl/lib/Math/RiceMath/Conjunction/FFI.pm, perl/t/30-uncertain.t.
 - 2026-12-24T06:07:43Z launcher: no commit for 60 s; 732 s elapsed. Files changed so far: docs/worker-notes/demand-429270f3c8fe46ef9b919d6ffba3f00b.md, perl/lib/Math/RiceMath/Conjunction/FFI.pm, perl/t/30-uncertain.t.
+Gate stopped at Go cross builds (env, before Perl steps); Perl critic/tidy/prove verified separately. Done.
