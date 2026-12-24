@@ -20,6 +20,10 @@ is
    function Exact (Value : Real) return Measured
    is ((Value => Value, Std_Dev => 0.0));
 
+   --  A value with its standard deviation; the call checks the deviation.
+   function Measure (Value, Std_Dev : Real) return Measured
+   is ((Value => Value, Std_Dev => Std_Dev));
+
    type Vec is array (Positive range <>) of Real;
    type Correlation is array (Positive range <>, Positive range <>) of Real;
    type Name_Array is array (Positive range <>) of Text;
