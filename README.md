@@ -1063,8 +1063,7 @@ First release of the Rust crate on crates.io.
 
 ## Numbers with uncertainty
 
-Use `Measured` inputs with the normal-distribution and screening functions to obtain a nominal
-value, a standard deviation, and any boundary warning. Plain calls stay the same:
+Give each input as `Measured::new(value, std_dev)`, in the same order, and call the `_u` form. The value is the same as the plain call.
 
 ```rust
 use ricemath_conjunction::{normal, Measured};
@@ -1073,8 +1072,7 @@ let measured = normal::normal_upper_tail_u(Measured::new(2.0, 0.01).unwrap()).un
 assert_eq!(plain.to_bits(), measured.value.to_bits());
 ```
 
-The `_propagate` forms also accept correlations and return full analytic gradients. See the
-[uncertainty section](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/functions.md#numbers-with-uncertainty) for limits and seams.
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/guide/numbers-with-an-uncertainty.md) for warnings, correlated inputs and limits.
 
 ## Help
 

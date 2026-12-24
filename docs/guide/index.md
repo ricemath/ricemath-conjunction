@@ -28,6 +28,10 @@ The groups below follow [README: What you can compute](../../README.md#what-you-
 
 - [Screen orbit radial gaps and encounter duration](orbit-screening-and-encounter-duration.md): Check apsis overlap for elliptic orbits and compute time inside a screening sphere.
 
+## Use numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a value and a standard deviation, and read the standard deviation of the result, a warning or an unavailable output.
+
 ## Which function do I need?
 
 | Question or search terms | Public function(s) | Guide |

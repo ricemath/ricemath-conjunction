@@ -43,6 +43,7 @@ PAGES = [
     "cobol/README.md",
     "csharp/README.md",
 ]
+FRAME_PAGES = ["docs/guide/numbers-with-an-uncertainty.md"]
 NOTES = "\n## Technical notes"
 M = re.MULTILINE
 
@@ -151,6 +152,9 @@ def check(root: Path) -> list[str]:
     for rel in rels:
         if (root / rel).is_file():
             errs += check_page(root, rel, words, fkeys)
+    for rel in FRAME_PAGES:
+        if (root / rel).is_file():
+            check_frame(rel, (root / rel).read_text(), errs)
     return errs
 
 

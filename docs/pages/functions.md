@@ -473,6 +473,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with uncertainty
 
+The [guide page](../guide/numbers-with-an-uncertainty.md) explains the idea with a plain call and an uncertain call side by side.
+
 Plain calls keep their arguments and result types. To propagate uncertainty, give one
 `Measured::new(value, std_dev)` per real argument in the same order. The `_u` form assumes
 independent inputs. The `_propagate` form takes value and standard-deviation arrays and an
@@ -505,3 +507,5 @@ in `_u`. A nominal value outside the plain domain retains the plain error. A num
 step exceeds one percent of the propagated deviation is unavailable; smaller steps are included
 in the deviation and full gradient. Unrepresentable deviations or gradients are also unavailable.
 `Uncertain` displays any warning with its input name.
+
+The functions `closest_approach`, `encounter_frame`, `rtn_frame`, `cov_rtn_to_inertial`, `cov_inertial_to_rtn`, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d`, `ellipsoid_entry_exit` and `ellipsoid_duration` take plain numbers only. The batch functions, `pc_monte_carlo` and the helpers take plain numbers or arrays only.
