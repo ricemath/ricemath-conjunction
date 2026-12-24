@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- MATLAB and Octave: the in-scope functions accept scalar structs with `value` and `std_dev` and return `value`, `std_dev` and `gradient`; plain calls do not change. See `docs/matlab.md`.
 - Perl: the in-scope functions accept `{ value => ..., std_dev => ... }` records and return `value`, `std_dev` and `gradient`; plain calls do not change. See `docs/perl.md`.
 - Fortran: the type `measured`, the type `measured_result` and the function `note_text`, and measured forms with the same names for the 18 functions that the C library propagates (`pc_foster`, `pc_chan`, `pc_small_radius`, `pc_equal_area_square`, the `pc_max_*` and orientation functions, `pc_small_radius_scaled`, `pc_dilution_scales`, `principal_2d`, the five `normal_*` functions, `apsis_gap` and `encounter_duration`), with gradients, a note for each output and an optional correlation matrix. Plain calls do not change. The other functions in scope have no C propagation function yet.
 - Ada: measured overloads with the same names for `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap` and `Encounter_Duration`, and `Pc_Chan` (packages `Uncertain`, `Normal_Measured`, `Screen_Measured`, `Chan_Measured`). Plain calls do not change. The other functions in scope are not done yet.

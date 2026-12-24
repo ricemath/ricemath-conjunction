@@ -1349,6 +1349,42 @@ z: 0 0 1
 
 **Method:** It builds the axes from the position and the angular momentum of the state.
 
+## Measured inputs
+
+Every call above stays as it is. A call with plain numbers has the same arguments, the same errors, the same result type, the same result bits and the same speed as before. The plain call is always the first form to use:
+
+```matlab
+e = [1; 0.5; 4; 0.5; 2];
+pc = ricemath.conjunction.pc_foster(e, 1.5);   % a number
+```
+
+A function that finds a measured value can also take a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument order. Numbers and structs can be mixed. A packed argument such as the encounter `e` takes a cell array of five numbers or structs, or one struct whose `value` and `std_dev` are vectors of five. The functions are `principal_2d`, `pc_small_radius`, `pc_foster`, `pc_chan`, `pc_equal_area_square`, `pc_small_radius_scaled`, `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_dilution_scales`, `normal_interval`, `normal_centred`, `normal_upper_tail`, `normal_upper_quantile`, `normal_quantile`, `apsis_gap` and `encounter_duration`. The library finds a struct only after it has seen an argument that is not a number.
+
+Both calls side by side:
+
+```matlab
+e = [1; 0.5; 4; 0.5; 2];
+
+% Plain call: a number.
+pc = ricemath.conjunction.pc_foster(e, 1.5);
+
+% Measured call: the same name, a struct for the result.
+m = ricemath.conjunction.pc_foster( ...
+    {struct('value', 1, 'std_dev', 0.01), 0.5, 4, ...
+     struct('value', 0.5, 'std_dev', 0.001), 2}, ...
+    struct('value', 1.5, 'std_dev', 0.01));
+fprintf('%.6g %.6g\n', m.value, m.std_dev);
+```
+
+- **Plain calls do not change.** `m.value` has the bits of `pc`.
+- **Independence.** A plain number is exact (`std_dev` 0). The measured inputs are independent of each other: the library adds the variances `gradient(i)^2 * std_dev(i)^2`.
+- **Result.** A struct with `value`, `std_dev` and `gradient` (one derivative per input, in the order of `inputs`, also for the exact ones). A function with two or three outputs gives a struct for each field, with the output names of the plain result. Single inputs give single results.
+- **Correlated inputs.** If two inputs come from the same source, they are not independent. Use the gradient `g` and the correlation `c` yourself: the variance is the sum over `i` and `j` of `g(i) * g(j) * std_dev(i) * std_dev(j) * c(i, j)`.
+- **A RiceMath Uncertain handle in a double.** A RiceMath `Uncertain` handle that is stored in a plain double cannot be recognized. The function sees only a number, treats it as exact and cannot warn you about the lost correlations. Pass the value and `std_dev` as a struct, and use the gradient.
+- **Warnings.** When the interval of two standard deviations around an input crosses a limit of the function, or a nearby seam changes the formula, the result is complete and `warning` is called with the identifier `ricemath:conjunction:near_limit` and the input name.
+- **Unavailable outputs.** When an output jumps at a seam, its `value`, `std_dev` and `gradient` are `NaN` and the reason is in the struct `unavailable` (field: output name). The other outputs stay normal. When no output is available, all of them are `NaN`; there is no error.
+- **Errors.** Struct arrays are refused. A `std_dev` that is negative, infinite or not a number gives an error that names `std_dev`. An invalid `value` keeps the reason of the plain call.
+
 ## Errors
 
 - `result = ricemath.conjunction.pc_foster(e, r)` throws on a C failure.
