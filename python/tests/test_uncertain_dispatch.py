@@ -33,7 +33,9 @@ def test_plain_call_has_no_uncertainty_import() -> None:
 
 def test_plain_error_message_is_unchanged() -> None:
     """A plain nonnumeric argument keeps its TypeError."""
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="float"):
+        rc.normal_quantile(object())  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="could not convert"):
         rc.normal_quantile("x")  # type: ignore[arg-type]
 
 
