@@ -84,7 +84,7 @@ for name, extra, kind, enc in FUNCS:
         f"    private static readonly string[] {p}Names = [{names_lit}];",
         "",
         f"    /// <summary>Calls {name} with numbers that have an uncertainty, in the order of the plain method.</summary>",
-        f"    /// <returns>The value, the standard deviation, the gradient and the warnings of each output.</returns>",
+        "    /// <returns>The value, the standard deviation, the gradient and the warnings of each output.</returns>",
         f"    public static {ret} {p}({sig})",
         "    {",
         f"        MeasuredResult[] results = Uncertain.Run(&Native.{p}Propagate, {p}Names, {len(outs)}, [{', '.join(flat)}]);",
@@ -92,7 +92,7 @@ for name, extra, kind, enc in FUNCS:
         "    }",
         "",
         f"    /// <summary>Calls {name} on arrays of values and standard deviations with an optional correlation matrix (n by n, row-major; empty for independent inputs).</summary>",
-        f"    /// <returns>The value, the standard deviation, the gradient and the warnings of each output.</returns>",
+        "    /// <returns>The value, the standard deviation, the gradient and the warnings of each output.</returns>",
         f"    public static {ret} {p}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation = default)",
         "    {",
         f"        MeasuredResult[] results = Uncertain.Run(&Native.{p}Propagate, {p}Names, {len(outs)}, value, stdDev, correlation);",
@@ -105,8 +105,6 @@ for name, extra, kind, enc in FUNCS:
             f"M(v, s, {5 + i})" for i in range(len(extra)))
     else:
         args = ", ".join(f"M(v, s, {i})" for i in range(n))
-    suffix = ".Outputs" if kind != "single" else ""
-    one = "" if kind != "single" else ""
     replay += [
         f'            case "{name}":',
         f"                return measured ? Wrap(Conjunction.{p}({args})) : Wrap(Conjunction.{p}Propagate(v, s, c));",
