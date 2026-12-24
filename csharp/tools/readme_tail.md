@@ -12,6 +12,7 @@ The value of the result has the same bits as the plain result. Plain calls with 
 | `NormalQuantile(double p)` | `NormalQuantile(Measured p)` |
 
 ```csharp
+using System.Globalization;
 using RiceMath.Conjunction;
 
 Encounter e = new(3.0, 0.0, 4.0, 0.0, 1.0);
