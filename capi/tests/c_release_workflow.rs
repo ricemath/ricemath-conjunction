@@ -84,3 +84,44 @@ fn docs_have_the_prebuilt_section() {
         assert!(d.contains(t), "docs/c-api.md lacks {t}");
     }
 }
+
+#[test]
+fn workflow_ships_both_headers() {
+    let w = read(WORKFLOW);
+    for t in [
+        "LIB_HEADER_UNCERTAIN: ricemath_conjunction_uncertain.h",
+        "LIB_HEADER_TYPES: ricemath_measured_types.h",
+        "capi/include/\"$LIB_HEADER_UNCERTAIN\"",
+        "grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt",
+        "capi/tests/measured_compat.c",
+        "capi/tests/measured_compat.cpp",
+    ] {
+        assert!(w.contains(t), "workflow lacks {t}");
+    }
+}
+
+#[test]
+fn uncertainty_section_comes_last_with_its_parts() {
+    let d = read(DOC);
+    let plain = d.find("## Prebuilt archives").unwrap_or(usize::MAX);
+    let tail_at = d.find("## Numbers with an uncertainty").unwrap_or(0);
+    assert!(plain < tail_at, "section missing or before the plain part");
+    let tail = d.get(tail_at..).unwrap_or("");
+    assert_eq!(tail.matches("\n## ").count(), 0, "the section is not the last");
+    let order = [
+        "rm_conjunction_normal_upper_tail(",
+        "rm_conjunction_normal_upper_tail_u(",
+        "Units of the standard deviation",
+        "temperature",
+        "near_limit",
+        "Unavailable",
+        "Error:",
+        "_propagate(",
+    ];
+    let mut at = 0;
+    for t in order {
+        let p = tail.get(at..).and_then(|s| s.find(t));
+        assert!(p.is_some(), "section lacks {t} in order");
+        at += p.unwrap_or(0);
+    }
+}

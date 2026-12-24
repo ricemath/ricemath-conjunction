@@ -1536,3 +1536,46 @@ form. Inputs are `value[n]` and `std_dev[n]` in plain parameter order, an option
 A note is `kind + 256 * position`: kind 1 is `near_limit`, kind 2 is an unavailable output (NaN).
 `rm_conjunction_note_text` returns static text. Status 7 means every output is unavailable; no output
 buffer is written after any non-zero status.
+
+## Numbers with an uncertainty
+
+The plain calls above stay as they are. The optional header `ricemath_conjunction_uncertain.h` (it includes the plain header) adds a call for a number that has an uncertainty. A release archive holds both headers and `ricemath_measured_types.h` in `include/`.
+
+Plain call and measured call, side by side:
+
+```c
+/* plain */
+double p;
+int32_t status = rm_conjunction_normal_upper_tail(2.0, &p, NULL);
+
+/* measured: value 2.0, standard deviation 0.1 */
+rm_measured x = {2.0, 0.1};
+rm_measured_out q;
+status = rm_conjunction_normal_upper_tail_u(x, &q, NULL);
+/* q.value equals p; q.std_dev is the standard deviation of the result; read q.note. */
+```
+
+### Units of the standard deviation
+
+`std_dev` is a standard deviation in the unit of its value (km for a distance, km/s for a speed). It is not a percentage. It is a difference, not an absolute level: a spread of 0.5 K is the same as a spread of 0.5 degrees Celsius, so a temperature's `std_dev` is always a temperature difference. A `std_dev` of 0 is an exact input and adds nothing to the result.
+
+### Notes, warnings, unavailable outputs and errors
+
+- Read `note` after every call, also when the status is 0. Note 0 is a clean result.
+- `near_limit` (kind 1): a corner or input limit lies within 2 standard deviations of the input. The status is 0 and the value is usable, but the straight-line deviation may be too small. `rm_conjunction_note_text(note)` gives the text.
+- Unavailable (kind 2): one output of several has a jump, so only that output has NaN value and deviation. The status is 0 and the other outputs are good. When the only output is unavailable, or all are, the status is 7.
+- Error: a bad `std_dev` (negative or not finite), a nominal value outside the range, or a jump of the only output gives a non-zero status that names the reason. The output memory is unchanged, and `detail` holds the field and reason.
+
+### Linked inputs: the propagation form
+
+When inputs are linked (a shared correlation), use the lower-level form on arrays:
+
+```c
+const double value[1] = {2.0}, std_dev[1] = {0.1};
+double out_value[1], out_std_dev[1];
+int32_t note[1];
+status = rm_conjunction_normal_upper_tail_propagate(value, std_dev, NULL /* correlation */,
+             out_value, out_std_dev, NULL /* gradient */, note, NULL);
+```
+
+Pass a row-major `correlation` (n by n) for linked inputs, or NULL for independent inputs. `gradient` (m by n) is optional. The section "Uncertainty propagation" above lists the notes and the status codes of this form.
