@@ -2,8 +2,8 @@ package Math::RiceMath::Conjunction::FFI;
 use strict;
 use warnings;
 use FFI::Platypus 2.00;
-use Carp qw(croak carp);
-use Scalar::Util qw(blessed looks_like_number);
+use Carp                  qw(croak carp);
+use Scalar::Util          qw(blessed looks_like_number);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Conjunction::Error;
 {
@@ -166,24 +166,24 @@ sub input_record {
 # Functions that take measured inputs: the argument names and the output names of the C propagation call.
 my @encounter = qw(xm zm sxx sxz szz);
 my %uncertain = (
-    principal_2d             => [ [qw(sxx sxy syy)],        [qw(var_major var_minor angle)] ],
-    pc_small_radius          => [ [ 'e', 'r' ],             [] ],
-    pc_foster                => [ [ 'e', 'r' ],             [] ],
-    pc_chan                  => [ [ 'e', 'r' ],             [] ],
-    pc_equal_area_square     => [ [ 'e', 'r' ],             [] ],
-    pc_small_radius_scaled   => [ [ 'e', 'r', 'k' ],        [] ],
-    pc_max_small_radius      => [ [ 'e', 'r' ],             [qw(pc k)] ],
-    pc_max_major_axis        => [ [ 'e', 'r' ],             [qw(pc k)] ],
-    pc_max_orientation_scale => [ [ 'e', 'r' ],             [qw(pc k)] ],
-    pc_orientation_bounds    => [ [ 'e', 'r' ],             [qw(lo hi)] ],
+    principal_2d             => [ [qw(sxx sxy syy)],         [qw(var_major var_minor angle)] ],
+    pc_small_radius          => [ [ 'e', 'r' ],              [] ],
+    pc_foster                => [ [ 'e', 'r' ],              [] ],
+    pc_chan                  => [ [ 'e', 'r' ],              [] ],
+    pc_equal_area_square     => [ [ 'e', 'r' ],              [] ],
+    pc_small_radius_scaled   => [ [ 'e', 'r', 'k' ],         [] ],
+    pc_max_small_radius      => [ [ 'e', 'r' ],              [qw(pc k)] ],
+    pc_max_major_axis        => [ [ 'e', 'r' ],              [qw(pc k)] ],
+    pc_max_orientation_scale => [ [ 'e', 'r' ],              [qw(pc k)] ],
+    pc_orientation_bounds    => [ [ 'e', 'r' ],              [qw(lo hi)] ],
     pc_dilution_scales       => [ [ 'e', 'r', 'threshold' ], [qw(lo hi)] ],
-    normal_interval          => [ [qw(lo hi)],              [] ],
-    normal_centred           => [ [qw(centre half)],        [] ],
-    normal_upper_tail        => [ ['x'],                    [] ],
-    normal_upper_quantile    => [ ['q'],                    [] ],
-    normal_quantile          => [ ['p'],                    [] ],
-    apsis_gap                => [ [qw(a1 e1 a2 e2)],        [] ],
-    encounter_duration       => [ [qw(miss speed d)],       [] ],
+    normal_interval          => [ [qw(lo hi)],               [] ],
+    normal_centred           => [ [qw(centre half)],         [] ],
+    normal_upper_tail        => [ ['x'],                     [] ],
+    normal_upper_quantile    => [ ['q'],                     [] ],
+    normal_quantile          => [ ['p'],                     [] ],
+    apsis_gap                => [ [qw(a1 e1 a2 e2)],         [] ],
+    encounter_duration       => [ [qw(miss speed d)],        [] ],
 );
 
 # True when an argument is not a plain number: a reference that is not a plain encounter hash, or a hash
@@ -191,7 +191,7 @@ my %uncertain = (
 sub has_nonnumber {
     my @args = @_;
     for my $x (@args) {
-        next if !ref $x;
+        next     if !ref $x;
         return 1 if ref $x ne 'HASH' || exists $x->{std_dev};
         for my $y ( values %{$x} ) { return 1 if ref $y; }
     }
@@ -222,7 +222,8 @@ sub measured_leaves {
                 field     => $label,
                 reason    => 'an Uncertain object would lose its correlations: '
                     . 'pass { value => ..., std_dev => ... } records and use the gradient',
-                message => "invalid_input: $label: an Uncertain object would lose its correlations: "
+                message =>
+                    "invalid_input: $label: an Uncertain object would lose its correlations: "
                     . 'pass { value => ..., std_dev => ... } records and use the gradient'
             );
         }
@@ -231,7 +232,9 @@ sub measured_leaves {
             croak "$name: $label value must be a number"
                 if !defined $x->{value} || ref $x->{value} || !looks_like_number( $x->{value} );
             croak "$name: $label std_dev must be a number"
-                if !defined $x->{std_dev} || ref $x->{std_dev} || !looks_like_number( $x->{std_dev} );
+                if !defined $x->{std_dev}
+                || ref $x->{std_dev}
+                || !looks_like_number( $x->{std_dev} );
             push @values, $x->{value} + 0;
             push @devs,   $x->{std_dev} + 0;
         }
@@ -274,20 +277,17 @@ sub uncertain_call {    ## no critic (Subroutines::ProhibitManyArgs) -- one call
     my $notes  = "\0" x ( 4 * $m );
     my $detail = Math::RiceMath::Conjunction::FFI::Detail->new;
     ( my $base = $c_name ) =~ s/_f32\z//xms;
-    ${$function_ref} //= library()->function(
-        $base . '_propagate' . ( $narrow ? '_f32' : q{} ),
-        [ ('opaque') x 7, "record(" . __PACKAGE__ . '::Detail)*' ],
-        'sint32'
-    );
+    ${$function_ref} //= library()->function( $base . '_propagate' . ( $narrow ? '_f32' : q{} ),
+        [ ('opaque') x 7, "record(" . __PACKAGE__ . '::Detail)*' ], 'sint32' );
     my $status = ${$function_ref}->call(
-        ( map { ( scalar_to_buffer($_) )[0] } $in_v, $in_s ),
-        undef, ( map { ( scalar_to_buffer($_) )[0] } $out_v, $out_s, $grad, $notes ), $detail
+        ( map { ( scalar_to_buffer($_) )[0] } $in_v, $in_s ),                  undef,
+        ( map { ( scalar_to_buffer($_) )[0] } $out_v, $out_s, $grad, $notes ), $detail
     );
     Math::RiceMath::Conjunction::Error->from_detail($detail) if $status;
     my @v = unpack $pack, $out_v;
     my @s = unpack $pack, $out_s;
     my @g = unpack $pack, $grad;
-    my @k = unpack 'l*',  $notes;
+    my @k = unpack 'l*', $notes;
     my ( %value, %std_dev, %gradient, %unavailable, @warnings );
 
     for my $j ( 0 .. $m - 1 ) {
@@ -300,7 +300,9 @@ sub uncertain_call {    ## no critic (Subroutines::ProhibitManyArgs) -- one call
             $std_dev{$field}  = undef;
             $gradient{$field} = undef;
             $unavailable{$field}
-                = $input ? "unavailable: input $input" : 'unavailable: no single linear uncertainty';
+                = $input
+                ? "unavailable: input $input"
+                : 'unavailable: no single linear uncertainty';
             next;
         }
         $value{$field}    = $v[$j];
@@ -311,7 +313,7 @@ sub uncertain_call {    ## no critic (Subroutines::ProhibitManyArgs) -- one call
             carp "$name: near_limit: input " . ( $input || 'unknown' );
         }
     }
-    my $pick = sub { return $multi ? {%{ $_[0] }} : $_[0]{value}; };
+    my $pick = sub { return $multi ? { %{ $_[0] } } : $_[0]{value}; };
     return {
         value       => $pick->( \%value ),
         std_dev     => $pick->( \%std_dev ),
