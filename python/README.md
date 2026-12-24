@@ -96,15 +96,47 @@ An uncertain number is any object that has the attributes `nominal` and `std_dev
 ```python
 import pyrmathconjunction as rc
 
+
+class Measured:
+    """A number with a nominal value and one source of uncertainty."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __add__(self, other):
+        return Measured(self.nominal + float(other), self.std_dev)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return Measured(self.nominal - float(other), self.std_dev)
+
+    def __rsub__(self, other):
+        return Measured(float(other) - self.nominal, self.std_dev)
+
+    def __mul__(self, factor):
+        return Measured(self.nominal * factor, self.std_dev * abs(factor))
+
+    __rmul__ = __mul__
+
+
 plain = rc.normal_quantile(0.3)  # plain call
 measured = rc.normal_quantile(Measured(0.3, 0.01))  # same name, same argument order
 
-print(plain)  # the plain number
-print(measured.nominal)  # the same number, bit for bit
-print(measured.std_dev)  # the uncertainty of the result
+print(f"plain: {plain:.6g}")
+print(f"same bits: {measured.nominal == plain}")
+print(f"std_dev: {measured.std_dev:.4g}")
 ```
 
-`Measured` is a number of your own uncertainty type. The nominal value of the result is equal to the plain
+Output:
+
+```text
+plain: -0.524401
+same bits: True
+std_dev: 0.02876
+```
+
+`Measured` here is a small type for the example; use the uncertainty type of your own package. The nominal value of the result is equal to the plain
 result bit for bit. If two arguments come from one source, the result keeps that link, so the difference of
 two results has the standard deviation of the combined derivative. When the C function gives an error at the
 nominal point, the call raises the error class of the binding with the name of the input or output. Near a
