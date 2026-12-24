@@ -189,6 +189,48 @@ package body Test_Uncertain is
       Assert (Raised, "reading raises Unavailable_Error");
    end Test_Unavailable;
 
+   --  Pc_Chan: nominal bits, gradient against central differences, errors.
+   procedure Test_Chan (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      H : constant Long_Float := 1.0E-6;
+      function Plain (R : Long_Float) return Chn.Real_Result
+      is (Chn.Pc_Chan
+            ((Xm => 1.0, Zm => 0.5, Sxx => 4.0, Sxz => 0.5, Szz => 2.0), R));
+      P : constant Chn.Real_Result := Plain (0.1);
+      M : constant Result :=
+        Pc_Chan
+          (Exact (1.0), Exact (0.5), Exact (4.0), Exact (0.5), Exact (2.0),
+           Exact (0.1));
+      U : constant Result :=
+        Pc_Chan
+          (Measure (1.0, 0.1), Exact (0.5), Exact (4.0), Exact (0.5),
+           Exact (2.0), Measure (0.1, 0.01));
+      Hi : constant Chn.Real_Result := Plain (0.1 + H);
+      Lo : constant Chn.Real_Result := Plain (0.1 - H);
+      Bad : constant Result :=
+        Pc_Chan
+          (Measure (1.0, -0.1), Exact (0.5), Exact (4.0), Exact (0.5),
+           Exact (2.0), Exact (0.1));
+      Near : constant Result :=
+        Pc_Chan
+          (Measure (0.1, 0.1), Exact (0.0), Exact (4.0), Exact (0.5),
+           Exact (2.0), Exact (0.1));
+   begin
+      Assert (P.Ok and then M.Ok and then M.Value = P.Value, "chan bits");
+      Assert (M.Std_Dev = 0.0, "chan exact");
+      Assert (U.Ok and then U.Std_Dev > 0.0, "chan deviation");
+      Assert
+        (Close (U.Gradient (6), (Hi.Value - Lo.Value) / (2.0 * H), 1.0E-5),
+         "chan gradient r");
+      Assert
+        (not Bad.Ok and then Has (Error_Text (Bad.Err), "std_dev"),
+         "chan std_dev error");
+      Assert
+        (Near.Ok and then Has (Image (Near), "near_limit")
+         and then Has (Image (Near), "xm"),
+         "chan near limit");
+   end Test_Chan;
+
    overriding procedure Register_Tests (T : in out Uncertain_Case) is
    begin
       Register_Routine (T, Test_Plain'Access, "plain calls unchanged");
