@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <math.h>
-static unsigned registered[31], failures, freed;
+static unsigned registered[31], registered_u[18], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -44,6 +44,20 @@ static const char *const types[] = {
 #include "udf_list.h"
 #undef UDF
 };
+#define TEST_TYPE_UE1 "QQBQB$"
+#define TEST_TYPE_UE2 "QQBQB$"
+#define TEST_TYPE_UEK "QQBBQBB$"
+#define TEST_TYPE_UEK2 "QQBBQBB$"
+#define TEST_TYPE_UPR "QBBBBBB$"
+#define TEST_TYPE_UN1 "QBB$"
+#define TEST_TYPE_UN2 "QBBBB$"
+#define TEST_TYPE_UN3 "QBBBBBB$"
+#define TEST_TYPE_UN4 "QBBBBBBBB$"
+static const struct { const char *name, *proc, *type, *shape; } uncertain_udfs[] = {
+#define UDFU(base, id, shape, args, help, labels) {#id "_U", #base "_u", TEST_TYPE_##shape, #shape},
+#include "udf_list_u.h"
+#undef UDFU
+};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int text_is(const XLOPER12 *v, const char *s) {
     XllSize n = strlen(s);
@@ -66,6 +80,17 @@ int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
                 check(text_is(args[1], proc) && text_is(args[2], types[i]));
                 check(text_is(args[6], "ricemath conjunction") && args[9]->xltype == xltypeStr);
                 ++registered[i]; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
+            }
+        }
+    }
+    if (fn == xlfRegister && count == 10) {
+        for (XllSize i = 0; i < sizeof uncertain_udfs / sizeof uncertain_udfs[0]; ++i) {
+            char name[80]; char proc[80];
+            (void)snprintf(name, sizeof name, "CONJUNCTION.%s", uncertain_udfs[i].name);
+            (void)snprintf(proc, sizeof proc, "xll_%s", uncertain_udfs[i].proc);
+            if (text_is(args[3], name)) {
+                check(text_is(args[1], proc) && text_is(args[2], uncertain_udfs[i].type));
+                ++registered_u[i]; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
             }
         }
     }
