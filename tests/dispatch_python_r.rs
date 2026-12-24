@@ -86,9 +86,16 @@ fn every_overloaded_stub_function_lists_plain_first() {
             _ => groups.push((name, vec![def])),
         }
     }
-    assert!(groups.len() >= 18, "found {} overloaded functions", groups.len());
+    assert!(
+        groups.len() >= 18,
+        "found {} overloaded functions",
+        groups.len()
+    );
     for (name, defs) in groups {
-        assert!(defs.len() >= 2, "{name} has a plain and a measured overload");
+        assert!(
+            defs.len() >= 2,
+            "{name} has a plain and a measured overload"
+        );
         assert!(
             !defs[0].contains("Uncertain") && !defs[0].contains("Measured"),
             "{name}: the first overload is the plain one"
