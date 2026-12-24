@@ -116,16 +116,48 @@ fn workflows_are_local_pinned_and_portable() {
     }
 }
 
+/// The documented library addition to the C archive template: the optional uncertainty headers
+/// are staged, listed and compiled with the compatibility examples.
+fn add_uncertain_headers(template: &str) -> String {
+    let pairs = [
+        (
+            "  LIB_HEADER: ricemath_conjunction.h\n",
+            "  LIB_HEADER: ricemath_conjunction.h\n  LIB_HEADER_UNCERTAIN: ricemath_conjunction_uncertain.h\n  LIB_HEADER_TYPES: ricemath_measured_types.h\n",
+        ),
+        (
+            "cp capi/include/\"$LIB_HEADER\" \"$package/include/\"",
+            "cp capi/include/\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\" capi/include/\"$LIB_HEADER_TYPES\" \"$package/include/\"",
+        ),
+        (
+            "          if [[ \"$TARGET\" != x86_64-apple-darwin ]]; then\n            target/capi-smoke-static",
+            "          cc -std=c99 -Wall -Wextra -Werror -pedantic \"${flags[@]}\" -I \"$PACKAGE/include\" -c capi/tests/measured_compat.c -o target/capi-compat-c.o\n          c++ -std=c++11 -Wall -Wextra -Werror \"${flags[@]}\" -I \"$PACKAGE/include\" -c capi/tests/measured_compat.cpp -o target/capi-compat-cpp.o\n          if [[ \"$TARGET\" != x86_64-apple-darwin ]]; then\n            target/capi-smoke-static",
+        ),
+        (
+            "            grep -q \"include/$LIB_HEADER\" listing.txt\n",
+            "            grep -q \"include/$LIB_HEADER\" listing.txt\n            grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt\n            grep -q \"include/$LIB_HEADER_TYPES\" listing.txt\n",
+        ),
+    ];
+    let mut text = template.to_string();
+    for (from, to) in pairs {
+        assert!(text.contains(from), "template lacks {from}");
+        text = text.replacen(from, to, 1);
+    }
+    text
+}
+
 /// Given the pinned source copies, when adapted, then only the documented library substitutions differ.
 #[test]
 fn release_and_c_archives_match_pinned_sources() {
     for name in ["release-ci.yml", "c-release.yml"] {
         let source = read(&format!("docs/sources/ci-template/{name}"));
-        let expected = source
+        let mut expected = source
             .replace("ricemath-roots", "ricemath-conjunction")
             .replace("ricemath_roots", "ricemath_conjunction")
             .replace("pyrmathroots", "pyrmathconjunction")
             .replace("catalog_results", "fixture_results");
+        if name == "c-release.yml" {
+            expected = add_uncertain_headers(&expected);
+        }
         assert_eq!(read(&format!(".github/workflows/{name}")), expected);
     }
 }
