@@ -2,7 +2,6 @@ package body Ricemath_Conjunction.Screen_Measured
   with SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
    pragma Suppress (Validity_Check);
-   No_Lo : constant Real := -Real'Last;
    No_Hi : constant Real := Real'Last;
 
    --  Name of the input that adds most to a branch quantity with gradient G.
@@ -82,12 +81,6 @@ is
       end if;
       R := Finish (Plain.Value, Gn, V, S, Corr, Names,
                    [0.0, 0.0, 0.0, 0.0], [No_Hi, 1.0, No_Hi, 1.0]);
-      R.Note := (if R.Note = No_Note then No_Note else R.Note);
-      for I in 1 .. 4 loop
-         if V (I) <= 0.0 and then I mod 2 = 1 then
-            null;
-         end if;
-      end loop;
       --  Nearby seams: q1 = q2 and apo1 = apo2 (the value is continuous, so
       --  the step is zero). Take the largest deviation of all sides.
       Dq := Propagate (Gq, S, Corr) * 2.0;
@@ -96,8 +89,10 @@ is
         or else (Dp > 0.0 and then abs (P1 - P2) <= Dp)
       then
          Won := R.Std_Dev;
-         Take_Side (R, [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0], S, Corr, Won);
-         Take_Side (R, [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value], S, Corr, Won);
+         Take_Side
+           (R, [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0], S, Corr, Won);
+         Take_Side
+           (R, [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value], S, Corr, Won);
          for K in 0 .. 3 loop
             Take_Side
               (R,
