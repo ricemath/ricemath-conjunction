@@ -1064,6 +1064,62 @@ Each example below is the body of a program that starts with the import line and
 
 - **Method:** It adds the draws, scaled by the Cholesky factor of the covariance, to the mean state, finds the closest approach of each sample on a straight line, and counts a hit when the miss distance is strictly below `r`. The bounds are the conservative binomial interval.
 
+## Numbers with an uncertainty
+
+A plain call does not change. These two calls give the same nominal value:
+
+```js
+const lo = { value: -1, stdDev: 0.01 };
+const hi = { value: 1, stdDev: 0.02 };
+
+// Plain call: numbers in, one number out.
+console.log(m.f64.normalInterval(-1, 1));
+
+// Call with records: the same function name, records mixed with numbers.
+const r = m.f64.normalInterval(lo, hi);
+console.log(r.value);
+console.log(r.stdDev);
+console.log(r.gradient);
+```
+
+```text
+0.682689492137086
+0.682689492137086
+0.005410629885896797
+[ -0.24197072451914337, 0.24197072451914337 ]
+```
+
+Plain calls do not change: same signature, same errors, same return type and same result bits. The wrapper
+looks for records only after the numeric path rejects an argument as not a number, so a plain call costs
+nothing more.
+
+- A record is `{ value, stdDev }`. The standard deviation uses the unit of the input.
+- A plain number is exact: its deviation is 0.
+- **Records are independent.** The wrapper treats each record as independent of all the others. If two
+  inputs are correlated, do not use the deviation of the result. Use the `gradient` and compute the
+  variance yourself: `sum over i, j of g[i] * g[j] * u[i] * u[j] * r[i][j]`, with `g` the gradient, `u` the
+  deviations and `r` the correlations. For two inputs with a correlation of 0.5, the deviation is
+  `Math.sqrt((g0*u0)**2 + (g1*u1)**2 + 2*0.5*g0*g1*u0*u1)`. For the example above it is
+  `0.004191055888114086`. `callUncertain(name, values, devs, correlation)` takes a row-major
+  correlation matrix and returns the raw list.
+- The result has `value`, `stdDev` and `gradient` (the partial derivatives in the order of the arguments;
+  the encounter record gives `xm zm sxx sxz szz` first), the names of the `inputs`, a list `warnings` and a
+  list `unavailable`. A function with more than one output gives `value`, `stdDev` and `gradient` in the
+  shape of its plain result.
+- Records are accepted by `principal2d`, `pcSmallRadius`, `normalInterval`, `normalCentred`, `pcFoster`,
+  `pcChan`, `pcEqualAreaSquare`, `pcMaxSmallRadius`, `apsisGap`, `encounterDuration`,
+  `pcOrientationBounds`, `pcMaxMajorAxis`, `pcMaxOrientationScale`, `pcSmallRadiusScaled`,
+  `pcDilutionScales`, `normalUpperTail`, `normalUpperQuantile` and `normalQuantile`. The `f32` functions
+  do not take records. Other functions throw a `TypeError` for a record.
+- An `Uncertain` object of RiceMath is rejected with a `ConjunctionError`: its correlations would be lost.
+- A negative, infinite or NaN `stdDev` gives `invalid_input` with `input` equal to `std_dev`.
+- When the interval of two deviations around an input reaches a limit of the function, the result is
+  complete and has a `near_limit` entry in `warnings` that names the input. The wrapper also calls
+  `console.warn`.
+- When the formula changes across a seam and the step is more than 0.01 of the deviation, the output is
+  `null` and `unavailable` names the reason. The other outputs are normal. When no output is available the
+  call throws `ConjunctionError` with the code `unavailable`.
+
 ## Errors
 
 A failed call throws `ConjunctionError`, a subclass of `Error`. It has these fields:
@@ -1084,6 +1140,7 @@ The exported object `STATUS` holds these codes:
 | `NULL_POINTER` | 4 | Not given by the named functions. |
 | `PANIC` | 5 | An internal error. |
 | `UNKNOWN_ERROR` | 6 | An error of an unknown kind. |
+| `UNAVAILABLE` | 7 | A call with records gave no output with a finite linear uncertainty. |
 | `BAD_CALL` | 100 | An unknown function name, a wrong argument count, or a list of more than 16,777,216 values in `call()`. |
 
 A panic in the module is a `WebAssembly.RuntimeError`, not a `ConjunctionError`.
