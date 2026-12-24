@@ -72,9 +72,9 @@ func normalSeamStep(c, h, uh float64, cg, hg, u []float64, lower [][]float64) (s
 	return math.Abs(normalSeries(c, seam) - direct), true, nil
 }
 
-func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[V], error) {
+func normalPair[V Float](values, devs []V, corr [][]V, centered bool) (Uncertain[V], error) {
 	names := []string{"lo", "hi"}
-	if centred {
+	if centered {
 		names = []string{"centre", "half"}
 	}
 	u, lower, err := prepare(values, devs, corr, names)
@@ -82,7 +82,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 		return Uncertain[V]{}, err
 	}
 	var nominal V
-	if centred {
+	if centered {
 		nominal, err = NormalCentred(values[0], values[1])
 	} else {
 		nominal, err = NormalInterval(values[0], values[1])
@@ -90,7 +90,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
-	c, h, gradient, cg, hg := normalGeometry(float64(values[0]), float64(values[1]), centred)
+	c, h, gradient, cg, hg := normalGeometry(float64(values[0]), float64(values[1]), centered)
 	uh, err := Deviation(hg, u, lower)
 	if err != nil {
 		return Uncertain[V]{}, err
@@ -181,8 +181,8 @@ func NormalIntervalPropagate[V Float](values, stdDevs []V, corr [][]V) (Uncertai
 }
 
 // NormalCentredU returns NormalCentred with its first-order uncertainty for independent inputs.
-func NormalCentredU[V Float](centre, half Measured[V]) (Uncertain[V], error) {
-	return normalPair([]V{centre.Value, half.Value}, []V{centre.StdDev, half.StdDev}, nil, true)
+func NormalCentredU[V Float](center, half Measured[V]) (Uncertain[V], error) {
+	return normalPair([]V{center.Value, half.Value}, []V{center.StdDev, half.StdDev}, nil, true)
 }
 
 // NormalCentredPropagate takes values and std_devs in plain-call order and an optional correlation matrix.
