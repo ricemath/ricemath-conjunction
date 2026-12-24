@@ -306,6 +306,41 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 The batch functions are in the Rust library only. The `f32` functions are not in this package.
 
+## Measured inputs
+
+You can give a function measured inputs: a value and its standard deviation for each input. The copybook `RMUNC` has one entry ending in `-U` for each of the 18 functions that the C library propagates: `RM-PC-FOSTER-U`, `RM-PC-CHAN-U`, `RM-PC-SMALL-RADIUS-U`, `RM-PC-EQUAL-AREA-SQUARE-U`, `RM-PC-MAX-SMALL-RADIUS-U`, `RM-PC-MAX-MAJOR-AXIS-U`, `RM-PC-MAX-ORIENTATION-SCALE-U`, `RM-PC-ORIENTATION-BOUNDS-U`, `RM-PC-SMALL-RADIUS-SCALED-U`, `RM-PC-DILUTION-SCALES-U`, `RM-PRINCIPAL-2D-U`, `RM-NORMAL-INTERVAL-U`, `RM-NORMAL-CENTRED-U`, `RM-NORMAL-UPPER-TAIL-U`, `RM-NORMAL-UPPER-QUANTILE-U`, `RM-NORMAL-QUANTILE-U`, `RM-APSIS-GAP-U` and `RM-ENCOUNTER-DURATION-U`. Each entry is the name of the C `_propagate` function; `-U-IN` and `-U-OUT` give the number of inputs and outputs. The copybook `RMUNCREC` has the arrays for one call.
+A plain call does not change: same arguments, same result bits, same errors. The file `cobol/examples/uncertain.cob` is this section as a program.
+
+Both calls side by side (the arrays are passed by reference; the inputs are in the order of the plain arguments):
+
+```cobol
+      *> Plain call.
+           CALL "rm_conjunction_normal_quantile" USING
+               BY VALUE P BY REFERENCE PROB RM-ERROR-DETAIL RETURNING RC
+      *> Measured call: the same inputs, each with a standard deviation.
+           MOVE P TO U-VAL (1)
+           MOVE 0.0008 TO U-STD (1)
+           CALL RM-NORMAL-QUANTILE-U USING
+               BY REFERENCE U-VAL (1) U-STD (1)
+               BY VALUE NULLP
+               BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1) U-NOTE (1)
+                   RM-ERROR-DETAIL
+               RETURNING RC
+      *> Note access: the kind is the low byte of the note field.
+           COMPUTE KIND = FUNCTION MOD (U-NOTE (1), 256)
+           CALL "rm_conjunction_note_text" USING
+               BY VALUE U-NOTE (1) RETURNING NOTE-PTR
+```
+
+Rules of the measured form:
+
+- `NULLP` is a null pointer: the inputs are independent. To link them, pass the address of an `n * n` array in `U-COR`, row by row, with 1 on the diagonal.
+- A standard deviation of zero means exact. A negative, infinite or NaN standard deviation gives a status that is not 0, and `RM-ERROR-FIELD` is `std_dev`.
+- A nominal value out of range gives the same error as the plain call.
+- `U-OVAL` equals the plain result. `U-GRAD` has the derivatives of each output with respect to each input, output by output. `U-OSTD` uses all of them and the correlation.
+- Read the note in `U-NOTE`: 0 is a clean output. Kind 1 (`near_limit`) is a valid result whose interval of two standard deviations leaves the range of an input, or that is near a seam; the note field divided by 256 is the position of that input. `rm_conjunction_note_text` returns the text, for example `near_limit: input 1`.
+- Near a jump the C library gives no single linear uncertainty for the affected output: kind 2 (`unavailable`), with NaN for value and standard deviation. The other outputs stay usable. When no output is available, the call fails with status `RM-CONJUNCTION-UNAVAILABLE` (7).
+
 ## Release notes
 
 Newest first. The full list is in the [changelog](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).
