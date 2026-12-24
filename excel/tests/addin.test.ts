@@ -70,7 +70,9 @@ await test("registration map covers precisely the metadata", (): void => {
   const json = readFileSync(path.join(root, "excel/generated/functions.json"), "utf8");
   const source = readFileSync(path.join(root, "excel/src/register.ts"), "utf8");
   const ids = [...json.matchAll(/"id": "([A-Z_0-9]+)"/g)].map((m) => m[1]).sort();
-  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): (?:uncertain_)?functions\./gm)].map((m) => m[1]).sort();
+  const registered = [...source.matchAll(/^  ([A-Z_0-9]+): (?:uncertain_)?functions\./gm)]
+    .map((m) => m[1])
+    .sort();
   assert.deepEqual(registered, ids);
 });
 // Given build inputs, when built, then sources, imports and resources retain their layout.

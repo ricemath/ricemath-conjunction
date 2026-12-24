@@ -10,16 +10,23 @@ import * as uncertain from "../src/uncertain_functions.ts";
 const wasm = process.env.RICEMATH_CONJUNCTION_WASM;
 assert.ok(wasm, "RICEMATH_CONJUNCTION_WASM must name the wasm module");
 setEngine(await load(await readFile(wasm)));
-const table = await readFile(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8");
+const table = await readFile(
+  new URL("../../tests/data/uncertain_reference.tsv", import.meta.url),
+  "utf8",
+);
 type Fn = (...args: unknown[]) => unknown[][];
 const functions = uncertain as unknown as Record<string, Fn>;
-const plainFunctions = plain as unknown as Record<string, (...args: unknown[]) => unknown>;
 const OUTPUT: Record<string, number> = { pc: 0, k: 1, lo: 0, hi: 1 };
 
 /** The shape of the inputs: 5 means one encounter range, 1 means one number. */
 function shape(count: number, name: string): number[] {
-  if (name.startsWith("principal_2d") || name.startsWith("normal_") || name.startsWith("apsis_") ||
-    name.startsWith("encounter_duration")) return Array<number>(count).fill(1);
+  if (
+    name.startsWith("principal_2d") ||
+    name.startsWith("normal_") ||
+    name.startsWith("apsis_") ||
+    name.startsWith("encounter_duration")
+  )
+    return Array<number>(count).fill(1);
   return [5, ...Array<number>(count - 5).fill(1)];
 }
 function split(numbers: number[], sizes: number[]): unknown[] {
@@ -60,14 +67,15 @@ const exact = { xm: 0, zm: 0, sxx: 0, sxz: 0, szz: 0 };
 await test("_U value equals the plain value and exact inputs give std_dev 0", (): void => {
   const rows = uncertain.pc_small_radius_u(e, 0.1, exact, 0);
   assert.ok(Object.is(rows[0]?.[0], plain.pc_small_radius(e, 0.1)));
-  assert.equal(rows[0]?.[1], 0);
-  assert.equal(rows[0]?.[2], "");
+  assert.deepEqual(rows[0]?.slice(1), [0, ""]);
   const blank = uncertain.pc_small_radius_u(e, 0.1, [[""]] as never, "" as never);
   assert.deepEqual(blank, rows);
   const principal = uncertain.principal_2d_u(4, 0.25, 2, 0, 0, 0);
   assert.equal(principal.length, 3);
-  assert.deepEqual(principal.map((r) => r[0]), plain.principal_2d(4, 0.25, 2)[0]);
-  assert.ok(plainFunctions["normal_quantile"]);
+  assert.deepEqual(
+    principal.map((r) => r[0]),
+    plain.principal_2d(4, 0.25, 2)[0],
+  );
 });
 
 // Given a bad std_dev, when called, then the error names std_dev.

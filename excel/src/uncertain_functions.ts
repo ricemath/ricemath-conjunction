@@ -5,14 +5,21 @@ import { call, cellError, engine } from "./engine.ts";
 export type Cell = number | string | Error;
 
 type Record_ = Record<string, unknown>;
-type Warning = { output: string; input: string };
-type Unavailable = { output: string; input: string; reason: string };
-type Result = {
+interface Warning {
+  output: string;
+  input: string;
+}
+interface Unavailable {
+  output: string;
+  input: string;
+  reason: string;
+}
+interface Result {
   value: unknown;
   stdDev: unknown;
   warnings: readonly Warning[];
   unavailable: readonly Unavailable[];
-};
+}
 const ENCOUNTER = ["xm", "zm", "sxx", "sxz", "szz"] as const;
 
 function cells(x: unknown): unknown[] {
@@ -94,8 +101,21 @@ export function uncertain(
  * @param syy_sd Standard deviation of syy, same unit as syy; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function principal_2d_u(sxx: number, sxy: number, syy: number, sxx_sd: number, sxy_sd: number, syy_sd: number): Cell[][] {
-  return uncertain("principal2d", ["var_major", "var_minor", "angle"], [sxx, sxy, syy], [sxx_sd, sxy_sd, syy_sd], ["sxx", "sxy", "syy"]);
+export function principal_2d_u(
+  sxx: number,
+  sxy: number,
+  syy: number,
+  sxx_sd: number,
+  sxy_sd: number,
+  syy_sd: number,
+): Cell[][] {
+  return uncertain(
+    "principal2d",
+    ["var_major", "var_minor", "angle"],
+    [sxx, sxy, syy],
+    [sxx_sd, sxy_sd, syy_sd],
+    ["sxx", "sxy", "syy"],
+  );
 }
 /** Approximate collision probability with its standard deviation.
  * @customfunction PC_SMALL_RADIUS_U
@@ -105,7 +125,12 @@ export function principal_2d_u(sxx: number, sxy: number, syy: number, sxx_sd: nu
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_small_radius_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_small_radius_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcSmallRadius", ["pc"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
 /** Maximize the small-radius probability over covariance scales, with standard deviations.
@@ -116,7 +141,12 @@ export function pc_small_radius_u(e: Encounter, r: number, e_sd: Encounter, r_sd
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_max_small_radius_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_max_small_radius_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcMaxSmallRadius", ["pc", "k"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
 /** Bound the small-radius probability over covariance rotations, with standard deviations.
@@ -127,7 +157,12 @@ export function pc_max_small_radius_u(e: Encounter, r: number, e_sd: Encounter, 
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_orientation_bounds_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_orientation_bounds_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcOrientationBounds", ["0", "1"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
 /** Maximize the small-radius probability over the major standard deviation, with standard deviations.
@@ -138,7 +173,12 @@ export function pc_orientation_bounds_u(e: Encounter, r: number, e_sd: Encounter
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_max_major_axis_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_max_major_axis_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcMaxMajorAxis", ["pc", "k"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
 /** Maximize the small-radius probability over rotation and scale, with standard deviations.
@@ -149,7 +189,12 @@ export function pc_max_major_axis_u(e: Encounter, r: number, e_sd: Encounter, r_
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_max_orientation_scale_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_max_orientation_scale_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcMaxOrientationScale", ["pc", "k"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
 /** Approximate collision probability at covariance k^2 C, with its standard deviation.
@@ -162,7 +207,14 @@ export function pc_max_orientation_scale_u(e: Encounter, r: number, e_sd: Encoun
  * @param k_sd Standard deviation of k, same unit as k; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_small_radius_scaled_u(e: Encounter, r: number, k: number, e_sd: Encounter, r_sd: number, k_sd: number): Cell[][] {
+export function pc_small_radius_scaled_u(
+  e: Encounter,
+  r: number,
+  k: number,
+  e_sd: Encounter,
+  r_sd: number,
+  k_sd: number,
+): Cell[][] {
   return uncertain("pcSmallRadiusScaled", ["pc"], [e, r, k], [e_sd, r_sd, k_sd], ["e", "r", "k"]);
 }
 /** Find the covariance scales where the probability equals the threshold, with standard deviations.
@@ -175,8 +227,21 @@ export function pc_small_radius_scaled_u(e: Encounter, r: number, k: number, e_s
  * @param threshold_sd Standard deviation of threshold, same unit as threshold; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_dilution_scales_u(e: Encounter, r: number, threshold: number, e_sd: Encounter, r_sd: number, threshold_sd: number): Cell[][] {
-  return uncertain("pcDilutionScales", ["0", "1"], [e, r, threshold], [e_sd, r_sd, threshold_sd], ["e", "r", "threshold"]);
+export function pc_dilution_scales_u(
+  e: Encounter,
+  r: number,
+  threshold: number,
+  e_sd: Encounter,
+  r_sd: number,
+  threshold_sd: number,
+): Cell[][] {
+  return uncertain(
+    "pcDilutionScales",
+    ["0", "1"],
+    [e, r, threshold],
+    [e_sd, r_sd, threshold_sd],
+    ["e", "r", "threshold"],
+  );
 }
 /** Estimate collision probability with the Chan series, with its standard deviation.
  * @customfunction PC_CHAN_U
@@ -208,8 +273,19 @@ export function normal_interval_u(lo: number, hi: number, lo_sd: number, hi_sd: 
  * @param half_sd Standard deviation of half, same unit as half; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function normal_centred_u(centre: number, half: number, centre_sd: number, half_sd: number): Cell[][] {
-  return uncertain("normalCentred", ["0"], [centre, half], [centre_sd, half_sd], ["centre", "half"]);
+export function normal_centred_u(
+  centre: number,
+  half: number,
+  centre_sd: number,
+  half_sd: number,
+): Cell[][] {
+  return uncertain(
+    "normalCentred",
+    ["0"],
+    [centre, half],
+    [centre_sd, half_sd],
+    ["centre", "half"],
+  );
 }
 /** Return standard-normal probability above a threshold, with its standard deviation.
  * @customfunction NORMAL_UPPER_TAIL_U
@@ -261,8 +337,23 @@ export function pc_foster_u(e: Encounter, r: number, e_sd: Encounter, r_sd: numb
  * @param e2_sd Standard deviation of e2, same unit as e2; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function apsis_gap_u(a1: number, e1: number, a2: number, e2: number, a1_sd: number, e1_sd: number, a2_sd: number, e2_sd: number): Cell[][] {
-  return uncertain("apsisGap", ["0"], [a1, e1, a2, e2], [a1_sd, e1_sd, a2_sd, e2_sd], ["a1", "e1", "a2", "e2"]);
+export function apsis_gap_u(
+  a1: number,
+  e1: number,
+  a2: number,
+  e2: number,
+  a1_sd: number,
+  e1_sd: number,
+  a2_sd: number,
+  e2_sd: number,
+): Cell[][] {
+  return uncertain(
+    "apsisGap",
+    ["0"],
+    [a1, e1, a2, e2],
+    [a1_sd, e1_sd, a2_sd, e2_sd],
+    ["a1", "e1", "a2", "e2"],
+  );
 }
 /** Return time inside a screening sphere, with its standard deviation.
  * @customfunction ENCOUNTER_DURATION_U
@@ -274,8 +365,21 @@ export function apsis_gap_u(a1: number, e1: number, a2: number, e2: number, a1_s
  * @param d_sd Standard deviation of d, same unit as d; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function encounter_duration_u(miss: number, speed: number, d: number, miss_sd: number, speed_sd: number, d_sd: number): Cell[][] {
-  return uncertain("encounterDuration", ["0"], [miss, speed, d], [miss_sd, speed_sd, d_sd], ["miss", "speed", "d"]);
+export function encounter_duration_u(
+  miss: number,
+  speed: number,
+  d: number,
+  miss_sd: number,
+  speed_sd: number,
+  d_sd: number,
+): Cell[][] {
+  return uncertain(
+    "encounterDuration",
+    ["0"],
+    [miss, speed, d],
+    [miss_sd, speed_sd, d_sd],
+    ["miss", "speed", "d"],
+  );
 }
 /** Estimate collision probability with a square of area pi r^2, with its standard deviation.
  * @customfunction PC_EQUAL_AREA_SQUARE_U
@@ -285,6 +389,11 @@ export function encounter_duration_u(miss: number, speed: number, d: number, mis
  * @param r_sd Standard deviation of r, same unit as r; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function pc_equal_area_square_u(e: Encounter, r: number, e_sd: Encounter, r_sd: number): Cell[][] {
+export function pc_equal_area_square_u(
+  e: Encounter,
+  r: number,
+  e_sd: Encounter,
+  r_sd: number,
+): Cell[][] {
   return uncertain("pcEqualAreaSquare", ["pc"], [e, r], [e_sd, r_sd], ["e", "r"]);
 }
