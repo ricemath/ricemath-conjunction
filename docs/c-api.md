@@ -1299,7 +1299,7 @@ Each archive holds the headers, the shared library, the static library and the l
 
 Use the normal archive unless you have a reason to use another one.
 The level archives are built with fused multiply-add off, so they give the same result bits as the normal archive.
-The factory replays the fixture results through each archive before it packs the archive.
+Before the release packs an archive, it runs the test results through the library of that archive and checks that every bit is equal.
 If the build machine has no processor with the x86-64-v4 level, the archive is built and not run.
 The release text then has a line `<target> <level>: built and not run`.
 
