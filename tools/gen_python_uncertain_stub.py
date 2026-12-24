@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Add the measured overload after the plain signature of each in-scope function of the Python stub.
+"""Add the measured overload after the plain signature of each in-scope function.
 
 Run: python3 -I tools/gen_python_uncertain_stub.py
 The plain signature stays first and unchanged. The script is idempotent.
@@ -84,7 +84,8 @@ def _overload(match: re.Match[str]) -> str:
     params = []
     for part in match.group(2).split(", "):
         name, kind = part.split(": ")
-        params.append(f"{name}: {WIDE_ENCOUNTER if kind == 'Encounter' else 'float | Uncertain'}")
+        wide = WIDE_ENCOUNTER if kind == "Encounter" else "float | Uncertain"
+        params.append(f"{name}: {wide}")
     return f"def {match.group(1)}({', '.join(params)}) -> {RESULT[match.group(3)]}: ..."
 
 
