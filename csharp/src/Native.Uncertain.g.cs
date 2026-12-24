@@ -5,6 +5,9 @@ namespace RiceMath.Conjunction;
 
 internal static unsafe partial class Native
 {
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_note_text")]
+    internal static partial nint NoteText(int note);
+
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_pc_foster_propagate")]
     internal static partial int PcFosterPropagate(double* value, double* stdDev, double* correlation, double* outValue, double* outStdDev, double* gradient, int* note, ErrorDetail* detail);
 
