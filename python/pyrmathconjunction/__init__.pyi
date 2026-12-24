@@ -1,5 +1,5 @@
-# pyright: reportOverlappingOverload=false
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportOverlappingOverload=false
 # Types of the public names.
 
 from dataclasses import dataclass

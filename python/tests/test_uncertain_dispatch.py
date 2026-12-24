@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false
 """Measured arguments in the ctypes route: plain calls stay the same, measured calls dispatch."""
 
 import dataclasses

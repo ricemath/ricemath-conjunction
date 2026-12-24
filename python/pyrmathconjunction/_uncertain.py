@@ -86,20 +86,12 @@ def split(value: object) -> tuple[float, float]:
 def _structs(*, f32: bool) -> dict[str, type]:
     scalar = ctypes.c_float if f32 else ctypes.c_double
     pair = type(
-        "Measured_in",
-        (ctypes.Structure,),
-        {"_fields_": (("value", scalar), ("std_dev", scalar))},
+        "Measured_in", (ctypes.Structure,), {"_fields_": (("value", scalar), ("std_dev", scalar))}
     )
     out = type(
         "Measured_out",
         (ctypes.Structure,),
-        {
-            "_fields_": (
-                ("value", scalar),
-                ("std_dev", scalar),
-                ("note", ctypes.c_int32),
-            )
-        },
+        {"_fields_": (("value", scalar), ("std_dev", scalar), ("note", ctypes.c_int32))},
     )
     encounter = type(
         "Measured_encounter",
@@ -108,9 +100,7 @@ def _structs(*, f32: bool) -> dict[str, type]:
     )
     outs = {
         kind: type(
-            f"Out_{kind}",
-            (ctypes.Structure,),
-            {"_fields_": tuple((f, out) for f in fields)},
+            f"Out_{kind}", (ctypes.Structure,), {"_fields_": tuple((f, out) for f in fields)}
         )
         for kind, fields in OUTPUTS.items()
     }
@@ -186,10 +176,7 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
         else:
             cargs.append(types["in"](*split(value)))
     out, detail = types[result](), Detail()
-    check(
-        _function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)),
-        detail,
-    )
+    check(_function(base, f32=f32)(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
     fields = [
         Measured(float(o.value), float(o.std_dev), int(o.note))
         for o in (getattr(out, f) for f in OUTPUTS[result])
@@ -198,12 +185,7 @@ def dispatch(base: str, *, f32: bool, values: abc.Sequence[object]) -> object:
 
 
 def fallback(
-    base: str,
-    *,
-    f32: bool,
-    args: tuple[object, ...],
-    kwargs: dict[str, object],
-    error: TypeError,
+    base: str, *, f32: bool, args: tuple[object, ...], kwargs: dict[str, object], error: TypeError
 ) -> object:
     """Handle a TypeError of the plain path: a measured call, an array message, or the error."""
     params = PARAMS.get(base) or ARRAY_PARAMS.get(base)
