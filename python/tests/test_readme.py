@@ -38,7 +38,7 @@ PAIR = re.compile(
 
 def functions() -> list[str]:
     """Return the public function names of the type stubs, without the `_f32` forms."""
-    names = re.findall(r"^def (\w+)\(", STUB, re.MULTILINE)
+    names = list(dict.fromkeys(re.findall(r"^def (\w+)\(", STUB, re.MULTILINE)))
     return [name for name in names if not name.endswith("_f32")]
 
 
