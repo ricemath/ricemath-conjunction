@@ -1220,6 +1220,12 @@ Each example below is the body of `main` in a program that starts with `#include
 
 - **Method:** It subtracts the two positions and writes the difference on the RTN axes of the first object.
 
+## Measured calls
+
+The optional header `capi/include/ricemath_conjunction_uncertain.h` adds, for the 18 functions that have an uncertainty form, a `_u` call (f64) and a `_f32_u` call (f32). Each real input is an `rm_measured` (`value`, `std_dev`) passed by value in the order of the plain function. An encounter is a pointer to `rm_measured_encounter`. The result goes to `rm_measured_out` (`value`, `std_dev`, `int32_t note`), or to a struct of them for functions with several results. The functions with no uncertainty form (frames, covariance changes, ellipsoid and RTN functions, Monte Carlo) have no `_u` call.
+
+The example `capi/examples/measured_example.c` shows a measured call and reads `note`. Always read `note`, also when the status is 0. Zero is a clean result. A non-zero note means a near limit (kind 1) or an unavailable result (kind 2, with NaN value and deviation). The layouts are fixed: `rm_measured` is 16 bytes, `rm_measured_out` is 24 bytes with `note` at offset 16 (f32: 8 and 12 bytes, `note` at offset 8). The header `capi/include/ricemath_measured_types.h` declares the same type groups with the same guards, so both headers can be included in any order in C and C++. After any non-zero status the output memory is not changed.
+
 ## Errors
 
 Success is 0. An error has the code `kind + 256 * (position + 1)`, where `position` is the zero-based place of the wrong argument in the C argument list. A code with no position is only the kind. The low byte (`code & 255`) is the kind.

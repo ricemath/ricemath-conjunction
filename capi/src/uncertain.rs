@@ -335,3 +335,205 @@ export_propagate! { "Pc bounds over orientation (lo, hi), inputs xm zm sxx sxz s
 export_propagate! { "Equal-area-square Pc, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_equal_area_square_propagate, rm_conjunction_pc_equal_area_square_propagate_f32, square::pc_equal_area_square_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
 export_propagate! { "Scaled small-radius Pc, inputs xm zm sxx sxz szz r k.", rm_conjunction_pc_small_radius_scaled_propagate, rm_conjunction_pc_small_radius_scaled_propagate_f32, alfano::pc_small_radius_scaled_propagate, single, 1, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "k"] }
 export_propagate! { "Dilution scales (lo, hi), inputs xm zm sxx sxz szz r threshold.", rm_conjunction_pc_dilution_scales_propagate, rm_conjunction_pc_dilution_scales_propagate_f32, alfano::pc_dilution_scales_propagate, pair, 2, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"] }
+
+/// One measured real in the C layout: nominal value, then standard deviation.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct MeasuredIn<T> {
+    value: T,
+    std_dev: T,
+}
+
+/// One measured result in the C layout: value, standard deviation, then the 32-bit note.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct MeasuredOut<T> {
+    value: T,
+    std_dev: T,
+    note: i32,
+}
+
+/// Write a null-pointer failure of the measured interface; `p` is the one-based argument position.
+unsafe fn null_fault(detail: *mut RmConjunctionErrorDetail, field: &'static str, p: i32) -> i32 {
+    let d = Fault {
+        code: RM_CONJUNCTION_NULL_POINTER + 256 * p,
+        field,
+        reason: "the pointer is null",
+    }
+    .detail();
+    if !detail.is_null() {
+        // SAFETY: detail is null or writable, aligned and disjoint, by contract.
+        unsafe { detail.write(d) };
+    }
+    d.code
+}
+
+/// Value, deviation and note of one output field.
+fn field_out<T: UncertainFloat, const N: usize>(
+    names: &[&str],
+    field: &Field<T, N>,
+) -> (T, T, i32) {
+    match field {
+        Ok(p) => (p.output.value, p.output.std_dev, note_of(names, p)),
+        Err(u) => (
+            T::NAN,
+            T::NAN,
+            RM_CONJUNCTION_NOTE_UNAVAILABLE + 256 * position_in_text(names, u.reason),
+        ),
+    }
+}
+
+/// Run one measured call. The first `head` inputs share argument one (a struct of measured
+/// values); each later input is its own argument. Outputs are written only on status zero.
+unsafe fn run_measured<T: UncertainFloat, const N: usize, const M: usize>(
+    names: [&'static str; N],
+    head: usize,
+    inputs: &[MeasuredIn<T>; N],
+    out: *mut MeasuredOut<T>,
+    detail: *mut RmConjunctionErrorDetail,
+    f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<[Field<T, N>; M], UncertainError>,
+) -> i32 {
+    let arg_count = N.saturating_sub(head) + usize::from(head > 0);
+    if out.is_null() {
+        let p = i32::try_from(arg_count + 1).unwrap_or(0);
+        // SAFETY: the detail contract is the caller's.
+        return unsafe { null_fault(detail, "out", p) };
+    }
+    let values: [T; N] = core::array::from_fn(|i| inputs.get(i).map_or(T::NAN, |m| m.value));
+    let devs: [T; N] = core::array::from_fn(|i| inputs.get(i).map_or(T::NAN, |m| m.std_dev));
+    let mut scratch_v = [T::NAN; M];
+    let mut scratch_s = [T::NAN; M];
+    let mut scratch_n = [0_i32; M];
+    let args = Args {
+        value: values.as_ptr(),
+        std_dev: devs.as_ptr(),
+        correlation: core::ptr::null(),
+        out_value: scratch_v.as_mut_ptr(),
+        out_std_dev: scratch_s.as_mut_ptr(),
+        gradient: core::ptr::null_mut(),
+        note: scratch_n.as_mut_ptr(),
+    };
+    let (code, d) = match compute(&names, &args, f) {
+        Err((fault, index)) => {
+            let mut d = fault.detail();
+            if let Some(i) = index {
+                d.set |= RM_CONJUNCTION_DETAIL_INDEX;
+                d.index = i;
+                let position = d.code >> 8;
+                if d.code & 255 == RM_CONJUNCTION_INVALID_INPUT && (position == 1 || position == 2)
+                {
+                    let at = usize::try_from(i).unwrap_or(0);
+                    let arg = if at < head {
+                        0
+                    } else {
+                        at - head + usize::from(head > 0)
+                    };
+                    d.code =
+                        RM_CONJUNCTION_INVALID_INPUT + 256 * i32::try_from(arg + 1).unwrap_or(0);
+                }
+            }
+            (d.code, d)
+        }
+        Ok(fields) => {
+            for (k, field) in fields.iter().enumerate() {
+                let (value, std_dev, note) = field_out(&names, field);
+                // SAFETY: out is non-null and holds M aligned writable entries by contract.
+                unsafe {
+                    out.wrapping_add(k).write(MeasuredOut {
+                        value,
+                        std_dev,
+                        note,
+                    });
+                }
+            }
+            (
+                0,
+                Fault {
+                    code: 0,
+                    field: "",
+                    reason: "",
+                }
+                .detail(),
+            )
+        }
+    };
+    if !detail.is_null() {
+        // SAFETY: detail is null or writable, aligned and disjoint, by contract.
+        unsafe { detail.write(d) };
+    }
+    code
+}
+
+macro_rules! export_measured {
+    ($doc:literal, $wide:ident, $narrow:ident, $core:path, $adapt:path, $m:literal, $n:literal, $names:expr, $shape:ident [$($x:ident),*], $kind:ident) => {
+        export_measured!(@one $doc, $wide, f64, $core, $adapt, $m, $n, $names, $shape [$($x),*]);
+        export_measured!(@one $doc, $narrow, f32, $core, $adapt, $m, $n, $names, $shape [$($x),*]);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $adapt:path, $m:literal, $n:literal, $names:expr, enc [$($x:ident),*]) => {
+        #[doc = $doc]
+        /// Returns a status; writes the outputs only when it is zero. NULL detail is allowed.
+        /// # Safety
+        /// Pointers must be readable or writable aligned objects of the layouts in the header and
+        /// must not overlap; objects stay live and unwritten by others during the call.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            e: *const MeasuredIn<$t>,
+            $($x: MeasuredIn<$t>,)*
+            out: *mut MeasuredOut<$t>,
+            detail: *mut RmConjunctionErrorDetail,
+        ) -> i32 {
+            if e.is_null() {
+                // SAFETY: the detail contract is the caller's.
+                return unsafe { null_fault(detail, "e", 1) };
+            }
+            let none = MeasuredIn { value: <$t>::NAN, std_dev: <$t>::NAN };
+            let head: [MeasuredIn<$t>; 5] = core::array::from_fn(|i| {
+                // SAFETY: e is non-null and holds the five measured fields of the encounter.
+                unsafe { e.wrapping_add(i).read() }
+            });
+            let mut it = head.into_iter().chain([$($x),*]);
+            let inputs: [MeasuredIn<$t>; $n] = core::array::from_fn(|_| it.next().unwrap_or(none));
+            let names: [&'static str; $n] = $names;
+            // SAFETY: the caller upholds the pointer contract stated above.
+            unsafe { run_measured::<$t, $n, $m>(names, 5, &inputs, out, detail, |v, s, c| $adapt($core(v, s, c))) }
+        }
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path, $adapt:path, $m:literal, $n:literal, $names:expr, plain [$($x:ident),*]) => {
+        #[doc = $doc]
+        /// Returns a status; writes the outputs only when it is zero. NULL detail is allowed.
+        /// # Safety
+        /// Pointers must be writable aligned objects of the layouts in the header and must not
+        /// overlap; objects stay live and unwritten by others during the call.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $($x: MeasuredIn<$t>,)*
+            out: *mut MeasuredOut<$t>,
+            detail: *mut RmConjunctionErrorDetail,
+        ) -> i32 {
+            let inputs: [MeasuredIn<$t>; $n] = [$($x),*];
+            let names: [&'static str; $n] = $names;
+            // SAFETY: the caller upholds the pointer contract stated above.
+            unsafe { run_measured::<$t, $n, $m>(names, 0, &inputs, out, detail, |v, s, c| $adapt($core(v, s, c))) }
+        }
+    };
+}
+
+// Measured forms: the same inputs as the plain function, each real as value and std_dev.
+export_measured! { "Pc of Foster, inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_foster_u, rm_conjunction_pc_foster_f32_u, foster::pc_foster_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }
+export_measured! { "Pc of Chan, inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_chan_u, rm_conjunction_pc_chan_f32_u, chan::pc_chan_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }
+export_measured! { "Small-radius Pc, inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_small_radius_u, rm_conjunction_pc_small_radius_f32_u, gauss2::pc_small_radius_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }
+export_measured! { "Principal form (major variance, minor variance, angle), inputs sxx sxy syy. Measured form: sxx, sxy, syy.", rm_conjunction_principal_2d_u, rm_conjunction_principal_2d_f32_u, gauss2::principal_2d_propagate, principal, 3, 3, ["sxx", "sxy", "syy"], plain [sxx, sxy, syy], principal }
+export_measured! { "Normal interval probability, inputs lo hi. Measured form: lo, hi.", rm_conjunction_normal_interval_u, rm_conjunction_normal_interval_f32_u, normal::normal_interval_propagate, single, 1, 2, ["lo", "hi"], plain [lo, hi], single }
+export_measured! { "Normal centred interval probability, inputs centre half. Measured form: centre, half.", rm_conjunction_normal_centred_u, rm_conjunction_normal_centred_f32_u, normal::normal_centred_propagate, single, 1, 2, ["centre", "half"], plain [centre, half], single }
+export_measured! { "Normal upper tail, input x. Measured form: x.", rm_conjunction_normal_upper_tail_u, rm_conjunction_normal_upper_tail_f32_u, normal::normal_upper_tail_propagate, single, 1, 1, ["x"], plain [x], single }
+export_measured! { "Normal upper quantile, input q. Measured form: q.", rm_conjunction_normal_upper_quantile_u, rm_conjunction_normal_upper_quantile_f32_u, normal::normal_upper_quantile_propagate, single, 1, 1, ["q"], plain [q], single }
+export_measured! { "Normal quantile, input p. Measured form: p.", rm_conjunction_normal_quantile_u, rm_conjunction_normal_quantile_f32_u, normal::normal_quantile_propagate, single, 1, 1, ["p"], plain [p], single }
+export_measured! { "Apsis gap, inputs a1 e1 a2 e2. Measured form: a1, e1, a2, e2.", rm_conjunction_apsis_gap_u, rm_conjunction_apsis_gap_f32_u, screen::apsis_gap_propagate, single, 1, 4, ["a1", "e1", "a2", "e2"], plain [a1, e1, a2, e2], single }
+export_measured! { "Encounter duration, inputs miss speed d. Measured form: miss, speed, d.", rm_conjunction_encounter_duration_u, rm_conjunction_encounter_duration_f32_u, screen::encounter_duration_propagate, single, 1, 3, ["miss", "speed", "d"], plain [miss, speed, d], single }
+export_measured! { "Maximum Pc and scale (pc, k), inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_max_small_radius_u, rm_conjunction_pc_max_small_radius_f32_u, alfano::pc_max_small_radius_propagate, pc_max, 2, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], pc_max }
+export_measured! { "Maximum Pc and scale with the major axis (pc, k), inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_max_major_axis_u, rm_conjunction_pc_max_major_axis_f32_u, alfano::pc_max_major_axis_propagate, pc_max, 2, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], pc_max }
+export_measured! { "Maximum Pc and scale over orientation (pc, k), inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_max_orientation_scale_u, rm_conjunction_pc_max_orientation_scale_f32_u, alfano::pc_max_orientation_scale_propagate, pc_max, 2, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], pc_max }
+export_measured! { "Pc bounds over orientation (lo, hi), inputs xm zm sxx sxz szz r. Measured form: encounter e, r.", rm_conjunction_pc_orientation_bounds_u, rm_conjunction_pc_orientation_bounds_f32_u, alfano::pc_orientation_bounds_propagate, pair, 2, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], pair }
+export_measured! { "Scaled small-radius Pc, inputs xm zm sxx sxz szz r k. Measured form: encounter e, r, k.", rm_conjunction_pc_small_radius_scaled_u, rm_conjunction_pc_small_radius_scaled_f32_u, alfano::pc_small_radius_scaled_propagate, single, 1, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "k"], enc [r, k], single }
+export_measured! { "Dilution scales (lo, hi), inputs xm zm sxx sxz szz r threshold. Measured form: encounter e, r, threshold.", rm_conjunction_pc_dilution_scales_u, rm_conjunction_pc_dilution_scales_f32_u, alfano::pc_dilution_scales_propagate, pair, 2, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"], enc [r, threshold], pair }
+export_measured! { "Equal-area square Pc. Measured form: encounter e, r.", rm_conjunction_pc_equal_area_square_u, rm_conjunction_pc_equal_area_square_f32_u, square::pc_equal_area_square_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"], enc [r], single }

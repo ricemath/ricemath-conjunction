@@ -5,6 +5,41 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* Measured types. Frozen C99 layouts, natural alignment: rm_measured is value then
+ * std_dev (two doubles, 16 bytes; rm_measured_f32 two floats, 8 bytes). rm_measured_out is
+ * value, std_dev, then int32_t note (24 bytes, note at offset 16; the f32 form is 12 bytes,
+ * note at offset 8). Structured inputs and outputs list their fields in the order of the
+ * plain header, each field one rm_measured or rm_measured_out. The note int32_t carries the
+ * kind in its low byte and 256 times the one-based input position above it, as in the
+ * propagation interface. Each group below is guarded on its own, so another header may
+ * declare the same group without a redeclaration error. */
+#ifndef RM_MEASURED_SCALAR_TYPES_DEFINED
+#define RM_MEASURED_SCALAR_TYPES_DEFINED
+typedef struct { double value; double std_dev; } rm_measured;
+typedef struct { double value; double std_dev; int32_t note; } rm_measured_out;
+typedef struct { float value; float std_dev; } rm_measured_f32;
+typedef struct { float value; float std_dev; int32_t note; } rm_measured_out_f32;
+#endif
+#ifndef RM_MEASURED_ENCOUNTER_TYPES_DEFINED
+#define RM_MEASURED_ENCOUNTER_TYPES_DEFINED
+typedef struct { rm_measured xm; rm_measured zm; rm_measured sxx; rm_measured sxz; rm_measured szz; } rm_measured_encounter;
+typedef struct { rm_measured_f32 xm; rm_measured_f32 zm; rm_measured_f32 sxx; rm_measured_f32 sxz; rm_measured_f32 szz; } rm_measured_encounter_f32;
+#endif
+#ifndef RM_MEASURED_PC_MAX_TYPES_DEFINED
+#define RM_MEASURED_PC_MAX_TYPES_DEFINED
+typedef struct { rm_measured_out pc; rm_measured_out k; } rm_measured_pc_max_out;
+typedef struct { rm_measured_out_f32 pc; rm_measured_out_f32 k; } rm_measured_pc_max_out_f32;
+#endif
+#ifndef RM_MEASURED_PAIR_TYPES_DEFINED
+#define RM_MEASURED_PAIR_TYPES_DEFINED
+typedef struct { rm_measured_out lo; rm_measured_out hi; } rm_measured_pair_out;
+typedef struct { rm_measured_out_f32 lo; rm_measured_out_f32 hi; } rm_measured_pair_out_f32;
+#endif
+#ifndef RM_MEASURED_PRINCIPAL_TYPES_DEFINED
+#define RM_MEASURED_PRINCIPAL_TYPES_DEFINED
+typedef struct { rm_measured_out var_major; rm_measured_out var_minor; rm_measured_out angle; } rm_measured_principal2_out;
+typedef struct { rm_measured_out_f32 var_major; rm_measured_out_f32 var_minor; rm_measured_out_f32 angle; } rm_measured_principal2_out_f32;
+#endif
 
 /* Propagation: every function takes the real inputs in the parameter order of the plain
  * function (encounter fields one by one), as value[n] and std_dev[n] (same units, finite,
@@ -83,6 +118,52 @@ int32_t rm_conjunction_pc_small_radius_scaled_propagate_f32(const float *value, 
 /* Dilution scales (lo, hi), inputs xm zm sxx sxz szz r threshold. 7 inputs, 2 outputs. */
 int32_t rm_conjunction_pc_dilution_scales_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_pc_dilution_scales_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+
+/* Measured calls (_u for double, _f32_u for float): each real input is an rm_measured by
+ * value, in the order of the plain function; an encounter is passed as a pointer to
+ * rm_measured_encounter. Results go to one rm_measured_out (or a struct of them) that is
+ * required. Always inspect note, also when the status is 0: a non-zero note means a near
+ * limit (kind 1) or an unavailable output (kind 2, value and std_dev are NaN). A negative or
+ * non-finite std_dev, an invalid nominal value or a NULL pointer gives a non-zero status and
+ * leaves the output memory unchanged; error positions name the C argument. Status 7 means
+ * every output is unavailable. detail is NULL or one struct for this call. */
+
+int32_t rm_conjunction_pc_foster_u(const rm_measured_encounter *e, rm_measured r, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_foster_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_chan_u(const rm_measured_encounter *e, rm_measured r, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_chan_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_small_radius_u(const rm_measured_encounter *e, rm_measured r, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_small_radius_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_principal_2d_u(rm_measured sxx, rm_measured sxy, rm_measured syy, rm_measured_principal2_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_principal_2d_f32_u(rm_measured_f32 sxx, rm_measured_f32 sxy, rm_measured_f32 syy, rm_measured_principal2_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_interval_u(rm_measured lo, rm_measured hi, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_interval_f32_u(rm_measured_f32 lo, rm_measured_f32 hi, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_centred_u(rm_measured centre, rm_measured half, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_centred_f32_u(rm_measured_f32 centre, rm_measured_f32 half, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_tail_u(rm_measured x, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_tail_f32_u(rm_measured_f32 x, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_quantile_u(rm_measured q, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_upper_quantile_f32_u(rm_measured_f32 q, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_quantile_u(rm_measured p, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_normal_quantile_f32_u(rm_measured_f32 p, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_apsis_gap_u(rm_measured a1, rm_measured e1, rm_measured a2, rm_measured e2, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_apsis_gap_f32_u(rm_measured_f32 a1, rm_measured_f32 e1, rm_measured_f32 a2, rm_measured_f32 e2, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_duration_u(rm_measured miss, rm_measured speed, rm_measured d, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_duration_f32_u(rm_measured_f32 miss, rm_measured_f32 speed, rm_measured_f32 d, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_small_radius_u(const rm_measured_encounter *e, rm_measured r, rm_measured_pc_max_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_small_radius_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_pc_max_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_major_axis_u(const rm_measured_encounter *e, rm_measured r, rm_measured_pc_max_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_major_axis_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_pc_max_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_orientation_scale_u(const rm_measured_encounter *e, rm_measured r, rm_measured_pc_max_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_max_orientation_scale_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_pc_max_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_orientation_bounds_u(const rm_measured_encounter *e, rm_measured r, rm_measured_pair_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_orientation_bounds_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_pair_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_small_radius_scaled_u(const rm_measured_encounter *e, rm_measured r, rm_measured k, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_small_radius_scaled_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_f32 k, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_dilution_scales_u(const rm_measured_encounter *e, rm_measured r, rm_measured threshold, rm_measured_pair_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_dilution_scales_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_f32 threshold, rm_measured_pair_out_f32 *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_equal_area_square_u(const rm_measured_encounter *e, rm_measured r, rm_measured_out *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_pc_equal_area_square_f32_u(const rm_measured_encounter_f32 *e, rm_measured_f32 r, rm_measured_out_f32 *out, rm_conjunction_error_detail *detail);
 
 #ifdef __cplusplus
 }
