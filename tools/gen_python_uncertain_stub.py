@@ -75,7 +75,8 @@ class MeasuredEncounter:
 
 '''
 DEF = re.compile(r"^def (\w+)\((.*)\) -> (\w+): \.\.\.$")
-WIDE_ENCOUNTER = "Encounter | MeasuredEncounter"
+MAX_LINE = 100
+WIDE_ENCOUNTER ="Encounter | MeasuredEncounter"
 
 
 def _overload(match: re.Match[str]) -> str:
@@ -85,6 +86,15 @@ def _overload(match: re.Match[str]) -> str:
         name, kind = part.split(": ")
         params.append(f"{name}: {WIDE_ENCOUNTER if kind == 'Encounter' else 'float | Uncertain'}")
     return f"def {match.group(1)}({', '.join(params)}) -> {RESULT[match.group(3)]}: ..."
+
+
+def _wrap(line: str) -> str:
+    """Return a measured overload line over 100 characters as one parameter per line."""
+    match = re.match(r"^def (\w+)\((.*)\) -> (Measured\w*): \.\.\.$", line)
+    if not match or len(line) <= MAX_LINE:
+        return line
+    params = "".join(f"    {part},\n" for part in match.group(2).split(", "))
+    return f"def {match.group(1)}(\n{params}) -> {match.group(3)}: ..."
 
 
 def main() -> None:
@@ -98,7 +108,8 @@ def main() -> None:
             out += ["@overload", line, "@overload", _overload(match)]
         else:
             out.append(line)
-    text = "\n".join(out)
+    text = "\n".join(_wrap(line) for line in out)
+    text = text.replace('    """An object with a nominal value and a standard deviation."""\n\n', "")
     if "class Uncertain(Protocol)" not in text:
         text = text.replace(
             "from types import ModuleType\n",

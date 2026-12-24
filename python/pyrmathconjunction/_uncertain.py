@@ -75,11 +75,17 @@ def is_measured(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def split(value: typing.Any) -> tuple[float, float]:
+class _Measurable(typing.Protocol):
+    nominal: float
+    std_dev: float
+
+
+def split(value: object) -> tuple[float, float]:
     """Return the nominal value and the standard deviation; a plain number is exact."""
     if is_measured(value):
-        return float(value.nominal), float(value.std_dev)
-    return float(value), 0.0
+        measured = typing.cast("_Measurable", value)
+        return float(measured.nominal), float(measured.std_dev)
+    return float(typing.cast("typing.SupportsFloat", value)), 0.0
 
 
 def _structs(*, f32: bool) -> dict[str, type]:
@@ -128,7 +134,7 @@ def _function(base: str, *, f32: bool) -> abc.Callable[..., int]:
 
 
 def _items(value: object) -> tuple[object, ...]:
-    """The fields of an encounter-like argument, or the elements of an array argument."""
+    """Return the fields of an encounter-like argument, or the elements of an array argument."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return tuple(getattr(value, f.name) for f in dataclasses.fields(value))
     try:

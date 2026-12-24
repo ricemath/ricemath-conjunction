@@ -36,7 +36,8 @@ from ._types import (
     State,
     Vec3,
 )
-from ._uncertain import RESULT_CLASSES, Measured
+from ._uncertain import RESULT_CLASSES
+from ._uncertain import Measured as Measured
 
 MeasuredPair = RESULT_CLASSES["pair"]
 MeasuredPcMax = RESULT_CLASSES["pc_max"]
