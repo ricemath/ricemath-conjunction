@@ -1,61 +1,81 @@
-"""Generate the C# P/Invoke layer and the public methods from capi/include/ricemath_conjunction.h.
+"""Generate the C# P/Invoke layer and the public methods.
+
+The input is capi/include/ricemath_conjunction.h.
 
 Run from the repository root: python3 -I csharp/tools/gen_bindings.py
 """
 import re
 from pathlib import Path
 
-hdr = Path('capi/include/ricemath_conjunction.h').read_text()
-TN = {'state': 'State', 'cov3': 'Cov3', 'approach': 'Approach', 'frame': 'Frame', 'encounter': 'Encounter',
-      'principal2': 'Principal2', 'pc_max': 'PcMax', 'pair': 'Pair', 'vec3': 'Vec3', 'monte_carlo': 'MonteCarlo'}
-HAND = ('error_kind', 'error_kind_name', 'version', 'pc_monte_carlo', 'pc_monte_carlo_f32')
+hdr = Path("capi/include/ricemath_conjunction.h").read_text()
+TN = {
+    "state": "State", "cov3": "Cov3", "approach": "Approach", "frame": "Frame",
+    "encounter": "Encounter", "principal2": "Principal2", "pc_max": "PcMax", "pair": "Pair",
+    "vec3": "Vec3", "monte_carlo": "MonteCarlo",
+}
+HAND = ("error_kind", "error_kind_name", "version", "pc_monte_carlo", "pc_monte_carlo_f32")
 
 
-def pas(n):
-    return ''.join(re.sub(r'(\d)([a-z])', lambda m: m.group(1) + m.group(2).upper(), p[0].upper() + p[1:]) for p in n.split('_'))
+def pas(n: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
+    return "".join(
+        re.sub(r"(\d)([a-z])", lambda m: m.group(1) + m.group(2).upper(), p[0].upper() + p[1:])
+        for p in n.split("_")
+    )
 
 
-def camel(n):
+def camel(n: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     p = pas(n)
     return p[0].lower() + p[1:]
 
 
-def ctype(t):
-    t = t.replace('const', '').strip()
-    m = re.match(r'rm_conjunction_(\w+?)(_f32)?\s*\*', t)
+def ctype(t: str) -> str | None:
+    """Return the C# struct name of a C pointer type, or None for a scalar."""
+    t = t.replace("const", "").strip()
+    m = re.match(r"rm_conjunction_(\w+?)(_f32)?\s*\*", t)
     if m and m.group(1) in TN:
-        return TN[m.group(1)] + ('F32' if m.group(2) else '')
+        return TN[m.group(1)] + ("F32" if m.group(2) else "")
     return None
 
 
-def scalar(t):
-    return 'float' if 'float' in t else 'double'
+def scalar(t: str) -> str:
+    """Return the C# scalar type of a C type."""
+    return "float" if "float" in t else "double"
 
 
-funcs = [(m.group(1), m.group(2)) for m in
-         re.finditer(r'^(?:int32_t|const char \*) (rm_conjunction_\w+)\((.*?)\);', hdr, re.MULTILINE)]
+funcs = [
+    (m.group(1), m.group(2))
+    for m in re.finditer(
+        r"^(?:int32_t|const char \*) (rm_conjunction_\w+)\((.*?)\);", hdr, re.MULTILINE,
+    )
+]
 nat = []
 pub = []
 for name, args in funcs:
-    short = name[len('rm_conjunction_'):]
+    short = name[len("rm_conjunction_"):]
     if short in HAND:
         continue
-    base = short.removesuffix('_f32')
-    ps = [a.strip() for a in args.split(',')]
+    base = short.removesuffix("_f32")
+    ps = [a.strip() for a in args.split(",")]
     params = []
     for a in ps[:-2]:
-        m = re.match(r'(.*?)(\w+)$', a)
+        m = re.match(r"(.*?)(\w+)$", a)
         assert m is not None
         t, n = m.group(1).strip(), m.group(2)
         params.append((ctype(t) or scalar(t), camel(n)))
-    mr = re.match(r'(.*?)(\w+)$', ps[-2])
+    mr = re.match(r"(.*?)(\w+)$", ps[-2])
     assert mr is not None
     rt = ctype(mr.group(1)) or scalar(ps[-2])
     nsig = ", ".join(("in " if ct[0].isupper() else "") + ct + " " + n for ct, n in params)
-    nat.append(f'    [LibraryImport(Lib, EntryPoint = "{name}")]\n    internal static partial int {pas(short)}({nsig}, out {rt} result, out ErrorDetail detail);')
+    nat.append(
+        f'    [LibraryImport(Lib, EntryPoint = "{name}")]\n'
+        f"    internal static partial int {pas(short)}({nsig}, "
+        f"out {rt} result, out ErrorDetail detail);",
+    )
     sig = ", ".join(f"{ct} {n}" for ct, n in params)
     call = ", ".join(("in " if ct[0].isupper() else "") + n for ct, n in params)
-    pub.append(f'''    /// <summary>Calls {name}.</summary>
+    pub.append(f"""    /// <summary>Calls {name}.</summary>
     public static {rt} {pas(base)}({sig})
     {{
         int code = Native.{pas(short)}({call}, out {rt} result, out ErrorDetail detail);
@@ -66,9 +86,9 @@ for name, args in funcs:
 
         return result;
     }}
-''')
+""")
 
-native_tail = '''
+native_tail = """
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_error_kind")]
     internal static partial int ErrorKind(int code);
 
@@ -79,13 +99,16 @@ native_tail = '''
     internal static partial nint Version();
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_pc_monte_carlo")]
-    internal static partial int PcMonteCarlo(in State relative, double* covariance, double r, double* normals, ulong normalsLen, double alpha, out MonteCarlo result, out ErrorDetail detail);
+    internal static partial int PcMonteCarlo(in State relative, double* covariance, double r, \
+double* normals, ulong normalsLen, double alpha, out MonteCarlo result, out ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_pc_monte_carlo_f32")]
-    internal static partial int PcMonteCarloF32(in StateF32 relative, float* covariance, float r, float* normals, ulong normalsLen, float alpha, out MonteCarloF32 result, out ErrorDetail detail);
+    internal static partial int PcMonteCarloF32(in StateF32 relative, float* covariance, float r, \
+float* normals, ulong normalsLen, float alpha, out MonteCarloF32 result, out ErrorDetail detail);
 }
-'''
-Path('csharp/src/Native.g.cs').write_text('''// <auto-generated/> from capi/include/ricemath_conjunction.h
+"""
+Path("csharp/src/Native.g.cs").write_text("""// <auto-generated/> from \
+capi/include/ricemath_conjunction.h
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Conjunction;
@@ -94,23 +117,25 @@ internal static unsafe partial class Native
 {
     internal const string Lib = "ricemath_conjunction_capi";
 
-''' + '\n\n'.join(nat) + '\n' + native_tail)
-Path('csharp/src/Conjunction.g.cs').write_text('''// <auto-generated/> from capi/include/ricemath_conjunction.h
+""" + "\n\n".join(nat) + "\n" + native_tail)
+Path("csharp/src/Conjunction.g.cs").write_text("""// <auto-generated/> from \
+capi/include/ricemath_conjunction.h
 namespace RiceMath.Conjunction;
 
 /// <summary>The functions of the conjunction library.</summary>
 public static partial class Conjunction
 {
-''' + '\n'.join(pub) + '}\n')
+""" + "\n".join(pub) + "}\n")
 
-T = '''/// <summary>A 3-vector.</summary>
+T = """/// <summary>A 3-vector.</summary>
 public readonly record struct Vec3(double X, double Y, double Z);
 
 /// <summary>Position and velocity.</summary>
 public readonly record struct State(Vec3 R, Vec3 V);
 
 /// <summary>A symmetric 3x3 covariance (upper triangle).</summary>
-public readonly record struct Cov3(double Xx, double Xy, double Xz, double Yy, double Yz, double Zz);
+public readonly record struct Cov3(\
+double Xx, double Xy, double Xz, double Yy, double Yz, double Zz);
 
 /// <summary>Time, miss distance and speed of the closest approach.</summary>
 public readonly record struct Approach(double T, double Miss, double Speed);
@@ -131,16 +156,18 @@ public readonly record struct PcMax(double Pc, double K);
 public readonly record struct Pair(double Lo, double Hi);
 
 /// <summary>Monte Carlo result with a confidence interval.</summary>
-public readonly record struct MonteCarlo(ulong Hits, ulong Samples, double Pc, double Lo, double Hi);
-'''
-T32 = T.replace('double', 'float')
+public readonly record struct MonteCarlo(\
+ulong Hits, ulong Samples, double Pc, double Lo, double Hi);
+"""
+T32 = T.replace("double", "float")
 for k in TN.values():
-    T32 = re.sub(rf'\b{k}\b', k + 'F32', T32)
-T32 = T32.replace('<summary>', '<summary>Single precision: ').replace('Single precision: A ', 'Single precision: a ')
-Path('csharp/src/Types.cs').write_text('namespace RiceMath.Conjunction;\n\n' + T + '\n' + T32)
+    T32 = re.sub(rf"\b{k}\b", k + "F32", T32)
+T32 = T32.replace("<summary>", "<summary>Single precision: ")
+T32 = T32.replace("Single precision: A ", "Single precision: a ")
+Path("csharp/src/Types.cs").write_text("namespace RiceMath.Conjunction;\n\n" + T + "\n" + T32)
 
 # Test dispatch for the fixture replay, one copy for each precision.
-D = '''// <auto-generated/> by csharp/tools/gen_bindings.py
+D = """// <auto-generated/> by csharp/tools/gen_bindings.py
 using RiceMath.Conjunction;
 
 internal static class Dispatch@N
@@ -149,7 +176,8 @@ internal static class Dispatch@N
 
     private static State@F S(@T[] a, int i) => new(V(a, i), V(a, i + 3));
 
-    private static Cov3@F C(@T[] a, int i) => new(a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5]);
+    private static Cov3@F C(@T[] a, int i) => \
+new(a[i], a[i + 1], a[i + 2], a[i + 3], a[i + 4], a[i + 5]);
 
     private static Encounter@F E(@T[] a) => new(a[0], a[1], a[2], a[3], a[4]);
 
@@ -179,19 +207,22 @@ internal static class Dispatch@N
             case "encounter_frame":
                 {
                     var f = Conjunction.EncounterFrame(S(a, 0), S(a, 6));
-                    return Pick(variant, ("x_x", f.X.X), ("x_y", f.X.Y), ("x_z", f.X.Z), ("y_x", f.Y.X), ("y_y", f.Y.Y), ("y_z", f.Y.Z), ("z_x", f.Z.X), ("z_y", f.Z.Y), ("z_z", f.Z.Z));
+                    return Pick(variant, ("x_x", f.X.X), ("x_y", f.X.Y), ("x_z", f.X.Z), \
+("y_x", f.Y.X), ("y_y", f.Y.Y), ("y_z", f.Y.Z), ("z_x", f.Z.X), ("z_y", f.Z.Y), ("z_z", f.Z.Z));
                 }
 
             case "encounter_plane":
                 {
                     var p = Conjunction.EncounterPlane(S(a, 0), S(a, 6), C(a, 12), C(a, 18));
-                    return Pick(variant, ("xm", p.Xm), ("zm", p.Zm), ("sxx", p.Sxx), ("sxz", p.Sxz), ("szz", p.Szz));
+                    return Pick(variant, ("xm", p.Xm), ("zm", p.Zm), ("sxx", p.Sxx), \
+("sxz", p.Sxz), ("szz", p.Szz));
                 }
 
             case "principal_2d":
                 {
                     var p = Conjunction.Principal2D(a[0], a[1], a[2]);
-                    return Pick(variant, ("var_major", p.VarMajor), ("var_minor", p.VarMinor), ("angle", p.Angle));
+                    return Pick(variant, ("var_major", p.VarMajor), ("var_minor", p.VarMinor), \
+("angle", p.Angle));
                 }
 
             case "pc_max_small_radius":
@@ -213,6 +244,8 @@ internal static class Dispatch@N
         }
     }
 }
-'''
-Path('csharp/tests/Dispatch64.g.cs').write_text(D.replace('@N', '64').replace('@T', 'double').replace('@F', ''))
-Path('csharp/tests/Dispatch32.g.cs').write_text(D.replace('@N', '32').replace('@T', 'float').replace('@F', 'F32'))
+"""
+D64 = D.replace("@N", "64").replace("@T", "double").replace("@F", "")
+D32 = D.replace("@N", "32").replace("@T", "float").replace("@F", "F32")
+Path("csharp/tests/Dispatch64.g.cs").write_text(D64)
+Path("csharp/tests/Dispatch32.g.cs").write_text(D32)

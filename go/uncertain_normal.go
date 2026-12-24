@@ -5,15 +5,15 @@ import "math"
 func density(x float64) float64 { return math.Exp(-0.5*x*x) / math.Sqrt(2*math.Pi) }
 
 // prepare checks the counts, the standard deviations and the correlation matrix, in this order.
-func prepare[V Float](values, devs []V, corr [][]V, names []string) ([]float64, [][]float64, error) {
-	if err := propagateShape(values, devs, len(names)); err != nil {
+func prepare[V Float](values, devs []V, corr [][]V, names []string) (u []float64, lower [][]float64, err error) {
+	if err = propagateShape(values, devs, len(names)); err != nil {
 		return nil, nil, err
 	}
-	u, err := StdDevs(devs, names)
+	u, err = StdDevs(devs, names)
 	if err != nil {
 		return nil, nil, err
 	}
-	lower, err := Factor(corr, len(names))
+	lower, err = Factor(corr, len(names))
 	return u, lower, err
 }
 
@@ -25,9 +25,9 @@ func propagateShape[V Float](values, devs []V, n int) error {
 	return nil
 }
 
-// normalGeometry returns the centre c, the half width h, the gradient and the gradients of c and h.
-func normalGeometry(a, b float64, centred bool) (c, h float64, gradient, cg, hg []float64) {
-	if centred {
+// normalGeometry returns the center c, the half width h, the gradient and the gradients of c and h.
+func normalGeometry(a, b float64, centered bool) (c, h float64, gradient, cg, hg []float64) {
+	if centered {
 		lo, hi := a-b, a+b
 		gc := -density(hi) * math.Expm1(2*a*b)
 		if a >= 0 {
@@ -40,7 +40,7 @@ func normalGeometry(a, b float64, centred bool) (c, h float64, gradient, cg, hg 
 
 // normalSeamStep returns the numerical step between the series and the erfc forms at a nearby seam,
 // and whether a seam is near.
-func normalSeamStep(c, h, uh float64, cg, hg, u []float64, lower [][]float64) (float64, bool, error) {
+func normalSeamStep(c, h, uh float64, cg, hg, u []float64, lower [][]float64) (step float64, near bool, err error) {
 	if math.IsInf(c, 0) || math.IsNaN(c) || math.IsInf(h, 0) || math.IsNaN(h) {
 		return 0, false, nil
 	}
@@ -72,9 +72,9 @@ func normalSeamStep(c, h, uh float64, cg, hg, u []float64, lower [][]float64) (f
 	return math.Abs(normalSeries(c, seam) - direct), true, nil
 }
 
-func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[V], error) {
+func normalPair[V Float](values, devs []V, corr [][]V, centered bool) (Uncertain[V], error) {
 	names := []string{"lo", "hi"}
-	if centred {
+	if centered {
 		names = []string{"centre", "half"}
 	}
 	u, lower, err := prepare(values, devs, corr, names)
@@ -82,7 +82,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 		return Uncertain[V]{}, err
 	}
 	var nominal V
-	if centred {
+	if centered {
 		nominal, err = NormalCentred(values[0], values[1])
 	} else {
 		nominal, err = NormalInterval(values[0], values[1])
@@ -90,7 +90,7 @@ func normalPair[V Float](values, devs []V, corr [][]V, centred bool) (Uncertain[
 	if err != nil {
 		return Uncertain[V]{}, err
 	}
-	c, h, gradient, cg, hg := normalGeometry(float64(values[0]), float64(values[1]), centred)
+	c, h, gradient, cg, hg := normalGeometry(float64(values[0]), float64(values[1]), centered)
 	uh, err := Deviation(hg, u, lower)
 	if err != nil {
 		return Uncertain[V]{}, err
@@ -181,8 +181,8 @@ func NormalIntervalPropagate[V Float](values, stdDevs []V, corr [][]V) (Uncertai
 }
 
 // NormalCentredU returns NormalCentred with its first-order uncertainty for independent inputs.
-func NormalCentredU[V Float](centre, half Measured[V]) (Uncertain[V], error) {
-	return normalPair([]V{centre.Value, half.Value}, []V{centre.StdDev, half.StdDev}, nil, true)
+func NormalCentredU[V Float](center, half Measured[V]) (Uncertain[V], error) {
+	return normalPair([]V{center.Value, half.Value}, []V{center.StdDev, half.StdDev}, nil, true)
 }
 
 // NormalCentredPropagate takes values and std_devs in plain-call order and an optional correlation matrix.

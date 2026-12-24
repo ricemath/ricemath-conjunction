@@ -273,7 +273,7 @@ type Seam struct {
 	Sides           [2]Side
 }
 
-func (s Seam) near(u []float64, lower [][]float64) (bool, error) {
+func (s *Seam) near(u []float64, lower [][]float64) (bool, error) {
 	d, err := Deviation(s.DeciderGradient, u, lower)
 	if err != nil {
 		return false, err
@@ -298,9 +298,9 @@ func PropagateSeams[V Float](value V, base []float64, seams []Seam, devs []V, co
 	}
 	var near []Seam
 	for _, s := range seams {
-		ok, err := s.near(u, lower)
-		if err != nil {
-			return Uncertain[V]{}, err
+		ok, nearErr := s.near(u, lower)
+		if nearErr != nil {
+			return Uncertain[V]{}, nearErr
 		}
 		if ok {
 			near = append(near, s)
@@ -334,9 +334,8 @@ func norm1(g []float64) float64 {
 }
 
 // maxCombination ties on std_dev (exact inputs) go to the larger gradient.
-func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64) ([]float64, float64, float64, error) {
-	var best []float64
-	bestU, bestStep := -1.0, 0.0
+func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64) (best []float64, bestU, bestStep float64, err error) {
+	bestU = -1.0
 	for mask := 0; mask < 1<<len(near); mask++ {
 		g := append([]float64(nil), base...)
 		step := 0.0
@@ -347,9 +346,9 @@ func maxCombination(base []float64, near []Seam, u []float64, lower [][]float64)
 			}
 			step = math.Max(step, side.Step)
 		}
-		d, err := Deviation(g, u, lower)
-		if err != nil {
-			return nil, 0, 0, err
+		d, devErr := Deviation(g, u, lower)
+		if devErr != nil {
+			return nil, 0, 0, devErr
 		}
 		if d > bestU || (d == bestU && norm1(g) > norm1(best)) {
 			best, bestU, bestStep = g, d, step
