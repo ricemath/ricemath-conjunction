@@ -16,6 +16,7 @@ class Kind(enum.IntEnum):
     NULL_POINTER = 4
     PANIC = 5
     UNKNOWN_ERROR = 6
+    UNAVAILABLE = 7
 
 
 _NUMBERS = (
@@ -67,12 +68,21 @@ class UnknownError(ConjunctionError, RuntimeError):
     """The status kind is not known."""
 
 
+class UnavailableError(ConjunctionError, ArithmeticError):
+    """No output has a finite linear uncertainty; the detail names the output and the reason."""
+
+
+class NearLimitWarning(UserWarning):
+    """An input interval of plus or minus two standard deviations reaches a limit or a seam."""
+
+
 _CLASSES = {
     Kind.INVALID_INPUT: InvalidInputError,
     Kind.NO_VALUE: NoValueError,
     Kind.NO_CONVERGENCE: NoConvergenceError,
     Kind.NULL_POINTER: NullPointerError,
     Kind.PANIC: PanicError,
+    Kind.UNAVAILABLE: UnavailableError,
 }
 
 

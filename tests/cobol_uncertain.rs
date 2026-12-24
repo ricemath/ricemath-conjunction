@@ -18,7 +18,14 @@ fn build(source: &str, name: &str) -> PathBuf {
     let release = root().join("target/release");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let built = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-conjunction-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-conjunction-capi",
+        ])
         .current_dir(root())
         .status()
         .expect("cargo build of the C library");
@@ -63,7 +70,10 @@ const OUT_LEN: usize = 4 + 32 + 24 + 24 + 168 + 12 + 120;
 fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
     let exe = build("cobol/test/uncertain.cob", &format!("unctest_{tag}"));
     let dir = root().join("target/cobol_uncertain_test");
-    let (inp, outp) = (dir.join(format!("{tag}.in")), dir.join(format!("{tag}.out")));
+    let (inp, outp) = (
+        dir.join(format!("{tag}.in")),
+        dir.join(format!("{tag}.out")),
+    );
     let mut bytes = Vec::new();
     for c in cases {
         let mut name = c.name.clone().into_bytes();
@@ -84,19 +94,31 @@ fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
         .env("RM_UNC_OUT", &outp)
         .output()
         .expect("run the COBOL driver");
-    assert!(run.status.success(), "driver failed: {}", String::from_utf8_lossy(&run.stdout));
+    assert!(
+        run.status.success(),
+        "driver failed: {}",
+        String::from_utf8_lossy(&run.stdout)
+    );
     let data = std::fs::read(&outp).expect("read the output");
     assert_eq!(data.len(), OUT_LEN * cases.len(), "output size");
     let f64s = |b: &[u8]| -> Vec<f64> {
-        b.chunks(8).map(|x| f64::from_ne_bytes(x.try_into().unwrap())).collect()
+        b.chunks(8)
+            .map(|x| f64::from_ne_bytes(x.try_into().unwrap()))
+            .collect()
     };
-    let text = |b: &[u8]| String::from_utf8_lossy(b).trim_matches(|c| c == ' ' || c == '\0').to_owned();
+    let text = |b: &[u8]| {
+        String::from_utf8_lossy(b)
+            .trim_matches(|c| c == ' ' || c == '\0')
+            .to_owned()
+    };
     data.chunks(OUT_LEN)
         .map(|r| {
             let value = f64s(&r[36..60]);
             let std_dev = f64s(&r[60..84]);
-            let note: Vec<i32> =
-                r[252..264].chunks(4).map(|x| i32::from_ne_bytes(x.try_into().unwrap())).collect();
+            let note: Vec<i32> = r[252..264]
+                .chunks(4)
+                .map(|x| i32::from_ne_bytes(x.try_into().unwrap()))
+                .collect();
             Out {
                 status: i32::from_ne_bytes(r[0..4].try_into().unwrap()),
                 field: text(&r[4..36]),
@@ -111,7 +133,9 @@ fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
 }
 
 fn numbers(text: &str) -> Vec<f64> {
-    text.split_whitespace().map(|s| s.parse().unwrap()).collect()
+    text.split_whitespace()
+        .map(|s| s.parse().unwrap())
+        .collect()
 }
 
 fn close(got: f64, want: f64, what: &str) {
@@ -130,7 +154,9 @@ fn cobol_agrees_with_uncertainty_references() {
     let mut want = Vec::new();
     for line in table.lines().filter(|l| !l.starts_with('#')) {
         let cells: Vec<&str> = line.split('\t').collect();
-        let name = cells[0].trim_end_matches("_propagate").trim_end_matches("_u");
+        let name = cells[0]
+            .trim_end_matches("_propagate")
+            .trim_end_matches("_u");
         let (variant, output) = cells[1].split_once('/').unwrap_or((cells[1], ""));
         let index = match output {
             "k" | "hi" => 1,
@@ -142,7 +168,12 @@ fn cobol_agrees_with_uncertainty_references() {
             value: numbers(cells[2]),
             std_dev: numbers(cells[3]),
         });
-        want.push((index, numbers(cells[4]), cells[5].parse::<f64>().unwrap(), cells[6].parse::<f64>().unwrap()));
+        want.push((
+            index,
+            numbers(cells[4]),
+            cells[5].parse::<f64>().unwrap(),
+            cells[6].parse::<f64>().unwrap(),
+        ));
     }
     let outs = run_cases(&cases, "reference");
     for ((case, out), (index, gradient, std_dev, value)) in cases.iter().zip(&outs).zip(&want) {
@@ -152,7 +183,11 @@ fn cobol_agrees_with_uncertainty_references() {
         close(out.std_dev[*index], *std_dev, &what);
         let n = gradient.len();
         for (j, g) in gradient.iter().enumerate() {
-            close(out.gradient[index * n + j], *g, &format!("{what} gradient {j}"));
+            close(
+                out.gradient[index * n + j],
+                *g,
+                &format!("{what} gradient {j}"),
+            );
         }
     }
 }
@@ -161,9 +196,20 @@ fn cobol_agrees_with_uncertainty_references() {
 /// inputs give zero deviation, bad deviations give an error naming std_dev and a bad value names its input.
 #[test]
 fn cobol_validates_measured_inputs() {
-    let case = |p: f64, s: f64| Case { name: "normal_quantile".into(), linked: false, value: vec![p], std_dev: vec![s] };
+    let case = |p: f64, s: f64| Case {
+        name: "normal_quantile".into(),
+        linked: false,
+        value: vec![p],
+        std_dev: vec![s],
+    };
     let outs = run_cases(
-        &[case(0.3, 0.0), case(0.3, -0.1), case(0.3, f64::NAN), case(0.3, f64::INFINITY), case(2.0, 0.0)],
+        &[
+            case(0.3, 0.0),
+            case(0.3, -0.1),
+            case(0.3, f64::NAN),
+            case(0.3, f64::INFINITY),
+            case(2.0, 0.0),
+        ],
         "validate",
     );
     assert_eq!(outs[0].status, 0);
@@ -183,8 +229,18 @@ fn cobol_validates_measured_inputs() {
 fn cobol_reports_limits_and_unavailable_outputs() {
     let outs = run_cases(
         &[
-            Case { name: "normal_quantile".into(), linked: false, value: vec![0.001], std_dev: vec![0.0008] },
-            Case { name: "principal_2d".into(), linked: false, value: vec![1.0, 0.0, 1.0], std_dev: vec![0.01; 3] },
+            Case {
+                name: "normal_quantile".into(),
+                linked: false,
+                value: vec![0.001],
+                std_dev: vec![0.0008],
+            },
+            Case {
+                name: "principal_2d".into(),
+                linked: false,
+                value: vec![1.0, 0.0, 1.0],
+                std_dev: vec![0.01; 3],
+            },
         ],
         "notes",
     );
@@ -205,7 +261,12 @@ fn cobol_example_prints_notes() {
         .expect("run the example");
     let text = String::from_utf8_lossy(&run.stdout).into_owned();
     assert!(run.status.success(), "{text}");
-    for want in ["plain     =  0.818594", "value     =  0.818594", "note text = near_limit: input 1", "error     = std_dev"] {
+    for want in [
+        "plain     =  0.818594",
+        "value     =  0.818594",
+        "note text = near_limit: input 1",
+        "error     = std_dev",
+    ] {
         assert!(text.contains(want), "missing {want:?} in:\n{text}");
     }
 }
@@ -221,7 +282,10 @@ fn cobol_copybook_covers_the_declared_scope() {
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).unwrap();
         if header.contains(&format!("rm_conjunction_{name}_propagate(")) {
-            let entry = format!("RM-{}-U VALUE \"rm_conjunction_{name}_propagate\"", name.to_uppercase().replace('_', "-"));
+            let entry = format!(
+                "RM-{}-U VALUE \"rm_conjunction_{name}_propagate\"",
+                name.to_uppercase().replace('_', "-")
+            );
             assert!(copy.contains(&entry), "no entry for {name}");
             count += 1;
         }
@@ -241,15 +305,34 @@ fn cobol_copybook_covers_the_declared_scope() {
 fn cobol_page_documents_both_call_forms() {
     let page = read("cobol/README.md");
     let first = page.find("```cobol").expect("a first COBOL example");
-    let end = first + 10 + page[first + 10..].find("```").expect("end of the first example");
+    let end = first
+        + 10
+        + page[first + 10..]
+            .find("```")
+            .expect("end of the first example");
     let block = page[first..end].to_lowercase();
-    for word in ["measured", "std_dev", "uncertain", "note_text", "correlation", "-u"] {
+    for word in [
+        "measured",
+        "std_dev",
+        "uncertain",
+        "note_text",
+        "correlation",
+        "-u",
+    ] {
         assert!(!block.contains(word), "the first example uses {word}");
     }
-    let section = page.find("## Measured inputs").expect("the section Measured inputs");
+    let section = page
+        .find("## Measured inputs")
+        .expect("the section Measured inputs");
     assert!(section > end, "the section comes before the plain example");
     let tail = &page[section..];
-    assert!(tail.contains("*> Plain call.") && tail.contains("*> Measured call"), "no side by side calls");
+    assert!(
+        tail.contains("*> Plain call.") && tail.contains("*> Measured call"),
+        "no side by side calls"
+    );
     assert!(tail.contains("rm_conjunction_note_text"), "no note access");
-    assert!(tail.contains("A plain call does not change"), "no sentence on plain calls");
+    assert!(
+        tail.contains("A plain call does not change"),
+        "no sentence on plain calls"
+    );
 }
