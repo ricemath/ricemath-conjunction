@@ -66,3 +66,36 @@ fn r_class_check_follows_numeric_check() {
     assert!(measured.contains("inherits(x, \"uncertain\")"));
     assert!(measured.contains("std_dev"));
 }
+
+/// Every overloaded stub function lists the plain signature first, with no measured type in it, and
+/// the measured overload second.
+#[test]
+fn every_overloaded_stub_function_lists_plain_first() {
+    let stub = read("python/pyrmathconjunction/__init__.pyi");
+    let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
+    for block in stub.split("@overload\n").skip(1) {
+        let def = block.split("\n@overload").next().unwrap_or(block);
+        let name = def
+            .trim_start_matches("def ")
+            .split('(')
+            .next()
+            .unwrap_or("")
+            .to_string();
+        match groups.last_mut() {
+            Some((last, defs)) if *last == name => defs.push(def),
+            _ => groups.push((name, vec![def])),
+        }
+    }
+    assert!(groups.len() >= 18, "found {} overloaded functions", groups.len());
+    for (name, defs) in groups {
+        assert!(defs.len() >= 2, "{name} has a plain and a measured overload");
+        assert!(
+            !defs[0].contains("Uncertain") && !defs[0].contains("Measured"),
+            "{name}: the first overload is the plain one"
+        );
+        assert!(
+            defs[1].contains("Uncertain"),
+            "{name}: the second overload is the measured one"
+        );
+    }
+}
