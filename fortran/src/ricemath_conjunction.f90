@@ -7,7 +7,7 @@
 ! An encounter is (xm, zm, sxx, sxz, szz). A vector is (x, y, z).
 module ricemath_conjunction
   use, intrinsic :: iso_c_binding, only: c_double, c_int32_t, c_int64_t, c_char, c_ptr, c_f_pointer, &
-                                          c_null_char, c_associated
+                                          c_null_char, c_associated, c_null_ptr, c_loc
   implicit none
   private
   integer, parameter, public :: dp = c_double
@@ -40,6 +40,37 @@ module ricemath_conjunction
     integer(c_int64_t) :: hits, samples
     real(c_double) :: pc, lo, hi
   end type rm_monte_carlo
+
+  !> A number with its standard deviation, in the same unit. A zero std_dev means exact; `measured(x)` is exact.
+  type, public :: measured
+    real(dp) :: value = 0.0_dp
+    real(dp) :: std_dev = 0.0_dp
+  end type measured
+
+  !> The result of a measured call: the nominal value, its standard deviation, the derivatives with respect
+  !! to every input (in the order of the arguments), and a note. `available` is false for an output with no
+  !! single linear uncertainty (value and std_dev are then NaN); read `note_text(res)` for the reason.
+  type, public :: measured_result
+    real(dp) :: value = 0.0_dp
+    real(dp) :: std_dev = 0.0_dp
+    real(dp) :: gradient(7) = 0.0_dp
+    integer :: n_inputs = 0
+    integer :: note = 0                  !! 0 clean; low byte 1 near_limit, 2 unavailable; 256 * input position above
+    logical :: available = .true.
+    character(len=16) :: input = ''     !! the name of the input that the note is about
+  end type measured_result
+
+  abstract interface
+    function c_prop(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) bind(c) result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_prop
+  end interface
 
   interface
     function c_pc_monte_carlo(relative, covariance, r, normals, n, alpha, out, det) &
@@ -314,8 +345,244 @@ module ricemath_conjunction
       type(detail_t), intent(inout) :: det
       integer(c_int32_t) :: st
     end function c_miss_vector_rtn
+    function c_pc_foster_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_foster_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_foster_propagate
+    function c_pc_chan_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_chan_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_chan_propagate
+    function c_pc_small_radius_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_small_radius_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_small_radius_propagate
+    function c_pc_equal_area_square_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_equal_area_square_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_equal_area_square_propagate
+    function c_pc_max_small_radius_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_max_small_radius_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_max_small_radius_propagate
+    function c_pc_max_major_axis_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_max_major_axis_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_max_major_axis_propagate
+    function c_pc_max_orientation_scale_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_max_orientation_scale_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_max_orientation_scale_propagate
+    function c_pc_orientation_bounds_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_orientation_bounds_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_orientation_bounds_propagate
+    function c_pc_small_radius_scaled_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_small_radius_scaled_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_small_radius_scaled_propagate
+    function c_pc_dilution_scales_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_pc_dilution_scales_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_pc_dilution_scales_propagate
+    function c_principal_2d_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_principal_2d_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_principal_2d_propagate
+    function c_normal_interval_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_normal_interval_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_normal_interval_propagate
+    function c_normal_centred_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_normal_centred_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_normal_centred_propagate
+    function c_normal_upper_tail_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_normal_upper_tail_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_normal_upper_tail_propagate
+    function c_normal_upper_quantile_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_normal_upper_quantile_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_normal_upper_quantile_propagate
+    function c_normal_quantile_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_normal_quantile_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_normal_quantile_propagate
+    function c_apsis_gap_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_apsis_gap_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_apsis_gap_propagate
+    function c_encounter_duration_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_encounter_duration_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_encounter_duration_propagate
   end interface
 
+  interface pc_foster
+    module procedure pc_foster, pc_foster_m
+  end interface pc_foster
+  interface pc_chan
+    module procedure pc_chan, pc_chan_m
+  end interface pc_chan
+  interface pc_small_radius
+    module procedure pc_small_radius, pc_small_radius_m
+  end interface pc_small_radius
+  interface pc_equal_area_square
+    module procedure pc_equal_area_square, pc_equal_area_square_m
+  end interface pc_equal_area_square
+  interface pc_max_small_radius
+    module procedure pc_max_small_radius, pc_max_small_radius_m
+  end interface pc_max_small_radius
+  interface pc_max_major_axis
+    module procedure pc_max_major_axis, pc_max_major_axis_m
+  end interface pc_max_major_axis
+  interface pc_max_orientation_scale
+    module procedure pc_max_orientation_scale, pc_max_orientation_scale_m
+  end interface pc_max_orientation_scale
+  interface pc_orientation_bounds
+    module procedure pc_orientation_bounds, pc_orientation_bounds_m
+  end interface pc_orientation_bounds
+  interface pc_small_radius_scaled
+    module procedure pc_small_radius_scaled, pc_small_radius_scaled_m
+  end interface pc_small_radius_scaled
+  interface pc_dilution_scales
+    module procedure pc_dilution_scales, pc_dilution_scales_m
+  end interface pc_dilution_scales
+  interface principal_2d
+    module procedure principal_2d, principal_2d_m
+  end interface principal_2d
+  interface normal_interval
+    module procedure normal_interval, normal_interval_m
+  end interface normal_interval
+  interface normal_centred
+    module procedure normal_centred, normal_centred_m
+  end interface normal_centred
+  interface normal_upper_tail
+    module procedure normal_upper_tail, normal_upper_tail_m
+  end interface normal_upper_tail
+  interface normal_upper_quantile
+    module procedure normal_upper_quantile, normal_upper_quantile_m
+  end interface normal_upper_quantile
+  interface normal_quantile
+    module procedure normal_quantile, normal_quantile_m
+  end interface normal_quantile
+  interface apsis_gap
+    module procedure apsis_gap, apsis_gap_m
+  end interface apsis_gap
+  interface encounter_duration
+    module procedure encounter_duration, encounter_duration_m
+  end interface encounter_duration
+
+  public :: note_text
   public :: version, error_kind_name
   public :: closest_approach
   public :: encounter_frame
@@ -870,5 +1137,360 @@ contains
     call finish(st, det, err)
     if (st /= 0) out = 0.0_dp
   end subroutine miss_vector_rtn
+
+  !> The text of the note of a measured result: empty for a clean result, `near_limit: <input>` when the
+  !! two-standard-deviation interval of an input leaves its range or a seam is near, and
+  !! `unavailable: <reason>` for an output with no single linear uncertainty.
+  function note_text(res) result(s)
+    type(measured_result), intent(in) :: res
+    character(len=:), allocatable :: s
+    select case (iand(res%note, 255))
+    case (0)
+      s = ''
+    case (1)
+      if (len_trim(res%input) > 0) then
+        s = 'near_limit: ' // trim(res%input)
+      else
+        s = 'near_limit'
+      end if
+    case (2)
+      if (len_trim(res%input) > 0) then
+        s = 'unavailable: ' // trim(res%input) // ' is at a jump of the result'
+      else
+        s = 'unavailable: no single linear uncertainty'
+      end if
+    case default
+      s = 'unknown note'
+    end select
+  end function note_text
+
+  !> Calls a C propagation function with a correlation matrix (identity when absent) and maps the arrays.
+  subroutine run_propagate(fn, names, v, s, n, m, res, err, correlation)
+    procedure(c_prop) :: fn
+    integer, intent(in) :: n, m
+    character(len=16), intent(in) :: names(n)
+    real(dp), intent(in) :: v(n), s(n)
+    type(measured_result), intent(out) :: res(m)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(detail_t) :: det
+    integer(c_int32_t) :: st, note(m)
+    real(dp) :: ov(m), os(m), g(m * n)
+    real(dp), allocatable, target :: cm(:)
+    type(c_ptr) :: cp
+    integer :: i, j, k, pos
+    call clear(det)
+    cp = c_null_ptr
+    ov = 0.0_dp
+    os = 0.0_dp
+    g = 0.0_dp
+    note = 0
+    if (present(correlation)) then
+      if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+        err%status = rm_invalid_input + 256 * 3
+        err%kind = rm_invalid_input
+        err%kind_name = 'invalid_input'
+        err%field = 'correlation'
+        err%reason = 'correlation must be a square matrix with one row per input'
+        return
+      end if
+      allocate (cm(n * n))
+      do i = 1, n
+        do j = 1, n
+          cm((i - 1) * n + j) = correlation(i, j)
+        end do
+      end do
+      cp = c_loc(cm)
+    end if
+    st = fn(v, s, cp, ov, os, g, note, det)
+    call finish(st, det, err)
+    if (st /= 0) then
+      if (len_trim(err%reason) == 0) err%reason = 'every output is unavailable'
+      return
+    end if
+    do k = 1, m
+      res(k)%value = ov(k)
+      res(k)%std_dev = os(k)
+      res(k)%n_inputs = n
+      res(k)%gradient(1:n) = g((k - 1) * n + 1:k * n)
+      res(k)%note = int(note(k))
+      res(k)%available = iand(res(k)%note, 255) /= 2
+      pos = res(k)%note / 256
+      if (pos >= 1 .and. pos <= n) res(k)%input = names(pos)
+    end do
+  end subroutine run_propagate
+
+  !> Measured form of pc_foster: one measured number per input, in the order of the plain call.
+  subroutine pc_foster_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_pc_foster_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 1, res, err, correlation)
+    out = res(1)
+  end subroutine pc_foster_m
+
+  !> Measured form of pc_chan: one measured number per input, in the order of the plain call.
+  subroutine pc_chan_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_pc_chan_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 1, res, err, correlation)
+    out = res(1)
+  end subroutine pc_chan_m
+
+  !> Measured form of pc_small_radius: one measured number per input, in the order of the plain call.
+  subroutine pc_small_radius_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_pc_small_radius_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 1, res, err, correlation)
+    out = res(1)
+  end subroutine pc_small_radius_m
+
+  !> Measured form of pc_equal_area_square: one measured number per input, in the order of the plain call.
+  subroutine pc_equal_area_square_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_pc_equal_area_square_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 1, res, err, correlation)
+    out = res(1)
+  end subroutine pc_equal_area_square_m
+
+  !> Measured form of pc_max_small_radius: one measured number per input, in the order of the plain call.
+  subroutine pc_max_small_radius_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_pc_max_small_radius_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 2, res, err, correlation)
+    out = res
+  end subroutine pc_max_small_radius_m
+
+  !> Measured form of pc_max_major_axis: one measured number per input, in the order of the plain call.
+  subroutine pc_max_major_axis_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_pc_max_major_axis_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 2, res, err, correlation)
+    out = res
+  end subroutine pc_max_major_axis_m
+
+  !> Measured form of pc_max_orientation_scale: one measured number per input, in the order of the plain call.
+  subroutine pc_max_orientation_scale_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_pc_max_orientation_scale_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 2, res, err, correlation)
+    out = res
+  end subroutine pc_max_orientation_scale_m
+
+  !> Measured form of pc_orientation_bounds: one measured number per input, in the order of the plain call.
+  subroutine pc_orientation_bounds_m(e, r, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_pc_orientation_bounds_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r'], &
+                       [e%value, r%value], &
+                       [e%std_dev, r%std_dev], &
+                       6, 2, res, err, correlation)
+    out = res
+  end subroutine pc_orientation_bounds_m
+
+  !> Measured form of pc_small_radius_scaled: one measured number per input, in the order of the plain call.
+  subroutine pc_small_radius_scaled_m(e, r, k, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured), intent(in) :: k
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_pc_small_radius_scaled_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r', 'k'], &
+                       [e%value, r%value, k%value], &
+                       [e%std_dev, r%std_dev, k%std_dev], &
+                       7, 1, res, err, correlation)
+    out = res(1)
+  end subroutine pc_small_radius_scaled_m
+
+  !> Measured form of pc_dilution_scales: one measured number per input, in the order of the plain call.
+  subroutine pc_dilution_scales_m(e, r, threshold, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured), intent(in) :: r
+    type(measured), intent(in) :: threshold
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_pc_dilution_scales_propagate, [character(len=16) :: 'xm', 'zm', 'sxx', 'sxz', 'szz', 'r', 'threshold'], &
+                       [e%value, r%value, threshold%value], &
+                       [e%std_dev, r%std_dev, threshold%std_dev], &
+                       7, 2, res, err, correlation)
+    out = res
+  end subroutine pc_dilution_scales_m
+
+  !> Measured form of principal_2d: one measured number per input, in the order of the plain call.
+  subroutine principal_2d_m(sxx, sxy, syy, out, err, correlation)
+    type(measured), intent(in) :: sxx
+    type(measured), intent(in) :: sxy
+    type(measured), intent(in) :: syy
+    type(measured_result), intent(out) :: out(3)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(3)
+    call run_propagate(c_principal_2d_propagate, [character(len=16) :: 'sxx', 'sxy', 'syy'], &
+                       [sxx%value, sxy%value, syy%value], &
+                       [sxx%std_dev, sxy%std_dev, syy%std_dev], &
+                       3, 3, res, err, correlation)
+    out = res
+  end subroutine principal_2d_m
+
+  !> Measured form of normal_interval: one measured number per input, in the order of the plain call.
+  subroutine normal_interval_m(lo, hi, out, err, correlation)
+    type(measured), intent(in) :: lo
+    type(measured), intent(in) :: hi
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_normal_interval_propagate, [character(len=16) :: 'lo', 'hi'], &
+                       [lo%value, hi%value], &
+                       [lo%std_dev, hi%std_dev], &
+                       2, 1, res, err, correlation)
+    out = res(1)
+  end subroutine normal_interval_m
+
+  !> Measured form of normal_centred: one measured number per input, in the order of the plain call.
+  subroutine normal_centred_m(centre, half, out, err, correlation)
+    type(measured), intent(in) :: centre
+    type(measured), intent(in) :: half
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_normal_centred_propagate, [character(len=16) :: 'centre', 'half'], &
+                       [centre%value, half%value], &
+                       [centre%std_dev, half%std_dev], &
+                       2, 1, res, err, correlation)
+    out = res(1)
+  end subroutine normal_centred_m
+
+  !> Measured form of normal_upper_tail: one measured number per input, in the order of the plain call.
+  subroutine normal_upper_tail_m(x, out, err, correlation)
+    type(measured), intent(in) :: x
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_normal_upper_tail_propagate, [character(len=16) :: 'x'], &
+                       [x%value], &
+                       [x%std_dev], &
+                       1, 1, res, err, correlation)
+    out = res(1)
+  end subroutine normal_upper_tail_m
+
+  !> Measured form of normal_upper_quantile: one measured number per input, in the order of the plain call.
+  subroutine normal_upper_quantile_m(q, out, err, correlation)
+    type(measured), intent(in) :: q
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_normal_upper_quantile_propagate, [character(len=16) :: 'q'], &
+                       [q%value], &
+                       [q%std_dev], &
+                       1, 1, res, err, correlation)
+    out = res(1)
+  end subroutine normal_upper_quantile_m
+
+  !> Measured form of normal_quantile: one measured number per input, in the order of the plain call.
+  subroutine normal_quantile_m(p, out, err, correlation)
+    type(measured), intent(in) :: p
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_normal_quantile_propagate, [character(len=16) :: 'p'], &
+                       [p%value], &
+                       [p%std_dev], &
+                       1, 1, res, err, correlation)
+    out = res(1)
+  end subroutine normal_quantile_m
+
+  !> Measured form of apsis_gap: one measured number per input, in the order of the plain call.
+  subroutine apsis_gap_m(a1, e1, a2, e2, out, err, correlation)
+    type(measured), intent(in) :: a1
+    type(measured), intent(in) :: e1
+    type(measured), intent(in) :: a2
+    type(measured), intent(in) :: e2
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_apsis_gap_propagate, [character(len=16) :: 'a1', 'e1', 'a2', 'e2'], &
+                       [a1%value, e1%value, a2%value, e2%value], &
+                       [a1%std_dev, e1%std_dev, a2%std_dev, e2%std_dev], &
+                       4, 1, res, err, correlation)
+    out = res(1)
+  end subroutine apsis_gap_m
+
+  !> Measured form of encounter_duration: one measured number per input, in the order of the plain call.
+  subroutine encounter_duration_m(miss, speed, d, out, err, correlation)
+    type(measured), intent(in) :: miss
+    type(measured), intent(in) :: speed
+    type(measured), intent(in) :: d
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_encounter_duration_propagate, [character(len=16) :: 'miss', 'speed', 'd'], &
+                       [miss%value, speed%value, d%value], &
+                       [miss%std_dev, speed%std_dev, d%std_dev], &
+                       3, 1, res, err, correlation)
+    out = res(1)
+  end subroutine encounter_duration_m
 
 end module ricemath_conjunction
