@@ -178,6 +178,12 @@ internal static unsafe class Uncertain
         {
             string text = Marshal.PtrToStringUTF8(Native.NoteText(note[k])) ?? string.Empty;
             bool gone = (note[k] & 255) == 2;
+            int at = note[k] >> 8;
+            if (text.Length > 0 && at >= 1 && at <= n)
+            {
+                text += " (" + names[at - 1] + ")";
+            }
+
             results[k] = new MeasuredResult(
                 outValue[k],
                 outStdDev[k],

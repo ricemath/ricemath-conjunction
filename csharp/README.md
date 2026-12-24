@@ -372,6 +372,51 @@ MonteCarlo PcMonteCarlo(State relative, ReadOnlySpan<double> covariance, double 
 
 **Errors:** `InvalidInput` names the first invalid argument. `NoValue` means an intermediate result cannot be represented finitely. A matrix very close to singular may fail because of rounding; no extra noise is added.
 
+## Numbers with an uncertainty
+
+The calls above do not change. Use this section only when an input comes with an uncertainty.
+
+To go from the plain call to the uncertain call, give one `Measured(value, stdDev)` for each input, in the order of the plain method.
+`Measured.Exact(x)` is an exact input. The encounter of the plain call becomes a `MeasuredEncounter`.
+The value of the result has the same bits as the plain result. Plain calls with `double` or `float` stay as they are.
+
+| Plain | Uncertain |
+|---|---|
+| `PcFoster(Encounter e, double r)` | `PcFoster(MeasuredEncounter e, Measured r)` |
+| `NormalQuantile(double p)` | `NormalQuantile(Measured p)` |
+
+```csharp
+using RiceMath.Conjunction;
+
+Encounter e = new(3.0, 0.0, 4.0, 0.0, 1.0);
+double plain = Conjunction.PcFoster(e, 0.5);
+MeasuredResult measured = Conjunction.PcFoster(
+    new MeasuredEncounter(new Measured(3.0, 0.1), new Measured(0.0, 0.1), new Measured(4.0, 0.2), Measured.Exact(0.0), new Measured(1.0, 0.05)),
+    new Measured(0.5, 0.01));
+MeasuredResult edge = Conjunction.NormalQuantile(new Measured(0.999, 0.001));
+Console.WriteLine("plain: " + plain.ToString("0.000000e+0", CultureInfo.InvariantCulture));
+Console.WriteLine("measured: " + measured.Value.ToString("0.000000e+0", CultureInfo.InvariantCulture) + " +/- " + measured.StdDev.ToString("0.000e+0", CultureInfo.InvariantCulture));
+Console.WriteLine("edge: " + edge.Warnings[0]);
+```
+
+Output:
+
+```text
+plain: 1.986792e-2
+measured: 1.986792e-2 +/- 1.824e-3
+edge: near_limit: input 1 (p)
+```
+
+A result has `Value`, `StdDev`, `Gradient` (one number for each input), `Warnings` and `IsAvailable`.
+`ToString()` shows the value, the standard deviation and the warnings.
+A warning `near_limit` means that the nominal value plus or minus 2 standard deviations leaves the range of an input.
+The result is complete; the warning names the input. A function with several outputs returns a record (`PcMaxResult`, `PairResult`, `PrincipalResult`);
+when an output is unavailable, reading its `Value` throws a `ConjunctionException` of kind `Unavailable` with the reason, and `IsAvailable` tests it. The other outputs stay normal.
+A `StdDev` that is negative, infinite or NaN throws a `ConjunctionException` with the field `std_dev`.
+For arrays and a correlation matrix, use the method with the ending `Propagate`, for example `PcFosterPropagate(values, stdDevs, correlation)`.
+
+Plain calls do not change: same signature, same result bits and same errors.
+
 ## C coverage
 
 Every function of the C header has a C# method, except two helpers for C callers.
@@ -400,3 +445,45 @@ and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/m
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertainty propagation
+
+Plain calls do not change. A plain call keeps its name, its input order and its result, bit for bit. The
+measured call is a second overload with the same name and the same input order, and it takes one
+`Measured` (a value and a standard deviation) for each input. This program shows both calls side by side.
+
+```java
+import com.ricemath.conjunction.Conjunction;
+import com.ricemath.conjunction.Measured;
+import com.ricemath.conjunction.UncertainResult;
+import java.util.Locale;
+
+public final class Side {
+    public static void main(String[] args) {
+        double plain = Conjunction.normalQuantile(0.975);
+        UncertainResult measured = Conjunction.normalQuantile(new Measured(0.975, 0.001));
+        System.out.printf(Locale.ROOT, "plain: %.6g%n", plain);
+        System.out.printf(Locale.ROOT, "measured value: %.6g%n", measured.value());
+        System.out.printf(Locale.ROOT, "measured stdDev: %.6g%n", measured.stdDev());
+        System.out.println("same bits: " + (Double.doubleToLongBits(plain) == Double.doubleToLongBits(measured.value())));
+    }
+}
+```
+
+Output:
+
+```text
+plain: 1.95996
+measured value: 1.95996
+measured stdDev: 0.0171101
+same bits: true
+```
+
+Every function that takes real inputs has a same-name overload that takes one `Measured` per input, in the
+order of the plain function, and a lower-level `...Propagate` method that takes `double[] value`,
+`double[] stdDev` and an optional `double[][] correlation` (null means independent inputs). Both call the C
+`_propagate` functions and return an `UncertainResult` (or `UncertainPcMax`, `UncertainPair`,
+`UncertainPrincipal2` for functions with several outputs). `warnings()` and `toString()` name `near_limit`
+and the affected input, and one `System.Logger` WARNING is written for each call with a warning. An output
+with no single linear uncertainty is unavailable: its reads throw `ConjunctionException`; the call throws
+when no output remains. The Java methods are made by `python3 -I tools/gen_java_uncertain.py`.

@@ -324,7 +324,7 @@ Test("plain calls with double and float arguments compile without a cast and sta
 Test("near_limit warning names the input and ToString shows it; a negative std_dev names std_dev", () =>
 {
     MeasuredResult r = Conjunction.NormalQuantile(new Measured(0.999, 0.001));
-    Check(r.Warnings.Count == 1 && r.Warnings[0].Contains('p') && r.ToString().Contains("warning"), "warning " + r);
+    Check(r.Warnings.Count == 1 && r.Warnings[0].Contains("(p)") && r.ToString().Contains("warning"), "warning " + r);
     ConjunctionException e = Assert.Throws<ConjunctionException>(() => Conjunction.NormalQuantile(new Measured(0.5, -1)));
     Check(e.Field == "std_dev", "field " + e.Field);
     Assert.Throws<ConjunctionException>(() => Conjunction.NormalQuantile(new Measured(0.5, double.NaN)));
@@ -342,8 +342,8 @@ static string[] ReadmeExample()
     MeasuredResult edge = Conjunction.NormalQuantile(new Measured(0.999, 0.001));
     return
     [
-        "plain: " + plain.ToString("E6", CultureInfo.InvariantCulture),
-        "measured: " + measured.Value.ToString("E6", CultureInfo.InvariantCulture) + " +/- " + measured.StdDev.ToString("E3", CultureInfo.InvariantCulture),
+        "plain: " + plain.ToString("0.000000e+0", CultureInfo.InvariantCulture),
+        "measured: " + measured.Value.ToString("0.000000e+0", CultureInfo.InvariantCulture) + " +/- " + measured.StdDev.ToString("0.000e+0", CultureInfo.InvariantCulture),
         "edge: " + edge.Warnings[0],
     ];
 }
