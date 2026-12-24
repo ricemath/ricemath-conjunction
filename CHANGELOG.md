@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Ada: measured overloads with the same names for `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap` and `Encounter_Duration`, and `Pc_Chan` (packages `Uncertain`, `Normal_Measured`, `Screen_Measured`, `Chan_Measured`). Plain calls do not change. The other functions in scope are not done yet.
+
 - Ada: the gate runs the AUnit tests and fails when gprbuild or AUnit is missing, or when a test fails; it no longer prints SKIPPED for them. `docs/ada.md` has the example as it is in `ada/examples/` and a section for `Pc_Monte_Carlo`.
 
 - C#: the NuGet package `RiceMath.Conjunction` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64; the workflow `nuget.yml` builds, tests and publishes it on a `v*` tag.
