@@ -255,8 +255,10 @@ Test("functions outside the fixtures give consistent results", () =>
 Test("replay uncertain reference: Measured overloads and Propagate agree with the table", () =>
 {
     int rows = 0;
-    foreach (Dictionary<string, string> row in Rows(Path.Combine(root, "tests", "data", "uncertain_reference.tsv")))
+    string[] columns = ["function", "variant", "values", "std_dev", "gradient", "output_std_dev", "value"];
+    foreach (string line in File.ReadAllLines(Path.Combine(root, "tests", "data", "uncertain_reference.tsv")).Where(l => l.Length > 0 && !l.StartsWith('#')))
     {
+        Dictionary<string, string> row = columns.Zip(line.Split('\t')).ToDictionary(p => p.First, p => p.Second);
         string function = row["function"];
         bool measured = function.EndsWith("_u", StringComparison.Ordinal);
         string name = function[..function.LastIndexOf('_')];
