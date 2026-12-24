@@ -124,6 +124,7 @@ else:
         "NoValueError",
         "NullPointerError",
         "PanicError",
+        "UnavailableError",
         "UnknownError",
     ):
         globals()[_name] = getattr(_compiled, _name)
