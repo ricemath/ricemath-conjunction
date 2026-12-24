@@ -60,8 +60,10 @@ func mcReplay[T Float](t *testing.T) {
 			copy(covariance[i][:], a[6+6*i:12+6*i])
 		}
 		got := must[MonteCarlo[T]](t)(PcMonteCarlo(State[T]{[3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}}, covariance, a[42], a[44:], a[43]))
-		o, _ := strconv.ParseFloat(cells[4], 64)
-		x, _ := strconv.ParseFloat(cells[7], 64)
+		o, errO := strconv.ParseFloat(cells[4], 64)
+		check(t, errO == nil, cells[4])
+		x, errX := strconv.ParseFloat(cells[7], 64)
+		check(t, errX == nil, cells[7])
 		switch cells[1] {
 		case "hits":
 			check(t, float64(got.Hits) == math.Round(o), got.Hits, o)
