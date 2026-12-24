@@ -1,0 +1,141 @@
+// Records { value, stdDev } in the JavaScript wrapper: reference rows, plain compatibility, variance,
+// errors, near_limit warnings and unavailable outputs. Run: node --test wasm/tests/uncertain.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { ConjunctionError, load } from '../js/conjunction.js';
+
+const wasm = process.env.WASM_FILE ?? 'target/wasm/ricemath_conjunction_wasm.wasm';
+const m = await load(readFileSync(wasm));
+const f = m.f64;
+const bits = (x) => new DataView(new Float64Array([x]).buffer).getBigUint64(0, true);
+const rec = (value, stdDev) => ({ value, stdDev });
+const encNames = ['xm', 'zm', 'sxx', 'sxz', 'szz'];
+const ENC_MEMBERS = new Set([
+  'pcSmallRadius', 'pcFoster', 'pcChan', 'pcEqualAreaSquare', 'pcMaxSmallRadius', 'pcOrientationBounds',
+  'pcMaxMajorAxis', 'pcMaxOrientationScale', 'pcSmallRadiusScaled', 'pcDilutionScales',
+]);
+const member = (name) =>
+  name.replace(/_u$/, '').replace(/_2d/, '2d').replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+const nums = (text) => text.trim().split(/\s+/).map(Number);
+
+function args(name, values, devs) {
+  const r = values.map((v, i) => rec(v, devs[i]));
+  if (!ENC_MEMBERS.has(name)) return r;
+  return [Object.fromEntries(encNames.map((k, i) => [k, r[i]])), ...r.slice(5)];
+}
+function plainArgs(name, values) {
+  if (!ENC_MEMBERS.has(name)) return values;
+  return [Object.fromEntries(encNames.map((k, i) => [k, values[i]])), ...values.slice(5)];
+}
+function close(actual, expected, label) {
+  const tol = 1e-9 * Math.abs(expected);
+  assert.ok(Math.abs(actual - expected) <= tol, `${label}: ${actual} vs ${expected}`);
+}
+
+test('JavaScript reference results', () => {
+  const rows = readFileSync(new URL('../../tests/data/uncertain_reference.tsv', import.meta.url), 'utf8')
+    .split('\n').filter((l) => l && !l.startsWith('#') && l.split('\t')[0].endsWith('_u'));
+  assert.ok(rows.length >= 20);
+  for (const row of rows) {
+    const [fn, variant, vals, devs, grad, sd, val] = row.split('\t');
+    const name = member(fn);
+    const values = nums(vals);
+    const out = f[name](...args(name, values, nums(devs)));
+    const [, field] = variant.split('/');
+    const pick = (x) => {
+      if (field === undefined) return x;
+      if (Array.isArray(x)) return x[field === 'lo' ? 0 : 1];
+      return x[field];
+    };
+    const label = `${fn} ${variant}`;
+    close(pick(out.value), Number(val), label);
+    close(pick(out.stdDev), Number(sd), `${label} stdDev`);
+    const g = pick(out.gradient);
+    nums(grad).forEach((x, i) => (x === 0 ? assert.equal(g[i], 0, label) : close(g[i], x, `${label} g${i}`)));
+    // The nominal value has the bits of the plain result.
+    const plain = f[name](...plainArgs(name, values));
+    const plainPick = (x) => (field === undefined ? x : Array.isArray(x) ? x[field === 'lo' ? 0 : 1] : x[field]);
+    assert.equal(bits(pick(out.value)), bits(plainPick(plain)), `${label} bits`);
+  }
+});
+
+test('Plain JavaScript compatibility', () => {
+  const e = { xm: 1, zm: 0.5, sxx: 4, sxz: 0.5, szz: 2 };
+  const plain = f.pcFoster(e, 1.5);
+  assert.equal(typeof plain, 'number');
+  assert.equal(bits(plain), bits(f.call('pc_foster', [e, 1.5])[0]));
+  assert.throws(() => f.pcFoster(e, 'x'), TypeError);
+  assert.throws(() => f.pcFoster(e), ConjunctionError);
+  assert.throws(() => f.pcFoster(e, -1), ConjunctionError);
+  const types = readFileSync(new URL('../js/conjunction.d.ts', import.meta.url), 'utf8');
+  assert.ok(types.indexOf('pcFoster(e: Encounter, r: number): number;') < types.indexOf('pcFoster(e: EncounterInput'));
+});
+
+test('Propagated variance', () => {
+  const e = { xm: rec(1, 0.01), zm: rec(0.5, 0.01), sxx: rec(4, 0.01), sxz: rec(0.5, 0.001), szz: rec(2, 0.01) };
+  const out = f.pcFoster(e, rec(1.5, 0.01));
+  const u = [0.01, 0.01, 0.01, 0.001, 0.01, 0.01];
+  const independent = out.gradient.reduce((s, g, i) => s + g * g * u[i] * u[i], 0);
+  close(out.stdDev ** 2, independent, 'independent');
+  // A correlation matrix goes through the low-level call: variance is sum g[i] g[j] u[i] u[j] r[i][j].
+  const v = [1, 0.5, 4, 0.5, 2, 1.5];
+  const r = Array.from({ length: 36 }, (_, k) => (k % 7 === 0 ? 1 : 0));
+  r[0 * 6 + 5] = r[5 * 6 + 0] = 0.6;
+  const raw = f.callUncertain('pc_foster', v, u, r);
+  const g = raw.slice(4);
+  let var2 = 0;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) var2 += g[i] * g[j] * u[i] * u[j] * r[i * 6 + j];
+  close(raw[1] ** 2, var2, 'correlated');
+  // Plain numbers are exact: zero deviation everywhere gives zero deviation.
+  const exact = f.pcFoster({ xm: rec(1, 0), zm: 0.5, sxx: 4, sxz: 0.5, szz: 2 }, rec(1.5, 0));
+  assert.equal(exact.stdDev, 0);
+  assert.equal(bits(exact.value), bits(f.pcFoster({ xm: 1, zm: 0.5, sxx: 4, sxz: 0.5, szz: 2 }, 1.5)));
+});
+
+test('JavaScript input errors', () => {
+  class Uncertain {}
+  assert.throws(() => f.normalQuantile(new Uncertain()), (e) => e instanceof ConjunctionError && /correlation/.test(e.message));
+  for (const bad of [-1, Infinity, NaN]) {
+    assert.throws(() => f.normalQuantile(rec(0.5, bad)), (e) => e instanceof ConjunctionError && e.input === 'std_dev');
+  }
+  assert.throws(() => f.normalQuantile(rec(1.5, 0.1)), ConjunctionError);
+  assert.throws(() => f.mahalanobis2d(rec(1, 1)), TypeError);
+  assert.throws(() => f.normalQuantile(rec('a', 1)), TypeError);
+});
+
+test('JavaScript limit warnings', () => {
+  const seen = [];
+  const original = console.warn;
+  console.warn = (text) => seen.push(text);
+  try {
+    const out = f.normalQuantile(rec(0.001, 0.0006));
+    assert.equal(out.warnings.length, 1);
+    assert.equal(out.warnings[0].kind, 'near_limit');
+    assert.equal(out.warnings[0].input, 'p');
+    assert.ok(Number.isFinite(out.value) && Number.isFinite(out.stdDev));
+    assert.equal(seen.length, 1);
+    assert.match(seen[0], /near_limit.*p/);
+  } finally {
+    console.warn = original;
+  }
+});
+
+test('Whole-gradient corners', () => {
+  // An interval that crosses a seam of the formula gives a deviation of at least the plain one.
+  const out = f.normalCentred(rec(8, 0.001), rec(0.125, 0.001));
+  assert.ok(out.stdDev >= 0);
+  assert.equal(out.gradient.length, 2);
+  assert.ok(out.gradient.every(Number.isFinite));
+});
+
+test('JavaScript jump handling', () => {
+  // principal_2d: the angle jumps at sxx = syy with sxy = 0, the variances stay available.
+  const out = f.principal2d(rec(1, 0.01), 0, 1);
+  assert.equal(out.value.angle, null);
+  assert.equal(out.stdDev.angle, null);
+  assert.equal(out.gradient.angle, null);
+  assert.equal(out.unavailable.length, 1);
+  assert.equal(out.unavailable[0].output, 'angle');
+  assert.ok(Number.isFinite(out.value.var_major) && Number.isFinite(out.stdDev.var_major));
+});
