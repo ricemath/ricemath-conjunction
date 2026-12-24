@@ -50,7 +50,10 @@ def propagate_rows(structs: dict[str, list[tuple[str, str]]]) -> dict[str, str]:
     plain = (ROOT / "capi/include/ricemath_conjunction.h").read_text()
     outputs = {}
     for name, signature in re.findall(r"int32_t rm_conjunction_(\w+)\(([^;]+)\);", plain):
-        kind = signature.split(", ")[-2].rsplit(" ", 1)[0].rstrip(" *")
+        params = signature.split(", ")
+        if len(params) < 2:
+            continue
+        kind = params[-2].rsplit(" ", 1)[0].rstrip(" *")
         outputs[name] = [field for field, _ in structs.get(kind, [("value", "")])]
     rows = {}
     pattern = (r"/\* [^\n]*?, inputs? ([\w ]+)\. (\d+) inputs?, (\d+) outputs?\. \*/\n"
