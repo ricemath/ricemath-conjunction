@@ -8,6 +8,7 @@ export const STATUS: Readonly<{
   NULL_POINTER: 4;
   PANIC: 5;
   UNKNOWN_ERROR: 6;
+  UNAVAILABLE: 7;
   BAD_CALL: 100;
 }>;
 

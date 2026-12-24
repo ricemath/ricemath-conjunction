@@ -44,7 +44,7 @@ test('JavaScript reference results', () => {
     const out = f[name](...args(name, values, nums(devs)));
     const [, field] = variant.split('/');
     const pick = (x) => {
-      if (field === undefined) return x;
+      if (field === undefined) return x !== null && typeof x === 'object' && !Array.isArray(x) ? Object.values(x)[0] : x;
       if (Array.isArray(x)) return x[field === 'lo' ? 0 : 1];
       return x[field];
     };
@@ -55,7 +55,7 @@ test('JavaScript reference results', () => {
     nums(grad).forEach((x, i) => (x === 0 ? assert.equal(g[i], 0, label) : close(g[i], x, `${label} g${i}`)));
     // The nominal value has the bits of the plain result.
     const plain = f[name](...plainArgs(name, values));
-    const plainPick = (x) => (field === undefined ? x : Array.isArray(x) ? x[field === 'lo' ? 0 : 1] : x[field]);
+    const plainPick = (x) => (field === undefined ? pick(x) : Array.isArray(x) ? x[field === 'lo' ? 0 : 1] : x[field]);
     assert.equal(bits(pick(out.value)), bits(plainPick(plain)), `${label} bits`);
   }
 });
@@ -131,7 +131,8 @@ test('Whole-gradient corners', () => {
 
 test('JavaScript jump handling', () => {
   // principal_2d: the angle jumps at sxx = syy with sxy = 0, the variances stay available.
-  const out = f.principal2d(rec(1, 0.01), 0, 1);
+  assert.throws(() => f.principal2d(rec(1, 0.01), 0, 1), (e) => e instanceof ConjunctionError && e.code === 'unavailable');
+  const out = f.principal2d(rec(1.001, 0.01), 0, 1);
   assert.equal(out.value.angle, null);
   assert.equal(out.stdDev.angle, null);
   assert.equal(out.gradient.angle, null);
