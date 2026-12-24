@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# pyright: reportAttributeAccessIssue=false, reportArgumentType=false
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportOperatorIssue=false, reportOptionalMemberAccess=false
 """Propagation through the C `_propagate` functions with correlations, warnings and errors."""
 
 import math

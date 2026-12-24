@@ -148,7 +148,7 @@ def _covariance(a: object, b: object, sa: float, sb: float) -> float:
     """Covariance of two inputs from the caller's own operations; zero when none is known."""
     method = getattr(a, "covariance", None)
     if callable(method):
-        return float(method(b))
+        return float(typing.cast("float", method(b)))
     package = sys.modules.get("uncertainties")
     matrix = getattr(package, "covariance_matrix", None)
     if matrix is not None:
