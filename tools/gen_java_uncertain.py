@@ -19,12 +19,12 @@ LINE = re.compile(
     r"[\w:]+, (\w+), (\d+), (\d+), \[([^\]\n]*)\] \}$",
     re.MULTILINE,
 )
-# kind: (Java result type, record fields in the order of the outputs)
+# kind: Java result type
 KINDS = {
-    "single": ("UncertainResult", None),
-    "pc_max": ("UncertainPcMax", None),
-    "pair": ("UncertainPair", None),
-    "principal": ("UncertainPrincipal2", None),
+    "single": "UncertainResult",
+    "pc_max": "UncertainPcMax",
+    "pair": "UncertainPair",
+    "principal": "UncertainPrincipal2",
 }
 
 
@@ -42,12 +42,12 @@ def const(text: str) -> str:
 def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> str:
     """Return the Java text of one function."""
     java = camel(name)
-    result = KINDS[kind][0]
+    result = KINDS[kind]
     stem = const(name)
     names = ", ".join(f'"{i}"' for i in inputs)
     out = [
-        f"    private static final MethodHandle {stem}_PROPAGATE = NativeLibrary.bind("
-        f'"rm_conjunction_{name}_propagate", Propagation.descriptor());',
+        (f"    private static final MethodHandle {stem}_PROPAGATE = NativeLibrary.bind("
+         f'"rm_conjunction_{name}_propagate", Propagation.descriptor());'),
         f"    private static final String[] {stem}_INPUTS = {{{names}}};",
         "",
     ]
@@ -60,9 +60,9 @@ def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> s
     params = ", ".join(f"Measured {i}" for i in inputs)
     pdoc = "".join(f"     * @param {i} the measured input {i}\n" for i in inputs)
     out.append(
-        f"    /** {doc} Uses one measured value per input, in the order of the plain function.\n"
+        f"    /** {doc} Uses one measured value per input in plain order.\n"
         f"{pdoc}     * @return the result with its uncertainty\n"
-        "     * @throws ConjunctionException if the C library rejects the input or no output remains\n"
+        "     * @throws ConjunctionException if the input is rejected or no output remains\n"
         "     */\n"
         f"    public static {result} {java}({params}) {{\n"
         f"        double[][] vs = Propagation.split({stem}_INPUTS, {', '.join(inputs)});\n"
@@ -74,7 +74,7 @@ def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> s
         "     * @param value the nominal values, in the order of the plain function\n"
         "     * @param stdDev the standard deviations, in the same units, zero for an exact input\n"
         "     * @return the result with its uncertainty, independent inputs\n"
-        "     * @throws ConjunctionException if the C library rejects the input or no output remains\n"
+        "     * @throws ConjunctionException if the input is rejected or no output remains\n"
         "     */\n"
         f"    public static {result} {java}Propagate(double[] value, double[] stdDev) {{\n"
         f"        return {java}Propagate(value, stdDev, null);\n"
@@ -86,12 +86,12 @@ def method(name: str, doc: str, inputs: list[str], outputs: int, kind: str) -> s
         "     * @param stdDev the standard deviations, in the same units, zero for an exact input\n"
         "     * @param correlation a symmetric square matrix with a unit diagonal, or null for identity\n"
         "     * @return the result with its uncertainty\n"
-        "     * @throws ConjunctionException if the C library rejects the input or no output remains\n"
+        "     * @throws ConjunctionException if the input is rejected or no output remains\n"
         "     */\n"
         f"    public static {result} {java}Propagate(double[] value, double[] stdDev, "
         "double[][] correlation) {\n"
-        f"        UncertainResult[] r = Propagation.run({stem}_PROPAGATE, {stem}_INPUTS, {outputs}, "
-        "value, stdDev, correlation);\n"
+        f"        UncertainResult[] r = Propagation.run({stem}_PROPAGATE, {stem}_INPUTS,\n"
+        f"            {outputs}, value, stdDev, correlation);\n"
         f"        return {wrap};\n"
         "    }\n"
     )

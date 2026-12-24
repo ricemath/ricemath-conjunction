@@ -729,3 +729,14 @@ and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/m
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertainty propagation
+
+Every function that takes real inputs has a same-name overload that takes one `Measured` per input, in the
+order of the plain function, and a lower-level `...Propagate` method that takes `double[] value`,
+`double[] stdDev` and an optional `double[][] correlation` (null means independent inputs). Both call the C
+`_propagate` functions and return an `UncertainResult` (or `UncertainPcMax`, `UncertainPair`,
+`UncertainPrincipal2` for functions with several outputs). `warnings()` and `toString()` name `near_limit`
+and the affected input, and one `System.Logger` WARNING is written for each call with a warning. An output
+with no single linear uncertainty is unavailable: its reads throw `ConjunctionException`; the call throws
+when no output remains. The Java methods are made by `python3 -I tools/gen_java_uncertain.py`.

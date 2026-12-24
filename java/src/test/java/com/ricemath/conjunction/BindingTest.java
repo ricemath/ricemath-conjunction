@@ -479,7 +479,13 @@ public final class BindingTest {
             require(error.field().equals("value"), "length error");
         }
         // Scenario Handle a discontinuous output: the angle jumps at sxx = syy, the variances stay usable.
-        UncertainPrincipal2 jump = Conjunction.principal2d(new Measured(2, 0.01), new Measured(0, 0.001),
+        try {
+            Conjunction.principal2d(new Measured(2, 0.01), Measured.exact(0), new Measured(2, 0.01));
+            throw new AssertionError("all outputs unavailable accepted");
+        } catch (ConjunctionException error) {
+            require(error.kind() == ConjunctionException.Kind.UNAVAILABLE, "no output remains");
+        }
+        UncertainPrincipal2 jump = Conjunction.principal2d(new Measured(2, 0.01), new Measured(1e-4, 0.001),
                 new Measured(2, 0.01));
         require(jump.varMajor().isAvailable() && !jump.angle().isAvailable(), "jump output unavailable");
         try {
