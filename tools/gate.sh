@@ -545,6 +545,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_conjunction_wasm.wasm > target/wasm/example.actual

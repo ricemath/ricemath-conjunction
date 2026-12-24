@@ -6,6 +6,7 @@
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
+use ricemath_conjunction::uncertain::{Propagated, Unavailable, UncertainError, WarningKind};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
     encounter, foster, gauss2, monte_carlo, normal, screen, square,
@@ -101,6 +102,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// The core function returned an error.
     Core(ricemath_conjunction_capi::Fault),
+    /// An uncertain call failed: the code, the field and the reason text.
+    Uncertain(i32, &'static str, &'static str),
 }
 
 /// A float that takes an `f64` argument of the list.
@@ -345,10 +348,24 @@ fn with<R>(f: impl FnOnce(&mut Module) -> R) -> R {
 }
 
 fn run_call<T: Num>(function: u32) -> i32 {
+    run_with(|args, result| call::<T>(function, args, result))
+}
+
+fn run_with(f: impl FnOnce(&[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
     with(|m| {
-        m.detail = match call::<T>(function, &m.args, &mut m.result) {
+        m.detail = match f(&m.args, &mut m.result) {
             Ok(()) => blank(0),
             Err(Fault::Core(f)) => f.detail(),
+            Err(Fault::Uncertain(code, field, reason)) => {
+                let mut d = blank(code);
+                for (to, b) in d.field.iter_mut().zip(field.bytes().take(31)) {
+                    *to = c_char::from_ne_bytes([b]);
+                }
+                for (to, b) in d.reason.iter_mut().zip(reason.bytes().take(127)) {
+                    *to = c_char::from_ne_bytes([b]);
+                }
+                d
+            }
             Err(Fault::BadCall(why)) => {
                 let mut d = blank(RM_CONJUNCTION_WASM_BAD_CALL);
                 for (to, b) in d.reason.iter_mut().zip(why.bytes()) {
@@ -359,6 +376,214 @@ fn run_call<T: Num>(function: u32) -> i32 {
         };
         m.detail.code
     })
+}
+
+// ---- Uncertain calls -------------------------------------------------------------------------
+
+/// The status of an output with no finite linear uncertainty (as in the C library).
+const UNAVAILABLE: i32 = 7;
+/// Values written per output field before its gradient: value, `std_dev`, note kind, note position.
+pub const U_HEAD: usize = 4;
+
+type Field<const N: usize> = Result<Propagated<f64, N>, Unavailable>;
+
+fn position(names: &[&str], wanted: &str) -> usize {
+    names.iter().position(|n| *n == wanted).map_or(0, |p| p + 1)
+}
+fn position_in_text(names: &[&str], text: &str) -> usize {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .map(|w| position(names, w))
+        .find(|p| *p > 0)
+        .unwrap_or(0)
+}
+fn uncertain_fault(e: &UncertainError, names: &[&str]) -> Fault {
+    match e {
+        UncertainError::BadStdDev { .. } => Fault::Uncertain(
+            1 + 256 * 2,
+            "std_dev",
+            "std_dev is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { reason } => {
+            Fault::Uncertain(1 + 256 * 3, "correlation", reason)
+        }
+        UncertainError::Unavailable(u) => Fault::Uncertain(UNAVAILABLE, "", u.reason),
+        UncertainError::Plain(p) => Fault::Core(fault_of(p, names)),
+        _ => Fault::Uncertain(6, "", ""),
+    }
+}
+
+/// Run one uncertain call. `args` hold N values, N deviations and optionally N*N correlations.
+/// The result holds, for each output field, `U_HEAD` numbers and then the N gradient entries.
+fn propagate<const N: usize, const M: usize>(
+    args: &[f64],
+    names: [&'static str; N],
+    f: impl FnOnce([f64; N], [f64; N], Option<[[f64; N]; N]>) -> Result<[Field<N>; M], UncertainError>,
+) -> Result<Vec<f64>, Fault> {
+    let matrix = args.len() == 2 * N + N * N;
+    if args.len() != 2 * N && !matrix {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let at = |i: usize| args.get(i).copied().unwrap_or(f64::NAN);
+    let values: [f64; N] = core::array::from_fn(at);
+    let devs: [f64; N] = core::array::from_fn(|i| at(N + i));
+    let corr =
+        matrix.then(|| core::array::from_fn(|i| core::array::from_fn(|j| at(2 * N + i * N + j))));
+    let fields = f(values, devs, corr).map_err(|e| uncertain_fault(&e, &names))?;
+    if fields.iter().all(Result::is_err) {
+        let reason = fields
+            .iter()
+            .find_map(|x| x.as_ref().err())
+            .map_or("", |u| u.reason);
+        return Err(uncertain_fault(
+            &UncertainError::Unavailable(Unavailable { reason }),
+            &names,
+        ));
+    }
+    let mut out = Vec::with_capacity(M * (U_HEAD + N));
+    for field in &fields {
+        match field {
+            Ok(p) => {
+                let (kind, at) = p.output.warning.map_or((0.0, 0), |w| match w.kind {
+                    WarningKind::NearLimit => (1.0, position(&names, w.input)),
+                    _ => (1.0, 0),
+                });
+                out.extend([
+                    p.output.value,
+                    p.output.std_dev,
+                    kind,
+                    f64::from(u32::try_from(at).unwrap_or(0)),
+                ]);
+                out.extend(p.gradient);
+            }
+            Err(u) => {
+                let at = position_in_text(&names, u.reason);
+                out.extend([
+                    f64::NAN,
+                    f64::NAN,
+                    2.0,
+                    f64::from(u32::try_from(at).unwrap_or(0)),
+                ]);
+                out.extend([f64::NAN; N]);
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn one<const N: usize>(
+    r: Result<Propagated<f64, N>, UncertainError>,
+) -> Result<[Field<N>; 1], UncertainError> {
+    r.map(|p| [Ok(p)])
+}
+fn pair_of<const N: usize>(
+    r: Result<alfano::PairPropagated<f64, N>, UncertainError>,
+) -> Result<[Field<N>; 2], UncertainError> {
+    r.map(|p| [p.lo, p.hi])
+}
+fn pc_max_of(
+    r: Result<alfano::PcMaxPropagated<f64>, UncertainError>,
+) -> Result<[Field<6>; 2], UncertainError> {
+    r.map(|p| [p.pc, p.k])
+}
+
+const ENC: [&str; 6] = ["xm", "zm", "sxx", "sxz", "szz", "r"];
+const ENC_K: [&str; 7] = ["xm", "zm", "sxx", "sxz", "szz", "r", "k"];
+const ENC_T: [&str; 7] = ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"];
+
+/// Number of inputs and of output fields of an uncertain function, or `None` when it has none.
+#[must_use]
+pub const fn uncertain_shape(function: u32) -> Option<(usize, usize)> {
+    match function {
+        6 => Some((3, 3)),
+        8 | 11..=13 => Some((6, 1)),
+        9 | 10 => Some((2, 1)),
+        14 | 17..=19 => Some((6, 2)),
+        15 => Some((4, 1)),
+        16 => Some((3, 1)),
+        20 => Some((7, 1)),
+        21 => Some((7, 2)),
+        22..=24 => Some((1, 1)),
+        _ => None,
+    }
+}
+
+/// Call the uncertain form of function number `function` (f64 only); see `propagate`.
+///
+/// # Errors
+/// `Fault::BadCall` for a function with no uncertain form or a wrong count; `Fault::Core` or
+/// `Fault::Uncertain` for an error of the core function.
+pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("too many values"));
+    }
+    let r = match function {
+        6 => propagate(args, ["sxx", "sxy", "syy"], |v, s, c| {
+            gauss2::principal_2d_propagate(v, s, c).map(|p| [p.var_major, p.var_minor, p.angle])
+        }),
+        8 => propagate(args, ENC, |v, s, c| {
+            one(gauss2::pc_small_radius_propagate(v, s, c))
+        }),
+        9 => propagate(args, ["lo", "hi"], |v, s, c| {
+            one(normal::normal_interval_propagate(v, s, c))
+        }),
+        10 => propagate(args, ["centre", "half"], |v, s, c| {
+            one(normal::normal_centred_propagate(v, s, c))
+        }),
+        11 => propagate(args, ENC, |v, s, c| {
+            one(foster::pc_foster_propagate(v, s, c))
+        }),
+        12 => propagate(args, ENC, |v, s, c| one(chan::pc_chan_propagate(v, s, c))),
+        13 => propagate(args, ENC, |v, s, c| {
+            one(square::pc_equal_area_square_propagate(v, s, c))
+        }),
+        14 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_small_radius_propagate(v, s, c))
+        }),
+        15 => propagate(args, ["a1", "e1", "a2", "e2"], |v, s, c| {
+            one(screen::apsis_gap_propagate(v, s, c))
+        }),
+        16 => propagate(args, ["miss", "speed", "d"], |v, s, c| {
+            one(screen::encounter_duration_propagate(v, s, c))
+        }),
+        17 => propagate(args, ENC, |v, s, c| {
+            pair_of(alfano::pc_orientation_bounds_propagate(v, s, c))
+        }),
+        18 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_major_axis_propagate(v, s, c))
+        }),
+        19 => propagate(args, ENC, |v, s, c| {
+            pc_max_of(alfano::pc_max_orientation_scale_propagate(v, s, c))
+        }),
+        20 => propagate(args, ENC_K, |v, s, c| {
+            one(alfano::pc_small_radius_scaled_propagate(v, s, c))
+        }),
+        21 => propagate(args, ENC_T, |v, s, c| {
+            pair_of(alfano::pc_dilution_scales_propagate(v, s, c))
+        }),
+        22 => propagate(args, ["x"], |v, s, c| {
+            one(normal::normal_upper_tail_propagate(v, s, c))
+        }),
+        23 => propagate(args, ["q"], |v, s, c| {
+            one(normal::normal_upper_quantile_propagate(v, s, c))
+        }),
+        24 => propagate(args, ["p"], |v, s, c| {
+            one(normal::normal_quantile_propagate(v, s, c))
+        }),
+        _ => Err(Fault::BadCall("function has no uncertain form")),
+    }?;
+    *out = r;
+    Ok(())
+}
+
+/// Call the uncertain form of function number `function`. The argument list is the values, the
+/// standard deviations and optionally the correlation matrix (row-major). Returns 0, a status of
+/// the C library (7: no output available) or 100. The result list: `U_HEAD` numbers and the
+/// gradient for each output field.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_conjunction_wasm_call_u(function: u32) -> i32 {
+    run_with(|args, result| call_u(function, args, result))
 }
 
 /// Make room for `count` argument values and return the address of the first (0 when
@@ -425,6 +650,9 @@ pub extern "C" fn rm_conjunction_wasm_function_name(function: u32) -> u32 {
 pub extern "C" fn rm_conjunction_wasm_status_name(status: i32) -> u32 {
     if status == RM_CONJUNCTION_WASM_BAD_CALL {
         return address(c"bad_call".as_ptr());
+    }
+    if status == UNAVAILABLE {
+        return address(c"unavailable".as_ptr());
     }
     address(rm_conjunction_error_kind_name(status))
 }
