@@ -41,8 +41,8 @@ for my $suffix ( q{}, '_f32' ) {
         next if $name ne 'mahalanobis_3d' && $name ne 'mahalanobis_3d_tail';
         for my $cell (@cells) {
             my ( $in, $res ) = split /[|]/xms, $cell;
-            my @a = split / /xms, $in;
-            my ( $error, $o, $scale ) = split / /xms, $res;
+            my @a = split /[ ]/xms, $in;
+            my ( $error, $o, $scale ) = split /[ ]/xms, $res;
             my $call = $name . $suffix;
             my $got  = eval {
                 my $f = Math::RiceMath::Conjunction->can($call) || croak "no $call";
