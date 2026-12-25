@@ -9,8 +9,9 @@ import argparse
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 from importlib.metadata import version
-from typing import Any
+from typing import SupportsFloat
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from formulas import mp, np
@@ -36,12 +37,12 @@ POS = [
 SECOND = [(0, 0, 0, 0, 0, 0), (1, 0.1, 0, 2, 0, 3), (0.5, 0, 0.1, 0.5, 0, 0.5)]
 
 
-def matrix(c: list) -> Any:
+def matrix(c: list) -> object:
     """Build the symmetric matrix of the parts xx xy xz yy yz zz."""
     return mp.matrix([[c[0], c[1], c[2]], [c[1], c[3], c[4]], [c[2], c[4], c[5]]])
 
 
-def distance(args: list) -> tuple[Any, Any] | None:
+def distance(args: list) -> tuple[SupportsFloat, SupportsFloat] | None:
     """Route O: (d, condition number of C) or None when C is not positive definite."""
     r = mp.matrix([args[3 + i] - args[i] for i in range(3)])
     cm = matrix([args[6 + i] + args[12 + i] for i in range(6)])
@@ -53,7 +54,7 @@ def distance(args: list) -> tuple[Any, Any] | None:
     return mp.sqrt(d2), max(eig) / min(eig)
 
 
-def tail(d: Any) -> Any:
+def tail(d: SupportsFloat) -> SupportsFloat:
     """Route O: erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)."""
     return mp.erfc(d / mp.sqrt(2)) + mp.sqrt(2 / mp.pi) * d * mp.exp(-(d**2) / 2)
 
@@ -82,12 +83,12 @@ def cases() -> list[list[float]]:
     return rows
 
 
-def fmt(x: Any) -> str:
+def fmt(x: SupportsFloat) -> str:
     """Format a number as the shortest float64 text."""
     return repr(float(x))
 
 
-def generate(dtype: Any, date: str) -> None:
+def generate(dtype: Callable[[float], SupportsFloat], date: str) -> None:
     """Write typed rows; inputs are rounded to the type first."""
     out = []
     for row in cases():
@@ -122,14 +123,18 @@ def generate(dtype: Any, date: str) -> None:
         assert f"{float(tail(mp.mpf(2))):.15f}" == "0.261464129949111"
     kind, bits = ("f32", 23) if dtype == np.float32 else ("f64", 52)
     header = [
-        (f"# generator: tools/oracle/gen_distance3.py 1.0; python {platform.python_version()}; "
-         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; date {date}"),
+        (
+            f"# generator: tools/oracle/gen_distance3.py 1.0; python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; date {date}"
+        ),
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
         "# O: |y-o| <= 64 eps scale o; scale = condition number of C (at least 1); tail: 1",
         "# X: numpy.linalg.solve in float64, kept when cond(C) < 1e8; |y-x| <= bound + |x-o|",
-        ("# rows: function then tab-separated cases; mahalanobis_3d, _combined and _batch "
-         "(one lane) args: r1 r2 c1 c2 (3 3 6 6); result: error o scale x; "
-         "errors: InvalidInput:<name> (first invalid)"),
+        (
+            "# rows: function then tab-separated cases; mahalanobis_3d, _combined and _batch "
+            "(one lane) args: r1 r2 c1 c2 (3 3 6 6); result: error o scale x; "
+            "errors: InvalidInput:<name> (first invalid)"
+        ),
     ]
     rows = [
         "\t".join([name, *out])
