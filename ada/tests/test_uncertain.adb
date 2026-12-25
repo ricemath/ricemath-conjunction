@@ -1,8 +1,12 @@
 with Ada.Strings.Fixed;
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Conjunction;
 with Ricemath_Conjunction.Chan;
 with Ricemath_Conjunction.Chan_Measured;
+with Ricemath_Conjunction.Disk_Measured;
+with Ricemath_Conjunction.Foster;
+with Ricemath_Conjunction.Gauss2;
 with Ricemath_Conjunction.Normal;
 with Ricemath_Conjunction.Normal_Measured;
 with Ricemath_Conjunction.Screen;
@@ -26,8 +30,12 @@ package body Test_Uncertain is
    package Chn is new Ricemath_Conjunction.Chan (Long_Float, Ty);
    package Cm is new Ricemath_Conjunction.Chan_Measured
      (Long_Float, Ty, Unc, Chn);
+   package G2 is new Ricemath_Conjunction.Gauss2 (Long_Float, Ty);
+   package Fst is new Ricemath_Conjunction.Foster (Long_Float, Ty, G2, Nrm);
+   package Dm is new Ricemath_Conjunction.Disk_Measured
+     (Long_Float, Ty, Unc, G2, Nrm, Fst);
    --  Plain and measured calls side by side, without qualification.
-   use Nrm, Nm, Scr, Sm, Unc, Cm;
+   use Nrm, Nm, Scr, Sm, Unc, Cm, Dm;
 
    function Has (Text, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Text, Part) > 0);
@@ -231,6 +239,128 @@ package body Test_Uncertain is
          "chan near limit");
    end Test_Chan;
 
+
+   --  One row of tests/data/uncertain_reference.tsv: six values, six
+   --  deviations, six gradient entries, the output deviation and the value.
+   type Row is array (1 .. 20) of Long_Float;
+
+   function Reference_Row (Name, Variant : String) return Row is
+      File : Ada.Text_IO.File_Type;
+      Res  : Row := [others => 0.0];
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            L   : constant String := Ada.Text_IO.Get_Line (File);
+            Tab : Natural := 0;
+            Pos : Natural := L'First;
+            Col : Natural := 0;
+            N   : Natural := 0;
+            Fld : Natural;
+         begin
+            if L'Length > 0 and then L (L'First) /= '#' then
+               --  Fields: name, variant, values, deviations, gradient, sd, value.
+               Fld := 1;
+               for I in L'Range loop
+                  if L (I) = ASCII.HT then
+                     Fld := Fld + 1;
+                     Tab := I;
+                     if Fld = 2 and then L (L'First .. I - 1) /= Name then
+                        exit;
+                     end if;
+                  end if;
+               end loop;
+               if Fld = 7
+                 and then Has (L, Name & ASCII.HT & Variant & ASCII.HT)
+                 and then L (L'First .. L'First + Name'Length - 1) = Name
+               then
+                  Pos := L'First + Name'Length + Variant'Length + 2;
+                  Col := Pos;
+                  for I in Pos .. L'Last + 1 loop
+                     if I = L'Last + 1
+                       or else L (I) = ' '
+                       or else L (I) = ASCII.HT
+                     then
+                        if I > Col then
+                           N := N + 1;
+                           Res (N) := Long_Float'Value (L (Col .. I - 1));
+                        end if;
+                        Col := I + 1;
+                     end if;
+                  end loop;
+                  Ada.Text_IO.Close (File);
+                  return Res;
+               end if;
+            end if;
+            pragma Unreferenced (Tab);
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      raise Program_Error with "no reference row " & Name;
+   end Reference_Row;
+
+   function Corr_Ones return Correlation
+   is ([for I in 1 .. 6 => [for J in 1 .. 6 => 1.0]]);
+
+   --  Pc_Small_Radius and Pc_Foster against the reference data: independent
+   --  and fully correlated rows, nominal bits, near limit and errors.
+   procedure Test_Disk (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Enc : constant Ty.Encounter :=
+        (XM => 1.0, ZM => 0.5, SXX => 4.0, SXZ => 0.5, SZZ => 2.0);
+
+      procedure Check (Name : String; Foster : Boolean) is
+         I : constant Row := Reference_Row (Name & "_u", "independent");
+         L : constant Row := Reference_Row (Name & "_propagate", "linked");
+         function Mk (K : Positive) return Measured
+         is (Measure (I (K), I (K + 6)));
+         A : constant Result :=
+           (if Foster
+            then Pc_Foster (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6))
+            else Pc_Small_Radius
+                   (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6)));
+         B : constant Result :=
+           (if Foster
+            then Pc_Foster
+                   (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6),
+                    Corr_Ones)
+            else Pc_Small_Radius
+                   (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6),
+                    Corr_Ones));
+      begin
+         Assert (A.Ok and then B.Ok, Name & " ok");
+         Assert (Close (A.Value, I (19), 1.0E-9), Name & " value");
+         Assert (Close (A.Std_Dev, I (18), 1.0E-9), Name & " deviation");
+         Assert (Close (B.Std_Dev, L (18), 1.0E-9), Name & " correlated");
+         for K in 1 .. 6 loop
+            Assert
+              (abs (A.Gradient (K) - I (12 + K)) <= 1.0E-9 * (abs I (12 + K) + 1.0E-12),
+               Name & " gradient");
+         end loop;
+      end Check;
+
+      Near : constant Result :=
+        Pc_Small_Radius
+          (Exact (1.0), Exact (0.5), Exact (4.0), Exact (0.5), Exact (2.0),
+           Measure (0.1, 0.1));
+      Bad : constant Result :=
+        Pc_Foster
+          (Exact (1.0), Exact (0.5), Exact (4.0), Exact (0.5), Exact (2.0),
+           Measure (0.1, -1.0));
+      Bits : constant Result :=
+        Pc_Foster
+          (Exact (1.0), Exact (0.5), Exact (4.0), Exact (0.5), Exact (2.0),
+           Exact (1.5));
+   begin
+      Check ("pc_small_radius", False);
+      Check ("pc_foster", True);
+      Assert (Near.Ok and then Has (Image (Near), "near_limit"), "near limit");
+      Assert (not Bad.Ok, "bad std_dev");
+      Assert (Bits.Ok and then Bits.Value = Fst.Pc_Foster (Enc, 1.5).Value,
+              "foster bits");
+   end Test_Disk;
+
    overriding procedure Register_Tests (T : in out Uncertain_Case) is
    begin
       Register_Routine (T, Test_Plain'Access, "plain calls unchanged");
@@ -240,6 +370,7 @@ package body Test_Uncertain is
       Register_Routine (T, Test_Limits'Access, "limits and seams");
       Register_Routine (T, Test_Unavailable'Access, "unavailable output");
       Register_Routine (T, Test_Chan'Access, "chan measured");
+      Register_Routine (T, Test_Disk'Access, "disk measured");
    end Register_Tests;
 
    overriding function Name (T : Uncertain_Case) return AUnit.Message_String
