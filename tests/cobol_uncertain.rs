@@ -2,6 +2,11 @@
 //! library and run, then the references, the errors, the notes and the unavailable outputs agree; and the
 //! COBOL user page shows the plain example first and both calls later.
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -14,6 +19,7 @@ fn read(path: &str) -> String {
 }
 
 /// Build the C library and compile one COBOL program; return its path.
+#[cfg(unix)]
 fn build(source: &str, name: &str) -> PathBuf {
     let release = root().join("target/release");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
@@ -47,6 +53,7 @@ fn build(source: &str, name: &str) -> PathBuf {
     exe
 }
 
+#[cfg(unix)]
 struct Case {
     name: String,
     linked: bool,
@@ -54,6 +61,7 @@ struct Case {
     std_dev: Vec<f64>,
 }
 
+#[cfg(unix)]
 struct Out {
     status: i32,
     field: String,
@@ -64,9 +72,12 @@ struct Out {
     text: [String; 3],
 }
 
+#[cfg(unix)]
 const IN_LEN: usize = 40 + 4 + 112;
+#[cfg(unix)]
 const OUT_LEN: usize = 4 + 32 + 24 + 24 + 168 + 12 + 120;
 
+#[cfg(unix)]
 fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
     let exe = build("cobol/test/uncertain.cob", &format!("unctest_{tag}"));
     let dir = root().join("target/cobol_uncertain_test");
@@ -132,12 +143,14 @@ fn run_cases(cases: &[Case], tag: &str) -> Vec<Out> {
         .collect()
 }
 
+#[cfg(unix)]
 fn numbers(text: &str) -> Vec<f64> {
     text.split_whitespace()
         .map(|s| s.parse().unwrap())
         .collect()
 }
 
+#[cfg(unix)]
 fn close(got: f64, want: f64, what: &str) {
     assert!(
         (got - want).abs() <= 1e-9 * want.abs() + 1e-300,
@@ -147,8 +160,12 @@ fn close(got: f64, want: f64, what: &str) {
 
 /// Given `tests/data/uncertain_reference.tsv`, when every row runs through its COBOL -U entry with the
 /// default or the linked correlation, then value, `std_dev` and the gradient row agree with the reference.
+#[cfg(unix)]
 #[test]
 fn cobol_agrees_with_uncertainty_references() {
+    if !tool_present("cobc", "--version") {
+        return;
+    }
     let table = read("tests/data/uncertain_reference.tsv");
     let mut cases = Vec::new();
     let mut want = Vec::new();
@@ -194,8 +211,12 @@ fn cobol_agrees_with_uncertainty_references() {
 
 /// Given exact inputs, bad deviations and an out-of-range nominal value, when COBOL -U calls run, then exact
 /// inputs give zero deviation, bad deviations give an error naming `std_dev` and a bad value names its input.
+#[cfg(unix)]
 #[test]
 fn cobol_validates_measured_inputs() {
+    if !tool_present("cobc", "--version") {
+        return;
+    }
     let case = |p: f64, s: f64| Case {
         name: "normal_quantile".into(),
         linked: false,
@@ -225,8 +246,12 @@ fn cobol_validates_measured_inputs() {
 /// Given an input interval that leaves its range and a seam that cannot be linearised, when the COBOL driver
 /// reads the note field and the note text, then success carries `near_limit` naming the input and a call with
 /// no available output gives status 7.
+#[cfg(unix)]
 #[test]
 fn cobol_reports_limits_and_unavailable_outputs() {
+    if !tool_present("cobc", "--version") {
+        return;
+    }
     let outs = run_cases(
         &[
             Case {
@@ -252,8 +277,12 @@ fn cobol_reports_limits_and_unavailable_outputs() {
 
 /// Given the example program, when it is built and run, then it prints the plain value, the uncertain value,
 /// the `near_limit` text and the `std_dev` error.
+#[cfg(unix)]
 #[test]
 fn cobol_example_prints_notes() {
+    if !tool_present("cobc", "--version") {
+        return;
+    }
     let exe = build("cobol/examples/uncertain.cob", "uncertain");
     let run = Command::new(exe)
         .env("LD_LIBRARY_PATH", root().join("target/release"))
@@ -274,6 +303,7 @@ fn cobol_example_prints_notes() {
 /// Given docs/uncertainty-scope.md and the C header, when the copybook is read, then every function in
 /// scope that the C library propagates has a -U entry and the copybooks are current.
 #[test]
+#[cfg(unix)]
 fn cobol_copybook_covers_the_declared_scope() {
     let copy = read("cobol/copy/RMUNC.cpy");
     let scope = read("docs/uncertainty-scope.md");
@@ -291,6 +321,9 @@ fn cobol_copybook_covers_the_declared_scope() {
         }
     }
     assert_eq!(count, 30);
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let check = Command::new("python3")
         .args(["-I", "tools/gen_cobol_uncertain.py", "--check"])
         .current_dir(root())
