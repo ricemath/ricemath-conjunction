@@ -18,10 +18,10 @@ generic
    with package Unc is new Ricemath_Conjunction.Uncertain (Real);
    with package A is new Ricemath_Conjunction.Approach (Real, Ty);
    with package En is new Ricemath_Conjunction.Encounter (Real, Ty, A);
-   with package Scr is
-     new Ricemath_Conjunction.Screen (Real, Ty, others => <>);
-   with package Alf is
-     new Ricemath_Conjunction.Alfano (Real, Ty, others => <>);
+   with package Scr is new
+     Ricemath_Conjunction.Screen (Real, Ty, others => <>);
+   with package Alf is new
+     Ricemath_Conjunction.Alfano (Real, Ty, others => <>);
 package Ricemath_Conjunction.Geometry_Measured with
     SPARK_Mode => Off  --  float arithmetic that the prover does not model
 is
