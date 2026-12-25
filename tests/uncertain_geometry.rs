@@ -1,6 +1,6 @@
 //! Given the geometry functions, when the `_u` and `_propagate` forms run, then they match the
 //! 50-digit reference rows (tests/data/uncertain_geometry.tsv), follow the seam rule, and give
-//! the near_limit warning and the unavailable output.
+//! the `near_limit` warning and the unavailable output.
 use ricemath_conjunction::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_conjunction::uncertain_geometry as g;
 use std::fs;
@@ -72,57 +72,80 @@ fn correlated_case_matches_the_reference_row() {
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
         seen.insert(c[0].to_string());
+        replay_row(&c);
+    }
+    assert_eq!(seen.len(), 12);
+}
+
+fn replay_row(c: &[&str]) {
+    {
         match c[0] {
             "closest_approach" => {
-                replay!(&c, 12, g::closest_approach_propagate, g::closest_approach_u)
-            }
+ replay!(c, 12, g::closest_approach_propagate, g::closest_approach_u);
+ }
             "encounter_frame" => {
-                replay!(&c, 12, g::encounter_frame_propagate, g::encounter_frame_u)
-            }
-            "rtn_frame" => replay!(&c, 6, g::rtn_frame_propagate, g::rtn_frame_u),
-            "cov_rtn_to_inertial" => replay!(
-                &c,
+ replay!(c, 12, g::encounter_frame_propagate, g::encounter_frame_u);
+ }
+            "rtn_frame" => {
+ replay!(c, 6, g::rtn_frame_propagate, g::rtn_frame_u);
+ },
+            "cov_rtn_to_inertial" => {
+ replay!(
+                c,
                 12,
                 g::cov_rtn_to_inertial_propagate,
                 g::cov_rtn_to_inertial_u
-            ),
-            "cov_inertial_to_rtn" => replay!(
-                &c,
+            );
+ },
+            "cov_inertial_to_rtn" => {
+ replay!(
+                c,
                 12,
                 g::cov_inertial_to_rtn_propagate,
                 g::cov_inertial_to_rtn_u
-            ),
-            "encounter_plane_rtn" => replay!(
-                &c,
+            );
+ },
+            "encounter_plane_rtn" => {
+ replay!(
+                c,
                 24,
                 g::encounter_plane_rtn_propagate,
                 g::encounter_plane_rtn_u
-            ),
+            );
+ },
             "encounter_plane" => {
-                replay!(&c, 24, g::encounter_plane_propagate, g::encounter_plane_u)
-            }
-            "relative_state_rtn" => replay!(
-                &c,
+ replay!(c, 24, g::encounter_plane_propagate, g::encounter_plane_u);
+ }
+            "relative_state_rtn" => {
+ replay!(
+                c,
                 12,
                 g::relative_state_rtn_propagate,
                 g::relative_state_rtn_u
-            ),
+            );
+ },
             "miss_vector_rtn" => {
-                replay!(&c, 12, g::miss_vector_rtn_propagate, g::miss_vector_rtn_u)
-            }
-            "mahalanobis_2d" => replay!(&c, 5, g::mahalanobis_2d_propagate, g::mahalanobis_2d_u),
-            "ellipsoid_entry_exit" => replay!(
-                &c,
+ replay!(c, 12, g::miss_vector_rtn_propagate, g::miss_vector_rtn_u);
+ }
+            "mahalanobis_2d" => {
+ replay!(c, 5, g::mahalanobis_2d_propagate, g::mahalanobis_2d_u);
+ },
+            "ellipsoid_entry_exit" => {
+ replay!(
+                c,
                 9,
                 g::ellipsoid_entry_exit_propagate,
                 g::ellipsoid_entry_exit_u
-            ),
-            "ellipsoid_duration" => replay!(
-                &c,
+            );
+ },
+            "ellipsoid_duration" => {
+ replay!(
+                c,
                 9,
                 g::ellipsoid_duration_propagate,
                 g::ellipsoid_duration_u
-            ),
+            );
+ },
             other => panic!("unknown row {other}"),
         }
     }
