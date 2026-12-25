@@ -22,6 +22,7 @@ const groups = [
   [5, 1], [5, 1], [1, 1, 1, 1], [1, 1, 1], [5, 1], [5, 1],
   [5, 1], [5, 1, 1], [5, 1, 1], [1], [1], [1], [3, 3, 3],
   [3, 3, 3], [6, 6, 6, 6], [6, 6], [6, 6], [6, 36, 1, 1, -1],
+  [3, 3, 6, 6], [3, 6], [1],
 ];
 const flattenResult = value => typeof value === 'number' ? [value]
   : Object.values(value).flatMap(flattenResult);
