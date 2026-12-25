@@ -100,7 +100,7 @@ function packed = pack_args(number, args)
             counts = 6;
         case {5, 27}
             counts = [6, 6, 6, 6];
-        case 30
+        case 33
             packed = {args(1:6)', args(7:42)', args(43), args(45:end)', args(44)};
             return
         case 7
@@ -111,6 +111,10 @@ function packed = pack_args(number, args)
             counts = [5, 1, 1];
         case {25, 26}
             counts = [3, 3, 3];
+        case 30
+            counts = [3, 3, 6, 6];
+        case 31
+            counts = [3, 6];
         otherwise
             counts = ones(1, numel(args));
     end
