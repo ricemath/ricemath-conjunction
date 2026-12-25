@@ -14,7 +14,7 @@ my %eps  = ( q{} => 2**-52, _f32 => 2**-23 );
 my %min  = ( q{} => 2**-1022, _f32 => 2**-126 );
 my %file = ( q{} => 'distance3.tsv', _f32 => 'distance3_f32.tsv' );
 
-sub vec { return [ @_[ 0 .. 2 ] ]; }
+sub v3 { return [ @_[ 0 .. 2 ] ]; }
 
 sub cov {
     my %c;
@@ -40,7 +40,7 @@ for my $suffix ( q{}, '_f32' ) {
                 no strict 'refs';
                 $name eq 'mahalanobis_3d_tail'
                     ? &{$call}( $a[0] )
-                    : &{$call}( vec( @a[ 0 .. 2 ] ), vec( @a[ 3 .. 5 ] ), cov( @a[ 6 .. 11 ] ), cov( @a[ 12 .. 17 ] ) );
+                    : &{$call}( v3( @a[ 0 .. 2 ] ), v3( @a[ 3 .. 5 ] ), cov( @a[ 6 .. 11 ] ), cov( @a[ 12 .. 17 ] ) );
             };
             $seen++;
             if ( $error ne q{-} ) {
