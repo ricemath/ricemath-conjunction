@@ -538,6 +538,10 @@ test_status=0
 "$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version" || test_status=$?
 [ "$test_status" -eq 0 ] || fail "Ada AUnit tests failed (exit status $test_status)"
 
+step "Ada: every function with an uncertainty form in the C header has one in ada/"
+python3 -I tools/check_ada_uncertain_coverage.py
+python3 -I tools/check_ada_uncertain_coverage.py --self-test
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-conjunction-wasm
 mkdir -p target/wasm
