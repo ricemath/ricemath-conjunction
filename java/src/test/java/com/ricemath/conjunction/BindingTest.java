@@ -580,6 +580,15 @@ public final class BindingTest {
         System.out.println("monte carlo replay: " + checked + " rows");
     }
 
+    private static double number(String text) {
+        return switch (text) {
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            case "nan", "-nan" -> Double.NaN;
+            default -> Double.parseDouble(text);
+        };
+    }
+
     /** Given the reference rows of tests/data, when each is called, then it is in the Rust bound. */
     private static void distance3(String file, boolean narrow) throws Exception {
         double eps = narrow ? Math.pow(2, -23) : Math.pow(2, -52);
@@ -594,7 +603,7 @@ public final class BindingTest {
                 String[] parts = cells[i].split("\\|");
                 String[] t = parts[0].split(" ");
                 double[] a = new double[t.length];
-                for (int k = 0; k < a.length; k++) a[k] = Double.parseDouble(t[k]);
+                for (int k = 0; k < a.length; k++) a[k] = number(t[k]);
                 String[] res = parts[1].split(" ");
                 seen++;
                 double y = Double.NaN;
