@@ -15,10 +15,10 @@ var uncertainExempt = map[string]string{}
 func goName(c string) string {
 	var b strings.Builder
 	for _, part := range strings.Split(c, "_") {
-		switch {
-		case part == "2d":
+		switch part {
+		case "2d":
 			b.WriteString("2d")
-		case part == "":
+		case "":
 		default:
 			b.WriteString(strings.ToUpper(part[:1]) + part[1:])
 		}
@@ -50,7 +50,7 @@ func goSources(t *testing.T) string {
 	var all strings.Builder
 	for _, f := range files {
 		if !strings.HasSuffix(f, "_test.go") {
-			data, err := os.ReadFile(f)
+			data, err := os.ReadFile(filepath.Clean(f))
 			check(t, err == nil, err)
 			all.Write(data)
 		}

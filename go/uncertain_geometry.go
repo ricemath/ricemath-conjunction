@@ -205,6 +205,61 @@ func geomJacobian(x, scale []float64, m int, calc func([]float64) ([]float64, er
 	return jac, nil
 }
 
+// geomSlopes returns the Jacobian of spec.calc at x and the near-limit warning of the stencil.
+func geomSlopes(x, u []float64, m int, spec geomSpec, frozen bool) ([][]float64, *Warning, error) {
+	n := len(x)
+	jac := make([][]float64, m)
+	for r := range jac {
+		jac[r] = make([]float64, n)
+	}
+	if frozen {
+		return jac, &Warning{Kind: NearLimit, Input: "miss"}, nil
+	}
+	jac, err := geomJacobian(x, geomScales(x, spec.chunks), m, spec.calc)
+	if err != nil {
+		return nil, nil, err
+	}
+	for i, sigma := range u {
+		if sigma > 0 {
+			_, e1 := spec.calc(shifted(x, i, 2*sigma))
+			_, e2 := spec.calc(shifted(x, i, -2*sigma))
+			if e1 != nil || e2 != nil {
+				return jac, &Warning{Kind: NearLimit, Input: spec.names[i]}, nil
+			}
+		}
+	}
+	return jac, nil, nil
+}
+
+// geomCovariance returns J D L L^T D J^T and whether all slopes and entries are finite.
+func geomCovariance(jac [][]float64, u []float64, lower [][]float64) ([][]float64, bool) {
+	m, n := len(jac), len(u)
+	w := make([][]float64, m)
+	for a := range w {
+		w[a] = make([]float64, n)
+		for j := range w[a] {
+			for i := 0; i < n; i++ {
+				w[a][j] += jac[a][i] * u[i] * lower[i][j]
+			}
+		}
+	}
+	cov := make([][]float64, m)
+	finite := true
+	for a := range cov {
+		cov[a] = make([]float64, m)
+		for b := range cov[a] {
+			for j := 0; j < n; j++ {
+				cov[a][b] += w[a][j] * w[b][j]
+			}
+			finite = finite && !math.IsNaN(cov[a][b]) && !math.IsInf(cov[a][b], 0)
+		}
+		for _, g := range jac[a] {
+			finite = finite && !math.IsNaN(g) && !math.IsInf(g, 0)
+		}
+	}
+	return cov, finite
+}
+
 func geomPropagate[V Float](values, devs []V, corr [][]V, spec geomSpec, calc func([]V) ([]V, error)) (MultiUncertain[V], error) {
 	n := len(spec.names)
 	if len(values) != n {
@@ -239,51 +294,11 @@ func geomPropagate[V Float](values, devs []V, corr [][]V, spec geomSpec, calc fu
 			}
 		}
 	}
-	jac := make([][]float64, m)
-	for r := range jac {
-		jac[r] = make([]float64, n)
+	jac, warning, err := geomSlopes(x, u, m, spec, frozen)
+	if err != nil {
+		return MultiUncertain[V]{}, err
 	}
-	var warning *Warning
-	if frozen {
-		warning = &Warning{Kind: NearLimit, Input: "miss"}
-	} else {
-		if jac, err = geomJacobian(x, geomScales(x, spec.chunks), m, spec.calc); err != nil {
-			return MultiUncertain[V]{}, err
-		}
-		for i, sigma := range u {
-			if sigma > 0 {
-				_, e1 := spec.calc(shifted(x, i, 2*sigma))
-				_, e2 := spec.calc(shifted(x, i, -2*sigma))
-				if e1 != nil || e2 != nil {
-					warning = &Warning{Kind: NearLimit, Input: spec.names[i]}
-					break
-				}
-			}
-		}
-	}
-	w := make([][]float64, m)
-	for a := range w {
-		w[a] = make([]float64, n)
-		for j := range w[a] {
-			for i := 0; i < n; i++ {
-				w[a][j] += jac[a][i] * u[i] * lower[i][j]
-			}
-		}
-	}
-	cov := make([][]float64, m)
-	finite := true
-	for a := range cov {
-		cov[a] = make([]float64, m)
-		for b := range cov[a] {
-			for j := 0; j < n; j++ {
-				cov[a][b] += w[a][j] * w[b][j]
-			}
-			finite = finite && !math.IsNaN(cov[a][b]) && !math.IsInf(cov[a][b], 0)
-		}
-		for _, g := range jac[a] {
-			finite = finite && !math.IsNaN(g) && !math.IsInf(g, 0)
-		}
-	}
+	cov, finite := geomCovariance(jac, u, lower)
 	if !finite {
 		return MultiUncertain[V]{}, &UnavailableError{Reason: "an input has no finite derivative"}
 	}
@@ -311,6 +326,8 @@ func geomMissWarning[V Float](out MultiUncertain[V], miss, sd V) MultiUncertain[
 
 func geomPost2[V Float](out MultiUncertain[V], values, devs []V, corr [][]V, spec geomSpec) (MultiUncertain[V], error) {
 	switch spec.post {
+	case postNone:
+		// no post step
 	case postClosest:
 		return geomMissWarning(out, out.Value[1], out.StdDev[1]), nil
 	case postZeroCorner:

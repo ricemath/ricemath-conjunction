@@ -84,7 +84,7 @@ func TestUncertainGeometryReplay(t *testing.T) {
 		}
 		p, err := form.propagate(v, u, corr)
 		check(t, err == nil, c[0], err)
-		to64 := func(m [][]float64) []float64 { return flat2(m) }
+		to64 := flat2
 		check(t, geomClose(p.Value, numbers(t, c[4]), 1e-12), c[0], "value", p.Value)
 		check(t, geomClose(to64(toJac(p.Jacobian)), numbers(t, c[5]), 1e-6), c[0], "jacobian")
 		check(t, geomClose(to64(toJac(p.Covariance)), numbers(t, c[6]), 1e-6), c[0], "covariance")
