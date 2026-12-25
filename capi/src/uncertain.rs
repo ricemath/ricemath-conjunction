@@ -4,7 +4,7 @@ use crate::{
     Fault, RM_CONJUNCTION_DETAIL_INDEX, RM_CONJUNCTION_INVALID_INPUT,
     RM_CONJUNCTION_NO_CONVERGENCE, RM_CONJUNCTION_NO_VALUE, RM_CONJUNCTION_NULL_POINTER,
     RM_CONJUNCTION_PANIC, RM_CONJUNCTION_UNKNOWN_ERROR, RmConjunctionErrorDetail, alfano, chan,
-    foster, gauss2, normal, screen, square,
+    foster, gauss2, normal, screen, square, uncertain_geometry,
 };
 use core::ffi::{CStr, c_char};
 use ricemath_conjunction::Error;
