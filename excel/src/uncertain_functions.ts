@@ -1,4 +1,4 @@
-import type { Encounter } from "../../wasm/js/conjunction.js";
+import type { Cov3, Encounter, State, Vec3 } from "../../wasm/js/conjunction.js";
 import { call, cellError, engine } from "./engine.ts";
 
 /** One cell of an uncertain result: a number, the note text or an Excel error. */
@@ -22,10 +22,28 @@ interface Result {
 }
 const ENCOUNTER = ["xm", "zm", "sxx", "sxz", "szz"] as const;
 
+const COVARIANCE = ["xx", "xy", "xz", "yy", "yz", "zz"] as const;
+
+/** The numbers of a range, an encounter, a state (r then v) or a covariance, in argument order. */
 function cells(x: unknown): unknown[] {
   if (Array.isArray(x)) return (x as unknown[]).flat();
-  if (x !== null && typeof x === "object") return ENCOUNTER.map((f) => (x as Record_)[f]);
+  if (x !== null && typeof x === "object") {
+    const record = x as Record_;
+    if ("xm" in record) return ENCOUNTER.map((f) => record[f]);
+    if ("xx" in record) return COVARIANCE.map((f) => record[f]);
+    if ("r" in record && "v" in record) return [...cells(record["r"]), ...cells(record["v"])];
+  }
   return [x];
+}
+type Leaf = { value: number; stdDev: number };
+/** Put the measured numbers back into the shape of the plain argument. */
+function shaped(shape: unknown, m: Leaf[]): unknown {
+  if (shape === null || typeof shape !== "object") return m[0];
+  if (Array.isArray(shape)) return m;
+  const record = shape as Record_;
+  if ("xm" in record) return Object.fromEntries(ENCOUNTER.map((f, j) => [f, m[j]]));
+  if ("xx" in record) return Object.fromEntries(COVARIANCE.map((f, j) => [f, m[j]]));
+  return { r: m.slice(0, 3), v: m.slice(3, 6) };
 }
 function blank(x: unknown): boolean {
   return x === undefined || x === null || x === "";
@@ -64,13 +82,7 @@ export function uncertain(
 ): Cell[][] {
   return call((): Cell[][] => {
     const args = values.map((v, i) => {
-      const m = measured(labels[i] ?? "", v, devs[i]);
-      if (labels[i] !== "e") return m[0];
-      const enc: Record_ = {};
-      ENCOUNTER.forEach((f, j) => {
-        enc[f] = m[j];
-      });
-      return enc;
+      return shaped(v, measured(labels[i] ?? "", v, devs[i]));
     });
     const f64 = engine().f64 as unknown as Record<string, (...a: unknown[]) => Result>;
     const result = f64[member]?.(...args);
@@ -396,4 +408,284 @@ export function pc_equal_area_square_u(
   r_sd: number,
 ): Cell[][] {
   return uncertain("pcEqualAreaSquare", ["pc"], [e, r], [e_sd, r_sd], ["e", "r"]);
+}
+/** Return closest approach, with standard deviations.
+ * @customfunction CLOSEST_APPROACH_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function closest_approach_u(
+  s1: State,
+  s2: State,
+  s1_sd: State,
+  s2_sd: State,
+): Cell[][] {
+  return uncertain(
+    "closestApproach",
+    ["t", "miss", "speed"],
+    [s1, s2],
+    [s1_sd, s2_sd],
+    ["s1", "s2"],
+  );
+}
+/** Return encounter axes (nine numbers), with standard deviations.
+ * @customfunction ENCOUNTER_FRAME_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function encounter_frame_u(
+  s1: State,
+  s2: State,
+  s1_sd: State,
+  s2_sd: State,
+): Cell[][] {
+  return uncertain(
+    "encounterFrame",
+    ["0", "1", "2", "3", "4", "5", "6", "7", "8"],
+    [s1, s2],
+    [s1_sd, s2_sd],
+    ["s1", "s2"],
+  );
+}
+/** Return RTN axes (nine numbers), with standard deviations.
+ * @customfunction RTN_FRAME_U
+ * @param s State: r in L, v in L/t; same as the plain function.
+ * @param s_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function rtn_frame_u(
+  s: State,
+  s_sd: State,
+): Cell[][] {
+  return uncertain(
+    "rtnFrame",
+    ["0", "1", "2", "3", "4", "5", "6", "7", "8"],
+    [s],
+    [s_sd],
+    ["s"],
+  );
+}
+/** Rotate an RTN covariance into inertial axes, with standard deviations.
+ * @customfunction COV_RTN_TO_INERTIAL_U
+ * @param s State: r in L, v in L/t; same as the plain function.
+ * @param c Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param s_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param c_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function cov_rtn_to_inertial_u(
+  s: State,
+  c: Cov3,
+  s_sd: State,
+  c_sd: Cov3,
+): Cell[][] {
+  return uncertain(
+    "covRtnToInertial",
+    ["xx", "xy", "xz", "yy", "yz", "zz"],
+    [s, c],
+    [s_sd, c_sd],
+    ["s", "c"],
+  );
+}
+/** Rotate an inertial covariance into RTN axes, with standard deviations.
+ * @customfunction COV_INERTIAL_TO_RTN_U
+ * @param s State: r in L, v in L/t; same as the plain function.
+ * @param c Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param s_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param c_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function cov_inertial_to_rtn_u(
+  s: State,
+  c: Cov3,
+  s_sd: State,
+  c_sd: Cov3,
+): Cell[][] {
+  return uncertain(
+    "covInertialToRtn",
+    ["xx", "xy", "xz", "yy", "yz", "zz"],
+    [s, c],
+    [s_sd, c_sd],
+    ["s", "c"],
+  );
+}
+/** Project two covariances onto the encounter plane, with standard deviations.
+ * @customfunction ENCOUNTER_PLANE_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param c1 Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param c2 Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param c1_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @param c2_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function encounter_plane_u(
+  s1: State,
+  s2: State,
+  c1: Cov3,
+  c2: Cov3,
+  s1_sd: State,
+  s2_sd: State,
+  c1_sd: Cov3,
+  c2_sd: Cov3,
+): Cell[][] {
+  return uncertain(
+    "encounterPlane",
+    ["xm", "zm", "sxx", "sxz", "szz"],
+    [s1, s2, c1, c2],
+    [s1_sd, s2_sd, c1_sd, c2_sd],
+    ["s1", "s2", "c1", "c2"],
+  );
+}
+/** Project two RTN covariances onto the encounter plane, with standard deviations.
+ * @customfunction ENCOUNTER_PLANE_RTN_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param c1_rtn Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param c2_rtn Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param c1_rtn_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @param c2_rtn_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function encounter_plane_rtn_u(
+  s1: State,
+  s2: State,
+  c1_rtn: Cov3,
+  c2_rtn: Cov3,
+  s1_sd: State,
+  s2_sd: State,
+  c1_rtn_sd: Cov3,
+  c2_rtn_sd: Cov3,
+): Cell[][] {
+  return uncertain(
+    "encounterPlaneRtn",
+    ["xm", "zm", "sxx", "sxz", "szz"],
+    [s1, s2, c1_rtn, c2_rtn],
+    [s1_sd, s2_sd, c1_rtn_sd, c2_rtn_sd],
+    ["s1", "s2", "c1_rtn", "c2_rtn"],
+  );
+}
+/** Project the relative state onto object 1 RTN axes, with standard deviations.
+ * @customfunction RELATIVE_STATE_RTN_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function relative_state_rtn_u(
+  s1: State,
+  s2: State,
+  s1_sd: State,
+  s2_sd: State,
+): Cell[][] {
+  return uncertain(
+    "relativeStateRtn",
+    ["0", "1", "2", "3", "4", "5"],
+    [s1, s2],
+    [s1_sd, s2_sd],
+    ["s1", "s2"],
+  );
+}
+/** Project the miss vector onto object 1 RTN axes, with standard deviations.
+ * @customfunction MISS_VECTOR_RTN_U
+ * @param s1 State: r in L, v in L/t; same as the plain function.
+ * @param s2 State: r in L, v in L/t; same as the plain function.
+ * @param s1_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function miss_vector_rtn_u(
+  s1: State,
+  s2: State,
+  s1_sd: State,
+  s2_sd: State,
+): Cell[][] {
+  return uncertain(
+    "missVectorRtn",
+    ["0", "1", "2"],
+    [s1, s2],
+    [s1_sd, s2_sd],
+    ["s1", "s2"],
+  );
+}
+/** Return the Mahalanobis distance of the encounter, with standard deviations.
+ * @customfunction MAHALANOBIS_2D_U
+ * @param e Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.
+ * @param e_sd Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function mahalanobis_2d_u(
+  e: Encounter,
+  e_sd: Encounter,
+): Cell[][] {
+  return uncertain(
+    "mahalanobis2d",
+    ["0"],
+    [e],
+    [e_sd],
+    ["e"],
+  );
+}
+/** Return entry and exit times of the ellipsoid, with standard deviations.
+ * @customfunction ELLIPSOID_ENTRY_EXIT_U
+ * @param dr Three numbers in L or L/t; same as the plain function.
+ * @param dv Three numbers in L or L/t; same as the plain function.
+ * @param axes Three numbers in L or L/t; same as the plain function.
+ * @param dr_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @param dv_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @param axes_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function ellipsoid_entry_exit_u(
+  dr: Vec3,
+  dv: Vec3,
+  axes: Vec3,
+  dr_sd: Vec3,
+  dv_sd: Vec3,
+  axes_sd: Vec3,
+): Cell[][] {
+  return uncertain(
+    "ellipsoidEntryExit",
+    ["0", "1"],
+    [dr, dv, axes],
+    [dr_sd, dv_sd, axes_sd],
+    ["dr", "dv", "axes"],
+  );
+}
+/** Return the duration inside the ellipsoid, with standard deviations.
+ * @customfunction ELLIPSOID_DURATION_U
+ * @param dr Three numbers in L or L/t; same as the plain function.
+ * @param dv Three numbers in L or L/t; same as the plain function.
+ * @param axes Three numbers in L or L/t; same as the plain function.
+ * @param dr_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @param dv_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @param axes_sd Standard deviations of the three numbers, same units; an empty cell counts as 0.
+ * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
+ */
+export function ellipsoid_duration_u(
+  dr: Vec3,
+  dv: Vec3,
+  axes: Vec3,
+  dr_sd: Vec3,
+  dv_sd: Vec3,
+  axes_sd: Vec3,
+): Cell[][] {
+  return uncertain(
+    "ellipsoidDuration",
+    ["0"],
+    [dr, dv, axes],
+    [dr_sd, dv_sd, axes_sd],
+    ["dr", "dv", "axes"],
+  );
 }
