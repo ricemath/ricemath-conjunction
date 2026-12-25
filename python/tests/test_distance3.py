@@ -2,13 +2,14 @@
 """Check the three-dimensional miss distance against the reference rows of tests/data."""
 
 import pathlib
-import sys
+
+import pytest
 
 import pyrmathconjunction as rc
-import pytest
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
+MIN = {"": 2.0**-1022, "_f32": 2.0**-126}
 FILES = {"": "distance3.tsv", "_f32": "distance3_f32.tsv"}
 
 
@@ -31,9 +32,8 @@ def call(name: str, a: list[float], suffix: str):
     f = getattr(rc, name + suffix)
     if name == "mahalanobis_3d_tail":
         return f(a[0])
-    v = lambda i: rc.Vec3(*a[i : i + 3])  # noqa: E731
-    c = lambda i: rc.Cov3(*a[i : i + 6])  # noqa: E731
-    return f(v(0), v(3), c(6), c(12))
+    r1, r2 = rc.Vec3(*a[0:3]), rc.Vec3(*a[3:6])
+    return f(r1, r2, rc.Cov3(*a[6:12]), rc.Cov3(*a[12:18]))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -48,7 +48,7 @@ def test_reference_rows(suffix: str) -> None:
             assert error == "InvalidInput:" + caught.value.name
             continue
         o, scale = float(o), float(scale)
-        bound = 64.0 * EPS[suffix] * scale * abs(o) + sys.float_info.min
+        bound = 64.0 * EPS[suffix] * scale * abs(o) + MIN[suffix]
         assert abs(call(name, a, suffix) - o) <= bound
         if name == "mahalanobis_3d":
             r = rc.Vec3(*(a[3 + i] - a[i] for i in range(3)))
