@@ -78,11 +78,11 @@ fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conju
         readme_example_16::run,
         readme_example_17::run,
         readme_example_18::run,
-        readme_example_19::run,
         || {
-            readme_example_20::run();
+            readme_example_19::run();
             Ok(())
         },
+        readme_example_20::run,
         readme_example_21::run,
     ];
     let blocks = readme_examples();
@@ -778,7 +778,7 @@ mod readme_example_16 {
     }
 }
 
-mod readme_example_17 {
+mod readme_example_21 {
     // BEGIN
     use ricemath_conjunction::{Error, normal_interval};
 
@@ -851,7 +851,7 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Erro
     Ok(())
 }
 
-mod readme_example_18 {
+mod readme_example_17 {
     // BEGIN
     use ricemath_conjunction::{Cov3, Error, mahalanobis_3d};
 
@@ -875,7 +875,7 @@ mod readme_example_18 {
     }
 }
 
-mod readme_example_19 {
+mod readme_example_18 {
     // BEGIN
     use ricemath_conjunction::{Cov3, Error, mahalanobis_3d_combined};
 
@@ -899,7 +899,7 @@ mod readme_example_19 {
     }
 }
 
-mod readme_example_20 {
+mod readme_example_19 {
     // BEGIN
     use ricemath_conjunction::{Cov3, mahalanobis_3d_batch};
 
@@ -923,7 +923,7 @@ mod readme_example_20 {
     }
 }
 
-mod readme_example_21 {
+mod readme_example_20 {
     // BEGIN
     use ricemath_conjunction::{Error, mahalanobis_3d_tail};
 

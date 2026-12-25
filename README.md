@@ -1000,7 +1000,14 @@ pub fn mahalanobis_3d<T: Float>(r1: [T; 3], r2: [T; 3], c1: Cov3<T>, c2: Cov3<T>
 use ricemath_conjunction::{Cov3, Error, mahalanobis_3d};
 
 fn main() -> Result<(), Error> {
-    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let c = Cov3 {
+        xx: 1.0_f64,
+        xy: 0.0,
+        xz: 0.0,
+        yy: 1.0,
+        yz: 0.0,
+        zz: 1.0,
+    };
     let d = mahalanobis_3d([0.0, 0.0, 0.0], [3.0, 4.0, 0.0], c, c)?;
     println!("distance = {d:.4} standard deviations");
     Ok(())
@@ -1043,7 +1050,14 @@ pub fn mahalanobis_3d_combined<T: Float>(r: [T; 3], c: Cov3<T>) -> Result<T, Err
 use ricemath_conjunction::{Cov3, Error, mahalanobis_3d_combined};
 
 fn main() -> Result<(), Error> {
-    let c = Cov3 { xx: 4.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let c = Cov3 {
+        xx: 4.0_f64,
+        xy: 0.0,
+        xz: 0.0,
+        yy: 1.0,
+        yz: 0.0,
+        zz: 1.0,
+    };
     let d = mahalanobis_3d_combined([2.0, 0.0, 0.0], c)?;
     println!("distance = {d:.4} standard deviations");
     Ok(())
@@ -1092,7 +1106,14 @@ pub fn mahalanobis_3d_batch<T: Float>(
 use ricemath_conjunction::{Cov3, mahalanobis_3d_batch};
 
 fn main() {
-    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let c = Cov3 {
+        xx: 1.0_f64,
+        xy: 0.0,
+        xz: 0.0,
+        yy: 1.0,
+        yz: 0.0,
+        zz: 1.0,
+    };
     let mut out = [Ok(0.0)];
     mahalanobis_3d_batch(&[[0.0; 3]], &[[3.0, 4.0, 0.0]], &[c], &[c], &mut out).unwrap();
     println!("distance = {:.4}", out[0].unwrap());
