@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Gate: the child processes of the gate prerequisite check (`.github/workflows/gate-prerequisites.mjs`) now share one 60 s time limit (`CHILD_LIMIT_MS`), so a busy machine no longer fails the check with `ETIMEDOUT`; a stopped process reports the limit and the command.
 - Rust: `mahalanobis_3d`, `mahalanobis_3d_combined`, `mahalanobis_3d_batch` (the miss distance in standard deviations in three dimensions, by a Cholesky factor) and `mahalanobis_3d_tail` (the normal tail probability of that distance; not a collision probability).
 - C library, C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL: `mahalanobis_3d`, `mahalanobis_3d_combined` and `mahalanobis_3d_tail` (not the batch form).
 - Fortran, MATLAB and Octave: measured forms for the 12 geometry functions (`closest_approach`, `encounter_frame`, `rtn_frame`, the two covariance changes, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d` in Fortran only because MATLAB had it, `ellipsoid_entry_exit`, `ellipsoid_duration`). Tests replay `tests/data/uncertain_geometry.tsv`; `tools/check_fortran_matlab_uncertain_coverage.py` (in the gate) reads the C header and fails when a form is missing. Plain calls do not change.
