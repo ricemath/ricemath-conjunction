@@ -133,7 +133,7 @@ fn ref_with_unknown_work_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCS.replace("w1", "w9"),
-            )
+            );
         },
         "ref names no work",
     );
@@ -148,7 +148,7 @@ fn direct_ref_without_locator_fails() {
                 r,
                 "docs/bibliography/functions.toml",
                 &FUNCS.replace("\"none\"", "\"direct\""),
-            )
+            );
         },
         "needs a locator",
     );
@@ -195,7 +195,7 @@ fn spec_read_above_register_fails() {
                 r,
                 "spec/alfano.yaml",
                 "citations:\n  - source: \"x\"\n    work: w1\n    locator: \"p. 1\"\n    read: direct\n",
-            )
+            );
         },
         "more than the register says",
     );

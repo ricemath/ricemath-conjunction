@@ -226,7 +226,10 @@ def gen_readme(root: Path, counts: tuple[int, int]) -> str | None:
     if BEGIN in t:
         return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, t,
                       flags=re.DOTALL)
-    return t.rstrip("\n") + "\n\n" + line + "\n"
+    i = t.find("\nCopyright (c)")
+    if i < 0:
+        return t.rstrip("\n") + "\n\n" + line + "\n"
+    return t[: i + 1] + line + "\n" + t[i:]
 
 
 def entry_problems(root: Path, funcs: Table, works: Table, found: Found) -> list[str]:
