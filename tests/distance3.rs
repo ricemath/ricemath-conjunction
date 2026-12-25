@@ -288,3 +288,53 @@ fn one_invalid_input_for_each_argument() {
         );
     }
 }
+
+/// Prints the largest error of each fixture in units of eps and of eps times the condition number.
+/// Run: `cargo test --test distance3 print_accuracy -- --ignored --nocapture`.
+#[test]
+#[ignore = "measurement for docs/expansion/distance-in-three-dimensions.md"]
+fn print_accuracy() {
+    fn measure<T: Float + core::str::FromStr>(data: &str, label: &str) {
+        let mut worst = [0.0_f64; 2];
+        for line in data.lines().filter(|l| !l.starts_with('#')) {
+            let mut cells = line.split('\t');
+            let name = cells.next().unwrap();
+            if name == "mahalanobis_3d_combined" || name == "mahalanobis_3d_batch" {
+                continue;
+            }
+            for cell in cells {
+                let (input, result) = cell.split_once('|').unwrap();
+                let f: Vec<&str> = result.split(' ').collect();
+                if f[0] != "-" {
+                    continue;
+                }
+                let a: Vec<T> = input.split(' ').map(|s| s.parse().ok().unwrap()).collect();
+                let y = if name == "mahalanobis_3d_tail" {
+                    mahalanobis_3d_tail(a[0])
+                } else {
+                    mahalanobis_3d(
+                        [a[0], a[1], a[2]],
+                        [a[3], a[4], a[5]],
+                        cov(&a[6..12]),
+                        cov(&a[12..18]),
+                    )
+                }
+                .unwrap()
+                .to_f64();
+                let o: f64 = f[1].parse().unwrap();
+                let scale: f64 = f[2].parse().unwrap();
+                if o > T::MIN_POSITIVE.to_f64() {
+                    let e = ((y - o) / o).abs() / T::EPSILON.to_f64();
+                    let k = usize::from(name == "mahalanobis_3d_tail");
+                    worst[k] = worst[k].max(e / scale);
+                }
+            }
+        }
+        println!(
+            "{label}: d {:.2} eps per condition, tail {:.2} eps",
+            worst[0], worst[1]
+        );
+    }
+    measure::<f64>(include_str!("data/distance3.tsv"), "f64");
+    measure::<f32>(include_str!("data/distance3_f32.tsv"), "f32");
+}
