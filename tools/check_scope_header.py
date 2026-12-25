@@ -48,7 +48,8 @@ def problems(functions: list[str], header: str) -> list[str]:
             have32 = (name, kind, True) in forms
             if have64 or have32:
                 if not (have64 and have32):
-                    out.append(f"{name}: the {kind} form is missing in {'f32' if have64 else 'f64'}")
+                    lacking = "f32" if have64 else "f64"
+                    out.append(f"{name}: the {kind} form is missing in {lacking}")
                 break
         else:
             out.append(f"{name}: in scope, but no _u or _propagate form in the C header")
@@ -56,7 +57,7 @@ def problems(functions: list[str], header: str) -> list[str]:
 
 
 def self_test(functions: list[str], header: str) -> int:
-    """Remove one form from a copy of the header text and check that the check fails and names it."""
+    """Remove one form from a copy of the header text; the check must fail and name it."""
     victim = functions[0]
     lines = [
         ln
