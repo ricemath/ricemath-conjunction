@@ -12,6 +12,7 @@ This library tells you how likely it is that two objects in space hit each other
 - Look at the pass from the side, in the flat "encounter plane": [encounter_frame](#encounter_frame) and [encounter_plane](#encounter_plane).
 - Work out the chance of a hit, the <abbr title="Pc: the probability of collision, a number from 0 (no chance) to 1 (sure hit)">Pc</abbr>: [pc_foster](#pc_foster) (most exact), [pc_chan](#pc_chan), [pc_equal_area_square](#pc_equal_area_square) and [pc_small_radius](#pc_small_radius) (fast).
 - Find the worst case when you do not trust the size of the uncertainty: [pc_max_small_radius](#pc_max_small_radius).
+- Give a function numbers with a standard deviation: the 30 functions that the C library propagates have a measured form in Fortran and in MATLAB and Octave. See the page of each language.
 - Say how big a miss is in units of the uncertainty: [mahalanobis_2d](#mahalanobis_2d). Find the shape of the uncertainty: [principal_2d](#principal_2d).
 - Drop pairs that can never meet, before you do more work: [apsis_gap](#apsis_gap) and [encounter_duration](#encounter_duration). Do many pairs in one call: [apsis_gap_batch](#apsis_gap_batch) and [encounter_duration_batch](#encounter_duration_batch).
 - Check an answer by counting hits in sampled passes: [pc_monte_carlo](#pc_monte_carlo).
