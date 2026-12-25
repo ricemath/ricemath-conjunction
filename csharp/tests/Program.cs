@@ -197,7 +197,7 @@ static string? Distance3Rows(string file, bool single, double eps, double tiny)
         foreach (string cell in cells.Skip(1))
         {
             string[] parts = cell.Split('|');
-            double[] a = parts[0].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            double[] a = parts[0].Split(' ').Select(ParseNumber).ToArray();
             string[] res = parts[1].Split(' ');
             seen++;
             double y = double.NaN;
