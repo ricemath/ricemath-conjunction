@@ -18,20 +18,25 @@ is
    is (Ok => False, Err => Invalid (Name, Reason));
 
    function Parts_Finite (C : Ty.Cov3) return Boolean
-   is (Sup.Is_Finite (C.XX) and then Sup.Is_Finite (C.XY)
-       and then Sup.Is_Finite (C.XZ) and then Sup.Is_Finite (C.YY)
-       and then Sup.Is_Finite (C.YZ) and then Sup.Is_Finite (C.ZZ));
+   is (Sup.Is_Finite (C.XX)
+       and then Sup.Is_Finite (C.XY)
+       and then Sup.Is_Finite (C.XZ)
+       and then Sup.Is_Finite (C.YY)
+       and then Sup.Is_Finite (C.YZ)
+       and then Sup.Is_Finite (C.ZZ));
 
    function Vector_Finite (V : Ty.Vector3) return Boolean
-   is (Sup.Is_Finite (V (1)) and then Sup.Is_Finite (V (2))
+   is (Sup.Is_Finite (V (1))
+       and then Sup.Is_Finite (V (2))
        and then Sup.Is_Finite (V (3)));
 
    --  The distance for a finite R and a finite C; Name is the argument name
    --  of the covariance in an error.
-   function Core (R : Ty.Vector3; C : Ty.Cov3; Name : String)
-     return Real_Result
+   function Core
+     (R : Ty.Vector3; C : Ty.Cov3; Name : String) return Real_Result
    is
-      Reason : constant String := "the covariance must be positive definite";
+      Reason                                              : constant String :=
+        "the covariance must be positive definite";
       L11, L21, L31, L22, L32, L33, P2, P3, Y1, Y2, Y3, D : Real;
    begin
       if not (C.XX > 0.0) then
@@ -60,8 +65,9 @@ is
       end if;
       return
         (Ok  => False,
-         Err => No_Value_Error
-                  ("the distance is above the largest value of the type"));
+         Err =>
+           No_Value_Error
+             ("the distance is above the largest value of the type"));
    end Core;
 
    function Mahalanobis_3D
@@ -107,8 +113,10 @@ is
       N : constant Natural := R1'Length;
 
       function Wrong (Name : String; Actual : Natural) return Batch_Status
-      is (Ok => False, Argument => To_Text (Name), Expected => N,
-          Actual => Actual);
+      is (Ok       => False,
+          Argument => To_Text (Name),
+          Expected => N,
+          Actual   => Actual);
    begin
       if R2'Length /= N then
          return Wrong ("r2", R2'Length);
@@ -133,9 +141,7 @@ is
       end if;
       --  erfc (x / sqrt 2) = 2 Q (x), an exact doubling.
       Q := Nm.Normal_Upper_Tail (D).Value;
-      P :=
-        2.0 * Q
-        + Sqrt_2_Over_Pi * D * Fn.Exp (-(D * D) * 0.5);
+      P := 2.0 * Q + Sqrt_2_Over_Pi * D * Fn.Exp (-(D * D) * 0.5);
       return (Ok => True, Value => Real'Min (P, 1.0));
    end Mahalanobis_3D_Tail;
 

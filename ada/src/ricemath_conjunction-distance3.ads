@@ -60,8 +60,13 @@ is
      (R1, R2 : Vector3_Array;
       C1, C2 : Cov3_Array;
       Output : in out Result_Array) return Batch_Status
-   with Pre => R1'First = 1 and then R2'First = 1 and then C1'First = 1
-     and then C2'First = 1 and then Output'First = 1;
+   with
+     Pre =>
+       R1'First = 1
+       and then R2'First = 1
+       and then C1'First = 1
+       and then C2'First = 1
+       and then Output'First = 1;
 
    --  erfc (d / sqrt 2) + sqrt (2 / pi) d exp (-d^2 / 2): the chance that a
    --  three-dimensional normal error is at least d long, no unit. It is not
