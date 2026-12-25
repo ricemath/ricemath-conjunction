@@ -56,7 +56,7 @@ fn example_source(number: usize) -> String {
 // Given each Rust block of README.md, when the tests run, then the block equals a tested program and its printed result equals the text block after it.
 #[test]
 fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conjunction::Error> {
-    let runs: [fn() -> Result<(), ricemath_conjunction::Error>; 17] = [
+    let runs: [fn() -> Result<(), ricemath_conjunction::Error>; 21] = [
         readme_example_01::run,
         || {
             readme_example_02::run();
@@ -77,9 +77,16 @@ fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conju
         readme_example_15::run,
         readme_example_16::run,
         readme_example_17::run,
+        readme_example_18::run,
+        readme_example_19::run,
+        || {
+            readme_example_20::run();
+            Ok(())
+        },
+        readme_example_21::run,
     ];
     let blocks = readme_examples();
-    assert_eq!(blocks.len(), 17, "README example count");
+    assert_eq!(blocks.len(), 21, "README example count");
     let normalize = |text: &str| text.split_whitespace().collect::<String>();
     for (index, ((code, shown), run)) in blocks.iter().zip(runs).enumerate() {
         let number = index + 1;
@@ -151,7 +158,7 @@ fn readme_function_sections_have_all_parts() {
             from += at;
         }
     }
-    assert_eq!(count, 17, "function section count");
+    assert_eq!(count, 21, "function section count");
 }
 
 // Given the README, when its links are read, then each one is absolute in the repository or a `#` link to a heading of the page.
@@ -842,4 +849,92 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Erro
         "0.019867922605577473 +/- 0.023407570181102323 (warning: near_limit: r)"
     );
     Ok(())
+}
+
+mod readme_example_18 {
+    // BEGIN
+    use ricemath_conjunction::{Cov3, Error, mahalanobis_3d};
+
+    fn main() -> Result<(), Error> {
+        let c = Cov3 {
+            xx: 1.0_f64,
+            xy: 0.0,
+            xz: 0.0,
+            yy: 1.0,
+            yz: 0.0,
+            zz: 1.0,
+        };
+        let d = mahalanobis_3d([0.0, 0.0, 0.0], [3.0, 4.0, 0.0], c, c)?;
+        println!("distance = {d:.4} standard deviations");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_19 {
+    // BEGIN
+    use ricemath_conjunction::{Cov3, Error, mahalanobis_3d_combined};
+
+    fn main() -> Result<(), Error> {
+        let c = Cov3 {
+            xx: 4.0_f64,
+            xy: 0.0,
+            xz: 0.0,
+            yy: 1.0,
+            yz: 0.0,
+            zz: 1.0,
+        };
+        let d = mahalanobis_3d_combined([2.0, 0.0, 0.0], c)?;
+        println!("distance = {d:.4} standard deviations");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
+}
+
+mod readme_example_20 {
+    // BEGIN
+    use ricemath_conjunction::{Cov3, mahalanobis_3d_batch};
+
+    fn main() {
+        let c = Cov3 {
+            xx: 1.0_f64,
+            xy: 0.0,
+            xz: 0.0,
+            yy: 1.0,
+            yz: 0.0,
+            zz: 1.0,
+        };
+        let mut out = [Ok(0.0)];
+        mahalanobis_3d_batch(&[[0.0; 3]], &[[3.0, 4.0, 0.0]], &[c], &[c], &mut out).unwrap();
+        println!("distance = {:.4}", out[0].unwrap());
+    }
+    // END
+
+    pub(crate) fn run() -> () {
+        main()
+    }
+}
+
+mod readme_example_21 {
+    // BEGIN
+    use ricemath_conjunction::{Error, mahalanobis_3d_tail};
+
+    fn main() -> Result<(), Error> {
+        let p = mahalanobis_3d_tail(2.0_f64)?;
+        println!("tail = {p:.6}");
+        Ok(())
+    }
+    // END
+
+    pub(crate) fn run() -> Result<(), Error> {
+        main()
+    }
 }

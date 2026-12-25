@@ -476,189 +476,6 @@ distance = 1.6421 standard deviations
 
 **Method:** It computes the square root of the miss vector times the inverse covariance times the miss vector.
 
-## Distance in three dimensions
-
-These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run.
-
-### `mahalanobis_3d`
-
-**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
-
-**Call:**
-
-```rust
-pub fn mahalanobis_3d<T: Float>(r1: [T; 3], r2: [T; 3], c1: Cov3<T>, c2: Cov3<T>) -> Result<T, Error>
-```
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1` | `[T; 3]` | L | Position of object 1. | Finite. |
-| `r2` | `[T; 3]` | L | Position of object 2. | Finite. |
-| `c1` | `Cov3<T>` | L² | Position covariance of object 1. | Parts finite. |
-| `c2` | `Cov3<T>` | L² | Position covariance of object 2. | Parts finite. `c1 + c2` positive definite. |
-
-**Result:** A number of type `T`, without unit: the distance in standard deviations.
-
-**Errors:**
-
-- `InvalidInput`: a part of `r1`, `r2`, `c1` or `c2` is not finite (the name is the argument), or `c1 + c2` is not positive definite (the name is `c2`). Correct the input.
-- `NoValue`: the result is above the largest value of the type. Scale the inputs.
-
-**Example:**
-
-```rust
-use ricemath_conjunction::{Cov3, Error, mahalanobis_3d};
-
-fn main() -> Result<(), Error> {
-    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
-    let d = mahalanobis_3d([0.0, 0.0, 0.0], [3.0, 4.0, 0.0], c, c)?;
-    println!("distance = {d:.4} standard deviations");
-    Ok(())
-}
-```
-
-```text
-distance = 3.5355 standard deviations
-```
-
-**Method:** The result is `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`. The code makes a [Cholesky](https://en.wikipedia.org/wiki/Cholesky_decomposition) factor of `C` and solves a triangular system, so it forms no inverse. For `r = (3, 4, 0)` and two unit covariances, the result is `5 / sqrt(2)`. The distance in the encounter plane ([mahalanobis_2d](#mahalanobis_2d)) is never larger than this one.
-
-### `mahalanobis_3d_combined`
-
-**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
-
-**Call:**
-
-```rust
-pub fn mahalanobis_3d_combined<T: Float>(r: [T; 3], c: Cov3<T>) -> Result<T, Error>
-```
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `[T; 3]` | L | Relative position. | Finite. |
-| `c` | `Cov3<T>` | L² | Combined covariance. | Parts finite. Positive definite. |
-
-**Result:** A number of type `T`, without unit: the distance in standard deviations.
-
-**Errors:**
-
-- `InvalidInput`: a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `c`).
-- `NoValue`: the result is above the largest value of the type.
-
-**Example:**
-
-```rust
-use ricemath_conjunction::{Cov3, Error, mahalanobis_3d_combined};
-
-fn main() -> Result<(), Error> {
-    let c = Cov3 { xx: 4.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
-    let d = mahalanobis_3d_combined([2.0, 0.0, 0.0], c)?;
-    println!("distance = {d:.4} standard deviations");
-    Ok(())
-}
-```
-
-```text
-distance = 1.0000 standard deviations
-```
-
-**Method:** It is `mahalanobis_3d` for one combined covariance `C`: `d = sqrt(r^T C^-1 r)`.
-
-### `mahalanobis_3d_batch`
-
-**In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
-
-**Call:**
-
-```rust
-pub fn mahalanobis_3d_batch<T: Float>(
-    r1: &[[T; 3]],
-    r2: &[[T; 3]],
-    c1: &[Cov3<T>],
-    c2: &[Cov3<T>],
-    out: &mut [Result<T, Error>],
-) -> Result<(), BatchError>
-```
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1, r2` | `&[[T; 3]]` | L | Positions, one per lane. | Finite. |
-| `c1, c2` | `&[Cov3<T>]` | L² | Covariances, one per lane. | Parts finite. Each sum positive definite. |
-| `out` | `&mut [Result<T, Error>]` | none | One result per lane. | Same length as `r1`. |
-
-**Result:** `Ok(())` after it wrote every lane of `out`. A lane that is invalid holds its own `Err`.
-
-**Errors:**
-
-- `BatchError`: a slice has a length different from `r1`; no lane is written. The error names the first such argument.
-
-**Example:**
-
-```rust
-use ricemath_conjunction::{Cov3, mahalanobis_3d_batch};
-
-fn main() {
-    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
-    let mut out = [Ok(0.0)];
-    mahalanobis_3d_batch(&[[0.0; 3]], &[[3.0, 4.0, 0.0]], &[c], &[c], &mut out).unwrap();
-    println!("distance = {:.4}", out[0].unwrap());
-}
-```
-
-```text
-distance = 3.5355
-```
-
-**Method:** Lane `i` has the result of `mahalanobis_3d` for `r1[i]`, `r2[i]`, `c1[i]`, `c2[i]`. Every slice must have the length of `r1`. You give the output memory, so the call allocates nothing.
-
-### `mahalanobis_3d_tail`
-
-**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
-
-**Call:**
-
-```rust
-pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error>
-```
-
-**Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `T` | none | Distance in standard deviations. | Finite and at least 0. |
-
-**Result:** A number of type `T` from 0 to 1: the chance of a length of at least `d`.
-
-**Errors:**
-
-- `InvalidInput`: `d` is not finite or is less than 0 (the name is `d`).
-
-**Example:**
-
-```rust
-use ricemath_conjunction::{Error, mahalanobis_3d_tail};
-
-fn main() -> Result<(), Error> {
-    let p = mahalanobis_3d_tail(2.0_f64)?;
-    println!("tail = {p:.6}");
-    Ok(())
-}
-```
-
-```text
-tail = 0.261464
-```
-
-**Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom. It is 1 for `d = 0` and about 0.2615 for `d = 2`. It does not use a hard-body radius or a speed, so it is not a collision probability: for one, call [pc_foster](#pc_foster).
-
-**When not to use this:** do not use these numbers to decide whether to move a satellite. A distance in standard deviations and its tail are screening numbers, not a collision probability. For that decision, use the collision probability ([pc_foster](#pc_foster)) and the rules of the operator.
-
 ### `pc_small_radius`
 
 **In plain words:** Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. Use it for a quick check of many conjunctions.
@@ -1147,6 +964,188 @@ time inside the sphere = 0.1400 s
 **Example:** See the Rust docs of `batch_kernel`.
 
 **Method:** It checks the enabled runtime kernel: AVX2 first, then NEON, and returns `scalar` if neither is available or scalar is forced.
+## Distance in three dimensions
+
+These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run.
+
+### `mahalanobis_3d`
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:**
+
+```rust
+pub fn mahalanobis_3d<T: Float>(r1: [T; 3], r2: [T; 3], c1: Cov3<T>, c2: Cov3<T>) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1` | `[T; 3]` | L | Position of object 1. | Finite. |
+| `r2` | `[T; 3]` | L | Position of object 2. | Finite. |
+| `c1` | `Cov3<T>` | L² | Position covariance of object 1. | Parts finite. |
+| `c2` | `Cov3<T>` | L² | Position covariance of object 2. | Parts finite. `c1 + c2` positive definite. |
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**Errors:**
+
+- `InvalidInput`: a part of `r1`, `r2`, `c1` or `c2` is not finite (the name is the argument), or `c1 + c2` is not positive definite (the name is `c2`). Correct the input.
+- `NoValue`: the result is above the largest value of the type. Scale the inputs.
+
+**Example:**
+
+```rust
+use ricemath_conjunction::{Cov3, Error, mahalanobis_3d};
+
+fn main() -> Result<(), Error> {
+    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let d = mahalanobis_3d([0.0, 0.0, 0.0], [3.0, 4.0, 0.0], c, c)?;
+    println!("distance = {d:.4} standard deviations");
+    Ok(())
+}
+```
+
+```text
+distance = 3.5355 standard deviations
+```
+
+**Method:** The result is `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`. The code makes a [Cholesky](https://en.wikipedia.org/wiki/Cholesky_decomposition) factor of `C` and solves a triangular system, so it forms no inverse. For `r = (3, 4, 0)` and two unit covariances, the result is `5 / sqrt(2)`. The distance in the encounter plane ([mahalanobis_2d](#mahalanobis_2d)) is never larger than this one.
+
+### `mahalanobis_3d_combined`
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:**
+
+```rust
+pub fn mahalanobis_3d_combined<T: Float>(r: [T; 3], c: Cov3<T>) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `[T; 3]` | L | Relative position. | Finite. |
+| `c` | `Cov3<T>` | L² | Combined covariance. | Parts finite. Positive definite. |
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**Errors:**
+
+- `InvalidInput`: a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `c`).
+- `NoValue`: the result is above the largest value of the type.
+
+**Example:**
+
+```rust
+use ricemath_conjunction::{Cov3, Error, mahalanobis_3d_combined};
+
+fn main() -> Result<(), Error> {
+    let c = Cov3 { xx: 4.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let d = mahalanobis_3d_combined([2.0, 0.0, 0.0], c)?;
+    println!("distance = {d:.4} standard deviations");
+    Ok(())
+}
+```
+
+```text
+distance = 1.0000 standard deviations
+```
+
+**Method:** It is `mahalanobis_3d` for one combined covariance `C`: `d = sqrt(r^T C^-1 r)`.
+
+### `mahalanobis_3d_batch`
+
+**In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
+
+**Call:**
+
+```rust
+pub fn mahalanobis_3d_batch<T: Float>(
+    r1: &[[T; 3]],
+    r2: &[[T; 3]],
+    c1: &[Cov3<T>],
+    c2: &[Cov3<T>],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1, r2` | `&[[T; 3]]` | L | Positions, one per lane. | Finite. |
+| `c1, c2` | `&[Cov3<T>]` | L² | Covariances, one per lane. | Parts finite. Each sum positive definite. |
+| `out` | `&mut [Result<T, Error>]` | none | One result per lane. | Same length as `r1`. |
+
+**Result:** `Ok(())` after it wrote every lane of `out`. A lane that is invalid holds its own `Err`.
+
+**Errors:**
+
+- `BatchError`: a slice has a length different from `r1`; no lane is written. The error names the first such argument.
+
+**Example:**
+
+```rust
+use ricemath_conjunction::{Cov3, mahalanobis_3d_batch};
+
+fn main() {
+    let c = Cov3 { xx: 1.0_f64, xy: 0.0, xz: 0.0, yy: 1.0, yz: 0.0, zz: 1.0 };
+    let mut out = [Ok(0.0)];
+    mahalanobis_3d_batch(&[[0.0; 3]], &[[3.0, 4.0, 0.0]], &[c], &[c], &mut out).unwrap();
+    println!("distance = {:.4}", out[0].unwrap());
+}
+```
+
+```text
+distance = 3.5355
+```
+
+**Method:** Lane `i` has the result of `mahalanobis_3d` for `r1[i]`, `r2[i]`, `c1[i]`, `c2[i]`. Every slice must have the length of `r1`. You give the output memory, so the call allocates nothing.
+
+### `mahalanobis_3d_tail`
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:**
+
+```rust
+pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `T` | none | Distance in standard deviations. | Finite and at least 0. |
+
+**Result:** A number of type `T` from 0 to 1: the chance of a length of at least `d`.
+
+**Errors:**
+
+- `InvalidInput`: `d` is not finite or is less than 0 (the name is `d`).
+
+**Example:**
+
+```rust
+use ricemath_conjunction::{Error, mahalanobis_3d_tail};
+
+fn main() -> Result<(), Error> {
+    let p = mahalanobis_3d_tail(2.0_f64)?;
+    println!("tail = {p:.6}");
+    Ok(())
+}
+```
+
+```text
+tail = 0.261464
+```
+
+**Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom. It is 1 for `d = 0` and about 0.2615 for `d = 2`. It does not use a hard-body radius or a speed, so it is not a collision probability: for one, call [pc_foster](#pc_foster).
+
+**When not to use this:** do not use these numbers to decide whether to move a satellite. A distance in standard deviations and its tail are screening numbers, not a collision probability. For that decision, use the collision probability ([pc_foster](#pc_foster)) and the rules of the operator.
 
 ## Errors
 
