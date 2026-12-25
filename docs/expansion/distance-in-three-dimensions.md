@@ -49,7 +49,8 @@ in three dimensions.
   change there is outside the file set of this task. A later task adds them.
 - `_f32` names: the functions are generic, so `f32` needs no second name.
 - SIMD for the batch form: the lane work is a 3 x 3 factor, and the crate has no kernel for it.
-- C, wasm and language ports: the next tasks add them; each language page lists the names in its
-  "Not in this language" line until then.
+- Language ports: Rust, Go (`go/distance3.go`) and Ada (`ada/src/ricemath_conjunction-distance3.ads`) have the
+  functions now. C, WebAssembly, JavaScript and Excel do not: each of those pages lists the names in its
+  "Not in this language" line until a later task adds them.
 - Sources: Mahalanobis (1936) and Vallado (2013) are cited with `read: none`; the equations come from the
   work request (`read: via`), and the factor and the tail form are marked derived in the spec.

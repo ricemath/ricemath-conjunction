@@ -212,7 +212,7 @@ The input types are:
 
 ## Distance in three dimensions
 
-These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run.
+These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run. The functions are in Rust, Go (`Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail`) and Ada (`Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`). The WebAssembly, JavaScript and Excel add-in pages list them under "Not in this language" until a later task adds them.
 
 ### mahalanobis_3d
 
