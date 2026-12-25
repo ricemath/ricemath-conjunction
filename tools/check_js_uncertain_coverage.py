@@ -2,7 +2,8 @@
 
 Reads the C header capi/include/ricemath_conjunction_uncertain.h and lists each function that has a
 `_u` or `_propagate` form. Each must have a member in the UNCERTAIN table of wasm/js/conjunction.js
-and an exported `<name>_u` function in excel/src/uncertain_functions.ts, or be in EXEMPT with a reason.
+and an exported `<name>_u` function in excel/src/uncertain_functions.ts, or be in EXEMPT with a
+reason.
 Run `--self-test` to prove that the check fails when one form is removed.
 """
 import pathlib
