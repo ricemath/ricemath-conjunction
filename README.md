@@ -1293,5 +1293,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 <!-- bibliography:start -->
-Sources: 38 of 75 public functions of the checked modules have a complete source and method; see the [bibliography](docs/pages/bibliography.md).
+Sources: 38 of 75 public functions of the checked modules have a complete source and method; see the [bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->

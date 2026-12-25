@@ -222,7 +222,7 @@ def gen_readme(root: Path, counts: tuple[int, int]) -> str | None:
     t = p.read_text(encoding="utf-8")
     line = (f"{BEGIN}\nSources: {counts[0]} of {counts[1]} public functions of the checked "
             f"modules have a complete source and method; see the "
-            f"[bibliography](docs/pages/bibliography.md).\n{END}")
+            f"[bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/bibliography.md).\n{END}")
     if BEGIN in t:
         return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, t,
                       flags=re.DOTALL)
