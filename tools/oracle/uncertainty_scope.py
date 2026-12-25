@@ -128,6 +128,10 @@ OUT = {
     "encounter_duration_batch": "batch function (arrays in, array out)",
     "batch_kernel": "helper: returns the kernel name, no real input",
     "batch_force_scalar": "helper: switches the batch kernel, no real input",
+    "mahalanobis_3d": "the first-order rule exists, but the form is not written yet (a later task)",
+    "mahalanobis_3d_combined": "the first-order rule exists, but the form is not written yet (a later task)",
+    "mahalanobis_3d_batch": "batch function (arrays in, array out)",
+    "mahalanobis_3d_tail": "the first-order rule exists, but the form is not written yet (a later task)",
 }
 
 
