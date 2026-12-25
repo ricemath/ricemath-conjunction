@@ -91,7 +91,7 @@ def load_records() -> tuple[list[Record], int]:
         assert precision in {"f64", "f32"}, line
         assert re.fullmatch(r"0|[1-9][0-9]*", number), line
         if int(number) >= len(names):
-            # Functions this package does not offer yet (3D miss distance) are skipped.
+            # Functions this package lacks (3D miss distance) are skipped.
             skipped += 1
             continue
         assert re.fullmatch(r"0|[1-9][0-9]*", status), line
