@@ -182,6 +182,75 @@ Test("f32 overloads exist for every f64 method", () =>
 Test("replay f64 fixtures", () => { string? bad = Replay(f64, run64, Math.Pow(2, -52)); if (bad is not null) { throw new Exception(bad); } });
 Test("replay f32 fixtures", () => { string? bad = Replay(f32, run32, Math.Pow(2, -23)); if (bad is not null) { throw new Exception(bad); } });
 
+// Given the reference rows of tests/data, when each is called, then the result is in the bound of the Rust test.
+static string? Distance3Rows(string file, bool single, double eps, double tiny)
+{
+    int seen = 0;
+    foreach (string line in File.ReadLines(file).Where(l => !l.StartsWith('#')))
+    {
+        string[] cells = line.Split('\t');
+        if (cells[0] != "mahalanobis_3d" && cells[0] != "mahalanobis_3d_tail")
+        {
+            continue;
+        }
+
+        foreach (string cell in cells.Skip(1))
+        {
+            string[] parts = cell.Split('|');
+            double[] a = parts[0].Split(' ').Select(x => double.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            string[] res = parts[1].Split(' ');
+            seen++;
+            double y = double.NaN;
+            ConjunctionException? raised = null;
+            try
+            {
+                if (cells[0] == "mahalanobis_3d_tail")
+                {
+                    y = single ? Conjunction.Mahalanobis3DTail((float)a[0]) : Conjunction.Mahalanobis3DTail(a[0]);
+                }
+                else if (single)
+                {
+                    y = Conjunction.Mahalanobis3D(new Vec3F32((float)a[0], (float)a[1], (float)a[2]), new Vec3F32((float)a[3], (float)a[4], (float)a[5]),
+                        new Cov3F32((float)a[6], (float)a[7], (float)a[8], (float)a[9], (float)a[10], (float)a[11]),
+                        new Cov3F32((float)a[12], (float)a[13], (float)a[14], (float)a[15], (float)a[16], (float)a[17]));
+                }
+                else
+                {
+                    y = Conjunction.Mahalanobis3D(new Vec3(a[0], a[1], a[2]), new Vec3(a[3], a[4], a[5]),
+                        new Cov3(a[6], a[7], a[8], a[9], a[10], a[11]), new Cov3(a[12], a[13], a[14], a[15], a[16], a[17]));
+                }
+            }
+            catch (ConjunctionException ex)
+            {
+                raised = ex;
+            }
+
+            if (res[0] != "-")
+            {
+                if (raised?.Kind != ErrorKind.InvalidInput || raised.Field != res[0]["InvalidInput:".Length..])
+                {
+                    return cell + ": expected " + res[0];
+                }
+
+                continue;
+            }
+
+            double o = double.Parse(res[1], CultureInfo.InvariantCulture);
+            double scale = double.Parse(res[2], CultureInfo.InvariantCulture);
+            if (raised is not null || !(Math.Abs(y - o) <= (64 * eps * scale * Math.Abs(o)) + tiny))
+            {
+                return cell + ": got " + y.ToString("R", CultureInfo.InvariantCulture);
+            }
+        }
+    }
+
+    return seen >= 100 ? null : "too few rows in " + file;
+}
+
+string distance3 = Path.Combine(root, "tests", "data");
+Test("distance3 f64 reference rows", () => { string? bad = Distance3Rows(Path.Combine(distance3, "distance3.tsv"), false, Math.Pow(2, -52), double.Epsilon); if (bad is not null) { throw new Exception(bad); } });
+Test("distance3 f32 reference rows", () => { string? bad = Distance3Rows(Path.Combine(distance3, "distance3_f32.tsv"), true, Math.Pow(2, -23), Math.Pow(2, -126)); if (bad is not null) { throw new Exception(bad); } });
+
 Test("replay on 4 threads", () =>
 {
     string?[] results = new string?[4];
