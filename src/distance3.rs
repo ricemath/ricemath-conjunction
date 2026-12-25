@@ -1,7 +1,7 @@
 //! The miss distance in standard deviations in three dimensions (the Mahalanobis distance of the
 //! relative position), and the normal tail probability of that distance.
 //!
-//! Row: `CONJ-DISTANCE-IN-THREE-DIMENSIONS-RS`. Spec: `spec/distance3.yaml`. Signatures:
+//! Spec: `spec/distance3.yaml`. Signatures:
 //!
 //! - `mahalanobis_3d(r1, r2, c1, c2)`: `d = sqrt(r^T C^-1 r)`, `r = r2 - r1`, `C = c1 + c2`.
 //! - `mahalanobis_3d_combined(r, c)`: the same with one relative position and one covariance.
