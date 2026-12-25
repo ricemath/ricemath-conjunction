@@ -334,6 +334,51 @@ static void monte_shapes(XllModule dll) {
     normal.val.array.rows = 1; normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
     normal.val.array.columns = 6; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
 }
+static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, char *cell, unsigned *valid) {
+    char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
+    *bar = '\0'; char *result = bar + 1; double in[18] = {0}; XllSize count = 0; const char *cursor = cell;
+    while (*cursor != '\0' && count < 18) {
+        char *end = NULL; in[count] = strtod(cursor,&end);
+        if (end == cursor) { return 1; }
+        ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
+    }
+    char symbol[96]; (void)snprintf(symbol,sizeof symbol,"xll_%s",name);
+    XllProc address = xll_symbol(dll,symbol); if (address == NULL) { return 1; }
+    double args[18] = {0};
+    if (strcmp(name,"mahalanobis_3d_combined") == 0) {
+        if (count != 18) { return 1; }
+        for (XllSize i = 0; i < 3; ++i) { args[i] = in[3+i] - in[i]; }
+        for (XllSize i = 0; i < 6; ++i) { args[3+i] = in[6+i] + in[12+i]; }
+    } else { memcpy(args,in,sizeof args); }
+    double native[9] = {0}; int32_t status = 0;
+    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,count,native,&status);
+    int error = strncmp(result,"InvalidInput",12) == 0;
+    if (error) { return status == 0 || !result_matches(actual,native,1,status); }
+    double o = 0; double scale = 1; if (sscanf(result,"- %lf %lf",&o,&scale) != 2) { return 1; }
+    if (status != 0 || !result_matches(actual,native,1,status)) { return 1; }
+    if (fabs(native[0] - o) > 64 * DBL_EPSILON * scale * fabs(o) + DBL_MIN) { return 1; }
+    ++*valid; return 0;
+}
+static unsigned distance3_replay(XllModule dll, unsigned *valid) {
+    FILE *file = fopen("tests/data/distance3.tsv","r");
+    if (file == NULL) { return 1; }
+    static char line[262144]; unsigned errors = 0; unsigned rows = 0;
+    while (fgets(line,sizeof line,file) != NULL) {
+        if (line[0] == '#') { continue; }
+        strip_eol(line); char *tab = strchr(line,'\t'); if (tab == NULL) { continue; }
+        *tab = '\0'; XllSize row = 0;
+        while (row < sizeof replay_udfs / sizeof replay_udfs[0] && strcmp(replay_udfs[row].name,line) != 0) { ++row; }
+        if (row == sizeof replay_udfs / sizeof replay_udfs[0]) { continue; }
+        char *cell = tab + 1;
+        while (cell != NULL) {
+            char *next = strchr(cell,'\t'); if (next != NULL) { *next = '\0'; ++next; }
+            errors += distance3_cell(dll,replay_udfs[row].name,row,cell,&valid[row]); ++rows; cell = next;
+        }
+    }
+    errors += (unsigned)(ferror(file) != 0 || rows < 100); (void)fclose(file);
+    (void)printf("XLL distance3 replay: %u cases; %u differences\n",rows,errors);
+    return errors;
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
@@ -351,6 +396,7 @@ static unsigned replay(XllModule dll, const char *path) {
     }
     errors += (unsigned)(ferror(file) != 0 || !ended || records != end); (void)fclose(file);
     errors += monte_replay(dll,&valid[0]);
+    errors += distance3_replay(dll,valid);
     errors += monte_example(dll); monte_shapes(dll);
     for (XllSize i = 0; i < sizeof replay_udfs / sizeof replay_udfs[0]; ++i) {
         if (valid[i] == 0) { (void)printf("Missing valid C comparison: %s\n",replay_udfs[i].name); ++errors; }
