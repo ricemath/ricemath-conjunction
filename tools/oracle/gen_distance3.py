@@ -10,6 +10,7 @@ import pathlib
 import platform
 import sys
 from importlib.metadata import version
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from formulas import mp, np
@@ -35,12 +36,12 @@ POS = [
 SECOND = [(0, 0, 0, 0, 0, 0), (1, 0.1, 0, 2, 0, 3), (0.5, 0, 0.1, 0.5, 0, 0.5)]
 
 
-def matrix(c: list) -> mp.matrix:
+def matrix(c: list) -> Any:
     """Build the symmetric matrix of the parts xx xy xz yy yz zz."""
     return mp.matrix([[c[0], c[1], c[2]], [c[1], c[3], c[4]], [c[2], c[4], c[5]]])
 
 
-def distance(args: list) -> tuple[mp.mpf, mp.mpf] | None:
+def distance(args: list) -> tuple[Any, Any] | None:
     """Route O: (d, condition number of C) or None when C is not positive definite."""
     r = mp.matrix([args[3 + i] - args[i] for i in range(3)])
     cm = matrix([args[6 + i] + args[12 + i] for i in range(6)])
@@ -52,7 +53,7 @@ def distance(args: list) -> tuple[mp.mpf, mp.mpf] | None:
     return mp.sqrt(d2), max(eig) / min(eig)
 
 
-def tail(d: mp.mpf) -> mp.mpf:
+def tail(d: Any) -> Any:
     """Route O: erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)."""
     return mp.erfc(d / mp.sqrt(2)) + mp.sqrt(2 / mp.pi) * d * mp.exp(-(d**2) / 2)
 
@@ -64,11 +65,15 @@ def cases() -> list[list[float]]:
         rows.extend([*a, *b, *c1, *c2] for c1 in COVS for c2 in SECOND)
     zero = (0, 0, 0, 0, 0, 0)
     base = [0, 0, 0, 1, 2, 3, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1]
-    rows.append([0, 0, 0, 1, 2, 3, *zero, *zero])
-    rows.append([0, 0, 0, 1, 2, 3, 1, 1, 0, 1, 0, 1, *zero])
-    rows.append([0, 0, 0, 1, 2, 3, 1, 0, 0, 1, 0, 0, *zero])
-    rows.append([0, 0, 0, 1, 2, 3, 1, 2, 0, 1, 0, 1, *zero])
-    rows.append([0, 0, 0, 1, 2, 3, 1, 0, 0, 1, 0, 1, -2, 0, 0, -2, 0, -2])
+    rows.extend(
+        [
+            [0, 0, 0, 1, 2, 3, *zero, *zero],
+            [0, 0, 0, 1, 2, 3, 1, 1, 0, 1, 0, 1, *zero],
+            [0, 0, 0, 1, 2, 3, 1, 0, 0, 1, 0, 0, *zero],
+            [0, 0, 0, 1, 2, 3, 1, 2, 0, 1, 0, 1, *zero],
+            [0, 0, 0, 1, 2, 3, 1, 0, 0, 1, 0, 1, -2, 0, 0, -2, 0, -2],
+        ]
+    )
     for i in range(18):
         for bad in (float("nan"), float("inf"), -float("inf")):
             row = list(map(float, base))
@@ -77,12 +82,12 @@ def cases() -> list[list[float]]:
     return rows
 
 
-def fmt(x: object) -> str:
+def fmt(x: Any) -> str:
     """Format a number as the shortest float64 text."""
     return repr(float(x))
 
 
-def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
+def generate(dtype: Any, date: str) -> None:
     """Write typed rows; inputs are rounded to the type first."""
     out = []
     for row in cases():
@@ -107,7 +112,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
                 x = fmt(np.sqrt(r @ np.linalg.solve(c, r)))
         out.append(f"{text}|- {fmt(d)} {fmt(max(1, cond))} {x}")
     tails = []
-    for d in [0, 1e-6, 0.5, 1, 2, 3, 5, 10, 30, 1e3, float("nan"), float("inf"), -1.0, -0.0]:
+    for d in (0, 1e-6, 0.5, 1, 2, 3, 5, 10, 30, 1e3, float("nan"), float("inf"), -1.0, -0.0):
         dd = mp.mpf(float(dtype(d)))
         if not mp.isfinite(dd) or dd < 0:
             tails.append(f"{fmt(dd)}|InvalidInput:d - - -")
