@@ -220,15 +220,18 @@ func geomSlopes(x, u []float64, m int, spec geomSpec, frozen bool) ([][]float64,
 		return nil, nil, err
 	}
 	for i, sigma := range u {
-		if sigma > 0 {
-			_, e1 := spec.calc(shifted(x, i, 2*sigma))
-			_, e2 := spec.calc(shifted(x, i, -2*sigma))
-			if e1 != nil || e2 != nil {
-				return jac, &Warning{Kind: NearLimit, Input: spec.names[i]}, nil
-			}
+		if sigma > 0 && geomEdgeFails(spec, x, i, sigma) {
+			return jac, &Warning{Kind: NearLimit, Input: spec.names[i]}, nil
 		}
 	}
 	return jac, nil, nil
+}
+
+// geomEdgeFails reports whether spec.calc fails at two sigma on either side of input i.
+func geomEdgeFails(spec geomSpec, x []float64, i int, sigma float64) bool {
+	_, e1 := spec.calc(shifted(x, i, 2*sigma))
+	_, e2 := spec.calc(shifted(x, i, -2*sigma))
+	return e1 != nil || e2 != nil
 }
 
 // geomCovariance returns J D L L^T D J^T and whether all slopes and entries are finite.
