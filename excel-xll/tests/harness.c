@@ -337,7 +337,7 @@ static void monte_shapes(XllModule dll) {
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[31] = {0}; unsigned f64 = 0;
+    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[sizeof replay_udfs / sizeof replay_udfs[0]] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (strncmp(line,"END ",4) == 0) { end = (unsigned)strtoul(line+4,NULL,10); errors += (unsigned)ended; ended = 1; continue; }
