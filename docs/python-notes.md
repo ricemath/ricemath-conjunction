@@ -127,3 +127,10 @@ print(rc.__version__)
 - A Rust array of three numbers is a `Vec3` with the fields `x`, `y` and `z`.
 - The package does not convert units. Use one length unit and one time unit in each call.
 - Angles are in radians.
+
+## Source package and free-threaded wheels
+
+The source package is made by `maturin sdist` and holds the Rust sources, the lock file and both licence files, but no built C library. The pyo3 module keeps every exported C function (the list in `python/pyo3/src/keep.rs` is made by `tools/gen_keep.py` from the C headers), so the ctypes layer loads the module file as its last choice.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`, which drops abi3 and declares the module with `gil_used = false`.
+Both are built by `.github/workflows/wheels.yml` under artifact names that start with `extra-`, so the publish job does not take them.
+

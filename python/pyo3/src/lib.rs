@@ -5,6 +5,8 @@
 //! classes, fields and status kinds, and maps each core [`Error`] to the class that the ctypes layer
 //! raises for the same C status.
 
+mod keep;
+
 use pyo3::IntoPyObjectExt;
 use pyo3::buffer::PyBuffer;
 use pyo3::exceptions::{PyArithmeticError, PyException, PyRuntimeError, PyTypeError, PyValueError};
@@ -678,8 +680,8 @@ functions! {
 }
 
 /// The module `pyrmathconjunction._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let all = types(py)?;

@@ -92,7 +92,11 @@ def test_pyo3_package_builds_outside_the_root_workspace(pyo3: ModuleType) -> Non
     _require(package["lib"]["crate-type"] == ["cdylib"], "crate-type is not cdylib")
     _require(package["dependencies"]["pyo3"]["version"].startswith("="), "pyo3 is not pinned")
     features = set(package["dependencies"]["pyo3"]["features"])
-    _require(features == {"abi3-py311", "extension-module"}, f"pyo3 features {features}")
+    _require(features == {"extension-module"}, f"pyo3 features {features}")
+    declared = package["features"]
+    _require(declared["default"] == ["abi3"], "abi3 is not the default feature")
+    _require(declared["abi3"] == ["pyo3/abi3-py311"], "the abi3 feature does not set abi3-py311")
+    _require(declared["free-threaded"] == [], "the free-threaded feature is missing")
     _require(package["lints"] == {"workspace": True}, "the package does not use the lint tables")
     _require(
         package["workspace"]["lints"] == root["workspace"]["lints"],

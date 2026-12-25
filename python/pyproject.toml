@@ -9,7 +9,7 @@ description = "Find how close two spacecraft pass and how likely they are to col
 keywords = ["conjunction", "collision probability", "satellite", "space situational awareness", "orbit", "covariance", "astrodynamics"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# No license-files key: the source package takes both licence files from the repository root, and a copy in python/ clashes with them.
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -48,5 +48,4 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathconjunction._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathconjunction"]
-features = ["pyo3/extension-module", "pyo3/abi3-py311"]
 include = ["pyrmathconjunction/py.typed", "pyrmathconjunction/*.pyi"]

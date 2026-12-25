@@ -20,8 +20,8 @@ fn release_and_wheel_jobs_use_local_templates() {
     assert!(release.contains("workflow_dispatch"));
     assert!(wheels.contains("LIB_PYTHON_PACKAGE: pyrmathconjunction"));
     assert!(wheels.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
-    assert_eq!(wheels.matches("python/tests/test_replay.py").count(), 2);
-    assert_eq!(wheels.matches("RICEMATH_CONJUNCTION_RESULTS=").count(), 2);
+    assert_eq!(wheels.matches("python/tests/test_replay.py").count(), 3);
+    assert_eq!(wheels.matches("RICEMATH_CONJUNCTION_RESULTS=").count(), 3);
     assert!(!wheels.contains("--features catalog"));
     assert!(!wheels.contains("catalog_results"));
     assert!(wheels.contains("RUSTUP_TOOLCHAIN=stable"));
