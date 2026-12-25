@@ -72,7 +72,27 @@ fn combined<'a>(input: &str, expected: &'a str) -> Result<(String, &'a str)> {
         .split_whitespace()
         .map(str::parse::<f64>)
         .collect::<core::result::Result<Vec<_>, _>>()?;
-    let [a1, a2, a3, b1, b2, b3, c1, c2, c3, c4, c5, c6, d1, d2, d3, d4, d5, d6] = v[..] else {
+    let [
+        a1,
+        a2,
+        a3,
+        b1,
+        b2,
+        b3,
+        c1,
+        c2,
+        c3,
+        c4,
+        c5,
+        c6,
+        d1,
+        d2,
+        d3,
+        d4,
+        d5,
+        d6,
+    ] = v[..]
+    else {
         return Err("combined row needs 18 values".into());
     };
     let r = [b1 - a1, b2 - a2, b3 - a3];
