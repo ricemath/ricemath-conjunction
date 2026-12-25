@@ -11,6 +11,7 @@ import importlib
 import pathlib
 import sys
 from collections.abc import Callable
+from typing import Any
 
 import mpmath as mp
 
@@ -20,7 +21,6 @@ rtn = importlib.import_module("gen_rtn")
 enc = importlib.import_module("gen_encounter_rtn")
 ell = importlib.import_module("gen_ellipsoid")
 
-mp.mp.dps = 50
 S2 = ["7000", "0", "0", "0", "7.5", "0", "7001", "2", "0.5", "0", "7", "0.1"]
 S1 = ["7000", "0", "0", "0", "7.5", "0"]
 COV = ["1", "0.1", "0", "2", "0", "3"]
@@ -45,7 +45,7 @@ def enc_call(name: str) -> Callable[..., list]:
 
 def ellipsoid(which: str) -> Callable[..., list]:
     """Route O of the ellipsoid passage."""
-    def call(*a: mp.mpf) -> list:
+    def call(*a: Any) -> list:
         r = ell.results(list(a))
         return [r["0"], r["1"]] if which == "entry_exit" else [r["-"]]
     return call
@@ -90,12 +90,12 @@ def jacobian(f: Callable[..., list], x: list, chunks: list) -> list:
     return [[cols[i][m] for i in range(len(x))] for m in range(len(cols[0]))]
 
 
-def fmt(v: mp.mpf) -> str:
+def fmt(v: Any) -> str:
     """Twenty-five significant digits."""
-    return mp.nstr(v, 25)
+    return str(mp.nstr(v, 25))
 
 
-def main() -> None:
+def rows() -> None:
     """Print the rows of the reference file."""
     print("# generator: tools/oracle/uncertain_geometry.py; mpmath", mp.__version__, "dps 50")
     print("# name\trho\tvalues\tstd_dev\tvalue\tjacobian(M x N)\tcovariance(M x M)\tstd_dev_out")
@@ -118,6 +118,12 @@ def main() -> None:
                    " ".join(fmt(v) for r_ in cov for v in r_),
                    " ".join(fmt(mp.sqrt(cov[a][a])) for a in range(m))]
             print("\t".join(row))
+
+
+def main() -> None:
+    """Run at 50 digits."""
+    with mp.workdps(50):
+        rows()
 
 
 if __name__ == "__main__":
