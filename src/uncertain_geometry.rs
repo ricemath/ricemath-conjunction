@@ -190,7 +190,6 @@ fn jacobian<const N: usize, const M: usize>(
     Ok(jac)
 }
 
-#[expect(clippy::too_many_arguments, reason = "one engine for ten functions")]
 fn run<T: UncertainFloat, const N: usize, const M: usize>(
     values: [T; N],
     std_dev: [T; N],
@@ -260,7 +259,7 @@ fn run<T: UncertainFloat, const N: usize, const M: usize>(
 }
 
 fn is_zero<T: Float>(x: T) -> bool {
-    !(x.to_f64().abs() > 0.0)
+    x.to_f64().abs() <= 0.0
 }
 fn no_freeze<T: Float, const M: usize>(_: &[T; M]) -> bool {
     false
@@ -274,8 +273,8 @@ fn post_none<T: UncertainFloat, const N: usize, const M: usize>(
     _: [T; N],
     _: Option<[[T; N]; N]>,
     out: Multi<T, N, M>,
-) -> Result<Multi<T, N, M>, UncertainError> {
-    Ok(out)
+) -> Multi<T, N, M> {
+    out
 }
 /// Warn when the output is zero (a corner of the distance).
 fn post_zero_corner<T: UncertainFloat, const N: usize, const M: usize>(
@@ -283,11 +282,11 @@ fn post_zero_corner<T: UncertainFloat, const N: usize, const M: usize>(
     _: [T; N],
     _: Option<[[T; N]; N]>,
     mut out: Multi<T, N, M>,
-) -> Result<Multi<T, N, M>, UncertainError> {
+) -> Multi<T, N, M> {
     if out.warning.is_none() && out.value.iter().all(|x| is_zero(*x)) {
         out.warning = Some(uncertain::warning("xm"));
     }
-    Ok(out)
+    out
 }
 
 /// Miss distance and its deviation, from the first 12 inputs (two states).
@@ -326,12 +325,11 @@ fn post_closest<T: UncertainFloat, const N: usize, const M: usize>(
     _: [T; N],
     _: [T; N],
     _: Option<[[T; N]; N]>,
-    mut out: Multi<T, N, M>,
-) -> Result<Multi<T, N, M>, UncertainError> {
+    out: Multi<T, N, M>,
+) -> Multi<T, N, M> {
     let miss = out.value.get(1).copied().unwrap_or(T::ZERO);
     let sd = out.std_dev.get(1).copied().unwrap_or(T::ZERO);
-    out = miss_warning(out, miss, sd);
-    Ok(out)
+    miss_warning(out, miss, sd)
 }
 /// Frame functions: a zero miss takes the fallback axis, so the frame has no derivative there.
 fn post_frame<T: UncertainFloat, const N: usize, const M: usize>(
@@ -347,6 +345,22 @@ fn post_frame<T: UncertainFloat, const N: usize, const M: usize>(
         ));
     }
     Ok(miss_warning(out, miss, sd))
+}
+
+trait IntoResult<T, const N: usize, const M: usize> {
+    fn into_result(self) -> Result<Multi<T, N, M>, UncertainError>;
+}
+impl<T, const N: usize, const M: usize> IntoResult<T, N, M> for Multi<T, N, M> {
+    fn into_result(self) -> Result<Multi<T, N, M>, UncertainError> {
+        Ok(self)
+    }
+}
+impl<T, const N: usize, const M: usize> IntoResult<T, N, M>
+    for Result<Multi<T, N, M>, UncertainError>
+{
+    fn into_result(self) -> Result<Multi<T, N, M>, UncertainError> {
+        self
+    }
 }
 
 macro_rules! forms {
@@ -410,7 +424,7 @@ macro_rules! forms {
                 nominal,
                 frozen,
             )?;
-            $post(values, std_dev, correlation, out)
+            $post(values, std_dev, correlation, out).into_result()
         }
     };
 }
