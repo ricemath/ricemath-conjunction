@@ -16,14 +16,14 @@ You supply the states and the covariances. The crate does not propagate orbits.
 
 - `no_std` support: set `default-features = false`.
 - No allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - Each function accepts `f32` and `f64`.
 - Transcendental functions (exp, log, erf) use `libm`.
 - Licence `MIT OR Apache-2.0`.
 
 ## Install
 
-For Ada, run `alr with ricemath_conjunction`. See the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md).
+For Ada, the crate is not on the Alire index yet. Use a copy of this repository: see the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md) for the source steps.
 
 For Perl, run `cpanm Math::RiceMath::Conjunction`. See the [Perl guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md).
 
@@ -1041,7 +1041,7 @@ The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
 - New module `batch` with `apsis_gap_batch`, `encounter_duration_batch` and `batch_kernel`. A batch function computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
 - If a slice has the wrong length, a batch function gives `BatchError` and writes no output.
-- New feature `simd`, off by default. With it, the batch functions use AVX2 code on x86_64 or NEON code on ARM64. The results stay the same. Without it, the crate has no unsafe code.
+- New feature `simd`, off by default. With it, the batch functions use AVX2 code on x86_64 or NEON code on ARM64. The results stay the same. Without it, the crate has no unsafe code. With it, unsafe code is in `src/simd/` only.
 - No change to the other functions or their results.
 
 ### 0.1.1 (2026-12-08)
@@ -1058,7 +1058,7 @@ First release of the Rust crate on crates.io.
 - Collision probability: `pc_foster`, `pc_chan`, `pc_equal_area_square` and `pc_max_small_radius`.
 - Screening filters: `apsis_gap` and `encounter_duration`.
 - Each function accepts `f32` and `f64`. The errors are `InvalidInput`, `NoValue` and `NoConvergence`.
-- The crate supports `no_std`, needs no allocation and has no unsafe code. `libm` is the only dependency.
+- The crate supports `no_std`, needs no allocation and has no unsafe code in the default build. `libm` is the only dependency.
 - The results agree with independent reference values. The [validation report](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/validation-report.json) lists the largest errors.
 
 ## Numbers with uncertainty
