@@ -617,6 +617,40 @@ PY
   )
 }
 
+step "Python: keep.rs is current (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature set checks with the normal Python (python/pyo3)"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
+
+step "Python: source package contents, install without a C library, and replay"
+{
+  find target/sdist -delete 2>/dev/null || true
+  (cd python && maturin sdist --quiet --out ../target/sdist)
+  python3 -I - target/sdist <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for required in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+                 "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+                 "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"):
+    if required not in names:
+        raise SystemExit(f"the source package lacks {required}")
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    raise SystemExit(f"the source package holds built files: {bad}")
+PY
+  SDIST_SECONDS=$SECONDS
+  bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+  printf 'source package install check: %s seconds\n' "$((SECONDS - SDIST_SECONDS))"
+}
+
 mapfile -d '' -t PERL_FILES < <(/usr/bin/find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"
