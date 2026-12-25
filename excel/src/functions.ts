@@ -321,3 +321,31 @@ export function pc_monte_carlo(
     row(engine().f64.pcMonteCarlo(relative, covariance.flat(), r, alpha, normals.flat())),
   );
 }
+/** Return the distance between two positions in standard deviations, in three dimensions.
+ * @customfunction MAHALANOBIS_3D
+ * @param r1 Position of object 1: x, y, z in L; finite.
+ * @param r2 Position of object 2: x, y, z in L; finite.
+ * @param c1 Covariance of object 1: xx, xy, xz, yy, yz, zz in L^2; finite.
+ * @param c2 Covariance of object 2: xx, xy, xz, yy, yz, zz in L^2; finite; the sum of c1 and c2 must be positive definite.
+ * @returns Dimensionless distance in standard deviations.
+ */
+export function mahalanobis_3d(r1: Vec3, r2: Vec3, c1: Cov3, c2: Cov3): number {
+  return call(() => engine().f64.mahalanobis3d(r1, r2, c1, c2));
+}
+/** Return the distance of one relative position in standard deviations of one combined covariance.
+ * @customfunction MAHALANOBIS_3D_COMBINED
+ * @param r Relative position: x, y, z in L; finite.
+ * @param c Combined covariance: xx, xy, xz, yy, yz, zz in L^2; finite and positive definite.
+ * @returns Dimensionless distance in standard deviations.
+ */
+export function mahalanobis_3d_combined(r: Vec3, c: Cov3): number {
+  return call(() => engine().f64.mahalanobis3dCombined(r, c));
+}
+/** Return the chance that a normal error in three dimensions is at least d standard deviations long.
+ * @customfunction MAHALANOBIS_3D_TAIL
+ * @param d Distance in standard deviations; dimensionless, finite and at least 0.
+ * @returns Dimensionless probability from 0 to 1. It is not a collision probability.
+ */
+export function mahalanobis_3d_tail(d: number): number {
+  return call(() => engine().f64.mahalanobis3dTail(d));
+}
