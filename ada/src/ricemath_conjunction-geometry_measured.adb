@@ -333,7 +333,7 @@ is
       N     : constant Positive := Inputs (K);
       M     : constant Positive := Outputs (K);
       Nom   : constant Calc_Out := Calc (K, X);
-      Step  : constant Real := Fn.Sqrt (Fn.Sqrt (Real'Epsilon));
+      Step  : constant Real := (if Real'Digits >= 15 then 1.0E-6 else 1.0E-3);
       R     : Multi_Result (True);
       Frozen : Boolean := False;
    begin
