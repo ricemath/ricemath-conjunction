@@ -113,6 +113,11 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 /// - [`crate::encounter_frame`]: encounter axes without covariance projection.
 /// - [`crate::closest_approach`]: closest time, distance and relative speed.
 /// - [`crate::pc_foster`]: disk probability from the resulting encounter.
+///
+/// # References
+///
+/// Method: `docs/methods/encounter.md#encounter_plane`.
+/// Source vallado (formula): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
 pub fn encounter_plane<T: Float>(
     s1: State<T>,
     s2: State<T>,

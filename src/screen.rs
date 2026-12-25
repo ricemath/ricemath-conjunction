@@ -85,6 +85,11 @@ fn check_eccentricity<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 ///
 /// - [`crate::closest_approach`]: geometric closest approach from states.
 /// - [`crate::encounter_duration`]: duration within a screening sphere.
+///
+/// # References
+///
+/// Method: `docs/methods/screen.md#apsis_gap`.
+/// No outside source is named for this method.
 pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
     check_positive("a1", a1)?;
     check_eccentricity("e1", e1)?;
@@ -144,6 +149,11 @@ pub fn apsis_gap<T: Float>(a1: T, e1: T, a2: T, e2: T) -> Result<T, Error> {
 ///
 /// - [`crate::closest_approach`]: miss distance and relative speed from states.
 /// - [`crate::apsis_gap`]: radial-shell screening for elliptic orbits.
+///
+/// # References
+///
+/// Method: `docs/methods/screen.md#encounter_duration`.
+/// No outside source is named for this method.
 pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error> {
     check_non_negative("miss", miss)?;
     check_positive("speed", speed)?;
@@ -227,6 +237,11 @@ fn ellipsoid_path<T: Float>(
 /// # See also
 /// - [`ellipsoid_duration`]: time inside the ellipsoid, including zero for a miss.
 /// - [`encounter_duration`]: duration for a spherical screening region.
+///
+/// # References
+///
+/// Method: `docs/methods/screen.md#ellipsoid_entry_exit`.
+/// No outside source is named for this method.
 pub fn ellipsoid_entry_exit<T: Float>(
     dr: [T; 3],
     dv: [T; 3],
@@ -277,6 +292,11 @@ pub fn ellipsoid_entry_exit<T: Float>(
 /// # See also
 /// - [`ellipsoid_entry_exit`]: the two boundary times for an intersecting path.
 /// - [`encounter_duration`]: duration for a spherical screening region.
+///
+/// # References
+///
+/// Method: `docs/methods/screen.md#ellipsoid_duration`.
+/// No outside source is named for this method.
 pub fn ellipsoid_duration<T: Float>(dr: [T; 3], dv: [T; 3], axes: [T; 3]) -> Result<T, Error> {
     let EllipsoidPath { q, speed, root, .. } = ellipsoid_path(dr, dv, axes)?;
     let a = dot(q, q);
@@ -426,6 +446,10 @@ fn duration_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`apsis_gap`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `apsis_gap`; see its entry.
 pub fn apsis_gap_u<T: UncertainFloat>(
     a1: Measured<T>,
     e1: Measured<T>,
@@ -454,6 +478,10 @@ pub fn apsis_gap_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`apsis_gap`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `apsis_gap`; see its entry.
 pub fn apsis_gap_propagate<T: UncertainFloat>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -476,6 +504,10 @@ pub fn apsis_gap_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`encounter_duration`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `encounter_duration`; see its entry.
 pub fn encounter_duration_u<T: UncertainFloat>(
     miss: Measured<T>,
     speed: Measured<T>,
@@ -504,6 +536,10 @@ pub fn encounter_duration_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`encounter_duration`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `encounter_duration`; see its entry.
 pub fn encounter_duration_propagate<T: UncertainFloat>(
     values: [T; 3],
     std_dev: [T; 3],

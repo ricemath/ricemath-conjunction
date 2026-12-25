@@ -62,6 +62,11 @@ fn lengths(expected: usize, arguments: &[(&'static str, usize)]) -> Result<(), B
 /// # See also
 ///
 /// - [`crate::apsis_gap_batch`]: a batch function that uses this kernel.
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+/// No outside source is named for this method.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -90,6 +95,11 @@ pub fn batch_kernel() -> &'static str {
 /// # See also
 ///
 /// - [`batch_kernel`]: the active kernel.
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_force_scalar`.
+/// No outside source is named for this method.
 #[cfg(feature = "simd")]
 pub fn batch_force_scalar(force: bool) {
     kernel::force_scalar(force);
@@ -122,6 +132,10 @@ pub fn batch_force_scalar(force: bool) {
 /// # See also
 ///
 /// - [`crate::apsis_gap`]: the scalar function.
+///
+/// # References
+///
+/// Same method as `apsis_gap`; see its entry.
 pub fn apsis_gap_batch<T: Float>(
     a1: &[T],
     e1: &[T],
@@ -179,6 +193,10 @@ pub fn apsis_gap_batch<T: Float>(
 /// # See also
 ///
 /// - [`crate::encounter_duration`]: the scalar function.
+///
+/// # References
+///
+/// Same method as `encounter_duration`; see its entry.
 pub fn encounter_duration_batch<T: Float>(
     miss: &[T],
     speed: &[T],
