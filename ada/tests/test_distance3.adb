@@ -34,7 +34,10 @@ package body Test_Distance3 is
          if I > Text'Last or else Text (I) = Separator then
             if I > First then
                Count := Count + 1;
-               Result (Count) := Fixture_Reader.To_Long (Text (First .. I - 1));
+               Result (Count) :=
+                 (if Fixture_Reader.Is_Absent (Text (First .. I - 1))
+                  then 0.0
+                  else Fixture_Reader.To_Long (Text (First .. I - 1)));
             end if;
             First := I + 1;
          end if;
