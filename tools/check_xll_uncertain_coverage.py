@@ -18,7 +18,26 @@ HEADER = ROOT / "capi/include/ricemath_conjunction_uncertain.h"
 UDF_REL = pathlib.Path("src/udf_list_u.h")
 
 # Function name -> reason why it cannot have a _U form in Excel. Empty: every function has one.
-EXEMPT: dict[str, str] = {}
+_STATES = (
+    "the _U layout reads at most one 5-cell range and returns at most 3 output rows; "
+    "this function takes state or covariance ranges of {n} numbers and returns {m} outputs"
+)
+EXEMPT: dict[str, str] = {
+    "closest_approach": _STATES.format(n=12, m=3),
+    "encounter_frame": _STATES.format(n=12, m=9),
+    "rtn_frame": _STATES.format(n=6, m=9),
+    "cov_rtn_to_inertial": _STATES.format(n=12, m=6),
+    "cov_inertial_to_rtn": _STATES.format(n=12, m=6),
+    "encounter_plane_rtn": _STATES.format(n=24, m=5),
+    "encounter_plane": _STATES.format(n=24, m=5),
+    "relative_state_rtn": _STATES.format(n=12, m=6),
+    "miss_vector_rtn": _STATES.format(n=12, m=3),
+    "ellipsoid_entry_exit": _STATES.format(n=9, m=2),
+    "ellipsoid_duration": _STATES.format(n=9, m=1),
+    "mahalanobis_2d": (
+        "the _U shapes with a 5-cell range all take a radius argument and this function has none"
+    ),
+}
 
 
 def c_functions(text: str) -> set[str]:
