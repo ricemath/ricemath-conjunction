@@ -53,7 +53,7 @@ module ricemath_conjunction
   type, public :: measured_result
     real(dp) :: value = 0.0_dp
     real(dp) :: std_dev = 0.0_dp
-    real(dp) :: gradient(7) = 0.0_dp
+    real(dp) :: gradient(24) = 0.0_dp
     integer :: n_inputs = 0
     integer :: note = 0                  !! 0 clean; low byte 1 near_limit, 2 unavailable; 256 * input position above
     logical :: available = .true.
@@ -525,7 +525,164 @@ module ricemath_conjunction
       type(detail_t), intent(inout) :: det
       integer(c_int32_t) :: st
     end function c_encounter_duration_propagate
+    function c_closest_approach_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_closest_approach_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_closest_approach_propagate
+    function c_encounter_frame_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_encounter_frame_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_encounter_frame_propagate
+    function c_rtn_frame_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_rtn_frame_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_rtn_frame_propagate
+    function c_cov_rtn_to_inertial_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_cov_rtn_to_inertial_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_cov_rtn_to_inertial_propagate
+    function c_cov_inertial_to_rtn_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_cov_inertial_to_rtn_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_cov_inertial_to_rtn_propagate
+    function c_encounter_plane_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_encounter_plane_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_encounter_plane_propagate
+    function c_encounter_plane_rtn_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_encounter_plane_rtn_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_encounter_plane_rtn_propagate
+    function c_relative_state_rtn_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_relative_state_rtn_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_relative_state_rtn_propagate
+    function c_miss_vector_rtn_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_miss_vector_rtn_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_miss_vector_rtn_propagate
+    function c_mahalanobis_2d_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_mahalanobis_2d_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_mahalanobis_2d_propagate
+    function c_ellipsoid_entry_exit_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_ellipsoid_entry_exit_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_ellipsoid_entry_exit_propagate
+    function c_ellipsoid_duration_propagate(value, std_dev, correlation, out_value, out_std_dev, gradient, note, det) &
+      bind(c, name='rm_conjunction_ellipsoid_duration_propagate') result(st)
+      import :: c_double, c_int32_t, c_ptr, detail_t
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      real(c_double), intent(out) :: out_value(*), out_std_dev(*), gradient(*)
+      integer(c_int32_t), intent(out) :: note(*)
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_ellipsoid_duration_propagate
   end interface
+
+  interface closest_approach
+    module procedure closest_approach, closest_approach_m
+  end interface closest_approach
+  interface encounter_frame
+    module procedure encounter_frame, encounter_frame_m
+  end interface encounter_frame
+  interface rtn_frame
+    module procedure rtn_frame, rtn_frame_m
+  end interface rtn_frame
+  interface cov_rtn_to_inertial
+    module procedure cov_rtn_to_inertial, cov_rtn_to_inertial_m
+  end interface cov_rtn_to_inertial
+  interface cov_inertial_to_rtn
+    module procedure cov_inertial_to_rtn, cov_inertial_to_rtn_m
+  end interface cov_inertial_to_rtn
+  interface encounter_plane
+    module procedure encounter_plane, encounter_plane_m
+  end interface encounter_plane
+  interface encounter_plane_rtn
+    module procedure encounter_plane_rtn, encounter_plane_rtn_m
+  end interface encounter_plane_rtn
+  interface relative_state_rtn
+    module procedure relative_state_rtn, relative_state_rtn_m
+  end interface relative_state_rtn
+  interface miss_vector_rtn
+    module procedure miss_vector_rtn, miss_vector_rtn_m
+  end interface miss_vector_rtn
+  interface mahalanobis_2d
+    module procedure mahalanobis_2d, mahalanobis_2d_m
+  end interface mahalanobis_2d
+  interface ellipsoid_entry_exit
+    module procedure ellipsoid_entry_exit, ellipsoid_entry_exit_m
+  end interface ellipsoid_entry_exit
+  interface ellipsoid_duration
+    module procedure ellipsoid_duration, ellipsoid_duration_m
+  end interface ellipsoid_duration
 
   interface pc_foster
     module procedure pc_foster, pc_foster_m
@@ -1249,6 +1406,216 @@ contains
                        6, 1, res, err, correlation)
     out = res(1)
   end subroutine pc_chan_m
+
+  !> Measured form of closest_approach: one measured number per input, in the order of the plain call.
+  subroutine closest_approach_m(s1, s2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured_result), intent(out) :: out(3)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(3)
+    call run_propagate(c_closest_approach_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3'], &
+                       [s1%value, s2%value], &
+                       [s1%std_dev, s2%std_dev], &
+                       12, 3, res, err, correlation)
+    out = res
+  end subroutine closest_approach_m
+
+  !> Measured form of encounter_frame: one measured number per input, in the order of the plain call.
+  subroutine encounter_frame_m(s1, s2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured_result), intent(out) :: out(9)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(9)
+    call run_propagate(c_encounter_frame_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3'], &
+                       [s1%value, s2%value], &
+                       [s1%std_dev, s2%std_dev], &
+                       12, 9, res, err, correlation)
+    out = res
+  end subroutine encounter_frame_m
+
+  !> Measured form of rtn_frame: one measured number per input, in the order of the plain call.
+  subroutine rtn_frame_m(s, out, err, correlation)
+    type(measured), intent(in) :: s(6)
+    type(measured_result), intent(out) :: out(9)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(9)
+    call run_propagate(c_rtn_frame_propagate, [character(len=16) :: &
+                       's_r1', 's_r2', 's_r3', 's_v1', 's_v2', 's_v3'], &
+                       [s%value], &
+                       [s%std_dev], &
+                       6, 9, res, err, correlation)
+    out = res
+  end subroutine rtn_frame_m
+
+  !> Measured form of cov_rtn_to_inertial: one measured number per input, in the order of the plain call.
+  subroutine cov_rtn_to_inertial_m(s, c, out, err, correlation)
+    type(measured), intent(in) :: s(6)
+    type(measured), intent(in) :: c(6)
+    type(measured_result), intent(out) :: out(6)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(6)
+    call run_propagate(c_cov_rtn_to_inertial_propagate, [character(len=16) :: &
+                       's_r1', 's_r2', 's_r3', 's_v1', 's_v2', 's_v3', &
+                       'c_xx', 'c_xy', 'c_xz', 'c_yy', 'c_yz', 'c_zz'], &
+                       [s%value, c%value], &
+                       [s%std_dev, c%std_dev], &
+                       12, 6, res, err, correlation)
+    out = res
+  end subroutine cov_rtn_to_inertial_m
+
+  !> Measured form of cov_inertial_to_rtn: one measured number per input, in the order of the plain call.
+  subroutine cov_inertial_to_rtn_m(s, c, out, err, correlation)
+    type(measured), intent(in) :: s(6)
+    type(measured), intent(in) :: c(6)
+    type(measured_result), intent(out) :: out(6)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(6)
+    call run_propagate(c_cov_inertial_to_rtn_propagate, [character(len=16) :: &
+                       's_r1', 's_r2', 's_r3', 's_v1', 's_v2', 's_v3', &
+                       'c_xx', 'c_xy', 'c_xz', 'c_yy', 'c_yz', 'c_zz'], &
+                       [s%value, c%value], &
+                       [s%std_dev, c%std_dev], &
+                       12, 6, res, err, correlation)
+    out = res
+  end subroutine cov_inertial_to_rtn_m
+
+  !> Measured form of encounter_plane: one measured number per input, in the order of the plain call.
+  subroutine encounter_plane_m(s1, s2, c1, c2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured), intent(in) :: c1(6)
+    type(measured), intent(in) :: c2(6)
+    type(measured_result), intent(out) :: out(5)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(5)
+    call run_propagate(c_encounter_plane_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3', &
+                       'c1_xx', 'c1_xy', 'c1_xz', 'c1_yy', 'c1_yz', 'c1_zz', &
+                       'c2_xx', 'c2_xy', 'c2_xz', 'c2_yy', 'c2_yz', 'c2_zz'], &
+                       [s1%value, s2%value, c1%value, c2%value], &
+                       [s1%std_dev, s2%std_dev, c1%std_dev, c2%std_dev], &
+                       24, 5, res, err, correlation)
+    out = res
+  end subroutine encounter_plane_m
+
+  !> Measured form of encounter_plane_rtn: one measured number per input, in the order of the plain call.
+  subroutine encounter_plane_rtn_m(s1, s2, c1, c2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured), intent(in) :: c1(6)
+    type(measured), intent(in) :: c2(6)
+    type(measured_result), intent(out) :: out(5)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(5)
+    call run_propagate(c_encounter_plane_rtn_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3', &
+                       'c1_xx', 'c1_xy', 'c1_xz', 'c1_yy', 'c1_yz', 'c1_zz', &
+                       'c2_xx', 'c2_xy', 'c2_xz', 'c2_yy', 'c2_yz', 'c2_zz'], &
+                       [s1%value, s2%value, c1%value, c2%value], &
+                       [s1%std_dev, s2%std_dev, c1%std_dev, c2%std_dev], &
+                       24, 5, res, err, correlation)
+    out = res
+  end subroutine encounter_plane_rtn_m
+
+  !> Measured form of relative_state_rtn: one measured number per input, in the order of the plain call.
+  subroutine relative_state_rtn_m(s1, s2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured_result), intent(out) :: out(6)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(6)
+    call run_propagate(c_relative_state_rtn_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3'], &
+                       [s1%value, s2%value], &
+                       [s1%std_dev, s2%std_dev], &
+                       12, 6, res, err, correlation)
+    out = res
+  end subroutine relative_state_rtn_m
+
+  !> Measured form of miss_vector_rtn: one measured number per input, in the order of the plain call.
+  subroutine miss_vector_rtn_m(s1, s2, out, err, correlation)
+    type(measured), intent(in) :: s1(6)
+    type(measured), intent(in) :: s2(6)
+    type(measured_result), intent(out) :: out(3)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(3)
+    call run_propagate(c_miss_vector_rtn_propagate, [character(len=16) :: &
+                       's1_r1', 's1_r2', 's1_r3', 's1_v1', 's1_v2', 's1_v3', &
+                       's2_r1', 's2_r2', 's2_r3', 's2_v1', 's2_v2', 's2_v3'], &
+                       [s1%value, s2%value], &
+                       [s1%std_dev, s2%std_dev], &
+                       12, 3, res, err, correlation)
+    out = res
+  end subroutine miss_vector_rtn_m
+
+  !> Measured form of mahalanobis_2d: one measured number per input, in the order of the plain call.
+  subroutine mahalanobis_2d_m(e, out, err, correlation)
+    type(measured), intent(in) :: e(5)
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_mahalanobis_2d_propagate, [character(len=16) :: &
+                       'xm', 'zm', 'sxx', 'sxz', 'szz'], &
+                       [e%value], &
+                       [e%std_dev], &
+                       5, 1, res, err, correlation)
+    out = res(1)
+  end subroutine mahalanobis_2d_m
+
+  !> Measured form of ellipsoid_entry_exit: one measured number per input, in the order of the plain call.
+  subroutine ellipsoid_entry_exit_m(dr, dv, axes, out, err, correlation)
+    type(measured), intent(in) :: dr(3)
+    type(measured), intent(in) :: dv(3)
+    type(measured), intent(in) :: axes(3)
+    type(measured_result), intent(out) :: out(2)
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(2)
+    call run_propagate(c_ellipsoid_entry_exit_propagate, [character(len=16) :: &
+                       'dr_x', 'dr_y', 'dr_z', 'dv_x', 'dv_y', 'dv_z', &
+                       'axes_x', 'axes_y', 'axes_z'], &
+                       [dr%value, dv%value, axes%value], &
+                       [dr%std_dev, dv%std_dev, axes%std_dev], &
+                       9, 2, res, err, correlation)
+    out = res
+  end subroutine ellipsoid_entry_exit_m
+
+  !> Measured form of ellipsoid_duration: one measured number per input, in the order of the plain call.
+  subroutine ellipsoid_duration_m(dr, dv, axes, out, err, correlation)
+    type(measured), intent(in) :: dr(3)
+    type(measured), intent(in) :: dv(3)
+    type(measured), intent(in) :: axes(3)
+    type(measured_result), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    real(dp), intent(in), optional :: correlation(:, :)
+    type(measured_result) :: res(1)
+    call run_propagate(c_ellipsoid_duration_propagate, [character(len=16) :: &
+                       'dr_x', 'dr_y', 'dr_z', 'dv_x', 'dv_y', 'dv_z', &
+                       'axes_x', 'axes_y', 'axes_z'], &
+                       [dr%value, dv%value, axes%value], &
+                       [dr%std_dev, dv%std_dev, axes%std_dev], &
+                       9, 1, res, err, correlation)
+    out = res(1)
+  end subroutine ellipsoid_duration_m
 
   !> Measured form of pc_small_radius: one measured number per input, in the order of the plain call.
   subroutine pc_small_radius_m(e, r, out, err, correlation)

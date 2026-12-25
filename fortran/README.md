@@ -325,7 +325,7 @@ You can give a function a measured number for each input: a value and its standa
 The same name takes both forms, so you keep your plain calls. A plain call does not change: same arguments, same result bits, same errors.
 The measured form takes one `type(measured)` per input, in the order of the plain arguments (an encounter is five measured numbers in an array).
 It returns a `type(measured_result)` for each output, and an optional last argument `correlation` (a square matrix, one row per input; no matrix means independent inputs).
-The measured form is in the 18 functions that the C library propagates: `pc_foster`, `pc_chan`, `pc_small_radius`, `pc_equal_area_square`, `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_small_radius_scaled`, `pc_dilution_scales`, `principal_2d`, `normal_interval`, `normal_centred`, `normal_upper_tail`, `normal_upper_quantile`, `normal_quantile`, `apsis_gap` and `encounter_duration`.
+The measured form is in the 30 functions that the C library propagates. The 12 geometry functions are `closest_approach`, `encounter_frame`, `rtn_frame`, `cov_rtn_to_inertial`, `cov_inertial_to_rtn`, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d`, `ellipsoid_entry_exit` and `ellipsoid_duration`. The other 18 are: `pc_foster`, `pc_chan`, `pc_small_radius`, `pc_equal_area_square`, `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_small_radius_scaled`, `pc_dilution_scales`, `principal_2d`, `normal_interval`, `normal_centred`, `normal_upper_tail`, `normal_upper_quantile`, `normal_quantile`, `apsis_gap` and `encounter_duration`.
 
 Both calls side by side:
 
@@ -351,6 +351,8 @@ end program both
 ```
 
 Rules of the measured form:
+
+- A geometry function takes one `type(measured)` array for each plain argument (a state is 6 numbers, a covariance is 6 numbers) and gives an array of `type(measured_result)`, one for each output (for `rtn_frame`, 9). `res(k)%gradient` has up to 24 entries.
 
 - A `std_dev` of zero means exact. A negative, infinite or NaN `std_dev` sets `err` with `field` equal to `std_dev`.
 - A nominal value out of range gives the same error as the plain call.

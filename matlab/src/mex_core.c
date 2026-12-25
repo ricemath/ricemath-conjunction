@@ -17,7 +17,7 @@ typedef struct {
     const char *labels;
     const char *fields;
 } Propagation;
-enum { MAX_INPUTS = 8, MAX_OUTPUTS = 3 };
+enum { MAX_INPUTS = 24, MAX_OUTPUTS = 9 };
 typedef struct {
     const char *name;
     size_t inputs;
