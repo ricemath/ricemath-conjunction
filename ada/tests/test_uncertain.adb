@@ -330,9 +330,9 @@ package body Test_Uncertain is
                     Corr_Ones));
       begin
          Assert (A.Ok and then B.Ok, Name & " ok");
-         Assert (Close (A.Value, I (19), 1.0E-9), Name & " value");
-         Assert (Close (A.Std_Dev, I (18), 1.0E-9), Name & " deviation");
-         Assert (Close (B.Std_Dev, L (18), 1.0E-9), Name & " correlated");
+         Assert (Close (A.Value, I (20), 1.0E-9), Name & " value");
+         Assert (Close (A.Std_Dev, I (19), 1.0E-9), Name & " deviation");
+         Assert (Close (B.Std_Dev, L (19), 1.0E-9), Name & " correlated");
          for K in 1 .. 6 loop
             Assert
               (abs (A.Gradient (K) - I (12 + K)) <= 1.0E-9 * (abs I (12 + K) + 1.0E-12),
