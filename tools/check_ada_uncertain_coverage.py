@@ -31,17 +31,15 @@ PENDING = [
 
 
 def c_functions(text: str) -> set[str]:
-    names = set()
-    for m in re.finditer(r"\brm_conjunction_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\(", text):
-        names.add(m.group(1))
-    return names
+    pattern = r"\brm_conjunction_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\("
+    return {m.group(1) for m in re.finditer(pattern, text)}
 
 
 def ada_functions() -> set[str]:
-    names = set()
+    names: set[str] = set()
     for path in (ROOT / "ada/src").glob("*_measured.ads"):
-        for m in re.finditer(r"^\s*function\s+([A-Za-z0-9_]+)", path.read_text(), re.M):
-            names.add(m.group(1).lower())
+        found = re.finditer(r"^\s*function\s+([A-Za-z0-9_]+)", path.read_text(), re.MULTILINE)
+        names.update(m.group(1).lower() for m in found)
     return names
 
 
@@ -68,7 +66,7 @@ def main() -> int:
         print(f"coverage: only {len(c_names)} functions found in the C header", file=sys.stderr)
         return 1
     if "--self-test" in sys.argv:
-        victim = sorted(n for n in c_names if n in ada_names)[0]
+        victim = min(n for n in c_names if n in ada_names)
         if not problems(c_names, ada_names - {victim}):
             print("coverage self-test: removing a form did not fail the check", file=sys.stderr)
             return 1
