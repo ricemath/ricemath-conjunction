@@ -1,9 +1,23 @@
 //! C exports of the three-dimensional miss distance, checked on the reference rows in place.
-use ricemath_conjunction_capi::*;
 use core::ffi::CStr;
+use ricemath_conjunction_capi::*;
 
 const F64_ROWS: &str = include_str!("../../tests/data/distance3.tsv");
 const F32_ROWS: &str = include_str!("../../tests/data/distance3_f32.tsv");
+
+fn detail() -> RmConjunctionErrorDetail {
+    RmConjunctionErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
 
 macro_rules! replay {
     ($name:ident, $t:ty, $data:expr, $dist:ident, $comb:ident, $tail:ident, $eps:expr) => {
@@ -25,17 +39,7 @@ macro_rules! replay {
                     let (error, o, scale) =
                         (f.next().unwrap(), f.next().unwrap(), f.next().unwrap());
                     let mut out: $t = 0.0;
-                    let mut d = RmConjunctionErrorDetail {
-                        code: 0,
-                        set: 0,
-                        expected: 0,
-                        found: 0,
-                        index: 0,
-                        expected_value: 0.0,
-                        found_value: 0.0,
-                        field: [0; 32],
-                        reason: [0; 128],
-                    };
+                    let mut d = detail();
                     let v = |i: usize| RmConjunctionVec3 {
                         x: a[i],
                         y: a[i + 1],
@@ -49,6 +53,7 @@ macro_rules! replay {
                         yz: a[i + 4],
                         zz: a[i + 5],
                     };
+                    // SAFETY: all pointers are to live local values; detail is a local struct.
                     let code = unsafe {
                         if func == "mahalanobis_3d_tail" {
                             $tail(a[0], &mut out, &mut d)
@@ -79,6 +84,7 @@ macro_rules! replay {
                     if error != "-" {
                         assert_eq!(code & 255, 1, "{cell}");
                         let name = error.strip_prefix("InvalidInput:").unwrap();
+                        // SAFETY: the library wrote a NUL-terminated name into the local detail.
                         let field = unsafe { CStr::from_ptr(d.field.as_ptr()) }
                             .to_str()
                             .unwrap();
@@ -117,14 +123,15 @@ replay!(
 /// Given a null input pointer, when the tail export runs, then the code is a null-pointer error.
 #[test]
 fn null_out_is_an_error() {
+    // SAFETY: a null out pointer is allowed to be passed; it is checked first.
     let code = unsafe {
         rm_conjunction_mahalanobis_3d_tail(2.0, core::ptr::null_mut(), core::ptr::null_mut())
     };
     assert_eq!(code & 255, 4);
     let mut p = 0.0;
-    assert_eq!(
-        unsafe { rm_conjunction_mahalanobis_3d_tail(2.0, &raw mut p, core::ptr::null_mut()) },
-        0
-    );
+    // SAFETY: p is a live local value and detail is null.
+    let code =
+        unsafe { rm_conjunction_mahalanobis_3d_tail(2.0, &raw mut p, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     assert!((p - 0.261_464_129_949_111).abs() < 1e-14);
 }
