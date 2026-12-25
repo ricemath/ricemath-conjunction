@@ -117,8 +117,10 @@ var (
 	state2Names   = []string{"r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z"}
 	state1Names   = []string{"rx", "ry", "rz", "vx", "vy", "vz"}
 	stateCovNames = []string{"rx", "ry", "rz", "vx", "vy", "vz", "xx", "xy", "xz", "yy", "yz", "zz"}
-	planeNames    = []string{"r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z",
-		"c1xx", "c1xy", "c1xz", "c1yy", "c1yz", "c1zz", "c2xx", "c2xy", "c2xz", "c2yy", "c2yz", "c2zz"}
+	planeNames    = []string{
+		"r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z",
+		"c1xx", "c1xy", "c1xz", "c1yy", "c1yz", "c1zz", "c2xx", "c2xy", "c2xz", "c2yy", "c2yz", "c2zz",
+	}
 	ellipsoidNames = []string{"dr_x", "dr_y", "dr_z", "dv_x", "dv_y", "dv_z", "a", "b", "c"}
 	enc5Names      = []string{"xm", "zm", "sxx", "sxz", "szz"}
 )
