@@ -77,7 +77,11 @@ fn combined<'a>(input: &str, expected: &'a str) -> Result<(String, &'a str)> {
     }
     let r = (0..3).map(|i| v[3 + i] - v[i]);
     let c = (0..6).map(|i| v[6 + i] + v[12 + i]);
-    let text = r.chain(c).map(|x| format!("{x:e}")).collect::<Vec<_>>().join(" ");
+    let text = r
+        .chain(c)
+        .map(|x| format!("{x:e}"))
+        .collect::<Vec<_>>()
+        .join(" ");
     let name = match expected {
         "InvalidInput:r1" | "InvalidInput:r2" => "InvalidInput:r",
         "InvalidInput:c1" | "InvalidInput:c2" => "InvalidInput:c",
