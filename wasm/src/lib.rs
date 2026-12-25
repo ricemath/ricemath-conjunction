@@ -12,7 +12,7 @@ use ricemath_conjunction::uncertain::{
 use ricemath_conjunction::uncertain_geometry::{self as geometry, Multi};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
-    encounter, foster, gauss2, monte_carlo, normal, screen, square,
+    distance3, encounter, foster, gauss2, monte_carlo, normal, screen, square,
 };
 use ricemath_conjunction_capi::{
     RmConjunctionErrorDetail, fault_of, rm_conjunction_error_kind_name, rm_conjunction_version,
@@ -23,9 +23,9 @@ pub const RM_CONJUNCTION_WASM_BAD_CALL: i32 = 100;
 /// The longest argument list, in values.
 pub const MAX_VALUES: usize = 16_777_216;
 /// The names of the functions; the index is the function number. Numbers 0 to 16 are the
-/// `capi/` exports in their source order; numbers 17 to 30 are the core functions that have no
+/// `capi/` exports in their source order; numbers 17 to 33 are the core functions that have no
 /// C export yet, in the order of the rows of the chain.
-pub const FUNCTION_NAMES: [&CStr; 31] = [
+pub const FUNCTION_NAMES: [&CStr; 34] = [
     c"closest_approach",
     c"encounter_frame",
     c"rtn_frame",
@@ -57,6 +57,9 @@ pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"relative_state_rtn",
     c"miss_vector_rtn",
     c"pc_monte_carlo",
+    c"mahalanobis_3d",
+    c"mahalanobis_3d_combined",
+    c"mahalanobis_3d_tail",
 ];
 const E: &[&str] = &["e", "r", "out"];
 const SS: &[&str] = &["s1", "s2", "out"];
@@ -64,7 +67,7 @@ const S: &[&str] = &["s", "out"];
 const SC: &[&str] = &["s", "c", "out"];
 const V: &[&str] = &["dr", "dv", "axes", "out"];
 // The names of the inputs of each function, for the position in an error code.
-const PARAMS: [&[&str]; 31] = [
+const PARAMS: [&[&str]; 34] = [
     SS,
     SS,
     S,
@@ -96,6 +99,9 @@ const PARAMS: [&[&str]; 31] = [
     SS,
     SS,
     &["relative", "covariance", "r", "alpha", "normals", "out"],
+    &["r1", "r2", "c1", "c2", "out"],
+    &["r", "c", "out"],
+    &["d", "out"],
 ];
 
 /// A failure of one call.
@@ -277,6 +283,9 @@ fn call_second<T: Num>(function: u32, r: &mut &[T], p: &[&str]) -> Result<Vec<f6
                 .map(o_mc)
                 .map_err(|e| Fault::Core(fault_of(&e, p)))
         }),
+        31 => run!(r, p, distance3::mahalanobis_3d => o_val; a_v3, a_v3, a_cov, a_cov),
+        32 => run!(r, p, distance3::mahalanobis_3d_combined => o_val; a_v3, a_cov),
+        33 => run!(r, p, distance3::mahalanobis_3d_tail => o_val; a_val),
         _ => Err(Fault::BadCall("unknown function number")),
     }
 }
@@ -971,6 +980,21 @@ mod tests {
         let m = monte_carlo::pc_monte_carlo(s, c, T::ONE, &draws, alpha).unwrap();
         (30, args, o_mc(m))
     }
+    fn distance3_cases<T: Num>() -> Vec<(u32, Vec<f64>, Vec<f64>)> {
+        let (r1, r2) = ([f::<T>(1), f(2), f(3)], [f::<T>(2), f(4), f(5)]);
+        let (c1, c2) = (cv::<T>([4, 1, 0, 3, 0, 2]), cv::<T>([1, 0, 0, 1, 0, 1]));
+        let d = f::<T>(2);
+        let mut a = w(&[r1, r2].concat());
+        a.extend(o_cov(c1));
+        a.extend(o_cov(c2));
+        let mut b = w(&r1);
+        b.extend(o_cov(c1));
+        vec![
+            (31, a, one(distance3::mahalanobis_3d(r1, r2, c1, c2))),
+            (32, b, one(distance3::mahalanobis_3d_combined(r1, c1))),
+            (33, w(&[d]), one(distance3::mahalanobis_3d_tail(d))),
+        ]
+    }
     fn all_match<T: Num>() {
         let table = [
             geometry_cases::<T>(),
@@ -980,6 +1004,7 @@ mod tests {
         .concat();
         let mut table = table;
         table.push(monte_carlo_case::<T>());
+        table.extend(distance3_cases::<T>());
         assert_eq!(table.len(), FUNCTION_NAMES.len());
         for (n, args, want) in table {
             let mut out = vec![9.0];
@@ -1052,7 +1077,7 @@ mod tests {
         for (n, args) in [
             (7, vec![1.0; 4]),
             (7, vec![1.0; 6]),
-            (31, vec![]),
+            (34, vec![]),
             (99, vec![1.0]),
             (22, vec![]),
         ] {
@@ -1071,15 +1096,15 @@ mod tests {
         assert_eq!(rm_conjunction_wasm_args(1), rm_conjunction_wasm_args(1));
         assert_eq!(rm_conjunction_wasm_call_f32(22), 0);
         assert_eq!(rm_conjunction_wasm_result_len(), 1);
-        assert_eq!(rm_conjunction_wasm_function_count(), 31);
-        assert_eq!(rm_conjunction_wasm_function_name(31), 0);
+        assert_eq!(rm_conjunction_wasm_function_count(), 34);
+        assert_eq!(rm_conjunction_wasm_function_name(34), 0);
     }
     #[test]
     fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = src.lines().filter(|l| l.starts_with("export! {")).collect();
-        // Number 30 (pc_monte_carlo) has a hand-written export, not an export! line.
-        assert_eq!(lines.len() + 1, FUNCTION_NAMES.len());
+        // Numbers 30 to 33 have no export! line (30 is hand-written; 31 to 33 have no C export).
+        assert_eq!(lines.len() + 4, FUNCTION_NAMES.len());
         for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
             let want = format!("rm_conjunction_{},", name.to_str().unwrap());
             assert!(line.contains(&want), "{want}");
