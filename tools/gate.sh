@@ -626,7 +626,7 @@ cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --targe
 step "Python: source package contents, install without a C library, and replay"
 {
   find target/sdist -delete 2>/dev/null || true
-  (cd python && maturin sdist --quiet --out ../target/sdist)
+  (cd python && maturin sdist --out ../target/sdist)
   python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
