@@ -17,6 +17,8 @@ package body Test_Distance3 is
    package Ty32 is new Ricemath_Conjunction.Types (Float);
    package D32 is new Ricemath_Conjunction.Distance3 (Float, Ty32);
 
+   Sqrt_2 : constant Long_Float := 1.41421356237309504880;
+
    Tab : constant Character := Ada.Characters.Latin_1.HT;
 
    type Number_Array is array (Positive range <>) of Long_Float;
@@ -95,7 +97,7 @@ package body Test_Distance3 is
          G := D.Mahalanobis_3D (Zero, [3.0, 4.0, 0.0], Identity, Identity);
          Assert (G.Ok, "valid input");
          Assert
-           (abs (Long_Float (G.Value) - 5.0 / 2.0 ** 0.5)
+           (abs (Long_Float (G.Value) - 5.0 / Sqrt_2)
             <= 64.0 * Long_Float (Real'Epsilon) * 4.0,
             "5 / sqrt 2");
          G := D.Mahalanobis_3D (Zero, [1.0, 2.0, 3.0], Bad, Bad);
@@ -123,7 +125,7 @@ package body Test_Distance3 is
               [1 => Identity], Out1);
          Assert (Stat.Ok and then Out1 (1).Ok, "batch lane");
          Assert
-           (abs (Long_Float (Out1 (1).Value) - 2.0 ** 0.5)
+           (abs (Long_Float (Out1 (1).Value) - Sqrt_2)
             <= 64.0 * Long_Float (Real'Epsilon) * 2.0,
             "batch lane value");
       end Properties;
