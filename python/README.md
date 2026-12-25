@@ -503,6 +503,8 @@ Index:
 ### `mahalanobis_3d`
 
 - **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+- **Call:** `mahalanobis_3d(r1: Vec3, r2: Vec3, c1: Cov3, c2: Cov3) -> float`. The `_f32` form is `mahalanobis_3d_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
@@ -536,6 +538,8 @@ Index:
 ### `mahalanobis_3d_combined`
 
 - **In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+- **Call:** `mahalanobis_3d_combined(r: Vec3, c: Cov3) -> float`. The `_f32` form is `mahalanobis_3d_combined_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
@@ -566,6 +570,8 @@ Index:
 ### `mahalanobis_3d_tail`
 
 - **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+- **Call:** `mahalanobis_3d_tail(d: float) -> float`. The `_f32` form is `mahalanobis_3d_tail_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
