@@ -11,7 +11,6 @@ import importlib
 import pathlib
 import sys
 from collections.abc import Callable
-from typing import Any
 
 import mpmath as mp
 
@@ -45,7 +44,7 @@ def enc_call(name: str) -> Callable[..., list]:
 
 def ellipsoid(which: str) -> Callable[..., list]:
     """Route O of the ellipsoid passage."""
-    def call(*a: Any) -> list:
+    def call(*a: object) -> list:
         r = ell.results(list(a))
         return [r["0"], r["1"]] if which == "entry_exit" else [r["-"]]
     return call
@@ -90,7 +89,7 @@ def jacobian(f: Callable[..., list], x: list, chunks: list) -> list:
     return [[cols[i][m] for i in range(len(x))] for m in range(len(cols[0]))]
 
 
-def fmt(v: Any) -> str:
+def fmt(v: object) -> str:
     """Twenty-five significant digits."""
     return str(mp.nstr(v, 25))
 
