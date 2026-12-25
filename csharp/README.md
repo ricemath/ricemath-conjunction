@@ -9,26 +9,11 @@ You supply the states and covariances. The library does not propagate orbits.
 
 ## Install
 
-Use .NET 10 or later. The package is not on NuGet yet.
-
-Until then, build it from the source. Build the C library, build the project, and add a reference to it:
-
-```sh
-cargo build --release -p ricemath-conjunction-capi
-dotnet build csharp/src/RiceMath.Conjunction.csproj -c Release
-dotnet add reference csharp/src/RiceMath.Conjunction.csproj
-```
-
-Set the environment variable `RICEMATH_CONJUNCTION_LIB` to the C library, for example
-`target/release/libricemath_conjunction_capi.so` on Linux.
-
-When the package is on NuGet, this command installs it:
+Use .NET 10 or later. Add the package. It has no C library to install and no other package dependency:
 
 ```sh
 dotnet add package RiceMath.Conjunction
 ```
-
-The package has no other package dependency and needs no C library to install.
 
 The package holds the C library `ricemath_conjunction_capi` in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
@@ -36,7 +21,7 @@ The platform `win-arm64` is not built, so the package has no library for it.
 On `win-arm64` set `RICEMATH_CONJUNCTION_LIB` to a C library that you built.
 The assembly calls the library through source-generated P/Invoke.
 
-The source steps use these commands:
+To build from the source instead, build the C library and reference the project:
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi
@@ -225,6 +210,55 @@ double Mahalanobis2D(Encounter e)
 **Result:** A number without unit: the distance in standard deviations.
 
 **It fails when:** a field of `e` is not finite, `sxx` or `szz` is 0 or less, or the covariance is not positive definite (the error names the field, and `sxz` for the determinant), or the result is not finite (`NoValue`).
+
+### Mahalanobis3D
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+```csharp
+double Mahalanobis3D(Vec3 r1, Vec3 r2, Cov3 c1, Cov3 c2)
+```
+
+**Inputs:**
+- `r1`: Position of object 1, in `L`. Finite.
+- `r2`: Position of object 2, in `L`. Finite.
+- `c1`: Position covariance of object 1, in `L²`. Parts finite.
+- `c2`: Position covariance of object 2, in `L²`. Parts finite. `c1 + c2` positive definite.
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the name is the argument), or `c1 + c2` is not positive definite (the name is `c2`). Correct the input. the result is above the largest value of the type. Scale the inputs.
+
+### Mahalanobis3DCombined
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+```csharp
+double Mahalanobis3DCombined(Vec3 r, Cov3 c)
+```
+
+**Inputs:**
+- `r`: Relative position, in `L`. Finite.
+- `c`: Combined covariance, in `L²`. Parts finite. Positive definite.
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `c`). the result is above the largest value of the type.
+
+### Mahalanobis3DTail
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+```csharp
+double Mahalanobis3DTail(double d)
+```
+
+**Inputs:**
+- `d`: Distance in standard deviations, in `none`. Finite and at least 0.
+
+**Result:** A number of type `T` from 0 to 1: the chance of a length of at least `d`.
+
+**It fails when:** `d` is not finite or is less than 0 (the name is `d`).
 
 ### PcSmallRadius
 
@@ -441,7 +475,7 @@ A C# method throws an exception instead of returning a status code, so these hav
 
 The Rust batch helpers are outside the C header and outside this binding:
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail.
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel.
 
 Use a C# loop for batch calculations.
 
