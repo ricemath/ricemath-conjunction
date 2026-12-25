@@ -44,10 +44,10 @@ export function fixtures(): Map<string, { name: string; args: number[] }> {
             ...[0, 1, 2, 3, 4, 5].map((k) => at(6 + k) + at(12 + k)),
           ];
         }
-        cases.set(
-          `${stem}.tsv:${String(index + 1)}:${cellRows ? String(i) : variant}`,
-          { name, args },
-        );
+        cases.set(`${stem}.tsv:${String(index + 1)}:${cellRows ? String(i) : variant}`, {
+          name,
+          args,
+        });
       });
     });
   }

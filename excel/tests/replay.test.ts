@@ -43,18 +43,18 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
       : name === "mahalanobis_3d_combined"
         ? ["v", "c"]
         : name.startsWith("pc_") || name === "mahalanobis_2d"
-      ? ["e"]
-      : name.startsWith("ellipsoid_")
-        ? ["v", "v", "v"]
-        : name.startsWith("cov_")
-          ? ["s", "c"]
-          : name.startsWith("encounter_plane")
-            ? ["s", "s", "c", "c"]
-            : ["closest_approach", "encounter_frame"].includes(name) || name.endsWith("_rtn")
-              ? ["s", "s"]
-              : name === "rtn_frame"
-                ? ["s"]
-                : [];
+          ? ["e"]
+          : name.startsWith("ellipsoid_")
+            ? ["v", "v", "v"]
+            : name.startsWith("cov_")
+              ? ["s", "c"]
+              : name.startsWith("encounter_plane")
+                ? ["s", "s", "c", "c"]
+                : ["closest_approach", "encounter_frame"].includes(name) || name.endsWith("_rtn")
+                  ? ["s", "s"]
+                  : name === "rtn_frame"
+                    ? ["s"]
+                    : [];
   const take = (n: number): number[] => flat.splice(0, n);
   const args = layout.map((kind): unknown =>
     kind === "v"
