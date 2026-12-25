@@ -102,6 +102,21 @@ LIMITS = {
     "normal_upper_quantile": "0 < q < 1",
     "normal_quantile": "0 < p < 1",
 }
+AUDITED_GAPS = (
+    "closest_approach",
+    "cov_inertial_to_rtn",
+    "cov_rtn_to_inertial",
+    "ellipsoid_duration",
+    "ellipsoid_entry_exit",
+    "encounter_frame",
+    "encounter_plane",
+    "encounter_plane_rtn",
+    "mahalanobis_2d",
+    "miss_vector_rtn",
+    "relative_state_rtn",
+    "rtn_frame",
+)
+GAP_NOTE = "real gap (no _u or _propagate form in src/ or capi/include/); "
 OUT = {
     "pc_monte_carlo": (
         "takes an array of random normals and a 6x6 covariance array (array input)"
@@ -454,7 +469,8 @@ def scope_table(names: list[tuple[str, str]], w: Callable[[str], None]) -> None:
             continue
         seen.add(name)
         if name in LIMITS:
-            w(f"| `{name}` | {IN} | {LIMITS[name]} |")
+            note = GAP_NOTE if name in AUDITED_GAPS else ""
+            w(f"| `{name}` | {IN} | {note}{LIMITS[name]} |")
         elif name.endswith("_propagate") and name.removesuffix("_propagate") in LIMITS:
             w(f"| `{name}` | not in scope | already propagates arrays of uncertain inputs |")
         elif name.endswith("_u") and name.removesuffix("_u") in LIMITS:
