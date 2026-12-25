@@ -743,7 +743,7 @@ cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example f
 cobol_root="$PWD"
 (
   export LD_LIBRARY_PATH="$cobol_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob cobol/examples/uncertain.cob; do
+  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/test/distance3.cob cobol/examples/example.cob cobol/examples/uncertain.cob; do
     name=$(basename "$src" .cob)
     cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$name" "$src" \
       -L "$cobol_root/target/release" -lricemath_conjunction_capi
