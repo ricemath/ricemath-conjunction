@@ -551,17 +551,9 @@ pub const fn uncertain_shape(function: u32) -> Option<(usize, usize)> {
     }
 }
 
-/// Call the uncertain form of function number `function` (f64 only); see `propagate`.
-///
-/// # Errors
-/// `Fault::BadCall` for a function with no uncertain form or a wrong count; `Fault::Core` or
-/// `Fault::Uncertain` for an error of the core function.
-pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    if args.len() > MAX_VALUES {
-        return Err(Fault::BadCall("too many values"));
-    }
-    let r = match function {
+/// The uncertain forms of the geometry functions; `None` for another function number.
+fn call_u_geometry(function: u32, args: &[f64]) -> Option<Result<Vec<f64>, Fault>> {
+    Some(match function {
         0 => propagate(args, STATE2, |v, s, c| {
             multi_of(geometry::closest_approach_propagate(v, s, c))
         }),
@@ -598,59 +590,77 @@ pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
         29 => propagate(args, STATE2, |v, s, c| {
             multi_of(geometry::miss_vector_rtn_propagate(v, s, c))
         }),
-        6 => propagate(args, ["sxx", "sxy", "syy"], |v, s, c| {
-            gauss2::principal_2d_propagate(v, s, c).map(|p| [p.var_major, p.var_minor, p.angle])
-        }),
-        8 => propagate(args, ENC, |v, s, c| {
-            one(gauss2::pc_small_radius_propagate(v, s, c))
-        }),
-        9 => propagate(args, ["lo", "hi"], |v, s, c| {
-            one(normal::normal_interval_propagate(v, s, c))
-        }),
-        10 => propagate(args, ["centre", "half"], |v, s, c| {
-            one(normal::normal_centred_propagate(v, s, c))
-        }),
-        11 => propagate(args, ENC, |v, s, c| {
-            one(foster::pc_foster_propagate(v, s, c))
-        }),
-        12 => propagate(args, ENC, |v, s, c| one(chan::pc_chan_propagate(v, s, c))),
-        13 => propagate(args, ENC, |v, s, c| {
-            one(square::pc_equal_area_square_propagate(v, s, c))
-        }),
-        14 => propagate(args, ENC, |v, s, c| {
-            pc_max_of(alfano::pc_max_small_radius_propagate(v, s, c))
-        }),
-        15 => propagate(args, ["a1", "e1", "a2", "e2"], |v, s, c| {
-            one(screen::apsis_gap_propagate(v, s, c))
-        }),
-        16 => propagate(args, ["miss", "speed", "d"], |v, s, c| {
-            one(screen::encounter_duration_propagate(v, s, c))
-        }),
-        17 => propagate(args, ENC, |v, s, c| {
-            pair_of(alfano::pc_orientation_bounds_propagate(v, s, c))
-        }),
-        18 => propagate(args, ENC, |v, s, c| {
-            pc_max_of(alfano::pc_max_major_axis_propagate(v, s, c))
-        }),
-        19 => propagate(args, ENC, |v, s, c| {
-            pc_max_of(alfano::pc_max_orientation_scale_propagate(v, s, c))
-        }),
-        20 => propagate(args, ENC_K, |v, s, c| {
-            one(alfano::pc_small_radius_scaled_propagate(v, s, c))
-        }),
-        21 => propagate(args, ENC_T, |v, s, c| {
-            pair_of(alfano::pc_dilution_scales_propagate(v, s, c))
-        }),
-        22 => propagate(args, ["x"], |v, s, c| {
-            one(normal::normal_upper_tail_propagate(v, s, c))
-        }),
-        23 => propagate(args, ["q"], |v, s, c| {
-            one(normal::normal_upper_quantile_propagate(v, s, c))
-        }),
-        24 => propagate(args, ["p"], |v, s, c| {
-            one(normal::normal_quantile_propagate(v, s, c))
-        }),
-        _ => Err(Fault::BadCall("function has no uncertain form")),
+        _ => return None,
+    })
+}
+
+/// Call the uncertain form of function number `function` (f64 only); see `propagate`.
+///
+/// # Errors
+/// `Fault::BadCall` for a function with no uncertain form or a wrong count; `Fault::Core` or
+/// `Fault::Uncertain` for an error of the core function.
+pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("too many values"));
+    }
+    let r = match call_u_geometry(function, args) {
+        Some(done) => done,
+        None => match function {
+            6 => propagate(args, ["sxx", "sxy", "syy"], |v, s, c| {
+                gauss2::principal_2d_propagate(v, s, c).map(|p| [p.var_major, p.var_minor, p.angle])
+            }),
+            8 => propagate(args, ENC, |v, s, c| {
+                one(gauss2::pc_small_radius_propagate(v, s, c))
+            }),
+            9 => propagate(args, ["lo", "hi"], |v, s, c| {
+                one(normal::normal_interval_propagate(v, s, c))
+            }),
+            10 => propagate(args, ["centre", "half"], |v, s, c| {
+                one(normal::normal_centred_propagate(v, s, c))
+            }),
+            11 => propagate(args, ENC, |v, s, c| {
+                one(foster::pc_foster_propagate(v, s, c))
+            }),
+            12 => propagate(args, ENC, |v, s, c| one(chan::pc_chan_propagate(v, s, c))),
+            13 => propagate(args, ENC, |v, s, c| {
+                one(square::pc_equal_area_square_propagate(v, s, c))
+            }),
+            14 => propagate(args, ENC, |v, s, c| {
+                pc_max_of(alfano::pc_max_small_radius_propagate(v, s, c))
+            }),
+            15 => propagate(args, ["a1", "e1", "a2", "e2"], |v, s, c| {
+                one(screen::apsis_gap_propagate(v, s, c))
+            }),
+            16 => propagate(args, ["miss", "speed", "d"], |v, s, c| {
+                one(screen::encounter_duration_propagate(v, s, c))
+            }),
+            17 => propagate(args, ENC, |v, s, c| {
+                pair_of(alfano::pc_orientation_bounds_propagate(v, s, c))
+            }),
+            18 => propagate(args, ENC, |v, s, c| {
+                pc_max_of(alfano::pc_max_major_axis_propagate(v, s, c))
+            }),
+            19 => propagate(args, ENC, |v, s, c| {
+                pc_max_of(alfano::pc_max_orientation_scale_propagate(v, s, c))
+            }),
+            20 => propagate(args, ENC_K, |v, s, c| {
+                one(alfano::pc_small_radius_scaled_propagate(v, s, c))
+            }),
+            21 => propagate(args, ENC_T, |v, s, c| {
+                pair_of(alfano::pc_dilution_scales_propagate(v, s, c))
+            }),
+            22 => propagate(args, ["x"], |v, s, c| {
+                one(normal::normal_upper_tail_propagate(v, s, c))
+            }),
+            23 => propagate(args, ["q"], |v, s, c| {
+                one(normal::normal_upper_quantile_propagate(v, s, c))
+            }),
+            24 => propagate(args, ["p"], |v, s, c| {
+                one(normal::normal_quantile_propagate(v, s, c))
+            }),
+            _ => Err(Fault::BadCall("function has no uncertain form")),
+        },
     }?;
     *out = r;
     Ok(())
