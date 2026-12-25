@@ -31,12 +31,15 @@ function cells(x: unknown): unknown[] {
     const record = x as Record_;
     if ("xm" in record) return ENCOUNTER.map((f) => record[f]);
     if ("xx" in record) return COVARIANCE.map((f) => record[f]);
-    if ("r" in record && "v" in record) return [...cells(record["r"]), ...cells(record["v"])];
+    if ("r" in record && "v" in record) return [...cells(record.r), ...cells(record.v)];
   }
   return [x];
 }
 const VECTORS = new Set(["dr", "dv", "axes"]);
-type Leaf = { value: number; stdDev: number };
+interface Leaf {
+  value: number;
+  stdDev: number;
+}
 /** Put the measured numbers back into the shape of the plain argument. */
 function shaped(label: string, shape: unknown, m: Leaf[]): unknown {
   if (label === "e") return Object.fromEntries(ENCOUNTER.map((f, j) => [f, m[j]]));
