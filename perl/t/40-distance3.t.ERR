@@ -1,0 +1,11 @@
+Perltidy version is 20230309
+
+perl/t/40-distance3.t: Begin Error Output Stream
+
+43: : &{$call}( v3( @a[ 0 .. 2 ] ), v3( @a[ 3 .. 5 ] ), cov( @a[ 6 . ...
+                --^
+found ( where operator expected (previous token underlined)
+
+43: : &{$call}( v3( @a[ 0 .. 2 ] ), v3( @a[ 3 .. 5 ] ), cov( @a[ 6 . ...
+                                    --^
+found ( where operator expected (previous token underlined)
