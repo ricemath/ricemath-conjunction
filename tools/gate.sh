@@ -551,6 +551,10 @@ step "JavaScript and Excel: every function with an uncertainty form in the C hea
 python3 -I tools/check_js_uncertain_coverage.py
 python3 -I tools/check_js_uncertain_coverage.py --self-test
 
+step "Fortran and MATLAB: every function with an uncertainty form in the C header has one in fortran/ and matlab/"
+python3 -I tools/check_fortran_matlab_uncertain_coverage.py
+python3 -I tools/check_fortran_matlab_uncertain_coverage.py --self-test
+
 step "Ada: every function with an uncertainty form in the C header has one in ada/"
 python3 -I tools/check_ada_uncertain_coverage.py
 python3 -I tools/check_ada_uncertain_coverage.py --self-test
