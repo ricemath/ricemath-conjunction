@@ -128,10 +128,16 @@ OUT = {
     "encounter_duration_batch": "batch function (arrays in, array out)",
     "batch_kernel": "helper: returns the kernel name, no real input",
     "batch_force_scalar": "helper: switches the batch kernel, no real input",
-    "mahalanobis_3d": "the first-order rule exists, but the form is not written yet (a later task)",
-    "mahalanobis_3d_combined": "the first-order rule exists, but the form is not written yet (a later task)",
+    "mahalanobis_3d": (
+        "the slope needs the derivative of the Cholesky factor of C, which has no finite value "
+        "near a singular C; the caller can apply the first-order rule to the plain result"
+    ),
+    "mahalanobis_3d_combined": "as mahalanobis_3d",
     "mahalanobis_3d_batch": "batch function (arrays in, array out)",
-    "mahalanobis_3d_tail": "the first-order rule exists, but the form is not written yet (a later task)",
+    "mahalanobis_3d_tail": (
+        "one input; the slope is -sqrt(2/pi) d^2 exp(-d^2/2), "
+        "which the caller applies to the plain result"
+    ),
 }
 
 

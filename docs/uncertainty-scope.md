@@ -49,10 +49,10 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `batch_force_scalar` | not in scope | helper: switches the batch kernel, no real input |
 | `apsis_gap_batch` | not in scope | batch function (arrays in, array out) |
 | `encounter_duration_batch` | not in scope | batch function (arrays in, array out) |
-| `mahalanobis_3d` | not in scope | the first-order rule exists, but the form is not written yet (a later task) |
-| `mahalanobis_3d_combined` | not in scope | the first-order rule exists, but the form is not written yet (a later task) |
+| `mahalanobis_3d` | not in scope | the slope needs the derivative of the Cholesky factor of C, which has no finite value near a singular C; the caller can apply the first-order rule to the plain result |
+| `mahalanobis_3d_combined` | not in scope | as mahalanobis_3d |
 | `mahalanobis_3d_batch` | not in scope | batch function (arrays in, array out) |
-| `mahalanobis_3d_tail` | not in scope | the first-order rule exists, but the form is not written yet (a later task) |
+| `mahalanobis_3d_tail` | not in scope | one input; the slope is -sqrt(2/pi) d^2 exp(-d^2/2), which the caller applies to the plain result |
 | `pc_chan` | in scope | as mahalanobis_2d; r > 0 |
 | `pc_chan_u` | not in scope | already accepts measured inputs |
 | `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
