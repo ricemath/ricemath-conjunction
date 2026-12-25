@@ -140,7 +140,7 @@ def gen_rustdoc(funcs: Table, works: Table, found: Found) -> dict[Path, str]:
         if lookup(funcs, name) is None:
             continue
         lines = texts.get(path) or path.read_text(encoding="utf-8").split("\n")
-        ind = re.match(r" *", lines[i]).group(0)
+        ind = lines[i][: len(lines[i]) - len(lines[i].lstrip(" "))]
         j = i
         while j > 0 and lines[j - 1].strip().startswith("#["):
             j -= 1
