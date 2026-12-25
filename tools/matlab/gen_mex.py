@@ -71,9 +71,9 @@ def propagate_rows(structs: dict[str, list[tuple[str, str]]]) -> dict[str, str]:
     rows = {}
     pattern = (r"/\* [^\n]*?, inputs? ([\w ]+)\. (\d+) inputs?, (\d+) outputs?\. \*/\n"
                r"int32_t rm_conjunction_(\w+)_propagate\(")
-    for labels, inputs, count, name in re.findall(pattern, header):
-        if len(labels.split()) != int(inputs):
-            labels = " ".join(derived[name])  # state, covariance and vector inputs: names from the C types
+    for comment, inputs, count, name in re.findall(pattern, header):
+        # State, covariance and vector inputs: the names come from the C types.
+        labels = comment if len(comment.split()) == int(inputs) else " ".join(derived[name])
         assert len(labels.split()) == int(inputs), name
         assert len(outputs[name]) == int(count), name
         rows[name] = (f'    {{"{name}", {inputs}, {count}, rm_conjunction_{name}_propagate, '

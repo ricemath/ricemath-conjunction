@@ -1,8 +1,9 @@
 """Coverage of the uncertainty forms in fortran/ and matlab/ (standard library only).
 
 Reads the C header capi/include/ricemath_conjunction_uncertain.h and lists each function that has a
-`_propagate` form. Each must have a `<name>_m` subroutine in fortran/src/ricemath_conjunction.f90, and a
-row in matlab/generated/ricemath_conjunction_mex_table.h, or be in the EXEMPT tables with a reason.
+`_propagate` form. Each must have a `<name>_m` subroutine in fortran/src/ricemath_conjunction.f90,
+and a row in matlab/generated/ricemath_conjunction_mex_table.h,
+or be in the EXEMPT tables with a reason.
 Run `--self-test` to prove that the check fails when one form is removed.
 """
 import pathlib
@@ -28,10 +29,11 @@ def c_functions(text: str) -> set[str]:
 def problems(c_names: set[str], fortran_text: str, matlab_text: str) -> list[str]:
     """Return one message for each coverage fault."""
     out = []
+    table = matlab_text.rsplit("propagations[]", maxsplit=1)[-1]
     for name in sorted(c_names):
         if name not in EXEMPT_FORTRAN and f"subroutine {name}_m(" not in fortran_text:
             out.append(f"{name}: has an uncertainty form in C and none in fortran/")
-        if name not in EXEMPT_MATLAB and f'{{"{name}", ' not in matlab_text.split("propagations[]")[-1]:
+        if name not in EXEMPT_MATLAB and f'{{"{name}", ' not in table:
             out.append(f"{name}: has an uncertainty form in C and none in matlab/")
     return out
 
