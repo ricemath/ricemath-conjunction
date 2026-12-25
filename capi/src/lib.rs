@@ -4,7 +4,8 @@
 use core::ffi::c_char;
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Error, Float, Frame, PcMax, Principal2, State, alfano, approach,
-    chan, encounter, foster, gauss2, monte_carlo, monte_carlo::MonteCarlo, normal, screen, square,
+    chan, distance3, encounter, foster, gauss2, monte_carlo, monte_carlo::MonteCarlo, normal,
+    screen, square,
 };
 
 mod uncertain;
@@ -423,6 +424,9 @@ export! { "duration inside the ellipsoid in t.", rm_conjunction_ellipsoid_durati
 export! { "encounter plane offsets and covariance from RTN covariances in L and L^2.", rm_conjunction_encounter_plane_rtn, rm_conjunction_encounter_plane_rtn_f32, approach::encounter_plane_rtn, Encounter, s1: State, s2: State, c1_rtn: Cov3, c2_rtn: Cov3 }
 export! { "relative state on RTN axes in L and L/t.", rm_conjunction_relative_state_rtn, rm_conjunction_relative_state_rtn_f32, approach::relative_state_rtn, State, s1: State, s2: State }
 export! { "miss vector on RTN axes in L.", rm_conjunction_miss_vector_rtn, rm_conjunction_miss_vector_rtn_f32, approach::miss_vector_rtn, Vec3, s1: State, s2: State }
+export! { "distance in standard deviations between two states with covariances, dimensionless.", rm_conjunction_mahalanobis_3d, rm_conjunction_mahalanobis_3d_f32, distance3::mahalanobis_3d, Value, r1: Vec3, r2: Vec3, c1: Cov3, c2: Cov3 }
+export! { "distance in standard deviations for one miss vector and one combined covariance, dimensionless.", rm_conjunction_mahalanobis_3d_combined, rm_conjunction_mahalanobis_3d_combined_f32, distance3::mahalanobis_3d_combined, Value, r: Vec3, c: Cov3 }
+export! { "chance that a three-dimensional normal error is at least d standard deviations long, dimensionless.", rm_conjunction_mahalanobis_3d_tail, rm_conjunction_mahalanobis_3d_tail_f32, distance3::mahalanobis_3d_tail, Value, d: Value }
 
 /// The low byte of a full status code.
 #[must_use]

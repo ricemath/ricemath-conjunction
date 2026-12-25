@@ -149,6 +149,15 @@ int32_t rm_conjunction_relative_state_rtn_f32(const rm_conjunction_state_f32 *s1
 /* miss vector on RTN axes in L. */
 int32_t rm_conjunction_miss_vector_rtn(const rm_conjunction_state *s1, const rm_conjunction_state *s2, rm_conjunction_vec3 *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_miss_vector_rtn_f32(const rm_conjunction_state_f32 *s1, const rm_conjunction_state_f32 *s2, rm_conjunction_vec3_f32 *out, rm_conjunction_error_detail *detail);
+/* distance in standard deviations between two states with covariances, dimensionless. */
+int32_t rm_conjunction_mahalanobis_3d(const rm_conjunction_vec3 *r1, const rm_conjunction_vec3 *r2, const rm_conjunction_cov3 *c1, const rm_conjunction_cov3 *c2, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_mahalanobis_3d_f32(const rm_conjunction_vec3_f32 *r1, const rm_conjunction_vec3_f32 *r2, const rm_conjunction_cov3_f32 *c1, const rm_conjunction_cov3_f32 *c2, float *out, rm_conjunction_error_detail *detail);
+/* distance in standard deviations for one miss vector and one combined covariance, dimensionless. */
+int32_t rm_conjunction_mahalanobis_3d_combined(const rm_conjunction_vec3 *r, const rm_conjunction_cov3 *c, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_mahalanobis_3d_combined_f32(const rm_conjunction_vec3_f32 *r, const rm_conjunction_cov3_f32 *c, float *out, rm_conjunction_error_detail *detail);
+/* chance that a three-dimensional normal error is at least d standard deviations long, dimensionless. */
+int32_t rm_conjunction_mahalanobis_3d_tail(double d, double *out, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_mahalanobis_3d_tail_f32(float d, float *out, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_error_kind(int32_t code);
 const char * rm_conjunction_error_kind_name(int32_t code);
 const char * rm_conjunction_version(void);
