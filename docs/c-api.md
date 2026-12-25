@@ -1222,10 +1222,7 @@ Each example below is the body of `main` in a program that starts with `#include
 
 ### `mahalanobis_3d`
 
-- **In plain words:** Gives the miss distance of two objects in standard deviations, in three dimensions. It does not use a hard-body radius.
-- **Call:** `int32_t rm_conjunction_mahalanobis_3d(const rm_conjunction_vec3 *r1, const rm_conjunction_vec3 *r2, const rm_conjunction_cov3 *c1, const rm_conjunction_cov3 *c2, double *out, rm_conjunction_error_detail *detail);`
-  Single precision: `rm_conjunction_mahalanobis_3d_f32`. It takes `float` for `double` and the `_f32` types of the structs.
-- **Inputs:**
+- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1258,10 +1255,7 @@ Each example below is the body of `main` in a program that starts with `#include
 
 ### `mahalanobis_3d_combined`
 
-- **In plain words:** Gives the same distance for one miss vector and one covariance that is already the sum of the two.
-- **Call:** `int32_t rm_conjunction_mahalanobis_3d_combined(const rm_conjunction_vec3 *r, const rm_conjunction_cov3 *c, double *out, rm_conjunction_error_detail *detail);`
-  Single precision: `rm_conjunction_mahalanobis_3d_combined_f32`. It takes `float` for `double` and the `_f32` types of the structs.
-- **Inputs:**
+- **In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1291,10 +1285,7 @@ Each example below is the body of `main` in a program that starts with `#include
 
 ### `mahalanobis_3d_tail`
 
-- **In plain words:** Gives the chance that a three-dimensional normal error is at least `d` standard deviations long. It is not a collision probability; for that call `rm_conjunction_pc_foster`.
-- **Call:** `int32_t rm_conjunction_mahalanobis_3d_tail(double d, double *out, rm_conjunction_error_detail *detail);`
-  Single precision: `rm_conjunction_mahalanobis_3d_tail_f32`. It takes `float` for `double` and the `_f32` types of the structs.
-- **Inputs:**
+- **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1423,7 +1414,7 @@ Use the archive only if the check says OK.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch (the C library has no pointer-and-length batch export)
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
 
 ## Release notes
 

@@ -710,7 +710,7 @@ Errors raise `ConjunctionException`. The input limits are listed above.
 
 ### `mahalanobis3d`
 
-**In plain words:** Gives the miss distance of two objects in standard deviations, in three dimensions. The distance is `sqrt(r^T C^-1 r)`, with `r` the position of object 2 minus the position of object 1 and `C` the sum of the two covariances.
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 
 ```java
 double mahalanobis3d(Vec3 r1, Vec3 r2, Cov3 c1, Cov3 c2)
@@ -729,7 +729,7 @@ Errors raise `ConjunctionException` of kind `INVALID_INPUT`. `field()` is `r1`, 
 
 ### `mahalanobis3dCombined`
 
-**In plain words:** Gives the same distance for one miss vector `r` and one covariance `c` that is already the sum of the two.
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
 
 ```java
 double mahalanobis3dCombined(Vec3 r, Cov3 c)
@@ -746,7 +746,7 @@ Errors raise `ConjunctionException`; `field()` is `r` or `c`.
 
 ### `mahalanobis3dTail`
 
-**In plain words:** Gives the chance that a three-dimensional normal error is at least `d` standard deviations long. It is not a collision probability; for that call `pcFoster`.
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 
 ```java
 double mahalanobis3dTail(double d)
@@ -779,7 +779,7 @@ Every function in the C header has a Java method. No C function is excluded.
 The current C header has no slice or callback functions.
 The Rust batch helpers are outside that header and therefore outside this binding:
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch (a pointer-and-length batch has no export in the C library).
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
 
 Use a Java loop for batch calculations.
 
