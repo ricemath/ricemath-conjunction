@@ -1069,7 +1069,7 @@ Each example below is the body of a program that starts with the import line and
 
 ### `mahalanobis3d`
 
-- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair.
+- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 - **Call:** `m.f64.mahalanobis3d(r1, r2, c1, c2)`, or `m.f32.mahalanobis3d(...)` for single precision (the same arguments; the inputs are rounded to f32 and the result is an exact f32 value).
 - **Inputs:**
 
@@ -1123,7 +1123,7 @@ Each example below is the body of a program that starts with the import line and
 
 ### `mahalanobis3dTail`
 
-- **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. It is not a collision probability.
+- **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 - **Call:** `m.f64.mahalanobis3dTail(d)`, or `m.f32.mahalanobis3dTail(d)` for single precision.
 - **Inputs:**
 

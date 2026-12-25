@@ -575,7 +575,7 @@ Here `covariance` has ones on the first three diagonal cells, and `draws` holds 
 
 ### mahalanobis_3d
 
-**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair.
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 
 **Call:** `=CONJUNCTION.MAHALANOBIS_3D(r1, r2, c1, c2)`
 
@@ -635,7 +635,7 @@ Here `covariance` has ones on the first three diagonal cells, and `draws` holds 
 
 ### mahalanobis_3d_tail
 
-**In plain words:** Tells you the chance that a normal error in three dimensions is at least `d` standard deviations long. It is not a collision probability.
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 
 **Call:** `=CONJUNCTION.MAHALANOBIS_3D_TAIL(d)`
 
