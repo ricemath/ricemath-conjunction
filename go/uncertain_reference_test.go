@@ -221,6 +221,6 @@ func sameUncertain(a, b Uncertain[float64]) bool {
 	if !errors.Is(a.Err, b.Err) {
 		return false
 	}
-	a.Err, b.Err = nil, nil
-	return reflect.DeepEqual(a, b)
+	return reflect.DeepEqual(a.Value, b.Value) && reflect.DeepEqual(a.StdDev, b.StdDev) &&
+		reflect.DeepEqual(a.Gradient, b.Gradient) && reflect.DeepEqual(a.Warning, b.Warning)
 }
