@@ -91,11 +91,27 @@ package body Test_Geometry_Measured is
    function Devs (R : Gm.Multi_Result) return Vec
    is ([for I in 1 .. R.Outs => R.Std_Dev (I)]);
 
-   function Jac (R : Gm.Multi_Result) return Vec
-   is ([for I in 1 .. R.Outs, J in 1 .. R.Ins => R.Jacobian (I, J)]);
+   function Jac (R : Gm.Multi_Result) return Vec is
+      Out_V : Vec (1 .. R.Outs * R.Ins);
+   begin
+      for I in 1 .. R.Outs loop
+         for J in 1 .. R.Ins loop
+            Out_V ((I - 1) * R.Ins + J) := R.Jacobian (I, J);
+         end loop;
+      end loop;
+      return Out_V;
+   end Jac;
 
-   function Cov (R : Gm.Multi_Result) return Vec
-   is ([for I in 1 .. R.Outs, J in 1 .. R.Outs => R.Covariance (I, J)]);
+   function Cov (R : Gm.Multi_Result) return Vec is
+      Out_V : Vec (1 .. R.Outs * R.Outs);
+   begin
+      for I in 1 .. R.Outs loop
+         for J in 1 .. R.Outs loop
+            Out_V ((I - 1) * R.Outs + J) := R.Covariance (I, J);
+         end loop;
+      end loop;
+      return Out_V;
+   end Cov;
 
    function Call
      (Name : String; M : Gm.Measured_Array; C : Correlation; Linked : Boolean)
