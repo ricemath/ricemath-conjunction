@@ -12,8 +12,9 @@ func d3Cov[T Float](a []T) Cov3[T] { return Cov3[T]{a[0], a[1], a[2], a[3], a[4]
 
 func d3Floats[T Float](t *testing.T, s string) []T {
 	t.Helper()
-	var out []T
-	for _, f := range strings.Fields(s) {
+	fields := strings.Fields(s)
+	out := make([]T, 0, len(fields))
+	for _, f := range fields {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			t.Fatalf("%q: %v", f, err)
@@ -21,6 +22,38 @@ func d3Floats[T Float](t *testing.T, s string) []T {
 		out = append(out, T(v))
 	}
 	return out
+}
+
+// d3Cell runs one table cell through every entry point and returns the value to compare.
+func d3Cell[T Float](t *testing.T, name, cell string, a []T, counts *[2]int) (T, error) {
+	t.Helper()
+	var got T
+	var err error
+	switch name {
+	case "mahalanobis_3d_tail":
+		counts[1]++
+		got, err = Mahalanobis3dTail(a[0])
+	default:
+		counts[0]++
+		r1, r2 := [3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}
+		c1, c2 := d3Cov(a[6:12]), d3Cov(a[12:18])
+		got, err = Mahalanobis3d(r1, r2, c1, c2)
+		var out [1]Result3[T]
+		if e := Mahalanobis3dBatch([][3]T{r1}, [][3]T{r2}, []Cov3[T]{c1}, []Cov3[T]{c2}, out[:]); e != nil {
+			t.Fatal(e)
+		}
+		if out[0].Value != got || (out[0].Err == nil) != (err == nil) {
+			t.Fatalf("batch differs: %s", cell)
+		}
+		sum := Cov3[T]{c1.Xx + c2.Xx, c1.Xy + c2.Xy, c1.Xz + c2.Xz, c1.Yy + c2.Yy, c1.Yz + c2.Yz, c1.Zz + c2.Zz}
+		cv, cerr := Mahalanobis3dCombined([3]T{r2[0] - r1[0], r2[1] - r1[1], r2[2] - r1[2]}, sum)
+		if name == "mahalanobis_3d_combined" {
+			got, err = cv, cerr
+		} else if (cerr == nil) != (err == nil) {
+			t.Fatalf("combined differs: %s", cell)
+		}
+	}
+	return got, err
 }
 
 // Scenario: the reference tables of tests/data replay with the tolerance of tests/distance3.rs.
@@ -40,32 +73,7 @@ func replayDistance3[T Float](t *testing.T, file string) {
 		for _, cell := range cells[1:] {
 			in, res, _ := strings.Cut(cell, "|")
 			a := d3Floats[T](t, in)
-			var got T
-			var err error
-			switch name {
-			case "mahalanobis_3d_tail":
-				counts[1]++
-				got, err = Mahalanobis3dTail(a[0])
-			default:
-				counts[0]++
-				r1, r2 := [3]T{a[0], a[1], a[2]}, [3]T{a[3], a[4], a[5]}
-				c1, c2 := d3Cov(a[6:12]), d3Cov(a[12:18])
-				got, err = Mahalanobis3d(r1, r2, c1, c2)
-				var out [1]Result3[T]
-				if e := Mahalanobis3dBatch([][3]T{r1}, [][3]T{r2}, []Cov3[T]{c1}, []Cov3[T]{c2}, out[:]); e != nil {
-					t.Fatal(e)
-				}
-				if out[0].Value != got || (out[0].Err == nil) != (err == nil) {
-					t.Fatalf("batch differs: %s", cell)
-				}
-				sum := Cov3[T]{c1.Xx + c2.Xx, c1.Xy + c2.Xy, c1.Xz + c2.Xz, c1.Yy + c2.Yy, c1.Yz + c2.Yz, c1.Zz + c2.Zz}
-				cv, cerr := Mahalanobis3dCombined([3]T{r2[0] - r1[0], r2[1] - r1[1], r2[2] - r1[2]}, sum)
-				if name == "mahalanobis_3d_combined" {
-					got, err = cv, cerr
-				} else if (cerr == nil) != (err == nil) {
-					t.Fatalf("combined differs: %s", cell)
-				}
-			}
+			got, err := d3Cell[T](t, name, cell, a, &counts)
 			f := strings.Fields(res)
 			if f[0] != "-" {
 				var in *InvalidInputError
