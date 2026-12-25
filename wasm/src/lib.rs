@@ -1069,6 +1069,8 @@ mod tests {
         assert_eq!((d.code, text(&d).as_str()), (769, "k"));
         let d = detail(18, &[0.0, 0.0, 4.0, 1.0, 3.0, 1.0]); // alfano: no maximum
         assert_eq!(d.code, 2);
+        let d = detail(33, &[-1.0]); // distance3: tail of a negative d
+        assert_eq!((d.code, text(&d).as_str()), (257, "d"));
         let d = detail(2, &[f64::NAN, 0.0, 0.0, 0.0, 1.0, 0.0]); // approach: NaN state
         assert_eq!((d.code, text(&d).as_str()), (257, "s"));
     }
