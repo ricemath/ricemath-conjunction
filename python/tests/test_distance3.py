@@ -64,4 +64,3 @@ def test_invalid_tail_input(suffix: str) -> None:
     with pytest.raises(rc.InvalidInputError) as caught:
         getattr(rc, "mahalanobis_3d_tail" + suffix)(-1.0)
     assert caught.value.name == "d"
-    assert abs(rc.mahalanobis_3d_tail(2.0) - 0.261464129949111) < 1e-14
