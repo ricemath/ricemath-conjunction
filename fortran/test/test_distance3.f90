@@ -30,6 +30,7 @@ contains
     integer :: unit, ios, p, q, n, length
     open(newunit=unit, file='../tests/data/distance3.tsv', status='old', action='read', iostat=ios)
     if (ios /= 0) open(newunit=unit, file='tests/data/distance3.tsv', status='old', action='read', iostat=ios)
+    if (ios /= 0) open(newunit=unit, file='../../../tests/data/distance3.tsv', status='old', action='read', iostat=ios)
     if (ios /= 0) then
       call fail('cannot open the reference file')
       return
