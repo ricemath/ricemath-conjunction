@@ -181,7 +181,7 @@ package body Test_Geometry_Measured is
    function Rho_Matrix (N : Positive; Rho : Long_Float) return Correlation
    is ([for I in 1 .. N =>
           [for J in 1 .. N =>
-             (if I = J then 1.0 else Rho ** abs (I - J))]]);
+             (if I = J then 1.0 else Rho ** Natural (abs (I - J)))]]);
 
    Names_Seen : Natural := 0;
 
@@ -291,10 +291,7 @@ package body Test_Geometry_Measured is
    procedure Test_Pc_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      for Linked in Boolean loop
-         Check_Pc ("pc_max_small_radius", "independent/pc", 1, False);
-         exit when Linked;
-      end loop;
+      Check_Pc ("pc_max_small_radius", "independent/pc", 1, False);
       Check_Pc ("pc_max_small_radius", "independent/k", 2, False);
       Check_Pc ("pc_max_major_axis", "independent/pc", 1, False);
       Check_Pc ("pc_max_major_axis", "independent/k", 2, False);
