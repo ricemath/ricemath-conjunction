@@ -417,12 +417,7 @@ export function pc_equal_area_square_u(
  * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function closest_approach_u(
-  s1: State,
-  s2: State,
-  s1_sd: State,
-  s2_sd: State,
-): Cell[][] {
+export function closest_approach_u(s1: State, s2: State, s1_sd: State, s2_sd: State): Cell[][] {
   return uncertain(
     "closestApproach",
     ["t", "miss", "speed"],
@@ -439,12 +434,7 @@ export function closest_approach_u(
  * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function encounter_frame_u(
-  s1: State,
-  s2: State,
-  s1_sd: State,
-  s2_sd: State,
-): Cell[][] {
+export function encounter_frame_u(s1: State, s2: State, s1_sd: State, s2_sd: State): Cell[][] {
   return uncertain(
     "encounterFrame",
     ["0", "1", "2", "3", "4", "5", "6", "7", "8"],
@@ -459,17 +449,8 @@ export function encounter_frame_u(
  * @param s_sd Standard deviations of r and v, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function rtn_frame_u(
-  s: State,
-  s_sd: State,
-): Cell[][] {
-  return uncertain(
-    "rtnFrame",
-    ["0", "1", "2", "3", "4", "5", "6", "7", "8"],
-    [s],
-    [s_sd],
-    ["s"],
-  );
+export function rtn_frame_u(s: State, s_sd: State): Cell[][] {
+  return uncertain("rtnFrame", ["0", "1", "2", "3", "4", "5", "6", "7", "8"], [s], [s_sd], ["s"]);
 }
 /** Rotate an RTN covariance into inertial axes, with standard deviations.
  * @customfunction COV_RTN_TO_INERTIAL_U
@@ -479,12 +460,7 @@ export function rtn_frame_u(
  * @param c_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function cov_rtn_to_inertial_u(
-  s: State,
-  c: Cov3,
-  s_sd: State,
-  c_sd: Cov3,
-): Cell[][] {
+export function cov_rtn_to_inertial_u(s: State, c: Cov3, s_sd: State, c_sd: Cov3): Cell[][] {
   return uncertain(
     "covRtnToInertial",
     ["xx", "xy", "xz", "yy", "yz", "zz"],
@@ -501,12 +477,7 @@ export function cov_rtn_to_inertial_u(
  * @param c_sd Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function cov_inertial_to_rtn_u(
-  s: State,
-  c: Cov3,
-  s_sd: State,
-  c_sd: Cov3,
-): Cell[][] {
+export function cov_inertial_to_rtn_u(s: State, c: Cov3, s_sd: State, c_sd: Cov3): Cell[][] {
   return uncertain(
     "covInertialToRtn",
     ["xx", "xy", "xz", "yy", "yz", "zz"],
@@ -583,12 +554,7 @@ export function encounter_plane_rtn_u(
  * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function relative_state_rtn_u(
-  s1: State,
-  s2: State,
-  s1_sd: State,
-  s2_sd: State,
-): Cell[][] {
+export function relative_state_rtn_u(s1: State, s2: State, s1_sd: State, s2_sd: State): Cell[][] {
   return uncertain(
     "relativeStateRtn",
     ["0", "1", "2", "3", "4", "5"],
@@ -605,19 +571,8 @@ export function relative_state_rtn_u(
  * @param s2_sd Standard deviations of r and v, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function miss_vector_rtn_u(
-  s1: State,
-  s2: State,
-  s1_sd: State,
-  s2_sd: State,
-): Cell[][] {
-  return uncertain(
-    "missVectorRtn",
-    ["0", "1", "2"],
-    [s1, s2],
-    [s1_sd, s2_sd],
-    ["s1", "s2"],
-  );
+export function miss_vector_rtn_u(s1: State, s2: State, s1_sd: State, s2_sd: State): Cell[][] {
+  return uncertain("missVectorRtn", ["0", "1", "2"], [s1, s2], [s1_sd, s2_sd], ["s1", "s2"]);
 }
 /** Return the Mahalanobis distance of the encounter, with standard deviations.
  * @customfunction MAHALANOBIS_2D_U
@@ -625,17 +580,8 @@ export function miss_vector_rtn_u(
  * @param e_sd Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.
  * @returns One row for each output: value, std_dev, note. The note is empty or a near_limit warning; an unavailable output shows #N/A in the first two cells and the reason in the note.
  */
-export function mahalanobis_2d_u(
-  e: Encounter,
-  e_sd: Encounter,
-): Cell[][] {
-  return uncertain(
-    "mahalanobis2d",
-    ["0"],
-    [e],
-    [e_sd],
-    ["e"],
-  );
+export function mahalanobis_2d_u(e: Encounter, e_sd: Encounter): Cell[][] {
+  return uncertain("mahalanobis2d", ["0"], [e], [e_sd], ["e"]);
 }
 /** Return entry and exit times of the ellipsoid, with standard deviations.
  * @customfunction ELLIPSOID_ENTRY_EXIT_U

@@ -1438,6 +1438,474 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CLOSEST_APPROACH_U",
+      "name": "CLOSEST_APPROACH_U",
+      "description": "Return closest approach, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_FRAME_U",
+      "name": "ENCOUNTER_FRAME_U",
+      "description": "Return encounter axes (nine numbers), with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RTN_FRAME_U",
+      "name": "RTN_FRAME_U",
+      "description": "Return RTN axes (nine numbers), with standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COV_RTN_TO_INERTIAL_U",
+      "name": "COV_RTN_TO_INERTIAL_U",
+      "description": "Rotate an RTN covariance into inertial axes, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COV_INERTIAL_TO_RTN_U",
+      "name": "COV_INERTIAL_TO_RTN_U",
+      "description": "Rotate an inertial covariance into RTN axes, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_PLANE_U",
+      "name": "ENCOUNTER_PLANE_U",
+      "description": "Project two covariances onto the encounter plane, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENCOUNTER_PLANE_RTN_U",
+      "name": "ENCOUNTER_PLANE_RTN_U",
+      "description": "Project two RTN covariances onto the encounter plane, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1_rtn",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2_rtn",
+          "description": "Covariance: xx, xy, xz, yy, yz, zz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1_rtn_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2_rtn_sd",
+          "description": "Standard deviations of xx, xy, xz, yy, yz, zz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_STATE_RTN_U",
+      "name": "RELATIVE_STATE_RTN_U",
+      "description": "Project the relative state onto object 1 RTN axes, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MISS_VECTOR_RTN_U",
+      "name": "MISS_VECTOR_RTN_U",
+      "description": "Project the miss vector onto object 1 RTN axes, with standard deviations.",
+      "parameters": [
+        {
+          "name": "s1",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2",
+          "description": "State: r in L, v in L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s1_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s2_sd",
+          "description": "Standard deviations of r and v, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAHALANOBIS_2D_U",
+      "name": "MAHALANOBIS_2D_U",
+      "description": "Return the Mahalanobis distance of the encounter, with standard deviations.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Encounter: xm, zm in L; sxx, sxz, szz in L^2; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "Standard deviations of xm, zm, sxx, sxz, szz, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOID_ENTRY_EXIT_U",
+      "name": "ELLIPSOID_ENTRY_EXIT_U",
+      "description": "Return entry and exit times of the ellipsoid, with standard deviations.",
+      "parameters": [
+        {
+          "name": "dr",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dr_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOID_DURATION_U",
+      "name": "ELLIPSOID_DURATION_U",
+      "description": "Return the duration inside the ellipsoid, with standard deviations.",
+      "parameters": [
+        {
+          "name": "dr",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes",
+          "description": "Three numbers in L or L/t; same as the plain function.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dr_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dv_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axes_sd",
+          "description": "Standard deviations of the three numbers, same units; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
