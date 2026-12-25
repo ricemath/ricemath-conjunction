@@ -391,7 +391,8 @@ is
                      Sum :=
                        Sum
                        + R.Jacobian (A1, I) * R.Jacobian (B1, J) * S (I)
-                         * S (J) * C (C'First (1) + I - 1, C'First (2) + J - 1);
+                         * S (J)
+                         * C (C'First (1) + I - 1, C'First (2) + J - 1);
                   end loop;
                end loop;
                R.Covariance (A1, B1) := Sum;
@@ -525,7 +526,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Rtn, In_Values, Corr));
 
-   function Cov_Rtn_To_Inertial (In_Values : Measured_Array) return Multi_Result
+   function Cov_Rtn_To_Inertial
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_To_Inertial, In_Values, Identity (Inputs (K_To_Inertial))));
 
@@ -533,7 +535,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_To_Inertial, In_Values, Corr));
 
-   function Cov_Inertial_To_Rtn (In_Values : Measured_Array) return Multi_Result
+   function Cov_Inertial_To_Rtn
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_To_Rtn, In_Values, Identity (Inputs (K_To_Rtn))));
 
@@ -541,7 +544,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_To_Rtn, In_Values, Corr));
 
-   function Encounter_Plane_Rtn (In_Values : Measured_Array) return Multi_Result
+   function Encounter_Plane_Rtn
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Plane_Rtn, In_Values, Identity (Inputs (K_Plane_Rtn))));
 
@@ -581,7 +585,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Mahalanobis, In_Values, Corr));
 
-   function Ellipsoid_Entry_Exit (In_Values : Measured_Array) return Multi_Result
+   function Ellipsoid_Entry_Exit
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Entry_Exit, In_Values, Identity (Inputs (K_Entry_Exit))));
 
@@ -597,7 +602,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Duration, In_Values, Corr));
 
-   function Pc_Max_Small_Radius (In_Values : Measured_Array) return Multi_Result
+   function Pc_Max_Small_Radius
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Max_Small, In_Values, Identity (Inputs (K_Max_Small))));
 
@@ -613,7 +619,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Max_Major, In_Values, Corr));
 
-   function Pc_Max_Orientation_Scale (In_Values : Measured_Array) return Multi_Result
+   function Pc_Max_Orientation_Scale
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Max_Scale, In_Values, Identity (Inputs (K_Max_Scale))));
 
@@ -621,7 +628,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Max_Scale, In_Values, Corr));
 
-   function Pc_Orientation_Bounds (In_Values : Measured_Array) return Multi_Result
+   function Pc_Orientation_Bounds
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Bounds, In_Values, Identity (Inputs (K_Bounds))));
 
@@ -629,7 +637,8 @@ is
      (In_Values : Measured_Array; Corr : Correlation) return Multi_Result
    is (Run (K_Bounds, In_Values, Corr));
 
-   function Pc_Small_Radius_Scaled (In_Values : Measured_Array) return Multi_Result
+   function Pc_Small_Radius_Scaled
+     (In_Values : Measured_Array) return Multi_Result
    is (Run
          (K_Scaled, In_Values, Identity (Inputs (K_Scaled))));
 
