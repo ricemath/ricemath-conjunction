@@ -66,6 +66,26 @@ fn emit<T: Num>(
     Ok(())
 }
 
+// The combined form takes `r = r2 - r1` and `C = c1 + c2`; its error names are `r` and `c`.
+fn combined<'a>(input: &str, expected: &'a str) -> Result<(String, &'a str)> {
+    let v = input
+        .split_whitespace()
+        .map(str::parse::<f64>)
+        .collect::<core::result::Result<Vec<_>, _>>()?;
+    if v.len() != 18 {
+        return Err("combined row needs 18 values".into());
+    }
+    let r = (0..3).map(|i| v[3 + i] - v[i]);
+    let c = (0..6).map(|i| v[6 + i] + v[12 + i]);
+    let text = r.chain(c).map(|x| format!("{x:e}")).collect::<Vec<_>>().join(" ");
+    let name = match expected {
+        "InvalidInput:r1" | "InvalidInput:r2" => "InvalidInput:r",
+        "InvalidInput:c1" | "InvalidInput:c2" => "InvalidInput:c",
+        other => other,
+    };
+    Ok((text, name))
+}
+
 fn replay<T: Num>(
     out: &mut impl Write,
     source: &str,
@@ -78,8 +98,12 @@ fn replay<T: Num>(
             continue;
         }
         let columns: Vec<_> = line.split('\t').collect();
-        if source.contains("ellipsoid") {
-            let (name, cases) = columns.split_first().ok_or("empty ellipsoid row")?;
+        if source.contains("ellipsoid") || source.contains("distance3") {
+            let (name, cases) = columns.split_first().ok_or("empty cell row")?;
+            // The batch form has no number in the module.
+            if name.ends_with("_batch") {
+                continue;
+            }
             for (i, cell) in cases.iter().enumerate() {
                 let mut parts = cell.split('|');
                 let input = parts.next().ok_or("missing arguments")?;
@@ -90,11 +114,16 @@ fn replay<T: Num>(
                 if !errors.iter().all(|e| *e == expected) {
                     return Err("inconsistent ellipsoid errors".into());
                 }
+                let (input, expected) = if name.ends_with("_combined") {
+                    combined(input, expected)?
+                } else {
+                    (input.to_owned(), expected)
+                };
                 emit::<T>(
                     out,
                     name,
                     &format!("{source}:{}:{i}", line_number + 1),
-                    input,
+                    &input,
                     expected,
                     precision,
                 )?;
@@ -138,7 +167,7 @@ fn main() -> Result<()> {
         )+ };
     }
     fixtures!("fixtures", "values"; "data", "ellipsoid"; "data", "encounter_rtn";
-        "data", "pc_dilution"; "data", "pc_shape"; "data", "quantile"; "data", "rtn");
+        "data", "distance3"; "data", "pc_dilution"; "data", "pc_shape"; "data", "quantile"; "data", "rtn");
     // The Monte Carlo rows are valid for both precisions: one file serves f64 and f32.
     if !fixed_arity {
         let monte = include_str!("../../tests/data/monte_carlo.tsv");
