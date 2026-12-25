@@ -12,6 +12,9 @@ package body Test_Distance3 is
    use Ada.Strings.Unbounded;
    use Ricemath_Conjunction;
 
+   --  NaN and infinity are intentional inputs of the reference files.
+   pragma Suppress (Validity_Check);
+
    package Ty64 is new Ricemath_Conjunction.Types (Long_Float);
    package D64 is new Ricemath_Conjunction.Distance3 (Long_Float, Ty64);
    package Ty32 is new Ricemath_Conjunction.Types (Float);
