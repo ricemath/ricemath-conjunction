@@ -72,12 +72,13 @@ fn combined<'a>(input: &str, expected: &'a str) -> Result<(String, &'a str)> {
         .split_whitespace()
         .map(str::parse::<f64>)
         .collect::<core::result::Result<Vec<_>, _>>()?;
-    if v.len() != 18 {
+    let [a1, a2, a3, b1, b2, b3, c1, c2, c3, c4, c5, c6, d1, d2, d3, d4, d5, d6] = v[..] else {
         return Err("combined row needs 18 values".into());
-    }
-    let r = (0..3).map(|i| v[3 + i] - v[i]);
-    let c = (0..6).map(|i| v[6 + i] + v[12 + i]);
+    };
+    let r = [b1 - a1, b2 - a2, b3 - a3];
+    let c = [c1 + d1, c2 + d2, c3 + d3, c4 + d4, c5 + d5, c6 + d6];
     let text = r
+        .into_iter()
         .chain(c)
         .map(|x| format!("{x:e}"))
         .collect::<Vec<_>>()
