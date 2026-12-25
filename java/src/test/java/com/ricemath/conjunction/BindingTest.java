@@ -168,7 +168,7 @@ public final class BindingTest {
                     "undocumented function: " + name);
             count++;
         }
-        require(count == 65, "unexpected header function count: " + count);
+        require(count == 71, "unexpected header function count: " + count);
         System.out.println("header coverage: " + count + " functions");
     }
 
