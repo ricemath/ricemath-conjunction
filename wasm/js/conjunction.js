@@ -133,6 +133,16 @@ const UNCERTAIN = {
   pcChan: 1, pcEqualAreaSquare: 1, pcMaxSmallRadius: FIELDS.pcmax, apsisGap: 1, encounterDuration: 1,
   pcOrientationBounds: 2, pcMaxMajorAxis: FIELDS.pcmax, pcMaxOrientationScale: FIELDS.pcmax,
   pcSmallRadiusScaled: 1, pcDilutionScales: 2, normalUpperTail: 1, normalUpperQuantile: 1, normalQuantile: 1,
+  // Geometry: a number n is a list of n outputs (the frames are the nine numbers x, y, z in order).
+  closestApproach: FIELDS.approach, encounterFrame: 9, rtnFrame: 9, covRtnToInertial: FIELDS.cov,
+  covInertialToRtn: FIELDS.cov, encounterPlane: FIELDS.enc, encounterPlaneRtn: FIELDS.enc, relativeStateRtn: 6,
+  missVectorRtn: 3, mahalanobis2d: 1, ellipsoidEntryExit: 2, ellipsoidDuration: 1,
+};
+// Record arguments of the geometry functions, by argument name: a state, a covariance or a 3-list.
+/** @type {Record<string, string>} */
+const RECORD = {
+  s: 'state', s1: 'state', s2: 'state', c: 'cov', c1: 'cov', c2: 'cov', c1_rtn: 'cov', c2_rtn: 'cov',
+  dr: 'list3', dv: 'list3', axes: 'list3',
 };
 
 /** @param {any} x */
@@ -144,7 +154,7 @@ const isUncertain = (x) =>
   x !== null && typeof x === 'object' && !isMeasured(x) && x.constructor?.name === 'Uncertain';
 /** @param {any} x */
 const hasMeasured = (x) =>
-  isMeasured(x) || (x !== null && typeof x === 'object' && !Array.isArray(x) && Object.values(x).some(isMeasured));
+  isMeasured(x) || (x !== null && typeof x === 'object' && Object.values(x).some(hasMeasured));
 
 /**
  * Split the arguments of a call into names, values and deviations (plain numbers are exact).
@@ -178,7 +188,17 @@ function leaves(member, names, args) {
   };
   names.forEach((name, i) => {
     const x = args[i];
-    if (name === 'e') {
+    const kind = RECORD[name];
+    if (kind !== undefined) {
+      if (x === null || typeof x !== 'object') throw new TypeError(`${member}: ${name} must be a record or a list`);
+      if (kind === 'state') {
+        for (const k of FIELDS.state) for (let j = 0; j < 3; j++) leaf(`${name}.${k}[${j}]`, x[k]?.[j]);
+      } else if (kind === 'cov') {
+        for (const f of FIELDS.cov) leaf(`${name}.${f}`, x[f]);
+      } else {
+        for (let j = 0; j < 3; j++) leaf(`${name}[${j}]`, x[j]);
+      }
+    } else if (name === 'e') {
       if (x === null || typeof x !== 'object') throw new TypeError(`${member}: e must be a record`);
       if (isUncertain(x)) leaf('e', x);
       for (const f of FIELDS.enc) leaf(f, x[f]);
@@ -297,7 +317,7 @@ export async function load(source) {
       const { labels, values: v, devs } = leaves(member, names, values);
       const raw = callUncertain(fname, v, devs);
       const stride = 4 + labels.length;
-      const fields = Array.isArray(spec) ? spec : spec === 2 ? ['0', '1'] : ['0'];
+      const fields = Array.isArray(spec) ? spec : Array.from({ length: spec }, (_, k) => String(k));
       /** @type {any[]} */ const warnings = [];
       /** @type {unknown[]} */ const unavailable = [];
       /** @type {Record<string, any>} */ const value = {};
@@ -320,9 +340,9 @@ export async function load(source) {
       });
       for (const w of warnings) console.warn(`${member}: near_limit: input ${w.input || 'unknown'}`);
       const one = spec === 1;
-      const list = spec === 2;
+      const list = typeof spec === 'number' && spec > 1;
       /** @param {Record<string, any>} r */
-      const pick = (r) => (one ? r[0] : list ? Object.freeze([r[0], r[1]]) : Object.freeze(r));
+      const pick = (r) => (one ? r[0] : list ? Object.freeze(fields.map((k) => r[k])) : Object.freeze(r));
       return Object.freeze({
         value: pick(value),
         stdDev: pick(stdDev),

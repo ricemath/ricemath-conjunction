@@ -8,6 +8,7 @@ with Test_Docs;
 with Test_Errors;
 with Test_Fixture;
 with Test_Float_Ops;
+with Test_Geometry_Measured;
 with Test_Monte_Carlo;
 with Test_Uncertain;
 
@@ -23,6 +24,7 @@ procedure Test_Main is
       Result.Add_Test (Test_Errors.Suite);
       Result.Add_Test (Test_Fixture.Suite);
       Result.Add_Test (Test_Float_Ops.Suite);
+      Result.Add_Test (Test_Geometry_Measured.Suite);
       Result.Add_Test (Test_Monte_Carlo.Suite);
       Result.Add_Test (Test_Uncertain.Suite);
       return Result;

@@ -144,3 +144,58 @@ test('JavaScript jump handling', () => {
   assert.equal(out.unavailable[0].output, 'angle');
   assert.ok(Number.isFinite(out.value.var_major) && Number.isFinite(out.stdDev.var_major));
 });
+
+// The 12 geometry functions: the reference rows of tests/data/uncertain_geometry.tsv (rho 0 only,
+// the record call has no correlation), at the tolerance of tests/uncertain_geometry.rs.
+const GEOMETRY = {
+  closest_approach: ['state2', 3], encounter_frame: ['state2', 9], rtn_frame: ['state1', 9],
+  cov_rtn_to_inertial: ['statecov', 6], cov_inertial_to_rtn: ['statecov', 6],
+  encounter_plane_rtn: ['plane', 5], encounter_plane: ['plane', 5], relative_state_rtn: ['state2', 6],
+  miss_vector_rtn: ['state2', 3], mahalanobis_2d: ['enc', 1], ellipsoid_entry_exit: ['ell', 2],
+  ellipsoid_duration: ['ell', 1],
+};
+const covKeys = ['xx', 'xy', 'xz', 'yy', 'yz', 'zz'];
+function geometryArgs(layout, r) {
+  const state = (at) => ({ r: r.slice(at, at + 3), v: r.slice(at + 3, at + 6) });
+  const cov = (at) => Object.fromEntries(covKeys.map((k, i) => [k, r[at + i]]));
+  switch (layout) {
+    case 'state2': return [state(0), state(6)];
+    case 'state1': return [state(0)];
+    case 'statecov': return [state(0), cov(6)];
+    case 'plane': return [state(0), state(6), cov(12), cov(18)];
+    case 'enc': return [Object.fromEntries(encNames.map((k, i) => [k, r[i]]))];
+    default: return [r.slice(0, 3), r.slice(3, 6), r.slice(6, 9)];
+  }
+}
+const flat = (x) => (x !== null && typeof x === 'object' ? Object.values(x).flatMap(flat) : [x]);
+const near = (got, want, tol, label) => {
+  const top = Math.max(...want.map(Math.abs));
+  got.forEach((g, i) => assert.ok(Math.abs(g - want[i]) <= tol * top + 1e-300, `${label}: ${g} vs ${want[i]}`));
+};
+
+test('JavaScript geometry reference rows and plain bits', () => {
+  const rows = readFileSync(new URL('../../tests/data/uncertain_geometry.tsv', import.meta.url), 'utf8')
+    .split('\n').filter((l) => l && !l.startsWith('#') && l.split('\t')[1] === '0');
+  assert.equal(rows.length, 12);
+  for (const row of rows) {
+    const [fn, , vals, devs, val, jac, , sd] = row.split('\t');
+    const name = member(fn);
+    const [layout, outputs] = GEOMETRY[fn];
+    const v = nums(vals);
+    const u = nums(devs);
+    const out = f[name](...geometryArgs(layout, v.map((x, i) => rec(x, u[i]))));
+    near(flat(out.value), nums(val), 1e-12, `${fn} value`);
+    near(flat(out.stdDev), nums(sd), 1e-6, `${fn} stdDev`);
+    assert.equal(flat(out.value).length, outputs, fn);
+    near(flat(out.gradient), nums(jac), 1e-6, `${fn} jacobian`);
+    const plain = f[name](...geometryArgs(layout, v));
+    flat(plain).forEach((x, i) => assert.equal(bits(x), bits(flat(out.value)[i]), `${fn} bits ${i}`));
+  }
+});
+
+test('JavaScript geometry invalid input gives the error of the module', () => {
+  const bad = geometryArgs('state1', [7000, 0, 0, 0, 7.5, 0].map((x, i) => rec(x, i === 5 ? -1 : 0)));
+  assert.throws(() => f.rtnFrame(...bad), ConjunctionError);
+  const zero = geometryArgs('state1', [0, 0, 0, 0, 7.5, 0].map((x) => rec(x, 0)));
+  assert.throws(() => f.rtnFrame(...zero), ConjunctionError);
+});

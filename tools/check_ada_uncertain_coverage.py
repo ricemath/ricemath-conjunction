@@ -18,27 +18,8 @@ HEADER = ROOT / "capi/include/ricemath_conjunction_uncertain.h"
 # Function name -> reason why it cannot have an uncertainty form in Ada.
 EXEMPT: dict[str, str] = {}
 
-# Not written yet (not a reason). Remove a name when its overload is written.
-PENDING = [
-    "pc_max_small_radius",
-    "pc_max_major_axis",
-    "pc_max_orientation_scale",
-    "pc_orientation_bounds",
-    "pc_small_radius_scaled",
-    "pc_dilution_scales",
-    "closest_approach",
-    "encounter_frame",
-    "rtn_frame",
-    "cov_rtn_to_inertial",
-    "cov_inertial_to_rtn",
-    "encounter_plane_rtn",
-    "encounter_plane",
-    "relative_state_rtn",
-    "miss_vector_rtn",
-    "mahalanobis_2d",
-    "ellipsoid_entry_exit",
-    "ellipsoid_duration",
-]
+# Not written yet (not a reason). Empty: every form is written.
+PENDING: list[str] = []
 
 
 def c_functions(text: str) -> set[str]:

@@ -110,6 +110,30 @@ Plain structs perform no validation on assignment.
 | `pc_small_radius_scaled_propagate` | `PcSmallRadiusScaledPropagate` |
 | `pc_dilution_scales_u` | `PcDilutionScalesU` |
 | `pc_dilution_scales_propagate` | `PcDilutionScalesPropagate` |
+| `closest_approach_u` | `ClosestApproachU` |
+| `closest_approach_propagate` | `ClosestApproachPropagate` |
+| `encounter_frame_u` | `EncounterFrameU` |
+| `encounter_frame_propagate` | `EncounterFramePropagate` |
+| `rtn_frame_u` | `RtnFrameU` |
+| `rtn_frame_propagate` | `RtnFramePropagate` |
+| `cov_rtn_to_inertial_u` | `CovRtnToInertialU` |
+| `cov_rtn_to_inertial_propagate` | `CovRtnToInertialPropagate` |
+| `cov_inertial_to_rtn_u` | `CovInertialToRtnU` |
+| `cov_inertial_to_rtn_propagate` | `CovInertialToRtnPropagate` |
+| `encounter_plane_rtn_u` | `EncounterPlaneRtnU` |
+| `encounter_plane_rtn_propagate` | `EncounterPlaneRtnPropagate` |
+| `encounter_plane_u` | `EncounterPlaneU` |
+| `encounter_plane_propagate` | `EncounterPlanePropagate` |
+| `relative_state_rtn_u` | `RelativeStateRtnU` |
+| `relative_state_rtn_propagate` | `RelativeStateRtnPropagate` |
+| `miss_vector_rtn_u` | `MissVectorRtnU` |
+| `miss_vector_rtn_propagate` | `MissVectorRtnPropagate` |
+| `mahalanobis_2d_u` | `Mahalanobis2dU` |
+| `mahalanobis_2d_propagate` | `Mahalanobis2dPropagate` |
+| `ellipsoid_entry_exit_u` | `EllipsoidEntryExitU` |
+| `ellipsoid_entry_exit_propagate` | `EllipsoidEntryExitPropagate` |
+| `ellipsoid_duration_u` | `EllipsoidDurationU` |
+| `ellipsoid_duration_propagate` | `EllipsoidDurationPropagate` |
 | `pc_max_orientation_scale_propagate` | `PcMaxOrientationScalePropagate` |
 
 | Rust type or constant | Go name | Fields or meaning |

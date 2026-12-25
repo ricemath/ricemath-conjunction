@@ -58,6 +58,18 @@ export const registrations = {
   APSIS_GAP_U: uncertain_functions.apsis_gap_u,
   ENCOUNTER_DURATION_U: uncertain_functions.encounter_duration_u,
   PC_EQUAL_AREA_SQUARE_U: uncertain_functions.pc_equal_area_square_u,
+  CLOSEST_APPROACH_U: uncertain_functions.closest_approach_u,
+  ENCOUNTER_FRAME_U: uncertain_functions.encounter_frame_u,
+  RTN_FRAME_U: uncertain_functions.rtn_frame_u,
+  COV_RTN_TO_INERTIAL_U: uncertain_functions.cov_rtn_to_inertial_u,
+  COV_INERTIAL_TO_RTN_U: uncertain_functions.cov_inertial_to_rtn_u,
+  ENCOUNTER_PLANE_U: uncertain_functions.encounter_plane_u,
+  ENCOUNTER_PLANE_RTN_U: uncertain_functions.encounter_plane_rtn_u,
+  RELATIVE_STATE_RTN_U: uncertain_functions.relative_state_rtn_u,
+  MISS_VECTOR_RTN_U: uncertain_functions.miss_vector_rtn_u,
+  MAHALANOBIS_2D_U: uncertain_functions.mahalanobis_2d_u,
+  ELLIPSOID_ENTRY_EXIT_U: uncertain_functions.ellipsoid_entry_exit_u,
+  ELLIPSOID_DURATION_U: uncertain_functions.ellipsoid_duration_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_conjunction_wasm.wasm", import.meta.url));

@@ -248,6 +248,11 @@ the full gradient.
   named in `unavailable`; a call with no available output throws `ConjunctionError` (`unavailable`, 7).
 - Only the `f64` functions take records, for the functions listed in `docs/uncertainty-scope.md` that
   have a core propagation.
+- The 12 geometry functions (`closestApproach`, `encounterFrame`, `rtnFrame`, `covRtnToInertial`,
+  `covInertialToRtn`, `encounterPlane`, `encounterPlaneRtn`, `relativeStateRtn`, `missVectorRtn`,
+  `mahalanobis2d`, `ellipsoidEntryExit`, `ellipsoidDuration`) take a state, a covariance or a 3-list of
+  `{ value, stdDev }` records. `value` and `stdDev` are lists of the outputs (a frame has nine numbers) and
+  `gradient` holds one Jacobian row for each output. These calls have no correlation input.
 
 ## Tests and proof of equal bits
 

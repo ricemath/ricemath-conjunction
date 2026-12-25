@@ -92,3 +92,67 @@ await test("near the limit the full result comes with a near_limit note", (): vo
   assert.equal(typeof rows[0]?.[0], "number");
   assert.throws(() => uncertain.normal_quantile_u(1.5, 0), /#NUM!/);
 });
+
+// Given tests/data/uncertain_geometry.tsv, when the geometry _U functions run, then value and std_dev agree with it.
+const geometry = await readFile(
+  new URL("../../tests/data/uncertain_geometry.tsv", import.meta.url),
+  "utf8",
+);
+type Rec = Record<string, unknown>;
+const KEYS = ["xx", "xy", "xz", "yy", "yz", "zz"];
+const state = (n: number[], at: number): Rec => ({
+  r: n.slice(at, at + 3),
+  v: n.slice(at + 3, at + 6),
+});
+const cov = (n: number[], at: number): Rec =>
+  Object.fromEntries(KEYS.map((k, i) => [k, n[at + i]]));
+const layouts: Record<string, (n: number[]) => unknown[]> = {
+  closest_approach: (n) => [state(n, 0), state(n, 6)],
+  encounter_frame: (n) => [state(n, 0), state(n, 6)],
+  rtn_frame: (n) => [state(n, 0)],
+  cov_rtn_to_inertial: (n) => [state(n, 0), cov(n, 6)],
+  cov_inertial_to_rtn: (n) => [state(n, 0), cov(n, 6)],
+  encounter_plane: (n) => [state(n, 0), state(n, 6), cov(n, 12), cov(n, 18)],
+  encounter_plane_rtn: (n) => [state(n, 0), state(n, 6), cov(n, 12), cov(n, 18)],
+  relative_state_rtn: (n) => [state(n, 0), state(n, 6)],
+  miss_vector_rtn: (n) => [state(n, 0), state(n, 6)],
+  mahalanobis_2d: (n) => [
+    Object.fromEntries(["xm", "zm", "sxx", "sxz", "szz"].map((k, i) => [k, n[i]])),
+  ],
+  ellipsoid_entry_exit: (n) => [n.slice(0, 3), n.slice(3, 6), n.slice(6, 9)],
+  ellipsoid_duration: (n) => [n.slice(0, 3), n.slice(3, 6), n.slice(6, 9)],
+};
+await test("geometry _U functions agree with tests/data/uncertain_geometry.tsv", (): void => {
+  let seen = 0;
+  for (const line of geometry.split("\n")) {
+    const c = line.split("\t");
+    if (line.startsWith("#") || c.length < 8 || c[1] !== "0") continue;
+    const name = c[0] ?? "";
+    const num = (t: string | undefined): number[] => (t ?? "").trim().split(/\s+/).map(Number);
+    const v = num(c[2]);
+    const make = layouts[name];
+    assert.ok(make, name);
+    const rows = functions[`${name}_u`]?.(...make(v), ...make(num(c[3])));
+    const value = num(c[4]);
+    const sd = num(c[7]);
+    assert.equal(rows?.length, value.length, name);
+    const top = Math.max(...value.map(Math.abs));
+    const topSd = Math.max(...sd.map(Math.abs));
+    value.forEach((want, i) => {
+      const row = rows[i] as number[];
+      assert.ok(
+        Math.abs((row[0] ?? NaN) - want) <= 1e-9 * top + 1e-300,
+        `${name} value ${String(i)}`,
+      );
+      assert.ok(Math.abs((row[1] ?? NaN) - (sd[i] ?? 0)) <= 1e-6 * topSd + 1e-300, `${name} sd`);
+    });
+    seen += 1;
+  }
+  assert.equal(seen, 12);
+});
+// Given an invalid input, when a geometry _U function runs, then the caller gets an error.
+await test("geometry _U functions reject a negative std_dev", (): void => {
+  const s = { r: [7000, 0, 0], v: [0, 7.5, 0] };
+  const bad = { r: [0, 0, 0], v: [0, 0, -1] };
+  assert.throws(() => functions.rtn_frame_u?.(s, bad), /std_dev/);
+});
