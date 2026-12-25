@@ -2,6 +2,11 @@
 //! run, then the references, the errors, the notes and the unavailable outputs agree; and the Fortran
 //! user page shows the plain example first and both calls later.
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -15,8 +20,12 @@ fn read(path: &str) -> String {
 
 /// Given the Fortran sources, when the module and `test/test_measured.f90` are compiled and run against the
 /// C library and the reference file, then the program exits 0 and prints its ok line.
+#[cfg(unix)]
 #[test]
 fn fortran_measured_program_agrees_with_references() {
+    if !tool_present("gfortran", "--version") {
+        return;
+    }
     let release = root().join("target/release");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let built = Command::new(cargo)
