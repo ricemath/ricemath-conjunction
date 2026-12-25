@@ -1,4 +1,9 @@
 //! Build `capi/tests/propagate.c` against the library and run it on the reference table.
+#![cfg(all(unix, not(target_env = "musl")))]
+
+mod tool_present;
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -6,6 +11,9 @@ use std::process::Command;
 /// rows, then it exits zero.
 #[test]
 fn c99_propagation_test_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let target = std::env::var("CARGO_TARGET_DIR")
         .map_or_else(|_| root.join("target"), PathBuf::from)
