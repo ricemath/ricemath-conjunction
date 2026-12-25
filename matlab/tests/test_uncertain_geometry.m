@@ -1,5 +1,5 @@
 function test_uncertain_geometry()
-    % TEST_UNCERTAIN_GEOMETRY Measured forms of the 11 geometry functions against the reference file.
+    % TEST_UNCERTAIN_GEOMETRY Measured geometry forms against the reference file.
     % Copyright (c) 2026 Kevin J. Rice
     check_reference();
     check_inputs();
@@ -8,11 +8,12 @@ end
 
 function counts = packed_counts(name)
     % PACKED_COUNTS Number of values in each argument of the plain call.
-    table = struct('closest_approach', [6 6], 'rtn_frame', 6, 'cov_rtn_to_inertial', [6 6], ...
-        'cov_inertial_to_rtn', [6 6], 'encounter_plane_rtn', [6 6 6 6], ...
-        'encounter_plane', [6 6 6 6], 'relative_state_rtn', [6 6], 'miss_vector_rtn', [6 6], ...
-        'mahalanobis_2d', 5, 'ellipsoid_entry_exit', [3 3 3], 'ellipsoid_duration', [3 3 3], ...
-        'encounter_frame', [6 6]);
+    names = {'closest_approach', 'rtn_frame', 'cov_rtn_to_inertial', 'cov_inertial_to_rtn', ...
+             'encounter_plane_rtn', 'encounter_plane', 'relative_state_rtn', 'miss_vector_rtn', ...
+             'mahalanobis_2d', 'ellipsoid_entry_exit', 'ellipsoid_duration', 'encounter_frame'};
+    sizes = {[6 6], 6, [6 6], [6 6], [6 6 6 6], [6 6 6 6], [6 6], [6 6], 5, [3 3 3], ...
+             [3 3 3], [6 6]};
+    table = cell2struct(sizes, names, 2);
     counts = table.(name);
 end
 
@@ -24,7 +25,7 @@ function check_close(got, want, tol, label)
 end
 
 function check_reference()
-    % Given the reference file, When each geometry function runs with measured inputs, Then it agrees.
+    % Given the reference file, When each geometry function runs, Then it agrees.
     path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', ...
                     'uncertain_geometry.tsv');
     lines = strsplit(fileread(path), "\n");
@@ -79,7 +80,7 @@ function [value, deviation, gradient] = flatten(out)
 end
 
 function check_inputs()
-    % Given an invalid input, When a geometry function is called, Then the caller gets the folder error.
+    % Given an invalid input, When a geometry function runs, Then the caller gets the error.
     state = struct('value', [7000 0 0 0 7.5 0], 'std_dev', 0.001 * ones(1, 6));
     bad = struct('value', [7000 0 0 0 7.5 0], 'std_dev', [-1 0 0 0 0 0]);
     [result, err] = ricemath.conjunction.rtn_frame(bad);
@@ -99,7 +100,7 @@ function check_inputs()
 end
 
 function check_coverage()
-    % Given the C uncertain header, When the package is read, Then each propagation has a MATLAB function.
+    % Given the C uncertain header, When the package is read, Then each propagation has a form.
     root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
     header = fileread(fullfile(root, 'capi', 'include', 'ricemath_conjunction_uncertain.h'));
     names = regexp(header, 'int32_t rm_conjunction_(\w+)_propagate\(', 'tokens');
