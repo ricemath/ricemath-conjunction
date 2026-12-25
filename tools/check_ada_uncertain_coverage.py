@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Coverage of the uncertainty forms in ada/ (standard library only).
 
 Reads the C header capi/include/ricemath_conjunction_uncertain.h and lists each function that has a
