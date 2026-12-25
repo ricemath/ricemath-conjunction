@@ -18,7 +18,8 @@ export function results(): string[][] {
 }
 export function fixtures(): Map<string, { name: string; args: number[] }> {
   const cases = new Map<string, { name: string; args: number[] }>();
-  const stems = "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn monte_carlo distance3";
+  const stems =
+    "values ellipsoid encounter_rtn pc_dilution pc_shape quantile rtn monte_carlo distance3";
   for (const stem of stems.split(" ")) {
     const folder = stem === "values" ? "fixtures" : "data";
     const text = readFileSync(
@@ -29,7 +30,8 @@ export function fixtures(): Map<string, { name: string; args: number[] }> {
       if (!line || line.startsWith("#") || line.startsWith("function\t")) return;
       const [name = "", variant = "", input = "", ...cells] = line.split("\t");
       if (name.endsWith("_batch")) return; // no number in the module
-      const inputs = stem === "ellipsoid" || stem === "distance3" ? [variant, input, ...cells] : [input];
+      const cellRows = stem === "ellipsoid" || stem === "distance3";
+      const inputs = cellRows ? [variant, input, ...cells] : [input];
       inputs.forEach((cell, i): void => {
         let args = (cell.split("|")[0] ?? "")
           .split(/\s+/)
@@ -43,7 +45,7 @@ export function fixtures(): Map<string, { name: string; args: number[] }> {
           ];
         }
         cases.set(
-          `${stem}.tsv:${String(index + 1)}:${stem === "ellipsoid" || stem === "distance3" ? String(i) : variant}`,
+          `${stem}.tsv:${String(index + 1)}:${cellRows ? String(i) : variant}`,
           { name, args },
         );
       });

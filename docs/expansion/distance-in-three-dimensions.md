@@ -49,8 +49,11 @@ in three dimensions.
   change there is outside the file set of this task. A later task adds them.
 - `_f32` names: the functions are generic, so `f32` needs no second name.
 - SIMD for the batch form: the lane work is a 3 x 3 factor, and the crate has no kernel for it.
-- Language ports: Rust, Go (`go/distance3.go`) and Ada (`ada/src/ricemath_conjunction-distance3.ads`) have the
-  functions now. C, WebAssembly, JavaScript and Excel do not: each of those pages lists the names in its
+- Language ports: Rust, Go (`go/distance3.go`), Ada (`ada/src/ricemath_conjunction-distance3.ads`), WebAssembly
+  and JavaScript (`mahalanobis3d`, `mahalanobis3dCombined`, `mahalanobis3dTail`) and the Excel add-in
+  (`MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED`, `MAHALANOBIS_3D_TAIL`) have the functions now. The batch form
+  is not in WebAssembly, JavaScript or Excel: a call there takes one list of numbers and has no output slice.
+  C, Fortran, MATLAB, Python, Java, C#, R, Perl and COBOL do not: each of those pages lists the names in its
   "Not in this language" line until a later task adds them.
 - Sources: Mahalanobis (1936) and Vallado (2013) are cited with `read: none`; the equations come from the
   work request (`read: via`), and the factor and the tail form are marked derived in the spec.
