@@ -542,6 +542,11 @@ test_status=0
 "$RICEMATH_ADA_OBJ/tests/test_main" "$cargo_version" || test_status=$?
 [ "$test_status" -eq 0 ] || fail "Ada AUnit tests failed (exit status $test_status)"
 
+step "Excel XLL: every function with an uncertainty form in the C header has a _U form in excel-xll/"
+python3 -I tools/check_xll_uncertain_coverage.py
+python3 -I tools/check_xll_uncertain_coverage.py --self-test
+python3 -I tools/gen_xll_examples.py --check
+
 step "Ada: every function with an uncertainty form in the C header has one in ada/"
 python3 -I tools/check_ada_uncertain_coverage.py
 python3 -I tools/check_ada_uncertain_coverage.py --self-test
