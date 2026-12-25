@@ -1,7 +1,6 @@
 //! Helper for tests that start another program.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-#[expect(clippy::print_stderr, reason = "a skipped test says so on stderr")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
