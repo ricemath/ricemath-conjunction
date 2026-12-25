@@ -127,6 +127,9 @@ my @functions = (
     [ relative_state_rtn => 'rm_conjunction_relative_state_rtn', [qw(s1 s2)],       'State' ],
     [ miss_vector_rtn    => 'rm_conjunction_miss_vector_rtn',    [qw(s1 s2)],       'Vec3' ],
     [ encounter_plane    => 'rm_conjunction_encounter_plane',    [qw(s1 s2 c1 c2)], 'Encounter' ],
+    [ mahalanobis_3d          => 'rm_conjunction_mahalanobis_3d',          [qw(r1 r2 c1 c2)] ],
+    [ mahalanobis_3d_combined => 'rm_conjunction_mahalanobis_3d_combined', [qw(r c)] ],
+    [ mahalanobis_3d_tail     => 'rm_conjunction_mahalanobis_3d_tail',     [qw(d)] ],
 );
 
 for my $row (@functions) {
