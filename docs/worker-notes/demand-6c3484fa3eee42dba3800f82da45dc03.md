@@ -7,3 +7,4 @@ Ada pkg+tests green (38 tests). Next: docs/ada.md, functions.md, CHANGELOG, gate
 docs done; running gate (background) 
 gate failed: clippy too_many_lines wasm/src/lib.rs call_u; fixing by split
 clippy fixed; rerunning gate
+lint fixed; rerun gate
