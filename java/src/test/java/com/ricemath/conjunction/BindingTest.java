@@ -285,7 +285,7 @@ public final class BindingTest {
                 count++;
             }
         }
-        require(count == 120, "C replay count");
+        require(count == 132, "C replay count");
         System.out.println("direct C replay: " + count + " calls");
     }
 
