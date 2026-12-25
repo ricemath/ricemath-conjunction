@@ -1,0 +1,41 @@
+# Works of the register. Form: docs/bibliography/README.md
+
+[alfano2005]
+kind = "paper"
+authors = ["Alfano, S."]
+title = "A Numerical Implementation of Spherical Object Collision Probability"
+year = 2005
+container = "The Journal of the Astronautical Sciences"
+volume = "53"
+issue = "1"
+pages = "103-109"
+doi = "10.1007/bf03546397"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[foster1992]
+kind = "report"
+authors = ["Foster, J. L."]
+title = "NASA report on numerical integration of two-dimensional collision probability"
+year = 1992
+checked = "no"
+
+[chan2008]
+kind = "book"
+authors = ["Chan, F. K."]
+title = "Spacecraft Collision Probability"
+year = 2008
+checked = "no"
+
+[vallado]
+kind = "book"
+authors = ["Vallado, D. A."]
+title = "Fundamentals of Astrodynamics and Applications"
+year = "unknown"
+checked = "no"
+
+[mahalanobis1936]
+kind = "paper"
+authors = ["Mahalanobis, P. C."]
+title = "On the generalized distance in statistics"
+year = 1936
+checked = "no"
