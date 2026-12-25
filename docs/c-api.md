@@ -1220,6 +1220,105 @@ Each example below is the body of `main` in a program that starts with `#include
 
 - **Method:** It subtracts the two positions and writes the difference on the RTN axes of the first object.
 
+### `mahalanobis_3d`
+
+- **In plain words:** Gives the miss distance of two objects in standard deviations, in three dimensions. It does not use a hard-body radius.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d(const rm_conjunction_vec3 *r1, const rm_conjunction_vec3 *r2, const rm_conjunction_cov3 *c1, const rm_conjunction_cov3 *c2, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_f32`. It takes `float` for `double` and the `_f32` types of the structs.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r1` | `const rm_conjunction_vec3 *` | L | Position of object 1. | All three numbers must be finite. Pointer: not null; read only. |
+  | `r2` | `const rm_conjunction_vec3 *` | L | Position of object 2, in the same frame. | All three numbers must be finite. Pointer: not null; read only. |
+  | `c1` | `const rm_conjunction_cov3 *` | L^2 | Position covariance of object 1. | All six numbers must be finite. Pointer: not null; read only. |
+  | `c2` | `const rm_conjunction_cov3 *` | L^2 | Position covariance of object 2. `c1 + c2` must be positive definite. | All six numbers must be finite. Pointer: not null; read only. |
+  | `out` | `double *` | see Result | The place for the result. | Pointer: not null; the caller owns it; written only on success. |
+  | `detail` | `rm_conjunction_error_detail *` | none | The place for the error detail. | Pointer: can be `NULL`; the caller owns it. |
+- **Result:** one `double` written to `*out`: the distance `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`. It has no unit.
+  - On an error `*out` is not changed.
+- **Errors:**
+  - Status kind `invalid_input` (`RM_CONJUNCTION_INVALID_INPUT`): A part of `r1`, `r2`, `c1` or `c2` is not finite (the error names it, in this order), or `c1 + c2` is not positive definite (the error names `c2`). Give finite numbers and covariances that are positive definite.
+  - Status kind `null_pointer` (`RM_CONJUNCTION_NULL_POINTER`): an input or `out` is `NULL`. Pass a valid pointer. Only `detail` can be `NULL`.
+- **Example:**
+
+  ```c
+const rm_conjunction_vec3 r1 = {0, 0, 0};
+  const rm_conjunction_vec3 r2 = {3, 4, 0};
+  const rm_conjunction_cov3 c = {1, 0, 0, 1, 0, 1};
+  double d;
+  if (rm_conjunction_mahalanobis_3d(&r1, &r2, &c, &c, &d, NULL) != RM_CONJUNCTION_OK) { return 1; }
+  printf("%.12g\n", d);
+  ```
+  ```text
+  3.53553390593
+  ```
+
+- **Method:** It makes a Cholesky factor of `C`, solves with it and takes the length of the result. It forms no inverse.
+
+### `mahalanobis_3d_combined`
+
+- **In plain words:** Gives the same distance for one miss vector and one covariance that is already the sum of the two.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d_combined(const rm_conjunction_vec3 *r, const rm_conjunction_cov3 *c, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_combined_f32`. It takes `float` for `double` and the `_f32` types of the structs.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r` | `const rm_conjunction_vec3 *` | L | Miss vector. | All three numbers must be finite. Pointer: not null; read only. |
+  | `c` | `const rm_conjunction_cov3 *` | L^2 | Combined covariance. It must be positive definite. | All six numbers must be finite. Pointer: not null; read only. |
+  | `out` | `double *` | see Result | The place for the result. | Pointer: not null; the caller owns it; written only on success. |
+  | `detail` | `rm_conjunction_error_detail *` | none | The place for the error detail. | Pointer: can be `NULL`; the caller owns it. |
+- **Result:** one `double` written to `*out`: `sqrt(r^T C^-1 r)`. It has no unit.
+  - On an error `*out` is not changed.
+- **Errors:**
+  - Status kind `invalid_input` (`RM_CONJUNCTION_INVALID_INPUT`): A part of `r` or `c` is not finite, or `c` is not positive definite (the error names `r` or `c`).
+  - Status kind `null_pointer` (`RM_CONJUNCTION_NULL_POINTER`): an input or `out` is `NULL`. Pass a valid pointer. Only `detail` can be `NULL`.
+- **Example:**
+
+  ```c
+  const rm_conjunction_vec3 r = {2, 0, 0};
+  const rm_conjunction_cov3 c = {4, 0, 0, 1, 0, 1};
+  double d;
+  if (rm_conjunction_mahalanobis_3d_combined(&r, &c, &d, NULL) != RM_CONJUNCTION_OK) { return 1; }
+  printf("%.12g\n", d);
+  ```
+  ```text
+  1
+  ```
+
+- **Method:** It is `mahalanobis_3d` for one combined covariance.
+
+### `mahalanobis_3d_tail`
+
+- **In plain words:** Gives the chance that a three-dimensional normal error is at least `d` standard deviations long. It is not a collision probability; for that call `rm_conjunction_pc_foster`.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d_tail(double d, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_tail_f32`. It takes `float` for `double` and the `_f32` types of the structs.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d` | `double` | none | Distance in standard deviations. | Finite and at least 0. |
+  | `out` | `double *` | see Result | The place for the result. | Pointer: not null; the caller owns it; written only on success. |
+  | `detail` | `rm_conjunction_error_detail *` | none | The place for the error detail. | Pointer: can be `NULL`; the caller owns it. |
+- **Result:** one `double` written to `*out`, from 0 to 1. It has no unit.
+  - On an error `*out` is not changed.
+- **Errors:**
+  - Status kind `invalid_input` (`RM_CONJUNCTION_INVALID_INPUT`): `d` is not finite or is less than 0 (the error names `d`). Give a finite `d` of 0 or more.
+  - Status kind `null_pointer` (`RM_CONJUNCTION_NULL_POINTER`): an input or `out` is `NULL`. Pass a valid pointer. Only `detail` can be `NULL`.
+- **Example:**
+
+  ```c
+  double p;
+  if (rm_conjunction_mahalanobis_3d_tail(2.0, &p, NULL) != RM_CONJUNCTION_OK) { return 1; }
+  printf("%.12g\n", p);
+  ```
+  ```text
+  0.261464129949
+  ```
+
+- **Method:** `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`.
+
 ## Measured calls
 
 The optional header `capi/include/ricemath_conjunction_uncertain.h` adds, for the 18 functions that have an uncertainty form, a `_u` call (f64) and a `_f32_u` call (f32). Each real input is an `rm_measured` (`value`, `std_dev`) passed by value in the order of the plain function. An encounter is a pointer to `rm_measured_encounter`. The result goes to `rm_measured_out` (`value`, `std_dev`, `int32_t note`), or to a struct of them for functions with several results. The functions with no uncertainty form (frames, covariance changes, ellipsoid and RTN functions, Monte Carlo) have no `_u` call.
@@ -1324,7 +1423,7 @@ Use the archive only if the check says OK.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch (the C library has no pointer-and-length batch export)
 
 ## Release notes
 
