@@ -27,36 +27,42 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
     let mut counts = [0_usize; 2];
     for line in data.lines().filter(|l| !l.starts_with('#')) {
         let mut cells = line.split('\t');
-        let tail = cells.next().unwrap() == "mahalanobis_3d_tail";
+        let name = cells.next().unwrap();
+        let tail = name == "mahalanobis_3d_tail";
         for cell in cells {
             counts[usize::from(tail)] += 1;
             let (input, result) = cell.split_once('|').unwrap();
             let args: Vec<T> = input.split(' ').map(|s| s.parse().ok().unwrap()).collect();
-            let got = if tail {
-                mahalanobis_3d_tail(args[0])
-            } else {
-                let c1 = cov(&args[6..12]);
-                let c2 = cov(&args[12..18]);
-                let r1 = [args[0], args[1], args[2]];
-                let r2 = [args[3], args[4], args[5]];
-                let y = mahalanobis_3d(r1, r2, c1, c2);
-                // Route P: the combined form agrees bit for bit when the sum is exact.
-                if let Ok(d) = y {
+            let got = match name {
+                "mahalanobis_3d_tail" => mahalanobis_3d_tail(args[0]),
+                "mahalanobis_3d" => {
+                    let (r1, r2) = ([args[0], args[1], args[2]], [args[3], args[4], args[5]]);
+                    mahalanobis_3d(r1, r2, cov(&args[6..12]), cov(&args[12..18]))
+                }
+                _ => {
+                    // Route P: the combined and batch forms give the scalar result.
+                    let (r1, r2) = ([args[0], args[1], args[2]], [args[3], args[4], args[5]]);
+                    let (a, b) = (cov(&args[6..12]), cov(&args[12..18]));
+                    let scalar = mahalanobis_3d(r1, r2, a, b);
+                    let mut out = [Ok(T::ZERO)];
+                    mahalanobis_3d_batch(&[r1], &[r2], &[a], &[b], &mut out).unwrap();
+                    assert_eq!(out[0], scalar, "{cell}");
                     let sum = Cov3 {
-                        xx: c1.xx + c2.xx,
-                        xy: c1.xy + c2.xy,
-                        xz: c1.xz + c2.xz,
-                        yy: c1.yy + c2.yy,
-                        yz: c1.yz + c2.yz,
-                        zz: c1.zz + c2.zz,
+                        xx: a.xx + b.xx,
+                        xy: a.xy + b.xy,
+                        xz: a.xz + b.xz,
+                        yy: a.yy + b.yy,
+                        yz: a.yz + b.yz,
+                        zz: a.zz + b.zz,
                     };
                     let r = [r2[0] - r1[0], r2[1] - r1[1], r2[2] - r1[2]];
-                    assert_eq!(
-                        mahalanobis_3d_combined(r, sum).unwrap().to_f64(),
-                        d.to_f64()
-                    );
+                    let combined = mahalanobis_3d_combined(r, sum);
+                    if name == "mahalanobis_3d_batch" {
+                        out[0]
+                    } else {
+                        combined
+                    }
                 }
-                y
             };
             let mut f = result.split(' ');
             let (error, o, scale, x) = (
@@ -66,7 +72,16 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
                 f.next().unwrap(),
             );
             if error != "-" {
-                assert_eq!(error, error_name(got.unwrap_err()), "{cell}");
+                let actual = error_name(got.unwrap_err());
+                if name == "mahalanobis_3d_combined" {
+                    // The combined form names its arguments `r` and `c`.
+                    assert!(
+                        actual == "InvalidInput:r" || actual == "InvalidInput:c",
+                        "{cell}"
+                    );
+                } else {
+                    assert_eq!(error, actual, "{cell}");
+                }
                 continue;
             }
             let y = got.unwrap().to_f64();

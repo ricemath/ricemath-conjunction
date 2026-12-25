@@ -26,6 +26,7 @@ MODULES = [
     "square",
     "screen",
     "monte_carlo",
+    "distance3",
 ]
 KEYS = [
     "name",

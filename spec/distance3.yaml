@@ -10,7 +10,7 @@ signatures: |
   pub fn mahalanobis_3d_batch<T: Float>(r1: &[[T; 3]], r2: &[[T; 3]], c1: &[Cov3<T>], c2: &[Cov3<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error>
 summary: "the miss distance in standard deviations in three dimensions from two positions and two covariances, and the normal tail probability of that distance (not a collision probability)"
-fixture: tests/data/distance3.tsv mahalanobis_3d
+fixture: ../data/distance3.tsv mahalanobis_3d
 formula: "d = sqrt(r^T C^-1 r), r = r2 - r1, C = c1 + c2, by a Cholesky factor C = L L^T and a forward solve L y = r, d = |y| (derived); tail = erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2) (derived: the upper tail of the chi distribution with three degrees of freedom)"
 range_note: "r1, r2 finite; c1, c2 finite parts, c1 + c2 positive definite (InvalidInput c2 otherwise); d finite and at least 0; fixtures: a condition number up to 1e12, a singular and an indefinite sum, non-finite parts in each argument; tail at 0, 2 (0.261464129949111), 30 and 1000"
 citations:

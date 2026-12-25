@@ -122,12 +122,16 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
         "# O: |y-o| <= 64 eps scale o; scale = condition number of C (at least 1); tail: 1",
         "# X: numpy.linalg.solve in float64, kept when cond(C) < 1e8; |y-x| <= bound + |x-o|",
-        ("# rows: function then tab-separated cases; mahalanobis_3d args: r1 r2 c1 c2 (3 3 6 6); "
+        ("# rows: function then tab-separated cases; mahalanobis_3d, _combined and _batch (one lane) args: r1 r2 c1 c2 (3 3 6 6); "
          "result: error o scale x; errors: InvalidInput:<name> (first invalid)"),
     ]
-    rows = ["\t".join(["mahalanobis_3d", *out]), "\t".join(["mahalanobis_3d_tail", *tails])]
-    name = "distance3_f32.tsv" if bits == 23 else "distance3.tsv"
-    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
+    rows = [
+        "\t".join([name, *out])
+        for name in ("mahalanobis_3d", "mahalanobis_3d_combined", "mahalanobis_3d_batch")
+    ]
+    rows.append("\t".join(["mahalanobis_3d_tail", *tails]))
+    fname = "distance3_f32.tsv" if bits == 23 else "distance3.tsv"
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / fname
     path.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
 
 
