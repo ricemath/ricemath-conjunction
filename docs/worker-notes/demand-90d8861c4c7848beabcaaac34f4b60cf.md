@@ -1,2 +1,3 @@
 Plan: list C _u/_propagate fns, compare with excel-xll/, add first half of missing _U fns + harness cases.
 - 2026-12-25T06:13:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
+- 2026-12-25T06:14:08Z launcher: no commit for 60 s; 155 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
