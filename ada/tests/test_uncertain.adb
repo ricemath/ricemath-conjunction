@@ -8,6 +8,8 @@ with Ricemath_Conjunction.Disk_Measured;
 with Ricemath_Conjunction.Foster;
 with Ricemath_Conjunction.Gauss2;
 with Ricemath_Conjunction.Normal;
+with Ricemath_Conjunction.Plane_Measured;
+with Ricemath_Conjunction.Square;
 with Ricemath_Conjunction.Normal_Measured;
 with Ricemath_Conjunction.Screen;
 with Ricemath_Conjunction.Screen_Measured;
@@ -34,8 +36,11 @@ package body Test_Uncertain is
    package Fst is new Ricemath_Conjunction.Foster (Long_Float, Ty, G2, Nrm);
    package Dm is new Ricemath_Conjunction.Disk_Measured
      (Long_Float, Ty, Unc, G2, Nrm, Fst);
+   package Sqr is new Ricemath_Conjunction.Square (Long_Float, Ty, G2, Nrm);
+   package Pm is new Ricemath_Conjunction.Plane_Measured
+     (Long_Float, Ty, Unc, G2, Nrm, Sqr);
    --  Plain and measured calls side by side, without qualification.
-   use Nrm, Nm, Scr, Sm, Unc, Cm, Dm;
+   use Nrm, Nm, Scr, Sm, Unc, Cm, Dm, Pm;
 
    function Has (Text, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Text, Part) > 0);
@@ -361,6 +366,64 @@ package body Test_Uncertain is
               "foster bits");
    end Test_Disk;
 
+
+   --  Pc_Equal_Area_Square and Principal_2D against the reference data, a
+   --  correlated case, the seam of equal axes and a near-limit case.
+   procedure Test_Plane (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      I  : constant Row := Reference_Row ("pc_equal_area_square_u", "independent");
+      L  : constant Row :=
+        Reference_Row ("pc_equal_area_square_propagate", "linked");
+      function Mk (K : Positive) return Measured
+      is (Measure (I (K), I (K + 6)));
+      A  : constant Result :=
+        Pc_Equal_Area_Square (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6));
+      B  : constant Result :=
+        Pc_Equal_Area_Square
+          (Mk (1), Mk (2), Mk (3), Mk (4), Mk (5), Mk (6), Corr_Ones);
+      PI : constant Row := Reference_Row ("principal_2d_u", "independent");
+      PL : constant Row := Reference_Row ("principal_2d_propagate", "linked");
+      function Pk (K : Positive) return Measured
+      is (Measure (PI (K), PI (K + 3)));
+      P  : constant Principal_Out := Principal_2D (Pk (1), Pk (2), Pk (3));
+      Pc : constant Principal_Out :=
+        Principal_2D (Pk (1), Pk (2), Pk (3), Corr_Ones);
+      Seam : constant Result :=
+        Pc_Equal_Area_Square
+          (Exact (0.0), Exact (0.0), Measure (1.0, 0.1), Exact (0.0),
+           Measure (1.0, 0.1), Exact (1.0));
+      Tie : constant Principal_Out :=
+        Principal_2D (Measure (1.0, 0.1), Exact (0.0), Exact (1.0));
+      Near : constant Principal_Out :=
+        Principal_2D (Measure (1.0, 0.1), Measure (0.1, 0.1), Exact (1.0));
+      Bad : constant Principal_Out :=
+        Principal_2D (Measure (1.0, -0.1), Exact (0.0), Exact (1.0));
+   begin
+      Assert (A.Ok and then B.Ok, "square ok");
+      Assert (Close (A.Value, I (20), 1.0E-9), "square value");
+      Assert (Close (A.Std_Dev, I (19), 1.0E-9), "square deviation");
+      Assert (Close (B.Std_Dev, L (19), 1.0E-9), "square correlated");
+      for K in 1 .. 6 loop
+         Assert
+           (abs (A.Gradient (K) - I (12 + K))
+            <= 1.0E-9 * (abs I (12 + K) + 1.0E-12),
+            "square gradient");
+      end loop;
+      Assert (P.Var_Major.Ok and then Pc.Var_Major.Ok, "principal ok");
+      Assert (Close (P.Var_Major.Value, PI (11), 1.0E-9), "major value");
+      Assert (Close (P.Var_Major.Std_Dev, PI (10), 1.0E-9), "major sd");
+      Assert (Close (Pc.Var_Major.Std_Dev, PL (10), 1.0E-9), "major linked");
+      Assert (P.Var_Major.Value = G2.Principal_2D (3.0, 0.5, 1.0).Value.Var_Major,
+              "major bits");
+      Assert (Seam.Ok and then not Seam.Available, "square axes seam");
+      Assert (Tie.Var_Major.Ok and then not Tie.Var_Major.Available,
+              "principal seam");
+      Assert (Has (Image (Near.Var_Major), "near_limit")
+              and then not Near.Angle.Available,
+              "principal near limit");
+      Assert (not Bad.Angle.Ok, "principal std_dev error");
+   end Test_Plane;
+
    overriding procedure Register_Tests (T : in out Uncertain_Case) is
    begin
       Register_Routine (T, Test_Plain'Access, "plain calls unchanged");
@@ -371,6 +434,7 @@ package body Test_Uncertain is
       Register_Routine (T, Test_Unavailable'Access, "unavailable output");
       Register_Routine (T, Test_Chan'Access, "chan measured");
       Register_Routine (T, Test_Disk'Access, "disk measured");
+      Register_Routine (T, Test_Plane'Access, "plane measured");
    end Register_Tests;
 
    overriding function Name (T : Uncertain_Case) return AUnit.Message_String
