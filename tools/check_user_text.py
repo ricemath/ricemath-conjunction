@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user reads for words from the work on the library.
 
 A user cannot look up a plan row or a task name, and a private file name means
@@ -77,18 +76,11 @@ def text_files(directory: pathlib.Path) -> list[pathlib.Path]:
 
 
 def user_page_files() -> list[pathlib.Path]:
-    files = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (ROOT / name).is_file():
-            files.append(ROOT / name)
-    for readme in sorted(ROOT.glob("*/README.md")):
-        if readme.parent.name not in ("cobol", "docs"):
-            files.append(readme)
-    for page in sorted((ROOT / "docs").glob("*.md")):
-        if page.name not in UNLINKED_NOTES:
-            files.append(page)
+    files = [ROOT / name for name in ("README.md", "CHANGELOG.md") if (ROOT / name).is_file()]
+    files += [r for r in sorted(ROOT.glob("*/README.md")) if r.parent.name not in ("cobol", "docs")]
+    files += [p for p in sorted((ROOT / "docs").glob("*.md")) if p.name not in UNLINKED_NOTES]
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        files.extend(text_files(ROOT / folder))
+        files += text_files(ROOT / folder)
     return files
 
 
