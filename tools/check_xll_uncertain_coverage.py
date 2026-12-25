@@ -1,10 +1,11 @@
 """Coverage of the uncertainty forms in excel-xll/ (standard library only).
 
-Reads the C header capi/include/ricemath_conjunction_uncertain.h at run time and lists each function that
-has a `_u` or `_propagate` form (the `_f32` form counts with its f64 form). Each such function must have a
-`UDFU(<name>, ...)` line in excel-xll/src/udf_list_u.h (the `_U` form), or be in EXEMPT with a reason.
-A reason that is empty or says the work is not written yet fails the check.
-`--self-test` copies excel-xll/ to a temporary folder, removes one form there and proves the check fails.
+Reads the C header capi/include/ricemath_conjunction_uncertain.h at run time and lists each
+function that has a `_u` or `_propagate` form (the `_f32` form counts with its f64 form). Each such
+function must have a `UDFU(<name>, ...)` line in excel-xll/src/udf_list_u.h (the `_U` form), or be
+in EXEMPT with a reason. A reason that is empty or says the work is not written yet fails the check.
+`--self-test` copies excel-xll/ to a temporary folder, removes one form there and proves the check
+fails.
 """
 import pathlib
 import re
@@ -69,7 +70,8 @@ def main() -> int:
         if len(keep) == len(lines) or not any(f"{victim}:" in m for m in found):
             print("coverage self-test: removing a form did not fail the check", file=sys.stderr)
             return 1
-        if not problems({"x"}, set(), {"x": " "}) or not problems({"x"}, set(), {"x": "not written yet"}):
+        bad = ({"x": " "}, {"x": "not written yet"})
+        if not all(problems({"x"}, set(), reasons) for reasons in bad):
             print("coverage self-test: a bad reason did not fail the check", file=sys.stderr)
             return 1
         print(f"coverage self-test: ok (removed {victim})")
