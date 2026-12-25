@@ -6,3 +6,4 @@ Plan: list C _u/_propagate fns, compare with excel-xll/, add first half of missi
 - 2026-12-25T06:17:17Z launcher: no commit for 61 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
 - 2026-12-25T06:18:21Z launcher: no commit for 61 s; 408 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
 - 2026-12-25T06:19:23Z launcher: no commit for 60 s; 469 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
+- 2026-12-25T06:20:25Z launcher: no commit for 62 s; 532 s elapsed. Files changed so far: docs/worker-notes/demand-90d8861c4c7848beabcaaac34f4b60cf.md.
