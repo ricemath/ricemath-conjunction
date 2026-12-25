@@ -21,7 +21,7 @@ function check_reference(file, suffix, eps_value, tiny)
         if ~any(strcmp(name, {'mahalanobis_3d', 'mahalanobis_3d_tail'}))
             continue
         end
-        func = str2func(['ricemath.conjunction.' name suffix]);
+        func = str2func(['ricemath.conjunction.' name]);
         for k = 2:numel(row)
             parts = strsplit(row{k}, '|');
             a = sscanf(parts{1}, '%f').';
@@ -30,6 +30,9 @@ function check_reference(file, suffix, eps_value, tiny)
                 args = {a(1)};
             else
                 args = {a(1:3)', a(4:6)', a(7:12)', a(13:18)'};
+            end
+            if ~isempty(suffix)
+                args = cellfun(@single, args, 'UniformOutput', false);
             end
             seen = seen + 1;
             if ~strcmp(res{1}, '-')
