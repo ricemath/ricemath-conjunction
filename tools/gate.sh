@@ -547,6 +547,10 @@ python3 -I tools/check_xll_uncertain_coverage.py
 python3 -I tools/check_xll_uncertain_coverage.py --self-test
 python3 -I tools/gen_xll_examples.py --check
 
+step "JavaScript and Excel: every function with an uncertainty form in the C header has one in wasm/ and excel/"
+python3 -I tools/check_js_uncertain_coverage.py
+python3 -I tools/check_js_uncertain_coverage.py --self-test
+
 step "Ada: every function with an uncertainty form in the C header has one in ada/"
 python3 -I tools/check_ada_uncertain_coverage.py
 python3 -I tools/check_ada_uncertain_coverage.py --self-test
