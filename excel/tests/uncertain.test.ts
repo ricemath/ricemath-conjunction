@@ -139,7 +139,7 @@ await test("geometry _U functions agree with tests/data/uncertain_geometry.tsv",
     const top = Math.max(...value.map(Math.abs));
     const topSd = Math.max(...sd.map(Math.abs));
     value.forEach((want, i) => {
-      const row = rows?.[i] as number[];
+      const row = rows[i] as number[];
       assert.ok(
         Math.abs((row[0] ?? NaN) - want) <= 1e-9 * top + 1e-300,
         `${name} value ${String(i)}`,
@@ -154,5 +154,4 @@ await test("geometry _U functions agree with tests/data/uncertain_geometry.tsv",
 await test("geometry _U functions reject a negative std_dev", (): void => {
   const s = { r: [7000, 0, 0], v: [0, 7.5, 0] };
   const bad = { r: [0, 0, 0], v: [0, 0, -1] };
-  assert.throws(() => functions["rtn_frame_u"]?.(s, bad), /std_dev/);
-});
+  assert.throws(() => functions.rtn_frame_u

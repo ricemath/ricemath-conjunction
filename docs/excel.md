@@ -1189,11 +1189,27 @@ Functions with a `_U` form:
 - `CONJUNCTION.APSIS_GAP_U`
 - `CONJUNCTION.ENCOUNTER_DURATION_U`
 - `CONJUNCTION.PC_EQUAL_AREA_SQUARE_U`
+- `CONJUNCTION.CLOSEST_APPROACH_U`
+- `CONJUNCTION.ENCOUNTER_FRAME_U`
+- `CONJUNCTION.RTN_FRAME_U`
+- `CONJUNCTION.COV_RTN_TO_INERTIAL_U`
+- `CONJUNCTION.COV_INERTIAL_TO_RTN_U`
+- `CONJUNCTION.ENCOUNTER_PLANE_U`
+- `CONJUNCTION.ENCOUNTER_PLANE_RTN_U`
+- `CONJUNCTION.RELATIVE_STATE_RTN_U`
+- `CONJUNCTION.MISS_VECTOR_RTN_U`
+- `CONJUNCTION.MAHALANOBIS_2D_U`
+- `CONJUNCTION.ELLIPSOID_ENTRY_EXIT_U`
+- `CONJUNCTION.ELLIPSOID_DURATION_U`
 
-No `_U` form exists yet for `MAHALANOBIS_2D`, `ELLIPSOID_ENTRY_EXIT`, `ELLIPSOID_DURATION`,
-`CLOSEST_APPROACH`, `ENCOUNTER_FRAME`, `RTN_FRAME`, `COV_RTN_TO_INERTIAL`, `COV_INERTIAL_TO_RTN`,
-`ENCOUNTER_PLANE_RTN`, `ENCOUNTER_PLANE`, `RELATIVE_STATE_RTN`, `MISS_VECTOR_RTN` and `PC_MONTE_CARLO`:
-the library has no propagation for them.
+The 12 geometry forms take the same arguments as the plain function, then one standard deviation
+argument for each input, in the same shape: a state gives the standard deviations of `r` and `v`, a
+covariance gives the standard deviations of its six numbers and a vector gives three. An empty cell
+counts as 0. A frame has nine rows (x, y, z in order). There is no correlation input. For the Jacobian
+and the output covariance, use the JavaScript package (`docs/wasm.md`).
+
+No `_U` form exists for `PC_MONTE_CARLO`: it takes a list of normal draws from the caller and the
+library has no propagation for it.
 
 ## Errors
 
