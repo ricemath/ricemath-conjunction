@@ -111,37 +111,42 @@ static void run_row(char **cell) {
     const entry *e = find(cell[0]);
     double v[MAXN] = {0};
     double s[MAXN] = {0};
-    double rho = atof(cell[1]);
-    double corr[MAXN * MAXN];
+    double rho = 0.0;
+    double corr[MAXN * MAXN] = {0};
     double want_v[MAXM] = {0};
     double want_j[MAXM * MAXN] = {0};
     double want_c[MAXM * MAXM] = {0};
     double want_s[MAXM] = {0};
-    double ov[MAXM];
-    double os[MAXM];
-    double gr[MAXM * MAXN];
-    double cov[MAXM * MAXM];
-    float fv[MAXN];
-    float fs[MAXN];
-    float fcorr[MAXN * MAXN];
-    float fov[MAXM];
-    float fos[MAXM];
-    float fgr[MAXM * MAXN];
-    double back_v[MAXM];
-    double back_s[MAXM];
-    double back_g[MAXM * MAXN];
+    double ov[MAXM] = {0};
+    double os[MAXM] = {0};
+    double gr[MAXM * MAXN] = {0};
+    double cov[MAXM * MAXM] = {0};
+    float fv[MAXN] = {0};
+    float fs[MAXN] = {0};
+    float fcorr[MAXN * MAXN] = {0};
+    float fov[MAXM] = {0};
+    float fos[MAXM] = {0};
+    float fgr[MAXM * MAXN] = {0};
+    double back_v[MAXM] = {0};
+    double back_s[MAXM] = {0};
+    double back_g[MAXM * MAXN] = {0};
     int32_t note[MAXM];
+    size_t jac_count;
+    size_t cov_count;
     int i;
     int j;
     check(e != NULL, "the row has a C function", cell[0]);
     if (e == NULL) {
         return;
     }
+    (void)numbers(cell[1], &rho, 1);
+    jac_count = (size_t)e->m * (size_t)e->n;
+    cov_count = (size_t)e->m * (size_t)e->m;
     check(numbers(cell[2], v, MAXN) == (size_t)e->n, "value count", e->name);
     check(numbers(cell[3], s, MAXN) == (size_t)e->n, "std_dev count", e->name);
     check(numbers(cell[4], want_v, MAXM) == (size_t)e->m, "output count", e->name);
-    check(numbers(cell[5], want_j, MAXM * MAXN) == (size_t)(e->m * e->n), "jacobian count", e->name);
-    check(numbers(cell[6], want_c, MAXM * MAXM) == (size_t)(e->m * e->m), "covariance count", e->name);
+    check(numbers(cell[5], want_j, MAXM * MAXN) == jac_count, "jacobian count", e->name);
+    check(numbers(cell[6], want_c, MAXM * MAXM) == cov_count, "covariance count", e->name);
     check(numbers(cell[7], want_s, MAXM) == (size_t)e->m, "std_dev_out count", e->name);
     for (i = 0; i < e->n; i++) {
         for (j = 0; j < e->n; j++) {
@@ -214,7 +219,8 @@ int main(int argc, char **argv) {
     static char line[16384];
     FILE *f;
     int rows = 0;
-    if (argc < 2 || (f = fopen(argv[1], "r")) == NULL) {
+    f = argc < 2 ? NULL : fopen(argv[1], "r");
+    if (f == NULL) {
         (void)fprintf(stderr, "usage: geometry reference.tsv\n");
         return 2;
     }
