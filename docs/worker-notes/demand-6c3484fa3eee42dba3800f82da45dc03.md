@@ -4,3 +4,5 @@ Go+JS+Excel done by earlier runs; go tests pass. Ada: 18 PENDING in tools/check_
 Design: ada/src/ricemath_conjunction-geometry_measured.{ads,adb}: FD 5-pt Jacobian, Multi_Result; test_geometry_measured replays tests/data/uncertain_geometry.tsv + uncertain_reference.tsv pc rows
 Wrote Geometry_Measured pkg + test_geometry_measured; building tests next
 Ada pkg+tests green (38 tests). Next: docs/ada.md, functions.md, CHANGELOG, gate
+docs done; running gate (background) 
+gate failed: clippy too_many_lines wasm/src/lib.rs call_u; fixing by split
