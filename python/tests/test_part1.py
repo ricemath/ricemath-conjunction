@@ -78,7 +78,7 @@ def test_rust_bits(name: str) -> None:
             continue
         _, _, _, case, inputs, expected, status, field = columns
         values = _decode(inputs)
-        args = _arguments(_native.PROTOTYPES[function_id][1], values)
+        args = _arguments(rows[function_id][1], values)
         if int(status):
             with pytest.raises(rc.ConjunctionError) as caught:
                 getattr(rc, name)(*args)
