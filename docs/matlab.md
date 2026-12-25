@@ -131,6 +131,9 @@ A name in the table links to its section.
 | [encounter_plane](#encounter_plane) | `ricemath.conjunction.encounter_plane(s1, s2, c1, c2)` | Turns the states and the uncertainties of two objects into the flat picture that the probability functions need. |
 | [encounter_plane_rtn](#encounter_plane_rtn) | `ricemath.conjunction.encounter_plane_rtn(s1, s2, c1_rtn, c2_rtn)` | Like `encounter_plane`, but each uncertainty table is given in the RTN axes of its own object. |
 | [mahalanobis_2d](#mahalanobis_2d) | `ricemath.conjunction.mahalanobis_2d(e)` | Tells you how far the miss point is from the centre, counted in units of the uncertainty. |
+| [mahalanobis_3d](#mahalanobis_3d) | `ricemath.conjunction.mahalanobis_3d(r1, r2, c1, c2)` | Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. |
+| [mahalanobis_3d_combined](#mahalanobis_3d_combined) | `ricemath.conjunction.mahalanobis_3d_combined(r, c)` | Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. |
+| [mahalanobis_3d_tail](#mahalanobis_3d_tail) | `ricemath.conjunction.mahalanobis_3d_tail(d)` | Tells you the chance that a normal error in three dimensions is at least `d` standard deviations long. |
 | [miss_vector_rtn](#miss_vector_rtn) | `ricemath.conjunction.miss_vector_rtn(s1, s2)` | Gives the miss vector at the time of the states, on the radial, transverse and normal (RTN) axes of the first object. |
 | [normal_centred](#normal_centred) | `ricemath.conjunction.normal_centred(centre, half)` | Tells you how much of a bell curve lies within a given distance of a centre. |
 | [normal_interval](#normal_interval) | `ricemath.conjunction.normal_interval(lo, hi)` | Tells you how much of a bell curve lies between two values. |

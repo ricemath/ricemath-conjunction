@@ -29,7 +29,7 @@ function check_reference(file, suffix, eps_value, tiny)
             if strcmp(name, 'mahalanobis_3d_tail')
                 args = {a(1)};
             else
-                args = {a(1:3), a(4:6), a(7:12), a(13:18)};
+                args = {a(1:3)', a(4:6)', a(7:12)', a(13:18)'};
             end
             seen = seen + 1;
             if ~strcmp(res{1}, '-')
