@@ -723,4 +723,76 @@ public static partial class Conjunction
 
         return result;
     }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d.</summary>
+    public static double Mahalanobis3D(Vec3 r1, Vec3 r2, Cov3 c1, Cov3 c2)
+    {
+        int code = Native.Mahalanobis3D(in r1, in r2, in c1, in c2, out double result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d_f32.</summary>
+    public static float Mahalanobis3D(Vec3F32 r1, Vec3F32 r2, Cov3F32 c1, Cov3F32 c2)
+    {
+        int code = Native.Mahalanobis3DF32(in r1, in r2, in c1, in c2, out float result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d_combined.</summary>
+    public static double Mahalanobis3DCombined(Vec3 r, Cov3 c)
+    {
+        int code = Native.Mahalanobis3DCombined(in r, in c, out double result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d_combined_f32.</summary>
+    public static float Mahalanobis3DCombined(Vec3F32 r, Cov3F32 c)
+    {
+        int code = Native.Mahalanobis3DCombinedF32(in r, in c, out float result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d_tail.</summary>
+    public static double Mahalanobis3DTail(double d)
+    {
+        int code = Native.Mahalanobis3DTail(d, out double result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
+
+    /// <summary>Calls rm_conjunction_mahalanobis_3d_tail_f32.</summary>
+    public static float Mahalanobis3DTail(float d)
+    {
+        int code = Native.Mahalanobis3DTailF32(d, out float result, out ErrorDetail detail);
+        if (code != 0)
+        {
+            throw ConjunctionException.From(code, in detail);
+        }
+
+        return result;
+    }
 }
