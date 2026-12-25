@@ -3,9 +3,8 @@
 
 import pathlib
 
-import pytest
-
 import pyrmathconjunction as rc
+import pytest
 
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 EPS = {"": 2.0**-52, "_f32": 2.0**-23}
