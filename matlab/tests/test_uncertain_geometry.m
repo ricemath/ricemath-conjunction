@@ -71,11 +71,10 @@ function [value, deviation, gradient] = flatten(out)
         deviation = cell2mat(struct2cell(out.std_dev));
         rows = struct2cell(out.gradient);
         gradient = cell2mat(cellfun(@(r) r(:).', rows, 'UniformOutput', false));
-        gradient = gradient.';
     else
         value = out.value(:);
         deviation = out.std_dev(:);
-        gradient = out.gradient(:);
+        gradient = out.gradient;
     end
 end
 
