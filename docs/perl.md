@@ -1291,6 +1291,14 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+## Distance in three dimensions
+
+| Perl names | Inputs | Result |
+|---|---|---|
+| `mahalanobis_3d`, `mahalanobis_3d_f32` | r1, r2 (array of 3), c1, c2 (hash xx, xy, xz, yy, yz, zz) | Number: distance in standard deviations |
+| `mahalanobis_3d_combined`, `mahalanobis_3d_combined_f32` | r (array of 3), c (hash) | Number: distance in standard deviations |
+| `mahalanobis_3d_tail`, `mahalanobis_3d_tail_f32` | d | Number: tail chance from 0 to 1 |
+
 ## Monte Carlo from supplied draws
 
 | Perl names | Inputs | Result |
