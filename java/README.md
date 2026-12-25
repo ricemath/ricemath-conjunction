@@ -727,7 +727,7 @@ Every function in the C header has a Java method. No C function is excluded.
 The current C header has no slice or callback functions.
 The Rust batch helpers are outside that header and therefore outside this binding:
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel.
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail.
 
 Use a Java loop for batch calculations.
 

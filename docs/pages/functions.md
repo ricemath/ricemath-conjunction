@@ -210,6 +210,78 @@ The input types are:
 
 **Method:** It computes the square root of the miss vector times the inverse covariance times the miss vector.
 
+## Distance in three dimensions
+
+These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run.
+
+### mahalanobis_3d
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**More detail:** The result is `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`. The code makes a [Cholesky](https://en.wikipedia.org/wiki/Cholesky_decomposition) factor of `C` and solves a triangular system, so it forms no inverse. For `r = (3, 4, 0)` and two unit covariances, the result is `5 / sqrt(2)`. The distance in the encounter plane ([mahalanobis_2d](#mahalanobis_2d)) is never larger than this one.
+
+**Inputs:**
+- `r1`: Position of object 1, in `L`. Finite.
+- `r2`: Position of object 2, in `L`. Finite.
+- `c1`: Position covariance of object 1, in `L²`. Parts finite.
+- `c2`: Position covariance of object 2, in `L²`. Parts finite. `c1 + c2` positive definite.
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the name is the argument), or `c1 + c2` is not positive definite (the name is `c2`). Correct the input. the result is above the largest value of the type. Scale the inputs.
+
+**Method:** The result is `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`.
+
+### mahalanobis_3d_combined
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**More detail:** It is `mahalanobis_3d` for one combined covariance `C`: `d = sqrt(r^T C^-1 r)`.
+
+**Inputs:**
+- `r`: Relative position, in `L`. Finite.
+- `c`: Combined covariance, in `L²`. Parts finite. Positive definite.
+
+**Result:** A number of type `T`, without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `c`). the result is above the largest value of the type.
+
+**Method:** It is `mahalanobis_3d` for one combined covariance `C`: `d = sqrt(r^T C^-1 r)`..
+
+### mahalanobis_3d_batch
+
+**In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
+
+**More detail:** Lane `i` has the result of `mahalanobis_3d` for `r1[i]`, `r2[i]`, `c1[i]`, `c2[i]`. Every slice must have the length of `r1`. You give the output memory, so the call allocates nothing.
+
+**Inputs:**
+- `r1, r2`: Positions, one per lane, in `L`. Finite.
+- `c1, c2`: Covariances, one per lane, in `L²`. Parts finite. Each sum positive definite.
+- `out`: One result per lane, in `none`. Same length as `r1`.
+
+**Result:** `Ok(())` after it wrote every lane of `out`. A lane that is invalid holds its own `Err`.
+
+**It fails when:** a slice has a length different from `r1`; no lane is written. The error names the first such argument.
+
+**Method:** Lane `i` has the result of `mahalanobis_3d` for `r1[i]`, `r2[i]`, `c1[i]`, `c2[i]`.
+
+### mahalanobis_3d_tail
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**More detail:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom. It is 1 for `d = 0` and about 0.2615 for `d = 2`. It does not use a hard-body radius or a speed, so it is not a collision probability: for one, call [pc_foster](#pc_foster).
+
+**Inputs:**
+- `d`: Distance in standard deviations, in `none`. Finite and at least 0.
+
+**Result:** A number of type `T` from 0 to 1: the chance of a length of at least `d`.
+
+**It fails when:** `d` is not finite or is less than 0 (the name is `d`).
+
+**Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom.
+
+**When not to use this:** do not use these numbers to decide whether to move a satellite. A distance in standard deviations and its tail are screening numbers, not a collision probability. For that decision, use the collision probability ([pc_foster](#pc_foster)) and the rules of the operator.
+
 ## Probability of collision
 
 Each function in this group takes the same `e` and `r`:

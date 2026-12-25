@@ -49,6 +49,7 @@ pub mod alfano;
 pub mod approach;
 pub mod batch;
 pub mod chan;
+pub mod distance3;
 pub mod encounter;
 pub mod foster;
 pub mod gauss2;
@@ -72,6 +73,9 @@ pub use alfano::pc_max_small_radius;
 pub use approach::{closest_approach, encounter_frame};
 pub use batch::{BatchError, apsis_gap_batch, batch_kernel, encounter_duration_batch};
 pub use chan::pc_chan;
+pub use distance3::{
+    mahalanobis_3d, mahalanobis_3d_batch, mahalanobis_3d_combined, mahalanobis_3d_tail,
+};
 pub use encounter::encounter_plane;
 pub use foster::pc_foster;
 pub use gauss2::{mahalanobis_2d, pc_small_radius, principal_2d};

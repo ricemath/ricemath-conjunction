@@ -10,7 +10,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Foster, J. L. (1992), NASA report on the numerical integration of the 2-D probability of collision | as published | report (cite, no text copied) | text | named by the plan as the Foster method; not read (`read: none`), not on the machine of the seed session |
 | Chan, F. K., Spacecraft Collision Probability (2008) | as published | book (cite, no text copied) | text | named by the plan as the Chan method; not read |
 | Alfano, S. (2005), the maximum probability of collision over the covariance size | as published | paper (cite, no text copied) | text | named by the plan as the Alfano method; not read |
-| Vallado, D. A., Fundamentals of Astrodynamics and Applications | as published | book (cite, no text copied) | text | the encounter frames; not read |
+| Vallado, D. A., Fundamentals of Astrodynamics and Applications | as published | book (cite, no text copied) | text | the encounter frames and the three-dimensional distance; not read |
+| Mahalanobis, P. C. (1936), On the generalized distance in statistics | as published | paper (cite, no text copied) | text | named by the work request for the three-dimensional distance; not read |
 
 The oracle packages live in a separate Python environment (owner approval 2026-11-30). The seed session
 CALLED mpmath, numpy and scipy for values only; it did not READ their source to write the Rust code. The
