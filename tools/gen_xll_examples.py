@@ -15,7 +15,7 @@ LINE = re.compile(r'^UDFU\(\s*([a-z0-9_]+)\s*,\s*([A-Z0-9_]+)\s*,\s*\w+\s*,\s*"(
 
 def cell(index: int, row: int) -> str:
     """Return a cell reference in column A.. for the given input index and row."""
-    return f"{chr(ord('A') + index)}{row}"
+    return f"{ord('A') + index:c}{row}"
 
 
 def examples(excel: str, args: str) -> tuple[str, str]:
