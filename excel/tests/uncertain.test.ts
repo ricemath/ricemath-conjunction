@@ -154,4 +154,5 @@ await test("geometry _U functions agree with tests/data/uncertain_geometry.tsv",
 await test("geometry _U functions reject a negative std_dev", (): void => {
   const s = { r: [7000, 0, 0], v: [0, 7.5, 0] };
   const bad = { r: [0, 0, 0], v: [0, 0, -1] };
-  assert.throws(() => functions.rtn_frame_u
+  assert.throws(() => functions.rtn_frame_u?.(s, bad), /std_dev/);
+});
