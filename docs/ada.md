@@ -7,13 +7,14 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet, so `alr with ricemath_conjunction` alone does not work. Copy this repository, then add the crate from the copy:
 
 ```sh
-alr with ricemath_conjunction
+git clone https://github.com/ricemath/ricemath-conjunction.git
+alr with ricemath_conjunction --use=<path of the copy>/ada
 ```
 
-From a clone, add the project file to your own project file:
+Or, from a clone, add the project file to your own project file:
 
 ```ada
 with "ricemath_conjunction/ada/ricemath_conjunction.gpr";

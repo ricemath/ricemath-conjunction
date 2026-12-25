@@ -35,7 +35,7 @@ name = "ricemath_conjunction"
 [features]
 default = ["std"]
 std = []
-# AVX2 batch kernels (x86_64 only). Off by default; the crate then has no unsafe code.
+# AVX2 batch kernels (x86_64 only). Off by default; the crate then has no unsafe code. With it, unsafe code is in src/simd/ only.
 simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
