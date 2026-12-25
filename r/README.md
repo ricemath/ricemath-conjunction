@@ -677,7 +677,7 @@ Outside the small-radius regime they can be more than one.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
 
 ## Release notes
 
