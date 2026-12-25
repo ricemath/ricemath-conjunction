@@ -27,22 +27,27 @@ func checkCovParts[T Float](name string, c Cov3[T]) error {
 	return nil
 }
 
+// isPositive is false for NaN, which a comparison like x <= 0 would let pass.
+func isPositive[T Float](x T) bool { return x > 0 }
+
+func isFiniteNonNeg[T Float](x T) bool { return isFinite(x) && x >= 0 }
+
 func distance3Core[T Float](r [3]T, c Cov3[T], name string) (T, error) {
 	bad := &InvalidInputError{Name: name, Reason: "the covariance must be positive definite"}
-	if !(c.Xx > 0) {
+	if !isPositive(c.Xx) {
 		return 0, bad
 	}
 	l11 := sqrt(c.Xx)
 	l21 := c.Xy / l11
 	l31 := c.Xz / l11
 	p2 := c.Yy - l21*l21
-	if !(p2 > 0) {
+	if !isPositive(p2) {
 		return 0, bad
 	}
 	l22 := sqrt(p2)
 	l32 := (c.Yz - l31*l21) / l22
 	p3 := c.Zz - l31*l31 - l32*l32
-	if !(p3 > 0) {
+	if !isPositive(p3) {
 		return 0, bad
 	}
 	l33 := sqrt(p3)
@@ -122,7 +127,7 @@ func Mahalanobis3dBatch[T Float](r1, r2 [][3]T, c1, c2 []Cov3[T], out []Result3[
 // collision probability; use PcFoster for that. InvalidInputError names d when d is not
 // finite or is below 0.
 func Mahalanobis3dTail[T Float](d T) (T, error) {
-	if !(isFinite(d) && d >= 0) {
+	if !isFiniteNonNeg(d) {
 		return 0, &InvalidInputError{Name: "d", Reason: "must be finite and at least 0"}
 	}
 	const sqrt2OverPi = 0.7978845608028654
