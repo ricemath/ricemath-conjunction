@@ -142,6 +142,8 @@ an error value, so the reason is the one given for the plain call and for `std_d
 | `CONJUNCTION.APSIS_GAP_U` | `a1, e1, a2, e2, a1_sd, e1_sd, a2_sd, e2_sd` |
 | `CONJUNCTION.ENCOUNTER_DURATION_U` | `miss, speed, d, miss_sd, speed_sd, d_sd` |
 
+A plain call and a call with uncertainty for each function are in `docs/pages/excel-xll-examples.md`.
+
 The functions without a `_U` form are `MAHALANOBIS_2D`, `ELLIPSOID_ENTRY_EXIT`, `ELLIPSOID_DURATION`,
 `CLOSEST_APPROACH`, `ENCOUNTER_FRAME`, `RTN_FRAME`, `COV_RTN_TO_INERTIAL`, `COV_INERTIAL_TO_RTN`,
 `ENCOUNTER_PLANE_RTN`, `ENCOUNTER_PLANE`, `RELATIVE_STATE_RTN`, `MISS_VECTOR_RTN` and `PC_MONTE_CARLO`: the
