@@ -128,7 +128,7 @@ my @functions = (
     [ miss_vector_rtn    => 'rm_conjunction_miss_vector_rtn',    [qw(s1 s2)],       'Vec3' ],
     [ encounter_plane    => 'rm_conjunction_encounter_plane',    [qw(s1 s2 c1 c2)], 'Encounter' ],
     [ mahalanobis_3d          => 'rm_conjunction_mahalanobis_3d',          [qw(r1 r2 c1 c2)] ],
-    [ mahalanobis_3d_combined => 'rm_conjunction_mahalanobis_3d_combined', [qw(r c)] ],
+    [ mahalanobis_3d_combined => 'rm_conjunction_mahalanobis_3d_combined', [qw(rvec c)] ],
     [ mahalanobis_3d_tail     => 'rm_conjunction_mahalanobis_3d_tail',     [qw(d)] ],
 );
 
@@ -1211,6 +1211,80 @@ before the native call.
 
 Single-precision twin of L</pc_monte_carlo>, with the same inputs, output
 fields, units and named errors. Counts remain integers.
+
+=head2 mahalanobis_3d
+
+Tells you how far apart two objects are in three dimensions, counted in standard deviations of the combined uncertainty.
+
+Call: C<< mahalanobis_3d($r1, $r2, $c1, $c2) >>. Use C<< mahalanobis_3d_f32 >> for single precision.
+
+Inputs: C<< r1 >> and C<< r2 >> are array references of three numbers, the positions in L. C<< c1 >> and C<< c2 >> are hashes C<< {xx, xy, xz, yy, yz, zz} >>, the covariances in L².
+
+Result: Number: the distance in standard deviations, no unit.
+
+Errors: It fails when an input is not finite or the summed covariance is not positive definite (the error names the field), or the result is not finite (C<< NoValue >>). The exception is an object of a subclass of C<< Math::RiceMath::Conjunction::Error >> (see L</ERRORS>).
+
+Example:
+
+    my $c = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
+    printf "%.10g\n", mahalanobis_3d( [ 0, 0, 0 ], [ 2, 0, 0 ], $c, $c );
+
+Output:
+
+    1.414213562
+
+=head2 mahalanobis_3d_f32
+
+Single-precision twin of L</mahalanobis_3d>. It takes the same inputs, returns the same result shape and throws the same errors.
+
+=head2 mahalanobis_3d_combined
+
+Tells you the distance in standard deviations for a relative position and one combined covariance.
+
+Call: C<< mahalanobis_3d_combined($r, $c) >>. Use C<< mahalanobis_3d_combined_f32 >> for single precision.
+
+Inputs: the relative position as an array reference of three numbers in L, and the covariance as a hash C<< {xx, xy, xz, yy, yz, zz} >> in L².
+
+Result: Number: the distance in standard deviations, no unit.
+
+Errors: As for L</mahalanobis_3d>.
+
+Example:
+
+    my $c = { xx => 4, xy => 0, xz => 0, yy => 4, yz => 0, zz => 4 };
+    printf "%.10g\n", mahalanobis_3d_combined( [ 2, 0, 0 ], $c );
+
+Output:
+
+    1
+
+=head2 mahalanobis_3d_combined_f32
+
+Single-precision twin of L</mahalanobis_3d_combined>. It takes the same inputs, returns the same result shape and throws the same errors.
+
+=head2 mahalanobis_3d_tail
+
+Tells you the chance that a three-dimensional normal point lies farther than d standard deviations.
+
+Call: C<< mahalanobis_3d_tail($d) >>. Use C<< mahalanobis_3d_tail_f32 >> for single precision.
+
+Input C<< d >>: a number of 0 or more, no unit.
+
+Result: Number between 0 and 1.
+
+Errors: It fails when C<< d >> is below 0 or not finite (the error names C<< d >>).
+
+Example:
+
+    printf "%.10g\n", mahalanobis_3d_tail(0);
+
+Output:
+
+    1
+
+=head2 mahalanobis_3d_tail_f32
+
+Single-precision twin of L</mahalanobis_3d_tail>. It takes the same inputs, returns the same result shape and throws the same errors.
 
 =head1 ERRORS
 

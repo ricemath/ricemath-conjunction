@@ -152,7 +152,7 @@ my %fields = (
 );
 my %input_type = ( e => 'Encounter', map { $_ => 'State' } qw(s s1 s2) );
 $input_type{$_} = 'Cov3' for qw(c c1 c2 c1_rtn c2_rtn);
-$input_type{$_} = 'Vec3' for qw(dr dv axes r r1 r2);
+$input_type{$_} = 'Vec3' for qw(dr dv axes rvec r1 r2);
 
 sub input_record {
     my ( $class, $value, $type ) = @_;
