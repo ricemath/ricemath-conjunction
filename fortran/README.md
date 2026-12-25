@@ -315,7 +315,7 @@ The text under **Inputs** and **Result** names records such as `State` or `Encou
 
 **It fails when:** `miss` is not finite or is less than 0, or `speed` or `d` is not finite or not greater than 0 (the error names the input), or the result is not finite (`NoValue`).
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
 
 The batch functions are in the Rust library only. The `f32` functions are not in this package.
 

@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: distance3
+module: distance3
+status: implemented
+row: distance3
+functions: [mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail]
+signatures: |
+  pub fn mahalanobis_3d<T: Float>(r1: [T; 3], r2: [T; 3], c1: Cov3<T>, c2: Cov3<T>) -> Result<T, Error>
+  pub fn mahalanobis_3d_combined<T: Float>(r: [T; 3], c: Cov3<T>) -> Result<T, Error>
+  pub fn mahalanobis_3d_batch<T: Float>(r1: &[[T; 3]], r2: &[[T; 3]], c1: &[Cov3<T>], c2: &[Cov3<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error>
+summary: "the miss distance in standard deviations in three dimensions from two positions and two covariances, and the normal tail probability of that distance (not a collision probability)"
+fixture: ../data/distance3.tsv mahalanobis_3d
+formula: "d = sqrt(r^T C^-1 r), r = r2 - r1, C = c1 + c2, by a Cholesky factor C = L L^T and a forward solve L y = r, d = |y| (derived); tail = erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2) (derived: the upper tail of the chi distribution with three degrees of freedom)"
+range_note: "r1, r2 finite; c1, c2 finite parts, c1 + c2 positive definite (InvalidInput c2 otherwise); d finite and at least 0; fixtures: a condition number up to 1e12, a singular and an indefinite sum, non-finite parts in each argument; tail at 0, 2 (0.261464129949111), 30 and 1000"
+citations:
+  - source: "P. C. Mahalanobis, On the generalized distance in statistics, 1936"
+    locator: "missing"
+    read: none
+  - source: "D. A. Vallado, Fundamentals of Astrodynamics and Applications, 4th ed. 2013"
+    locator: "missing"
+    read: none
+  - source: "The work request for this module gave the equations of the distance and of the tail"
+    locator: "work request, steps 1 and 3"
+    read: via
+    via: "the work request of this module (the planner checked the formulas with mpmath)"
+  - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "reference values only (route O: mpmath; route X: numpy); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits: d by the matrix inverse and the tail by erfc and exp (tools/oracle/gen_distance3.py); the error rows"
+    test: tests/distance3.rs
+  - route: X
+    what: "numpy.linalg.solve in float64, kept when the condition number of C is below 1e8"
+    test: tests/distance3.rs
+  - route: P
+    what: "tail(2) = 0.261464129949111; a rotation of both states keeps d; d in the encounter plane is not larger than d in three dimensions; the combined form and the batch form agree with the scalar form; one invalid input for each argument"
+    test: tests/distance3.rs
+types: [f32, f64]
