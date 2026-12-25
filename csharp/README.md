@@ -9,11 +9,26 @@ You supply the states and covariances. The library does not propagate orbits.
 
 ## Install
 
-Use .NET 10 or later. Add the package. It has no C library to install and no other package dependency:
+Use .NET 10 or later. The package is not on NuGet yet.
+
+Until then, build it from the source. Build the C library, build the project, and add a reference to it:
+
+```sh
+cargo build --release -p ricemath-conjunction-capi
+dotnet build csharp/src/RiceMath.Conjunction.csproj -c Release
+dotnet add reference csharp/src/RiceMath.Conjunction.csproj
+```
+
+Set the environment variable `RICEMATH_CONJUNCTION_LIB` to the C library, for example
+`target/release/libricemath_conjunction_capi.so` on Linux.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Conjunction
 ```
+
+The package has no other package dependency and needs no C library to install.
 
 The package holds the C library `ricemath_conjunction_capi` in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
@@ -21,7 +36,7 @@ The platform `win-arm64` is not built, so the package has no library for it.
 On `win-arm64` set `RICEMATH_CONJUNCTION_LIB` to a C library that you built.
 The assembly calls the library through source-generated P/Invoke.
 
-To build from the source instead, build the C library and reference the project:
+The source steps use these commands:
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi
