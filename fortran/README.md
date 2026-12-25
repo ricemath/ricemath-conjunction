@@ -315,7 +315,91 @@ The text under **Inputs** and **Result** names records such as `State` or `Encou
 
 **It fails when:** `miss` is not finite or is less than 0, or `speed` or `d` is not finite or not greater than 0 (the error names the input), or the result is not finite (`NoValue`).
 
+### mahalanobis_3d
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:** `call mahalanobis_3d(r1, r2, c1, c2, out, err)`. `r1` and `r2` have 3 numbers, `c1` and `c2` have 6; `out` is one `real(dp)`.
+
+**Inputs:**
+- `r1`: Position of object 1, in `L`. Finite.
+- `r2`: Position of object 2, in `L`. Finite.
+- `c1`: Position covariance of object 1 (xx, xy, xz, yy, yz, zz), in `L^2`. Finite.
+- `c2`: Position covariance of object 2, in `L^2`. Finite. `c1 + c2` must be positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and two unit covariances it is `5 / sqrt(2)`, about 3.5355339059.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the input), or `c1 + c2` is not positive definite (the error names `c2`), or the result is above the largest value of the type.
+
+**Errors:** `err%kind` is not 0 on failure (`rm_invalid_input` or `rm_no_value`) and `err%field` names the input; `out` is then 0. The single precision form is not in this package.
+
+**Example:**
+
+```fortran
+call mahalanobis_3d([0d0,0d0,0d0], [3d0,4d0,0d0], [1d0,0d0,0d0,1d0,0d0,1d0], [1d0,0d0,0d0,1d0,0d0,1d0], out, err)
+print '(f13.10)', out
+```
+
+```text
+3.5355339059
+```
+
+### mahalanobis_3d_combined
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:** `call mahalanobis_3d_combined(r, c, out, err)`.
+
+**Inputs:**
+- `r`: Relative position, in `L`. Finite.
+- `c`: Combined covariance (xx, xy, xz, yy, yz, zz), in `L^2`. Finite and positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and the unit covariance it is 5.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the error names the input), or the result is above the largest value of the type.
+
+**Errors:** `err%kind` is not 0 on failure (`rm_invalid_input` or `rm_no_value`) and `err%field` names the input; `out` is then 0. The single precision form is not in this package.
+
+**Example:**
+
+```fortran
+call mahalanobis_3d_combined([3d0,4d0,0d0], [1d0,0d0,0d0,1d0,0d0,1d0], out, err)
+print '(f13.10)', out
+```
+
+```text
+5
+```
+
+### mahalanobis_3d_tail
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:** `call mahalanobis_3d_tail(d, out, err)`.
+
+**Inputs:**
+- `d`: Distance in standard deviations, no unit. Finite and at least 0.
+
+**Result:** A number from 0 to 1 without unit: the chance of a length of at least `d`. It is about 0.2614641299 for `d = 2`. It is not a collision probability.
+
+**It fails when:** `d` is not finite or is less than 0 (the error names `d`).
+
+**Errors:** `err%kind` is not 0 on failure (`rm_invalid_input` or `rm_no_value`) and `err%field` names the input; `out` is then 0. The single precision form is not in this package.
+
+**Example:**
+
+```fortran
+call mahalanobis_3d_tail(2d0, out, err)
+print '(f13.10)', out
+```
+
+```text
+0.2614641299
+```
+
 Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
 
 The batch functions are in the Rust library only. The `f32` functions are not in this package.
 
