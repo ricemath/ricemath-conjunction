@@ -7,8 +7,8 @@ The form of the files is in docs/bibliography/README.md.
 
 import re
 import sys
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 # Modules whose public functions the register covers today. A later row adds more modules.
 SCOPE = ["alfano", "approach", "batch", "chan", "encounter", "foster", "gauss2",
@@ -72,7 +72,8 @@ def heading_state(root: Path, method: str) -> bool | None:
     if not p.exists():
         return None
     text = p.read_text(encoding="utf-8")
-    return anchor in [slug(m.group(1).strip()) for m in re.finditer(r"^#{2,4} (.+)$", text, re.M)]
+    found = re.finditer(r"^#{2,4} (.+)$", text, re.MULTILINE)
+    return anchor in [slug(m.group(1).strip()) for m in found]
 
 
 def lookup(funcs: Table, name: str) -> dict | None:
@@ -80,7 +81,7 @@ def lookup(funcs: Table, name: str) -> dict | None:
     if name in funcs:
         return funcs[name]
     if "::" in name:
-        return funcs.get(name.split("::")[0] + "::*")
+        return funcs.get(name.split("::", maxsplit=1)[0] + "::*")
     return None
 
 
@@ -174,8 +175,8 @@ def gen_bib(works: Table) -> str:
 def gen_page(funcs: Table, works: Table, counts: tuple[int, int]) -> str:
     """Return the text of docs/pages/bibliography.md."""
     lines = ["# Bibliography", "",
-             f"{counts[0]} of {counts[1]} public functions of the checked modules are complete. "
-             "A function that is not complete stays in `docs/missing-citations.txt`.", ""]
+             (f"{counts[0]} of {counts[1]} public functions of the checked modules are complete. "
+              "A function that is not complete stays in `docs/missing-citations.txt`."), ""]
     for key, w in sorted(works.items()):
         lines += [f"## {key}", "", work_text(w) + ".", f"Checked: {w.get('checked', 'no')}.", ""]
         users = [(n, r) for n, e in sorted(funcs.items()) for r in e.get("refs", [])
@@ -204,7 +205,8 @@ def gen_functions_md(root: Path, funcs: Table) -> str | None:
             if e["kind"] == "same-as":
                 s = f"Same method as `{e['of']}`."
             else:
-                srcs = ", ".join(f"{r['work']} ({'read' if r.get('read') != 'none' else 'not read'})"
+                state = {"none": "not read"}
+                srcs = ", ".join(f"{r['work']} ({state.get(r.get('read'), 'read')})"
                                  for r in e.get("refs", [])) or "none named"
                 s = f"{srcs}; method in `{e['method']}`."
             body += f"\n\n**Sources:** {s}"
