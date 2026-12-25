@@ -519,6 +519,135 @@ fmt.Printf("%.10g\n", v)
 
 - **Method:** It computes the square root of the miss vector times the inverse covariance times the miss vector.
 
+### `Mahalanobis3d`
+
+- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have no encounter frame.
+- **Call:** `d, err := conjunction.Mahalanobis3d(r1, r2, c1, c2)`. Signature: `func Mahalanobis3d[T Float]` with parameters `(r1, r2 [3]T, c1, c2 Cov3[T])` that returns `(T, error)`. Write `Mahalanobis3d[float32]` for single precision.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1`, `r2` | `[3]T` | L | Positions of the two objects in one frame. | All parts finite. |
+| `c1`, `c2` | `Cov3[T]` | L² | Position covariances in the same frame. | All parts finite. `c1 + c2` positive definite. |
+
+- **Result:** `T`: the distance in standard deviations, no unit.
+- **Errors:** It fails when a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the argument, in this order), or `c1 + c2` is not positive definite (the name is `c2`), or the result is above the largest value (`NoValue`).
+  Use `errors.Is` to test the category and `errors.As` to read the details (see [Errors](#errors)).
+- **Example:**
+
+```go
+c := conjunction.Cov3[float64]{Xx: 1, Yy: 1, Zz: 1}
+d, err := conjunction.Mahalanobis3d([3]float64{0, 0, 0}, [3]float64{3, 4, 0}, c, c)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("%.10g\n", d)
+```
+
+```text
+3.535533906
+```
+
+- **Method:** It computes `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`, by a Cholesky factor and a forward solve. It forms no inverse.
+
+### `Mahalanobis3dCombined`
+
+- **In plain words:** Gives the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+- **Call:** `d, err := conjunction.Mahalanobis3dCombined(r, c)`. Signature: `func Mahalanobis3dCombined[T Float]` with parameters `(r [3]T, c Cov3[T])` that returns `(T, error)`. Write `Mahalanobis3dCombined[float32]` for single precision.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r` | `[3]T` | L | Relative position. | All parts finite. |
+| `c` | `Cov3[T]` | L² | Combined position covariance. | All parts finite. Positive definite. |
+
+- **Result:** `T`: the distance in standard deviations, no unit.
+- **Errors:** It fails when a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `r` or `c`), or the result is above the largest value (`NoValue`).
+  Use `errors.Is` to test the category and `errors.As` to read the details (see [Errors](#errors)).
+- **Example:**
+
+```go
+c := conjunction.Cov3[float64]{Xx: 4, Yy: 1, Zz: 1}
+d, err := conjunction.Mahalanobis3dCombined([3]float64{2, 0, 0}, c)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("%.10g\n", d)
+```
+
+```text
+1
+```
+
+- **Method:** It is `Mahalanobis3d` for one combined covariance: `sqrt(r^T C^-1 r)`.
+
+### `Mahalanobis3dBatch`
+
+- **In plain words:** Gives the distance for many pairs in one call. Use it to screen a catalogue.
+- **Call:** `err := conjunction.Mahalanobis3dBatch(r1, r2, c1, c2, out)`. Signature: `func Mahalanobis3dBatch[T Float]` with parameters `(r1, r2 [][3]T, c1, c2 []Cov3[T], out []Result3[T])` that returns `error``. Write `Mahalanobis3dBatch[float32]` for single precision.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `r1`, `r2` | `[][3]T` | L | Positions, one per pair. | Same length. |
+| `c1`, `c2` | `[]Cov3[T]` | L² | Covariances, one per pair. | Same length as `r1`. |
+| `out` | `[]Result3[T]` | | Written by the function: `Value` and `Err` for each pair. | Same length as `r1`. |
+
+- **Result:** `error`: nil, and `out[i]` holds the value or the error of pair `i` (`Result3` has `Value` and `Err`).
+- **Errors:** A `*BatchError` names the first slice with a wrong length (`Argument`, `Expected`, `Actual`) and nothing is written. Each pair has the errors of `Mahalanobis3d` in its `Err`.
+  Use `errors.Is` to test the category and `errors.As` to read the details (see [Errors](#errors)).
+- **Example:**
+
+```go
+c := conjunction.Cov3[float64]{Xx: 1, Yy: 1, Zz: 1}
+out := make([]conjunction.Result3[float64], 1)
+err := conjunction.Mahalanobis3dBatch([][3]float64{{0, 0, 0}}, [][3]float64{{0, 0, 2}},
+	[]conjunction.Cov3[float64]{c}, []conjunction.Cov3[float64]{c}, out)
+if err != nil || out[0].Err != nil {
+	fmt.Println(err, out[0].Err)
+	return
+}
+fmt.Printf("%.10g\n", out[0].Value)
+```
+
+```text
+1.414213562
+```
+
+- **Method:** It calls `Mahalanobis3d` for each pair. It uses no SIMD.
+
+### `Mahalanobis3dTail`
+
+- **In plain words:** Turns a distance in standard deviations into the tail chance of a three-dimensional normal error. Use it to read a screening distance.
+- **Call:** `p, err := conjunction.Mahalanobis3dTail(d)`. Signature: `func Mahalanobis3dTail[T Float]` with parameters `(d T)` that returns `(T, error)`. Write `Mahalanobis3dTail[float32]` for single precision.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `d` | `T` | none | Distance in standard deviations. | Finite and at least 0. |
+
+- **Result:** `T`: the chance, from 0 to 1, that a three-dimensional normal error is at least `d` long. It is not a collision probability; use `PcFoster` for that.
+- **Errors:** It fails when `d` is not finite or is less than 0 (the name is `d`).
+  Use `errors.Is` to test the category and `errors.As` to read the details (see [Errors](#errors)).
+- **Example:**
+
+```go
+p, err := conjunction.Mahalanobis3dTail(2.0)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("%.10g\n", p)
+```
+
+```text
+0.2614641299
+```
+
+- **Method:** It computes `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`.
+
 ### `PcSmallRadius`
 
 - **In plain words:** Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. Use it for a quick check of many conjunctions.
@@ -1223,9 +1352,9 @@ The library was compared with 1500 reference values. Independent software made t
 
 The Go functions take the same steps as the Rust code. The `math` functions of Go are not the Rust `libm` algorithms. Go results are not bit-identical to Rust results and can differ in the last bits. The Go tests hold each reference result within the tolerance of its case. These checks cover the cases that were tested. They are not an error bound for every input.
 
-The batch functions are in the Rust library only.
+The batch functions `apsis_gap_batch`, `encounter_duration_batch` and `batch_kernel` are in the Rust library only. `Mahalanobis3dBatch` is in Go.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, pc_equal_area_square_u, pc_equal_area_square_propagate, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, pc_equal_area_square_u, pc_equal_area_square_propagate
 
 ## Release notes
 
