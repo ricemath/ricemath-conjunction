@@ -39,7 +39,11 @@ fn each_named_function_has_one_audit_result() {
         let key = format!("| `{n}` | ");
         let rows: Vec<&str> = doc.lines().filter(|l| l.starts_with(&key)).collect();
         assert_eq!(rows.len(), 1, "{n}");
-        assert!(rows[0].contains("has Rust _u and _propagate forms"), "{}", rows[0]);
+        assert!(
+            rows[0].contains("has Rust _u and _propagate forms"),
+            "{}",
+            rows[0]
+        );
     }
 }
 
