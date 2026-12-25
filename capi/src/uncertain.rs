@@ -149,6 +149,25 @@ fn principal<T>(
     r.map(|p| [p.var_major, p.var_minor, p.angle])
 }
 
+/// A vector result: each output gets its deviation, its gradient row and the shared warning.
+fn multi<T: UncertainFloat, const N: usize, const M: usize>(
+    r: Result<uncertain_geometry::Multi<T, N, M>, UncertainError>,
+) -> Result<[Field<T, N>; M], UncertainError> {
+    r.map(|m| {
+        core::array::from_fn(|k| {
+            let at = |a: &[T; M]| a.get(k).copied().unwrap_or(T::NAN);
+            Ok(Propagated {
+                output: ricemath_conjunction::uncertain::Uncertain {
+                    value: at(&m.value),
+                    std_dev: at(&m.std_dev),
+                    warning: m.warning,
+                },
+                gradient: m.jacobian.get(k).copied().unwrap_or([T::NAN; N]),
+            })
+        })
+    })
+}
+
 fn note_of<T: UncertainFloat, const N: usize>(names: &[&str], p: &Propagated<T, N>) -> i32 {
     p.output.warning.map_or(0, |w| match w.kind {
         WarningKind::NearLimit => RM_CONJUNCTION_NOTE_NEAR_LIMIT + 256 * position(names, w.input),
@@ -335,6 +354,21 @@ export_propagate! { "Pc bounds over orientation (lo, hi), inputs xm zm sxx sxz s
 export_propagate! { "Equal-area-square Pc, inputs xm zm sxx sxz szz r.", rm_conjunction_pc_equal_area_square_propagate, rm_conjunction_pc_equal_area_square_propagate_f32, square::pc_equal_area_square_propagate, single, 1, 6, ["xm", "zm", "sxx", "sxz", "szz", "r"] }
 export_propagate! { "Scaled small-radius Pc, inputs xm zm sxx sxz szz r k.", rm_conjunction_pc_small_radius_scaled_propagate, rm_conjunction_pc_small_radius_scaled_propagate_f32, alfano::pc_small_radius_scaled_propagate, single, 1, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "k"] }
 export_propagate! { "Dilution scales (lo, hi), inputs xm zm sxx sxz szz r threshold.", rm_conjunction_pc_dilution_scales_propagate, rm_conjunction_pc_dilution_scales_propagate_f32, alfano::pc_dilution_scales_propagate, pair, 2, 7, ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"] }
+
+// Geometry: vector results give one deviation and one gradient row per output (the Jacobian);
+// the full output covariance is J S J^T from that Jacobian and the input covariance.
+export_propagate! { "Closest approach (miss, speed, time), inputs two states.", rm_conjunction_closest_approach_propagate, rm_conjunction_closest_approach_propagate_f32, uncertain_geometry::closest_approach_propagate, multi, 3, 12, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z"] }
+export_propagate! { "Encounter frame (nine numbers), inputs two states.", rm_conjunction_encounter_frame_propagate, rm_conjunction_encounter_frame_propagate_f32, uncertain_geometry::encounter_frame_propagate, multi, 9, 12, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z"] }
+export_propagate! { "RTN frame (nine numbers), inputs one state.", rm_conjunction_rtn_frame_propagate, rm_conjunction_rtn_frame_propagate_f32, uncertain_geometry::rtn_frame_propagate, multi, 9, 6, ["rx", "ry", "rz", "vx", "vy", "vz"] }
+export_propagate! { "Covariance from RTN to inertial (six numbers), inputs state and covariance.", rm_conjunction_cov_rtn_to_inertial_propagate, rm_conjunction_cov_rtn_to_inertial_propagate_f32, uncertain_geometry::cov_rtn_to_inertial_propagate, multi, 6, 12, ["rx", "ry", "rz", "vx", "vy", "vz", "xx", "xy", "xz", "yy", "yz", "zz"] }
+export_propagate! { "Covariance from inertial to RTN (six numbers), inputs state and covariance.", rm_conjunction_cov_inertial_to_rtn_propagate, rm_conjunction_cov_inertial_to_rtn_propagate_f32, uncertain_geometry::cov_inertial_to_rtn_propagate, multi, 6, 12, ["rx", "ry", "rz", "vx", "vy", "vz", "xx", "xy", "xz", "yy", "yz", "zz"] }
+export_propagate! { "Encounter plane from RTN covariances (five numbers), inputs two states and two covariances.", rm_conjunction_encounter_plane_rtn_propagate, rm_conjunction_encounter_plane_rtn_propagate_f32, uncertain_geometry::encounter_plane_rtn_propagate, multi, 5, 24, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z", "c1xx", "c1xy", "c1xz", "c1yy", "c1yz", "c1zz", "c2xx", "c2xy", "c2xz", "c2yy", "c2yz", "c2zz"] }
+export_propagate! { "Encounter plane (five numbers), inputs two states and two covariances.", rm_conjunction_encounter_plane_propagate, rm_conjunction_encounter_plane_propagate_f32, uncertain_geometry::encounter_plane_propagate, multi, 5, 24, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z", "c1xx", "c1xy", "c1xz", "c1yy", "c1yz", "c1zz", "c2xx", "c2xy", "c2xz", "c2yy", "c2yz", "c2zz"] }
+export_propagate! { "Relative state in RTN (six numbers), inputs two states.", rm_conjunction_relative_state_rtn_propagate, rm_conjunction_relative_state_rtn_propagate_f32, uncertain_geometry::relative_state_rtn_propagate, multi, 6, 12, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z"] }
+export_propagate! { "Miss vector in RTN (three numbers), inputs two states.", rm_conjunction_miss_vector_rtn_propagate, rm_conjunction_miss_vector_rtn_propagate_f32, uncertain_geometry::miss_vector_rtn_propagate, multi, 3, 12, ["r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z"] }
+export_propagate! { "Mahalanobis distance, inputs xm zm sxx sxz szz.", rm_conjunction_mahalanobis_2d_propagate, rm_conjunction_mahalanobis_2d_propagate_f32, uncertain_geometry::mahalanobis_2d_propagate, multi, 1, 5, ["xm", "zm", "sxx", "sxz", "szz"] }
+export_propagate! { "Ellipsoid entry and exit times (two numbers), inputs dr dv a b c.", rm_conjunction_ellipsoid_entry_exit_propagate, rm_conjunction_ellipsoid_entry_exit_propagate_f32, uncertain_geometry::ellipsoid_entry_exit_propagate, multi, 2, 9, ["dr_x", "dr_y", "dr_z", "dv_x", "dv_y", "dv_z", "a", "b", "c"] }
+export_propagate! { "Ellipsoid duration, inputs dr dv a b c.", rm_conjunction_ellipsoid_duration_propagate, rm_conjunction_ellipsoid_duration_propagate_f32, uncertain_geometry::ellipsoid_duration_propagate, multi, 1, 9, ["dr_x", "dr_y", "dr_z", "dv_x", "dv_y", "dv_z", "a", "b", "c"] }
 
 /// One measured real in the C layout: nominal value, then standard deviation.
 #[repr(C)]

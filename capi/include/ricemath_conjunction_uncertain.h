@@ -118,6 +118,42 @@ int32_t rm_conjunction_pc_small_radius_scaled_propagate_f32(const float *value, 
 /* Dilution scales (lo, hi), inputs xm zm sxx sxz szz r threshold. 7 inputs, 2 outputs. */
 int32_t rm_conjunction_pc_dilution_scales_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 int32_t rm_conjunction_pc_dilution_scales_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Closest approach (miss, speed, time), inputs two states. 12 inputs, 3 outputs. */
+int32_t rm_conjunction_closest_approach_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_closest_approach_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Encounter frame (nine numbers), inputs two states. 12 inputs, 9 outputs. */
+int32_t rm_conjunction_encounter_frame_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_frame_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* RTN frame (nine numbers), inputs one state. 6 inputs, 9 outputs. */
+int32_t rm_conjunction_rtn_frame_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_rtn_frame_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Covariance from RTN to inertial (six numbers), inputs state and covariance. 12 inputs, 6 outputs. */
+int32_t rm_conjunction_cov_rtn_to_inertial_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_cov_rtn_to_inertial_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Covariance from inertial to RTN (six numbers), inputs state and covariance. 12 inputs, 6 outputs. */
+int32_t rm_conjunction_cov_inertial_to_rtn_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_cov_inertial_to_rtn_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Encounter plane from RTN covariances (five numbers), inputs two states and two covariances. 24 inputs, 5 outputs. */
+int32_t rm_conjunction_encounter_plane_rtn_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_plane_rtn_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Encounter plane (five numbers), inputs two states and two covariances. 24 inputs, 5 outputs. */
+int32_t rm_conjunction_encounter_plane_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_encounter_plane_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Relative state in RTN (six numbers), inputs two states. 12 inputs, 6 outputs. */
+int32_t rm_conjunction_relative_state_rtn_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_relative_state_rtn_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Miss vector in RTN (three numbers), inputs two states. 12 inputs, 3 outputs. */
+int32_t rm_conjunction_miss_vector_rtn_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_miss_vector_rtn_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Mahalanobis distance, inputs xm zm sxx sxz szz. 5 inputs, 1 outputs. */
+int32_t rm_conjunction_mahalanobis_2d_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_mahalanobis_2d_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Ellipsoid entry and exit times (two numbers), inputs dr dv a b c. 9 inputs, 2 outputs. */
+int32_t rm_conjunction_ellipsoid_entry_exit_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_ellipsoid_entry_exit_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+/* Ellipsoid duration, inputs dr dv a b c. 9 inputs, 1 outputs. */
+int32_t rm_conjunction_ellipsoid_duration_propagate(const double *value, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, double *gradient, int32_t *note, rm_conjunction_error_detail *detail);
+int32_t rm_conjunction_ellipsoid_duration_propagate_f32(const float *value, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, float *gradient, int32_t *note, rm_conjunction_error_detail *detail);
 
 /* Measured calls (_u for double, _f32_u for float): each real input is an rm_measured by
  * value, in the order of the plain function; an encounter is passed as a pointer to
