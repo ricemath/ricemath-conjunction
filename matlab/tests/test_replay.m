@@ -8,7 +8,8 @@ function test_replay(errors_only)
     assert(~isempty(path), 'RICEMATH_CONJUNCTION_RESULTS must name the native results file');
     lines = strsplit(strtrim(fileread(path)), '\n');
     names = ricemath_conjunction_mex('functions');
-    % The native fixture list has no three-dimensional distance functions; the reference files test those.
+    % The native fixture list has no three-dimensional distance functions.
+    % The reference files test those.
     names = names(cellfun(@isempty, strfind(names, 'mahalanobis_3d')));
     seen = false(2, numel(names));
     kinds = false(2, 256);
@@ -102,7 +103,7 @@ function packed = pack_args(number, args)
             counts = 6;
         case {5, 27}
             counts = [6, 6, 6, 6];
-        case 33
+        case 30
             packed = {args(1:6)', args(7:42)', args(43), args(45:end)', args(44)};
             return
         case 7
@@ -113,10 +114,6 @@ function packed = pack_args(number, args)
             counts = [5, 1, 1];
         case {25, 26}
             counts = [3, 3, 3];
-        case 30
-            counts = [3, 3, 6, 6];
-        case 31
-            counts = [3, 6];
         otherwise
             counts = ones(1, numel(args));
     end
