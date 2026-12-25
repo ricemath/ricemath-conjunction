@@ -178,7 +178,8 @@ contains
     type(rm_error) :: err
     a = [measured(7000.0_dp, 0.0_dp), measured(0.0_dp, 0.0_dp), measured(0.0_dp, 0.0_dp), &
          measured(0.0_dp, 0.0_dp), measured(7.5_dp, -1.0_dp), measured(0.0_dp, 0.0_dp)]
-    b = a
+    b = [measured(7001.0_dp, 0.0_dp), measured(2.0_dp, 0.0_dp), measured(0.5_dp, 0.0_dp), &
+         measured(0.0_dp, 0.0_dp), measured(7.0_dp, 0.0_dp), measured(0.1_dp, 0.0_dp)]
     call rtn_frame(a, out, err)
     if (err%kind /= rm_invalid_input) call fail('rtn_frame: negative std_dev is not invalid_input')
     call closest_approach(a, b, out(1:3), err)
