@@ -16,7 +16,7 @@ const header = readFileSync(join(root, 'capi/include/ricemath_conjunction.h'), '
 test('every function of the header has its own section with all parts', () => {
   const names = [...header.matchAll(/^int32_t rm_conjunction_([a-z0-9_]+)\(/gm)].map((m) => m[1])
     .filter((n) => !n.endsWith('_f32') && n !== 'error_kind');
-  assert.equal(names.length, 33);
+  assert.equal(names.length, 34);
   for (const n of names) {
     const start = lines.indexOf(`### \`${n}\``);
     assert.ok(start >= 0, `no section for ${n}`);
