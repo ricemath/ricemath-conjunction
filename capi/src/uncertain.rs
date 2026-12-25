@@ -7,10 +7,10 @@ use crate::{
     foster, gauss2, normal, screen, square,
 };
 use core::ffi::{CStr, c_char};
-use ricemath_conjunction::{Error, uncertain_geometry};
 use ricemath_conjunction::uncertain::{
     Propagated, Unavailable, UncertainError, UncertainFloat, WarningKind,
 };
+use ricemath_conjunction::{Error, uncertain_geometry};
 
 /// No finite linear uncertainty exists for any output; the reason is in the detail.
 pub const RM_CONJUNCTION_UNAVAILABLE: i32 = 7;
