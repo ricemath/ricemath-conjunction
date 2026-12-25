@@ -500,6 +500,102 @@ Index:
 
 - **Method:** It finds the closest time, moves the relative position to that time and projects it on the RTN axes of `s1`.
 
+### `mahalanobis_3d`
+
+- **In plain words:** Gives the miss distance of two objects in standard deviations, in three dimensions.
+- **Call:** `mahalanobis_3d(r1: Vec3, r2: Vec3, c1: Cov3, c2: Cov3) -> float`. The `_f32` form is `mahalanobis_3d_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r1` | `Vec3` | L | Position of object 1 | Three finite numbers |
+  | `r2` | `Vec3` | L | Position of object 2, in the same frame | Three finite numbers |
+  | `c1` | `Cov3` | L^2 | Position covariance of object 1 | Six finite numbers |
+  | `c2` | `Cov3` | L^2 | Position covariance of object 2 | Six finite numbers; `c1 + c2` must be positive definite |
+
+- **Result:** A `float` without a unit: `sqrt(r^T C^-1 r)` with `r = r2 - r1` and `C = c1 + c2`.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): a part of `r1`, `r2`, `c1` or `c2` is not finite, or `c1 + c2` is not positive definite. `error.name` is `r1`, `r2`, `c1` or `c2` (the last for the covariance sum). Correct the input.
+- **Example:**
+
+  ```python
+  import pyrmathconjunction as rc
+
+  r1 = rc.Vec3(0, 0, 0)
+  r2 = rc.Vec3(3, 4, 0)
+  c = rc.Cov3(1, 0, 0, 1, 0, 1)
+  print(f"d = {rc.mahalanobis_3d(r1, r2, c, c):.12g}")
+  ```
+
+  Output:
+
+  ```text
+  d = 3.53553390593
+  ```
+
+- **Method:** It makes a Cholesky factor of `C`, solves with it and takes the length. It forms no inverse.
+
+### `mahalanobis_3d_combined`
+
+- **In plain words:** Gives the same distance for one miss vector and one covariance that is already the sum of the two.
+- **Call:** `mahalanobis_3d_combined(r: Vec3, c: Cov3) -> float`. The `_f32` form is `mahalanobis_3d_combined_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `Vec3` | L | Miss vector | Three finite numbers |
+  | `c` | `Cov3` | L^2 | Combined covariance | Six finite numbers; positive definite |
+
+- **Result:** A `float` without a unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): a part of `r` or `c` is not finite, or `c` is not positive definite. `error.name` is `r` or `c`. Correct the input.
+- **Example:**
+
+  ```python
+  import pyrmathconjunction as rc
+
+  r = rc.Vec3(2, 0, 0)
+  c = rc.Cov3(4, 0, 0, 1, 0, 1)
+  print(f"d = {rc.mahalanobis_3d_combined(r, c):.12g}")
+  ```
+
+  Output:
+
+  ```text
+  d = 1
+  ```
+
+- **Method:** It is `mahalanobis_3d` for one combined covariance.
+
+### `mahalanobis_3d_tail`
+
+- **In plain words:** Gives the chance that a three-dimensional normal error is at least `d` standard deviations long. It is not a collision probability; for that call `pc_foster`.
+- **Call:** `mahalanobis_3d_tail(d: float) -> float`. The `_f32` form is `mahalanobis_3d_tail_f32(...)` with the same arguments and result type. It rounds the inputs to single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `d` | `float` | none | Distance in standard deviations | Finite and at least 0 |
+
+- **Result:** A `float` from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): `d` is not finite or is less than 0. `error.name` is `d`. Give a finite `d` of 0 or more.
+- **Example:**
+
+  ```python
+  import pyrmathconjunction as rc
+
+  print(f"p = {rc.mahalanobis_3d_tail(2.0):.12g}")
+  ```
+
+  Output:
+
+  ```text
+  p = 0.261464129949
+  ```
+
+- **Method:** `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`.
+
 ### `encounter_plane_rtn`
 
 - **In plain words:** Does the same as `encounter_plane`, but the two covariances are given in the RTN axes of their objects. Use it when your data provider gives RTN covariances.
@@ -1385,7 +1481,7 @@ It does not compare the results with another conjunction tool.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch (the C library has no pointer-and-length batch export)
 
 ## Release notes
 
