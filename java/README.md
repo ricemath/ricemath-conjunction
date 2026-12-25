@@ -708,6 +708,58 @@ Vec3 missVectorRtn(State s1, State s2)
 
 Errors raise `ConjunctionException`. The input limits are listed above.
 
+### `mahalanobis3d`
+
+**In plain words:** Gives the miss distance of two objects in standard deviations, in three dimensions. The distance is `sqrt(r^T C^-1 r)`, with `r` the position of object 2 minus the position of object 1 and `C` the sum of the two covariances.
+
+```java
+double mahalanobis3d(Vec3 r1, Vec3 r2, Cov3 c1, Cov3 c2)
+```
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | `Vec3` | L | Position of object 1. | All three numbers must be finite. |
+| `r2` | `Vec3` | L | Position of object 2, in the same frame. | All three numbers must be finite. |
+| `c1` | `Cov3` | L^2 | Position covariance of object 1. | All six numbers must be finite. |
+| `c2` | `Cov3` | L^2 | Position covariance of object 2, in the same frame. | All six numbers must be finite. `c1 + c2` must be positive definite. |
+
+**Result:** A `double` without a unit: the distance in standard deviations. A `float` form takes `Vec3F32` and `Cov3F32`.
+
+Errors raise `ConjunctionException` of kind `INVALID_INPUT`. `field()` is `r1`, `r2`, `c1` or `c2` for a part that is not finite (checked in this order), or `c2` when `c1 + c2` is not positive definite.
+
+### `mahalanobis3dCombined`
+
+**In plain words:** Gives the same distance for one miss vector `r` and one covariance `c` that is already the sum of the two.
+
+```java
+double mahalanobis3dCombined(Vec3 r, Cov3 c)
+```
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | `Vec3` | L | Miss vector. | All three numbers must be finite. |
+| `c` | `Cov3` | L^2 | Combined covariance. | All six numbers must be finite and `c` must be positive definite. |
+
+**Result:** A `double` without a unit. A `float` form takes `Vec3F32` and `Cov3F32`.
+
+Errors raise `ConjunctionException`; `field()` is `r` or `c`.
+
+### `mahalanobis3dTail`
+
+**In plain words:** Gives the chance that a three-dimensional normal error is at least `d` standard deviations long. It is not a collision probability; for that call `pcFoster`.
+
+```java
+double mahalanobis3dTail(double d)
+```
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `d` | `double` | none | Distance in standard deviations. | Finite and at least 0. |
+
+**Result:** A `double` in `[0, 1]`. The value at `d = 2` is 0.261464129949111. A `float` form takes a `float`.
+
+Errors raise `ConjunctionException`; `field()` is `d`.
+
 ### `version`
 
 Returns the native library version as a `String`. It takes no input.
@@ -727,7 +779,7 @@ Every function in the C header has a Java method. No C function is excluded.
 The current C header has no slice or callback functions.
 The Rust batch helpers are outside that header and therefore outside this binding:
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail.
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch (a pointer-and-length batch has no export in the C library).
 
 Use a Java loop for batch calculations.
 
