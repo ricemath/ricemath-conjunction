@@ -475,7 +475,9 @@ A C# method throws an exception instead of returning a status code, so these hav
 
 The Rust batch helpers are outside the C header and outside this binding:
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel.
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
 
 Use a C# loop for batch calculations.
 
