@@ -44,23 +44,37 @@ def adapter(name: str, inputs: list[str], output: str,
     return (signature + "rm_conjunction_error_detail *detail)\n{\n" +
             "\n".join(statements) + "\n    return code;\n}\n")
 
+def flat_names(members: list[tuple[str, str]], prefix: str) -> list[str]:
+    """Return one name per number of a C struct (or one scalar), arrays numbered from 1."""
+    names = []
+    for field, length in members:
+        base = "_".join(part for part in (prefix, field) if part)
+        names += [f"{base}{i + 1}" for i in range(int(length))] if length else [base]
+    return names
+
 def propagate_rows(structs: dict[str, list[tuple[str, str]]]) -> dict[str, str]:
     """Return one table row per propagation call of the uncertain C header."""
     header = (ROOT / "capi/include/ricemath_conjunction_uncertain.h").read_text()
     plain = (ROOT / "capi/include/ricemath_conjunction.h").read_text()
-    outputs = {}
+    outputs, derived = {}, {}
     for name, signature in re.findall(r"int32_t rm_conjunction_(\w+)\(([^;]+)\);", plain):
         params = signature.split(", ")
         if len(params) < 2:
             continue
         kind = params[-2].rsplit(" ", 1)[0].rstrip(" *")
-        outputs[name] = [field for field, _ in structs.get(kind, [("value", "")])]
+        outputs[name] = flat_names(structs.get(kind, [("value", "")]), "")
+        labels = []
+        for param in params[:-2]:
+            ikind, arg = param.replace("const ", "").replace("*", "").rsplit(" ", 1)
+            labels += flat_names(structs.get(ikind, [("", "")]), arg)
+        derived[name] = labels
     rows = {}
     pattern = (r"/\* [^\n]*?, inputs? ([\w ]+)\. (\d+) inputs?, (\d+) outputs?\. \*/\n"
                r"int32_t rm_conjunction_(\w+)_propagate\(")
     for labels, inputs, count, name in re.findall(pattern, header):
-        if len(labels.split()) != int(inputs) or int(inputs) > 8 or int(count) > 3:
-            continue  # geometry forms with state arrays: no MATLAB layer yet
+        if len(labels.split()) != int(inputs):
+            labels = " ".join(derived[name])  # state, covariance and vector inputs: names from the C types
+        assert len(labels.split()) == int(inputs), name
         assert len(outputs[name]) == int(count), name
         rows[name] = (f'    {{"{name}", {inputs}, {count}, rm_conjunction_{name}_propagate, '
                       f'rm_conjunction_{name}_propagate_f32, "{labels}", '
