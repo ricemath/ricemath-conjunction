@@ -145,8 +145,8 @@ static void run_row(char **cell) {
     check(numbers(cell[2], v, MAXN) == (size_t)e->n, "value count", e->name);
     check(numbers(cell[3], s, MAXN) == (size_t)e->n, "std_dev count", e->name);
     check(numbers(cell[4], want_v, MAXM) == (size_t)e->m, "output count", e->name);
-    check(numbers(cell[5], want_j, MAXM * MAXN) == jac_count, "jacobian count", e->name);
-    check(numbers(cell[6], want_c, MAXM * MAXM) == cov_count, "covariance count", e->name);
+    check(numbers(cell[5], want_j, sizeof want_j / sizeof want_j[0]) == jac_count, "jacobian count", e->name);
+    check(numbers(cell[6], want_c, sizeof want_c / sizeof want_c[0]) == cov_count, "covariance count", e->name);
     check(numbers(cell[7], want_s, MAXM) == (size_t)e->m, "std_dev_out count", e->name);
     for (i = 0; i < e->n; i++) {
         for (j = 0; j < e->n; j++) {
@@ -191,7 +191,7 @@ static void seam(void) {
     double gr[9 * 12];
     int32_t note[9];
     float fv[12];
-    float fs[12] = {0};
+    static const float fs[12] = {0};
     float fov[9];
     float fos[9];
     float fgr[9 * 12];
