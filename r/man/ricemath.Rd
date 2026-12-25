@@ -34,6 +34,9 @@
 \alias{encounter_plane_rtn}
 \alias{relative_state_rtn}
 \alias{miss_vector_rtn}
+\alias{mahalanobis_3d}
+\alias{mahalanobis_3d_combined}
+\alias{mahalanobis_3d_tail}
 \title{Spacecraft conjunction functions}
 \description{
 Each function calls the ricemath conjunction C library. A state is
@@ -76,11 +79,16 @@ ellipsoid_duration(dr, dv, axes, single = FALSE)
 encounter_plane_rtn(s1, s2, c1_rtn, c2_rtn, single = FALSE)
 relative_state_rtn(s1, s2, single = FALSE)
 miss_vector_rtn(s1, s2, single = FALSE)
+mahalanobis_3d(r1, r2, c1, c2, single = FALSE)
+mahalanobis_3d_combined(r, c, single = FALSE)
+mahalanobis_3d_tail(d, single = FALSE)
 }
 \arguments{
 \item{name}{The function name, one of \code{ricemath_function_names()}.}
 \item{args}{A list of numeric vectors, in the order of the inputs.}
 \item{s, s1, s2}{States.}
+\item{r, r1, r2}{Positions as c(x, y, z), in length units.}
+\item{d}{Distance in standard deviations.}
 \item{c, c1, c2, c1_rtn, c2_rtn}{Covariances.}
 \item{e}{An encounter.}
 \item{dr, dv, axes}{Vectors.}
