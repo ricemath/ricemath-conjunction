@@ -1,4 +1,9 @@
 //! Build the C99 measured test and the C and C++ header compatibility programs, and run them.
+#![cfg(all(unix, not(target_env = "musl")))]
+
+mod tool_present;
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -26,6 +31,9 @@ fn out_dir() -> std::io::Result<PathBuf> {
 /// rows, then it exits zero (layouts, signatures, replay, notes, errors, concurrency).
 #[test]
 fn c99_measured_test_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let exe = out_dir()
         .expect("create the output folder")
         .join("measured");
@@ -54,6 +62,12 @@ fn c99_measured_test_passes() {
 /// them in both orders, then each compiles, links and runs.
 #[test]
 fn headers_compile_in_both_orders_in_c_and_cpp() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
+    if !tool_present("c++", "--version") {
+        return;
+    }
     let lib = library().expect("build the library");
     for (compiler, source, standard) in [
         ("cc", "measured_compat.c", "-std=c99"),
@@ -87,6 +101,9 @@ fn headers_compile_in_both_orders_in_c_and_cpp() {
 /// measured type.
 #[test]
 fn plain_header_is_unchanged() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_capi.py", "--check"])
         .current_dir(root())
@@ -102,6 +119,9 @@ fn plain_header_is_unchanged() {
 /// successful call and exits zero.
 #[test]
 fn measured_example_reads_note() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let exe = out_dir()
         .expect("create the output folder")
         .join("measured_example");

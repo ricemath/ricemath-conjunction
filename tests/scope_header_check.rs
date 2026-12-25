@@ -1,5 +1,10 @@
 //! Given the scope page and the C header, when `tools/check_scope_header.py` runs, then it passes;
 //! given a copy of the header with one form removed, then it fails and names the function.
+#![cfg(unix)]
+
+mod tool_present;
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
@@ -34,6 +39,9 @@ const GEOMETRY: [&str; 12] = [
 /// Scenario: gate check passes on the real header.
 #[test]
 fn gate_check_passes_on_the_real_header() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = run(&[]);
     assert!(
         out.status.success(),
@@ -56,6 +64,9 @@ fn gate_check_passes_on_the_real_header() {
 /// Scenario: gate check fails when a form is removed (the real header is not changed).
 #[test]
 fn gate_check_fails_when_a_form_is_removed() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let real = root().join("capi/include/ricemath_conjunction_uncertain.h");
     let before = std::fs::read(&real).expect("read the header");
     let text = String::from_utf8(before.clone()).expect("utf-8");
