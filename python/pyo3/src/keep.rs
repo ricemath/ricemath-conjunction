@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Kevin J. Rice
 // Made by tools/gen_keep.py from the C headers. Do not edit by hand.
-//! Keeps every exported C function in the module file, so that the ctypes layer can load it.
+//! Keeps every exported C function in the module file, for the ctypes layer.
 
 use core::sync::atomic::AtomicPtr;
 

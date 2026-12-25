@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Make python/pyo3/src/keep.rs from the C headers, or check that the file is current.
 
-The module file of the Python package must export every C function, so that the ctypes layer can load
-the module file when no separate C library exists. The list is made from the headers; run with --check
-in the gate so that a new C function cannot be forgotten.
+The module file of the Python package must export every C function, so that the ctypes layer can
+load the module file when no separate C library exists. The list is made from the headers; the gate
+runs this tool with --check, so that a new C function cannot be forgotten.
 """
 
 import re
@@ -32,7 +32,7 @@ def render(functions: list[str]) -> str:
     lines = [
         "// Copyright (c) 2026 Kevin J. Rice",
         "// Made by tools/gen_keep.py from the C headers. Do not edit by hand.",
-        "//! Keeps every exported C function in the module file, so that the ctypes layer can load it.",
+        "//! Keeps every exported C function in the module file, for the ctypes layer.",
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
@@ -52,7 +52,8 @@ def main(argv: list[str]) -> int:
     text = render(names())
     if "--check" in argv:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
-            print(f"{OUT.relative_to(ROOT)} is not current: run python3 tools/gen_keep.py", file=sys.stderr)
+            name = OUT.relative_to(ROOT)
+            print(f"{name} is not current: run python3 tools/gen_keep.py", file=sys.stderr)
             return 1
         return 0
     OUT.write_text(text, encoding="utf-8")
