@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Foster, J. L. (1992), the NASA report that gives the numerical integration of the two-dimensional probability of collision (not read)"
+    work: foster1992
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
