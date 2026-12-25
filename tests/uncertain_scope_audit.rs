@@ -1,5 +1,5 @@
 //! Given the 12 audited functions, when the scope page and the sources are read, then each name has
-//! exactly one row, marked as having Rust forms, and the C header has no form yet.
+//! exactly one row, marked as having Rust forms, and the C header has the propagate form in f64 and f32.
 use std::fs;
 
 const NAMES: [&str; 12] = [
@@ -48,7 +48,7 @@ fn each_named_function_has_one_audit_result() {
 }
 
 #[test]
-fn rust_forms_exist_and_capi_has_none_yet() {
+fn rust_forms_exist_and_capi_has_them() {
     let src = sources();
     let hdr = read("capi/include/ricemath_conjunction_uncertain.h");
     for n in NAMES {
@@ -58,7 +58,12 @@ fn rust_forms_exist_and_capi_has_none_yet() {
         );
         for suffix in ["_u", "_propagate"] {
             assert!(src.contains(&format!("{n}{suffix}")), "{n}{suffix}");
-            assert!(!hdr.contains(&format!("{n}{suffix}")), "{n}{suffix}");
+        }
+        for form in [
+            format!("rm_conjunction_{n}_propagate("),
+            format!("rm_conjunction_{n}_propagate_f32("),
+        ] {
+            assert!(hdr.contains(&form), "{form}");
         }
     }
 }

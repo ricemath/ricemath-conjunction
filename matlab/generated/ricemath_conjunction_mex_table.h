@@ -710,4 +710,5 @@ static const Propagation propagations[] = {
     {"pc_equal_area_square", 6, 1, rm_conjunction_pc_equal_area_square_propagate, rm_conjunction_pc_equal_area_square_propagate_f32, "xm zm sxx sxz szz r", "value"},
     {"pc_small_radius_scaled", 7, 1, rm_conjunction_pc_small_radius_scaled_propagate, rm_conjunction_pc_small_radius_scaled_propagate_f32, "xm zm sxx sxz szz r k", "value"},
     {"pc_dilution_scales", 7, 2, rm_conjunction_pc_dilution_scales_propagate, rm_conjunction_pc_dilution_scales_propagate_f32, "xm zm sxx sxz szz r threshold", "lo hi"},
+    {"mahalanobis_2d", 5, 1, rm_conjunction_mahalanobis_2d_propagate, rm_conjunction_mahalanobis_2d_propagate_f32, "xm zm sxx sxz szz", "value"},
 };

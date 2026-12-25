@@ -26,6 +26,18 @@ PENDING = [
     "pc_orientation_bounds",
     "pc_small_radius_scaled",
     "pc_dilution_scales",
+    "closest_approach",
+    "encounter_frame",
+    "rtn_frame",
+    "cov_rtn_to_inertial",
+    "cov_inertial_to_rtn",
+    "encounter_plane_rtn",
+    "encounter_plane",
+    "relative_state_rtn",
+    "miss_vector_rtn",
+    "mahalanobis_2d",
+    "ellipsoid_entry_exit",
+    "ellipsoid_duration",
 ]
 
 

@@ -290,7 +290,7 @@ fn cobol_copybook_covers_the_declared_scope() {
             count += 1;
         }
     }
-    assert_eq!(count, 18);
+    assert_eq!(count, 30);
     let check = Command::new("python3")
         .args(["-I", "tools/gen_cobol_uncertain.py", "--check"])
         .current_dir(root())

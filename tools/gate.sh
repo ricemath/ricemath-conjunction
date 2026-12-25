@@ -364,6 +364,8 @@ python3 -I tools/gen_capi.py --self-test
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/gen_cobol_uncertain.py --check
+python3 -I tools/check_scope_header.py --self-test
+python3 -I tools/check_scope_header.py
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-conjunction-capi
@@ -379,6 +381,8 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c t
 target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/propagate
 target/capi/propagate tests/data/uncertain_reference.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/geometry.c target/release/libricemath_conjunction_capi.a -ldl -lpthread -lm -o target/capi/geometry
+target/capi/geometry tests/data/uncertain_geometry.tsv
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-conjunction-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings

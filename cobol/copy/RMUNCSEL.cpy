@@ -146,6 +146,102 @@
                            U-NOTE (1) RM-ERROR-DETAIL
                        RETURNING OUT-STATUS
                    END-CALL
+               WHEN "closest_approach"
+                   CALL RM-CLOSEST-APPROACH-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "encounter_frame"
+                   CALL RM-ENCOUNTER-FRAME-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "rtn_frame"
+                   CALL RM-RTN-FRAME-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "cov_rtn_to_inertial"
+                   CALL RM-COV-RTN-TO-INERTIAL-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "cov_inertial_to_rtn"
+                   CALL RM-COV-INERTIAL-TO-RTN-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "encounter_plane_rtn"
+                   CALL RM-ENCOUNTER-PLANE-RTN-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "encounter_plane"
+                   CALL RM-ENCOUNTER-PLANE-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "relative_state_rtn"
+                   CALL RM-RELATIVE-STATE-RTN-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "miss_vector_rtn"
+                   CALL RM-MISS-VECTOR-RTN-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "mahalanobis_2d"
+                   CALL RM-MAHALANOBIS-2D-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "ellipsoid_entry_exit"
+                   CALL RM-ELLIPSOID-ENTRY-EXIT-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
+               WHEN "ellipsoid_duration"
+                   CALL RM-ELLIPSOID-DURATION-U USING
+                       BY REFERENCE U-VAL (1) U-STD (1)
+                       BY VALUE CORP
+                       BY REFERENCE U-OVAL (1) U-OSTD (1) U-GRAD (1)
+                           U-NOTE (1) RM-ERROR-DETAIL
+                       RETURNING OUT-STATUS
+                   END-CALL
                WHEN OTHER
                    MOVE -1 TO OUT-STATUS
            END-EVALUATE
