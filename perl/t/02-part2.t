@@ -119,7 +119,7 @@ open my $pod_fh, '<', File::Spec->catfile( $Bin, '..', 'lib', 'Math', 'RiceMath'
 my $pod = do { local $/ = undef; <$pod_fh> };
 $pod =~ s/\A.*?__END__//xms;
 close $pod_fh or croak "Cannot close POD: $!";
-is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 62, 'all sixty-two names exported' );
+is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 68, 'all sixty-eight names exported' );
 for my $name ( grep { my $base = $_; $base =~ s/_f32\z//xms; $part2{$base} }
     @Math::RiceMath::Conjunction::EXPORT_OK )
 {
