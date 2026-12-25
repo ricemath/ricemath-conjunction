@@ -30,11 +30,13 @@ PENDING = [
 
 
 def c_functions(text: str) -> set[str]:
+    """Return the base names that have a `_u` or `_propagate` form in the header text."""
     pattern = r"\brm_conjunction_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)(?:_f32)?\s*\("
     return {m.group(1) for m in re.finditer(pattern, text)}
 
 
 def ada_functions() -> set[str]:
+    """Return the lowercase names of the functions declared in the measured specs."""
     names: set[str] = set()
     for path in (ROOT / "ada/src").glob("*_measured.ads"):
         found = re.finditer(r"^\s*function\s+([A-Za-z0-9_]+)", path.read_text(), re.MULTILINE)
@@ -43,6 +45,7 @@ def ada_functions() -> set[str]:
 
 
 def problems(c_names: set[str], ada_names: set[str]) -> list[str]:
+    """Return one message for each coverage fault."""
     out = []
     for name in sorted(c_names):
         if name in ada_names:
@@ -52,13 +55,16 @@ def problems(c_names: set[str], ada_names: set[str]) -> list[str]:
             continue
         elif name not in PENDING:
             out.append(f"{name}: has an uncertainty form in C and none in ada/")
-    for name in sorted(set(PENDING) | set(EXEMPT)):
-        if name not in c_names:
-            out.append(f"{name}: listed but has no uncertainty form in C")
+    out.extend(
+        f"{name}: listed but has no uncertainty form in C"
+        for name in sorted(set(PENDING) | set(EXEMPT))
+        if name not in c_names
+    )
     return out
 
 
 def main() -> int:
+    """Run the check or the self-test and return the exit code."""
     c_names = c_functions(HEADER.read_text())
     ada_names = ada_functions()
     if len(c_names) < 18:
