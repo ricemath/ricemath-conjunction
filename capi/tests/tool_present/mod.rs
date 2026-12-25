@@ -12,7 +12,10 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     );
     if !starts {
         use std::io::Write as _;
-        drop(writeln!(std::io::stderr(), "SKIP: {program} is not installed"));
+        drop(writeln!(
+            std::io::stderr(),
+            "SKIP: {program} is not installed"
+        ));
     }
     starts
 }
