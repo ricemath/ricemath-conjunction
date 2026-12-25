@@ -87,12 +87,10 @@ mahalanobis_3d_tail(d, single = FALSE)
 \item{name}{The function name, one of \code{ricemath_function_names()}.}
 \item{args}{A list of numeric vectors, in the order of the inputs.}
 \item{s, s1, s2}{States.}
-\item{r, r1, r2}{Positions as c(x, y, z), in length units.}
-\item{d}{Distance in standard deviations.}
 \item{c, c1, c2, c1_rtn, c2_rtn}{Covariances.}
 \item{e}{An encounter.}
 \item{dr, dv, axes}{Vectors.}
-\item{r, k, threshold, x, q, p, lo, hi, centre, half, miss, speed, d, a1, e1, a2, e2, sxx, sxy, syy}{Numbers.}
+\item{r1, r2, r, k, threshold, x, q, p, lo, hi, centre, half, miss, speed, d, a1, e1, a2, e2, sxx, sxy, syy}{Numbers.}
 \item{single}{Use single precision (32 bit) when \code{TRUE}.}
 }
 \value{
