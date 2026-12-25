@@ -521,7 +521,7 @@ fmt.Printf("%.10g\n", v)
 
 ### `Mahalanobis3d`
 
-- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have no encounter frame.
+- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 - **Call:** `d, err := conjunction.Mahalanobis3d(r1, r2, c1, c2)`. Signature: `func Mahalanobis3d[T Float]` with parameters `(r1, r2 [3]T, c1, c2 Cov3[T])` that returns `(T, error)`. Write `Mahalanobis3d[float32]` for single precision.
 - **Inputs:**
 
@@ -553,7 +553,7 @@ fmt.Printf("%.10g\n", d)
 
 ### `Mahalanobis3dCombined`
 
-- **In plain words:** Gives the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+- **In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
 - **Call:** `d, err := conjunction.Mahalanobis3dCombined(r, c)`. Signature: `func Mahalanobis3dCombined[T Float]` with parameters `(r [3]T, c Cov3[T])` that returns `(T, error)`. Write `Mahalanobis3dCombined[float32]` for single precision.
 - **Inputs:**
 
@@ -585,7 +585,7 @@ fmt.Printf("%.10g\n", d)
 
 ### `Mahalanobis3dBatch`
 
-- **In plain words:** Gives the distance for many pairs in one call. Use it to screen a catalogue.
+- **In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
 - **Call:** `err := conjunction.Mahalanobis3dBatch(r1, r2, c1, c2, out)`. Signature: `func Mahalanobis3dBatch[T Float]` with parameters `(r1, r2 [][3]T, c1, c2 []Cov3[T], out []Result3[T])` that returns `error``. Write `Mahalanobis3dBatch[float32]` for single precision.
 - **Inputs:**
 
@@ -620,7 +620,7 @@ fmt.Printf("%.10g\n", out[0].Value)
 
 ### `Mahalanobis3dTail`
 
-- **In plain words:** Turns a distance in standard deviations into the tail chance of a three-dimensional normal error. Use it to read a screening distance.
+- **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 - **Call:** `p, err := conjunction.Mahalanobis3dTail(d)`. Signature: `func Mahalanobis3dTail[T Float]` with parameters `(d T)` that returns `(T, error)`. Write `Mahalanobis3dTail[float32]` for single precision.
 - **Inputs:**
 

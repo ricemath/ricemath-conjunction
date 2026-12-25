@@ -444,7 +444,7 @@ Result : constant Ga.Real_Result :=
 
 ### `Mahalanobis_3D`
 
-**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have no encounter frame.
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
 
 **Call:** `D3.Mahalanobis_3D (R1, R2 : Ty.Vector3; C1, C2 : Ty.Cov3) return D3.Real_Result`
 
@@ -468,7 +468,7 @@ Result : constant D3.Real_Result :=
 
 ### `Mahalanobis_3D_Combined`
 
-**In plain words:** Gives the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
 
 **Call:** `D3.Mahalanobis_3D_Combined (R : Ty.Vector3; C : Ty.Cov3) return D3.Real_Result`
 
@@ -492,7 +492,7 @@ Result : constant D3.Real_Result :=
 
 ### `Mahalanobis_3D_Batch`
 
-**In plain words:** Gives the distance for many pairs in one call. Use it to screen a catalogue.
+**In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
 
 **Call:** `D3.Mahalanobis_3D_Batch (R1, R2 : D3.Vector3_Array; C1, C2 : D3.Cov3_Array; Output : in out D3.Result_Array) return D3.Batch_Status`
 
@@ -517,7 +517,7 @@ Status : constant D3.Batch_Status :=
 
 ### `Mahalanobis_3D_Tail`
 
-**In plain words:** Turns a distance in standard deviations into the chance that a three-dimensional normal error is at least that long. It is not a collision probability; use `Pc_Foster` for that.
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
 
 **Call:** `D3.Mahalanobis_3D_Tail (D : Real) return D3.Real_Result`
 
