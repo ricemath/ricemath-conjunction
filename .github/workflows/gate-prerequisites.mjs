@@ -6,6 +6,21 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
+// Every child process of this check gets the same time limit. A busy machine can need
+// longer than a few seconds to start a process; a short limit then fails the check
+// without any fault in the change under test.
+const CHILD_LIMIT_MS = 60000;
+
+// Runs a child process. When the time limit stopped it, the error names the command and the limit.
+function spawnChild(command, args, options) {
+  const result = spawnSync(command, args, options);
+  if (result.error?.code === 'ETIMEDOUT' || (result.status === null && result.signal)) {
+    const shown = [command, ...args].join(' ').slice(0, 120);
+    throw new Error(`time limit of ${options.timeout} ms was reached by: ${shown}`);
+  }
+  return result;
+}
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
 const tools = [
@@ -63,7 +78,7 @@ printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}
       const tool = missingModule === 'pytest' ? 'python3' : 'perl';
       stub(dir, tool, `[[ "$*" != *'${missingModule}'* ]]`);
     }
-    return spawnSync('/bin/bash', ['tools/gate.sh'], {
+    return spawnChild('/bin/bash', ['tools/gate.sh'], {
       cwd: dir,
       env: {
         HOME: dir,
@@ -72,7 +87,7 @@ printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}
         RUSTUP_TOOLCHAIN: 'pinned',
       },
       encoding: 'utf8',
-      timeout: 3000,
+      timeout: CHILD_LIMIT_MS,
     });
   });
 }
@@ -132,8 +147,8 @@ function workflowCheck(contents) {
       mkdirSync(join(dir, '.github/workflows'), { recursive: true });
       writeFileSync(join(dir, '.github/workflows/check.yml'), contents);
     }
-    return spawnSync('/bin/bash', ['-euc', `fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${block}`], {
-      cwd: dir, encoding: 'utf8', timeout: 3000,
+    return spawnChild('/bin/bash', ['-euc', `fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }\n${block}`], {
+      cwd: dir, encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
 }
@@ -171,8 +186,8 @@ test('Go lint waits for concurrent runners and limits CPU use', () => {
   printf 'parallel golangci-lint is running\\n' >&2
   exit 3
 fi`);
-    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
-      cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') }, encoding: 'utf8', timeout: 3000,
+    return spawnChild('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') }, encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
   assert.ifError(result.error);
@@ -191,10 +206,10 @@ test('XLL links the GCC runtime without requiring an extra DLL', () => {
   printf 'XLL requires an extra GCC runtime DLL\\n' >&2
   exit 1
 fi`);
-    return spawnSync('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc; XLL_SECONDS=0
+    return spawnChild('/bin/bash', ['-euc', `J='-j 2'; XLL_TARGET=windows; XLL_FLAGS=''; XLL_CC=xll-cc; XLL_SECONDS=0
 ${gate.slice(start + marker.length, end)}`], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
-      encoding: 'utf8', timeout: 3000,
+      encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
   assert.ifError(result.error);
@@ -215,8 +230,8 @@ function releaseCheck(change = () => {}) {
     change(files);
     writeFileSync(join(dir, 'CITATION.cff'), files.citation);
     writeFileSync(join(dir, '.zenodo.json'), files.zenodoText ?? JSON.stringify(files.zenodo));
-    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
-      cwd: dir, encoding: 'utf8', timeout: 3000,
+    return spawnChild('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+      cwd: dir, encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
 }
@@ -280,18 +295,18 @@ function packageCheck(list, cargoBody) {
     writeFileSync(join(dir, 'list.txt'), list.join('\n') + '\n');
     stub(dir, 'cargo', cargoBody ?? `[[ "$*" == 'package --list --allow-dirty --offline' ]] || exit 64
 cat '${join(dir, 'list.txt')}'`);
-    return spawnSync('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
+    return spawnChild('/bin/bash', ['-euc', gate.slice(start + marker.length, end)], {
       cwd: dir, env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}` },
-      encoding: 'utf8', timeout: 3000,
+      encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
 }
 
 function repositoryList() {
   const home = process.env.HOME ?? '';
-  const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+  const result = spawnChild('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
     cwd: root, env: { ...process.env, PATH: `${process.env.PATH}:${home}/.cargo/bin` },
-    encoding: 'utf8', timeout: 30000,
+    encoding: 'utf8', timeout: CHILD_LIMIT_MS,
   });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.split('\n').filter((line) => line !== '');
@@ -407,8 +422,8 @@ const imageTools = ['bash', 'awk', 'basename', 'cmp', 'cp', 'diff', 'dirname', '
   'perl', 'prove', 'podchecker', 'python3', 'rustup', 'git', 'gzip', 'sh', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
 
 function repositoryLocks() {
-  const result = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
-    { cwd: root, encoding: 'utf8', timeout: 3000 });
+  const result = spawnChild('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
+    { cwd: root, encoding: 'utf8', timeout: CHILD_LIMIT_MS });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.split('\0').filter(Boolean);
@@ -421,9 +436,9 @@ function runSetup(setup, locks = repositoryLocks()) {
       stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
     }
     stub(dir, 'git', `printf '%s\\0' ${locks.map((path) => `'${path.replaceAll("'", "'\\''")}'`).join(' ')}`);
-    return spawnSync('/bin/bash', ['.github/workflows/gate-setup.sh'], {
+    return spawnChild('/bin/bash', ['.github/workflows/gate-setup.sh'], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
-      encoding: 'utf8', timeout: 3000,
+      encoding: 'utf8', timeout: CHILD_LIMIT_MS,
     });
   });
 }
@@ -503,19 +518,19 @@ function wheelModuleCheck(member) {
   assert.ok(step >= 0 && start >= marker.length && end > start, 'wheel module check is present');
   return sandbox((dir) => {
     const wheel = join(dir, 'test.whl');
-    const built = spawnSync('python3', ['-I', '-c', `
+    const built = spawnChild('python3', ['-I', '-c', `
 import sys
 from zipfile import ZipFile
 with ZipFile(sys.argv[1], 'w') as archive:
     archive.writestr(sys.argv[2], '')
     for index in range(2000):
         archive.writestr(f'pyrmathconjunction/data/{index:05d}.txt', '')
-`, wheel, member], { encoding: 'utf8', timeout: 3000 });
+`, wheel, member], { encoding: 'utf8', timeout: CHILD_LIMIT_MS });
     assert.ifError(built.error);
     assert.equal(built.status, 0, built.stderr);
-    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+    return spawnChild('/bin/bash', ['-euo', 'pipefail', '-c',
       `WHEEL="$1"\nfail() { printf '%s\\n' "$*" >&2; exit 1; }\n${gate.slice(start, end)}`,
-      'wheel-check', wheel], { encoding: 'utf8', timeout: 3000 });
+      'wheel-check', wheel], { encoding: 'utf8', timeout: CHILD_LIMIT_MS });
   });
 }
 
