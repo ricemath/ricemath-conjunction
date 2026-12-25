@@ -139,5 +139,4 @@ is
       return (Ok => True, Value => Real'Min (P, 1.0));
    end Mahalanobis_3D_Tail;
 
-
 end Ricemath_Conjunction.Distance3;
