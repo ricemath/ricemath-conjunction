@@ -1,0 +1,39 @@
+# Milestone CONJ-MS-RELEASE-2a73e841: Release: the next version
+
+- CONJ-CSHARP-1-BINDING-TESTS-AND-PAGE | conjunction: C# binding in csharp/ over the C library, with replay tests and the user page | 05cdd987b072f10ddbd367d7c03f9445e15b37ca
+  - CONJ-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | conjunction: Java jar with the C library for each platform, and the Maven Central workflow | 2f47a8a2573aefccd89c945a7dca1d7366fb33ab
+    - CONJ-JAVA-1-BINDING-TESTS-AND-PAGE | conjunction: Java binding in java/ over the C library, with replay tests and the user page | 9e392f56aba9d2d1ad9c6b2063e86e57b426c1d7
+    - CONJ-PLATFORM-TEMPLATE | ricemath-conjunction: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | b93a4103f552c833cd3e91b51447d73f107133cd
+- CONJ-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | conjunction: NuGet package with the C library for each platform, and its publish workflow | 1f935c3b55ca1bb0a61e21e23a9c30f8d78fd46f
+- CONJ-LANG-REST-GO-ADA | conjunction: the functions that are still missing in Go and Ada | 5496ceb4fe7a05f2110edf1b94309015ebc5c99d
+- CONJ-UNCERTAIN-04-PYTHON-AND-R | conjunction: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - CONJ-UNCERTAIN-03-C-ABI | conjunction: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - CONJ-UNCERTAIN-02-RUST-U-FUNCTIONS | conjunction: Rust functions with _u take and return numbers with an uncertainty | 49a332d076657d577993cfe297ace3d456cf3d2f
+      - CONJ-UNCERTAIN-01-PLAIN-CALLS-PINNED | conjunction: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 875f8d66ef0c9ab18cc041ea69205ffcb633eaa0
+    - CONJ-UNCERTAIN-03-C-ABI-1 | conjunction: implement the C uncertainty propagation interface | 1fe5ba54e286ba6224a07d281e8f1997f22a71a6
+      - CONJ-UNCERTAIN-02-REST-EQUAL-AREA-SQUARE | Uncertainty 2, rest: Rust forms of the equal-area square | b36fc09a7a3a5e29ebec8b6362b541dec56231dc
+    - CONJ-UNCERTAIN-03-C-ABI-2 | conjunction: expose guarded measured types and C _u and _f32_u calls | 19c07b73ff6504d537700b9569aaf7632a78a5f0
+    - CONJ-UNCERTAIN-03-C-ABI-3 | conjunction: package, document and verify the optional C uncertainty API | cb5a843f986a42365a633689445aca31a725ba41
+  - CONJ-UNCERTAIN-04-PYTHON-AND-R-1 | conjunction: Preserve plain calls and add uncertainty dispatch in Python and R | e205f8a2aa77806d0f9fbe513fd8eba95c5dce6b
+  - CONJ-UNCERTAIN-04-PYTHON-AND-R-2 | conjunction: Propagate uncertainty and preserve correlations through both bindings | 40f77a4f6cf9f6833a71ef3843257eac8e5a321a
+  - CONJ-UNCERTAIN-04-PYTHON-AND-R-3 | conjunction: Document same-name calls and verify complete binding coverage | b219f0168ea17446767fdb60fb8fe42ed579c3f0
+- CONJ-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | conjunction: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - CONJ-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | conjunction: expose uncertain calculations to JavaScript through WASM | b31269ea693e78c5084df7403db0810408758bcd
+  - CONJ-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | conjunction: accept uncertain records in the existing Perl functions | 6d74dcc5670eedb732f8226be8f1513953dfe02a
+  - CONJ-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | conjunction: accept uncertain scalar structs through MATLAB MEX and verify all bindings | b2cae247377bad6b9d2b4d028d1a6d2cc94ef1f8
+- CONJ-UNCERTAIN-06-ADA-FORTRAN-COBOL | conjunction: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - CONJ-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | Add measured overloads and uncertainty notes to conjunction Ada | 565ee25ec93a7808ca2d303e786c27a64e265f91
+    - CONJ-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | db0491a509d8dbb3a22028ea7ddd5c174d4290a8
+  - CONJ-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | Add measured generic interfaces and uncertainty notes to conjunction Fortran | 049797c797943594b1ccaa784fa7a2704ee8475b
+  - CONJ-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | Add conjunction COBOL -U calls and verify all supported bindings | aa752ba19cb90cf61b9837ef85ff846db0564f8a
+- CONJ-UNCERTAIN-08-EXCEL | conjunction: Excel functions with _U take values and standard deviations from cells | 5aa8973d7a2917e508c567d65394987aac66f7b9
+- CONJ-UNCERTAIN-09-JAVA | conjunction: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - CONJ-UNCERTAIN-09-JAVA-1 | Add Java measured inputs, uncertainty results and binding errors | 5b31bbf4e8865dca1cf0d82c22e67b5059543b3a
+  - CONJ-UNCERTAIN-09-JAVA-2 | Connect every in-scope conjunction Java overload to C uncertainty propagation | cad395213c64a36c8ca9fd407732dee783bb4239
+  - CONJ-UNCERTAIN-09-JAVA-3 | Document plain and measured conjunction Java calls and verify the release gate | cfbe0e5e2f345daef1ec2985b9d27f9bf7131a3f
+- CONJ-UNCERTAIN-10-USER-DOCUMENTATION | conjunction: user pages explain numbers with an uncertainty and that plain calls do not change | f2eb978afa124ec9be7ecdf3cdae753c9c43f98d
+  - CONJ-UNCERTAIN-07-GO | conjunction: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - CONJ-UNCERTAIN-07-GO-1 | conjunction: Add native Go uncertainty types and propagation rules | 8ab79d2afa3fec4649a37c56b2db134ff4c43226
+    - CONJ-UNCERTAIN-07-GO-2 | conjunction: Port derivatives and expose Go U and Propagate functions | c1a19226747109ea60ba859f8e9638c9873665ca
+    - CONJ-UNCERTAIN-07-GO-3 | conjunction: Document Go uncertainty calls and verify the complete release gate | 336447df2f537be0423c01c384bf0b79d753d46a
+- CONJ-UNCERTAIN-11-CSHARP | conjunction: C# methods accept uncertain numbers under the same name | 60d2ffa235635a42ca8d6b354807fc2bf72298d3
