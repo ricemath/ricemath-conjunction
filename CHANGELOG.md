@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Python: the wheel workflow builds a source package (artifact `extra-sdist`, not on PyPI yet) that installs with no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-freethreaded-*`). The normal wheels do not change.
 - C release: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for x86-64-v3 and x86-64-v4 on Linux and Windows, 10 archives in all; the normal archives stay baseline. See `docs/c-api.md`.
 - Excel add-in and XLL: a function with `_U` at the end beside each of the 18 functions that the C library propagates (for example `CONJUNCTION.PC_CHAN_U`). The arguments are the inputs, then one standard deviation for each input; the result has one row for each output with value, std_dev and note. Existing formulas do not change. See `docs/excel.md` and `docs/excel-xll.md`.
 - MATLAB and Octave: the in-scope functions accept scalar structs with `value` and `std_dev` and return `value`, `std_dev` and `gradient`; plain calls do not change. See `docs/matlab.md`.

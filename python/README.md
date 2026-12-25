@@ -23,6 +23,12 @@ pip install pyrmathconjunction
 - The package needs no other Python package.
 - Import line: `import pyrmathconjunction as rc`
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | abi3 wheel | On PyPI |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python (3.14t) | Wheel for free-threaded Python | Built by the wheel workflow; not on PyPI yet |
+
 For more, read the [install guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-notes.md).
 To build from source, read the [install instructions](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python.md#install).
 
