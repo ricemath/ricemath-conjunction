@@ -25,8 +25,8 @@ const groups = [
 ];
 const flattenResult = value => typeof value === 'number' ? [value]
   : Object.values(value).flatMap(flattenResult);
-assert.equal(m.functionNames.length, 31);
-assert.equal(new Set(m.functionNames).size, 31);
+assert.equal(m.functionNames.length, 34);
+assert.equal(new Set(m.functionNames).size, 34);
 assert.equal(m.version, readFileSync('Cargo.toml', 'utf8').match(/^version = "([^"]+)"/m)[1]);
 const seen = new Set();
 const cases = new Set();
@@ -129,6 +129,6 @@ for (const [name, status] of Object.entries(STATUS)) {
   assert.equal(statusText(status), name.toLowerCase());
 }
 assert.equal(m.exports.rm_conjunction_wasm_args(16777217), 0);
-assert.equal(m.exports.rm_conjunction_wasm_call(31), STATUS.BAD_CALL);
+assert.equal(m.exports.rm_conjunction_wasm_call(34), STATUS.BAD_CALL);
 assert.equal(m.exports.rm_conjunction_wasm_result_len(), 0);
 console.log(`wasm replay: ${count} fixture rows with equal bits`);
