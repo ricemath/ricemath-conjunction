@@ -104,14 +104,19 @@ def generate() -> str:
     """Build the generated block from the Rust export lines."""
     source = SOURCE.read_text(encoding="utf-8")
     items = []
+    skipped = 0
     for doc, name, kind, outputs, count, inputs in LINE.findall(source):
+        if kind == "multi":
+            # Vector results (the geometry functions) have no Java result type yet.
+            skipped += 1
+            continue
         names = re.findall(r'"(\w+)"', inputs)
         if len(names) != int(count):
             sys.exit(f"input count differs for {name}")
         items.append(
             method(name, doc.split(", inputs")[0].rstrip(".") + ".", names, int(outputs), kind)
         )
-    if len(items) != source.count("\nexport_propagate! {"):
+    if len(items) + skipped != source.count("\nexport_propagate! {"):
         sys.exit("cannot read an export_propagate! line")
     return BEGIN + "\n".join(items) + END
 

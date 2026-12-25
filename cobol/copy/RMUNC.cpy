@@ -63,3 +63,39 @@
        78 RM-PC-DILUTION-SCALES-U VALUE "rm_conjunction_pc_dilution_scales_propagate".
        78 RM-PC-DILUTION-SCALES-U-IN VALUE 7.
        78 RM-PC-DILUTION-SCALES-U-OUT VALUE 2.
+       78 RM-CLOSEST-APPROACH-U VALUE "rm_conjunction_closest_approach_propagate".
+       78 RM-CLOSEST-APPROACH-U-IN VALUE 12.
+       78 RM-CLOSEST-APPROACH-U-OUT VALUE 3.
+       78 RM-ENCOUNTER-FRAME-U VALUE "rm_conjunction_encounter_frame_propagate".
+       78 RM-ENCOUNTER-FRAME-U-IN VALUE 12.
+       78 RM-ENCOUNTER-FRAME-U-OUT VALUE 9.
+       78 RM-RTN-FRAME-U VALUE "rm_conjunction_rtn_frame_propagate".
+       78 RM-RTN-FRAME-U-IN VALUE 6.
+       78 RM-RTN-FRAME-U-OUT VALUE 9.
+       78 RM-COV-RTN-TO-INERTIAL-U VALUE "rm_conjunction_cov_rtn_to_inertial_propagate".
+       78 RM-COV-RTN-TO-INERTIAL-U-IN VALUE 12.
+       78 RM-COV-RTN-TO-INERTIAL-U-OUT VALUE 6.
+       78 RM-COV-INERTIAL-TO-RTN-U VALUE "rm_conjunction_cov_inertial_to_rtn_propagate".
+       78 RM-COV-INERTIAL-TO-RTN-U-IN VALUE 12.
+       78 RM-COV-INERTIAL-TO-RTN-U-OUT VALUE 6.
+       78 RM-ENCOUNTER-PLANE-RTN-U VALUE "rm_conjunction_encounter_plane_rtn_propagate".
+       78 RM-ENCOUNTER-PLANE-RTN-U-IN VALUE 24.
+       78 RM-ENCOUNTER-PLANE-RTN-U-OUT VALUE 5.
+       78 RM-ENCOUNTER-PLANE-U VALUE "rm_conjunction_encounter_plane_propagate".
+       78 RM-ENCOUNTER-PLANE-U-IN VALUE 24.
+       78 RM-ENCOUNTER-PLANE-U-OUT VALUE 5.
+       78 RM-RELATIVE-STATE-RTN-U VALUE "rm_conjunction_relative_state_rtn_propagate".
+       78 RM-RELATIVE-STATE-RTN-U-IN VALUE 12.
+       78 RM-RELATIVE-STATE-RTN-U-OUT VALUE 6.
+       78 RM-MISS-VECTOR-RTN-U VALUE "rm_conjunction_miss_vector_rtn_propagate".
+       78 RM-MISS-VECTOR-RTN-U-IN VALUE 12.
+       78 RM-MISS-VECTOR-RTN-U-OUT VALUE 3.
+       78 RM-MAHALANOBIS-2D-U VALUE "rm_conjunction_mahalanobis_2d_propagate".
+       78 RM-MAHALANOBIS-2D-U-IN VALUE 5.
+       78 RM-MAHALANOBIS-2D-U-OUT VALUE 1.
+       78 RM-ELLIPSOID-ENTRY-EXIT-U VALUE "rm_conjunction_ellipsoid_entry_exit_propagate".
+       78 RM-ELLIPSOID-ENTRY-EXIT-U-IN VALUE 9.
+       78 RM-ELLIPSOID-ENTRY-EXIT-U-OUT VALUE 2.
+       78 RM-ELLIPSOID-DURATION-U VALUE "rm_conjunction_ellipsoid_duration_propagate".
+       78 RM-ELLIPSOID-DURATION-U-IN VALUE 9.
+       78 RM-ELLIPSOID-DURATION-U-OUT VALUE 1.

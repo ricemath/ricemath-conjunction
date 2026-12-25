@@ -118,7 +118,7 @@ AUDITED_GAPS = (
 )
 GAP_NOTE = (
     "has Rust _u and _propagate forms in src/uncertain_geometry.rs "
-    "(C form: not yet in capi/include/); "
+    "and C forms in capi/include/ricemath_conjunction_uncertain.h; "
 )
 OUT = {
     "pc_monte_carlo": (
