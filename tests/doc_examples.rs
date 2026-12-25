@@ -918,8 +918,8 @@ mod readme_example_19 {
     }
     // END
 
-    pub(crate) fn run() -> () {
-        main()
+    pub(crate) fn run() {
+        main();
     }
 }
 

@@ -122,8 +122,9 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
         f"# type: {kind}; eps = 2^-{bits}; route O at 60 digits; inputs rounded to type",
         "# O: |y-o| <= 64 eps scale o; scale = condition number of C (at least 1); tail: 1",
         "# X: numpy.linalg.solve in float64, kept when cond(C) < 1e8; |y-x| <= bound + |x-o|",
-        ("# rows: function then tab-separated cases; mahalanobis_3d, _combined and _batch (one lane) args: r1 r2 c1 c2 (3 3 6 6); "
-         "result: error o scale x; errors: InvalidInput:<name> (first invalid)"),
+        ("# rows: function then tab-separated cases; mahalanobis_3d, _combined and _batch "
+         "(one lane) args: r1 r2 c1 c2 (3 3 6 6); result: error o scale x; "
+         "errors: InvalidInput:<name> (first invalid)"),
     ]
     rows = [
         "\t".join([name, *out])
