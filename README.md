@@ -1285,12 +1285,12 @@ See [numbers with an uncertainty](https://github.com/ricemath/ricemath-conjuncti
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 <!-- bibliography:start -->
 Sources: 38 of 75 public functions of the checked modules have a complete source and method; see the [bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 

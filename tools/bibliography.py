@@ -226,7 +226,7 @@ def gen_readme(root: Path, counts: tuple[int, int]) -> str | None:
     if BEGIN in t:
         return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, t,
                       flags=re.DOTALL)
-    i = t.find("\nCopyright (c)")
+    i = t.find("\n---\n**[justanyone.com]")
     if i < 0:
         return t.rstrip("\n") + "\n\n" + line + "\n"
     return t[: i + 1] + line + "\n" + t[i:]
