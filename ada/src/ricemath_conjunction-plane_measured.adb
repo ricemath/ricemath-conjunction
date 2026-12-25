@@ -21,8 +21,7 @@ is
       Ds      : constant Long_Float := Dlambda / (2.0 * S);
       Upper   : constant Long_Float := (A - P) / S;
       Lower   : constant Long_Float := (-A - P) / S;
-      D_Upper : constant Long_Float :=
-        (Da - Dp) / S - (A - P) * Ds / (S * S);
+      D_Upper : constant Long_Float := (Da - Dp) / S - (A - P) * Ds / (S * S);
       D_Lower : constant Long_Float :=
         (-Da - Dp) / S - (-A - P) * Ds / (S * S);
    begin
@@ -79,7 +78,7 @@ is
          Rr     : constant Long_Float := Long_Float (V (6));
          Cov_Sd : constant Long_Float :=
            Long_Float (S (3) + S (5)) + 2.0 * Long_Float (S (4));
-         Gap  : constant Long_Float :=
+         Gap    : constant Long_Float :=
            Lf.Sqrt ((Sxx - Szz) * (Sxx - Szz) + 4.0 * Sxz * Sxz);
       begin
          if not Plain.Ok then
@@ -91,25 +90,23 @@ is
                  & "deviations, so the slope depends on the direction");
          end if;
          declare
-            Theta : constant Long_Float :=
+            Theta  : constant Long_Float :=
               0.5 * Lf.Arctan (2.0 * Sxz, Sxx - Szz);
-            C     : constant Long_Float := Lf.Cos (Theta);
-            Sn    : constant Long_Float := Lf.Sin (Theta);
-            Mean  : constant Long_Float := 0.5 * (Sxx + Szz);
-            L1    : constant Long_Float := Mean + Gap / 2.0;
-            L2    : constant Long_Float := Mean - Gap / 2.0;
-            P1    : constant Long_Float := C * Xm + Sn * Zm;
-            P2    : constant Long_Float := -Sn * Xm + C * Zm;
-            A     : constant Long_Float := Rr * Lf.Sqrt (Pi) / 2.0;
-            Sd1   : constant Long_Float :=
-              Lf.Sqrt (Long_Float'Max (L1, 0.0));
-            Sd2   : constant Long_Float :=
-              Lf.Sqrt (Long_Float'Max (L2, 0.0));
-            M1    : constant Long_Float :=
+            C      : constant Long_Float := Lf.Cos (Theta);
+            Sn     : constant Long_Float := Lf.Sin (Theta);
+            Mean   : constant Long_Float := 0.5 * (Sxx + Szz);
+            L1     : constant Long_Float := Mean + Gap / 2.0;
+            L2     : constant Long_Float := Mean - Gap / 2.0;
+            P1     : constant Long_Float := C * Xm + Sn * Zm;
+            P2     : constant Long_Float := -Sn * Xm + C * Zm;
+            A      : constant Long_Float := Rr * Lf.Sqrt (Pi) / 2.0;
+            Sd1    : constant Long_Float := Lf.Sqrt (Long_Float'Max (L1, 0.0));
+            Sd2    : constant Long_Float := Lf.Sqrt (Long_Float'Max (L2, 0.0));
+            M1     : constant Long_Float :=
               Cdf ((A - P1) / Sd1) - Cdf ((-A - P1) / Sd1);
-            M2    : constant Long_Float :=
+            M2     : constant Long_Float :=
               Cdf ((A - P2) / Sd2) - Cdf ((-A - P2) / Sd2);
-            Da_R  : constant Long_Float := Lf.Sqrt (Pi) / 2.0;
+            Da_R   : constant Long_Float := Lf.Sqrt (Pi) / 2.0;
             type Slot is array (1 .. 5) of Long_Float;
             --  dp1, dp2, dlambda1, dlambda2, da per input.
             function Cov (Q, Dl1, Dl2 : Long_Float) return Slot
@@ -121,21 +118,29 @@ is
                Cov (C * C - Sn * Sn, 2.0 * C * Sn, -2.0 * C * Sn),
                Cov (C * Sn, Sn * Sn, C * C),
                [0.0, 0.0, 0.0, 0.0, Da_R]];
-            Grad  : Vec (1 .. 6);
-            Lo    : constant Vec (1 .. 6) :=
+            Grad   : Vec (1 .. 6);
+            Lo     : constant Vec (1 .. 6) :=
               [Real'First, Real'First, 0.0, Real'First, 0.0, 0.0];
-            Hi    : constant Vec (1 .. 6) := [others => Real'Last];
+            Hi     : constant Vec (1 .. 6) := [others => Real'Last];
          begin
             for I in 1 .. 6 loop
                Grad (I) :=
                  Real
                    (M2
                     * Side_Slope
-                        (P1, Sd1, A, Inputs (I) (1), Inputs (I) (3),
+                        (P1,
+                         Sd1,
+                         A,
+                         Inputs (I) (1),
+                         Inputs (I) (3),
                          Inputs (I) (5))
                     + M1
                       * Side_Slope
-                          (P2, Sd2, A, Inputs (I) (2), Inputs (I) (4),
+                          (P2,
+                           Sd2,
+                           A,
+                           Inputs (I) (2),
+                           Inputs (I) (4),
                            Inputs (I) (5)));
             end loop;
             return Finish (Plain.Value, Grad, V, S, Corr, Names, Lo, Hi);
@@ -183,9 +188,7 @@ is
             U_H   : constant Real := 0.5 * (S (1) + S (3));
             U_Sm  : constant Real :=
               Real (Lf.Sqrt (Long_Float (U_H * U_H + S (2) * S (2))));
-            Near  : constant Boolean :=
-              Any_U
-              and then Sm <= 2.0 * U_Sm;
+            Near  : constant Boolean := Any_U and then Sm <= 2.0 * U_Sm;
             Lo    : constant Vec (1 .. 3) := [0.0, Real'First, 0.0];
             Hi    : constant Vec (1 .. 3) := [others => Real'Last];
             Why   : constant String :=

@@ -18,23 +18,21 @@ is
 
    function Values
      (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured) return Vec6
-   is
-     ([Xm_In.Value,
-       Zm_In.Value,
-       Sxx_In.Value,
-       Sxz_In.Value,
-       Szz_In.Value,
-       R.Value]);
+   is ([Xm_In.Value,
+        Zm_In.Value,
+        Sxx_In.Value,
+        Sxz_In.Value,
+        Szz_In.Value,
+        R.Value]);
 
    function Devs
      (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured) return Vec6
-   is
-     ([Xm_In.Std_Dev,
-       Zm_In.Std_Dev,
-       Sxx_In.Std_Dev,
-       Sxz_In.Std_Dev,
-       Szz_In.Std_Dev,
-       R.Std_Dev]);
+   is ([Xm_In.Std_Dev,
+        Zm_In.Std_Dev,
+        Sxx_In.Std_Dev,
+        Sxz_In.Std_Dev,
+        Szz_In.Std_Dev,
+        R.Std_Dev]);
 
    --  Check the deviations and the matrix; Ok is False with the error in Bad.
    procedure Check (S : Vec6; Corr : Correlation; Bad : out Result) is
@@ -64,10 +62,9 @@ is
      (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R : Measured; Corr : Correlation)
       return Result
    is
-      V     : constant Vec6 :=
-        Values (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R);
-      S     : constant Vec6 := Devs (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R);
-      Chk   : Result;
+      V   : constant Vec6 := Values (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R);
+      S   : constant Vec6 := Devs (Xm_In, Zm_In, Sxx_In, Sxz_In, Szz_In, R);
+      Chk : Result;
    begin
       Check (S, Corr, Chk);
       if not Chk.Ok then
@@ -116,10 +113,7 @@ is
          begin
             for I in 1 .. 6 loop
                Gx := 0.5 * (Dq (I) - Q / Det * Ds (I)) / Det;
-               Gy :=
-                 (if I = 6
-                  then R_V / Rt
-                  else -Y * Ds (I) / (2.0 * Det));
+               Gy := (if I = 6 then R_V / Rt else -Y * Ds (I) / (2.0 * Det));
                Gr (I) := W * (Gy - Y * Gx);
             end loop;
             return
@@ -136,9 +130,7 @@ is
 
    --  Boundary integrals of the density on the circle by the periodic
    --  trapezoid rule, doubled until two rules agree (as the Rust core).
-   procedure Foster_Gradient
-     (V : Vec6; G : out Vec6; Ok : out Boolean)
-   is
+   procedure Foster_Gradient (V : Vec6; G : out Vec6; Ok : out Boolean) is
       Pi    : constant Long_Float := 3.14159_26535_89793_23846;
       Xm    : constant Long_Float := Long_Float (V (1));
       Zm    : constant Long_Float := Long_Float (V (2));
@@ -148,8 +140,7 @@ is
       R     : constant Long_Float := Long_Float (V (6));
       Det   : constant Long_Float := Sxx * Szz - Sxz * Sxz;
       Half  : constant Long_Float := 0.5 * (Sxx + Szz);
-      Major : constant Long_Float :=
-        Half + Lf.Sqrt (Half * Half - Det);
+      Major : constant Long_Float := Half + Lf.Sqrt (Half * Half - Det);
       Minor : constant Long_Float := Det / Major;
       Norm  : constant Long_Float := 1.0 / (2.0 * Pi * Lf.Sqrt (Det));
       type LV is array (1 .. 6) of Long_Float;
@@ -191,11 +182,11 @@ is
    begin
       G := [others => 0.0];
       Ok := False;
-      while Long_Float (N) < Wanted and then N < 2 ** 18 loop
+      while Long_Float (N) < Wanted and then N < 2**18 loop
          N := N * 2;
       end loop;
       Previous := Rule (N);
-      while N < 2 ** 21 loop
+      while N < 2**21 loop
          N := N * 2;
          Current := Rule (N);
          Scale := 0.0;
