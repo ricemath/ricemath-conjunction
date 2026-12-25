@@ -6,7 +6,10 @@
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_conjunction::uncertain::{Propagated, Unavailable, UncertainError, WarningKind};
+use ricemath_conjunction::uncertain::{
+    Propagated, Unavailable, Uncertain, UncertainError, WarningKind,
+};
+use ricemath_conjunction::uncertain_geometry::{self as geometry, Multi};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Float, Frame, PcMax, Principal2, State, alfano, approach, chan,
     encounter, foster, gauss2, monte_carlo, normal, screen, square,
@@ -486,6 +489,39 @@ fn pc_max_of(
     r.map(|p| [p.pc, p.k])
 }
 
+fn multi_of<const N: usize, const M: usize>(
+    r: Result<Multi<f64, N, M>, UncertainError>,
+) -> Result<[Field<N>; M], UncertainError> {
+    r.map(|m| {
+        core::array::from_fn(|i| {
+            Ok(Propagated {
+                output: Uncertain {
+                    value: m.value.get(i).copied().unwrap_or(f64::NAN),
+                    std_dev: m.std_dev.get(i).copied().unwrap_or(f64::NAN),
+                    warning: m.warning,
+                },
+                gradient: m.jacobian.get(i).copied().unwrap_or([f64::NAN; N]),
+            })
+        })
+    })
+}
+
+const STATE2: [&str; 12] = [
+    "r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z",
+];
+const STATE1: [&str; 6] = ["rx", "ry", "rz", "vx", "vy", "vz"];
+const STATE_COV: [&str; 12] = [
+    "rx", "ry", "rz", "vx", "vy", "vz", "xx", "xy", "xz", "yy", "yz", "zz",
+];
+const PLANE: [&str; 24] = [
+    "r1x", "r1y", "r1z", "v1x", "v1y", "v1z", "r2x", "r2y", "r2z", "v2x", "v2y", "v2z", "c1xx",
+    "c1xy", "c1xz", "c1yy", "c1yz", "c1zz", "c2xx", "c2xy", "c2xz", "c2yy", "c2yz", "c2zz",
+];
+const ENC5: [&str; 5] = ["xm", "zm", "sxx", "sxz", "szz"];
+const ELL: [&str; 9] = [
+    "dr_x", "dr_y", "dr_z", "dv_x", "dv_y", "dv_z", "a", "b", "c",
+];
+
 const ENC: [&str; 6] = ["xm", "zm", "sxx", "sxz", "szz", "r"];
 const ENC_K: [&str; 7] = ["xm", "zm", "sxx", "sxz", "szz", "r", "k"];
 const ENC_T: [&str; 7] = ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"];
@@ -494,6 +530,14 @@ const ENC_T: [&str; 7] = ["xm", "zm", "sxx", "sxz", "szz", "r", "threshold"];
 #[must_use]
 pub const fn uncertain_shape(function: u32) -> Option<(usize, usize)> {
     match function {
+        0 | 29 => Some((12, 3)),
+        1 => Some((12, 9)),
+        2 => Some((6, 9)),
+        3 | 4 | 28 => Some((12, 6)),
+        5 | 27 => Some((24, 5)),
+        7 => Some((5, 1)),
+        25 => Some((9, 2)),
+        26 => Some((9, 1)),
         6 => Some((3, 3)),
         8 | 11..=13 => Some((6, 1)),
         9 | 10 => Some((2, 1)),
@@ -518,6 +562,42 @@ pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fau
         return Err(Fault::BadCall("too many values"));
     }
     let r = match function {
+        0 => propagate(args, STATE2, |v, s, c| {
+            multi_of(geometry::closest_approach_propagate(v, s, c))
+        }),
+        1 => propagate(args, STATE2, |v, s, c| {
+            multi_of(geometry::encounter_frame_propagate(v, s, c))
+        }),
+        2 => propagate(args, STATE1, |v, s, c| {
+            multi_of(geometry::rtn_frame_propagate(v, s, c))
+        }),
+        3 => propagate(args, STATE_COV, |v, s, c| {
+            multi_of(geometry::cov_rtn_to_inertial_propagate(v, s, c))
+        }),
+        4 => propagate(args, STATE_COV, |v, s, c| {
+            multi_of(geometry::cov_inertial_to_rtn_propagate(v, s, c))
+        }),
+        5 => propagate(args, PLANE, |v, s, c| {
+            multi_of(geometry::encounter_plane_propagate(v, s, c))
+        }),
+        7 => propagate(args, ENC5, |v, s, c| {
+            multi_of(geometry::mahalanobis_2d_propagate(v, s, c))
+        }),
+        25 => propagate(args, ELL, |v, s, c| {
+            multi_of(geometry::ellipsoid_entry_exit_propagate(v, s, c))
+        }),
+        26 => propagate(args, ELL, |v, s, c| {
+            multi_of(geometry::ellipsoid_duration_propagate(v, s, c))
+        }),
+        27 => propagate(args, PLANE, |v, s, c| {
+            multi_of(geometry::encounter_plane_rtn_propagate(v, s, c))
+        }),
+        28 => propagate(args, STATE2, |v, s, c| {
+            multi_of(geometry::relative_state_rtn_propagate(v, s, c))
+        }),
+        29 => propagate(args, STATE2, |v, s, c| {
+            multi_of(geometry::miss_vector_rtn_propagate(v, s, c))
+        }),
         6 => propagate(args, ["sxx", "sxy", "syy"], |v, s, c| {
             gauss2::principal_2d_propagate(v, s, c).map(|p| [p.var_major, p.var_minor, p.angle])
         }),
