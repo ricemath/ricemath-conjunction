@@ -14,7 +14,7 @@ citations:
   - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Alfano, S. (2005), the paper on the maximum probability of collision over the size of the covariance (named by the plan row ASTRO-6 as the Alfano method; not on this machine)"
+  - source: "Alfano, S. (2005), the paper on the maximum probability of collision over the size of the covariance (not read)"
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"

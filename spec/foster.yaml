@@ -14,7 +14,7 @@ citations:
   - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Foster, J. L. (1992), the NASA report that gives the numerical integration of the two-dimensional probability of collision (named by the plan row ASTRO-6 as the Foster method; not on this machine)"
+  - source: "Foster, J. L. (1992), the NASA report that gives the numerical integration of the two-dimensional probability of collision (not read)"
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"

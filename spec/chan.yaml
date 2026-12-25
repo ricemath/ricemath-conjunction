@@ -14,7 +14,7 @@ citations:
   - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Chan, F. K., Spacecraft Collision Probability (book, 2008; named by the plan row ASTRO-6 as the Chan method; not on this machine)"
+  - source: "Chan, F. K., Spacecraft Collision Probability (book, 2008; not read)"
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
