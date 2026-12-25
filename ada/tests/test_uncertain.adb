@@ -305,8 +305,8 @@ package body Test_Uncertain is
       raise Program_Error with "no reference row " & Name;
    end Reference_Row;
 
-   function Corr_Ones return Correlation
-   is ([for I in 1 .. 6 => [for J in 1 .. 6 => 1.0]]);
+   function Corr_Ones (N : Positive := 6) return Correlation
+   is ([for I in 1 .. N => [for J in 1 .. N => 1.0]]);
 
    --  Pc_Small_Radius and Pc_Foster against the reference data: independent
    --  and fully correlated rows, nominal bits, near limit and errors.
@@ -387,7 +387,7 @@ package body Test_Uncertain is
       is (Measure (PI (K), PI (K + 3)));
       P  : constant Principal_Out := Principal_2D (Pk (1), Pk (2), Pk (3));
       Pc : constant Principal_Out :=
-        Principal_2D (Pk (1), Pk (2), Pk (3), Corr_Ones);
+        Principal_2D (Pk (1), Pk (2), Pk (3), Corr_Ones (3));
       Seam : constant Result :=
         Pc_Equal_Area_Square
           (Exact (0.0), Exact (0.0), Measure (1.0, 0.1), Exact (0.0),
