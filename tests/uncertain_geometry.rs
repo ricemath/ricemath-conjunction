@@ -164,7 +164,7 @@ fn seam_case_zero_miss_has_no_frame_derivative() {
     }
     // The miss itself is a corner at zero: a value with a near_limit warning.
     let w = g::closest_approach_propagate(
-        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
         [0.0; 12],
         None,
     )
