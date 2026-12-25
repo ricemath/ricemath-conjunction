@@ -24,7 +24,8 @@ contains
     character(len=64) :: errtok
     character(len=4096) :: cell
     character(len=32) :: name
-    real(dp) :: a(18), o, scale, x, got
+    character(len=64) :: otok, stok, xtok
+    real(dp) :: a(18), o, scale, got
     type(rm_error) :: err
     integer :: unit, ios, p, q, n, length
     open(newunit=unit, file='../tests/data/distance3.tsv', status='old', action='read', iostat=ios)
@@ -55,7 +56,13 @@ contains
         cell = line(p+1:q-1)
         p = q
         call replace_bar(cell)
-        read(cell, *) a(1:n), errtok, o, scale, x
+        read(cell, *) a(1:n), errtok, otok, stok, xtok
+        o = 0.0_dp
+        scale = 1.0_dp
+        if (trim(errtok) == '-') then
+          read(otok, *) o
+          read(stok, *) scale
+        end if
         nrows = nrows + 1
         if (n == 1) then
           call mahalanobis_3d_tail(a(1), got, err)
