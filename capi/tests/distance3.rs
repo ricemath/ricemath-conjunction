@@ -1,6 +1,6 @@
 //! C exports of the three-dimensional miss distance, checked on the reference rows in place.
 use ricemath_conjunction_capi::*;
-use std::ffi::CStr;
+use core::ffi::CStr;
 
 const F64_ROWS: &str = include_str!("../../tests/data/distance3.tsv");
 const F32_ROWS: &str = include_str!("../../tests/data/distance3_f32.tsv");
@@ -118,12 +118,12 @@ replay!(
 #[test]
 fn null_out_is_an_error() {
     let code = unsafe {
-        rm_conjunction_mahalanobis_3d_tail(2.0, std::ptr::null_mut(), std::ptr::null_mut())
+        rm_conjunction_mahalanobis_3d_tail(2.0, core::ptr::null_mut(), core::ptr::null_mut())
     };
     assert_eq!(code & 255, 4);
     let mut p = 0.0;
     assert_eq!(
-        unsafe { rm_conjunction_mahalanobis_3d_tail(2.0, &mut p, std::ptr::null_mut()) },
+        unsafe { rm_conjunction_mahalanobis_3d_tail(2.0, &raw mut p, core::ptr::null_mut()) },
         0
     );
     assert!((p - 0.261_464_129_949_111).abs() < 1e-14);
