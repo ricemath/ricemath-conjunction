@@ -1291,7 +1291,7 @@ The batch functions are in the Rust library only.
 
 **Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number. The Office add-in does not have these functions yet; the native XLL does.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
 
 The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
 
