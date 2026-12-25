@@ -11,7 +11,8 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        use std::io::Write as _;
+        drop(writeln!(std::io::stderr(), "SKIP: {program} is not installed"));
     }
     starts
 }
