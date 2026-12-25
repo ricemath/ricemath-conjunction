@@ -29,25 +29,30 @@ fn check_parts<T: Float>(name: &'static str, c: &Cov3<T>) -> Result<(), Error> {
     Ok(())
 }
 
+/// True when `p` is greater than 0 (false for `NaN`).
+fn positive<T: Float>(p: T) -> bool {
+    p > T::ZERO
+}
+
 /// The distance for a finite relative position and a finite covariance; `name` is the argument
 /// name of the covariance in an error.
 fn core<T: Float>(r: [T; 3], c: &Cov3<T>, name: &'static str) -> Result<T, Error> {
     let bad = || invalid(name, "the covariance must be positive definite");
     let p1 = c.xx;
-    if !(p1 > T::ZERO) {
+    if !positive(p1) {
         return Err(bad());
     }
     let l11 = p1.sqrt();
     let l21 = c.xy / l11;
     let l31 = c.xz / l11;
     let p2 = c.yy - l21 * l21;
-    if !(p2 > T::ZERO) {
+    if !positive(p2) {
         return Err(bad());
     }
     let l22 = p2.sqrt();
     let l32 = (c.yz - l31 * l21) / l22;
     let p3 = c.zz - l31 * l31 - l32 * l32;
-    if !(p3 > T::ZERO) {
+    if !positive(p3) {
         return Err(bad());
     }
     let l33 = p3.sqrt();
