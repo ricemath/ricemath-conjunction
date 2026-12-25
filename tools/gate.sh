@@ -522,7 +522,31 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_conjunction.gpr
+  # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
+  # Delete the old report first, so that no finding of an earlier run is printed.
+  gnatcheck_out="$RICEMATH_ADA_OBJ/gnatcheck.out"
+  rm -f "$gnatcheck_out"
+  gnatcheck_status=0
+  gnatcheck -q -P ada/ricemath_conjunction.gpr || gnatcheck_status=$?
+  if [ "$gnatcheck_status" -ne 0 ]; then
+    # A finding is a line that names a source file, a line and a column, then the rule text.
+    findings=""
+    if [ -f "$gnatcheck_out" ]; then
+      findings=$(grep -E '[.](ads|adb):[0-9]+:[0-9]+' "$gnatcheck_out" || true)
+    fi
+    if [ -n "$findings" ]; then
+      printf 'gnatcheck findings (from %s):\n%s\n' "$gnatcheck_out" "$findings"
+    else
+      printf 'gnatcheck found no source line in: %s\n' "$gnatcheck_out"
+      if [ -f "$gnatcheck_out" ]; then
+        printf 'contents of %s:\n' "$gnatcheck_out"
+        cat "$gnatcheck_out"
+      else
+        printf 'the file %s does not exist\n' "$gnatcheck_out"
+      fi
+    fi
+    fail "gnatcheck failed (exit status $gnatcheck_status)"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
