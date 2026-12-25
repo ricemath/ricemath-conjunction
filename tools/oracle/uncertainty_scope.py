@@ -116,7 +116,10 @@ AUDITED_GAPS = (
     "relative_state_rtn",
     "rtn_frame",
 )
-GAP_NOTE = "has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); "
+GAP_NOTE = (
+    "has Rust _u and _propagate forms in src/uncertain_geometry.rs "
+    "(C form: not yet in capi/include/); "
+)
 OUT = {
     "pc_monte_carlo": (
         "takes an array of random normals and a 6x6 covariance array (array input)"

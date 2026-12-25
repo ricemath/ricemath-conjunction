@@ -3,12 +3,14 @@
 Run: python3 -I tools/oracle/uncertain_geometry.py > tests/data/uncertain_geometry.tsv
 No Rust code is called. The values come from the oracle formulas (mpmath, 50 digits); the Jacobian
 is a central difference at 50 digits with a step of 1e-20 of the input scale (error below 1e-35).
-The output covariance is J S J^T with S = D R D, where R is 1 on the diagonal and rho^|i-j| elsewhere.
+The output covariance is J S J^T with S = D R D; R is 1 on the diagonal
+and rho^|i-j| elsewhere.
 """
 
 import importlib
 import pathlib
 import sys
+from collections.abc import Callable
 
 import mpmath as mp
 
@@ -27,21 +29,21 @@ ELL = ["-300", "10", "0", "10", "0", "0", "200", "150", "100"]
 
 
 def flat(d: dict) -> list:
-    """Outputs of an oracle dict in field order."""
+    """Return the outputs of an oracle dict in field order."""
     return list(d.values())
 
 
-def rtn_call(name: str):
+def rtn_call(name: str) -> Callable[..., list]:
     """Route O of the RTN rotation functions."""
     return lambda *a: flat(rtn.evaluate(*a, name=name, route="O"))
 
 
-def enc_call(name: str):
+def enc_call(name: str) -> Callable[..., list]:
     """Route O of the RTN encounter functions."""
     return lambda *a: flat(enc.evaluate(*a, name=name))
 
 
-def ellipsoid(which: str):
+def ellipsoid(which: str) -> Callable[..., list]:
     """Route O of the ellipsoid passage."""
     def call(*a: mp.mpf) -> list:
         r = ell.results(list(a))
@@ -49,14 +51,15 @@ def ellipsoid(which: str):
     return call
 
 
+PLANE = [3, 3, 3, 3, 6, 6]
 FUNCTIONS = {
     "closest_approach": (lambda *a: flat(fm.o_closest_approach(*a)), S2, [3, 3, 3, 3]),
     "encounter_frame": (lambda *a: flat(fm.o_encounter_frame(*a)), S2, [3, 3, 3, 3]),
     "rtn_frame": (rtn_call("rtn_frame"), S1, [3, 3]),
     "cov_rtn_to_inertial": (rtn_call("cov_rtn_to_inertial"), S1 + COV, [3, 3, 6]),
     "cov_inertial_to_rtn": (rtn_call("cov_inertial_to_rtn"), S1 + COV, [3, 3, 6]),
-    "encounter_plane_rtn": (enc_call("encounter_plane_rtn"), S2 + COV + COV2, [3, 3, 3, 3, 6, 6]),
-    "encounter_plane": (lambda *a: flat(fm.o_encounter_plane(*a)), S2 + COV + COV2, [3, 3, 3, 3, 6, 6]),
+    "encounter_plane_rtn": (enc_call("encounter_plane_rtn"), S2 + COV + COV2, PLANE),
+    "encounter_plane": (lambda *a: flat(fm.o_encounter_plane(*a)), S2 + COV + COV2, PLANE),
     "relative_state_rtn": (enc_call("relative_state_rtn"), S2, [3, 3, 3, 3]),
     "miss_vector_rtn": (enc_call("miss_vector_rtn"), S2, [3, 3, 3, 3]),
     "mahalanobis_2d": (lambda *a: [fm.o_mahalanobis_2d(*a)], ["3", "1", "2", "0.5", "2"], [1] * 5),
@@ -75,7 +78,7 @@ def scale_of(x: list, chunks: list) -> list:
     return out
 
 
-def jacobian(f, x: list, chunks: list) -> list:
+def jacobian(f: Callable[..., list], x: list, chunks: list) -> list:
     """Central-difference Jacobian at 50 digits: a row per output."""
     scale = scale_of(x, chunks)
     cols = []
@@ -93,9 +96,9 @@ def fmt(v: mp.mpf) -> str:
 
 
 def main() -> None:
-    """Print the rows: name, rho, values, std_dev, value, jacobian, covariance, std_dev of outputs."""
+    """Print the rows of the reference file."""
     print("# generator: tools/oracle/uncertain_geometry.py; mpmath", mp.__version__, "dps 50")
-    print("# name\trho\tvalues\tstd_dev\tvalue\tjacobian(row-major M x N)\tcovariance(M x M)\tstd_dev_out")
+    print("# name\trho\tvalues\tstd_dev\tvalue\tjacobian(M x N)\tcovariance(M x M)\tstd_dev_out")
     for name, (f, text, chunks) in FUNCTIONS.items():
         x = [mp.mpf(t) for t in text]
         n = len(x)
@@ -104,7 +107,8 @@ def main() -> None:
         value = f(*x)
         for rho in ("0", "0.5"):
             r = mp.mpf(rho)
-            s = [[sd[i] * sd[j] * (r ** abs(i - j) if i != j else 1) for j in range(n)] for i in range(n)]
+            s = [[sd[i] * sd[j] * (r ** abs(i - j) if i != j else 1) for j in range(n)]
+                 for i in range(n)]
             m = len(value)
             cov = [[sum(jac[a][i] * s[i][j] * jac[b][j] for i in range(n) for j in range(n))
                     for b in range(m)] for a in range(m)]
