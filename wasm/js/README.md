@@ -1090,7 +1090,7 @@ Each example below is the body of a program that starts with the import line and
   console.log(m.f64.mahalanobis3d([0, 0, 0], [3, 4, 0], unit, unit));
   ```
   ```text
-  3.5355339059327378
+  3.5355339059327373
   ```
 
 - **Method:** It takes the difference of the positions, adds the covariances, makes a Cholesky factor of the sum and solves a triangular system. It forms no inverse.
@@ -1140,7 +1140,7 @@ Each example below is the body of a program that starts with the import line and
   console.log(m.f64.mahalanobis3dTail(2));
   ```
   ```text
-  0.261464129949111
+  0.26146412994911067
   ```
 
 - **Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom.
