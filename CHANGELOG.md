@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Rust: `_u` and `_propagate` forms in `ricemath_conjunction::uncertain_geometry` for `closest_approach`, `encounter_frame`, `rtn_frame`, `cov_rtn_to_inertial`, `cov_inertial_to_rtn`, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d`, `ellipsoid_entry_exit` and `ellipsoid_duration`. Inputs are flat arrays; the result has the value, the standard deviation and the full covariance of the outputs, and the Jacobian. A zero miss in a frame function is unavailable. Plain calls do not change. The C forms are not written yet.
 - Python: the wheel workflow builds a source package (artifact `extra-sdist`, not on PyPI yet) that installs with no built C library, and wheels for free-threaded Python 3.14t (artifacts `extra-freethreaded-*`). The normal wheels do not change.
 - C release: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for x86-64-v3 and x86-64-v4 on Linux and Windows, 10 archives in all; the normal archives stay baseline. See `docs/c-api.md`.
 - Excel add-in and XLL: a function with `_U` at the end beside each of the 18 functions that the C library propagates (for example `CONJUNCTION.PC_CHAN_U`). The arguments are the inputs, then one standard deviation for each input; the result has one row for each output with value, std_dev and note. Existing formulas do not change. See `docs/excel.md` and `docs/excel-xll.md`.

@@ -37,14 +37,14 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_small_radius_scaled_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `pc_dilution_scales_u` | not in scope | already accepts measured inputs |
 | `pc_dilution_scales_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `closest_approach` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; relative speed > 0 (zero gives NoValue) |
-| `encounter_frame` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; relative speed > 0; any miss (zero miss uses a fallback axis) |
-| `rtn_frame` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite state; r and v not parallel |
-| `cov_rtn_to_inertial` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite state; finite covariance |
-| `cov_inertial_to_rtn` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite state; finite covariance |
-| `encounter_plane_rtn` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; finite covariances in RTN |
-| `relative_state_rtn` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; r and v of object 1 not parallel |
-| `miss_vector_rtn` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; r and v of object 1 not parallel |
+| `closest_approach` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; relative speed > 0 (zero gives NoValue) |
+| `encounter_frame` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; relative speed > 0; any miss (zero miss uses a fallback axis) |
+| `rtn_frame` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite state; r and v not parallel |
+| `cov_rtn_to_inertial` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite state; finite covariance |
+| `cov_inertial_to_rtn` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite state; finite covariance |
+| `encounter_plane_rtn` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; finite covariances in RTN |
+| `relative_state_rtn` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; r and v of object 1 not parallel |
+| `miss_vector_rtn` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; r and v of object 1 not parallel |
 | `batch_kernel` | not in scope | helper: returns the kernel name, no real input |
 | `batch_force_scalar` | not in scope | helper: switches the batch kernel, no real input |
 | `apsis_gap_batch` | not in scope | batch function (arrays in, array out) |
@@ -52,12 +52,12 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_chan` | in scope | as mahalanobis_2d; r > 0 |
 | `pc_chan_u` | not in scope | already accepts measured inputs |
 | `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
-| `encounter_plane` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite states; finite covariances; positive combined covariance in the plane |
+| `encounter_plane` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite states; finite covariances; positive combined covariance in the plane |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 | `pc_foster_u` | not in scope | already accepts measured inputs |
 | `pc_foster_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `principal_2d` | in scope | sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy |
-| `mahalanobis_2d` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
+| `mahalanobis_2d` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0 |
 | `pc_small_radius` | in scope | as mahalanobis_2d; r > 0; not clamped to 1 (the estimate can exceed 1 when r is not small) |
 | `pc_small_radius_u` | not in scope | already accepts measured inputs |
 | `pc_small_radius_propagate` | not in scope | already propagates arrays of uncertain inputs |
@@ -81,8 +81,8 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `normal_quantile_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `apsis_gap` | in scope | a > 0 and 0 <= e < 1 for both orbits |
 | `encounter_duration` | in scope | miss >= 0, speed > 0, d > 0 |
-| `ellipsoid_entry_exit` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite dr, dv; axes > 0; relative velocity not zero; a miss gives NoValue |
-| `ellipsoid_duration` | in scope | real gap (no _u or _propagate form in src/ or capi/include/); finite dr, dv; axes > 0; relative velocity not zero; a miss gives 0 |
+| `ellipsoid_entry_exit` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite dr, dv; axes > 0; relative velocity not zero; a miss gives NoValue |
+| `ellipsoid_duration` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs (C form: not yet in capi/include/); finite dr, dv; axes > 0; relative velocity not zero; a miss gives 0 |
 | `apsis_gap_u` | not in scope | already accepts measured inputs |
 | `apsis_gap_propagate` | not in scope | already propagates arrays of uncertain inputs |
 | `encounter_duration_u` | not in scope | already accepts measured inputs |

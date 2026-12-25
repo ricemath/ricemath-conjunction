@@ -57,6 +57,7 @@ pub mod normal;
 pub mod screen;
 pub mod square;
 pub mod uncertain;
+pub mod uncertain_geometry;
 
 pub use uncertain::{
     Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,

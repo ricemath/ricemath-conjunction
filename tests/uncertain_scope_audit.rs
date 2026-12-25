@@ -1,5 +1,5 @@
 //! Given the 12 audited functions, when the scope page and the sources are read, then each name has
-//! exactly one row, marked as a real gap, and no `_u` or `_propagate` form exists under another name.
+//! exactly one row, marked as having Rust forms, and the C header has no form yet.
 use std::fs;
 
 const NAMES: [&str; 12] = [
@@ -39,12 +39,16 @@ fn each_named_function_has_one_audit_result() {
         let key = format!("| `{n}` | ");
         let rows: Vec<&str> = doc.lines().filter(|l| l.starts_with(&key)).collect();
         assert_eq!(rows.len(), 1, "{n}");
-        assert!(rows[0].contains("real gap"), "{}", rows[0]);
+        assert!(
+            rows[0].contains("has Rust _u and _propagate forms"),
+            "{}",
+            rows[0]
+        );
     }
 }
 
 #[test]
-fn gap_is_real_in_src_and_capi() {
+fn rust_forms_exist_and_capi_has_none_yet() {
     let src = sources();
     let hdr = read("capi/include/ricemath_conjunction_uncertain.h");
     for n in NAMES {
@@ -53,7 +57,7 @@ fn gap_is_real_in_src_and_capi() {
             "{n}"
         );
         for suffix in ["_u", "_propagate"] {
-            assert!(!src.contains(&format!("fn {n}{suffix}")), "{n}{suffix}");
+            assert!(src.contains(&format!("{n}{suffix}")), "{n}{suffix}");
             assert!(!hdr.contains(&format!("{n}{suffix}")), "{n}{suffix}");
         }
     }
