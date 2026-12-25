@@ -296,6 +296,10 @@ step "user pages: plain words, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text: no plan rows, no task names in pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
