@@ -35,11 +35,13 @@ function cells(x: unknown): unknown[] {
   }
   return [x];
 }
+const VECTORS = new Set(["dr", "dv", "axes"]);
 type Leaf = { value: number; stdDev: number };
 /** Put the measured numbers back into the shape of the plain argument. */
-function shaped(shape: unknown, m: Leaf[]): unknown {
-  if (shape === null || typeof shape !== "object") return m[0];
-  if (Array.isArray(shape)) return m;
+function shaped(label: string, shape: unknown, m: Leaf[]): unknown {
+  if (label === "e") return Object.fromEntries(ENCOUNTER.map((f, j) => [f, m[j]]));
+  if (VECTORS.has(label)) return m;
+  if (shape === null || typeof shape !== "object" || Array.isArray(shape)) return m[0];
   const record = shape as Record_;
   if ("xm" in record) return Object.fromEntries(ENCOUNTER.map((f, j) => [f, m[j]]));
   if ("xx" in record) return Object.fromEntries(COVARIANCE.map((f, j) => [f, m[j]]));
@@ -82,7 +84,7 @@ export function uncertain(
 ): Cell[][] {
   return call((): Cell[][] => {
     const args = values.map((v, i) => {
-      return shaped(v, measured(labels[i] ?? "", v, devs[i]));
+      return shaped(labels[i] ?? "", v, measured(labels[i] ?? "", v, devs[i]));
     });
     const f64 = engine().f64 as unknown as Record<string, (...a: unknown[]) => Result>;
     const result = f64[member]?.(...args);
