@@ -142,7 +142,7 @@ The tests compare this code and this output with the files. A changed line in th
 
 ## Measured inputs
 
-Each function of the packages `Normal_Measured`, `Screen_Measured` and `Chan_Measured` has a second call with the same name. It takes one `Measured` value (a value and a standard deviation) for each input, in the plain order. Plain calls do not change: the same names, types, error messages and result bits as before.
+Each function of the packages `Normal_Measured`, `Screen_Measured`, `Chan_Measured`, `Disk_Measured` and `Plane_Measured` has a second call with the same name. It takes one `Measured` value (a value and a standard deviation) for each input, in the plain order. Plain calls do not change: the same names, types, error messages and result bits as before.
 
 Both calls side by side:
 
@@ -156,7 +156,21 @@ Meas  : constant Un.Result :=
 
 Read the result with `Un.Value (Meas)`, `Un.Std_Dev (Meas)`, `Meas.Gradient (I)` and `Meas.Note`. `Un.Image` gives the text of the note, for example `near_limit: q` when the interval of two standard deviations of input `q` leaves its range, or `near_limit: miss` when a seam lies within two standard deviations. A value with a standard deviation of 0 is exact (`Un.Exact`). A negative or not finite standard deviation gives an `Invalid_Input` error that names `std_dev`. Add a correlation matrix as the last argument; the default is the identity. If an output is not available, `Un.Image` gives the reason and `Un.Value` raises `Unavailable_Error`.
 
-This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap` and `Encounter_Duration`.
+This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap`, `Encounter_Duration`, `Pc_Chan`, `Pc_Small_Radius`, `Pc_Foster`, `Pc_Equal_Area_Square` and `Principal_2D`. Not yet written: `Pc_Max_Small_Radius`, `Pc_Max_Major_Axis`, `Pc_Max_Orientation_Scale`, `Pc_Orientation_Bounds`, `Pc_Small_Radius_Scaled` and `Pc_Dilution_Scales`. The script `tools/check_ada_uncertain_coverage.py` in the gate compares this list with the C header.
+
+`Pc_Foster` with a plain call and with a standard deviation on the radius (a correlation matrix is an optional last argument):
+
+```ada
+Plain : constant No.Real_Result :=
+  Fo.Pc_Foster ((XM => 1.0, ZM => 0.5, SXX => 4.0, SXZ => 0.5, SZZ => 2.0), 1.5);
+Meas  : constant Un.Result :=
+  Dm.Pc_Foster
+    (Un.Exact (1.0), Un.Exact (0.5), Un.Exact (4.0), Un.Exact (0.5),
+     Un.Exact (2.0), Un.Measure (1.5, 0.01));
+--  Plain.Value and Meas.Value have the same bits; Meas.Std_Dev is the deviation.
+```
+
+`Principal_2D` takes three `Measured` values and returns a `Principal_Out` with the results `Var_Major`, `Var_Minor` and `Angle`. The angle is unavailable within two standard deviations of the point `sxx = syy`, `sxy = 0`.
 
 ## Functions
 
