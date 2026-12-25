@@ -38,22 +38,24 @@ def problems(c_names: set[str], fortran_text: str, matlab_text: str) -> list[str
     return out
 
 
+def self_test(c_names: set[str], fortran_text: str, matlab_text: str) -> bool:
+    """Return True when a copy without two functions is caught by name and the real folders pass."""
+    broken_f = fortran_text.replace("subroutine miss_vector_rtn_m(", "subroutine x(")
+    broken_m = matlab_text.replace('{"closest_approach", 12, 3,', '{"x", 12, 3,')
+    names = {p.split(":")[0] for p in problems(c_names, broken_f, broken_m)}
+    return names == {"miss_vector_rtn", "closest_approach"}
+
+
 def main() -> int:
-    """Run the check or the self-test and return the exit code."""
+    """Check fortran/ and matlab/ against the C header; with --self-test, check the check."""
     c_names = c_functions(HEADER.read_text())
-    fortran_text, matlab_text = FORTRAN.read_text(), MATLAB.read_text()
-    found = problems(c_names, fortran_text, matlab_text)
+    texts = (FORTRAN.read_text(), MATLAB.read_text())
+    found = problems(c_names, *texts)
     if "--self-test" in sys.argv:
-        broken_f = fortran_text.replace("subroutine miss_vector_rtn_m(", "subroutine x(")
-        broken_m = matlab_text.replace('{"closest_approach", 12, 3,', '{"x", 12, 3,')
-        names = {p.split(":")[0] for p in problems(c_names, broken_f, broken_m)}
-        if names != {"miss_vector_rtn", "closest_approach"} or found:
-            print("self-test failed", found, names)
-            return 1
-        print("self-test ok")
-        return 0
-    for line in found:
-        print(line)
+        ok = self_test(c_names, *texts) and not found
+        print("self-test ok" if ok else f"self-test failed {found}")
+        return 0 if ok else 1
+    print("\n".join(found))
     return 1 if found else 0
 
 
