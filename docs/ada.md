@@ -156,7 +156,22 @@ Meas  : constant Un.Result :=
 
 Read the result with `Un.Value (Meas)`, `Un.Std_Dev (Meas)`, `Meas.Gradient (I)` and `Meas.Note`. `Un.Image` gives the text of the note, for example `near_limit: q` when the interval of two standard deviations of input `q` leaves its range, or `near_limit: miss` when a seam lies within two standard deviations. A value with a standard deviation of 0 is exact (`Un.Exact`). A negative or not finite standard deviation gives an `Invalid_Input` error that names `std_dev`. Add a correlation matrix as the last argument; the default is the identity. If an output is not available, `Un.Image` gives the reason and `Un.Value` raises `Unavailable_Error`.
 
-This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap`, `Encounter_Duration`, `Pc_Chan`, `Pc_Small_Radius`, `Pc_Foster`, `Pc_Equal_Area_Square` and `Principal_2D`. Not yet written: `Pc_Max_Small_Radius`, `Pc_Max_Major_Axis`, `Pc_Max_Orientation_Scale`, `Pc_Orientation_Bounds`, `Pc_Small_Radius_Scaled` and `Pc_Dilution_Scales`. The script `tools/check_ada_uncertain_coverage.py` in the gate compares this list with the C header.
+This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap`, `Encounter_Duration`, `Pc_Chan`, `Pc_Small_Radius`, `Pc_Foster`, `Pc_Equal_Area_Square`, `Principal_2D`, and the 18 functions of the package `Geometry_Measured` (see below). The script `tools/check_ada_uncertain_coverage.py` in the gate compares this list with the C header.
+
+### Geometry and Alfano functions
+
+The package `Geometry_Measured` has the measured form of 18 functions with several outputs: `Closest_Approach`, `Encounter_Frame`, `Rtn_Frame`, `Cov_Rtn_To_Inertial`, `Cov_Inertial_To_Rtn`, `Encounter_Plane_Rtn`, `Encounter_Plane`, `Relative_State_Rtn`, `Miss_Vector_Rtn`, `Mahalanobis_2D`, `Ellipsoid_Entry_Exit`, `Ellipsoid_Duration`, `Pc_Max_Small_Radius`, `Pc_Max_Major_Axis`, `Pc_Max_Orientation_Scale`, `Pc_Orientation_Bounds`, `Pc_Small_Radius_Scaled` and `Pc_Dilution_Scales`.
+
+Each function takes one `Measured_Array` with all inputs, in the order of the plain function. A state is `rx ry rz vx vy vz`. A covariance is `xx xy xz yy yz zz`. The Alfano functions take `xm zm sxx sxz szz r`, then `k` or the threshold. A wrong number of inputs gives an `Invalid_Input` error that names `values`. A correlation matrix is an optional last argument.
+
+The result is a `Multi_Result`. It has `Value`, `Std_Dev`, `Jacobian` and `Covariance` for the outputs `1 .. Outs`, and a `Note`. The slopes are five-point central differences of the plain function, and the deviations are first order. A zero miss in a frame function gives an unavailable result. `Pc_Max_Small_Radius`, `Pc_Max_Major_Axis` and `Pc_Max_Orientation_Scale` give `pc` and `k` as outputs 1 and 2. `Pc_Orientation_Bounds` and `Pc_Dilution_Scales` give the low and the high value.
+
+```ada
+Frame : constant Gm.Multi_Result :=
+  Gm.Rtn_Frame
+    ([Un.Measure (7000.0, 0.1), Un.Exact (0.0), Un.Exact (0.0),
+      Un.Exact (0.0), Un.Measure (7.5, 0.001), Un.Exact (0.0)]);
+```
 
 `Pc_Foster` with a plain call and with a standard deviation on the radius (a correlation matrix is an optional last argument):
 
