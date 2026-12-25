@@ -28,6 +28,7 @@ export function fixtures(): Map<string, { name: string; args: number[] }> {
     text.split("\n").forEach((line, index): void => {
       if (!line || line.startsWith("#") || line.startsWith("function\t")) return;
       const [name = "", variant = "", input = "", ...cells] = line.split("\t");
+      if (name.endsWith("_batch")) return; // no number in the module
       const inputs = stem === "ellipsoid" || stem === "distance3" ? [variant, input, ...cells] : [input];
       inputs.forEach((cell, i): void => {
         let args = (cell.split("|")[0] ?? "")
