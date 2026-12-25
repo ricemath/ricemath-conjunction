@@ -1243,7 +1243,7 @@ Each example below is the body of `main` in a program that starts with `#include
 - **Example:**
 
   ```c
-const rm_conjunction_vec3 r1 = {0, 0, 0};
+  const rm_conjunction_vec3 r1 = {0, 0, 0};
   const rm_conjunction_vec3 r2 = {3, 4, 0};
   const rm_conjunction_cov3 c = {1, 0, 0, 1, 0, 1};
   double d;
