@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Four threads replay the records with the same bits as one thread; the import keeps the GIL state."""
+"""Four threads match one thread bit for bit; the import keeps the GIL state."""
 
 import subprocess
 import sys
@@ -10,7 +10,7 @@ from test_threads import outcome
 
 
 def test_four_threads_equal_one_thread() -> None:
-    """Given four threads, when they run every row, then each result has the bits of the one-thread run."""
+    """Given four threads, when they run every row, then the bits equal the one-thread run."""
     records, end = load_records()
     assert len(records) == end
     serial = [outcome(record) for record in records]
@@ -29,5 +29,5 @@ def test_import_keeps_the_gil_state() -> None:
         "after = check() if check else None\n"
         "assert not (before is False and after is not False), (before, after)\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)  # noqa: S603 - fixed code string
     assert done.returncode == 0, done.stderr
