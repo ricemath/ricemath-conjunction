@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <math.h>
-static unsigned registered[31], registered_u[18], failures, freed;
+static unsigned registered[34], registered_u[18], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -39,6 +39,8 @@ static const char *const procedures[] = {
 #define TEST_TYPE_ENTRY "QQQQ$"
 #define TEST_TYPE_DURATION "QQQQ$"
 #define TEST_TYPE_MONTE "QQQBQB$"
+#define TEST_TYPE_DIST3 "QQQQQ$"
+#define TEST_TYPE_DIST3C "QQQ$"
 static const char *const types[] = {
 #define UDF(name, id, shape, args, help) TEST_TYPE_##shape,
 #include "udf_list.h"
@@ -166,6 +168,10 @@ static XLOPER12 *invoke_##name(XllProc address, const double *a, XllSize argc, d
     ARG(state,s1,0,6) ARG(state,s2,6,6) ARG(cov3,c1,12,6) ARG(cov3,c2,18,6),(&s1_xl,&s2_xl,&c1_xl,&c2_xl),&s1,&s2,&c1,&c2)
 #define ELL(name,type,n) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *),type,n, \
     ARG(vec3,dr,0,3) ARG(vec3,dv,3,3) ARG(vec3,axes,6,3),(&dr_xl,&dv_xl,&axes_xl),&dr,&dv,&axes)
+#define TEST_DIST3(name) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r1,0,3) ARG(vec3,r2,3,3) ARG(cov3,c1,6,6) ARG(cov3,c2,12,6),(&r1_xl,&r2_xl,&c1_xl,&c2_xl),&r1,&r2,&c1,&c2)
+#define TEST_DIST3C(name) ADAPT(name,(XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r,0,3) ARG(cov3,c,3,6),(&r_xl,&c_xl),&r,&c)
 #define TEST_ENTRY(name) ELL(name,rm_conjunction_pair,2)
 #define TEST_DURATION(name) ELL(name,double,1)
 typedef XLOPER12 *(*MonteCall)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *,double);
@@ -491,6 +497,6 @@ int main(int argc, char **argv) {
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 31 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 34 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

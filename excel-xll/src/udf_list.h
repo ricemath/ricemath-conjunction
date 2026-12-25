@@ -30,3 +30,6 @@ UDF(encounter_plane_rtn, ENCOUNTER_PLANE_RTN, PLANE, "s1,s2,c1_rtn,c2_rtn", "Enc
 UDF(relative_state_rtn, RELATIVE_STATE_RTN, RELSTATE, "s1,s2", "Relative RTN position (L), velocity (L/t); states: L,L/t.")
 UDF(miss_vector_rtn, MISS_VECTOR_RTN, MISS, "s1,s2", "RTN miss vector (L); states: position L, velocity L/t.")
 UDF(encounter_plane, ENCOUNTER_PLANE, PLANE, "s1,s2,c1,c2", "Encounter offsets (L) and covariance (L^2); states: L,L/t; inertial covariances: L^2.")
+UDF(mahalanobis_3d, MAHALANOBIS_3D, DIST3, "r1,r2,c1,c2", "Miss distance in standard deviations in three dimensions (dimensionless); positions: L; covariances xx,xy,xz,yy,yz,zz: L^2.")
+UDF(mahalanobis_3d_combined, MAHALANOBIS_3D_COMBINED, DIST3C, "r,c", "Distance in standard deviations for one miss vector and one combined covariance (dimensionless); r: L; c: L^2.")
+UDF(mahalanobis_3d_tail, MAHALANOBIS_3D_TAIL, ONE, "d", "Chance that a three-dimensional normal error is at least d standard deviations long (dimensionless); not a collision probability.")
