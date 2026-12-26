@@ -1,4 +1,0 @@
-- Run: fix review finding (gate-prerequisites.mjs outside scope) by restoring base version.
-- Ci.yml already has point-1 text; CHANGELOG line present.
-- Base mjs asserts old 'on: [push, pull_request]' line; it is outside allowed paths, so I cannot edit it.
-- Next: run node test to confirm the failure, commit, then NEEDS_OWNER for permission.
