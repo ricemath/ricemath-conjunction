@@ -334,14 +334,25 @@ static void monte_shapes(XllModule dll) {
     normal.val.array.rows = 1; normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
     normal.val.array.columns = 6; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
 }
-static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, char *cell, unsigned *valid) {
-    char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
-    *bar = '\0'; char *result = bar + 1; double in[18] = {0}; XllSize count = 0; const char *cursor = cell;
+static XllSize distance3_parse(const char *cursor, double *in) {
+    XllSize count = 0;
     while (*cursor != '\0' && count < 18) {
         char *end = NULL; in[count] = strtod(cursor,&end);
-        if (end == cursor) { return 1; }
+        if (end == cursor) { return 19; }
         ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
     }
+    return count;
+}
+static int distance3_expected(const char *result, double *o, double *scale) {
+    char *end = NULL; if (strncmp(result,"- ",2) != 0) { return 0; }
+    *o = strtod(result + 2,&end); const char *next = end;
+    *scale = strtod(next,&end);
+    return end != next;
+}
+static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, char *cell, unsigned *valid) {
+    char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
+    *bar = '\0'; const char *result = bar + 1; double in[18] = {0};
+    XllSize count = distance3_parse(cell,in); if (count > 18) { return 1; }
     char symbol[96]; (void)snprintf(symbol,sizeof symbol,"xll_%s",name);
     XllProc address = xll_symbol(dll,symbol); if (address == NULL) { return 1; }
     double args[18] = {0};
@@ -352,10 +363,10 @@ static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, cha
     } else { memcpy(args,in,sizeof args); }
     double native[9] = {0}; int32_t status = 0;
     const XLOPER12 *actual = replay_udfs[row].invoke(address,args,count,native,&status);
-    int error = strncmp(result,"InvalidInput",12) == 0;
-    if (error) { return status == 0 || !result_matches(actual,native,1,status); }
-    double o = 0; double scale = 1; if (sscanf(result,"- %lf %lf",&o,&scale) != 2) { return 1; }
-    if (status != 0 || !result_matches(actual,native,1,status)) { return 1; }
+    int matched = result_matches(actual,native,1,status);
+    if (strncmp(result,"InvalidInput",12) == 0) { return status == 0 || !matched; }
+    double o = 0; double scale = 1;
+    if (!distance3_expected(result,&o,&scale) || status != 0 || !matched) { return 1; }
     if (fabs(native[0] - o) > 64 * DBL_EPSILON * scale * fabs(o) + DBL_MIN) { return 1; }
     ++*valid; return 0;
 }
