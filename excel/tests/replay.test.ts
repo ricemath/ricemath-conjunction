@@ -36,20 +36,25 @@ function argumentsFor(name: string, flat: number[]): unknown[] {
       matrix(draws, 6),
     ];
   }
+  if (name === "mahalanobis_3d_tail") return [flat[0]];
   const layout =
-    name.startsWith("pc_") || name === "mahalanobis_2d"
-      ? ["e"]
-      : name.startsWith("ellipsoid_")
-        ? ["v", "v", "v"]
-        : name.startsWith("cov_")
-          ? ["s", "c"]
-          : name.startsWith("encounter_plane")
-            ? ["s", "s", "c", "c"]
-            : ["closest_approach", "encounter_frame"].includes(name) || name.endsWith("_rtn")
-              ? ["s", "s"]
-              : name === "rtn_frame"
-                ? ["s"]
-                : [];
+    name === "mahalanobis_3d"
+      ? ["v", "v", "c", "c"]
+      : name === "mahalanobis_3d_combined"
+        ? ["v", "c"]
+        : name.startsWith("pc_") || name === "mahalanobis_2d"
+          ? ["e"]
+          : name.startsWith("ellipsoid_")
+            ? ["v", "v", "v"]
+            : name.startsWith("cov_")
+              ? ["s", "c"]
+              : name.startsWith("encounter_plane")
+                ? ["s", "s", "c", "c"]
+                : ["closest_approach", "encounter_frame"].includes(name) || name.endsWith("_rtn")
+                  ? ["s", "s"]
+                  : name === "rtn_frame"
+                    ? ["s"]
+                    : [];
   const take = (n: number): number[] => flat.splice(0, n);
   const args = layout.map((kind): unknown =>
     kind === "v"

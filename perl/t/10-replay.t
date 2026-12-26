@@ -64,7 +64,7 @@ for my $case (
     [ "$line\n$line\nEND 2\n", qr/Duplicate[ ]case/xms ],
     [ "$line\n",               qr/Missing[ ]END/xms ],
     [ $line =~ s/\AR\t/R\tf16:/xmsr,        qr/precision/xms ],
-    [ $line =~ s/\t0\t/\t999\t/xmsr,        qr/Unknown[ ]function/xms ],
+    [ $line =~ s/\t0\t/\tx\t/xmsr,          qr/Unknown[ ]function/xms ],
     [ $line =~ s/[0-9a-f]{16}/invalid/xmsr, qr/Malformed[ ]bit/xms ],
     )
 {

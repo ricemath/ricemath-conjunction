@@ -442,6 +442,102 @@ Result : constant Ga.Real_Result :=
 --  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
 ```
 
+### `Mahalanobis_3D`
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:** `D3.Mahalanobis_3D (R1, R2 : Ty.Vector3; C1, C2 : Ty.Cov3) return D3.Real_Result`
+
+**Inputs:** 
+- `r1`, `r2`: positions in `L`, all parts finite.
+- `c1`, `c2`: position covariances in `L^2`, all parts finite. `c1 + c2` must be positive definite.
+
+**Result:** A number without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the argument, in this order), or `c1 + c2` is not positive definite (the name is `c2`), or the result is above the largest value (`No_Value`).
+
+**Units, limits and errors in Ada:** d = sqrt (r^T C^-1 r), r = r2 - r1, C = c1 + c2, by a Cholesky factor and a forward solve; no inverse. `D3` is `Ricemath_Conjunction.Distance3 (Real, Ty)`.
+
+**Example:**
+
+```ada
+Result : constant D3.Real_Result :=
+  D3.Mahalanobis_3D (R1, R2, C1, C2);
+--  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
+```
+
+### `Mahalanobis_3D_Combined`
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:** `D3.Mahalanobis_3D_Combined (R : Ty.Vector3; C : Ty.Cov3) return D3.Real_Result`
+
+**Inputs:** 
+- `r`: the relative position in `L`, all parts finite.
+- `c`: the combined covariance in `L^2`, all parts finite and positive definite.
+
+**Result:** A number without unit: the distance in standard deviations.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the name is `r` or `c`), or the result is above the largest value (`No_Value`).
+
+**Units, limits and errors in Ada:** d = sqrt (r^T C^-1 r). It is `Mahalanobis_3D` for one combined covariance.
+
+**Example:**
+
+```ada
+Result : constant D3.Real_Result :=
+  D3.Mahalanobis_3D_Combined (R, C);
+--  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
+```
+
+### `Mahalanobis_3D_Batch`
+
+**In plain words:** Computes the three-dimensional distance in standard deviations for many pairs in one call. Use it to screen a catalogue.
+
+**Call:** `D3.Mahalanobis_3D_Batch (R1, R2 : D3.Vector3_Array; C1, C2 : D3.Cov3_Array; Output : in out D3.Result_Array) return D3.Batch_Status`
+
+**Inputs:** 
+- `r1`, `r2`: positions, one per pair, with the first index 1.
+- `c1`, `c2`: covariances, one per pair, with the first index 1.
+- `output`: one `Real_Result` per pair; the function writes it.
+
+**Result:** A `Batch_Status`. With `Ok` the lane `I` of `Output` holds the result of `Mahalanobis_3D` for the pair `I`.
+
+**It fails when:** a slice has another length than `r1`: `Ok` is False, `Argument` names the first such slice (`r2`, `c1`, `c2`, `out`), and nothing is written. A lane has its own error in `Output`.
+
+**Units, limits and errors in Ada:** Lane by lane, with no SIMD and no allocation: the caller gives `Output`.
+
+**Example:**
+
+```ada
+Status : constant D3.Batch_Status :=
+  D3.Mahalanobis_3D_Batch (R1, R2, C1, C2, Output);
+--  Test Status.Ok. Read Output (I) for each lane.
+```
+
+### `Mahalanobis_3D_Tail`
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:** `D3.Mahalanobis_3D_Tail (D : Real) return D3.Real_Result`
+
+**Inputs:** 
+- `d`: the distance, no unit, finite and at least 0.
+
+**Result:** A number from 0 to 1.
+
+**It fails when:** `d` is not finite or is less than 0 (the name is `d`).
+
+**Units, limits and errors in Ada:** erfc (d / sqrt 2) + sqrt (2 / pi) d exp (-d^2 / 2); the value at d = 2 is 0.261464129949111.
+
+**Example:**
+
+```ada
+Result : constant D3.Real_Result :=
+  D3.Mahalanobis_3D_Tail (2.0);
+--  Test Result.Ok. Read Result.Value, or Error_Text (Result.Err).
+```
+
 ### `Pc_Small_Radius`
 
 **In plain words:** Gives a fast estimate of the chance of a hit when the hard body is small, compared to the uncertainty. Use it for a quick check of many conjunctions.
@@ -1044,9 +1140,9 @@ Result : constant No.Real_Result :=
 
 The Ada functions take the same steps as the Rust code. The Ada tests compare each result with the same reference values as the Rust tests, with the same limits. Ada results can differ from Rust results in the last bits.
 
-The batch functions are in the Rust library only.
+The batch functions `apsis_gap_batch`, `encounter_duration_batch` and `batch_kernel` are in the Rust library only. `Mahalanobis_3D_Batch` is in Ada.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 ## Release notes
 

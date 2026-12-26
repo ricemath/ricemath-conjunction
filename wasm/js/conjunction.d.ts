@@ -123,6 +123,9 @@ export interface Functions {
   relativeStateRtn(s1: State, s2: State): StateResult;
   missVectorRtn(s1: State, s2: State): readonly number[];
   pcMonteCarlo(relative: State, covariance: readonly number[], r: number, alpha: number, normals: readonly number[]): MonteCarlo;
+  mahalanobis3d(r1: Vec3, r2: Vec3, c1: Cov3, c2: Cov3): number;
+  mahalanobis3dCombined(r: Vec3, c: Cov3): number;
+  mahalanobis3dTail(d: number): number;
 }
 
 export type Precision = Functions;

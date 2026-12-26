@@ -34,7 +34,7 @@ test('every public function has its own section with all parts', () => {
   // Given the member names of conjunction.d.ts.
   const names = [...readFileSync(join(jsDir, 'conjunction.d.ts'), 'utf8').matchAll(/^ {2}([a-z][A-Za-z0-9]*)\(/gm)]
     .map((m) => m[1]).filter((n, i, all) => n !== 'call' && n !== 'constructor' && all.indexOf(n) === i);
-  assert.equal(names.length, 31);
+  assert.equal(names.length, 34);
   for (const n of names) {
     // When the page is searched, then the section of the function has each part.
     const start = lines.indexOf(`### \`${n}\``);
@@ -83,7 +83,7 @@ function exampleBlocks() {
 test('every example prints the block after it', () => {
   // Given each js block of this page that a text block follows.
   const blocks = exampleBlocks();
-  assert.ok(blocks.length >= 32, `found ${blocks.length} examples`);
+  assert.ok(blocks.length >= 35, `found ${blocks.length} examples`);
 
   // When the built package is packed, installed into a temporary project and each example runs.
   run('bash', [join(root, 'wasm/build-npm.sh'), '--offline'], { cwd: root });

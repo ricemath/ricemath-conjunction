@@ -144,6 +144,9 @@
                EXIT PARAGRAPH
            END-IF
            MOVE FUNCTION NUMVAL(F-FUNC) TO FN
+           IF FN > 30
+               EXIT PARAGRAPH
+           END-IF
            MOVE FUNCTION NUMVAL(F-STATUS) TO WANT-STATUS
            IF F-FIELD = "-"
                MOVE SPACES TO F-FIELD

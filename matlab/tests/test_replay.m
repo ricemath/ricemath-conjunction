@@ -14,6 +14,7 @@ function test_replay(errors_only)
     seen = false(2, numel(names));
     kinds = false(2, 256);
     count = 0;
+    skipped = 0;
     checked = 0;
     differences = 0;
     ending = [];
@@ -31,7 +32,12 @@ function test_replay(errors_only)
         precision = find(strcmp(cells{2}, {'f64', 'f32'}));
         number = str2double(cells{3}) + 1;
         status = str2double(cells{7});
-        assert(~isempty(precision) && number >= 1 && number <= numel(names));
+        % Functions that this package does not offer yet (3D miss distance) are not replayed.
+        if number > numel(names)
+            skipped = skipped + 1;
+            continue
+        end
+        assert(~isempty(precision) && number >= 1);
         assert(number == fix(number) && status >= 0 && status == fix(status));
         kind = mod(status, 256) + 1;
         seen(precision, number) = true;
@@ -51,7 +57,7 @@ function test_replay(errors_only)
             end
         end
     end
-    assert(isequal(count, ending), 'END count differs from replay count');
+    assert(isequal(count + skipped, ending), 'END count differs from replay count');
     assert(numel(unique(cases)) == count, 'Duplicate fixture case');
     assert(all(seen(:)), 'A bound function or precision has no fixture line');
     fprintf('MATLAB replay: %d lines, %d checked, %d differences\n', count, checked, differences);

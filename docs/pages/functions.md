@@ -220,7 +220,7 @@ The input types are:
 
 ## Distance in three dimensions
 
-These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run.
+These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run. The functions are in Rust, Go (`Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail`) and Ada (`Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`). WebAssembly and JavaScript have `mahalanobis3d`, `mahalanobis3dCombined` and `mahalanobis3dTail`; the Excel add-in has `MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED` and `MAHALANOBIS_3D_TAIL`. The batch form is not in those two languages: a call there passes one list of numbers and has no output slice, so call the single form in a loop. The C, Fortran, MATLAB, Python, Java, C#, R, Perl and COBOL pages list the functions under "Not in this language" until a later task adds them.
 
 **Sources:** none named; method in `docs/methods/gauss2.md#mahalanobis_2d`.
 

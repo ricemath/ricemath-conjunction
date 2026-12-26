@@ -125,6 +125,9 @@ Each example below is the body of a program that starts with the import line and
 | [`relativeStateRtn`](#relativestatertn) | Gives the position and the velocity of object 2 as seen from object 1, on the RTN axes of object 1. |
 | [`missVectorRtn`](#missvectorrtn) | Gives the vector from object 1 to object 2 on the RTN axes of object 1. |
 | [`pcMonteCarlo`](#pcmontecarlo) | Estimates the chance of a hit by counting hits among draws that you supply. |
+| [`mahalanobis3d`](#mahalanobis3d) | Gives the distance between two positions in standard deviations, in three dimensions. |
+| [`mahalanobis3dCombined`](#mahalanobis3dcombined) | Gives the distance of one relative position in standard deviations of one combined covariance. |
+| [`mahalanobis3dTail`](#mahalanobis3dtail) | Gives the chance that a normal error in three dimensions is at least a given distance. |
 
 ### `closestApproach`
 
@@ -1064,6 +1067,84 @@ Each example below is the body of a program that starts with the import line and
 
 - **Method:** It adds the draws, scaled by the Cholesky factor of the covariance, to the mean state, finds the closest approach of each sample on a straight line, and counts a hit when the miss distance is strictly below `r`. The bounds are the conservative binomial interval.
 
+### `mahalanobis3d`
+
+- **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+- **Call:** `m.f64.mahalanobis3d(r1, r2, c1, c2)`, or `m.f32.mahalanobis3d(...)` for single precision (the same arguments; the inputs are rounded to f32 and the result is an exact f32 value).
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r1` | `number[]` | L | Position of object 1, three numbers. | Finite. |
+  | `r2` | `number[]` | L | Position of object 2, three numbers. | Finite. |
+  | `c1` | `Cov3` | L^2 | Position covariance of object 1. | Finite. |
+  | `c2` | `Cov3` | L^2 | Position covariance of object 2. | Finite. The sum of `c1` and `c2` must be positive definite. |
+- **Result:** A number without unit: the distance in standard deviations.
+- **Errors:**
+  - `ConjunctionError` with `code` `invalid_input`: A part of `r1`, `r2`, `c1` or `c2` is not finite, or the sum of `c1` and `c2` is not positive definite (the error names `c2`). Correct the named input.
+  - `ConjunctionError` with `code` `no_value`: The result is above the largest value of the type. Scale the inputs.
+- **Example:**
+
+  ```js
+  const unit = { xx: 1, xy: 0, xz: 0, yy: 1, yz: 0, zz: 1 };
+  console.log(m.f64.mahalanobis3d([0, 0, 0], [3, 4, 0], unit, unit));
+  ```
+  ```text
+  3.5355339059327373
+  ```
+
+- **Method:** It takes the difference of the positions, adds the covariances, makes a Cholesky factor of the sum and solves a triangular system. It forms no inverse.
+
+### `mahalanobis3dCombined`
+
+- **In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+- **Call:** `m.f64.mahalanobis3dCombined(r, c)`, or `m.f32.mahalanobis3dCombined(...)` for single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `r` | `number[]` | L | Relative position, three numbers. | Finite. |
+  | `c` | `Cov3` | L^2 | Combined covariance. | Finite and positive definite. |
+- **Result:** A number without unit: the distance in standard deviations.
+- **Errors:**
+  - `ConjunctionError` with `code` `invalid_input`: A part of `r` or `c` is not finite, or `c` is not positive definite (the error names `c`). Correct the named input.
+  - `ConjunctionError` with `code` `no_value`: The result is above the largest value of the type. Scale the inputs.
+- **Example:**
+
+  ```js
+  const c = { xx: 4, xy: 0, xz: 0, yy: 1, yz: 0, zz: 1 };
+  console.log(m.f64.mahalanobis3dCombined([2, 0, 0], c));
+  ```
+  ```text
+  1
+  ```
+
+- **Method:** It is `mahalanobis3d` for one combined covariance: the square root of the relative position times the inverse covariance times the relative position.
+
+### `mahalanobis3dTail`
+
+- **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+- **Call:** `m.f64.mahalanobis3dTail(d)`, or `m.f32.mahalanobis3dTail(d)` for single precision.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d` | `number` | none | Distance in standard deviations. | Finite and at least 0. |
+- **Result:** A number from 0 to 1: the chance of a length of at least `d`.
+- **Errors:**
+  - `ConjunctionError` with `code` `invalid_input`: `d` is not finite or is less than 0 (the error names `d`). Correct the input.
+  - `ConjunctionError` with `code` `no_value`: `d` is above the largest value that has a result.
+- **Example:**
+
+  ```js
+  console.log(m.f64.mahalanobis3dTail(2));
+  ```
+  ```text
+  0.26146412994911067
+  ```
+
+- **Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom.
+
 ## Numbers with an uncertainty
 
 A plain call does not change. These two calls give the same nominal value:
@@ -1162,7 +1243,9 @@ The report does not give an error bound for every input. It does not compare the
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
+
+The batch forms are not in this language: a call passes one list of numbers and has no output slice. Call the single forms in a loop.
 
 ## Release notes
 

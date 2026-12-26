@@ -774,6 +774,81 @@
       }
     },
     {
+      "id": "MAHALANOBIS_3D",
+      "name": "MAHALANOBIS_3D",
+      "description": "Return the distance between two positions in standard deviations, in three dimensions.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Position of object 1: x, y, z in L; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r2",
+          "description": "Position of object 2: x, y, z in L; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c1",
+          "description": "Covariance of object 1: xx, xy, xz, yy, yz, zz in L^2; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c2",
+          "description": "Covariance of object 2: xx, xy, xz, yy, yz, zz in L^2; finite; the sum of c1 and c2 must be positive definite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAHALANOBIS_3D_COMBINED",
+      "name": "MAHALANOBIS_3D_COMBINED",
+      "description": "Return the distance of one relative position in standard deviations of one combined covariance.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Relative position: x, y, z in L; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "Combined covariance: xx, xy, xz, yy, yz, zz in L^2; finite and positive definite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAHALANOBIS_3D_TAIL",
+      "name": "MAHALANOBIS_3D_TAIL",
+      "description": "Return the chance that a normal error in three dimensions is at least d standard deviations long.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Distance in standard deviations; dimensionless, finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "PRINCIPAL_2D_U",
       "name": "PRINCIPAL_2D_U",
       "description": "Return the covariance eigenvalues and major-axis angle with standard deviations.",

@@ -122,6 +122,9 @@ A row result spills to the right and a column result spills down. Keep those cel
 | [encounter_plane](#encounter_plane) | `=CONJUNCTION.ENCOUNTER_PLANE(s1, s2, c1, c2)` | Turns the states and the uncertainties of two objects into the flat picture that the probability functions need. |
 | [encounter_plane_rtn](#encounter_plane_rtn) | `=CONJUNCTION.ENCOUNTER_PLANE_RTN(s1, s2, c1_rtn, c2_rtn)` | Like `encounter_plane`, but each uncertainty table is given in the RTN axes of its own object. |
 | [mahalanobis_2d](#mahalanobis_2d) | `=CONJUNCTION.MAHALANOBIS_2D(e)` | Tells you how far the miss point is from the centre, counted in units of the uncertainty. |
+| [mahalanobis_3d](#mahalanobis_3d) | `=CONJUNCTION.MAHALANOBIS_3D(r1, r2, c1, c2)` | Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. |
+| [mahalanobis_3d_combined](#mahalanobis_3d_combined) | `=CONJUNCTION.MAHALANOBIS_3D_COMBINED(r, c)` | Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. |
+| [mahalanobis_3d_tail](#mahalanobis_3d_tail) | `=CONJUNCTION.MAHALANOBIS_3D_TAIL(d)` | Tells you the chance that a normal error in three dimensions is at least `d` standard deviations long. |
 | [miss_vector_rtn](#miss_vector_rtn) | `=CONJUNCTION.MISS_VECTOR_RTN(s1, s2)` | Gives the miss vector at the time of the states, on the radial, transverse and normal (RTN) axes of the first object. |
 | [normal_centred](#normal_centred) | `=CONJUNCTION.NORMAL_CENTRED(centre, half)` | Tells you how much of a bell curve lies within a given distance of a centre. |
 | [normal_interval](#normal_interval) | `=CONJUNCTION.NORMAL_INTERVAL(lo, hi)` | Tells you how much of a bell curve lies between two values. |
@@ -569,6 +572,94 @@ The result line shows the values with 12 significant digits, separated by commas
 Here `covariance` has ones on the first three diagonal cells, and `draws` holds the three samples 0 0 0 0 0 0, 2 0 0 0 0 0 and 1 0 0 0 0 0.
 
 **Method:** It scales the draws with the Cholesky factor of the covariance, adds the mean state, finds the closest approach of each sample on a straight line and counts a hit when the miss distance is below `r`.
+
+### mahalanobis_3d
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:** `=CONJUNCTION.MAHALANOBIS_3D(r1, r2, c1, c2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r1` | 3 numbers in a row or a column | `L` | Position of object 1: x, y, z. | Finite. |
+| `r2` | 3 numbers in a row or a column | `L` | Position of object 2: x, y, z. | Finite. |
+| `c1` | 6 numbers | `L^2` | Covariance of object 1: xx, xy, xz, yy, yz, zz. | Finite. |
+| `c2` | 6 numbers | `L^2` | Covariance of object 2: xx, xy, xz, yy, yz, zz. | Finite. The sum of `c1` and `c2` must be positive definite. |
+
+**Result:** One number without unit: the distance in standard deviations.
+
+**Errors:**
+
+- `#NUM!` with the hover text `name: reason` when a part of `r1`, `r2`, `c1` or `c2` is not finite, or when the sum of `c1` and `c2` is not positive definite (the text names `c2`). Correct the input named in the text.
+- `#VALUE!` when the result is above the largest value. Scale the inputs.
+
+**Example:**
+
+```text
+=CONJUNCTION.MAHALANOBIS_3D({0,0,0}, {3,4,0}, {1,0,0,1,0,1}, {1,0,0,1,0,1})
+3.53553390593
+```
+
+**Method:** It takes the difference of the positions, adds the covariances, makes a Cholesky factor of the sum and solves a triangular system. It forms no inverse.
+
+### mahalanobis_3d_combined
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:** `=CONJUNCTION.MAHALANOBIS_3D_COMBINED(r, c)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `r` | 3 numbers in a row or a column | `L` | Relative position: x, y, z. | Finite. |
+| `c` | 6 numbers | `L^2` | Combined covariance: xx, xy, xz, yy, yz, zz. | Finite and positive definite. |
+
+**Result:** One number without unit: the distance in standard deviations.
+
+**Errors:**
+
+- `#NUM!` with the hover text `name: reason` when a part of `r` or `c` is not finite, or when `c` is not positive definite. Correct the input named in the text.
+- `#VALUE!` when the result is above the largest value. Scale the inputs.
+
+**Example:**
+
+```text
+=CONJUNCTION.MAHALANOBIS_3D_COMBINED({2,0,0}, {4,0,0,1,0,1})
+1
+```
+
+**Method:** It is `mahalanobis_3d` for one combined covariance: the square root of the relative position times the inverse covariance times the relative position.
+
+### mahalanobis_3d_tail
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:** `=CONJUNCTION.MAHALANOBIS_3D_TAIL(d)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `d` | number | none | Distance in standard deviations. | Finite and at least 0. |
+
+**Result:** One number from 0 to 1: the chance of a length of at least `d`.
+
+**Errors:**
+
+- `#NUM!` with the hover text `d: reason` when `d` is not finite or is less than 0. Correct the input.
+- `#VALUE!` when `d` is above the largest value that has a result.
+
+**Example:**
+
+```text
+=CONJUNCTION.MAHALANOBIS_3D_TAIL(2)
+0.261464129949
+```
+
+**Method:** The result is `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`, the upper tail of the chi distribution with three degrees of freedom.
 
 ### normal_centred
 
@@ -1258,7 +1349,7 @@ The batch functions are in the Rust library only.
 
 **It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the input), or `c1 + c2` is not positive definite (the error names `c2`), or the result is above the largest value of the type.
 
-**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number. The Office add-in does not have these functions yet; the native XLL does.
+**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number.
 
 ### mahalanobis_3d_combined
 
@@ -1274,7 +1365,7 @@ The batch functions are in the Rust library only.
 
 **It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the error names the input), or the result is above the largest value of the type.
 
-**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number. The Office add-in does not have these functions yet; the native XLL does.
+**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number.
 
 ### mahalanobis_3d_tail
 
@@ -1289,7 +1380,7 @@ The batch functions are in the Rust library only.
 
 **It fails when:** `d` is not finite or is less than 0 (the error names `d`).
 
-**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number. The Office add-in does not have these functions yet; the native XLL does.
+**Errors:** `#NUM!` with the hover text `name: reason` when an input breaks its limit, or when the answer is not a finite number.
 
 Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
 

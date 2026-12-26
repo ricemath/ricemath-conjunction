@@ -222,7 +222,9 @@ static int result_matches(const XLOPER12 *v, const double *expected, XllSize n, 
 static unsigned replay_record(XllModule dll, char **fields, unsigned *skipped, unsigned *valid) {
     if (strcmp(fields[1],"f32") == 0) { return 0; }
     unsigned long id = strtoul(fields[2],NULL,10);
-    if (strcmp(fields[1],"f64") != 0 || id >= sizeof fixture_functions / sizeof fixture_functions[0]) { return 1; }
+    if (strcmp(fields[1],"f64") != 0) { return 1; }
+    /* Functions that the C library does not offer yet (the 3D miss distance) are not replayed. */
+    if (id >= sizeof fixture_functions / sizeof fixture_functions[0]) { ++*skipped; return 0; }
     XllSize row = 0;
     while (row < sizeof replay_udfs / sizeof replay_udfs[0] && strcmp(replay_udfs[row].name,fixture_functions[id]) != 0) { ++row; }
     if (row == sizeof replay_udfs / sizeof replay_udfs[0]) { ++*skipped; return 0; }

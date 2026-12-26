@@ -86,6 +86,9 @@ const TABLE = [
   ['relativeStateRtn', 'relative_state_rtn', ['s1', 's2'], 'state'],
   ['missVectorRtn', 'miss_vector_rtn', ['s1', 's2'], 'list'],
   ['pcMonteCarlo', 'pc_monte_carlo', ['relative', 'covariance', 'r', 'alpha', 'normals'], 'montecarlo'],
+  ['mahalanobis3d', 'mahalanobis_3d', ['r1', 'r2', 'c1', 'c2'], 'value'],
+  ['mahalanobis3dCombined', 'mahalanobis_3d_combined', ['r', 'c'], 'value'],
+  ['mahalanobis3dTail', 'mahalanobis_3d_tail', ['d'], 'value'],
 ];
 
 /**
