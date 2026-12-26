@@ -1,4 +1,5 @@
 //! Given release-ci.yml, when its three jobs are read, then each tests the unpacked package.
+#![cfg(test)]
 
 use std::fs;
 
