@@ -187,6 +187,24 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_miss_vector_rtn_f32")]
     internal static partial int MissVectorRtnF32(in StateF32 s1, in StateF32 s2, out Vec3F32 result, out ErrorDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d")]
+    internal static partial int Mahalanobis3D(in Vec3 r1, in Vec3 r2, in Cov3 c1, in Cov3 c2, out double result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d_f32")]
+    internal static partial int Mahalanobis3DF32(in Vec3F32 r1, in Vec3F32 r2, in Cov3F32 c1, in Cov3F32 c2, out float result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d_combined")]
+    internal static partial int Mahalanobis3DCombined(in Vec3 r, in Cov3 c, out double result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d_combined_f32")]
+    internal static partial int Mahalanobis3DCombinedF32(in Vec3F32 r, in Cov3F32 c, out float result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d_tail")]
+    internal static partial int Mahalanobis3DTail(double d, out double result, out ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_conjunction_mahalanobis_3d_tail_f32")]
+    internal static partial int Mahalanobis3DTailF32(float d, out float result, out ErrorDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_conjunction_error_kind")]
     internal static partial int ErrorKind(int code);
 

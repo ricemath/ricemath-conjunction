@@ -49,7 +49,7 @@ in three dimensions.
   change there is outside the file set of this task. A later task adds them.
 - `_f32` names: the functions are generic, so `f32` needs no second name.
 - SIMD for the batch form: the lane work is a 3 x 3 factor, and the crate has no kernel for it.
-- C, wasm and language ports: the next tasks add them; each language page lists the names in its
+- Language ports: the C library, C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL have `mahalanobis_3d, mahalanobis_3d_combined and mahalanobis_3d_tail` (not the batch form: the C header has no pointer-and-length export). Go, Ada, wasm and the Office add-in have not; their pages list the names in the "Not in this language" line.
   "Not in this language" line until then.
 - Sources: Mahalanobis (1936) and Vallado (2013) are cited with `read: none`; the equations come from the
   work request (`read: via`), and the factor and the tail form are marked derived in the spec.

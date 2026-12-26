@@ -51,6 +51,10 @@ static XLOPER12 *invoke_##name(XllProc address, const double *a, double *native,
     ARG(state,s1,0,6) ARG(state,s2,6,6) ARG(cov3,c1,12,6) ARG(cov3,c2,18,6),(&s1_xl,&s2_xl,&c1_xl,&c2_xl),&s1,&s2,&c1,&c2)
 #define ELL(name,type,n) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *),type,n, \
     ARG(vec3,dr,0,3) ARG(vec3,dv,3,3) ARG(vec3,axes,6,3),(&dr_xl,&dv_xl,&axes_xl),&dr,&dv,&axes)
+#define TEST_DIST3(name) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r1,0,3) ARG(vec3,r2,3,3) ARG(cov3,c1,6,6) ARG(cov3,c2,12,6),(&r1_xl,&r2_xl,&c1_xl,&c2_xl),&r1,&r2,&c1,&c2)
+#define TEST_DIST3C(name) ADAPT(name,(XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r,0,3) ARG(cov3,c,3,6),(&r_xl,&c_xl),&r,&c)
 #define TEST_ENTRY(name) ELL(name,rm_conjunction_pair,2)
 #define TEST_DURATION(name) ELL(name,double,1)
 #define UDF(name,id,shape,args,help) TEST_##shape(name)

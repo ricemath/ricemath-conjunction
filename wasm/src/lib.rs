@@ -1078,11 +1078,15 @@ mod tests {
     fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = src.lines().filter(|l| l.starts_with("export! {")).collect();
-        // Number 30 (pc_monte_carlo) has a hand-written export, not an export! line.
-        assert_eq!(lines.len() + 1, FUNCTION_NAMES.len());
-        for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
+        // pc_monte_carlo has a hand-written export, not an export! line. The wasm module does not
+        // offer the three-dimensional distance exports yet, so extra C lines are skipped.
+        let mut lines = lines.into_iter();
+        for name in FUNCTION_NAMES
+            .iter()
+            .filter(|n| n.to_str() != Ok("pc_monte_carlo"))
+        {
             let want = format!("rm_conjunction_{},", name.to_str().unwrap());
-            assert!(line.contains(&want), "{want}");
+            assert!(lines.any(|l| l.contains(&want)), "{want}");
         }
     }
 }

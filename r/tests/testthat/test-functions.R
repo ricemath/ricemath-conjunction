@@ -20,7 +20,7 @@ test_that("normal_interval of -1 to 1 is the normal mass inside one sigma", {
 
 test_that("the version is a string and the names list has 30 entries", {
   expect_true(nzchar(ricemath_version()))
-  expect_length(ricemath_function_names(), 31)
+  expect_length(ricemath_function_names(), 34)
 })
 
 # Given input the C library rejects, when a function is called, then the caller gets an error

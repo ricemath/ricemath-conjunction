@@ -136,6 +136,9 @@ encounter_plane_rtn, encounter_plane_rtn_f32 = _pair(
 )
 relative_state_rtn, relative_state_rtn_f32 = _pair("relative_state_rtn", "s1", "s2")
 miss_vector_rtn, miss_vector_rtn_f32 = _pair("miss_vector_rtn", "s1", "s2")
+mahalanobis_3d, mahalanobis_3d_f32 = _pair("mahalanobis_3d", "r1", "r2", "c1", "c2")
+mahalanobis_3d_combined, mahalanobis_3d_combined_f32 = _pair("mahalanobis_3d_combined", "r", "c")
+mahalanobis_3d_tail, mahalanobis_3d_tail_f32 = _pair("mahalanobis_3d_tail", "d")
 encounter_plane, encounter_plane_f32 = _pair("encounter_plane", "s1", "s2", "c1", "c2")
 
 

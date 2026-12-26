@@ -75,6 +75,9 @@ PROTOTYPES = tuple(
             "encounter_plane_rtn: state state cov3 cov3 -> encounter",
             "relative_state_rtn: state state -> state",
             "miss_vector_rtn: state state -> vec3",
+            "mahalanobis_3d: vec3 vec3 cov3 cov3 -> value",
+            "mahalanobis_3d_combined: vec3 cov3 -> value",
+            "mahalanobis_3d_tail: value -> value",
             "pc_monte_carlo: state matrix6 value normals value -> monte_carlo",
         )
     )

@@ -15,7 +15,7 @@ use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyFloat, PyTuple, PyType};
 use ricemath_conjunction::{
     Approach, Cov3, Encounter, Error, Frame, PcMax, Principal2, State, alfano, approach, chan,
-    encounter, foster, gauss2, normal, screen, square,
+    distance3, encounter, foster, gauss2, normal, screen, square,
 };
 use ricemath_conjunction_capi::{
     RM_CONJUNCTION_INVALID_INPUT, RM_CONJUNCTION_NO_CONVERGENCE, RM_CONJUNCTION_NO_VALUE,
@@ -654,6 +654,11 @@ functions! {
         normal_upper_quantile, normal_upper_quantile_f32 (q);
         normal_quantile, normal_quantile_f32 (p);
     }
+    distance3 {
+        mahalanobis_3d, mahalanobis_3d_f32 (r1, r2, c1, c2);
+        mahalanobis_3d_combined, mahalanobis_3d_combined_f32 (r, c);
+        mahalanobis_3d_tail, mahalanobis_3d_tail_f32 (d);
+    }
     foster {
         pc_foster, pc_foster_f32 (e, r);
     }
@@ -681,7 +686,10 @@ functions! {
 
 /// The module `pyrmathconjunction._native_pyo3`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let all = types(py)?;

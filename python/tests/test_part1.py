@@ -17,6 +17,7 @@ import pytest
 from pyrmathconjunction import _native
 
 MIN_VALID = 2
+THREE_D = ("mahalanobis_3d", "mahalanobis_3d_combined", "mahalanobis_3d_tail")
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTIONS = tuple(name for name in rc.__all__ if inspect.isfunction(getattr(rc, name)))
 
@@ -63,7 +64,11 @@ def test_rust_bits(name: str) -> None:
     """Given Rust results, when each binding runs, then its bits agree exactly."""
     base = name.removesuffix("_f32")
     f32 = name.endswith("_f32")
-    function_id = next(i for i, row in enumerate(_native.PROTOTYPES) if row[0] == base)
+    if base in THREE_D:
+        pytest.skip("replayed with the tolerance of the Rust test in test_distance3.py")
+    # The replay stream numbers the functions without the three-dimensional distance exports.
+    rows = [row for row in _native.PROTOTYPES if row[0] not in THREE_D]
+    function_id = next(i for i, row in enumerate(rows) if row[0] == base)
     precision = "f32" if f32 else "f64"
     path = Path(os.environ["RICEMATH_CONJUNCTION_RESULTS"])
     valid = set()
@@ -73,7 +78,7 @@ def test_rust_bits(name: str) -> None:
             continue
         _, _, _, case, inputs, expected, status, field = columns
         values = _decode(inputs)
-        args = _arguments(_native.PROTOTYPES[function_id][1], values)
+        args = _arguments(rows[function_id][1], values)
         if int(status):
             with pytest.raises(rc.ConjunctionError) as caught:
                 getattr(rc, name)(*args)

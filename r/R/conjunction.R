@@ -11,7 +11,8 @@
   "pc_orientation_bounds", "pc_max_major_axis", "pc_max_orientation_scale",
   "pc_small_radius_scaled", "pc_dilution_scales", "normal_upper_tail",
   "normal_upper_quantile", "normal_quantile", "ellipsoid_entry_exit",
-  "ellipsoid_duration", "encounter_plane_rtn", "relative_state_rtn", "miss_vector_rtn", "pc_monte_carlo"
+  "ellipsoid_duration", "encounter_plane_rtn", "relative_state_rtn", "miss_vector_rtn", "pc_monte_carlo",
+  "mahalanobis_3d", "mahalanobis_3d_combined", "mahalanobis_3d_tail"
 )
 
 .result_names <- list(
@@ -21,7 +22,7 @@
   c("pc", "k"), NULL, NULL, c("lo", "hi"), c("pc", "k"), c("pc", "k"), NULL,
   c("lo", "hi"), NULL, NULL, NULL, c("lo", "hi"), NULL, c("xm", "zm", "sxx", "sxz", "szz"),
   c("rx", "ry", "rz", "vx", "vy", "vz"), c("x", "y", "z"),
-  c("hits", "samples", "pc", "lo", "hi")
+  c("hits", "samples", "pc", "lo", "hi"), NULL, NULL, NULL
 )
 
 #' Names of the functions of the library.
@@ -173,6 +174,15 @@ relative_state_rtn <- function(s1, s2, single = FALSE) ricemath_call("relative_s
 #' @rdname ricemath
 #' @export
 miss_vector_rtn <- function(s1, s2, single = FALSE) ricemath_call("miss_vector_rtn", list(s1, s2), single)
+#' @rdname ricemath
+#' @export
+mahalanobis_3d <- function(r1, r2, c1, c2, single = FALSE) ricemath_call("mahalanobis_3d", list(r1, r2, c1, c2), single)
+#' @rdname ricemath
+#' @export
+mahalanobis_3d_combined <- function(r, c, single = FALSE) ricemath_call("mahalanobis_3d_combined", list(r, c), single)
+#' @rdname ricemath
+#' @export
+mahalanobis_3d_tail <- function(d, single = FALSE) ricemath_call("mahalanobis_3d_tail", list(d), single)
 
 #' Collision probability from supplied standard normal draws.
 #' Relative state uses L and L/t; covariance is 36 row-major entries ordered

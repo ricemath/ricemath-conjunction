@@ -1055,6 +1055,105 @@ public final class Conjunction {
         }
     }
 
+    private static final MethodHandle MAHALANOBIS_3D = bind("mahalanobis_3d", ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+
+    /** distance in standard deviations between two states with covariances.
+     * @param r1 native r1 input in the units described by this class
+     * @param r2 native r2 input in the units described by this class
+     * @param c1 native c1 input in the units described by this class
+     * @param c2 native c2 input in the units described by this class
+     * @return the double result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static double mahalanobis3d(Vec3 r1, Vec3 r2, Cov3 c1, Cov3 c2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D, (r1 == null ? MemorySegment.NULL : r1.pack(arena)), (r2 == null ? MemorySegment.NULL : r2.pack(arena)), (c1 == null ? MemorySegment.NULL : c1.pack(arena)), (c2 == null ? MemorySegment.NULL : c2.pack(arena)), out, detail), detail);
+            return out.get(JAVA_DOUBLE, 0);
+        }
+    }
+    private static final MethodHandle MAHALANOBIS_3D_F32 = bind("mahalanobis_3d_f32", ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+
+    /** distance in standard deviations between two states with covariances.
+     * @param r1 native r1 input in the units described by this class
+     * @param r2 native r2 input in the units described by this class
+     * @param c1 native c1 input in the units described by this class
+     * @param c2 native c2 input in the units described by this class
+     * @return the float result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static float mahalanobis3d(Vec3F32 r1, Vec3F32 r2, Cov3F32 c1, Cov3F32 c2) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D_F32, (r1 == null ? MemorySegment.NULL : r1.pack(arena)), (r2 == null ? MemorySegment.NULL : r2.pack(arena)), (c1 == null ? MemorySegment.NULL : c1.pack(arena)), (c2 == null ? MemorySegment.NULL : c2.pack(arena)), out, detail), detail);
+            return out.get(JAVA_FLOAT, 0);
+        }
+    }
+    private static final MethodHandle MAHALANOBIS_3D_COMBINED = bind("mahalanobis_3d_combined", ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+
+    /** distance in standard deviations for one miss vector and one combined covariance.
+     * @param r native r input in the units described by this class
+     * @param c native c input in the units described by this class
+     * @return the double result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static double mahalanobis3dCombined(Vec3 r, Cov3 c) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D_COMBINED, (r == null ? MemorySegment.NULL : r.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
+            return out.get(JAVA_DOUBLE, 0);
+        }
+    }
+    private static final MethodHandle MAHALANOBIS_3D_COMBINED_F32 = bind("mahalanobis_3d_combined_f32", ADDRESS, ADDRESS, ADDRESS, ADDRESS);
+
+    /** distance in standard deviations for one miss vector and one combined covariance.
+     * @param r native r input in the units described by this class
+     * @param c native c input in the units described by this class
+     * @return the float result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static float mahalanobis3dCombined(Vec3F32 r, Cov3F32 c) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D_COMBINED_F32, (r == null ? MemorySegment.NULL : r.pack(arena)), (c == null ? MemorySegment.NULL : c.pack(arena)), out, detail), detail);
+            return out.get(JAVA_FLOAT, 0);
+        }
+    }
+    private static final MethodHandle MAHALANOBIS_3D_TAIL = bind("mahalanobis_3d_tail", JAVA_DOUBLE, ADDRESS, ADDRESS);
+
+    /** chance that a three-dimensional normal error is at least d standard deviations long.
+     * @param d native d input in the units described by this class
+     * @return the double result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static double mahalanobis3dTail(double d) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D_TAIL, d, out, detail), detail);
+            return out.get(JAVA_DOUBLE, 0);
+        }
+    }
+    private static final MethodHandle MAHALANOBIS_3D_TAIL_F32 = bind("mahalanobis_3d_tail_f32", JAVA_FLOAT, ADDRESS, ADDRESS);
+
+    /** chance that a three-dimensional normal error is at least d standard deviations long.
+     * @param d native d input in the units described by this class
+     * @return the float result, copied into Java memory
+     * @throws ConjunctionException if the C library rejects the input or cannot compute the result
+     */
+    public static float mahalanobis3dTail(float d) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            check((int) invoke(MAHALANOBIS_3D_TAIL_F32, d, out, detail), detail);
+            return out.get(JAVA_FLOAT, 0);
+        }
+    }
+
     private static final MethodHandle VERSION = NativeLibrary.bind("rm_conjunction_version",
             FunctionDescriptor.of(ADDRESS));
     private static final MethodHandle KIND = bind("error_kind", JAVA_INT);

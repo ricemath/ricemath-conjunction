@@ -104,6 +104,15 @@ static int32_t DISPATCH(int fn, const T *b, size_t n, T *o, ERR) {
       o[0] = (T)out.hits; o[1] = (T)out.samples; o[2] = out.pc; o[3] = out.lo; o[4] = out.hi;
       return st;
     }
+    case 31: {
+      V3 r1, r2; CV c1, c2; T out = 0;
+      LOAD(r1, 0); LOAD(r2, 3); LOAD(c1, 6); LOAD(c2, 12);
+      st = FN(mahalanobis_3d)(&r1, &r2, &c1, &c2, &out, d); o[0] = out; return st; }
+    case 32: {
+      V3 r; CV c; T out = 0;
+      LOAD(r, 0); LOAD(c, 3);
+      st = FN(mahalanobis_3d_combined)(&r, &c, &out, d); o[0] = out; return st; }
+    CASE_S1(33, mahalanobis_3d_tail)
     default: return RM_CONJUNCTION_INVALID_INPUT;
   }
 }

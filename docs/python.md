@@ -127,6 +127,9 @@ supplies states and covariances; no orbit propagation is performed.
 | `encounter_plane`, `encounter_plane_f32` | `rm_conjunction_encounter_plane`, `rm_conjunction_encounter_plane_f32` | `Encounter` |
 | `encounter_plane_rtn`, `encounter_plane_rtn_f32` | `rm_conjunction_encounter_plane_rtn`, `rm_conjunction_encounter_plane_rtn_f32` | `Encounter` |
 | `mahalanobis_2d`, `mahalanobis_2d_f32` | `rm_conjunction_mahalanobis_2d`, `rm_conjunction_mahalanobis_2d_f32` | `float` |
+| `mahalanobis_3d`, `mahalanobis_3d_f32` | `rm_conjunction_mahalanobis_3d`, `rm_conjunction_mahalanobis_3d_f32` | `float` |
+| `mahalanobis_3d_combined`, `mahalanobis_3d_combined_f32` | `rm_conjunction_mahalanobis_3d_combined`, `rm_conjunction_mahalanobis_3d_combined_f32` | `float` |
+| `mahalanobis_3d_tail`, `mahalanobis_3d_tail_f32` | `rm_conjunction_mahalanobis_3d_tail`, `rm_conjunction_mahalanobis_3d_tail_f32` | `float` |
 | `miss_vector_rtn`, `miss_vector_rtn_f32` | `rm_conjunction_miss_vector_rtn`, `rm_conjunction_miss_vector_rtn_f32` | `Vec3` |
 | `normal_centred`, `normal_centred_f32` | `rm_conjunction_normal_centred`, `rm_conjunction_normal_centred_f32` | `float` |
 | `normal_interval`, `normal_interval_f32` | `rm_conjunction_normal_interval`, `rm_conjunction_normal_interval_f32` | `float` |
