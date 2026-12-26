@@ -1270,7 +1270,7 @@ First release of the Rust crate on crates.io.
 
 ## Numbers with uncertainty
 
-Give each input as `Measured::new(value, std_dev)`, in the same order, and call the `_u` form. The value is the same as the plain call.
+Give each input as `Measured::new(value, std_dev)`, in the same order, and call the `_u` form. The `Measured` type is shared by the ricemath libraries: a value made for one library goes into a `_u` function of this library with no conversion. The value is the same as the plain call.
 
 ```rust
 use ricemath_conjunction::{normal, Measured};

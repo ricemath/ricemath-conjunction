@@ -1,4 +1,9 @@
 //! Measured inputs and first-order uncertainty propagation, without allocation.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types
+//! of `ricemath-core`, used by all the ricemath libraries: a value made for one library goes into a
+//! `_u` function of another with no conversion. `Measured::new` gives the shared error, which
+//! converts into [`UncertainError`] with `?`.
 use crate::{Error, Float};
 use core::fmt;
 
