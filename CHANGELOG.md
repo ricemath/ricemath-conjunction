@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Ada: the gate runs gnatcheck (rules in `ada/gnatcheck.rules`: no goto, no abort, no recursion, complexity 20) and puts the installed tool folder on the PATH; three subprograms are split into private helpers with the same results.
+
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` branches, on tags and on pull requests; pushes to `task/...` branches no longer start it.
 
 - Go and Ada: `Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail` and `Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`: native ports of the three-dimensional miss distance and its tail, tested with the reference files of `tests/data/distance3*.tsv`. WebAssembly and JavaScript (`mahalanobis3d`, `mahalanobis3dCombined`, `mahalanobis3dTail`) and Excel (`MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED`, `MAHALANOBIS_3D_TAIL`) have the single forms; the batch form is not in those languages.
