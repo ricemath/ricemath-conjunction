@@ -83,6 +83,11 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, Un
 /// - [`crate::pc_foster`]: disk integration retaining covariance anisotropy.
 /// - [`crate::pc_small_radius`]: cheaper small-radius approximation.
 /// - [`crate::pc_equal_area_square`]: product of normal masses over an equal-area square.
+///
+/// # References
+///
+/// Method: `docs/methods/chan.md#pc_chan`.
+/// Source chan2008 (algorithm): Chan, F. K.. (2008). Spacecraft Collision Probability. Locator: missing. Read: no text of this work was read.
 pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -236,6 +241,10 @@ fn chan_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_chan`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_chan`; see its entry.
 pub fn pc_chan_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -262,6 +271,10 @@ pub fn pc_chan_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_chan`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_chan`; see its entry.
 pub fn pc_chan_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],

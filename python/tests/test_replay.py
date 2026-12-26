@@ -201,7 +201,13 @@ def test_every_function_covered() -> None:
     expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
     seen = {(record.precision, record.function) for record in records}
     assert seen == expected, f"missing functions: {expected - seen}"
-    public = {name for name in rc.__all__ if inspect.isfunction(getattr(rc, name))}
+    # The three-dimensional distance functions have their own reference rows (test_distance3.py).
+    three_d = {"mahalanobis_3d", "mahalanobis_3d_combined", "mahalanobis_3d_tail"}
+    public = {
+        name
+        for name in rc.__all__
+        if inspect.isfunction(getattr(rc, name)) and name.removesuffix("_f32") not in three_d
+    }
     mapped = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
     assert mapped == public, f"table/public mismatch: {mapped ^ public}"
 

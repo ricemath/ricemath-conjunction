@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <math.h>
-static unsigned registered[31], registered_u[18], failures, freed;
+static unsigned registered[34], registered_u[18], failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -39,6 +39,8 @@ static const char *const procedures[] = {
 #define TEST_TYPE_ENTRY "QQQQ$"
 #define TEST_TYPE_DURATION "QQQQ$"
 #define TEST_TYPE_MONTE "QQQBQB$"
+#define TEST_TYPE_DIST3 "QQQQQ$"
+#define TEST_TYPE_DIST3C "QQQ$"
 static const char *const types[] = {
 #define UDF(name, id, shape, args, help) TEST_TYPE_##shape,
 #include "udf_list.h"
@@ -166,6 +168,10 @@ static XLOPER12 *invoke_##name(XllProc address, const double *a, XllSize argc, d
     ARG(state,s1,0,6) ARG(state,s2,6,6) ARG(cov3,c1,12,6) ARG(cov3,c2,18,6),(&s1_xl,&s2_xl,&c1_xl,&c2_xl),&s1,&s2,&c1,&c2)
 #define ELL(name,type,n) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *),type,n, \
     ARG(vec3,dr,0,3) ARG(vec3,dv,3,3) ARG(vec3,axes,6,3),(&dr_xl,&dv_xl,&axes_xl),&dr,&dv,&axes)
+#define TEST_DIST3(name) ADAPT(name,(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r1,0,3) ARG(vec3,r2,3,3) ARG(cov3,c1,6,6) ARG(cov3,c2,12,6),(&r1_xl,&r2_xl,&c1_xl,&c2_xl),&r1,&r2,&c1,&c2)
+#define TEST_DIST3C(name) ADAPT(name,(XLOPER12 *,XLOPER12 *),double,1, \
+    ARG(vec3,r,0,3) ARG(cov3,c,3,6),(&r_xl,&c_xl),&r,&c)
 #define TEST_ENTRY(name) ELL(name,rm_conjunction_pair,2)
 #define TEST_DURATION(name) ELL(name,double,1)
 typedef XLOPER12 *(*MonteCall)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *,double);
@@ -330,10 +336,66 @@ static void monte_shapes(XllModule dll) {
     normal.val.array.rows = 1; normal.val.array.columns = 5; num_error(call(&state,&cov,1,&normal,0.05));
     normal.val.array.columns = 6; cov.val.array.columns = 35; num_error(call(&state,&cov,1,&normal,0.05));
 }
+static XllSize distance3_parse(const char *cursor, double *in) {
+    XllSize count = 0;
+    while (*cursor != '\0' && *cursor != '|' && count < 18) {
+        char *end = NULL; in[count] = strtod(cursor,&end);
+        if (end == cursor) { return 19; }
+        ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
+    }
+    return count;
+}
+static int distance3_expected(const char *result, double *o, double *scale) {
+    char *end = NULL; if (strncmp(result,"- ",2) != 0) { return 0; }
+    *o = strtod(result + 2,&end); const char *next = end;
+    *scale = strtod(next,&end);
+    return end != next;
+}
+static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, const char *cell, unsigned *valid) {
+    const char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
+    const char *result = bar + 1; double in[18] = {0};
+    XllSize count = distance3_parse(cell,in); if (count > 18) { return 1; }
+    char symbol[96]; (void)snprintf(symbol,sizeof symbol,"xll_%s",name);
+    XllProc address = xll_symbol(dll,symbol); if (address == NULL) { return 1; }
+    double args[18] = {0};
+    if (strcmp(name,"mahalanobis_3d_combined") == 0) {
+        if (count != 18) { return 1; }
+        for (XllSize i = 0; i < 3; ++i) { args[i] = in[3+i] - in[i]; }
+        for (XllSize i = 0; i < 6; ++i) { args[3+i] = in[6+i] + in[12+i]; }
+    } else { memcpy(args,in,sizeof args); }
+    double native[9] = {0}; int32_t status = 0;
+    const XLOPER12 *actual = replay_udfs[row].invoke(address,args,count,native,&status);
+    int matched = result_matches(actual,native,1,status);
+    if (strncmp(result,"InvalidInput",12) == 0) { return status == 0 || !matched; }
+    double o = 0; double scale = 1;
+    if (!distance3_expected(result,&o,&scale) || status != 0 || !matched) { return 1; }
+    if (fabs(native[0] - o) > 64 * DBL_EPSILON * scale * fabs(o) + DBL_MIN) { return 1; }
+    ++*valid; return 0;
+}
+static unsigned distance3_replay(XllModule dll, unsigned *valid) {
+    FILE *file = fopen("tests/data/distance3.tsv","r");
+    if (file == NULL) { return 1; }
+    static char line[262144]; unsigned errors = 0; unsigned rows = 0;
+    while (fgets(line,sizeof line,file) != NULL) {
+        if (line[0] == '#') { continue; }
+        strip_eol(line); char *tab = strchr(line,'\t'); if (tab == NULL) { continue; }
+        *tab = '\0'; XllSize row = 0;
+        while (row < sizeof replay_udfs / sizeof replay_udfs[0] && strcmp(replay_udfs[row].name,line) != 0) { ++row; }
+        if (row == sizeof replay_udfs / sizeof replay_udfs[0]) { continue; }
+        char *cell = tab + 1;
+        while (cell != NULL) {
+            char *next = strchr(cell,'\t'); if (next != NULL) { *next = '\0'; ++next; }
+            errors += distance3_cell(dll,replay_udfs[row].name,row,cell,&valid[row]); ++rows; cell = next;
+        }
+    }
+    errors += (unsigned)(ferror(file) != 0 || rows < 100); (void)fclose(file);
+    (void)printf("XLL distance3 replay: %u cases; %u differences\n",rows,errors);
+    return errors;
+}
 static unsigned replay(XllModule dll, const char *path) {
     FILE *file = fopen(path,"r");
     if (file == NULL) { (void)printf("Missing results file: %s\n",path); return 1; }
-    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[31] = {0}; unsigned f64 = 0;
+    unsigned errors = export_coverage(); unsigned records = 0; unsigned skipped = 0; unsigned valid[sizeof replay_udfs / sizeof replay_udfs[0]] = {0}; unsigned f64 = 0;
     unsigned end = 0; int ended = 0; char line[4096];
     while (fgets(line,sizeof line,file) != NULL) {
         if (strncmp(line,"END ",4) == 0) { end = (unsigned)strtoul(line+4,NULL,10); errors += (unsigned)ended; ended = 1; continue; }
@@ -347,6 +409,7 @@ static unsigned replay(XllModule dll, const char *path) {
     }
     errors += (unsigned)(ferror(file) != 0 || !ended || records != end); (void)fclose(file);
     errors += monte_replay(dll,&valid[0]);
+    errors += distance3_replay(dll,valid);
     errors += monte_example(dll); monte_shapes(dll);
     for (XllSize i = 0; i < sizeof replay_udfs / sizeof replay_udfs[0]; ++i) {
         if (valid[i] == 0) { (void)printf("Missing valid C comparison: %s\n",replay_udfs[i].name); ++errors; }
@@ -493,6 +556,6 @@ int main(int argc, char **argv) {
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 31 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: 34 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

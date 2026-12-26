@@ -8,6 +8,9 @@ function test_replay(errors_only)
     assert(~isempty(path), 'RICEMATH_CONJUNCTION_RESULTS must name the native results file');
     lines = strsplit(strtrim(fileread(path)), '\n');
     names = ricemath_conjunction_mex('functions');
+    % The native fixture list has no three-dimensional distance functions.
+    % The reference files test those.
+    names = names(cellfun(@isempty, strfind(names, 'mahalanobis_3d')));
     seen = false(2, numel(names));
     kinds = false(2, 256);
     count = 0;

@@ -6,13 +6,13 @@
 #include "ricemath_conjunction.h"
 #include "ricemath_conjunction_uncertain.h"
 
-#define N_FUNCTIONS 31
+#define N_FUNCTIONS 34
 
 /* Flat input length and flat result length of each function, in the order of the R function names. */
 static const int N_IN[N_FUNCTIONS] = {12, 12, 6, 12, 12, 24, 3, 5, 6, 2, 2, 6, 6, 6, 6,
-                                      4, 3, 6, 6, 6, 7, 7, 1, 1, 1, 9, 9, 24, 12, 12, 44};
+                                      4, 3, 6, 6, 6, 7, 7, 1, 1, 1, 9, 9, 24, 12, 12, 44, 18, 9, 1};
 static const int N_OUT[N_FUNCTIONS] = {3, 9, 9, 6, 6, 5, 3, 1, 1, 1, 1, 1, 1, 1, 2,
-                                       1, 1, 2, 2, 2, 1, 2, 1, 1, 1, 2, 1, 5, 6, 3, 5};
+                                       1, 1, 2, 2, 2, 1, 2, 1, 1, 1, 2, 1, 5, 6, 3, 5, 1, 1, 1};
 
 #define T double
 #define SUF

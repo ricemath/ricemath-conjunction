@@ -277,6 +277,11 @@ impl<T: Float> Disk<T> {
 /// - [`crate::pc_chan`]: series for the equal-area isotropic model.
 /// - [`crate::pc_small_radius`]: density-times-area approximation for small radii.
 /// - [`crate::pc_equal_area_square`]: cheaper equal-area square estimate.
+///
+/// # References
+///
+/// Method: `docs/methods/foster.md#pc_foster`.
+/// Source foster1992 (algorithm): Foster, J. L.. (1992). NASA report on numerical integration of two-dimensional collision probability. Locator: missing. Read: no text of this work was read.
 pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -424,6 +429,10 @@ fn foster_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_foster`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_foster`; see its entry.
 pub fn pc_foster_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -450,6 +459,10 @@ pub fn pc_foster_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_foster`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_foster`; see its entry.
 pub fn pc_foster_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],

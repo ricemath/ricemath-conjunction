@@ -1103,7 +1103,90 @@ The Perl module calls the C library, and the C library calls the Rust code. Perl
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+### `mahalanobis_3d`
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:** `mahalanobis_3d($r1, $r2, $c1, $c2)`. A position is an array of 3 numbers; a covariance is a hash with `xx xy xz yy yz zz`. Use `mahalanobis_3d_f32` for single precision.
+
+**Inputs:**
+- `r1`: Position of object 1, in `L`. Finite.
+- `r2`: Position of object 2, in `L`. Finite.
+- `c1`: Position covariance of object 1 (xx, xy, xz, yy, yz, zz), in `L^2`. Finite.
+- `c2`: Position covariance of object 2, in `L^2`. Finite. `c1 + c2` must be positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and two unit covariances it is `5 / sqrt(2)`, about 3.5355339059.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the input), or `c1 + c2` is not positive definite (the error names `c2`), or the result is above the largest value of the type.
+
+**Errors:** A failure throws an object of `Math::RiceMath::Conjunction::Error` (`InvalidInput` or `NoValue`); its `field` names the input.
+
+**Example:**
+
+```perl
+my $i = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
+printf "%.10f\n", mahalanobis_3d( [0,0,0], [3,4,0], $i, $i );
+```
+
+```text
+3.5355339059
+```
+
+### `mahalanobis_3d_combined`
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:** `mahalanobis_3d_combined($r, $c)`. Use `mahalanobis_3d_combined_f32` for single precision.
+
+**Inputs:**
+- `r`: Relative position, in `L`. Finite.
+- `c`: Combined covariance (xx, xy, xz, yy, yz, zz), in `L^2`. Finite and positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and the unit covariance it is 5.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the error names the input), or the result is above the largest value of the type.
+
+**Errors:** A failure throws an object of `Math::RiceMath::Conjunction::Error` (`InvalidInput` or `NoValue`); its `field` names the input.
+
+**Example:**
+
+```perl
+my $i = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
+printf "%.10f\n", mahalanobis_3d_combined( [3,4,0], $i );
+```
+
+```text
+5
+```
+
+### `mahalanobis_3d_tail`
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:** `mahalanobis_3d_tail($d)`. Use `mahalanobis_3d_tail_f32` for single precision.
+
+**Inputs:**
+- `d`: Distance in standard deviations, no unit. Finite and at least 0.
+
+**Result:** A number from 0 to 1 without unit: the chance of a length of at least `d`. It is about 0.2614641299 for `d = 2`. It is not a collision probability.
+
+**It fails when:** `d` is not finite or is less than 0 (the error names `d`).
+
+**Errors:** A failure throws an object of `Math::RiceMath::Conjunction::Error` (`InvalidInput` or `NoValue`); its `field` names the input.
+
+**Example:**
+
+```perl
+printf "%.10f\n", mahalanobis_3d_tail(2);
+```
+
+```text
+0.2614641299
+```
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
 
 ## Release notes
 
@@ -1207,6 +1290,14 @@ API errors, and fixture results against the Rust core with identical bits.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Distance in three dimensions
+
+| Perl names | Inputs | Result |
+|---|---|---|
+| `mahalanobis_3d`, `mahalanobis_3d_f32` | r1, r2 (array of 3), c1, c2 (hash xx, xy, xz, yy, yz, zz) | Number: distance in standard deviations |
+| `mahalanobis_3d_combined`, `mahalanobis_3d_combined_f32` | r (array of 3), c (hash) | Number: distance in standard deviations |
+| `mahalanobis_3d_tail`, `mahalanobis_3d_tail_f32` | d | Number: tail chance from 0 to 1 |
 
 ## Monte Carlo from supplied draws
 

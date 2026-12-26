@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function; the linker keeps the exports because of it.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 162] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 168] = [
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_apsis_gap as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_apsis_gap_f32 as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_apsis_gap_f32_u as *mut ()),
@@ -57,6 +57,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 162] = [
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_2d_f32 as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_2d_propagate as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_2d_propagate_f32 as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d_combined as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d_combined_f32 as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d_f32 as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d_tail as *mut ()),
+    AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_mahalanobis_3d_tail_f32 as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_miss_vector_rtn as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_miss_vector_rtn_f32 as *mut ()),
     AtomicPtr::new(ricemath_conjunction_capi::rm_conjunction_miss_vector_rtn_propagate as *mut ()),

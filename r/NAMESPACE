@@ -10,6 +10,7 @@ export(pc_max_orientation_scale, pc_small_radius_scaled, pc_dilution_scales)
 export(normal_upper_tail, normal_upper_quantile, normal_quantile)
 export(ellipsoid_entry_exit, ellipsoid_duration, encounter_plane_rtn)
 export(relative_state_rtn, miss_vector_rtn)
+export(mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_tail)
 
 export(pc_monte_carlo)
 S3method(print, ricemath_measured)

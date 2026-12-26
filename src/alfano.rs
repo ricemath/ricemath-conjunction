@@ -46,6 +46,11 @@ use crate::uncertain::{
 ///
 /// # See also
 /// [`crate::pc_small_radius`], [`crate::pc_foster`], [`crate::mahalanobis_2d`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_max_small_radius`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -95,6 +100,11 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 ///
 /// # See also
 /// [`crate::pc_small_radius`], [`pc_max_major_axis`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_orientation_bounds`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -122,6 +132,11 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 ///
 /// # See also
 /// [`pc_orientation_bounds`], [`pc_max_orientation_scale`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_max_major_axis`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -153,6 +168,11 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 ///
 /// # See also
 /// [`pc_max_small_radius`], [`pc_max_major_axis`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_max_orientation_scale`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -191,6 +211,11 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
 ///
 /// # See also
 /// [`pc_dilution_scales`], [`crate::pc_small_radius`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_small_radius_scaled`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -264,6 +289,11 @@ fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> 
 ///
 /// # See also
 /// [`pc_small_radius_scaled`], [`pc_max_small_radius`].
+///
+/// # References
+///
+/// Method: `docs/methods/alfano.md#pc_dilution_scales`.
+/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
 pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -602,6 +632,10 @@ fn bounds_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_small_radius`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_max_small_radius`; see its entry.
 pub fn pc_max_small_radius_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -629,6 +663,10 @@ pub fn pc_max_small_radius_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_small_radius`].
+///
+/// # References
+///
+/// Same method as `pc_max_small_radius`; see its entry.
 pub fn pc_max_small_radius_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -653,6 +691,10 @@ pub fn pc_max_small_radius_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_orientation_bounds`].
+///
+/// # References
+///
+/// Same method as `pc_orientation_bounds`; see its entry.
 pub fn pc_orientation_bounds_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -678,6 +720,10 @@ pub fn pc_orientation_bounds_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_orientation_bounds`].
+///
+/// # References
+///
+/// Same method as `pc_orientation_bounds`; see its entry.
 pub fn pc_orientation_bounds_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -702,6 +748,10 @@ pub fn pc_orientation_bounds_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_major_axis`].
+///
+/// # References
+///
+/// Same method as `pc_max_major_axis`; see its entry.
 pub fn pc_max_major_axis_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -734,6 +784,10 @@ pub fn pc_max_major_axis_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_major_axis`].
+///
+/// # References
+///
+/// Same method as `pc_max_major_axis`; see its entry.
 pub fn pc_max_major_axis_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -756,6 +810,10 @@ pub fn pc_max_major_axis_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_orientation_scale`].
+///
+/// # References
+///
+/// Same method as `pc_max_orientation_scale`; see its entry.
 pub fn pc_max_orientation_scale_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -788,6 +846,10 @@ pub fn pc_max_orientation_scale_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_max_orientation_scale`].
+///
+/// # References
+///
+/// Same method as `pc_max_orientation_scale`; see its entry.
 pub fn pc_max_orientation_scale_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -859,6 +921,10 @@ fn scaled_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius_scaled`].
+///
+/// # References
+///
+/// Same method as `pc_small_radius_scaled`; see its entry.
 pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -885,6 +951,10 @@ pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius_scaled`].
+///
+/// # References
+///
+/// Same method as `pc_small_radius_scaled`; see its entry.
 pub fn pc_small_radius_scaled_propagate<T: UncertainFloat>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -988,6 +1058,10 @@ fn dilution_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_dilution_scales`].
+///
+/// # References
+///
+/// Same method as `pc_dilution_scales`; see its entry.
 pub fn pc_dilution_scales_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -1014,6 +1088,10 @@ pub fn pc_dilution_scales_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_dilution_scales`].
+///
+/// # References
+///
+/// Same method as `pc_dilution_scales`; see its entry.
 pub fn pc_dilution_scales_propagate<T: UncertainFloat>(
     values: [T; 7],
     std_dev: [T; 7],

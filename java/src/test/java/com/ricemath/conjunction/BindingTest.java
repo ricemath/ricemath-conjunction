@@ -168,7 +168,7 @@ public final class BindingTest {
                     "undocumented function: " + name);
             count++;
         }
-        require(count == 65, "unexpected header function count: " + count);
+        require(count == 71, "unexpected header function count: " + count);
         System.out.println("header coverage: " + count + " functions");
     }
 
@@ -285,7 +285,7 @@ public final class BindingTest {
                 count++;
             }
         }
-        require(count == 120, "C replay count");
+        require(count == 132, "C replay count");
         System.out.println("direct C replay: " + count + " calls");
     }
 
@@ -580,6 +580,62 @@ public final class BindingTest {
         System.out.println("monte carlo replay: " + checked + " rows");
     }
 
+    private static double number(String text) {
+        return switch (text) {
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            case "nan", "-nan" -> Double.NaN;
+            default -> Double.parseDouble(text);
+        };
+    }
+
+    /** Given the reference rows of tests/data, when each is called, then it is in the Rust bound. */
+    private static void distance3(String file, boolean narrow) throws Exception {
+        double eps = narrow ? Math.pow(2, -23) : Math.pow(2, -52);
+        double tiny = narrow ? Math.pow(2, -126) : Double.MIN_NORMAL;
+        int seen = 0;
+        for (String line : Files.readAllLines(ROOT.resolve("tests/data").resolve(file))) {
+            if (line.startsWith("#")) continue;
+            String[] cells = line.split("\t");
+            boolean tail = cells[0].equals("mahalanobis_3d_tail");
+            if (!tail && !cells[0].equals("mahalanobis_3d")) continue;
+            for (int i = 1; i < cells.length; i++) {
+                String[] parts = cells[i].split("\\|");
+                String[] t = parts[0].split(" ");
+                double[] a = new double[t.length];
+                for (int k = 0; k < a.length; k++) a[k] = number(t[k]);
+                String[] res = parts[1].split(" ");
+                seen++;
+                double y = Double.NaN;
+                String error = null;
+                try {
+                    if (narrow) {
+                        float[] f = new float[a.length];
+                        for (int k = 0; k < a.length; k++) f[k] = (float) a[k];
+                        y = tail ? Conjunction.mahalanobis3dTail(f[0])
+                            : Conjunction.mahalanobis3d(new Vec3F32(f[0], f[1], f[2]), new Vec3F32(f[3], f[4], f[5]),
+                                new Cov3F32(f[6], f[7], f[8], f[9], f[10], f[11]), new Cov3F32(f[12], f[13], f[14], f[15], f[16], f[17]));
+                    } else {
+                        y = tail ? Conjunction.mahalanobis3dTail(a[0])
+                            : Conjunction.mahalanobis3d(new Vec3(a[0], a[1], a[2]), new Vec3(a[3], a[4], a[5]),
+                                new Cov3(a[6], a[7], a[8], a[9], a[10], a[11]), new Cov3(a[12], a[13], a[14], a[15], a[16], a[17]));
+                    }
+                } catch (ConjunctionException e) {
+                    require(e.kind() == ConjunctionException.Kind.INVALID_INPUT, "kind: " + cells[i]);
+                    error = "InvalidInput:" + e.field();
+                }
+                if (!res[0].equals("-")) {
+                    require(res[0].equals(error), "expected " + res[0] + ": " + cells[i]);
+                    continue;
+                }
+                double o = Double.parseDouble(res[1]);
+                double scale = Double.parseDouble(res[2]);
+                require(error == null && Math.abs(y - o) <= 64 * eps * scale * Math.abs(o) + tiny, "distance3: " + cells[i] + " " + y);
+            }
+        }
+        require(seen >= 100, "distance3 rows: " + seen);
+    }
+
     /** Runs all acceptance tests.
      * @param args unused
      * @throws Throwable on any test failure
@@ -594,6 +650,8 @@ public final class BindingTest {
         fixtures(false);
         fixtures(true);
         System.out.println("reference replay: " + replayed + " rows");
+        distance3("distance3.tsv", false);
+        distance3("distance3_f32.tsv", true);
         cReplay();
         monteCarlo();
         errors();

@@ -53,7 +53,7 @@ in three dimensions.
   and JavaScript (`mahalanobis3d`, `mahalanobis3dCombined`, `mahalanobis3dTail`) and the Excel add-in
   (`MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED`, `MAHALANOBIS_3D_TAIL`) have the functions now. The batch form
   is not in WebAssembly, JavaScript or Excel: a call there takes one list of numbers and has no output slice.
-  C, Fortran, MATLAB, Python, Java, C#, R, Perl and COBOL do not: each of those pages lists the names in its
-  "Not in this language" line until a later task adds them.
+  The C library, C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and the native Excel XLL have the
+  three single-form functions too (not the batch form: the C header has no pointer-and-length export).
 - Sources: Mahalanobis (1936) and Vallado (2013) are cited with `read: none`; the equations come from the
   work request (`read: via`), and the factor and the tail form are marked derived in the spec.

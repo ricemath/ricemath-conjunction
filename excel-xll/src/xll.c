@@ -149,6 +149,18 @@ XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c) { \
     rm_conjunction_vec3 dr = {0}; rm_conjunction_vec3 dv = {0}; rm_conjunction_vec3 axes = {0}; type p = {0}; double v[count] = {0}; int32_t s = 0; \
     READ(a,dr,3); READ(b,dv,3); READ(c,axes,3); \
     if (s == 0) { s = rm_conjunction_##name(&dr,&dv,&axes,&p,NULL); } RETURN_RECORD(count); }
+#define DIST3(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b,XLOPER12 *c,XLOPER12 *d) { \
+    rm_conjunction_vec3 r1 = {0}; rm_conjunction_vec3 r2 = {0}; rm_conjunction_cov3 c1 = {0}; rm_conjunction_cov3 c2 = {0}; double v = 0; int32_t s = 0; \
+    READ(a,r1,3); READ(b,r2,3); READ(c,c1,6); READ(d,c2,6); \
+    if (s == 0) { s = rm_conjunction_##name(&r1,&r2,&c1,&c2,&v,NULL); } return finish(s,&v,1); }
+#define DIST3C(name) \
+XLL_EXPORT XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b); \
+XLOPER12 *xll_##name(XLOPER12 *a,XLOPER12 *b) { \
+    rm_conjunction_vec3 r = {0}; rm_conjunction_cov3 c = {0}; double v = 0; int32_t s = 0; \
+    READ(a,r,3); READ(b,c,6); \
+    if (s == 0) { s = rm_conjunction_##name(&r,&c,&v,NULL); } return finish(s,&v,1); }
 #define ENTRY(name) ELLIPSOID(name,rm_conjunction_pair,2)
 #define DURATION(name) ELLIPSOID(name,double,1)
 static XLOPER12 text(const char *s, XCHAR *buffer) {
@@ -184,6 +196,8 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
 #define TYPE_ENTRY "QQQQ$"
 #define TYPE_DURATION "QQQQ$"
 #define TYPE_MONTE "QQQBQB$"
+#define TYPE_DIST3 "QQQQQ$"
+#define TYPE_DIST3C "QQQ$"
 static const struct { const char *proc, *type, *name, *args, *help; } registrations[] = {
 #define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "CONJUNCTION." #id, args, help},
 #include "udf_list.h"

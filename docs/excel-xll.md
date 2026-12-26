@@ -53,6 +53,9 @@ the equal-area isotropic model; the equal-area square is a separate approximatio
 | `CONJUNCTION.NORMAL_UPPER_TAIL` | `x` (standard deviations) | `rm_conjunction_normal_upper_tail` |
 | `CONJUNCTION.NORMAL_UPPER_QUANTILE` | `q` (probability) | `rm_conjunction_normal_upper_quantile` |
 | `CONJUNCTION.NORMAL_QUANTILE` | `p` (probability) | `rm_conjunction_normal_quantile` |
+| `CONJUNCTION.MAHALANOBIS_3D` | `r1, r2` (`L`), `c1, c2` (`L²`) | `rm_conjunction_mahalanobis_3d` |
+| `CONJUNCTION.MAHALANOBIS_3D_COMBINED` | `r` (`L`), `c` (`L²`) | `rm_conjunction_mahalanobis_3d_combined` |
+| `CONJUNCTION.MAHALANOBIS_3D_TAIL` | `d` (standard deviations) | `rm_conjunction_mahalanobis_3d_tail` |
 | `CONJUNCTION.PC_FOSTER` | `e, r` (`L`) | `rm_conjunction_pc_foster` |
 | `CONJUNCTION.APSIS_GAP` | `a1` (`L`), `e1`, `a2` (`L`), `e2` (eccentricities) | `rm_conjunction_apsis_gap` |
 | `CONJUNCTION.ENCOUNTER_DURATION` | `miss` (`L`), `speed` (`L/t`), `d` (`L`) | `rm_conjunction_encounter_duration` |

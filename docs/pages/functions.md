@@ -132,6 +132,8 @@ The input types are:
 
 **Method:** It treats both objects as moving on straight lines and finds the time where the distance between them is smallest.
 
+**Sources:** none named; method in `docs/methods/approach.md#closest_approach`.
+
 ### encounter_frame
 
 **In plain words:** Gives you three axes that fit the close pass: one along the relative velocity, one along the miss direction and one at right angles to both. Use it when you must look at the pass from the side of the encounter.
@@ -149,6 +151,8 @@ The input types are:
 **It fails when:** a number in `s1` or `s2` is not finite, both velocities are equal, or a step gives a value that is not finite (`NoValue`).
 
 **Method:** It builds the axes from the relative velocity and the relative position at the closest time.
+
+**Sources:** vallado (not read); method in `docs/methods/approach.md#encounter_frame`.
 
 ### encounter_plane
 
@@ -174,6 +178,8 @@ The input types are:
 
 ## Uncertainty of the position
 
+**Sources:** vallado (not read); method in `docs/methods/encounter.md#encounter_plane`.
+
 ### principal_2d
 
 **In plain words:** Finds the longest and the shortest direction of an uncertainty in a plane, and how large the uncertainty is in each. Use it when you want to see the shape of the uncertainty.
@@ -192,6 +198,8 @@ The input types are:
 **It fails when:** `sxx` or `syy` is not finite or is less than 0, or `sxy` is not finite or `sxy^2` is more than `sxx * syy` (the error names the input), or a result is too large for the number type (`NoValue`). Zero and singular matrices are accepted.
 
 **Method:** It solves the eigenvalue problem of the 2 x 2 matrix with a stable closed form.
+
+**Sources:** none named; method in `docs/methods/gauss2.md#principal_2d`.
 
 ### mahalanobis_2d
 
@@ -213,6 +221,8 @@ The input types are:
 ## Distance in three dimensions
 
 These functions give the miss distance in standard deviations when you have two positions and their 3 x 3 covariances, with no encounter frame. They also give the chance that a normal error in three dimensions is at least that far. Use them to screen pairs before a collision-probability run. The functions are in Rust, Go (`Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail`) and Ada (`Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`). WebAssembly and JavaScript have `mahalanobis3d`, `mahalanobis3dCombined` and `mahalanobis3dTail`; the Excel add-in has `MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED` and `MAHALANOBIS_3D_TAIL`. The batch form is not in those two languages: a call there passes one list of numbers and has no output slice, so call the single form in a loop. The C, Fortran, MATLAB, Python, Java, C#, R, Perl and COBOL pages list the functions under "Not in this language" until a later task adds them.
+
+**Sources:** none named; method in `docs/methods/gauss2.md#mahalanobis_2d`.
 
 ### mahalanobis_3d
 
@@ -307,6 +317,8 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It multiplies the area of the disk by the Gaussian density at the miss point.
 
+**Sources:** none named; method in `docs/methods/gauss2.md#pc_small_radius`.
+
 ### pc_foster
 
 **In plain words:** Gives the chance of a hit by adding up the uncertainty over the whole disk of the hard body. Use it when you need the most exact answer for one conjunction.
@@ -324,6 +336,8 @@ Each function in this group takes the same `e` and `r`:
 **It fails when:** an input is not valid (the error names the field, `sxz` for the determinant, or `r`), the smaller standard deviation is zero or a value is not finite (`NoValue`), or the numerical integration does not converge within 10 refinements (`NoConvergence`).
 
 **Method:** It integrates the Gaussian density over the disk with Gauss-Legendre quadrature, with breaks where the integrand changes fast.
+
+**Sources:** foster1992 (not read); method in `docs/methods/foster.md#pc_foster`.
 
 ### pc_chan
 
@@ -343,6 +357,8 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It replaces the disk by a disk of equal area in a round uncertainty and sums a series for the result.
 
+**Sources:** chan2008 (not read); method in `docs/methods/chan.md#pc_chan`.
+
 ### pc_equal_area_square
 
 **In plain words:** Gives a quick estimate of the chance of a hit, with a square that has the same area as the hard-body disk. Use it when you need a cheap answer with a simple form.
@@ -360,6 +376,8 @@ Each function in this group takes the same `e` and `r`:
 **It fails when:** an input is not valid (the error names the field, `sxz` for the determinant, or `r`), or the smaller standard deviation is zero or a value is not finite (`NoValue`).
 
 **Method:** It replaces the disk by a square of equal area and uses the exact normal mass on each side.
+
+**Sources:** none named; method in `docs/methods/square.md#pc_equal_area_square`.
 
 ### pc_max_small_radius
 
@@ -381,6 +399,8 @@ Each function in this group takes the same `e` and `r`:
 
 ## Normal distribution
 
+**Sources:** alfano2005 (not read); method in `docs/methods/alfano.md#pc_max_small_radius`.
+
 ### normal_interval
 
 **In plain words:** Tells you how much of a bell curve lies between two values. Use it when you need the chance that a normal random value falls in a range.
@@ -398,6 +418,8 @@ Each function in this group takes the same `e` and `r`:
 **It fails when:** `lo` or `hi` is NaN, or `hi` is less than `lo` (the error names the input).
 
 **Method:** It uses the error function in a stable form, so tails and short intervals keep their digits.
+
+**Sources:** none named; method in `docs/methods/normal.md#normal_interval`.
 
 ### normal_centred
 
@@ -419,6 +441,8 @@ Each function in this group takes the same `e` and `r`:
 
 ## Screening filters
 
+**Sources:** none named; method in `docs/methods/normal.md#normal_centred`.
+
 ### apsis_gap
 
 **In plain words:** Tells you if the orbits of two objects can be at the same height at all. Use it to drop pairs that can never meet, before you do more work.
@@ -439,6 +463,8 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It subtracts the lowest of the two highest points from the highest of the two lowest points of the orbits.
 
+**Sources:** none named; method in `docs/methods/screen.md#apsis_gap`.
+
 ### encounter_duration
 
 **In plain words:** Tells you how long two objects stay inside a screening sphere around one of them. Use it to see how long a close pass lasts.
@@ -458,6 +484,8 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It finds the length of the chord of the sphere on a straight path and divides it by the speed.
 
+**Sources:** none named; method in `docs/methods/screen.md#encounter_duration`.
+
 ### apsis_gap_batch
 
 **In plain words:** Height gap of many orbit pairs in one call.
@@ -473,6 +501,8 @@ Each function in this group takes the same `e` and `r`:
 **It fails when:** a slice length differs (`BatchError`, nothing is written).
 
 **Method:** It calls `apsis_gap` for each lane, in chunks of at most 64 lanes.
+
+**Sources:** Same method as `apsis_gap`.
 
 ### encounter_duration_batch
 
@@ -490,6 +520,8 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It calls `encounter_duration` for each lane, in chunks of at most 64 lanes.
 
+**Sources:** Same method as `encounter_duration`.
+
 ### batch_kernel
 
 **In plain words:** The name of the batch kernel: `scalar`, `avx2` or `neon`.
@@ -505,6 +537,8 @@ Each function in this group takes the same `e` and `r`:
 **Method:** It checks the enabled runtime kernel: AVX2 first, then NEON, and returns `scalar` if neither is available or scalar is forced.
 
 ## Sampling the relative state
+
+**Sources:** none named; method in `docs/methods/batch.md#batch_kernel`.
 
 ### pc_monte_carlo
 
@@ -582,3 +616,5 @@ in the deviation and full gradient. Unrepresentable deviations or gradients are 
 `Uncertain` displays any warning with its input name.
 
 The functions `closest_approach`, `encounter_frame`, `rtn_frame`, `cov_rtn_to_inertial`, `cov_inertial_to_rtn`, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d`, `ellipsoid_entry_exit` and `ellipsoid_duration` have `_u` and `_propagate` forms in Rust, C, Go, JavaScript, Excel (Office.js) and Ada. They take the inputs flat, in the order of the plain function, and give the value, the standard deviation, the Jacobian and the covariance of all outputs. In Ada, the package `Geometry_Measured` also has the forms of `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_small_radius_scaled` and `pc_dilution_scales`. The batch functions, `pc_monte_carlo` and the helpers take plain numbers or arrays only.
+
+**Sources:** none named; method in `docs/methods/monte_carlo.md#pc_monte_carlo`.

@@ -657,6 +657,66 @@ static int32_t call_miss_vector_rtn_f32(const double *a, double *b, rm_conjuncti
     return code;
 }
 
+static int32_t call_mahalanobis_3d(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    rm_conjunction_vec3 v0 = {a[0], a[1], a[2]};
+    rm_conjunction_vec3 v1 = {a[3], a[4], a[5]};
+    rm_conjunction_cov3 v2 = {a[6], a[7], a[8], a[9], a[10], a[11]};
+    rm_conjunction_cov3 v3 = {a[12], a[13], a[14], a[15], a[16], a[17]};
+    double out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d(&v0, &v1, &v2, &v3, &out, detail);
+    b[0] = out;
+    return code;
+}
+
+static int32_t call_mahalanobis_3d_f32(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    rm_conjunction_vec3_f32 v0 = {(float)a[0], (float)a[1], (float)a[2]};
+    rm_conjunction_vec3_f32 v1 = {(float)a[3], (float)a[4], (float)a[5]};
+    rm_conjunction_cov3_f32 v2 = {(float)a[6], (float)a[7], (float)a[8], (float)a[9], (float)a[10], (float)a[11]};
+    rm_conjunction_cov3_f32 v3 = {(float)a[12], (float)a[13], (float)a[14], (float)a[15], (float)a[16], (float)a[17]};
+    float out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d_f32(&v0, &v1, &v2, &v3, &out, detail);
+    b[0] = (double)out;
+    return code;
+}
+
+static int32_t call_mahalanobis_3d_combined(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    rm_conjunction_vec3 v0 = {a[0], a[1], a[2]};
+    rm_conjunction_cov3 v1 = {a[3], a[4], a[5], a[6], a[7], a[8]};
+    double out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d_combined(&v0, &v1, &out, detail);
+    b[0] = out;
+    return code;
+}
+
+static int32_t call_mahalanobis_3d_combined_f32(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    rm_conjunction_vec3_f32 v0 = {(float)a[0], (float)a[1], (float)a[2]};
+    rm_conjunction_cov3_f32 v1 = {(float)a[3], (float)a[4], (float)a[5], (float)a[6], (float)a[7], (float)a[8]};
+    float out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d_combined_f32(&v0, &v1, &out, detail);
+    b[0] = (double)out;
+    return code;
+}
+
+static int32_t call_mahalanobis_3d_tail(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    double out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d_tail(a[0], &out, detail);
+    b[0] = out;
+    return code;
+}
+
+static int32_t call_mahalanobis_3d_tail_f32(const double *a, double *b, rm_conjunction_error_detail *detail)
+{
+    float out = {0};
+    int32_t code = rm_conjunction_mahalanobis_3d_tail_f32((float)a[0], &out, detail);
+    b[0] = (double)out;
+    return code;
+}
+
 static const Binding bindings[] = {
     {"closest_approach", 12, call_closest_approach, call_closest_approach_f32, {"t", "miss", "speed"}, {1, 1, 1}, 3, 1},
     {"encounter_frame", 12, call_encounter_frame, call_encounter_frame_f32, {"x", "y", "z"}, {3, 3, 3}, 3, 1},
@@ -688,6 +748,9 @@ static const Binding bindings[] = {
     {"encounter_plane_rtn", 24, call_encounter_plane_rtn, call_encounter_plane_rtn_f32, {"xm", "zm", "sxx", "sxz", "szz"}, {1, 1, 1, 1, 1}, 5, 1},
     {"relative_state_rtn", 12, call_relative_state_rtn, call_relative_state_rtn_f32, {"r", "v"}, {3, 3}, 2, 1},
     {"miss_vector_rtn", 12, call_miss_vector_rtn, call_miss_vector_rtn_f32, {"x", "y", "z"}, {1, 1, 1}, 3, 1},
+    {"mahalanobis_3d", 18, call_mahalanobis_3d, call_mahalanobis_3d_f32, {"value"}, {1}, 1, 0},
+    {"mahalanobis_3d_combined", 9, call_mahalanobis_3d_combined, call_mahalanobis_3d_combined_f32, {"value"}, {1}, 1, 0},
+    {"mahalanobis_3d_tail", 1, call_mahalanobis_3d_tail, call_mahalanobis_3d_tail_f32, {"value"}, {1}, 1, 0},
     {"pc_monte_carlo", 0, NULL, NULL, {"hits", "samples", "pc", "lo", "hi"}, {1, 1, 1, 1, 1}, 5, 1},
 };
 

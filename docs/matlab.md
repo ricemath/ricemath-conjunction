@@ -131,6 +131,9 @@ A name in the table links to its section.
 | [encounter_plane](#encounter_plane) | `ricemath.conjunction.encounter_plane(s1, s2, c1, c2)` | Turns the states and the uncertainties of two objects into the flat picture that the probability functions need. |
 | [encounter_plane_rtn](#encounter_plane_rtn) | `ricemath.conjunction.encounter_plane_rtn(s1, s2, c1_rtn, c2_rtn)` | Like `encounter_plane`, but each uncertainty table is given in the RTN axes of its own object. |
 | [mahalanobis_2d](#mahalanobis_2d) | `ricemath.conjunction.mahalanobis_2d(e)` | Tells you how far the miss point is from the centre, counted in units of the uncertainty. |
+| [mahalanobis_3d](#mahalanobis_3d) | `ricemath.conjunction.mahalanobis_3d(r1, r2, c1, c2)` | Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. |
+| [mahalanobis_3d_combined](#mahalanobis_3d_combined) | `ricemath.conjunction.mahalanobis_3d_combined(r, c)` | Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. |
+| [mahalanobis_3d_tail](#mahalanobis_3d_tail) | `ricemath.conjunction.mahalanobis_3d_tail(d)` | Tells you the chance that a normal error in three dimensions is at least `d` standard deviations long. |
 | [miss_vector_rtn](#miss_vector_rtn) | `ricemath.conjunction.miss_vector_rtn(s1, s2)` | Gives the miss vector at the time of the states, on the radial, transverse and normal (RTN) axes of the first object. |
 | [normal_centred](#normal_centred) | `ricemath.conjunction.normal_centred(centre, half)` | Tells you how much of a bell curve lies within a given distance of a centre. |
 | [normal_interval](#normal_interval) | `ricemath.conjunction.normal_interval(lo, hi)` | Tells you how much of a bell curve lies between two values. |
@@ -1418,7 +1421,92 @@ The report does not compare the results with another conjunction tool.
 
 The batch functions are in the Rust library only.
 
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_batch, mahalanobis_3d_tail
+### mahalanobis_3d
+
+**In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+
+**Call:** `result = ricemath.conjunction.mahalanobis_3d(r1, r2, c1, c2)`. Arguments are 3 x 1 and 6 x 1 arrays; the `single` form follows the type of the inputs.
+
+**Inputs:**
+- `r1`: Position of object 1, in `L`. Finite.
+- `r2`: Position of object 2, in `L`. Finite.
+- `c1`: Position covariance of object 1 (xx, xy, xz, yy, yz, zz), in `L^2`. Finite.
+- `c2`: Position covariance of object 2, in `L^2`. Finite. `c1 + c2` must be positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and two unit covariances it is `5 / sqrt(2)`, about 3.5355339059.
+
+**It fails when:** a part of `r1`, `r2`, `c1` or `c2` is not finite (the error names the input), or `c1 + c2` is not positive definite (the error names `c2`), or the result is above the largest value of the type.
+
+**Errors:** A failure throws `ricemath:conjunction:invalid_input` (the field `field` names the input) or `ricemath:conjunction:no_value`. With two outputs, `[result, err]` returns the failure as a struct.
+
+**Example:**
+
+```matlab
+I6 = [1;0;0;1;0;1];
+result = ricemath.conjunction.mahalanobis_3d([0;0;0], [3;4;0], I6, I6);
+fprintf('%.10f\n', result);
+```
+
+```text
+3.5355339059
+```
+
+### mahalanobis_3d_combined
+
+**In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+
+**Call:** `result = ricemath.conjunction.mahalanobis_3d_combined(r, c)`.
+
+**Inputs:**
+- `r`: Relative position, in `L`. Finite.
+- `c`: Combined covariance (xx, xy, xz, yy, yz, zz), in `L^2`. Finite and positive definite.
+
+**Result:** A number without unit: the distance in standard deviations. For `r = (3, 4, 0)` and the unit covariance it is 5.
+
+**It fails when:** a part of `r` or `c` is not finite, or `c` is not positive definite (the error names the input), or the result is above the largest value of the type.
+
+**Errors:** A failure throws `ricemath:conjunction:invalid_input` (the field `field` names the input) or `ricemath:conjunction:no_value`. With two outputs, `[result, err]` returns the failure as a struct.
+
+**Example:**
+
+```matlab
+result = ricemath.conjunction.mahalanobis_3d_combined([3;4;0], [1;0;0;1;0;1]);
+fprintf('%.10f\n', result);
+```
+
+```text
+5
+```
+
+### mahalanobis_3d_tail
+
+**In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+
+**Call:** `result = ricemath.conjunction.mahalanobis_3d_tail(d)`.
+
+**Inputs:**
+- `d`: Distance in standard deviations, no unit. Finite and at least 0.
+
+**Result:** A number from 0 to 1 without unit: the chance of a length of at least `d`. It is about 0.2614641299 for `d = 2`. It is not a collision probability.
+
+**It fails when:** `d` is not finite or is less than 0 (the error names `d`).
+
+**Errors:** A failure throws `ricemath:conjunction:invalid_input` (the field `field` names the input) or `ricemath:conjunction:no_value`. With two outputs, `[result, err]` returns the failure as a struct.
+
+**Example:**
+
+```matlab
+result = ricemath.conjunction.mahalanobis_3d_tail(2);
+fprintf('%.10f\n', result);
+```
+
+```text
+0.2614641299
+```
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
 
 ## Release notes
 

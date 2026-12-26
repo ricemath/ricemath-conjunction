@@ -319,6 +319,31 @@ module ricemath_conjunction
       type(detail_t), intent(inout) :: det
       integer(c_int32_t) :: st
     end function c_ellipsoid_duration
+    function c_mahalanobis_3d(r1,r2,c1,c2,out,det) bind(c, name='rm_conjunction_mahalanobis_3d') result(st)
+      import :: c_double, c_int32_t, detail_t
+      real(c_double), intent(in) :: r1(*)
+      real(c_double), intent(in) :: r2(*)
+      real(c_double), intent(in) :: c1(*)
+      real(c_double), intent(in) :: c2(*)
+      real(c_double), intent(out) :: out
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_mahalanobis_3d
+    function c_mahalanobis_3d_combined(r,c,out,det) bind(c, name='rm_conjunction_mahalanobis_3d_combined') result(st)
+      import :: c_double, c_int32_t, detail_t
+      real(c_double), intent(in) :: r(*)
+      real(c_double), intent(in) :: c(*)
+      real(c_double), intent(out) :: out
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_mahalanobis_3d_combined
+    function c_mahalanobis_3d_tail(d,out,det) bind(c, name='rm_conjunction_mahalanobis_3d_tail') result(st)
+      import :: c_double, c_int32_t, detail_t
+      real(c_double), value :: d
+      real(c_double), intent(out) :: out
+      type(detail_t), intent(inout) :: det
+      integer(c_int32_t) :: st
+    end function c_mahalanobis_3d_tail
     function c_encounter_plane_rtn(s1,s2,c1,c2,out,det) bind(c, name='rm_conjunction_encounter_plane_rtn') result(st)
       import :: c_double, c_int32_t, detail_t
       real(c_double), intent(in) :: s1(*)
@@ -769,6 +794,7 @@ module ricemath_conjunction
   public :: normal_quantile
   public :: ellipsoid_entry_exit
   public :: ellipsoid_duration
+  public :: mahalanobis_3d, mahalanobis_3d_combined, mahalanobis_3d_tail
   public :: encounter_plane_rtn
   public :: relative_state_rtn
   public :: miss_vector_rtn
@@ -1250,6 +1276,52 @@ contains
     call finish(st, det, err)
     if (st /= 0) out = 0.0_dp
   end subroutine ellipsoid_duration
+
+  !> Distance in standard deviations between two positions with covariances; no unit.
+  subroutine mahalanobis_3d(r1, r2, c1, c2, out, err)
+    real(dp), intent(in) :: r1(3)
+    real(dp), intent(in) :: r2(3)
+    real(dp), intent(in) :: c1(6)
+    real(dp), intent(in) :: c2(6)
+    real(dp), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    type(detail_t) :: det
+    integer(c_int32_t) :: st
+    call clear(det)
+    out = 0.0_dp
+    st = c_mahalanobis_3d(r1, r2, c1, c2, out, det)
+    call finish(st, det, err)
+    if (st /= 0) out = 0.0_dp
+  end subroutine mahalanobis_3d
+
+  !> Distance in standard deviations of one miss vector for one combined covariance; no unit.
+  subroutine mahalanobis_3d_combined(r, c, out, err)
+    real(dp), intent(in) :: r(3)
+    real(dp), intent(in) :: c(6)
+    real(dp), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    type(detail_t) :: det
+    integer(c_int32_t) :: st
+    call clear(det)
+    out = 0.0_dp
+    st = c_mahalanobis_3d_combined(r, c, out, det)
+    call finish(st, det, err)
+    if (st /= 0) out = 0.0_dp
+  end subroutine mahalanobis_3d_combined
+
+  !> Chance that a three-dimensional normal error is at least d standard deviations long; no unit.
+  subroutine mahalanobis_3d_tail(d, out, err)
+    real(dp), intent(in) :: d
+    real(dp), intent(out) :: out
+    type(rm_error), intent(out) :: err
+    type(detail_t) :: det
+    integer(c_int32_t) :: st
+    call clear(det)
+    out = 0.0_dp
+    st = c_mahalanobis_3d_tail(d, out, det)
+    call finish(st, det, err)
+    if (st /= 0) out = 0.0_dp
+  end subroutine mahalanobis_3d_tail
 
   subroutine encounter_plane_rtn(s1, s2, c1, c2, out, err)
     real(dp), intent(in) :: s1(6)

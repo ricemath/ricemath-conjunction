@@ -51,8 +51,8 @@ if ( -f $cargo ) {
     is( $Math::RiceMath::Conjunction::VERSION =~ s/\Av//xmsr,
         $version, 'Perl and Cargo versions match' );
 }
-is( scalar @Math::RiceMath::Conjunction::EXPORT_OK, 62,
-    'Parts 2 and 3 export sixty-two functions' );
+is( scalar @Math::RiceMath::Conjunction::EXPORT_OK,
+    68, 'Parts 2 and 3 export sixty-eight functions' );
 
 if ( -f File::Spec->catfile( $dist, '..', 'Cargo.toml' ) ) {
     my $workflow = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );

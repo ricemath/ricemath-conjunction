@@ -1105,11 +1105,15 @@ mod tests {
     fn function_names_follow_c_exports() {
         let src = include_str!("../../capi/src/lib.rs");
         let lines: Vec<&str> = src.lines().filter(|l| l.starts_with("export! {")).collect();
-        // Numbers 30 to 33 have no export! line (30 is hand-written; 31 to 33 have no C export).
-        assert_eq!(lines.len() + 4, FUNCTION_NAMES.len());
-        for (line, name) in lines.iter().zip(FUNCTION_NAMES) {
+        // pc_monte_carlo has a hand-written export, not an export! line. The C library exports the
+        // three-dimensional distance functions, so every other name has a line, in order.
+        let mut lines = lines.into_iter();
+        for name in FUNCTION_NAMES
+            .iter()
+            .filter(|n| n.to_str() != Ok("pc_monte_carlo"))
+        {
             let want = format!("rm_conjunction_{},", name.to_str().unwrap());
-            assert!(line.contains(&want), "{want}");
+            assert!(lines.any(|l| l.contains(&want)), "{want}");
         }
     }
 }

@@ -290,6 +290,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography register: sources and methods of the public functions (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -768,7 +771,7 @@ cargo run --offline --locked $J --quiet -p ricemath-conjunction-wasm --example f
 cobol_root="$PWD"
 (
   export LD_LIBRARY_PATH="$cobol_root/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/examples/example.cob cobol/examples/uncertain.cob; do
+  for src in cobol/test/replay.cob cobol/test/replay32.cob cobol/test/smoke.cob cobol/test/distance3.cob cobol/examples/example.cob cobol/examples/uncertain.cob; do
     name=$(basename "$src" .cob)
     cobc -x -free -static -Wall -I cobol/copy -o "target/cobol/$name" "$src" \
       -L "$cobol_root/target/release" -lricemath_conjunction_capi
@@ -897,7 +900,8 @@ unzip -p "$CS_NUPKG" RiceMath.Conjunction.nuspec > "$CS_WORK/package.nuspec"
 for field in "<id>RiceMath.Conjunction</id>" "<version>$CS_VERSION</version>" "<license type=\"expression\">MIT OR Apache-2.0</license>" "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-conjunction\""; do
   grep -qF "$field" "$CS_WORK/package.nuspec" || fail "package metadata lacks $field"
 done
-unzip -l "$CS_NUPKG" | grep -q 'runtimes/linux-x64/native/libricemath_conjunction_capi.so' || fail "package lacks the Linux library"
+unzip -l "$CS_NUPKG" > "$CS_WORK/package.list"
+grep -q 'runtimes/linux-x64/native/libricemath_conjunction_capi.so' "$CS_WORK/package.list" || fail "package lacks the Linux library"
 env -u RICEMATH_CONJUNCTION_LIB dotnet build csharp/tests -o target/csharp/replay --nologo -v q -p:ReplayPackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/$CS_PACK" -p:RestorePackagesPath="$CS_WORK/packages"
 env -u RICEMATH_CONJUNCTION_LIB dotnet target/csharp/replay/ConjunctionTests.dll
 printf 'C# package replay: version %s\n' "$CS_VERSION"
