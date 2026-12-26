@@ -105,6 +105,7 @@ dependencies = [
  "pyo3",
  "ricemath-conjunction",
  "ricemath-conjunction-capi",
+ "ricemath-core",
 ]
 
 [[package]]
