@@ -331,6 +331,14 @@ try:
         os.chmod(script, 0o755)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=target_dir)
     env.pop("RICEMATH_REPO_TESTS", None)
+    # The target folder is shared between runs, and a test binary keeps the path of the folder it was
+    # built in (CARGO_MANIFEST_DIR). Remove the artifacts of the package itself so each run builds again here.
+    clean = subprocess.run(
+        [os.path.join(bin_dir, "cargo"), "clean", "--offline", "-p", "ricemath-conjunction", "--config", patch],
+        cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
+    )
+    if clean.returncode != 0:
+        raise SystemExit(f"package test: cargo clean failed ({clean.returncode}): {clean.stderr.strip()}")
     run = subprocess.run(
         [os.path.join(bin_dir, "cargo"), "test", "--offline", "--config", patch],
         cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
