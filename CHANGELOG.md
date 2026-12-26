@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` branches, on tags and on pull requests; pushes to `task/...` branches no longer start it.
+
 - Go and Ada: `Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail` and `Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`: native ports of the three-dimensional miss distance and its tail, tested with the reference files of `tests/data/distance3*.tsv`. WebAssembly and JavaScript (`mahalanobis3d`, `mahalanobis3dCombined`, `mahalanobis3dTail`) and Excel (`MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED`, `MAHALANOBIS_3D_TAIL`) have the single forms; the batch form is not in those languages.
 - Gate: when the Ada `gnatcheck` step fails, it prints each finding (source file, line, column and rule text) from `gnatcheck.out` in the Ada object folder, and it deletes the old report before the run; when there is no finding, it prints the path it looked for and the report.
 - Gate: the child processes of the gate prerequisite check (`.github/workflows/gate-prerequisites.mjs`) now share one 60 s time limit (`CHILD_LIMIT_MS`), so a busy machine no longer fails the check with `ETIMEDOUT`; a stopped process reports the limit and the command.
