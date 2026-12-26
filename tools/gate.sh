@@ -284,6 +284,77 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests run from the unpacked package"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = os.getcwd()
+target_dir = os.path.join(repo, "target", "package-test")
+# ricemath-core 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a package:
+# give the patch on the command line (this stands in for the registry copy, for this test only).
+patch = 'patch.crates-io.ricemath-core.path="%s"' % os.path.join(repo, "vendor", "generated", "num-core")
+pack = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],
+    capture_output=True, text=True, check=False,
+)
+if pack.returncode != 0:
+    raise SystemExit(f"package test: cargo package failed ({pack.returncode}): {pack.stderr.strip()}")
+base = os.environ.get("CARGO_TARGET_DIR") or os.path.join(repo, "target")
+tmp = tempfile.mkdtemp(prefix="pkgtest-")
+try:
+    crates = glob.glob(os.path.join(base, "package", "ricemath-conjunction-*.crate"))
+    if len(crates) != 1:
+        raise SystemExit(f"package test: expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(tmp, filter="data")
+    unpacked = glob.glob(os.path.join(tmp, "ricemath-conjunction-*"))
+    if len(unpacked) != 1:
+        raise SystemExit("package test: the crate file has no single top folder")
+    # A PATH with links to the build tools, and scripts that stand in for python3, node and git.
+    bin_dir = os.path.join(tmp, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        script = os.path.join(bin_dir, tool)
+        with open(script, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(script, 0o755)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=target_dir)
+    env.pop("RICEMATH_REPO_TESTS", None)
+    # The target folder is shared between runs, and a test binary keeps the path of the folder it was
+    # built in (CARGO_MANIFEST_DIR). Remove the artifacts of the package itself so each run builds again here.
+    clean = subprocess.run(
+        [os.path.join(bin_dir, "cargo"), "clean", "--offline", "-p", "ricemath-conjunction", "--config", patch],
+        cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
+    )
+    if clean.returncode != 0:
+        raise SystemExit(f"package test: cargo clean failed ({clean.returncode}): {clean.stderr.strip()}")
+    run = subprocess.run(
+        [os.path.join(bin_dir, "cargo"), "test", "--offline", "--config", patch],
+        cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
+    )
+    if run.returncode != 0:
+        sys.stdout.write(run.stdout)
+        sys.stdout.write(run.stderr)
+        raise SystemExit(f"package test: cargo test failed ({run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        raise SystemExit("package test: no test ran")
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+PY
+
 step "vendored shared number crate matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py

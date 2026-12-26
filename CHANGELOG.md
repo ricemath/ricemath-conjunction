@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Tests: the gate and the platform runs test the unpacked crate package, as a user gets it. Repository tests (documents, workflows, other languages) are left out of the package by `include`; the README link tests moved to `tests/repo_doc_links.rs`.
 - Ada: the gate runs gnatcheck (rules in `ada/gnatcheck.rules`: no goto, no abort, no recursion, complexity 20) and puts the installed tool folder on the PATH; three subprograms are split into private helpers with the same results.
 
 - Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `ricemath_conjunction::uncertain` are now the types of the shared number crate `ricemath-core`, which the ricemath libraries share. `Measured::new` returns the shared error, which converts into `UncertainError` with `?` and the same text. `Measured::value` and `Measured::std_dev` take `&self`. `Fraction` is exported, so `Measured::from_fraction` can be used. `WarningKind` has one more variant that this library does not produce. Results, warnings and error texts do not change.
