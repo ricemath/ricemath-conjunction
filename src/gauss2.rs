@@ -317,7 +317,7 @@ pub fn pc_small_radius_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [xm, zm, sxx, sxz, szz, r];
-    small_radius_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None)
+    small_radius_uncertain(all.map(|m| m.value()), all.map(|m| m.std_dev()), None)
         .map(|p| p.output)
 }
 
@@ -463,8 +463,8 @@ pub fn principal_2d_u<T: UncertainFloat>(
 ) -> Result<Principal2Uncertain<T>, UncertainError> {
     let all = [sxx, sxy, syy];
     let r = principal_uncertain(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
         true,
     )?;

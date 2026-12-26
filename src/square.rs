@@ -275,8 +275,8 @@ pub fn pc_equal_area_square_u<T: UncertainFloat>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [xm, zm, sxx, sxz, szz, r];
     square_uncertain(
-        all.map(Measured::value),
-        all.map(Measured::std_dev),
+        all.map(|m| m.value()),
+        all.map(|m| m.std_dev()),
         None,
         false,
     )
