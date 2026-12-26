@@ -167,6 +167,46 @@ is
    function Encounter_At (X : Vec) return Ty.Encounter
    is ((XM => X (1), ZM => X (2), SXX => X (3), SXZ => X (4), SZZ => X (5)));
 
+   function Calc_Ellipsoid (K : Geometry_Kind; X : Vec) return Calc_Out is
+   begin
+      case K is
+         when K_Mahalanobis            =>
+            declare
+               R : constant Alf.G.Real_Result :=
+                 Alf.G.Mahalanobis_2D (Encounter_At (X));
+            begin
+               return
+                 (if R.Ok
+                  then (True, [R.Value, others => 0.0])
+                  else Fail (R.Err));
+            end;
+
+         when K_Entry_Exit             =>
+            declare
+               R : constant Scr.Pair_Result :=
+                 Scr.Ellipsoid_Entry_Exit
+                   (Vec3_At (X, 1), Vec3_At (X, 4), Vec3_At (X, 7));
+            begin
+               return
+                 (if R.Ok
+                  then (True, [R.Value (1), R.Value (2), others => 0.0])
+                  else Fail (R.Err));
+            end;
+
+         when others                  =>  --  K_Duration
+            declare
+               R : constant Scr.Nrm.Real_Result :=
+                 Scr.Ellipsoid_Duration
+                   (Vec3_At (X, 1), Vec3_At (X, 4), Vec3_At (X, 7));
+            begin
+               return
+                 (if R.Ok
+                  then (True, [R.Value, others => 0.0])
+                  else Fail (R.Err));
+            end;
+      end case;
+   end Calc_Ellipsoid;
+
    function Calc_Geometry (K : Geometry_Kind; X : Vec) return Calc_Out is
    begin
       case K is
@@ -260,40 +300,8 @@ is
                   else Fail (R.Err));
             end;
 
-         when K_Mahalanobis            =>
-            declare
-               R : constant Alf.G.Real_Result :=
-                 Alf.G.Mahalanobis_2D (Encounter_At (X));
-            begin
-               return
-                 (if R.Ok
-                  then (True, [R.Value, others => 0.0])
-                  else Fail (R.Err));
-            end;
-
-         when K_Entry_Exit             =>
-            declare
-               R : constant Scr.Pair_Result :=
-                 Scr.Ellipsoid_Entry_Exit
-                   (Vec3_At (X, 1), Vec3_At (X, 4), Vec3_At (X, 7));
-            begin
-               return
-                 (if R.Ok
-                  then (True, [R.Value (1), R.Value (2), others => 0.0])
-                  else Fail (R.Err));
-            end;
-
-         when K_Duration               =>
-            declare
-               R : constant Scr.Nrm.Real_Result :=
-                 Scr.Ellipsoid_Duration
-                   (Vec3_At (X, 1), Vec3_At (X, 4), Vec3_At (X, 7));
-            begin
-               return
-                 (if R.Ok
-                  then (True, [R.Value, others => 0.0])
-                  else Fail (R.Err));
-            end;
+         when K_Mahalanobis | K_Entry_Exit | K_Duration =>
+            return Calc_Ellipsoid (K, X);
       end case;
    end Calc_Geometry;
 

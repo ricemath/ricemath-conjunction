@@ -31,6 +31,59 @@ is
       end if;
    end Take_Side;
 
+   function Main_Gradient (A1, E1, A2, E2 : Measured) return Vec is
+      Q1 : constant Real := A1.Value * (1.0 - E1.Value);
+      Q2 : constant Real := A2.Value * (1.0 - E2.Value);
+      P1 : constant Real := A1.Value * (1.0 + E1.Value);
+      P2 : constant Real := A2.Value * (1.0 + E2.Value);
+      Gn : Vec (1 .. 4);
+   begin
+      if Q1 >= Q2 and then P1 <= P2 then
+         Gn := [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0];
+      elsif Q2 >= Q1 and then P2 <= P1 then
+         Gn := [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value];
+      else
+         Gn :=
+           [(if Q1 >= Q2 then 1.0 - E1.Value else 0.0),
+            (if Q1 >= Q2 then -A1.Value else 0.0),
+            (if Q1 >= Q2 then 0.0 else 1.0 - E2.Value),
+            (if Q1 >= Q2 then 0.0 else -A2.Value)];
+         Gn (1) := Gn (1) - (if P1 <= P2 then 1.0 + E1.Value else 0.0);
+         Gn (2) := Gn (2) - (if P1 <= P2 then A1.Value else 0.0);
+         Gn (3) := Gn (3) - (if P1 <= P2 then 0.0 else 1.0 + E2.Value);
+         Gn (4) := Gn (4) - (if P1 <= P2 then 0.0 else A2.Value);
+      end if;
+      return Gn;
+   end Main_Gradient;
+
+   procedure Take_Sides
+     (R              : in out Result;
+      A1, E1, A2, E2 : Measured;
+      S              : Vec;
+      Corr           : Correlation;
+      Won            : in out Real) is
+   begin
+      Take_Side
+        (R, [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0], S, Corr, Won);
+      Take_Side
+        (R, [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value], S, Corr, Won);
+      for K in 0 .. 3 loop
+         Take_Side
+           (R,
+            [(if K mod 2 = 0 then 1.0 - E1.Value else 0.0)
+             - (if K / 2 = 0 then 1.0 + E1.Value else 0.0),
+             (if K mod 2 = 0 then -A1.Value else 0.0)
+             - (if K / 2 = 0 then A1.Value else 0.0),
+             (if K mod 2 = 1 then 1.0 - E2.Value else 0.0)
+             - (if K / 2 = 1 then 1.0 + E2.Value else 0.0),
+             (if K mod 2 = 1 then -A2.Value else 0.0)
+             - (if K / 2 = 1 then A2.Value else 0.0)],
+            S,
+            Corr,
+            Won);
+      end loop;
+   end Take_Sides;
+
    function Apsis_Gap
      (A1, E1, A2, E2 : Measured; Corr : Correlation) return Result
    is
@@ -65,21 +118,7 @@ is
       elsif not Plain.Ok then
          return (Ok => False, Err => Plain.Err);
       end if;
-      if Q1 >= Q2 and then P1 <= P2 then
-         Gn := [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0];
-      elsif Q2 >= Q1 and then P2 <= P1 then
-         Gn := [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value];
-      else
-         Gn :=
-           [(if Q1 >= Q2 then 1.0 - E1.Value else 0.0),
-            (if Q1 >= Q2 then -A1.Value else 0.0),
-            (if Q1 >= Q2 then 0.0 else 1.0 - E2.Value),
-            (if Q1 >= Q2 then 0.0 else -A2.Value)];
-         Gn (1) := Gn (1) - (if P1 <= P2 then 1.0 + E1.Value else 0.0);
-         Gn (2) := Gn (2) - (if P1 <= P2 then A1.Value else 0.0);
-         Gn (3) := Gn (3) - (if P1 <= P2 then 0.0 else 1.0 + E2.Value);
-         Gn (4) := Gn (4) - (if P1 <= P2 then 0.0 else A2.Value);
-      end if;
+      Gn := Main_Gradient (A1, E1, A2, E2);
       R :=
         Finish
           (Plain.Value,
@@ -98,25 +137,7 @@ is
         or else (Dp > 0.0 and then abs (P1 - P2) <= Dp)
       then
          Won := R.Std_Dev;
-         Take_Side
-           (R, [-2.0 * E1.Value, -2.0 * A1.Value, 0.0, 0.0], S, Corr, Won);
-         Take_Side
-           (R, [0.0, 0.0, -2.0 * E2.Value, -2.0 * A2.Value], S, Corr, Won);
-         for K in 0 .. 3 loop
-            Take_Side
-              (R,
-               [(if K mod 2 = 0 then 1.0 - E1.Value else 0.0)
-                - (if K / 2 = 0 then 1.0 + E1.Value else 0.0),
-                (if K mod 2 = 0 then -A1.Value else 0.0)
-                - (if K / 2 = 0 then A1.Value else 0.0),
-                (if K mod 2 = 1 then 1.0 - E2.Value else 0.0)
-                - (if K / 2 = 1 then 1.0 + E2.Value else 0.0),
-                (if K mod 2 = 1 then -A2.Value else 0.0)
-                - (if K / 2 = 1 then A2.Value else 0.0)],
-               S,
-               Corr,
-               Won);
-         end loop;
+         Take_Sides (R, A1, E1, A2, E2, S, Corr, Won);
          R.Note := Near_Limit;
          R.Input :=
            (if Dq > 0.0 and then abs (Q1 - Q2) <= Dq
