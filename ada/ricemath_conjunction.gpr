@@ -15,11 +15,6 @@ project Ricemath_Conjunction is
          "-gnatym", "-gnatyn", "-gnatyp", "-gnatyr", "-gnatyt", "-gnatyu");
    end Compiler;
 
-   --  The rules of gnatcheck: no goto, no abort, no recursion, complexity 20.
-   package Check is
-      for Default_Switches ("Ada") use
-        ("-rules", "+RGoto_Statements", "+RAbort_Statements",
-         "+RRecursive_Subprograms", "+RCyclomatic_Complexity:20");
-   end Check;
+   --  The rules of gnatcheck are in gnatcheck.rules (the gate passes them with -rules -from=).
 
 end Ricemath_Conjunction;

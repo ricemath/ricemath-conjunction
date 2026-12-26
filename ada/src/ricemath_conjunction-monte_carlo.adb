@@ -115,6 +115,37 @@ is
       end;
    end Distance;
 
+   --  The distance of one drawn sample; Ok is False when a sum is not finite.
+   procedure Sample_Distance
+     (Relative : Ty.State;
+      L        : Lower_Matrix;
+      Normals  : Draws;
+      Base     : Integer;
+      Dist     : out Real;
+      Ok       : out Boolean)
+   is
+      Sample : array (Index) of Real;
+      Sum    : Real;
+   begin
+      Dist := 0.0;
+      Ok := True;
+      for I in Index loop
+         Sample (I) := (if I <= 3 then Relative.R (I) else Relative.V (I - 3));
+         for K in Index loop
+            Sum := Sample (I) + L (I, K) * Normals (Base + K - 1);
+            if not Sup.Is_Finite (Sum) then
+               Ok := False;
+               return;
+            end if;
+            Sample (I) := Sum;
+         end loop;
+      end loop;
+      Dist :=
+        Distance
+          ([Sample (1), Sample (2), Sample (3)],
+           [Sample (4), Sample (5), Sample (6)]);
+   end Sample_Distance;
+
    function Pc_Monte_Carlo
      (Relative   : Ty.State;
       Covariance : Covariance6;
@@ -129,12 +160,10 @@ is
       Limit    : constant Long_Long_Integer :=
         2**Positive (Real'Machine_Mantissa);
       Hits     : Natural := 0;
-      Sample   : array (Index) of Real;
       Dist, Pc : Real;
       Count    : Real;
       Width    : Real;
       Base     : Integer;
-      Sum      : Real;
    begin
       for I in 1 .. 3 loop
          if not Sup.Is_Finite (Relative.R (I))
@@ -182,21 +211,10 @@ is
       end if;
       for D in 0 .. Samples - 1 loop
          Base := Normals'First + 6 * D;
-         for I in Index loop
-            Sample (I) :=
-              (if I <= 3 then Relative.R (I) else Relative.V (I - 3));
-            for K in Index loop
-               Sum := Sample (I) + L (I, K) * Normals (Base + K - 1);
-               if not Sup.Is_Finite (Sum) then
-                  return Fail (Not_Finite);
-               end if;
-               Sample (I) := Sum;
-            end loop;
-         end loop;
-         Dist :=
-           Distance
-             ([Sample (1), Sample (2), Sample (3)],
-              [Sample (4), Sample (5), Sample (6)]);
+         Sample_Distance (Relative, L, Normals, Base, Dist, Ok);
+         if not Ok then
+            return Fail (Not_Finite);
+         end if;
          if not Sup.Is_Finite (Dist) then
             return Fail (Not_Finite);
          end if;
