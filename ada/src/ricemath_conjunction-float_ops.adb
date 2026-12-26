@@ -20,6 +20,8 @@ is
       pragma Suppress (Validity_Check);
       Big : Real := Real'Last;
    begin
+      goto Done;
+      <<Done>> null;
       if X < 0.0 then
          Big := Big * Big;  --  infinity
          return Big - Big;
