@@ -13,6 +13,11 @@ include = [
     "/src/**", "/tests/**", "/benches/**", "/docs/benchmarks.md", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    # Tests of the repository itself (documents, workflows, other languages) are not in the package.
+    "!/tests/cobol_uncertain.rs", "!/tests/conjunction_java_delivery.rs", "!/tests/dispatch_python_r.rs",
+    "!/tests/docs_uncertainty.rs", "!/tests/fortran_uncertain.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/platform_workflows.rs", "!/tests/uncertain_scope_audit.rs", "!/tests/uncertainty_scope.rs",
+    "!/tests/repo_doc_links.rs", "!/tests/data/plain_api.txt",
     # Read by tests/doc_examples.rs (guide pages and the targets of their links),
     # tests/sverif.rs (report.md) and tests/fn_docs.rs (check_fn_docs.py).
     "/docs/guide/**", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
