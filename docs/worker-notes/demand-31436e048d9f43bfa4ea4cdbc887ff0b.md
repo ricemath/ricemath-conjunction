@@ -1,2 +1,3 @@
 - Fixed stale CARGO_MANIFEST_DIR in shared target/package-test: gate now runs cargo clean -p ricemath-conjunction before the package test.
 - 2026-12-26T16:26:38Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: .github/workflows/release-ci.yml, capi/tests/release_ci_package.rs, docs/sources/ci-template/release-ci.yml, docs/worker-notes/demand-31436e048d9f43bfa4ea4cdbc887ff0b.md, tools/gate.sh.
+- 2026-12-26T16:27:41Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: .github/workflows/release-ci.yml, capi/tests/release_ci_package.rs, docs/sources/ci-template/release-ci.yml, docs/worker-notes/demand-31436e048d9f43bfa4ea4cdbc887ff0b.md, tools/gate.sh.
