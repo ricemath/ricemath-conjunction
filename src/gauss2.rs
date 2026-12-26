@@ -317,8 +317,7 @@ pub fn pc_small_radius_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [xm, zm, sxx, sxz, szz, r];
-    small_radius_uncertain(all.map(|m| m.value()), all.map(|m| m.std_dev()), None)
-        .map(|p| p.output)
+    small_radius_uncertain(all.map(|m| m.value()), all.map(|m| m.std_dev()), None).map(|p| p.output)
 }
 
 /// Return the full gradient and correlated uncertainty of [`pc_small_radius`].
@@ -462,12 +461,7 @@ pub fn principal_2d_u<T: UncertainFloat>(
     syy: Measured<T>,
 ) -> Result<Principal2Uncertain<T>, UncertainError> {
     let all = [sxx, sxy, syy];
-    let r = principal_uncertain(
-        all.map(|m| m.value()),
-        all.map(|m| m.std_dev()),
-        None,
-        true,
-    )?;
+    let r = principal_uncertain(all.map(|m| m.value()), all.map(|m| m.std_dev()), None, true)?;
     let f = |x: Result<Propagated<T, 3>, Unavailable>| x.map(|p| p.output);
     Ok(Principal2Uncertain {
         var_major: f(r.var_major),

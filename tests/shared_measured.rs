@@ -24,6 +24,9 @@ fn from_fraction_gives_an_exact_input() {
 fn shared_error_converts_with_the_same_text() {
     let error = Measured::new(1.0_f64, -1.0).unwrap_err();
     let converted: UncertainError = error.into();
-    assert_eq!(converted.to_string(), "std_dev is negative, infinite or NaN");
+    assert_eq!(
+        converted.to_string(),
+        "std_dev is negative, infinite or NaN"
+    );
     assert!(matches!(converted, UncertainError::BadStdDev { input: "" }));
 }

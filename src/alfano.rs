@@ -645,8 +645,7 @@ pub fn pc_max_small_radius_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<PcMaxUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r];
-    max_small_radius_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None, true)
-        .map(max_u)
+    max_small_radius_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None, true).map(max_u)
 }
 
 /// Return the gradients and correlated uncertainty of [`pc_max_small_radius`].
