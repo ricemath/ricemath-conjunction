@@ -12,7 +12,7 @@ The value of an uncertain result has the same bits as the plain result.
 
 ## The plain call and the uncertain call, side by side
 
-The example uses `pc_foster`, the most used function. To go from the plain call to the uncertain call, give one `Measured::new(value, std_dev)` for each input, in the order of the plain function. The Rust form has the suffix `_u`.
+The example uses `pc_foster`, the most used function. The `Measured` type is shared by the ricemath libraries, so a value made for another library goes into these functions with no conversion. To go from the plain call to the uncertain call, give one `Measured::new(value, std_dev)` for each input, in the order of the plain function. The Rust form has the suffix `_u`.
 
 | Plain | Uncertain |
 |---|---|

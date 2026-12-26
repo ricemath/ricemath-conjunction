@@ -4,10 +4,8 @@ use ricemath_conjunction::uncertain::{Measured, Uncertain, UncertainError, Warni
 #[test]
 fn checked_measurement_and_display() {
     for deviation in [-1.0_f64, f64::INFINITY, f64::NAN] {
-        assert!(matches!(
-            Measured::new(2.0, deviation),
-            Err(UncertainError::BadStdDev { input: "" })
-        ));
+        let error = UncertainError::from(Measured::new(2.0, deviation).unwrap_err());
+        assert!(matches!(error, UncertainError::BadStdDev { input: "" }));
     }
     let m = Measured::new(f64::NAN, 0.0).unwrap();
     assert!(m.value().is_nan());

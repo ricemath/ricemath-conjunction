@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0): `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` of `ricemath_conjunction::uncertain` are now the types of the shared number crate `ricemath-core`, which the ricemath libraries share. `Measured::new` returns the shared error, which converts into `UncertainError` with `?` and the same text. `Measured::value` and `Measured::std_dev` take `&self`. `Fraction` is exported, so `Measured::from_fraction` can be used. `WarningKind` has one more variant that this library does not produce. Results, warnings and error texts do not change.
+
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*` and `release/**` branches, on tags and on pull requests; pushes to `task/...` branches no longer start it.
 
 - Go and Ada: `Mahalanobis3d`, `Mahalanobis3dCombined`, `Mahalanobis3dBatch`, `Mahalanobis3dTail` and `Mahalanobis_3D`, `Mahalanobis_3D_Combined`, `Mahalanobis_3D_Batch`, `Mahalanobis_3D_Tail`: native ports of the three-dimensional miss distance and its tail, tested with the reference files of `tests/data/distance3*.tsv`. WebAssembly and JavaScript (`mahalanobis3d`, `mahalanobis3dCombined`, `mahalanobis3dTail`) and Excel (`MAHALANOBIS_3D`, `MAHALANOBIS_3D_COMBINED`, `MAHALANOBIS_3D_TAIL`) have the single forms; the batch form is not in those languages.

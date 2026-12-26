@@ -1,6 +1,6 @@
 # Bibliography
 
-38 of 75 public functions of the checked modules are complete. A function that is not complete stays in `docs/missing-citations.txt`.
+34 of 71 public functions of the checked modules are complete. A function that is not complete stays in `docs/missing-citations.txt`.
 
 ## alfano2005
 
