@@ -19,7 +19,8 @@ mod private {
 ///
 /// The trait is sealed: other crates cannot implement it.
 pub trait Float:
-    Copy
+    num_core::measured::MeasuredFloat
+    + Copy
     + Debug
     + Display
     + PartialOrd
