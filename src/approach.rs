@@ -96,6 +96,11 @@ fn fallback_x<T: Float>(y: [T; 3]) -> [T; 3] {
 /// - [`crate::encounter_frame`]: orientation of the encounter axes.
 /// - [`crate::encounter_plane`]: miss point and projected combined covariance.
 /// - [`crate::encounter_duration`]: time spent inside a screening sphere.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#closest_approach`.
+/// No outside source is named for this method.
 pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach<T>, Error> {
     let (dr, dv, speed) = relative(&s1, &s2)?;
     let u = div(dv, speed);
@@ -146,6 +151,11 @@ pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach
 ///
 /// - [`crate::closest_approach`]: closest time, miss distance and relative speed.
 /// - [`crate::encounter_plane`]: projects covariances onto these axes.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#encounter_frame`.
+/// Source vallado (formula): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
 pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error> {
     let (dr, dv, speed) = relative(&s1, &s2)?;
     let y = div(dv, speed);
@@ -202,6 +212,11 @@ pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>,
 /// # See also
 /// - [`cov_inertial_to_rtn`]: rotate a covariance into this frame.
 /// - [`cov_rtn_to_inertial`]: rotate a covariance back into inertial axes.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#rtn_frame`.
+/// No outside source is named for this method.
 pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
     check_state("s", &s)?;
     let unit_scale = |a: [T; 3]| {
@@ -260,6 +275,11 @@ pub fn rtn_frame<T: Float>(s: State<T>) -> Result<Frame<T>, Error> {
 /// # See also
 /// - [`cov_inertial_to_rtn`]: the inverse rotation for the same state.
 /// - [`rtn_frame`]: the axes used by the rotation.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#cov_rtn_to_inertial`.
+/// No outside source is named for this method.
 pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
     rotate_rtn(s, c, true)
 }
@@ -295,6 +315,11 @@ pub fn cov_rtn_to_inertial<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>,
 /// # See also
 /// - [`cov_rtn_to_inertial`]: the inverse rotation for the same state.
 /// - [`rtn_frame`]: the axes used by the rotation.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#cov_inertial_to_rtn`.
+/// No outside source is named for this method.
 pub fn cov_inertial_to_rtn<T: Float>(s: State<T>, c: Cov3<T>) -> Result<Cov3<T>, Error> {
     rotate_rtn(s, c, false)
 }
@@ -371,6 +396,11 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
 ///
 /// # See also
 /// - [`cov_rtn_to_inertial`]: covariance rotation used for each object.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#encounter_plane_rtn`.
+/// Source vallado (see-also): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
 pub fn encounter_plane_rtn<T: Float>(
     s1: State<T>,
     s2: State<T>,
@@ -414,6 +444,11 @@ pub fn encounter_plane_rtn<T: Float>(
 ///
 /// # See also
 /// - [`miss_vector_rtn`]: relative position at closest approach on the same axes.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#relative_state_rtn`.
+/// No outside source is named for this method.
 pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<T>, Error> {
     check_state("s1", &s1)?;
     check_state("s2", &s2)?;
@@ -457,6 +492,11 @@ pub fn relative_state_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<State<
 ///
 /// # See also
 /// - [`closest_approach`]: closest time and scalar miss distance.
+///
+/// # References
+///
+/// Method: `docs/methods/approach.md#miss_vector_rtn`.
+/// No outside source is named for this method.
 pub fn miss_vector_rtn<T: Float>(s1: State<T>, s2: State<T>) -> Result<[T; 3], Error> {
     check_state("s1", &s1)?;
     check_state("s2", &s2)?;

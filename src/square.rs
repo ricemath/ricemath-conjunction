@@ -86,6 +86,11 @@ use crate::types::Encounter;
 /// - [`crate::pc_foster`]: numerical integration over the disk.
 /// - [`crate::pc_chan`]: equal-area isotropic model instead of a square.
 /// - [`crate::normal_centred`]: normal mass used for each square side.
+///
+/// # References
+///
+/// Method: `docs/methods/square.md#pc_equal_area_square`.
+/// No outside source is named for this method.
 pub fn pc_equal_area_square<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -256,6 +261,10 @@ fn square_uncertain<T: UncertainFloat>(
 /// # See also
 ///
 /// [`pc_equal_area_square`], [`pc_equal_area_square_propagate`], [`Measured`].
+///
+/// # References
+///
+/// Same method as `pc_equal_area_square`; see its entry.
 pub fn pc_equal_area_square_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -298,6 +307,10 @@ pub fn pc_equal_area_square_u<T: UncertainFloat>(
 /// # See also
 ///
 /// [`pc_equal_area_square_u`], [`crate::uncertain::Propagated`].
+///
+/// # References
+///
+/// Same method as `pc_equal_area_square`; see its entry.
 pub fn pc_equal_area_square_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],

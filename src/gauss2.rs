@@ -80,6 +80,11 @@ pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
 ///
 /// - [`crate::mahalanobis_2d`]: covariance-normalized miss distance.
 /// - [`crate::pc_foster`]: uses principal axes for disk integration.
+///
+/// # References
+///
+/// Method: `docs/methods/gauss2.md#principal_2d`.
+/// No outside source is named for this method.
 pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, Error> {
     check_non_negative("sxx", sxx)?;
     check_finite("sxy", sxy)?;
@@ -151,6 +156,11 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
 /// - [`crate::principal_2d`]: covariance eigenvalues and orientation.
 /// - [`crate::pc_small_radius`]: converts density at the miss point into a Pc approximation.
 /// - [`crate::closest_approach`]: geometric miss distance from states.
+///
+/// # References
+///
+/// Method: `docs/methods/gauss2.md#mahalanobis_2d`.
+/// No outside source is named for this method.
 pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
     check_encounter(&e)?;
     value(mahalanobis(&e))
@@ -200,6 +210,11 @@ pub fn mahalanobis_2d<T: Float>(e: Encounter<T>) -> Result<T, Error> {
 /// - [`crate::pc_foster`]: disk integration for general radii.
 /// - [`crate::pc_max_small_radius`]: maximum of this approximation over covariance scales.
 /// - [`crate::pc_chan`]: converged equal-area isotropic series.
+///
+/// # References
+///
+/// Method: `docs/methods/gauss2.md#pc_small_radius`.
+/// No outside source is named for this method.
 pub fn pc_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -289,6 +304,10 @@ fn small_radius_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_small_radius`; see its entry.
 pub fn pc_small_radius_u<T: UncertainFloat>(
     xm: Measured<T>,
     zm: Measured<T>,
@@ -316,6 +335,10 @@ pub fn pc_small_radius_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`pc_small_radius`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `pc_small_radius`; see its entry.
 pub fn pc_small_radius_propagate<T: UncertainFloat>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -429,6 +452,10 @@ fn principal_uncertain<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`principal_2d`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `principal_2d`; see its entry.
 pub fn principal_2d_u<T: UncertainFloat>(
     sxx: Measured<T>,
     sxy: Measured<T>,
@@ -463,6 +490,10 @@ pub fn principal_2d_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`principal_2d`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `principal_2d`; see its entry.
 pub fn principal_2d_propagate<T: UncertainFloat>(
     values: [T; 3],
     std_dev: [T; 3],

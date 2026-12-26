@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Chan, F. K., Spacecraft Collision Probability (book, 2008; not read)"
+    work: chan2008
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"

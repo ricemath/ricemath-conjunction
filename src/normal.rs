@@ -107,6 +107,11 @@ fn mass<T: Float>(lo: T, hi: T, c: T, h: T) -> Result<T, Error> {
 ///
 /// - [`crate::normal_centred`]: accepts centre and half width without subtracting near bounds.
 /// - [`crate::pc_equal_area_square`]: multiplies two standardized normal masses.
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md#normal_interval`.
+/// No outside source is named for this method.
 pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
     if lo.is_nan() {
         return Err(invalid("lo", "must not be NaN"));
@@ -171,6 +176,11 @@ pub fn normal_interval<T: Float>(lo: T, hi: T) -> Result<T, Error> {
 /// - [`crate::normal_interval`]: interval mass from lower and upper bounds, including infinity.
 /// - [`crate::pc_foster`]: uses centred normal masses for disk chords.
 /// - [`crate::pc_equal_area_square`]: uses centred normal masses for square sides.
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md#normal_centred`.
+/// No outside source is named for this method.
 pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
     check_finite("centre", centre)?;
     check_non_negative("half", half)?;
@@ -207,6 +217,11 @@ pub fn normal_centred<T: Float>(centre: T, half: T) -> Result<T, Error> {
 /// # See also
 /// - [`normal_upper_quantile`]: invert the upper-tail probability.
 /// - [`normal_interval`]: probability between two bounds.
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md#normal_upper_tail`.
+/// No outside source is named for this method.
 pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
     if x.is_nan() {
         return Err(invalid("x", "must not be NaN"));
@@ -244,6 +259,11 @@ pub fn normal_upper_tail<T: Float>(x: T) -> Result<T, Error> {
 /// # See also
 /// - [`normal_upper_tail`]: evaluate the upper-tail probability.
 /// - [`normal_quantile`]: invert the lower-tail probability.
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md#normal_upper_quantile`.
+/// No outside source is named for this method.
 pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
     if !(q > T::ZERO && q < T::ONE) {
         return Err(invalid("q", "must be strictly between 0 and 1"));
@@ -307,6 +327,11 @@ pub fn normal_upper_quantile<T: Float>(q: T) -> Result<T, Error> {
 /// # See also
 /// - [`normal_upper_quantile`]: invert a probability above the threshold.
 /// - [`normal_interval`]: probability between two thresholds.
+///
+/// # References
+///
+/// Method: `docs/methods/normal.md#normal_quantile`.
+/// No outside source is named for this method.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !(p > T::ZERO && p < T::ONE) {
         return Err(invalid("p", "must be strictly between 0 and 1"));
@@ -464,6 +489,10 @@ fn normal_single<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_interval`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_interval`; see its entry.
 pub fn normal_interval_u<T: UncertainFloat>(
     lo: Measured<T>,
     hi: Measured<T>,
@@ -491,6 +520,10 @@ pub fn normal_interval_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_interval`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_interval`; see its entry.
 pub fn normal_interval_propagate<T: UncertainFloat>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -513,6 +546,10 @@ pub fn normal_interval_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_centred`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_centred`; see its entry.
 pub fn normal_centred_u<T: UncertainFloat>(
     centre: Measured<T>,
     half: Measured<T>,
@@ -540,6 +577,10 @@ pub fn normal_centred_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_centred`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_centred`; see its entry.
 pub fn normal_centred_propagate<T: UncertainFloat>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -562,6 +603,10 @@ pub fn normal_centred_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_upper_tail`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_upper_tail`; see its entry.
 pub fn normal_upper_tail_u<T: UncertainFloat>(
     x: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -582,6 +627,10 @@ pub fn normal_upper_tail_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_upper_tail`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_upper_tail`; see its entry.
 pub fn normal_upper_tail_propagate<T: UncertainFloat>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -604,6 +653,10 @@ pub fn normal_upper_tail_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_upper_quantile`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_upper_quantile`; see its entry.
 pub fn normal_upper_quantile_u<T: UncertainFloat>(
     q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -624,6 +677,10 @@ pub fn normal_upper_quantile_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_upper_quantile`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_upper_quantile`; see its entry.
 pub fn normal_upper_quantile_propagate<T: UncertainFloat>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -646,6 +703,10 @@ pub fn normal_upper_quantile_propagate<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_quantile`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_quantile`; see its entry.
 pub fn normal_quantile_u<T: UncertainFloat>(
     p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -666,6 +727,10 @@ pub fn normal_quantile_u<T: UncertainFloat>(
 /// ```
 /// # See also
 /// [`normal_quantile`], [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as `normal_quantile`; see its entry.
 pub fn normal_quantile_propagate<T: UncertainFloat>(
     values: [T; 1],
     std_dev: [T; 1],

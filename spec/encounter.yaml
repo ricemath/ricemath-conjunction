@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Vallado, D. A., Fundamentals of Astrodynamics and Applications (book; the relative motion and the frames of a conjunction; not on this machine)"
+    work: vallado
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"

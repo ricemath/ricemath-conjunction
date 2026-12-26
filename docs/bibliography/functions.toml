@@ -1,0 +1,363 @@
+# Functions of the register. Form: docs/bibliography/README.md
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+
+["apsis_gap"]
+kind = "derived"
+method = "docs/methods/screen.md#apsis_gap"
+derivation_full = true
+refs = []
+
+["apsis_gap_batch"]
+kind = "same-as"
+of = "apsis_gap"
+
+["apsis_gap_propagate"]
+kind = "same-as"
+of = "apsis_gap"
+
+["apsis_gap_u"]
+kind = "same-as"
+of = "apsis_gap"
+
+["batch_force_scalar"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_force_scalar"
+refs = []
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["closest_approach"]
+kind = "derived"
+method = "docs/methods/approach.md#closest_approach"
+derivation_full = true
+refs = []
+
+["cov_inertial_to_rtn"]
+kind = "derived"
+method = "docs/methods/approach.md#cov_inertial_to_rtn"
+derivation_full = true
+refs = []
+
+["cov_rtn_to_inertial"]
+kind = "derived"
+method = "docs/methods/approach.md#cov_rtn_to_inertial"
+derivation_full = true
+refs = []
+
+["ellipsoid_duration"]
+kind = "derived"
+method = "docs/methods/screen.md#ellipsoid_duration"
+derivation_full = true
+refs = []
+
+["ellipsoid_entry_exit"]
+kind = "derived"
+method = "docs/methods/screen.md#ellipsoid_entry_exit"
+derivation_full = true
+refs = []
+
+["encounter_duration"]
+kind = "derived"
+method = "docs/methods/screen.md#encounter_duration"
+derivation_full = true
+refs = []
+
+["encounter_duration_batch"]
+kind = "same-as"
+of = "encounter_duration"
+
+["encounter_duration_propagate"]
+kind = "same-as"
+of = "encounter_duration"
+
+["encounter_duration_u"]
+kind = "same-as"
+of = "encounter_duration"
+
+["encounter_frame"]
+kind = "textbook"
+method = "docs/methods/approach.md#encounter_frame"
+refs = [{ work = "vallado", locator = "missing", read = "none", role = "formula" }]
+note = "the book was not read; the zero-miss fallback is not derived here"
+
+["encounter_plane"]
+kind = "textbook"
+method = "docs/methods/encounter.md#encounter_plane"
+refs = [{ work = "vallado", locator = "missing", read = "none", role = "formula" }]
+note = "the book was not read; no full derivation of the projection is written"
+
+["encounter_plane_rtn"]
+kind = "algorithm"
+method = "docs/methods/approach.md#encounter_plane_rtn"
+refs = [{ work = "vallado", locator = "missing", read = "none", role = "see-also" }]
+note = "depends on encounter_plane, which is a gap"
+
+["mahalanobis_2d"]
+kind = "definition"
+method = "docs/methods/gauss2.md#mahalanobis_2d"
+refs = []
+
+["miss_vector_rtn"]
+kind = "derived"
+method = "docs/methods/approach.md#miss_vector_rtn"
+derivation_full = true
+refs = []
+
+["normal_centred"]
+kind = "definition"
+method = "docs/methods/normal.md#normal_centred"
+refs = []
+
+["normal_centred_propagate"]
+kind = "same-as"
+of = "normal_centred"
+
+["normal_centred_u"]
+kind = "same-as"
+of = "normal_centred"
+
+["normal_interval"]
+kind = "definition"
+method = "docs/methods/normal.md#normal_interval"
+refs = []
+
+["normal_interval_propagate"]
+kind = "same-as"
+of = "normal_interval"
+
+["normal_interval_u"]
+kind = "same-as"
+of = "normal_interval"
+
+["normal_quantile"]
+kind = "algorithm"
+method = "docs/methods/normal.md#normal_quantile"
+refs = []
+note = "depends on normal_upper_quantile, which is a gap"
+
+["normal_quantile_propagate"]
+kind = "same-as"
+of = "normal_quantile"
+
+["normal_quantile_u"]
+kind = "same-as"
+of = "normal_quantile"
+
+["normal_upper_quantile"]
+kind = "algorithm"
+method = "docs/methods/normal.md#normal_upper_quantile"
+refs = []
+note = "no source named for the start value or the Halley iteration"
+
+["normal_upper_quantile_propagate"]
+kind = "same-as"
+of = "normal_upper_quantile"
+
+["normal_upper_quantile_u"]
+kind = "same-as"
+of = "normal_upper_quantile"
+
+["normal_upper_tail"]
+kind = "definition"
+method = "docs/methods/normal.md#normal_upper_tail"
+refs = []
+
+["normal_upper_tail_propagate"]
+kind = "same-as"
+of = "normal_upper_tail"
+
+["normal_upper_tail_u"]
+kind = "same-as"
+of = "normal_upper_tail"
+
+["pc_chan"]
+kind = "textbook"
+method = "docs/methods/chan.md#pc_chan"
+refs = [{ work = "chan2008", locator = "missing", read = "none", role = "algorithm" }]
+note = "the book was not read; the series is not derived here"
+
+["pc_chan_propagate"]
+kind = "same-as"
+of = "pc_chan"
+
+["pc_chan_u"]
+kind = "same-as"
+of = "pc_chan"
+
+["pc_dilution_scales"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_dilution_scales"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_dilution_scales_propagate"]
+kind = "same-as"
+of = "pc_dilution_scales"
+
+["pc_dilution_scales_u"]
+kind = "same-as"
+of = "pc_dilution_scales"
+
+["pc_equal_area_square"]
+kind = "algorithm"
+method = "docs/methods/square.md#pc_equal_area_square"
+refs = []
+note = "no source named; the model is not derived here"
+
+["pc_equal_area_square_propagate"]
+kind = "same-as"
+of = "pc_equal_area_square"
+
+["pc_equal_area_square_u"]
+kind = "same-as"
+of = "pc_equal_area_square"
+
+["pc_foster"]
+kind = "published"
+method = "docs/methods/foster.md#pc_foster"
+refs = [{ work = "foster1992", locator = "missing", read = "none", role = "algorithm" }]
+note = "the report was not read; the integration scheme is the code's own, not traced"
+
+["pc_foster_propagate"]
+kind = "same-as"
+of = "pc_foster"
+
+["pc_foster_u"]
+kind = "same-as"
+of = "pc_foster"
+
+["pc_max_major_axis"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_max_major_axis"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_max_major_axis_propagate"]
+kind = "same-as"
+of = "pc_max_major_axis"
+
+["pc_max_major_axis_u"]
+kind = "same-as"
+of = "pc_max_major_axis"
+
+["pc_max_orientation_scale"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_max_orientation_scale"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_max_orientation_scale_propagate"]
+kind = "same-as"
+of = "pc_max_orientation_scale"
+
+["pc_max_orientation_scale_u"]
+kind = "same-as"
+of = "pc_max_orientation_scale"
+
+["pc_max_small_radius"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_max_small_radius"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_max_small_radius_propagate"]
+kind = "same-as"
+of = "pc_max_small_radius"
+
+["pc_max_small_radius_u"]
+kind = "same-as"
+of = "pc_max_small_radius"
+
+["pc_monte_carlo"]
+kind = "algorithm"
+method = "docs/methods/monte_carlo.md#pc_monte_carlo"
+refs = []
+note = "no source named; the bound and the method are not traced"
+
+["pc_orientation_bounds"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_orientation_bounds"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_orientation_bounds_propagate"]
+kind = "same-as"
+of = "pc_orientation_bounds"
+
+["pc_orientation_bounds_u"]
+kind = "same-as"
+of = "pc_orientation_bounds"
+
+["pc_small_radius"]
+kind = "derived"
+method = "docs/methods/gauss2.md#pc_small_radius"
+derivation_full = true
+refs = []
+
+["pc_small_radius_propagate"]
+kind = "same-as"
+of = "pc_small_radius"
+
+["pc_small_radius_scaled"]
+kind = "published"
+method = "docs/methods/alfano.md#pc_small_radius_scaled"
+refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
+note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+
+["pc_small_radius_scaled_propagate"]
+kind = "same-as"
+of = "pc_small_radius_scaled"
+
+["pc_small_radius_scaled_u"]
+kind = "same-as"
+of = "pc_small_radius_scaled"
+
+["pc_small_radius_u"]
+kind = "same-as"
+of = "pc_small_radius"
+
+["principal_2d"]
+kind = "derived"
+method = "docs/methods/gauss2.md#principal_2d"
+derivation_full = true
+refs = []
+
+["principal_2d_propagate"]
+kind = "same-as"
+of = "principal_2d"
+
+["principal_2d_u"]
+kind = "same-as"
+of = "principal_2d"
+
+["relative_state_rtn"]
+kind = "definition"
+method = "docs/methods/approach.md#relative_state_rtn"
+refs = []
+
+["rtn_frame"]
+kind = "definition"
+method = "docs/methods/approach.md#rtn_frame"
+refs = []

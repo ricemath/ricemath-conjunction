@@ -92,6 +92,11 @@ pub struct MonteCarlo<T> {
 ///
 /// # See also
 /// [`crate::pc_foster`], [`crate::closest_approach`].
+///
+/// # References
+///
+/// Method: `docs/methods/monte_carlo.md#pc_monte_carlo`.
+/// No outside source is named for this method.
 pub fn pc_monte_carlo<T: Float>(
     relative: State<T>,
     covariance: [[T; 6]; 6],
