@@ -281,7 +281,7 @@ impl<T: Float> Disk<T> {
 /// # References
 ///
 /// Method: `docs/methods/foster.md#pc_foster`.
-/// Source foster1992 (algorithm): Foster, J. L.. (1992). NASA report on numerical integration of two-dimensional collision probability. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_foster<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;

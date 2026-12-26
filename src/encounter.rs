@@ -117,7 +117,7 @@ fn form<T: Float>(c: &Cov3<T>, a: [T; 3], b: [T; 3]) -> T {
 /// # References
 ///
 /// Method: `docs/methods/encounter.md#encounter_plane`.
-/// Source vallado (formula): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn encounter_plane<T: Float>(
     s1: State<T>,
     s2: State<T>,
