@@ -130,8 +130,7 @@ is
       Dist := 0.0;
       Ok := True;
       for I in Index loop
-         Sample (I) :=
-           (if I <= 3 then Relative.R (I) else Relative.V (I - 3));
+         Sample (I) := (if I <= 3 then Relative.R (I) else Relative.V (I - 3));
          for K in Index loop
             Sum := Sample (I) + L (I, K) * Normals (Base + K - 1);
             if not Sup.Is_Finite (Sum) then

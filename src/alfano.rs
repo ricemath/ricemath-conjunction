@@ -645,8 +645,7 @@ pub fn pc_max_small_radius_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<PcMaxUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r];
-    max_small_radius_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true)
-        .map(max_u)
+    max_small_radius_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None, true).map(max_u)
 }
 
 /// Return the gradients and correlated uncertainty of [`pc_max_small_radius`].
@@ -704,7 +703,7 @@ pub fn pc_orientation_bounds_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<PairUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r];
-    bounds_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true).map(pair_u)
+    bounds_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None, true).map(pair_u)
 }
 
 /// Return the gradients and correlated uncertainty of [`pc_orientation_bounds`].
@@ -762,8 +761,8 @@ pub fn pc_max_major_axis_u<T: UncertainFloat>(
 ) -> Result<PcMaxUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r];
     major_uncertain(
-        a.map(Measured::value),
-        a.map(Measured::std_dev),
+        a.map(|m| m.value()),
+        a.map(|m| m.std_dev()),
         None,
         true,
         false,
@@ -824,8 +823,8 @@ pub fn pc_max_orientation_scale_u<T: UncertainFloat>(
 ) -> Result<PcMaxUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r];
     major_uncertain(
-        a.map(Measured::value),
-        a.map(Measured::std_dev),
+        a.map(|m| m.value()),
+        a.map(|m| m.std_dev()),
         None,
         true,
         true,
@@ -935,7 +934,7 @@ pub fn pc_small_radius_scaled_u<T: UncertainFloat>(
     k: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r, k];
-    scaled_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None).map(|p| p.output)
+    scaled_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None).map(|p| p.output)
 }
 
 /// Return the full gradient and correlated uncertainty of [`pc_small_radius_scaled`].
@@ -1072,7 +1071,7 @@ pub fn pc_dilution_scales_u<T: UncertainFloat>(
     threshold: Measured<T>,
 ) -> Result<PairUncertain<T>, UncertainError> {
     let a = [xm, zm, sxx, sxz, szz, r, threshold];
-    dilution_uncertain(a.map(Measured::value), a.map(Measured::std_dev), None, true).map(pair_u)
+    dilution_uncertain(a.map(|m| m.value()), a.map(|m| m.std_dev()), None, true).map(pair_u)
 }
 
 /// Return the gradients and correlated uncertainty of [`pc_dilution_scales`].

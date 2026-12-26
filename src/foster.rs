@@ -442,7 +442,7 @@ pub fn pc_foster_u<T: UncertainFloat>(
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let all = [xm, zm, sxx, sxz, szz, r];
-    foster_uncertain(all.map(Measured::value), all.map(Measured::std_dev), None).map(|p| p.output)
+    foster_uncertain(all.map(|m| m.value()), all.map(|m| m.std_dev()), None).map(|p| p.output)
 }
 
 /// Return the full gradient and correlated uncertainty of [`pc_foster`].

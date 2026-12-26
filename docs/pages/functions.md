@@ -583,7 +583,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The [guide page](../guide/numbers-with-an-uncertainty.md) explains the idea with a plain call and an uncertain call side by side.
 
 Plain calls keep their arguments and result types. To propagate uncertainty, give one
-`Measured::new(value, std_dev)` per real argument in the same order. The `_u` form assumes
+`Measured::new(value, std_dev)` per real argument in the same order. The `Measured` type is shared by the ricemath libraries, so a value from another library goes in with no conversion. The `_u` form assumes
 independent inputs. The `_propagate` form takes value and standard-deviation arrays and an
 optional correlation matrix, and returns the full gradient. Standard deviations use the input
 unit. Correlation matrices must be symmetric, positive semidefinite, and have diagonal one.

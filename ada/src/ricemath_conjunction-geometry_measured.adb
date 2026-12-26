@@ -170,7 +170,7 @@ is
    function Calc_Ellipsoid (K : Geometry_Kind; X : Vec) return Calc_Out is
    begin
       case K is
-         when K_Mahalanobis            =>
+         when K_Mahalanobis =>
             declare
                R : constant Alf.G.Real_Result :=
                  Alf.G.Mahalanobis_2D (Encounter_At (X));
@@ -181,7 +181,7 @@ is
                   else Fail (R.Err));
             end;
 
-         when K_Entry_Exit             =>
+         when K_Entry_Exit  =>
             declare
                R : constant Scr.Pair_Result :=
                  Scr.Ellipsoid_Entry_Exit
@@ -193,7 +193,8 @@ is
                   else Fail (R.Err));
             end;
 
-         when others                  =>  --  K_Duration
+         when others        =>
+            --  K_Duration
             declare
                R : constant Scr.Nrm.Real_Result :=
                  Scr.Ellipsoid_Duration
@@ -210,7 +211,7 @@ is
    function Calc_Geometry (K : Geometry_Kind; X : Vec) return Calc_Out is
    begin
       case K is
-         when K_Closest                =>
+         when K_Closest                                 =>
             declare
                R : constant A.Approach_Result :=
                  A.Closest_Approach (State_At (X, 1), State_At (X, 7));
@@ -223,7 +224,7 @@ is
                   else Fail (R.Err));
             end;
 
-         when K_Frame                  =>
+         when K_Frame                                   =>
             declare
                R : constant A.Frame_Result :=
                  A.Encounter_Frame (State_At (X, 1), State_At (X, 7));
@@ -232,7 +233,7 @@ is
                  (if R.Ok then (True, Frame_Out (R.Value)) else Fail (R.Err));
             end;
 
-         when K_Rtn                    =>
+         when K_Rtn                                     =>
             declare
                R : constant A.Frame_Result := A.Rtn_Frame (State_At (X, 1));
             begin
@@ -240,7 +241,7 @@ is
                  (if R.Ok then (True, Frame_Out (R.Value)) else Fail (R.Err));
             end;
 
-         when K_To_Inertial | K_To_Rtn =>
+         when K_To_Inertial | K_To_Rtn                  =>
             declare
                R : constant A.Cov_Result :=
                  (if K = K_To_Inertial
@@ -251,7 +252,7 @@ is
                  (if R.Ok then (True, Cov_Out (R.Value)) else Fail (R.Err));
             end;
 
-         when K_Plane_Rtn | K_Plane    =>
+         when K_Plane_Rtn | K_Plane                     =>
             declare
                S1 : constant Ty.State := State_At (X, 1);
                S2 : constant Ty.State := State_At (X, 7);
@@ -268,7 +269,7 @@ is
                   else Fail (R.Err));
             end;
 
-         when K_Relative               =>
+         when K_Relative                                =>
             declare
                R : constant A.State_Result :=
                  A.Relative_State_Rtn (State_At (X, 1), State_At (X, 7));
@@ -287,7 +288,7 @@ is
                   else Fail (R.Err));
             end;
 
-         when K_Miss                   =>
+         when K_Miss                                    =>
             declare
                R : constant A.Vector_Result :=
                  A.Miss_Vector_Rtn (State_At (X, 1), State_At (X, 7));

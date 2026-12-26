@@ -387,7 +387,7 @@ macro_rules! forms {
         pub fn $u<T: UncertainFloat>(
             inputs: [Measured<T>; $n],
         ) -> Result<Multi<T, $n, $m>, UncertainError> {
-            $p(inputs.map(Measured::value), inputs.map(Measured::std_dev), None)
+            $p(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
         }
 
         #[doc = concat!("Propagate input uncertainty and correlation through [`", $plain, "`].")]
