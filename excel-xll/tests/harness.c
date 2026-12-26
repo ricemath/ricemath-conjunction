@@ -336,7 +336,7 @@ static void monte_shapes(XllModule dll) {
 }
 static XllSize distance3_parse(const char *cursor, double *in) {
     XllSize count = 0;
-    while (*cursor != '\0' && count < 18) {
+    while (*cursor != '\0' && *cursor != '|' && count < 18) {
         char *end = NULL; in[count] = strtod(cursor,&end);
         if (end == cursor) { return 19; }
         ++count; cursor = end; while (*cursor == ' ') { ++cursor; }
@@ -349,9 +349,9 @@ static int distance3_expected(const char *result, double *o, double *scale) {
     *scale = strtod(next,&end);
     return end != next;
 }
-static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, char *cell, unsigned *valid) {
-    char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
-    *bar = '\0'; const char *result = bar + 1; double in[18] = {0};
+static unsigned distance3_cell(XllModule dll, const char *name, XllSize row, const char *cell, unsigned *valid) {
+    const char *bar = strchr(cell,'|'); if (bar == NULL) { return 1; }
+    const char *result = bar + 1; double in[18] = {0};
     XllSize count = distance3_parse(cell,in); if (count > 18) { return 1; }
     char symbol[96]; (void)snprintf(symbol,sizeof symbol,"xll_%s",name);
     XllProc address = xll_symbol(dll,symbol); if (address == NULL) { return 1; }
