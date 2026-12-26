@@ -297,53 +297,26 @@ import tempfile
 
 repo = os.getcwd()
 target_dir = os.path.join(repo, "target", "package-test")
+# ricemath-core 0.1.3 is not on crates.io yet and cargo ignores [patch.crates-io] of a package:
+# give the patch on the command line (this stands in for the registry copy, for this test only).
+patch = 'patch.crates-io.ricemath-core.path="%s"' % os.path.join(repo, "vendor", "generated", "num-core")
 pack = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],
     capture_output=True, text=True, check=False,
 )
+if pack.returncode != 0:
+    raise SystemExit(f"package test: cargo package failed ({pack.returncode}): {pack.stderr.strip()}")
 base = os.environ.get("CARGO_TARGET_DIR") or os.path.join(repo, "target")
 tmp = tempfile.mkdtemp(prefix="pkgtest-")
 try:
-    unpacked_dir = os.path.join(tmp, "ricemath-conjunction-unpacked")
-    if pack.returncode == 0:
-        crates = glob.glob(os.path.join(base, "package", "ricemath-conjunction-*.crate"))
-        if len(crates) != 1:
-            raise SystemExit(f"package test: expected exactly one .crate file, found {len(crates)}")
-        with tarfile.open(crates[0], "r:gz") as tar:
-            tar.extractall(tmp, filter="data")
-        unpacked = glob.glob(os.path.join(tmp, "ricemath-conjunction-*"))
-        if len(unpacked) != 1:
-            raise SystemExit("package test: the crate file has no single top folder")
-        unpacked = unpacked
-    elif "failed to select a version for the requirement `ricemath-core" in pack.stderr:
-        # cargo package ignores [patch.crates-io] while ricemath-core is not published at the
-        # needed version. Build the same file list that cargo package would ship, and point the
-        # shared number crate at the vendored copy by a path dependency.
-        print("package test: ricemath-core is not published at the needed version; "
-              "using the 'cargo package --list' files with a path dependency")
-        listing = subprocess.run(
-            ["cargo", "package", "--list", "--allow-dirty", "--offline"],
-            capture_output=True, text=True, check=True,
-        ).stdout.split()
-        for rel in listing:
-            if rel in (".cargo_vcs_info.json", "Cargo.toml.orig", "Cargo.lock") or not os.path.isfile(rel):
-                continue
-            dest = os.path.join(unpacked_dir, rel)
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.copy2(rel, dest)
-        core_copy = os.path.join(tmp, "num-core")
-        shutil.copytree(os.path.join("vendor", "generated", "num-core"), core_copy)
-        manifest = os.path.join(unpacked_dir, "Cargo.toml")
-        text = open(manifest).read()
-        text = re.sub(r'(?m)^\[patch\.crates-io\]\n(?:[^\[\n].*\n|\n)*', "", text)
-        text = re.sub(r'(?m)^(members|exclude) = \[.*\]\n', "", text)
-        text = re.sub(r'(?m)^num_core = \{[^}]*\}',
-                      'num_core = { package = "ricemath-core", path = "%s" }' % core_copy, text)
-        with open(manifest, "w") as handle:
-            handle.write(text)
-        unpacked = [unpacked_dir]
-    else:
-        raise SystemExit(f"package test: cargo package failed ({pack.returncode}): {pack.stderr.strip()}")
+    crates = glob.glob(os.path.join(base, "package", "ricemath-conjunction-*.crate"))
+    if len(crates) != 1:
+        raise SystemExit(f"package test: expected exactly one .crate file, found {len(crates)}")
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(tmp, filter="data")
+    unpacked = glob.glob(os.path.join(tmp, "ricemath-conjunction-*"))
+    if len(unpacked) != 1:
+        raise SystemExit("package test: the crate file has no single top folder")
     # A PATH with links to the build tools, and scripts that stand in for python3, node and git.
     bin_dir = os.path.join(tmp, "bin")
     os.mkdir(bin_dir)
@@ -359,7 +332,7 @@ try:
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=target_dir)
     env.pop("RICEMATH_REPO_TESTS", None)
     run = subprocess.run(
-        [os.path.join(bin_dir, "cargo"), "test", "--offline"],
+        [os.path.join(bin_dir, "cargo"), "test", "--offline", "--config", patch],
         cwd=unpacked[0], env=env, capture_output=True, text=True, check=False,
     )
     if run.returncode != 0:
