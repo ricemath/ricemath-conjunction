@@ -155,7 +155,7 @@ pub fn closest_approach<T: Float>(s1: State<T>, s2: State<T>) -> Result<Approach
 /// # References
 ///
 /// Method: `docs/methods/approach.md#encounter_frame`.
-/// Source vallado (formula): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn encounter_frame<T: Float>(s1: State<T>, s2: State<T>) -> Result<Frame<T>, Error> {
     let (dr, dv, speed) = relative(&s1, &s2)?;
     let y = div(dv, speed);
@@ -400,7 +400,7 @@ fn rotate_rtn<T: Float>(s: State<T>, c: Cov3<T>, transpose: bool) -> Result<Cov3
 /// # References
 ///
 /// Method: `docs/methods/approach.md#encounter_plane_rtn`.
-/// Source vallado (see-also): Vallado, D. A.. (unknown). Fundamentals of Astrodynamics and Applications. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn encounter_plane_rtn<T: Float>(
     s1: State<T>,
     s2: State<T>,

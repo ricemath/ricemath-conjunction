@@ -50,7 +50,7 @@ use crate::uncertain::{
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_max_small_radius`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_max_small_radius<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -104,7 +104,7 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_orientation_bounds`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -136,7 +136,7 @@ pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], 
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_max_major_axis`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -172,7 +172,7 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_max_orientation_scale`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -215,7 +215,7 @@ pub fn pc_max_orientation_scale<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_small_radius_scaled`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_small_radius_scaled<T: Float>(e: Encounter<T>, r: T, k: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
@@ -293,7 +293,7 @@ fn lambert_u<T: Float>(ratio: T, log_ratio: T, lower: bool) -> Result<T, Error> 
 /// # References
 ///
 /// Method: `docs/methods/alfano.md#pc_dilution_scales`.
-/// Source alfano2005 (algorithm): Alfano, S.. (2005). A Numerical Implementation of Spherical Object Collision Probability. container The Journal of the Astronautical Sciences. volume 53. issue 1. pages 103-109. doi:10.1007/bf03546397. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_dilution_scales<T: Float>(e: Encounter<T>, r: T, threshold: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;

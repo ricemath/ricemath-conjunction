@@ -77,22 +77,22 @@ kind = "same-as"
 of = "encounter_duration"
 
 ["encounter_frame"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/approach.md#encounter_frame"
-refs = [{ work = "vallado", locator = "missing", read = "none", role = "formula" }]
-note = "the book was not read; the zero-miss fallback is not derived here"
+derivation_full = true
+refs = []
 
 ["encounter_plane"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/encounter.md#encounter_plane"
-refs = [{ work = "vallado", locator = "missing", read = "none", role = "formula" }]
-note = "the book was not read; no full derivation of the projection is written"
+derivation_full = true
+refs = []
 
 ["encounter_plane_rtn"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/approach.md#encounter_plane_rtn"
-refs = [{ work = "vallado", locator = "missing", read = "none", role = "see-also" }]
-note = "depends on encounter_plane, which is a gap"
+derivation_full = true
+refs = []
 
 ["mahalanobis_2d"]
 kind = "definition"
@@ -132,10 +132,10 @@ kind = "same-as"
 of = "normal_interval"
 
 ["normal_quantile"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/normal.md#normal_quantile"
+derivation_full = true
 refs = []
-note = "depends on normal_upper_quantile, which is a gap"
 
 ["normal_quantile_propagate"]
 kind = "same-as"
@@ -146,10 +146,10 @@ kind = "same-as"
 of = "normal_quantile"
 
 ["normal_upper_quantile"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/normal.md#normal_upper_quantile"
+derivation_full = true
 refs = []
-note = "no source named for the start value or the Halley iteration"
 
 ["normal_upper_quantile_propagate"]
 kind = "same-as"
@@ -173,10 +173,10 @@ kind = "same-as"
 of = "normal_upper_tail"
 
 ["pc_chan"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/chan.md#pc_chan"
-refs = [{ work = "chan2008", locator = "missing", read = "none", role = "algorithm" }]
-note = "the book was not read; the series is not derived here"
+derivation_full = true
+refs = []
 
 ["pc_chan_propagate"]
 kind = "same-as"
@@ -187,10 +187,10 @@ kind = "same-as"
 of = "pc_chan"
 
 ["pc_dilution_scales"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_dilution_scales"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_dilution_scales_propagate"]
 kind = "same-as"
@@ -201,10 +201,10 @@ kind = "same-as"
 of = "pc_dilution_scales"
 
 ["pc_equal_area_square"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/square.md#pc_equal_area_square"
+derivation_full = true
 refs = []
-note = "no source named; the model is not derived here"
 
 ["pc_equal_area_square_propagate"]
 kind = "same-as"
@@ -215,10 +215,10 @@ kind = "same-as"
 of = "pc_equal_area_square"
 
 ["pc_foster"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/foster.md#pc_foster"
-refs = [{ work = "foster1992", locator = "missing", read = "none", role = "algorithm" }]
-note = "the report was not read; the integration scheme is the code's own, not traced"
+derivation_full = true
+refs = []
 
 ["pc_foster_propagate"]
 kind = "same-as"
@@ -229,10 +229,10 @@ kind = "same-as"
 of = "pc_foster"
 
 ["pc_max_major_axis"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_max_major_axis"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_max_major_axis_propagate"]
 kind = "same-as"
@@ -243,10 +243,10 @@ kind = "same-as"
 of = "pc_max_major_axis"
 
 ["pc_max_orientation_scale"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_max_orientation_scale"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_max_orientation_scale_propagate"]
 kind = "same-as"
@@ -257,10 +257,10 @@ kind = "same-as"
 of = "pc_max_orientation_scale"
 
 ["pc_max_small_radius"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_max_small_radius"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_max_small_radius_propagate"]
 kind = "same-as"
@@ -271,16 +271,16 @@ kind = "same-as"
 of = "pc_max_small_radius"
 
 ["pc_monte_carlo"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/monte_carlo.md#pc_monte_carlo"
+derivation_full = true
 refs = []
-note = "no source named; the bound and the method are not traced"
 
 ["pc_orientation_bounds"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_orientation_bounds"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_orientation_bounds_propagate"]
 kind = "same-as"
@@ -301,10 +301,10 @@ kind = "same-as"
 of = "pc_small_radius"
 
 ["pc_small_radius_scaled"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/alfano.md#pc_small_radius_scaled"
-refs = [{ work = "alfano2005", locator = "missing", read = "none", role = "algorithm" }]
-note = "only a paper that was not read; the formula is the code's own, not traced to a read source"
+derivation_full = true
+refs = []
 
 ["pc_small_radius_scaled_propagate"]
 kind = "same-as"

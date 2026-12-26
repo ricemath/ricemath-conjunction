@@ -18,9 +18,13 @@ Let F be the matrix whose rows are the RTN axes of rtn_frame, so that a vector i
 
 Three perpendicular unit axes of the encounter: y along the relative velocity v2 - v1, x along the miss vector, z = x cross y. A zero miss uses a deterministic fallback axis, as the module documentation says. Inputs: two finite states at one epoch with distinct velocities. Errors: InvalidInput for s1 or s2; NoValue for equal velocities.
 
+Derivation: let dr = r2 - r1 and dv = v2 - v1 be the relative position and velocity at the epoch; the relative path is dr + t dv. The squared distance |dr + t dv|^2 has derivative 2 dv.(dr + t dv), zero at t* = -dr.dv/|dv|^2, and its second derivative 2|dv|^2 is positive, so t* is the minimum. The miss vector m = dr + t* dv then has m.dv = dr.dv + t* |dv|^2 = 0: it is normal to dv. The code sets y = dv/|dv| (needs |dv| > 0, else NoValue). Put n = dr x y. Since dr = m + a y for some number a (the part of dr along y is the part that the time t* removes), n = m x y. When n is not zero, z = n/|n| is a unit vector normal to both m and y. As m is normal to y, |m x y| = |m|, so z = (m/|m|) x y, and x = y x z = y x ((m/|m|) x y) = m/|m| by the triple-product rule a x (b x c) = b (a.c) - c (a.b) with y.y = 1 and y.m = 0. So (x, y, z) is an orthonormal right-handed frame (x x y = z) with x along the miss vector. When n = 0, m = 0 (a zero miss; dr is parallel to y) and any unit vector normal to y is a valid x. The code takes the coordinate axis e_k with the smallest |y_k|, subtracts its part along y, x = (e_k - y_k y)/|e_k - y_k y|, and z = x x y. The choice of the least |y_k| keeps |e_k - y_k y|^2 = 1 - y_k^2 at least 2/3, so the division does not lose digits. The choice is deterministic, and the miss distance does not depend on it.
+
 ## encounter_plane_rtn
 
 Rotates each RTN position covariance to inertial axes with cov_rtn_to_inertial (using the state of its own object) and then calls encounter_plane. Errors of both pass through.
+
+Derivation: a covariance C_rtn given on the radial, transverse and normal axes of one object is the covariance of the vector e_rtn = F e, where F is the matrix whose rows are the RTN axes written in the inertial frame (rtn_frame of the state of that object) and e is the inertial error. F is orthogonal, so e = F^T e_rtn and C = F^T C_rtn F = Q C_rtn Q^T with Q = F^T, whose columns are the axes. Each object uses its own state for Q. The two inertial covariances then enter encounter_plane, whose derivation gives the projection on the plane normal to the relative velocity.
 
 ## miss_vector_rtn
 

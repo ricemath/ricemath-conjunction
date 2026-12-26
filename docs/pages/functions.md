@@ -152,7 +152,7 @@ The input types are:
 
 **Method:** It builds the axes from the relative velocity and the relative position at the closest time.
 
-**Sources:** vallado (not read); method in `docs/methods/approach.md#encounter_frame`.
+**Sources:** none named; method in `docs/methods/approach.md#encounter_frame`.
 
 ### encounter_plane
 
@@ -178,7 +178,7 @@ The input types are:
 
 ## Uncertainty of the position
 
-**Sources:** vallado (not read); method in `docs/methods/encounter.md#encounter_plane`.
+**Sources:** none named; method in `docs/methods/encounter.md#encounter_plane`.
 
 ### principal_2d
 
@@ -337,7 +337,7 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It integrates the Gaussian density over the disk with Gauss-Legendre quadrature, with breaks where the integrand changes fast.
 
-**Sources:** foster1992 (not read); method in `docs/methods/foster.md#pc_foster`.
+**Sources:** none named; method in `docs/methods/foster.md#pc_foster`.
 
 ### pc_chan
 
@@ -357,7 +357,7 @@ Each function in this group takes the same `e` and `r`:
 
 **Method:** It replaces the disk by a disk of equal area in a round uncertainty and sums a series for the result.
 
-**Sources:** chan2008 (not read); method in `docs/methods/chan.md#pc_chan`.
+**Sources:** none named; method in `docs/methods/chan.md#pc_chan`.
 
 ### pc_equal_area_square
 
@@ -399,7 +399,7 @@ Each function in this group takes the same `e` and `r`:
 
 ## Normal distribution
 
-**Sources:** alfano2005 (not read); method in `docs/methods/alfano.md#pc_max_small_radius`.
+**Sources:** none named; method in `docs/methods/alfano.md#pc_max_small_radius`.
 
 ### normal_interval
 

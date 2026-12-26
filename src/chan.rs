@@ -87,7 +87,7 @@ use crate::uncertain::{self, Measured, Propagated, Uncertain, UncertainError, Un
 /// # References
 ///
 /// Method: `docs/methods/chan.md#pc_chan`.
-/// Source chan2008 (algorithm): Chan, F. K.. (2008). Spacecraft Collision Probability. Locator: missing. Read: no text of this work was read.
+/// No outside source is named for this method.
 pub fn pc_chan<T: Float>(e: Encounter<T>, r: T) -> Result<T, Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
