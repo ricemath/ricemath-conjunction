@@ -1,0 +1,1 @@
+- Fixed stale CARGO_MANIFEST_DIR in shared target/package-test: gate now runs cargo clean -p ricemath-conjunction before the package test.
