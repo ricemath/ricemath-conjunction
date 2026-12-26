@@ -108,7 +108,7 @@ fn orientation_maxima_match_the_closed_forms() {
     let b = pc_max_orientation_scale(e, r).unwrap();
     close(
         b.pc,
-        (r / rho).powi(2) * (s1 / s2) / std::f64::consts::E,
+        (r / rho).powi(2) * (s1 / s2) / core::f64::consts::E,
         1e-12,
     );
 }
