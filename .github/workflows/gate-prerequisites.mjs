@@ -385,7 +385,7 @@ test('release workflow check fails when a secret, check-job id-token or the envi
 test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
