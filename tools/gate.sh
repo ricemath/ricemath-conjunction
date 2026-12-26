@@ -525,13 +525,18 @@ else
 fi
 
 step "Ada: gnatcheck"
+# The installed gnatcheck is not on the default PATH; use it when the folder exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 if command -v gnatcheck >/dev/null 2>&1; then
   # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
   # Delete the old report first, so that no finding of an earlier run is printed.
   gnatcheck_out="$RICEMATH_ADA_OBJ/gnatcheck.out"
   rm -f "$gnatcheck_out"
   gnatcheck_status=0
-  gnatcheck -q -P ada/ricemath_conjunction.gpr || gnatcheck_status=$?
+  gnatcheck -q -P ada/ricemath_conjunction.gpr -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_status=$?
   if [ "$gnatcheck_status" -ne 0 ]; then
     # A finding is a line that names a source file, a line and a column, then the rule text.
     findings=""
