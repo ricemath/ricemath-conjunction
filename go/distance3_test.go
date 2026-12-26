@@ -88,8 +88,14 @@ func replayDistance3[T Float](t *testing.T, file string) {
 			if err != nil {
 				t.Fatalf("%s: %v", cell, err)
 			}
-			o, _ := strconv.ParseFloat(f[1], 64)
-			scale, _ := strconv.ParseFloat(f[2], 64)
+			o, err := strconv.ParseFloat(f[1], 64)
+			if err != nil {
+				t.Fatalf("%s: bad oracle value %q: %v", cell, f[1], err)
+			}
+			scale, err := strconv.ParseFloat(f[2], 64)
+			if err != nil {
+				t.Fatalf("%s: bad scale %q: %v", cell, f[2], err)
+			}
 			bound := 64*eps*scale*math.Abs(o) + tiny
 			if math.Abs(float64(got)-o) > bound {
 				t.Fatalf("%s: got %v want %v", cell, got, o)
