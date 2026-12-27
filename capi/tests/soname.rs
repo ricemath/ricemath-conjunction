@@ -7,14 +7,22 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_conjunction_capi.so";
 
-/// Finds the shared library that cargo built next to this test binary (target/<profile>/).
+/// Builds the shared library in the profile folder of this test binary and returns its path.
+/// `cargo test` builds no cdylib by itself, so the library is built here with the same profile.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     let profile_dir = exe
-        .parent()
-        .and_then(Path::parent)
-        .unwrap_or_else(|| Path::new("."))
+        .ancestors()
+        .find(|p| matches!(p.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .unwrap_or_else(|| Path::new("target/debug"))
         .to_path_buf();
+    let mut cmd = Command::new(env!("CARGO"));
+    cmd.args(["build", "--offline", "--locked", "-p", "ricemath-conjunction-capi", "--lib"]);
+    if profile_dir.file_name().is_some_and(|n| n == "release") {
+        cmd.arg("--release");
+    }
+    let status = cmd.status().expect("cargo runs");
+    assert!(status.success(), "building the shared library failed");
     profile_dir.join(SHORT)
 }
 
