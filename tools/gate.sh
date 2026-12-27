@@ -359,6 +359,22 @@ step "vendored shared number crate matches its SNAPSHOT (standard-library check)
 python3 -I tools/check_core_snapshot.py --self-test
 python3 -I tools/check_core_snapshot.py
 
+step "NOTICE carries the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
+step "NOTICE copies in go/, python/ and the npm and C packages equal the root file"
+if [[ -d python ]]; then /usr/bin/cp LICENSE-MIT LICENSE-APACHE NOTICE python/; fi
+for copy in go/NOTICE python/NOTICE; do
+  [[ -f "$copy" ]] || continue
+  /usr/bin/cmp -s NOTICE "$copy" || { echo "$copy differs from NOTICE"; exit 1; }
+done
+if [[ -f .github/workflows/c-release.yml ]]; then
+  /usr/bin/grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml
+fi
+if [[ -f wasm/js/package.json ]]; then
+  /usr/bin/grep -q '"NOTICE"' wasm/js/package.json
+fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
