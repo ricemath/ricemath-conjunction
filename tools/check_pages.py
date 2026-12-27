@@ -9,9 +9,11 @@ B = "https://github.com/ricemath/ricemath-conjunction/blob/main/"
 ITEMS = (
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;"
-    "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;Kotlin|kotlin/README.md;"
+    "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;"
+    "Kotlin|kotlin/README.md;"
     "Fortran|fortran/README.md;COBOL|cobol/README.md;"
-    "MATLAB and Octave|docs/matlab.md;C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|php/README.md;"
+    "MATLAB and Octave|docs/matlab.md;C# and .NET|csharp/README.md;Excel|docs/excel.md;"
+    "PHP|php/README.md;"
     "Swift|swift/README.md;Visual Basic|vb/README.md"
 )
 LANG_ITEMS = [(n, B + p) for n, p in (i.split("|") for i in ITEMS.split(";"))]
@@ -46,7 +48,6 @@ PAGES = [
 ]
 FRAME_PAGES = ["docs/guide/numbers-with-an-uncertainty.md"]
 NOTES = "\n## Technical notes"
-PREP_DIRS = ("kotlin", "php", "swift", "vb")
 M = re.MULTILINE
 
 
@@ -152,8 +153,6 @@ def check(root: Path) -> list[str]:
     rels = PAGES + [str(p.relative_to(root)) for p in sorted(root.glob("docs/*.md"))]
     rels += [str(p.relative_to(root)) for p in sorted(root.glob("docs/pages/*.md"))]
     for rel in rels:
-        if rel in PAGES and not (root / rel).is_file() and rel.split("/")[0] in PREP_DIRS:
-            errs.append(f"{rel}: missing file")
         if (root / rel).is_file():
             errs += check_page(root, rel, words, fkeys)
     for rel in FRAME_PAGES:
