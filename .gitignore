@@ -25,3 +25,5 @@ __pycache__/
 /scratch/
 /tmp/
 octave-workspace
+# Copies of the root licence files for the wheel; made by tools/gate.sh, never committed.
+/python/NOTICE

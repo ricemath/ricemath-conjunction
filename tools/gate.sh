@@ -362,6 +362,14 @@ python3 -I tools/check_core_snapshot.py
 step "NOTICE carries the licence texts of the compiled crates (standard-library check)"
 python3 -I tools/third_party_notices.py --check
 
+step "NOTICE copies in go/, python/ and the npm and C packages equal the root file"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+for copy in go/NOTICE python/NOTICE; do
+  cmp -s NOTICE "$copy" || { echo "$copy differs from NOTICE"; exit 1; }
+done
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml
+grep -q '"NOTICE"' wasm/js/package.json
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
