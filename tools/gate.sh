@@ -733,7 +733,9 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   mkdir -p target/wheels
   find target/wheels -maxdepth 1 -name 'pyrmathconjunction-*.whl' -delete
+  bash tools/python/stage_licences.sh
   (cd python && maturin build --quiet --release --locked --offline --out ../target/wheels --target-dir ../target/pyo3-wheel)
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathconjunction-*.whl' | sort)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathconjunction wheel, found ${#WHEELS[@]}"
   WHEEL="$PWD/${WHEELS[0]}"
