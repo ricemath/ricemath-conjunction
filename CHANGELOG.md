@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page each (the package is in preparation) and a plain name in the Languages line.
+
 - C library: the shared library now names itself `libricemath_conjunction_capi.so` (Linux) or `@rpath/libricemath_conjunction_capi.dylib` (macOS), not a folder of the build machine, so a program that is linked with it starts on another computer. A program finds the library through the rpath it was linked with, or through the standard library folders.
 
 - Packaging: every wheel of the `wheels.yml` workflow carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in its `*.dist-info/licenses/` folder. Each step that runs `maturin build` first copies the three root files into `python/` (`tools/python/stage_licences.sh`), and each wheel job checks its wheels before the upload (`tools/python/check_wheel_licences.py`). The gate does the same for its wheel. `tests/licence_staging.rs` fails when a build step or a wheel job lacks the call.
