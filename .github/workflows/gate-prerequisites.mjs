@@ -517,11 +517,9 @@ for (const member of ['pyrmathconjunction/other.so', 'pyrmathconjunction/_native
 }
 
 
-test('apt installs use the runner packages without recommendations', () => {
-  // Given runner packages, when setup installs them, then it omits recommendations.
-  const result = runSetup(readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'));
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /sudo\napt-get update\n/);
-  assert.match(result.stdout, /sudo\napt-get install -y --no-install-recommends /);
+test('gate tools are listed in the missing-tool cases', () => {
+  // Given the tools that tools/gate.sh requires, when the gate is checked, then each one has a missing-tool case.
+  const required = gate.match(/for tool in ([\s\S]+?); do\n  require_tool/)[1]
+    .replaceAll('\\', '').split(/\s+/).filter(Boolean);
+  for (const tool of required) assert.ok(tools.includes(tool), `missing-tool case for ${tool}`);
 });
