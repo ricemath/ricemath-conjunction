@@ -27,3 +27,7 @@ __pycache__/
 octave-workspace
 # Copies of the root licence files for the wheel; made by tools/gate.sh, never committed.
 /python/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

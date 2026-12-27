@@ -4,6 +4,7 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page each (the package is in preparation) and a plain name in the Languages line.
 - R package: `r/src/Makevars` links the static library `libricemath_conjunction_capi.a` (with `-ldl -lpthread -lm`) instead of the shared library with an rpath to the build folder. The installed package loads after the build folder of the C library is gone. `r/tests/testthat/test-readme-examples.R` runs the examples of `r/README.md` in order in one new environment and fails when the page is missing or an example stops.
 
 - C library: the shared library now names itself `libricemath_conjunction_capi.so` (Linux) or `@rpath/libricemath_conjunction_capi.dylib` (macOS), not a folder of the build machine, so a program that is linked with it starts on another computer. A program finds the library through the rpath it was linked with, or through the standard library folders.

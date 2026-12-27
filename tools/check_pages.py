@@ -6,19 +6,17 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-conjunction/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 ITEMS = (
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;"
-    "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;"
+    "C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;Java|java/README.md;Ada|docs/ada.md;"
+    "Kotlin|kotlin/README.md;"
     "Fortran|fortran/README.md;COBOL|cobol/README.md;"
-    "MATLAB and Octave|docs/matlab.md;C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;"
-    "Swift|#swift;Visual Basic|#vb"
+    "MATLAB and Octave|docs/matlab.md;C# and .NET|csharp/README.md;Excel|docs/excel.md;"
+    "PHP|php/README.md;"
+    "Swift|swift/README.md;Visual Basic|vb/README.md"
 )
-LANG_ITEMS = [
-    (f"{n} (under construction)", U + p[1:]) if p[0] == "#" else (n, B + p)
-    for n, p in (i.split("|") for i in ITEMS.split(";"))
-]
+LANG_ITEMS = [(n, B + p) for n, p in (i.split("|") for i in ITEMS.split(";"))]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANG_ITEMS)
 FOOTER = (
     "---\n"
@@ -29,6 +27,7 @@ FOOTER = (
     "at your option."
 )
 MARKER = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 _BAN = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
 BANNED = (*_BAN.split("|"), "not yet published", "names no overlap")
 EXEMPT_NOTES = ("functions.md", "under-construction.md")
@@ -42,6 +41,10 @@ PAGES = [
     "fortran/README.md",
     "cobol/README.md",
     "csharp/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
 ]
 FRAME_PAGES = ["docs/guide/numbers-with-an-uncertainty.md"]
 NOTES = "\n## Technical notes"
@@ -122,7 +125,7 @@ def check_page(root: Path, rel: str, words: dict, fkeys: dict) -> list[str]:
     if MARKER not in text:
         return errs
     check_frame(rel, text, errs)
-    if Path(rel).name in EXEMPT_NOTES:
+    if Path(rel).name in EXEMPT_NOTES or PREP in text:
         return errs
     seen: set[str] = set()
     for head, sec in sections(text.partition(NOTES)[0]).items():
@@ -177,6 +180,8 @@ def self_test() -> int:
         ("banned", m0, g.replace("ok", "see PLAN.md"), True, "banned"),
         ("left out", m0, left_out, False, ""),
         ("left out, not named", m0, head + rn + tail, True, "beta"),
+        ("in preparation", m0, "# R\n\n" + rn + PREP + "\n" + tail, False, ""),
+        ("no preparation line", m0, "# R\n\n" + rn + tail, True, "beta"),
         (
             "notes exempt",
             m0,
