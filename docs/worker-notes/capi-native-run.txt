@@ -2,3 +2,140 @@
    Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work/vendor/generated/num-core)
    Compiling ricemath-conjunction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work)
    Compiling ricemath-conjunction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work/capi)
+    Finished `release` profile [optimized] target(s) in 34.76s
+     Running unittests src/lib.rs (target-native/release/build/ricemath-conjunction-capi/4401c3066368b7b2/out/ricemath_conjunction_capi-4401c3066368b7b2)
+
+running 26 tests
+test tests::core_fault_details ... ok
+test tests::double2::details_and_layout ... ok
+test tests::double2::null_pointers ... ok
+test tests::detail_layout ... ok
+test tests::double2::status_codes ... ok
+test tests::double::closest ... ok
+test tests::double2::values ... ok
+test tests::double::error_details ... ok
+test tests::double::frames ... ok
+test tests::double::layout ... ok
+test tests::double::rotations ... ok
+test tests::double::independent_threads ... ok
+test tests::single2::details_and_layout ... ok
+test tests::field_position_rule ... ok
+test tests::single2::status_codes ... ok
+test tests::single2::values ... ok
+test tests::single2::null_pointers ... ok
+test tests::single::error_details ... ok
+test tests::single::closest ... ok
+test tests::panic_preserves_output ... ok
+test tests::single::frames ... ok
+test tests::status_and_version ... ok
+test tests::utf8_truncation ... ok
+test tests::single::rotations ... ok
+test tests::single::layout ... ok
+test tests::single::independent_threads ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target-native/release/build/ricemath-conjunction-capi/2a3b932dbc371b41/out/c_release_workflow-2a3b932dbc371b41)
+
+running 9 tests
+test check_fails_when_a_pin_is_removed ... ok
+test check_fails_when_release_can_run_on_dispatch ... ok
+test level_builds_turn_fma_off_and_are_replayed ... ok
+test workflow_passes_the_check ... ok
+test matrix_has_ten_entries_with_levels ... ok
+test workflow_ships_both_headers ... ok
+test docs_have_the_prebuilt_section ... ok
+test uncertainty_section_comes_last_with_its_parts ... ok
+test docs_list_the_archives_with_the_normal_one_first ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/distance3.rs (target-native/release/build/ricemath-conjunction-capi/8b77fb7515558ecd/out/distance3-8b77fb7515558ecd)
+
+running 3 tests
+test null_out_is_an_error ... ok
+test f32_rows ... ok
+test f64_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/geometry_c.rs (target-native/release/build/ricemath-conjunction-capi/e1120029e9ed3951/out/geometry_c-e1120029e9ed3951)
+
+running 1 test
+   Compiling ricemath-conjunction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work)
+   Compiling ricemath-conjunction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work/capi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.51s
+test c99_geometry_test_passes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.51s
+
+     Running tests/measured_c.rs (target-native/release/build/ricemath-conjunction-capi/87848c3b2d2ce6ec/out/measured_c-87848c3b2d2ce6ec)
+
+running 4 tests
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+test plain_header_is_unchanged ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+measured compat: ok
+test measured_example_reads_note ... ok
+test c99_measured_test_passes ... ok
+measured compat: ok
+measured compat: ok
+measured compat: ok
+test headers_compile_in_both_orders_in_c_and_cpp ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.57s
+
+     Running tests/monte_carlo.rs (target-native/release/build/ricemath-conjunction-capi/ab344893b03d2130/out/monte_carlo-ab344893b03d2130)
+
+running 4 tests
+test invalid_f32 ... ok
+test invalid_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/propagate_c.rs (target-native/release/build/ricemath-conjunction-capi/d9362e59a3e1a054/out/propagate_c-d9362e59a3e1a054)
+
+running 1 test
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+test c99_propagation_test_passes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/release_ci_package.rs (target-native/release/build/ricemath-conjunction-capi/3d5045adaa9b822e/out/release_ci_package-3d5045adaa9b822e)
+
+running 3 tests
+test windows_path_goes_through_cygpath ... ok
+test each_job_tests_the_unpacked_package ... ok
+test native_and_alpine_check_one_crate_file ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target-native/release/build/ricemath-conjunction-capi/0dc7299aa692cf01/out/replay-0dc7299aa692cf01)
+
+running 6 tests
+test tests::c_string_characters_compare_as_unsigned_bytes ... ok
+test tests::version_matches_core ... ok
+test tests::wide::nan_gives_the_position ... ok
+test tests::narrow::nan_gives_the_position ... ok
+test tests::narrow::replay ... ok
+test tests::wide::replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_conjunction_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
