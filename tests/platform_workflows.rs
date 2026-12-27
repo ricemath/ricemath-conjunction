@@ -230,3 +230,140 @@ fn nuget_workflow_publishes_only_on_version_tags() {
         assert!(text.contains(target.trim()), "{target}");
     }
 }
+
+/// The jobs of release-ci.yml that test the C package.
+const CAPI_JOBS: [&str; 3] = ["native", "musl", "emulated"];
+
+/// The lines of one job of a workflow, from its name line to the next job name line.
+fn job_body(text: &str, name: &str) -> String {
+    let mut body = String::new();
+    let mut inside = false;
+    for line in text.lines() {
+        let is_job_header = line.len() > 2
+            && line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.ends_with(':');
+        if is_job_header {
+            inside = line.trim() == format!("{name}:");
+        }
+        if inside {
+            body.push_str(line);
+            body.push('\n');
+        }
+    }
+    body
+}
+
+/// True for a command that runs every test of the C package (no `--test` or `--lib` filter).
+fn is_full_capi_run(line: &str) -> bool {
+    let t = line.trim();
+    t.contains("test --release")
+        && t.contains("-p \"$LIB_CAPI_PACKAGE\"")
+        && !t.contains(" --test ")
+        && !t.contains(" --lib")
+}
+
+/// The exceptions of CAPI_TEST_EXCEPTIONS as (job, test file, reason).
+fn capi_exceptions(text: &str) -> Vec<(String, String, String)> {
+    let mut found = Vec::new();
+    let mut inside = false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("CAPI_TEST_EXCEPTIONS:") {
+            inside = true;
+            continue;
+        }
+        if !inside {
+            continue;
+        }
+        let Some(entry) = line.strip_prefix("    ") else {
+            break;
+        };
+        let Some((head, reason)) = entry.split_once(':') else {
+            continue;
+        };
+        let mut words = head.split_whitespace();
+        if let (Some(job), Some(stem)) = (words.next(), words.next()) {
+            found.push((job.to_string(), stem.to_string(), reason.trim().to_string()));
+        }
+    }
+    found
+}
+
+/// Returns each problem: a C test file that runs in no job and is in no exception, or a bad exception.
+fn capi_test_problems(text: &str, stems: &[String]) -> Vec<String> {
+    let exceptions = capi_exceptions(text);
+    let mut problems = Vec::new();
+    for job in CAPI_JOBS {
+        let body = job_body(text, job);
+        if body.is_empty() {
+            problems.push(format!("job {job} is missing"));
+            continue;
+        }
+        let full_run = body.lines().any(is_full_capi_run);
+        for stem in stems {
+            let named = body.contains(&format!("--test {stem}"));
+            let excepted = exceptions
+                .iter()
+                .any(|(j, s, r)| j == job && s == stem && !r.is_empty());
+            if !(full_run || named || excepted) {
+                problems.push(format!("{job}: {stem} runs in no job and is in no exception"));
+            }
+        }
+    }
+    for (job, stem, reason) in &exceptions {
+        if !CAPI_JOBS.contains(&job.as_str()) || !stems.contains(stem) || reason.is_empty() {
+            problems.push(format!("bad exception: {job} {stem}"));
+        }
+    }
+    problems
+}
+
+/// The file stems of capi/tests/*.rs.
+fn capi_test_stems() -> Vec<String> {
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/tests");
+    let mut stems: Vec<String> = std::fs::read_dir(folder)
+        .expect("read capi/tests")
+        .filter_map(|entry| {
+            let path = entry.ok()?.path();
+            if path.extension()? != "rs" {
+                return None;
+            }
+            Some(path.file_stem()?.to_string_lossy().into_owned())
+        })
+        .collect();
+    stems.sort();
+    stems
+}
+
+/// Given release-ci.yml and capi/tests, when read, then each test file runs in each job or is in the exception list with a reason.
+#[test]
+fn every_capi_test_file_runs_in_each_job_or_is_excepted() {
+    let text = read(".github/workflows/release-ci.yml");
+    let problems = capi_test_problems(&text, &capi_test_stems());
+    assert!(problems.is_empty(), "{problems:?}");
+}
+
+/// Given the job commands with only the old named list of tests, when checked, then the file geometry_c is reported in no job.
+#[test]
+fn check_fails_when_a_capi_test_file_is_in_no_job() {
+    let text = read(".github/workflows/release-ci.yml")
+        .replace("-p \"$LIB_CAPI_PACKAGE\"\n", "-p \"$LIB_CAPI_PACKAGE\" --test distance3\n")
+        .replace(
+            "-p \"$LIB_CAPI_PACKAGE\" --config",
+            "-p \"$LIB_CAPI_PACKAGE\" --test distance3 --config",
+        );
+    let problems = capi_test_problems(&text, &capi_test_stems());
+    assert!(problems.iter().any(|p| p.contains("geometry_c")), "{problems:?}");
+    assert!(problems.iter().any(|p| p.starts_with("native:")), "{problems:?}");
+}
+
+/// Given an exception with no reason, when checked, then the check reports it.
+#[test]
+fn check_fails_for_an_exception_without_a_reason() {
+    let text = read(".github/workflows/release-ci.yml").replace(
+        "musl geometry_c: the file",
+        "musl geometry_c:  ",
+    );
+    let problems = capi_test_problems(&text, &capi_test_stems());
+    assert!(problems.iter().any(|p| p.contains("bad exception")), "{problems:?}");
+}
