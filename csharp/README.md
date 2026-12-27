@@ -467,37 +467,6 @@ For arrays and a correlation matrix, use the method with the ending `Propagate`,
 
 Plain calls do not change: same signature, same result bits and same errors.
 
-## C coverage
-
-Every function of the C header has a C# method, except two helpers for C callers.
-A C# method throws an exception instead of returning a status code, so these have no use here:
-`rm_conjunction_error_kind` `rm_conjunction_error_kind_name`
-
-The Rust batch helpers are outside the C header and outside this binding:
-
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
-
-The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
-
-Use a C# loop for batch calculations.
-
-## Release notes
-
-Version 0.1.0: C# access to the numerical functions of the C library in double and single precision,
-with immutable records, error details and the native library version.
-
-## Help
-
-Read the [C# source and tests](https://github.com/ricemath/ricemath-conjunction/tree/main/csharp)
-and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Uncertainty propagation
 
 Plain calls do not change. A plain call keeps its name, its input order and its result, bit for bit. The
@@ -539,3 +508,34 @@ order of the plain function, and a lower-level `...Propagate` method that takes 
 and the affected input, and one `System.Logger` WARNING is written for each call with a warning. An output
 with no single linear uncertainty is unavailable: its reads throw `ConjunctionException`; the call throws
 when no output remains. The Java methods are made by `python3 -I tools/gen_java_uncertain.py`.
+
+## C coverage
+
+Every function of the C header has a C# method, except two helpers for C callers.
+A C# method throws an exception instead of returning a status code, so these have no use here:
+`rm_conjunction_error_kind` `rm_conjunction_error_kind_name`
+
+The Rust batch helpers are outside the C header and outside this binding:
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
+
+Use a C# loop for batch calculations.
+
+## Release notes
+
+Version 0.1.0: C# access to the numerical functions of the C library in double and single precision,
+with immutable records, error details and the native library version.
+
+## Help
+
+Read the [C# source and tests](https://github.com/ricemath/ricemath-conjunction/tree/main/csharp)
+and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

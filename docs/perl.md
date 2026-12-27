@@ -1201,6 +1201,29 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blo
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).
 
+## Distance in three dimensions
+
+| Perl names | Inputs | Result |
+|---|---|---|
+| `mahalanobis_3d`, `mahalanobis_3d_f32` | r1, r2 (array of 3), c1, c2 (hash xx, xy, xz, yy, yz, zz) | Number: distance in standard deviations |
+| `mahalanobis_3d_combined`, `mahalanobis_3d_combined_f32` | r (array of 3), c (hash) | Number: distance in standard deviations |
+| `mahalanobis_3d_tail`, `mahalanobis_3d_tail_f32` | d | Number: tail chance from 0 to 1 |
+
+## Monte Carlo from supplied draws
+
+| Perl names | Inputs | Result |
+|---|---|---|
+| `pc_monte_carlo`, `pc_monte_carlo_f32` | relative, covariance, r, normals, alpha | Hash: hits, samples, pc, lo, hi |
+
+The relative state uses L and L/t. The covariance is an array of 36 row-major
+values ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The
+radius is positive in L. Normals are a nonempty flat array of dimensionless
+standard normal draws, six per sample. Alpha is dimensionless and strictly
+between zero and one. Counts are integers; probabilities and bounds have no
+unit. Independent normal draws are required for confidence coverage. No RNG
+or jitter is used. InvalidInput names the bad argument; NoValue reports
+unrepresentable arithmetic. Incorrect array shapes croak before the C call.
+
 ## Technical notes
 
 ### Status
@@ -1290,26 +1313,3 @@ API errors, and fixture results against the Rust core with identical bits.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Distance in three dimensions
-
-| Perl names | Inputs | Result |
-|---|---|---|
-| `mahalanobis_3d`, `mahalanobis_3d_f32` | r1, r2 (array of 3), c1, c2 (hash xx, xy, xz, yy, yz, zz) | Number: distance in standard deviations |
-| `mahalanobis_3d_combined`, `mahalanobis_3d_combined_f32` | r (array of 3), c (hash) | Number: distance in standard deviations |
-| `mahalanobis_3d_tail`, `mahalanobis_3d_tail_f32` | d | Number: tail chance from 0 to 1 |
-
-## Monte Carlo from supplied draws
-
-| Perl names | Inputs | Result |
-|---|---|---|
-| `pc_monte_carlo`, `pc_monte_carlo_f32` | relative, covariance, r, normals, alpha | Hash: hits, samples, pc, lo, hi |
-
-The relative state uses L and L/t. The covariance is an array of 36 row-major
-values ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The
-radius is positive in L. Normals are a nonempty flat array of dimensionless
-standard normal draws, six per sample. Alpha is dimensionless and strictly
-between zero and one. Counts are integers; probabilities and bounds have no
-unit. Independent normal draws are required for confidence coverage. No RNG
-or jitter is used. InvalidInput names the bad argument; NoValue reports
-unrepresentable arithmetic. Incorrect array shapes croak before the C call.

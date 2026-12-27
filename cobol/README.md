@@ -357,6 +357,19 @@ The batch form `mahalanobis_3d_batch` is not in this language: the C library has
 
 The batch functions are in the Rust library only. The `f32` functions are not in this package.
 
+### pc_monte_carlo
+
+The relative state uses L and L/t; the 36 covariance values are row-major,
+ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The radius
+uses L. Normals are supplied by the caller, six dimensionless finite values
+per sample. Alpha is a dimensionless failure probability in (0,1). Integer
+hits and samples accompany dimensionless pc, lo and hi. Independent normal
+draws are required for coverage. No RNG or covariance jitter is used.
+InvalidInput names the first invalid argument; NoValue reports unrepresentable
+arithmetic. The replay test reads the same draws as Rust and checks all bits.
+
+Call the C symbol with relative, covariance, r, normals, normals_len, alpha, RM-MC and RM-ERROR-DETAIL; use COPY RMMC (f64) or RMMCF (f32).
+
 ## Measured inputs
 
 You can give a function measured inputs: a value and its standard deviation for each input. The copybook `RMUNC` has one entry ending in `-U` for each of the 18 functions that the C library propagates: `RM-PC-FOSTER-U`, `RM-PC-CHAN-U`, `RM-PC-SMALL-RADIUS-U`, `RM-PC-EQUAL-AREA-SQUARE-U`, `RM-PC-MAX-SMALL-RADIUS-U`, `RM-PC-MAX-MAJOR-AXIS-U`, `RM-PC-MAX-ORIENTATION-SCALE-U`, `RM-PC-ORIENTATION-BOUNDS-U`, `RM-PC-SMALL-RADIUS-SCALED-U`, `RM-PC-DILUTION-SCALES-U`, `RM-PRINCIPAL-2D-U`, `RM-NORMAL-INTERVAL-U`, `RM-NORMAL-CENTRED-U`, `RM-NORMAL-UPPER-TAIL-U`, `RM-NORMAL-UPPER-QUANTILE-U`, `RM-NORMAL-QUANTILE-U`, `RM-APSIS-GAP-U` and `RM-ENCOUNTER-DURATION-U`. Each entry is the name of the C `_propagate` function; `-U-IN` and `-U-OUT` give the number of inputs and outputs. The copybook `RMUNCREC` has the arrays for one call.
@@ -409,16 +422,3 @@ The source of this package is in the [cobol folder](https://github.com/ricemath/
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### pc_monte_carlo
-
-The relative state uses L and L/t; the 36 covariance values are row-major,
-ordered rx ry rz vx vy vz, with blocks in L², L²/t and L²/t². The radius
-uses L. Normals are supplied by the caller, six dimensionless finite values
-per sample. Alpha is a dimensionless failure probability in (0,1). Integer
-hits and samples accompany dimensionless pc, lo and hi. Independent normal
-draws are required for coverage. No RNG or covariance jitter is used.
-InvalidInput names the first invalid argument; NoValue reports unrepresentable
-arithmetic. The replay test reads the same draws as Rust and checks all bits.
-
-Call the C symbol with relative, covariance, r, normals, normals_len, alpha, RM-MC and RM-ERROR-DETAIL; use COPY RMMC (f64) or RMMCF (f32).
