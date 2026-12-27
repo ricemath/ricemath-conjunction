@@ -23,7 +23,7 @@ You build it from a checkout of the repository.
 
 The import line: the functions are in the namespace `ricemath.conjunction`. Add the folders to the path, then call them.
 
-Requires Octave 8+, `mkoctfile`, C, Python 3 and offline Rust dependencies. From the root, follow `tools/gate.sh`:
+Requires Octave 8+, `mkoctfile`, C, Python 3 and offline Rust dependencies. From the repository root, run:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conjunction-capi
@@ -59,7 +59,7 @@ mex('-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-outdir', 'target/matlab', '-output', 'ricemath_conjunction_mex');
 ```
 
-Add the same paths as for Octave, then run the example. Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary. No MATLAB licence is available to the gate; MATLAB execution and `checkcode` are owner steps (D54).
+Add the same paths as for Octave, then run the example. Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary. MATLAB execution and `checkcode` are checks that you can run.
 
 ## Quick start
 
@@ -1407,7 +1407,7 @@ The result has the class of the inputs. Complex numbers, integers, sparse arrays
 **What differs between MATLAB and Octave:**
 
 - Octave builds the MEX file with `mkoctfile` and installs the package with `pkg`. MATLAB builds it with `mex` and uses the path.
-- The gate runs Octave only. No MATLAB licence is available to the gate, so the MATLAB steps are owner checks.
+- The package is tested with Octave only, so the MATLAB steps are checks that you can run.
 - The MEX file must be rebuilt for each Octave ABI, MATLAB release, operating system and architecture.
 
 ## Accuracy

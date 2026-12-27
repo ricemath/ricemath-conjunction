@@ -1165,6 +1165,7 @@ MIT OR Apache-2.0. See [LICENSE-MIT](https://github.com/ricemath/ricemath-conjun
 
 - The Alire page shows the text of `ada/alire.toml`. More: https://ricemath.com/conjunction
 - The tests are in `ada/tests/`. The check that this page names every public function is in `ada/tests/test_docs.adb`.
+- The script `tools/check_ada_uncertain_coverage.py` in the gate compares the list of covered functions with the C header.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
