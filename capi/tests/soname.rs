@@ -33,17 +33,16 @@ fn shared_library() -> PathBuf {
     if profile_dir.file_name().is_some_and(|n| n == "release") {
         cmd.arg("--release");
     }
-    let status = cmd.status().expect("cargo runs");
-    assert!(status.success(), "building the shared library failed");
+    let built = cmd.status().is_ok_and(|s| s.success());
+    assert!(built, "building the shared library failed");
     profile_dir.join(SHORT)
 }
 
+/// Returns the standard output of a tool, or an empty text when the tool does not start.
 fn run(program: &str, args: &[&str]) -> String {
     let out = Command::new(program).args(args).output();
-    match out {
-        Ok(o) => String::from_utf8_lossy(&o.stdout).into_owned(),
-        Err(e) => panic!("cannot run {program}: {e}"),
-    }
+    out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        .unwrap_or_default()
 }
 
 #[test]
@@ -62,7 +61,8 @@ fn soname_is_the_short_name() {
 fn linked_program_needs_only_the_short_name() {
     let lib = shared_library();
     let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
-    std::fs::create_dir_all(&out_dir).expect("temp folder");
+    let made = std::fs::create_dir_all(&out_dir).is_ok();
+    assert!(made, "cannot make a temporary folder");
     let prog = out_dir.join("needed-check");
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let header = manifest.join("include");
@@ -75,8 +75,8 @@ fn linked_program_needs_only_the_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&prog)
         .status()
-        .expect("cc runs");
-    assert!(status.success(), "linking with the full path failed");
+        .is_ok_and(|s| s.success());
+    assert!(status, "linking with the full path failed");
     let needed = run("readelf", &["-d", &prog.to_string_lossy()]);
     let _ = std::fs::remove_dir_all(&out_dir);
     let names: Vec<&str> = needed.lines().filter(|l| l.contains("(NEEDED)")).collect();
