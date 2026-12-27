@@ -32,7 +32,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             .strip_prefix("  ")
             .filter(|rest| !rest.starts_with(' '))
             .and_then(|rest| rest.strip_suffix(':'))
-            .filter(|name| !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
+            .filter(|name| {
+                !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+            });
         if let Some(name) = key {
             found.push((name.to_owned(), String::new()));
         } else if let Some((_, body)) = found.last_mut() {
@@ -48,10 +50,12 @@ fn steps_missing_stage(text: &str) -> Vec<String> {
     steps(text)
         .into_iter()
         .filter(|step| step.contains("maturin build"))
-        .filter(|step| match (step.find(STAGE), step.find("maturin build")) {
-            (Some(stage), Some(build)) => stage > build,
-            _ => true,
-        })
+        .filter(
+            |step| match (step.find(STAGE), step.find("maturin build")) {
+                (Some(stage), Some(build)) => stage > build,
+                _ => true,
+            },
+        )
         .map(|step| step.lines().next().unwrap_or_default().to_owned())
         .collect()
 }
@@ -61,10 +65,12 @@ fn jobs_missing_check(text: &str) -> Vec<String> {
     jobs(text)
         .into_iter()
         .filter(|(_, body)| body.contains("maturin build"))
-        .filter(|(_, body)| match (body.find("maturin build"), body.find(CHECK)) {
-            (Some(build), Some(check)) => check < build,
-            _ => true,
-        })
+        .filter(
+            |(_, body)| match (body.find("maturin build"), body.find(CHECK)) {
+                (Some(build), Some(check)) => check < build,
+                _ => true,
+            },
+        )
         .map(|(name, _)| name)
         .collect()
 }
@@ -73,9 +79,19 @@ fn jobs_missing_check(text: &str) -> Vec<String> {
 #[test]
 fn each_maturin_build_step_stages_the_licence_files_first() {
     let wheels = read(".github/workflows/wheels.yml");
-    let builds = steps(&wheels).iter().filter(|s| s.contains("maturin build")).count();
-    assert_eq!(builds, 3, "linux container, macOS and Windows, free-threaded");
-    assert!(steps_missing_stage(&wheels).is_empty(), "{:?}", steps_missing_stage(&wheels));
+    let builds = steps(&wheels)
+        .iter()
+        .filter(|s| s.contains("maturin build"))
+        .count();
+    assert_eq!(
+        builds, 3,
+        "linux container, macOS and Windows, free-threaded"
+    );
+    assert!(
+        steps_missing_stage(&wheels).is_empty(),
+        "{:?}",
+        steps_missing_stage(&wheels)
+    );
 }
 
 /// Given the wheel workflow, when every wheel job is read, then each job checks its wheels after the build.
@@ -84,8 +100,16 @@ fn each_wheel_job_checks_its_wheels_before_the_upload() {
     let wheels = read(".github/workflows/wheels.yml");
     let names: Vec<String> = jobs(&wheels).into_iter().map(|(name, _)| name).collect();
     assert!(names.contains(&"wheels".to_owned()) && names.contains(&"freethreaded".to_owned()));
-    assert!(jobs_missing_check(&wheels).is_empty(), "{:?}", jobs_missing_check(&wheels));
-    assert!(!jobs(&wheels).iter().any(|(name, body)| name == "sdist" && body.contains(STAGE)));
+    assert!(
+        jobs_missing_check(&wheels).is_empty(),
+        "{:?}",
+        jobs_missing_check(&wheels)
+    );
+    assert!(
+        !jobs(&wheels)
+            .iter()
+            .any(|(name, body)| name == "sdist" && body.contains(STAGE))
+    );
 }
 
 /// Given a workflow whose build step has lost its staging call, when the check runs, then the step is refused.
@@ -94,8 +118,17 @@ fn a_changed_copy_without_the_staging_call_is_refused() {
     let wheels = read(".github/workflows/wheels.yml");
     let changed = wheels.replacen("          bash tools/python/stage_licences.sh\n", "", 1);
     assert_ne!(changed, wheels);
-    assert_eq!(steps_missing_stage(&changed).len(), 1, "{:?}", steps_missing_stage(&changed));
-    assert!(steps_missing_stage(&changed)[0].contains("Build"), "{:?}", steps_missing_stage(&changed));
+    assert_eq!(
+        steps_missing_stage(&changed).len(),
+        1,
+        "{:?}",
+        steps_missing_stage(&changed)
+    );
+    assert!(
+        steps_missing_stage(&changed)[0].contains("Build"),
+        "{:?}",
+        steps_missing_stage(&changed)
+    );
 }
 
 /// Given a workflow whose wheel job has lost its check, when the check runs, then the job is refused.
@@ -115,6 +148,8 @@ fn a_changed_copy_without_the_wheel_check_is_refused() {
 fn the_gate_stages_the_licence_files_before_maturin_build() {
     let gate = read("tools/gate.sh");
     let stage = gate.find(STAGE).expect("gate calls the staging script");
-    let build = gate.find("maturin build --quiet").expect("gate builds the wheel");
+    let build = gate
+        .find("maturin build --quiet")
+        .expect("gate builds the wheel");
     assert!(stage < build);
 }
