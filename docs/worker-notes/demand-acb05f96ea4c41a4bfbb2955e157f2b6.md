@@ -1,0 +1,2 @@
+- Plan: fix gate red (Go TestLicenceFilesEqualRoot: go/NOTICE differs from root; find failing TAP test), then finish licence-text steps if missing.
+- Started: checking status, gate.sh, NOTICE, go/NOTICE.
