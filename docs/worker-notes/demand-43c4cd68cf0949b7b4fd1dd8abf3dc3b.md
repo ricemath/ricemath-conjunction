@@ -28,3 +28,4 @@
 - 2026-12-27T18:43:06Z launcher: no commit for 60 s; 1548 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
 - 2026-12-27T18:44:06Z launcher: no commit for 60 s; 1609 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
 - 2026-12-27T18:45:07Z launcher: no commit for 60 s; 1669 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
+- 2026-12-27T18:46:08Z launcher: no commit for 60 s; 1731 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
