@@ -1,10 +1,24 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
-It is not signed and will never be code-signed (owner decision D55). The build
-has no signing step or certificate placeholder.
+It is not signed and is never code-signed. The build has no signing step or
+certificate placeholder.
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_conjunction.xll` to a trusted folder on the Windows computer.
+2. The add-in is never signed. For a downloaded file, right-click the XLL,
+   select **Properties**, tick **Unblock**, then select **Apply** and **OK**.
+   Do this before adding the XLL to Excel. The checkbox appears when Windows
+   has marked the file as downloaded.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Select
+   **Excel Add-ins** in Manage, then **Go > Browse**, and choose the XLL.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Check that
+   the file is the build from the maker of this library; follow the computer's trust policy.
+   If organizational policy blocks unsigned add-ins, ask its administrator.
+5. Keep only one of the Office.js add-in and XLL loaded for these function names.
 
 ## Which route
 
@@ -167,7 +181,38 @@ are 0 success, 1 invalid input, 2 no value, 3 no convergence, 4 null pointer,
 5 panic, and 6 unknown error; the XLL maps kinds 1 and 2 to `#NUM!` and the
 other failures to `#VALUE!`.
 
-## Build
+## The declarations
+
+[`xll_abi.h`](../excel-xll/src/xll_abi.h) contains the project's own interface
+text for the public Excel C API reference, restricted to the subset used here.
+No Microsoft SDK file is in the tree or fetched for the build. The declarations
+are project code under `MIT OR Apache-2.0`, like the rest of this repository;
+they do not incorporate a Microsoft SDK licence or SDK implementation.
+Compile-time size checks pin UTF-16 code units to 2 bytes, `XLOPER12` to 32 bytes,
+and its type tag offset to 24 bytes on 64-bit Windows. Record-size checks also
+pin the contiguous-double C layouts. The Wine harness checks registration and
+packing; it is a host double, not a test inside an installed copy of Excel.
+
+## Example
+
+The harness calls NORMAL_INTERVAL, APSIS_GAP and PC_CHAN from three different
+modules, then checks PC_CHAN with radius -1. The Chan encounter is
+`xm=1, zm=0, sxx=1, sxz=0, szz=1`, radius 0.5 in the same length unit.
+For example, with those five values in A1:E1, enter
+`=CONJUNCTION.PC_CHAN(A1:E1,0.5)` in Excel. The example prints numeric results
+with 12 significant digits through the exported UDFs, then the Excel error:
+
+<!-- expected output of the XLL harness example -->
+```text
+NORMAL_INTERVAL(-1,1): 0.682689492137
+APSIS_GAP(10,0.1,20,0.2): 5
+PC_CHAN({1,0,1,0,1},0.5): 0.0734726020434
+PC_CHAN invalid radius: #NUM!
+```
+
+## Technical notes
+
+### Build
 
 From the repository root, run the declared gate:
 
@@ -189,33 +234,7 @@ It obtains the native link libraries with `cargo rustc` and
 Missing cross-build tools cause those gate steps to report a skip. A gate ending
 in `GATE GREEN` with skipped XLL steps does not verify the Windows binary.
 
-## Install and unblock (owner steps)
-
-1. Copy `ricemath_conjunction.xll` to a trusted folder on the Windows computer.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
-   select **Properties**, tick **Unblock**, then select **Apply** and **OK**.
-   Do this before adding the XLL to Excel. The checkbox appears when Windows
-   has marked the file as downloaded.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Select
-   **Excel Add-ins** in Manage, then **Go > Browse**, and choose the XLL.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Check that
-   the file is the owner's intended build; follow the computer's trust policy.
-   If organizational policy blocks unsigned add-ins, ask its administrator.
-5. Keep only one of the Office.js add-in and XLL loaded for these function names.
-
-## The declarations
-
-[`xll_abi.h`](../excel-xll/src/xll_abi.h) contains the project's own interface
-text for the public Excel C API reference, restricted to the subset used here.
-No Microsoft SDK file is in the tree or fetched for the build. The declarations
-are project code under `MIT OR Apache-2.0`, like the rest of this repository;
-they do not incorporate a Microsoft SDK licence or SDK implementation.
-Compile-time size checks pin UTF-16 code units to 2 bytes, `XLOPER12` to 32 bytes,
-and its type tag offset to 24 bytes on 64-bit Windows. Record-size checks also
-pin the contiguous-double C layouts. The Wine harness checks registration and
-packing; it is a host double, not a test inside an installed copy of Excel.
-
-## Lint and tests
+### Lint and tests
 
 The gate uses GCC C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`, plus
 `-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
@@ -242,20 +261,3 @@ The isolated Wine prefix is `target/xll/wine`. The DLL overrides disable
 When `/run/user/<id>/wine` cannot be created, the gate loads
 `excel-xll/tests/wine_redir.c` and maps that server directory to
 `/tmp/ricemath-xll-wine` (a short socket path owned by the user).
-
-## Example
-
-The harness calls NORMAL_INTERVAL, APSIS_GAP and PC_CHAN from three different
-modules, then checks PC_CHAN with radius -1. The Chan encounter is
-`xm=1, zm=0, sxx=1, sxz=0, szz=1`, radius 0.5 in the same length unit.
-For example, with those five values in A1:E1, enter
-`=CONJUNCTION.PC_CHAN(A1:E1,0.5)` in Excel. The example prints numeric results
-with 12 significant digits through the exported UDFs, then the Excel error:
-
-<!-- expected output of the XLL harness example -->
-```text
-NORMAL_INTERVAL(-1,1): 0.682689492137
-APSIS_GAP(10,0.1,20,0.2): 5
-PC_CHAN({1,0,1,0,1},0.5): 0.0734726020434
-PC_CHAN invalid radius: #NUM!
-```

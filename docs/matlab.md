@@ -23,7 +23,7 @@ You build it from a checkout of the repository.
 
 The import line: the functions are in the namespace `ricemath.conjunction`. Add the folders to the path, then call them.
 
-Requires Octave 8+, `mkoctfile`, C, Python 3 and offline Rust dependencies. From the root, follow `tools/gate.sh`:
+Requires Octave 8+, `mkoctfile`, C, Python 3 and offline Rust dependencies. From the repository root, run:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conjunction-capi
@@ -59,7 +59,7 @@ mex('-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-outdir', 'target/matlab', '-output', 'ricemath_conjunction_mex');
 ```
 
-Add the same paths as for Octave, then run the example. Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary. No MATLAB licence is available to the gate; MATLAB execution and `checkcode` are owner steps (D54).
+Add the same paths as for Octave, then run the example. Adjust library names and link libraries for the target platform. MATLAB needs its own `mexext` binary. MATLAB execution and `checkcode` are checks that you can run.
 
 ## Quick start
 
@@ -1407,7 +1407,7 @@ The result has the class of the inputs. Complex numbers, integers, sparse arrays
 **What differs between MATLAB and Octave:**
 
 - Octave builds the MEX file with `mkoctfile` and installs the package with `pkg`. MATLAB builds it with `mex` and uses the path.
-- The gate runs Octave only. No MATLAB licence is available to the gate, so the MATLAB steps are owner checks.
+- The package is tested with Octave only, so the MATLAB steps are checks that you can run.
 - The MEX file must be rebuilt for each Octave ABI, MATLAB release, operating system and architecture.
 
 ## Accuracy
@@ -1523,6 +1523,19 @@ Read the [full change log](https://github.com/ricemath/ricemath-conjunction/blob
 
 If something does not work, open an issue at https://github.com/ricemath/ricemath-conjunction/issues.
 
+## Monte Carlo with supplied draws
+
+`ricemath.conjunction.pc_monte_carlo(relative, covariance, r, normals, alpha)`
+returns a struct with uint64 hits and samples, and dimensionless pc, lo, hi.
+The relative state uses L and L/t; covariance is 36 row-major entries ordered
+rx ry rz vx vy vz in blocks L², L²/t and L²/t². Radius is positive in L;
+normals are six finite dimensionless standard normal values per sample;
+alpha is a dimensionless failure probability in (0,1). Single inputs select
+single precision. One draw sequence produces one result. Independent normal
+draws are required for coverage; no RNG or jitter is used. The two-output
+form returns named C error details; the one-output form throws invalid_input
+or no_value as appropriate. Wrong shapes raise invalid_input.
+
 ## Technical notes
 
 ### Status
@@ -1556,16 +1569,3 @@ A child Octave failure fails the test with its exit status and captured stdout/s
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Monte Carlo with supplied draws
-
-`ricemath.conjunction.pc_monte_carlo(relative, covariance, r, normals, alpha)`
-returns a struct with uint64 hits and samples, and dimensionless pc, lo, hi.
-The relative state uses L and L/t; covariance is 36 row-major entries ordered
-rx ry rz vx vy vz in blocks L², L²/t and L²/t². Radius is positive in L;
-normals are six finite dimensionless standard normal values per sample;
-alpha is a dimensionless failure probability in (0,1). Single inputs select
-single precision. One draw sequence produces one result. Independent normal
-draws are required for coverage; no RNG or jitter is used. The two-output
-form returns named C error details; the one-output form throws invalid_input
-or no_value as appropriate. Wrong shapes raise invalid_input.

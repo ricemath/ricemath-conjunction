@@ -24,7 +24,7 @@ The steps to build and load the Office add-in are in [Build and sideload](#build
 Nothing is published: no AppSource listing and no npm package. The Office.js chain contains
 custom functions, generated metadata, a manifest, a shared runtime page, and Node checks.
 The native XLL chain follows this Office.js chain and has separate build and host requirements.
-The gate checks the add-in without Excel; owner sideload checks are still needed in Excel.
+The add-in is checked without Excel. Do the sideload steps by hand in Excel.
 
 ## Quick start
 

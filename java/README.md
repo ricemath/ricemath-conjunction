@@ -773,35 +773,6 @@ Takes an encoded C diagnostic `int` and returns `ConjunctionException.Kind`. It 
 Takes an encoded C diagnostic `int` and returns the C kind name as a `String`.
 These two methods help callers who also use C. Numerical methods throw on failure.
 
-## C coverage
-
-Every function in the C header has a Java method. No C function is excluded.
-The current C header has no slice or callback functions.
-The Rust batch helpers are outside that header and therefore outside this binding:
-
-Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
-
-The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
-
-Use a Java loop for batch calculations.
-
-## Release notes
-
-Version 0.1.0: Java 22 FFM access to all 30 C numerical functions in double and single precision,
-with immutable records, error details and the native library version.
-
-## Help
-
-Read the [Java source and tests](https://github.com/ricemath/ricemath-conjunction/tree/main/java)
-and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Uncertainty propagation
 
 Plain calls do not change. A plain call keeps its name, its input order and its result, bit for bit. The
@@ -843,3 +814,32 @@ order of the plain function, and a lower-level `...Propagate` method that takes 
 and the affected input, and one `System.Logger` WARNING is written for each call with a warning. An output
 with no single linear uncertainty is unavailable: its reads throw `ConjunctionException`; the call throws
 when no output remains. The Java methods are made by `python3 -I tools/gen_java_uncertain.py`.
+
+## C coverage
+
+Every function in the C header has a Java method. No C function is excluded.
+The current C header has no slice or callback functions.
+The Rust batch helpers are outside that header and therefore outside this binding:
+
+Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel, mahalanobis_3d_batch.
+
+The batch form `mahalanobis_3d_batch` is not in this language: the C library has no export that takes a pointer and a length. Call the single form in a loop.
+
+Use a Java loop for batch calculations.
+
+## Release notes
+
+Version 0.1.0: Java 22 FFM access to all 30 C numerical functions in double and single precision,
+with immutable records, error details and the native library version.
+
+## Help
+
+Read the [Java source and tests](https://github.com/ricemath/ricemath-conjunction/tree/main/java)
+and the [C library page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conjunction/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
