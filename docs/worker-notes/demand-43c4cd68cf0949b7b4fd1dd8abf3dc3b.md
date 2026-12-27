@@ -1,0 +1,2 @@
+- Plan: add capi/build.rs SONAME/install_name link args, a Linux readelf test in capi/tests/, workflow check+relocated-run steps, a CHANGELOG line and a doc sentence. Gate must end GATE GREEN.
+- Turn 3: build.rs, capi/tests/soname.rs, workflow steps, doc and changelog next.
