@@ -157,7 +157,7 @@ Meas  : constant Un.Result :=
 
 Read the result with `Un.Value (Meas)`, `Un.Std_Dev (Meas)`, `Meas.Gradient (I)` and `Meas.Note`. `Un.Image` gives the text of the note, for example `near_limit: q` when the interval of two standard deviations of input `q` leaves its range, or `near_limit: miss` when a seam lies within two standard deviations. A value with a standard deviation of 0 is exact (`Un.Exact`). A negative or not finite standard deviation gives an `Invalid_Input` error that names `std_dev`. Add a correlation matrix as the last argument; the default is the identity. If an output is not available, `Un.Image` gives the reason and `Un.Value` raises `Unavailable_Error`.
 
-This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap`, `Encounter_Duration`, `Pc_Chan`, `Pc_Small_Radius`, `Pc_Foster`, `Pc_Equal_Area_Square`, `Principal_2D`, and the 18 functions of the package `Geometry_Measured` (see below). The script `tools/check_ada_uncertain_coverage.py` in the gate compares this list with the C header.
+This release covers `Normal_Interval`, `Normal_Centred`, `Normal_Upper_Tail`, `Normal_Upper_Quantile`, `Normal_Quantile`, `Apsis_Gap`, `Encounter_Duration`, `Pc_Chan`, `Pc_Small_Radius`, `Pc_Foster`, `Pc_Equal_Area_Square`, `Principal_2D`, and the 18 functions of the package `Geometry_Measured` (see below).
 
 ### Geometry and Alfano functions
 
