@@ -1,3 +1,4 @@
 # CONJ-PACKAGES-CARRY-LICENCE-TEXTS notes
 - Plan: run third_party_notices --write, copy NOTICE to go/, fix libm line, check wheel and npm copies.
 - 2026-12-27T06:17:45Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-acb05f96ea4c41a4bfbb2955e157f2b6.md.
+- 2026-12-27T06:18:50Z launcher: no commit for 60 s; 156 s elapsed. Files changed so far: docs/worker-notes/demand-acb05f96ea4c41a4bfbb2955e157f2b6.md.
