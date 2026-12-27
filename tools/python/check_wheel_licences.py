@@ -28,12 +28,18 @@ def root_files(root: pathlib.Path) -> dict[str, bytes]:
 
 def licence_entries(names: list[str], name: str) -> list[str]:
     """Return the archive entries that are <dist>.dist-info/licenses/<name>."""
-    found = []
-    for entry in names:
-        parts = entry.split("/")
-        if len(parts) == 3 and parts[0].endswith(".dist-info") and parts[1] == "licenses" and parts[2] == name:
-            found.append(entry)
-    return found
+    return [entry for entry in names if is_licence_entry(entry, name)]
+
+
+def is_licence_entry(entry: str, name: str) -> bool:
+    """Return True when the archive entry is <dist>.dist-info/licenses/<name>."""
+    parts = entry.split("/")
+    return (
+        len(parts) == 3
+        and parts[0].endswith(".dist-info")
+        and parts[1] == "licenses"
+        and parts[2] == name
+    )
 
 
 def wheel_problems(wheel: pathlib.Path, wanted: dict[str, bytes]) -> list[str]:
@@ -45,9 +51,11 @@ def wheel_problems(wheel: pathlib.Path, wanted: dict[str, bytes]) -> list[str]:
             entries = licence_entries(names, name)
             if not entries:
                 problems.append(f"{wheel.name}: no .dist-info/licenses/{name}")
-            for entry in entries:
-                if normal(archive.read(entry)) != text:
-                    problems.append(f"{wheel.name}: {entry} differs from the root {name}")
+            problems.extend(
+                f"{wheel.name}: {entry} differs from the root {name}"
+                for entry in entries
+                if normal(archive.read(entry)) != text
+            )
     return problems
 
 
