@@ -306,7 +306,9 @@ fn capi_test_problems(text: &str, stems: &[String]) -> Vec<String> {
                 .iter()
                 .any(|(j, s, r)| j == job && s == stem && !r.is_empty());
             if !(full_run || named || excepted) {
-                problems.push(format!("{job}: {stem} runs in no job and is in no exception"));
+                problems.push(format!(
+                    "{job}: {stem} runs in no job and is in no exception"
+                ));
             }
         }
     }
@@ -320,7 +322,7 @@ fn capi_test_problems(text: &str, stems: &[String]) -> Vec<String> {
 
 /// The file stems of capi/tests/*.rs.
 fn capi_test_stems() -> Vec<String> {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../capi/tests");
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/tests");
     let mut stems: Vec<String> = std::fs::read_dir(folder)
         .expect("read capi/tests")
         .filter_map(|entry| {
@@ -347,23 +349,42 @@ fn every_capi_test_file_runs_in_each_job_or_is_excepted() {
 #[test]
 fn check_fails_when_a_capi_test_file_is_in_no_job() {
     let text = read(".github/workflows/release-ci.yml")
-        .replace("-p \"$LIB_CAPI_PACKAGE\"\n", "-p \"$LIB_CAPI_PACKAGE\" --test distance3\n")
+        .replace(
+            "-p \"$LIB_CAPI_PACKAGE\"\n",
+            "-p \"$LIB_CAPI_PACKAGE\" --test distance3\n",
+        )
         .replace(
             "-p \"$LIB_CAPI_PACKAGE\" --config",
             "-p \"$LIB_CAPI_PACKAGE\" --test distance3 --config",
         );
     let problems = capi_test_problems(&text, &capi_test_stems());
-    assert!(problems.iter().any(|p| p.contains("geometry_c")), "{problems:?}");
-    assert!(problems.iter().any(|p| p.starts_with("native:")), "{problems:?}");
+    assert!(
+        problems.iter().any(|p| p.contains("geometry_c")),
+        "{problems:?}"
+    );
+    assert!(
+        problems.iter().any(|p| p.starts_with("native:")),
+        "{problems:?}"
+    );
 }
 
 /// Given an exception with no reason, when checked, then the check reports it.
 #[test]
 fn check_fails_for_an_exception_without_a_reason() {
-    let text = read(".github/workflows/release-ci.yml").replace(
-        "musl geometry_c: the file",
-        "musl geometry_c:  ",
-    );
+    let text = read(".github/workflows/release-ci.yml")
+        .lines()
+        .map(|line| {
+            if line.trim_start().starts_with("musl geometry_c:") {
+                "    musl geometry_c:"
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     let problems = capi_test_problems(&text, &capi_test_stems());
-    assert!(problems.iter().any(|p| p.contains("bad exception")), "{problems:?}");
+    assert!(
+        problems.iter().any(|p| p.contains("bad exception")),
+        "{problems:?}"
+    );
 }

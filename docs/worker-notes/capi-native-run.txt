@@ -1,0 +1,4 @@
+   Compiling libm v0.2.16
+   Compiling ricemath-core v0.1.3 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work/vendor/generated/num-core)
+   Compiling ricemath-conjunction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work)
+   Compiling ricemath-conjunction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-187625-886012d8cb4944b5882b1c99ed44355f/demand-07628a0b5fe8439d9bd6f180973f9d1c-20261226-200922/work/capi)
