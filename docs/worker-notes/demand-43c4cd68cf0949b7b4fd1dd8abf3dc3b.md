@@ -4,3 +4,4 @@
 - Turn 7: soname test first run failed: path lookup wrong; fixing lookup by walking ancestors.
 - Turn 9: soname test passes (2/2). Running gate now; output in /tmp/gate-cl.log (outside repo).
 - Turn 12: fixed clippy expect/panic in soname test; re-running gate.
+- 2026-12-27T18:21:49Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b-20261227-121714.md, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
