@@ -24,8 +24,8 @@ repository: the Rust code is written new from the mathematical relations.
    Used only for route X values (scipy.special.ndtr, scipy.integrate.quad,
    scipy.stats.ncx2). No code of it is in this repository; its source was not read.
 
-5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
-   the crate).
+5. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so). Its licence text is
+   in the last section of this file.
 
 ==== Licence texts of the code that compiled packages contain ====
 
