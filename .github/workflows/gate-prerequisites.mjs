@@ -382,44 +382,35 @@ test('release workflow check fails when a secret, check-job id-token or the envi
   assert.throws(() => releaseTrustCheck(noEnvironment));
 });
 
-test('CI runs setup, prerequisites and the gate on pushes and pull requests', () => {
+test('CI runs setup, prerequisites and the gate in the shared image on pushes and pull requests', () => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /rustup override set 1\.100\.1/);
   assert.match(workflow, /bash \.github\/workflows\/gate-setup\.sh[\s\S]+node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]+nice -n 10 tools\/gate\.sh/);
   assert.equal(workflowCheck(workflow).status, 0);
 });
 
-// Given each gate requirement, when setup runs, then its provider must be present.
-const providers = {
-  'c++': 'build-essential', cargo: 'toolchain', cc: 'build-essential',
-  make: 'build-essential', rustc: 'toolchain',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', 'g++': 'build-essential',
-  gcc: 'build-essential', go: 'actions/setup-go', gofumpt: 'mvdan.cc/gofumpt@v0.8.0',
-  goimports: 'golang.org/x/tools/cmd/goimports@v0.31.0',
-  'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
-  mh_lint: 'miss_hit==0.9.44', mh_metric: 'miss_hit==0.9.44', mh_style: 'miss_hit==0.9.44',
-  mkoctfile: 'octave-dev', nm: 'binutils', node: 'actions/setup-node', octave: 'octave',
-  perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', R: 'r-base', Rscript: 'r-base',
-  fpm: 'fortran-fpm', gfortran: 'gfortran', cobc: 'gnucobol', ruff: 'ruff==0.17.6',
-  staticcheck: 'honnef.co/go/tools/cmd/staticcheck@v0.8.2', tsc: 'typescript@5.9.3',
-  dotnet: 'dotnet-sdk-10.0', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  maturin: 'maturin==1.16.0', eslint: 'eslint@9.39.5', prettier: 'prettier@3.10.1',
-  gnat: 'gnat', gprbuild: 'gprbuild', 'libaunit-dev': 'libaunit-dev',
-};
-const modules = {
-  pytest: 'pytest==9.2.0', venv: 'python3-venv', pip: 'python3-pip', 'Python headers': 'python3-dev',
-  'FFI::Platypus': 'libffi-platypus-perl', 'Test2::V0': 'libtest2-suite-perl',
-  'typescript-eslint': 'typescript-eslint@8.74.0', '@types/node': '@types/node@22.20.7',
-};
-// These programs are supplied by ubuntu-24.04. They need no extra installer.
-const imageTools = ['bash', 'awk', 'basename', 'cmp', 'cp', 'diff', 'dirname', 'find',
-  'perl', 'prove', 'podchecker', 'python3', 'rustup', 'git', 'gzip', 'sh', 'grep', 'mkdir', 'mktemp', 'nice', 'sed', 'sort', 'tail', 'tar'];
+test('gate job uses the shared image by its sha256 digest', () => {
+  // Given the gate job, when CI is checked, then it runs in the pinned ricemath-gate digest.
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n/m);
+  assert.doesNotMatch(workflow, /ricemath-gate:(?!.*@sha256)/);
+});
+
+test('gate checkout has full history and the safe.directory line', () => {
+  // Given the gate job, when CI is checked, then the checkout keeps full history and trusts the workspace.
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/);
+});
+
+test('gate job installs no tool or language itself', () => {
+  // Given the gate job, when CI is checked, then the image supplies every tool and no install step runs.
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.doesNotMatch(workflow, /rustup toolchain install|rustup default|rustup override|setup-node|setup-go|dtolnay|apt-get|npm install|pip install/);
+});
 
 function repositoryLocks() {
   const result = spawnChild('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'],
@@ -435,7 +426,7 @@ function runSetup(setup, locks = repositoryLocks()) {
     for (const command of ['sudo', 'rustup', 'python3', 'go', 'npm', 'cargo']) {
       stub(dir, command, `printf '%s\\n' '${command}' "$*"`);
     }
-    stub(dir, 'git', `printf '%s\\0' ${locks.map((path) => `'${path.replaceAll("'", "'\\''")}'`).join(' ')}`);
+    stub(dir, 'git', `printf '%s\\n' ${locks.map((path) => `'${path.replaceAll("'", "'\\''")}'`).join(' ')}`);
     return spawnChild('/bin/bash', ['.github/workflows/gate-setup.sh'], {
       cwd: dir, env: { HOME: dir, PATH: `${join(dir, 'bin')}:/usr/bin:/bin` },
       encoding: 'utf8', timeout: CHILD_LIMIT_MS,
@@ -443,71 +434,44 @@ function runSetup(setup, locks = repositoryLocks()) {
   });
 }
 
-function checkSetup(setup, workflows, locks = repositoryLocks()) {
+// Checks that setup fetches each lockfile's crates and that no tool is installed by it.
+function checkSetup(setup, locks = repositoryLocks()) {
   const result = runSetup(setup, locks);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  const installed = result.stdout + workflows;
-  const missing = [];
-  for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
-    if (!installed.split(/\s+/).some((word) => word === provider || word.startsWith(`${provider}@`))) {
-      missing.push(`missing ${name} (provider ${provider})`);
-    }
-  }
-  assert.equal(missing.length, 0, missing.join('\n'));
-  for (const target of targets) assert.ok(installed.includes(target), `setup is missing ${target}`);
-  for (const component of ['clippy', 'rustfmt']) {
-    assert.ok(workflows.includes(component), `setup is missing ${component}`);
-  }
   for (const lock of locks) {
-    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    const manifest = `${dirname(lock)}/Cargo.toml`;
     assert.ok(result.stdout.includes(`cargo\nfetch --locked --manifest-path ${manifest}\n`),
       `setup does not fetch ${lock}`);
   }
-}
-
-for (const workflow of ['ci.yml']) {
-  test(`${workflow} setup covers every gate prerequisite and lockfile`, () => {
-    checkSetup(readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'),
-      readFileSync(join(root, '.github/workflows', workflow), 'utf8'));
-  });
-}
-
-test('new gate tool must have a provider or belong to the image', () => {
-  const required = gate.match(/for tool in ([\s\S]+?); do\n  require_tool/)[1]
-    .replaceAll('\\', '').split(/\s+/).filter(Boolean);
-  required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
-  required.push('maturin', 'podchecker', 'make', 'rustc');
-  for (const tool of required) assert.ok(tool in providers || imageTools.includes(tool), tool);
-  for (const target of gate.match(/TARGETS=\(([^)]+)\)/)[1].split(/\s+/)) {
-    assert.ok(targets.includes(target), `uncovered Rust target ${target}`);
+  for (const line of result.stdout.split('\n').filter(Boolean)) {
+    assert.ok(line === 'cargo' || line.startsWith('fetch --locked --manifest-path '),
+      `setup runs something other than cargo fetch: ${line}`);
   }
+}
+
+test('setup fetches the crates of every tracked Cargo.lock', () => {
+  // Given every tracked lockfile, when setup runs, then each one is fetched offline-ready.
+  checkSetup(readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'));
 });
 
-for (const [name, provider] of Object.entries({ ...providers, ...modules })) {
-  test(`removing the setup provider fails and names ${name}`, () => {
-    // Given a removed provider, when prerequisites are checked, then the tool is named.
-    const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
-    assert.throws(() => checkSetup(setup.replaceAll(provider, 'removed'),
-      workflow.replaceAll(provider, 'removed')), (error) => error.message.includes(`missing ${name} (`));
-  });
-}
+test('setup installs no tool and runs no package manager', () => {
+  // Given the shared image, when setup runs, then no apt, rustup, npm, pip, go or sudo command runs.
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  assert.doesNotMatch(setup, /\b(sudo|apt-get|rustup|npm|pip|python3|go install|go get|install)\b/);
+  const result = runSetup(setup);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout, /^(sudo|rustup|python3|go|npm)\b/m);
+});
 
 test('setup check rejects a missing fetch for the independent pyo3 package', () => {
   // Given an unfetched pyo3 lock, when setup is checked, then its lockfile is named.
   const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
   const omitted = setup.replace('  cargo fetch --locked --manifest-path',
     '  [[ "$lock" != python/pyo3/Cargo.lock ]] || continue\n  cargo fetch --locked --manifest-path');
-  assert.throws(() => checkSetup(omitted,
-    readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')),
-  /setup does not fetch python\/pyo3\/Cargo.lock/);
-});
-
-test('setup fetches an added lockfile with spaces in its path', () => {
-  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  checkSetup(setup, readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8'),
-    [...repositoryLocks(), 'extra crate/Cargo.lock']);
+  assert.throws(() => checkSetup(omitted),
+    /setup does not fetch python\/pyo3\/Cargo.lock/);
 });
 
 function wheelModuleCheck(member) {
