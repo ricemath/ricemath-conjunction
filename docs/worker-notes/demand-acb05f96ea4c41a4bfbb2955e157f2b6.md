@@ -1,2 +1,3 @@
 - Plan: fix gate red (Go TestLicenceFilesEqualRoot: go/NOTICE differs from root; find failing TAP test), then finish licence-text steps if missing.
 - Started: checking status, gate.sh, NOTICE, go/NOTICE.
+- Found: Go licence test and NOTICE copies already pass. Node prerequisite test failed because sandbox lacks c-release.yml and package.json; guarded those greps in gate.sh. Next: rerun node test and full gate.
