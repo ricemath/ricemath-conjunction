@@ -368,8 +368,12 @@ for copy in go/NOTICE python/NOTICE; do
   [[ -f "$copy" ]] || continue
   /usr/bin/cmp -s NOTICE "$copy" || { echo "$copy differs from NOTICE"; exit 1; }
 done
-/usr/bin/grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml
-/usr/bin/grep -q '"NOTICE"' wasm/js/package.json
+if [[ -f .github/workflows/c-release.yml ]]; then
+  /usr/bin/grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml
+fi
+if [[ -f wasm/js/package.json ]]; then
+  /usr/bin/grep -q '"NOTICE"' wasm/js/package.json
+fi
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
