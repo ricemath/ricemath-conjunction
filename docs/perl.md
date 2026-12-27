@@ -1186,7 +1186,7 @@ printf "%.10f\n", mahalanobis_3d( [0,0,0], [3,4,0], $i, $i );
 ```perl
 use Math::RiceMath::Conjunction qw(mahalanobis_3d_combined);
 my $i = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
-printf "%.10f\n", mahalanobis_3d_combined( [3,4,0], $i );
+printf "%.10g\n", mahalanobis_3d_combined( [3,4,0], $i );
 ```
 
 ```text
