@@ -139,6 +139,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(closest_approach);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $v = closest_approach($s1, $s2);
@@ -168,6 +169,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(encounter_frame);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $v = encounter_frame($s1, $s2);
@@ -200,6 +202,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(rtn_frame);
     my $s = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $v = rtn_frame($s);
     printf "%.10g %.10g %.10g\n", @{$v->{x}};
@@ -232,6 +235,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(cov_rtn_to_inertial);
     my $s = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $c = { xx => 1, xy => 0.1, xz => 0, yy => 2, yz => 0, zz => 3 };
     my $v = cov_rtn_to_inertial($s, $c);
@@ -261,6 +265,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(cov_inertial_to_rtn);
     my $s = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $c = { xx => 1, xy => 0.1, xz => 0, yy => 2, yz => 0, zz => 3 };
     my $v = cov_inertial_to_rtn($s, $c);
@@ -292,6 +297,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(encounter_plane_rtn);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $c1_rtn = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
@@ -323,6 +329,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(relative_state_rtn);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $v = relative_state_rtn($s1, $s2);
@@ -354,6 +361,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(miss_vector_rtn);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $v = miss_vector_rtn($s1, $s2);
@@ -385,6 +393,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(encounter_plane);
     my $s1 = { r => [ 7000, 0, 0 ], v => [ 0, 7.5, 0 ] };
     my $s2 = { r => [ 7000, 1, 0.2 ], v => [ 0, -7.4, 0 ] };
     my $c1 = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
@@ -417,6 +426,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(principal_2d);
     my $sxx = 4;
     my $sxy = 1;
     my $syy = 2;
@@ -446,6 +456,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(mahalanobis_2d);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $v = mahalanobis_2d($e);
     printf "%.10g\n", $v;
@@ -474,6 +485,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_small_radius);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_small_radius($e, $r);
@@ -503,6 +515,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_foster);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_foster($e, $r);
@@ -532,6 +545,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_chan);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_chan($e, $r);
@@ -561,6 +575,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_equal_area_square);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_equal_area_square($e, $r);
@@ -590,6 +605,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_max_small_radius);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_max_small_radius($e, $r);
@@ -619,6 +635,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_orientation_bounds);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_orientation_bounds($e, $r);
@@ -648,6 +665,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_max_major_axis);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_max_major_axis($e, $r);
@@ -677,6 +695,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_max_orientation_scale);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $v = pc_max_orientation_scale($e, $r);
@@ -707,6 +726,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_small_radius_scaled);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $k = 1.5;
@@ -738,6 +758,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(pc_dilution_scales);
     my $e = { xm => 0.2, zm => 0, sxx => 2, sxz => 0, szz => 2 };
     my $r = 0.1;
     my $threshold = 0.001;
@@ -768,6 +789,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(normal_interval);
     my $lo = -1;
     my $hi = 1;
     my $v = normal_interval($lo, $hi);
@@ -797,6 +819,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(normal_centred);
     my $centre = 0.5;
     my $half = 1.5;
     my $v = normal_centred($centre, $half);
@@ -825,6 +848,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(normal_upper_tail);
     my $x = 1.96;
     my $v = normal_upper_tail($x);
     printf "%.10g\n", $v;
@@ -852,6 +876,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(normal_upper_quantile);
     my $q = 0.025;
     my $v = normal_upper_quantile($q);
     printf "%.10g\n", $v;
@@ -879,6 +904,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(normal_quantile);
     my $p = 0.975;
     my $v = normal_quantile($p);
     printf "%.10g\n", $v;
@@ -909,6 +935,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(apsis_gap);
     my $a1 = 7000;
     my $e1 = 0.001;
     my $a2 = 7100;
@@ -941,6 +968,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(encounter_duration);
     my $miss = 0.2;
     my $speed = 14.9;
     my $d = 1;
@@ -972,6 +1000,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(ellipsoid_entry_exit);
     my $dr = [ -10, 0.5, 0 ];
     my $dv = [ 10, 0, 0 ];
     my $axes = [ 1, 1, 1 ];
@@ -1003,6 +1032,7 @@ Use one unit of length (L) and one unit of time (t) in all inputs. Speeds are in
 - **Example:**
 
 ```perl
+    use Math::RiceMath::Conjunction qw(ellipsoid_duration);
     my $dr = [ -10, 0.5, 0 ];
     my $dv = [ 10, 0, 0 ];
     my $axes = [ 1, 1, 1 ];
@@ -1025,6 +1055,7 @@ A function that finds a measured value can also take a record `{ value => ..., s
 Both calls side by side:
 
 ```perl
+use Math::RiceMath::Conjunction qw(pc_foster);
 my $e = { xm => 1, zm => 0.5, sxx => 4, sxz => 0.5, szz => 2 };
 
 # Plain call: a number.
@@ -1056,6 +1087,7 @@ printf "%.6g %.6g\n", $m->{value}, $m->{std_dev};
 A failed call throws an object. Its class is a subclass of `Math::RiceMath::Conjunction::Error`. Catch it with `eval`, save `$@` at once, and test it with `->isa`:
 
 ```perl
+use Math::RiceMath::Conjunction qw(pc_foster);
 my $ok = eval { pc_foster($e, 0); 1 };
 my $err = $@;
 if (!$ok && ref $err && $err->isa('Math::RiceMath::Conjunction::Error::InvalidInput')) {
@@ -1124,6 +1156,7 @@ The batch functions are in the Rust library only.
 **Example:**
 
 ```perl
+use Math::RiceMath::Conjunction qw(mahalanobis_3d);
 my $i = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
 printf "%.10f\n", mahalanobis_3d( [0,0,0], [3,4,0], $i, $i );
 ```
@@ -1151,8 +1184,9 @@ printf "%.10f\n", mahalanobis_3d( [0,0,0], [3,4,0], $i, $i );
 **Example:**
 
 ```perl
+use Math::RiceMath::Conjunction qw(mahalanobis_3d_combined);
 my $i = { xx => 1, xy => 0, xz => 0, yy => 1, yz => 0, zz => 1 };
-printf "%.10f\n", mahalanobis_3d_combined( [3,4,0], $i );
+printf "%.10g\n", mahalanobis_3d_combined( [3,4,0], $i );
 ```
 
 ```text
@@ -1177,6 +1211,7 @@ printf "%.10f\n", mahalanobis_3d_combined( [3,4,0], $i );
 **Example:**
 
 ```perl
+use Math::RiceMath::Conjunction qw(mahalanobis_3d_tail);
 printf "%.10f\n", mahalanobis_3d_tail(2);
 ```
 
