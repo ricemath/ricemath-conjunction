@@ -17,3 +17,4 @@
 - 2026-12-27T07:12:48Z launcher: no commit for 60 s; 961 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-acb05f96ea4c41a4bfbb2955e157f2b6.md, tools/gate.sh.
 - 2026-12-27T07:13:54Z launcher: no commit for 60 s; 1027 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-acb05f96ea4c41a4bfbb2955e157f2b6.md, tools/gate.sh.
 - 2026-12-27T07:14:58Z launcher: no commit for 60 s; 1091 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-acb05f96ea4c41a4bfbb2955e157f2b6.md, tools/gate.sh.
+- Done: full tools/gate.sh exits 0 with GATE GREEN; node prerequisite tests 126/126; go licence test ok. Stopping.
