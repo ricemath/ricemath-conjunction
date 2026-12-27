@@ -104,7 +104,10 @@ fn a_changed_copy_without_the_wheel_check_is_refused() {
     let wheels = read(".github/workflows/wheels.yml");
     let changed = wheels.replace("check_wheel_licences.py wheelhouse\n", "true\n");
     assert_ne!(changed, wheels);
-    assert_eq!(jobs_missing_check(&changed), vec!["wheels".to_owned()]);
+    assert_eq!(
+        jobs_missing_check(&changed),
+        vec!["wheels".to_owned(), "freethreaded".to_owned()]
+    );
 }
 
 /// Given the gate, when it builds the wheel, then it stages the licence files before maturin build.

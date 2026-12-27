@@ -4,6 +4,8 @@ Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
 
+- Packaging: every wheel of the `wheels.yml` workflow carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in its `*.dist-info/licenses/` folder. Each step that runs `maturin build` first copies the three root files into `python/` (`tools/python/stage_licences.sh`), and each wheel job checks its wheels before the upload (`tools/python/check_wheel_licences.py`). The gate does the same for its wheel. `tests/licence_staging.rs` fails when a build step or a wheel job lacks the call.
+
 - CI: the platform jobs of `release-ci.yml` (native, Alpine and the emulated targets) run every test of the C package (`cargo test --release --locked -p ricemath-conjunction-capi`), so `geometry_c`, `measured_c` and `propagate_c` run on each platform too. The Alpine job runs no test of those three files (their source limits them to targets that are not musl); the list `CAPI_TEST_EXCEPTIONS` in the workflow names them with the reason. `tests/platform_workflows.rs` fails when a test file of `capi/tests/` is in no job and in no exception.
 
 - Tests: the gate and the platform runs test the unpacked crate package, as a user gets it. Repository tests (documents, workflows, other languages) are left out of the package by `include`; the README link tests moved to `tests/repo_doc_links.rs`.
