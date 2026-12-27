@@ -6,7 +6,7 @@ use Carp qw(croak);
 use Cwd  qw(abs_path);
 use File::Spec;
 use File::Temp                  qw(tempdir);
-use FindBin                    qw($Bin);
+use FindBin                     qw($Bin);
 use Math::RiceMath::Conjunction ();
 
 sub read_text {
@@ -15,6 +15,48 @@ sub read_text {
     my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "Cannot close $path: $!";
     return $text;
+}
+
+# Returns [code, output] for each perl block that is directly followed by a text block.
+sub page_examples {
+    my ($text) = @_;
+    my @lines  = split /\n/xms, $text, -1;
+    my @pairs;
+    for my $start ( 0 .. $#lines ) {
+        next if $lines[$start] ne '```perl';
+        my $code = fence_body( \@lines, $start + 1 );
+        my $next = $code->{end} + 1;
+        $next++ while $next <= $#lines && $lines[$next] eq q{};
+        next if $next > $#lines || $lines[$next] ne '```text';
+        push @pairs, [ $code->{body}, fence_body( \@lines, $next + 1 )->{body} ];
+    }
+    return @pairs;
+}
+
+# Returns the lines of a fence from $from up to the closing fence.
+sub fence_body {
+    my ( $lines, $from ) = @_;
+    my $body = q{};
+    my $end  = $from;
+    while ( $end <= $#{$lines} && $lines->[$end] ne '```' ) {
+        $body .= $lines->[$end] . "\n";
+        $end++;
+    }
+    return { body => $body, end => $end };
+}
+
+# Writes the example to its own file, runs it with perl in a new process and returns its stdout.
+sub run_example {
+    my ( $dir, $number, $code, $lib_path ) = @_;
+    my $file = File::Spec->catfile( $dir, "example_$number.pl" );
+    open my $out, '>', $file or croak "Cannot write $file: $!";
+    print {$out} $code or croak "Cannot write $file: $!";
+    close $out         or croak "Cannot close $file: $!";
+    local $ENV{PERL5LIB} = $lib_path . ( $ENV{PERL5LIB} ? ":$ENV{PERL5LIB}" : q{} );
+    open my $run, '-|', $^X, $file or croak "Cannot run $file: $!";
+    my $printed = do { local $/ = undef; <$run> };
+    close $run;
+    return $printed;
 }
 
 plan skip_all => 'repository checkout required'
@@ -54,37 +96,14 @@ for my $i ( 0 .. $#expected ) {
 # Given each example with an output, When it is written as it is and run alone, Then it prints that output.
 my $example_dir = tempdir( CLEANUP => 1 );
 my $lib_path    = abs_path( File::Spec->catdir( $Bin, '..', 'lib' ) );
-my @doc_lines   = split /\n/xms, $doc, -1;
-my $example_no  = 0;
-for my $start ( 0 .. $#doc_lines ) {
-    next if $doc_lines[$start] ne '```perl';
-    my $code = q{};
-    my $end  = $start + 1;
-    while ( $end <= $#doc_lines && $doc_lines[$end] ne '```' ) {
-        $code .= $doc_lines[$end] . "\n";
-        $end++;
-    }
-    my $next = $end + 1;
-    $next++ while $next <= $#doc_lines && $doc_lines[$next] eq q{};
-    next if $next > $#doc_lines || $doc_lines[$next] ne '```text';
-    my $output = q{};
-    my $stop   = $next + 1;
-    while ( $stop <= $#doc_lines && $doc_lines[$stop] ne '```' ) {
-        $output .= $doc_lines[$stop] . "\n";
-        $stop++;
-    }
-    $example_no++;
-    my $file = File::Spec->catfile( $example_dir, "example_$example_no.pl" );
-    open my $out, '>', $file or croak "Cannot write $file: $!";
-    print {$out} $code or croak "Cannot write $file: $!";
-    close $out or croak "Cannot close $file: $!";
-    local $ENV{PERL5LIB} = $lib_path . ( $ENV{PERL5LIB} ? ":$ENV{PERL5LIB}" : q{} );
-    open my $run, '-|', $^X, $file or croak "Cannot run $file: $!";
-    my $printed = do { local $/ = undef; <$run> };
-    close $run;
-    is( $printed, $output, "page example $example_no prints its output when run alone" );
+my @pairs       = page_examples($doc);
+for my $index ( 0 .. $#pairs ) {
+    my ( $code, $output ) = @{ $pairs[$index] };
+    my $number = $index + 1;
+    is( run_example( $example_dir, $number, $code, $lib_path ),
+        $output, "page example $number prints its output when run alone" );
 }
-ok( $example_no > 0, 'page has examples with an output' );
+ok( scalar @pairs > 0, 'page has examples with an output' );
 
 # Given all optional exports, When reading the guide, Then each has an API table entry.
 for my $name (@Math::RiceMath::Conjunction::EXPORT_OK) {
