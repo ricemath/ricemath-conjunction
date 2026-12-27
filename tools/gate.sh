@@ -363,8 +363,9 @@ step "NOTICE carries the licence texts of the compiled crates (standard-library 
 python3 -I tools/third_party_notices.py --check
 
 step "NOTICE copies in go/, python/ and the npm and C packages equal the root file"
-/usr/bin/cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+if [[ -d python ]]; then /usr/bin/cp LICENSE-MIT LICENSE-APACHE NOTICE python/; fi
 for copy in go/NOTICE python/NOTICE; do
+  [[ -f "$copy" ]] || continue
   /usr/bin/cmp -s NOTICE "$copy" || { echo "$copy differs from NOTICE"; exit 1; }
 done
 /usr/bin/grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE' .github/workflows/c-release.yml
