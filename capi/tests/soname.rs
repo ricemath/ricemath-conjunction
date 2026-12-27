@@ -13,11 +13,23 @@ fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     let profile_dir = exe
         .ancestors()
-        .find(|p| matches!(p.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .find(|p| {
+            matches!(
+                p.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .unwrap_or_else(|| Path::new("target/debug"))
         .to_path_buf();
     let mut cmd = Command::new(env!("CARGO"));
-    cmd.args(["build", "--offline", "--locked", "-p", "ricemath-conjunction-capi", "--lib"]);
+    cmd.args([
+        "build",
+        "--offline",
+        "--locked",
+        "-p",
+        "ricemath-conjunction-capi",
+        "--lib",
+    ]);
     if profile_dir.file_name().is_some_and(|n| n == "release") {
         cmd.arg("--release");
     }
@@ -40,7 +52,10 @@ fn soname_is_the_short_name() {
     assert!(lib.exists(), "shared library missing: {}", lib.display());
     let dynamic = run("readelf", &["-d", &lib.to_string_lossy()]);
     let wanted = format!("Library soname: [{SHORT}]");
-    assert!(dynamic.contains(&wanted), "no SONAME {SHORT} in:\n{dynamic}");
+    assert!(
+        dynamic.contains(&wanted),
+        "no SONAME {SHORT} in:\n{dynamic}"
+    );
 }
 
 #[test]
@@ -64,10 +79,7 @@ fn linked_program_needs_only_the_short_name() {
     assert!(status.success(), "linking with the full path failed");
     let needed = run("readelf", &["-d", &prog.to_string_lossy()]);
     let _ = std::fs::remove_dir_all(&out_dir);
-    let names: Vec<&str> = needed
-        .lines()
-        .filter(|l| l.contains("(NEEDED)"))
-        .collect();
+    let names: Vec<&str> = needed.lines().filter(|l| l.contains("(NEEDED)")).collect();
     assert!(
         names.iter().any(|l| l.contains(&format!("[{SHORT}]"))),
         "NEEDED lacks {SHORT}:\n{needed}"
