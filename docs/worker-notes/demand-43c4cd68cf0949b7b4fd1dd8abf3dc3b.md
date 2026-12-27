@@ -26,3 +26,4 @@
 - Turn 16: earlier gate run killed by 10-min background limit; restarting gate in background.
 - 2026-12-27T18:42:04Z launcher: no commit for 60 s; 1487 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
 - 2026-12-27T18:43:06Z launcher: no commit for 60 s; 1548 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
+- 2026-12-27T18:44:06Z launcher: no commit for 60 s; 1609 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/worker-notes/demand-43c4cd68cf0949b7b4fd1dd8abf3dc3b.md.
