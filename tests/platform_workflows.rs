@@ -263,7 +263,7 @@ fn is_full_capi_run(line: &str) -> bool {
         && !t.contains(" --lib")
 }
 
-/// The exceptions of CAPI_TEST_EXCEPTIONS as (job, test file, reason).
+/// The exceptions of `CAPI_TEST_EXCEPTIONS` as (job, test file, reason).
 fn capi_exceptions(text: &str) -> Vec<(String, String, String)> {
     let mut found = Vec::new();
     let mut inside = false;
@@ -345,7 +345,7 @@ fn every_capi_test_file_runs_in_each_job_or_is_excepted() {
     assert!(problems.is_empty(), "{problems:?}");
 }
 
-/// Given the job commands with only the old named list of tests, when checked, then the file geometry_c is reported in no job.
+/// Given the job commands with only the old named list of tests, when checked, then the file `geometry_c` is reported in no job.
 #[test]
 fn check_fails_when_a_capi_test_file_is_in_no_job() {
     let text = read(".github/workflows/release-ci.yml")
