@@ -251,21 +251,23 @@ def param_decl(param: Param) -> tuple[str, str]:
         if size is None:
             return "array", f"${param.name}"
         return "array", f"Marshal::exact(${param.name}, {size}, '{param.name}')"
-    if param.ptr or param.base.startswith("rm_"):
+    if param.ptr:
         return class_name(param.base), f"${param.name}"
+    if param.base.startswith("rm_"):
+        return class_name(param.base), f"Marshal::byValue(${param.name})"
     return php_type(param.base), f"${param.name}"
 
 
 def plain_method(func: Func) -> str:
     """Return the PHP method of a plain function with an output pointer."""
-    narrow = func.name.endswith("_f32")
+    narrow = "_f32" in func.name
     inputs = func.params[:-2]
     out = func.params[-2]
     skip = {p.name + "_len" for p in inputs}
     call = [f"count(${p.name[:-4]})" if p.name in skip else param_decl(p)[1] for p in inputs]
     out_type = "float" if not out.base.startswith("rm_") else class_name(out.base)
     out_arg = "'float'" if out_type == "float" else f"{out_type}::class"
-    name = php_name(func.name.removesuffix("_f32")) + ("F32" if narrow else "")
+    name = php_name(func.name)
     flag = "true" if narrow else "false"
     doc = func.doc[:1].upper() + func.doc[1:] if func.doc else name
     decl_text = ", ".join(f"{param_decl(p)[0]} ${p.name}" for p in inputs if p.name not in skip)
