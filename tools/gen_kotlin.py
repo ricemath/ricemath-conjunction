@@ -27,6 +27,9 @@ BEGIN = "<!-- BEGIN FUNCTION TABLE (python3 -I tools/gen_kotlin.py) -->"
 END = "<!-- END FUNCTION TABLE -->"
 SEC_BEGIN = "<!-- BEGIN FUNCTION SECTIONS (python3 -I tools/gen_kotlin.py) -->"
 SEC_END = "<!-- END FUNCTION SECTIONS -->"
+RUST_ONLY = (
+    "apsis_gap_batch", "encounter_duration_batch", "batch_kernel", "mahalanobis_3d_batch",
+)
 JAVA_PAGE = ROOT / "java/README.md"
 PREFIX = "rm_conjunction_"
 JAVA_PACKAGE = "com.ricemath.conjunction"
@@ -367,6 +370,10 @@ def render_table(methods: list[Method], absent: list[str]) -> str:
             continue
         done.add(key)
         rows.append(f"| `{key}` | none | No Kotlin call: {tsv_reason(name)}. |")
+    rows.extend(
+        f"| `{camel(n)}` | none | No Kotlin call: the C library has no function for this call. |"
+        for n in RUST_ONLY
+    )
     return "\n".join(rows)
 
 
