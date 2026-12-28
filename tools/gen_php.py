@@ -146,9 +146,7 @@ def parse_funcs(texts: list[str]) -> list[Func]:
     seen: dict[str, Func] = {}
     for text in texts:
         for match in FUNC_RE.finditer(text):
-            params = tuple(
-                p for p in (parse_param(a) for a in match.group("args").split(",")) if p
-            )
+            params = tuple(p for p in (parse_param(a) for a in match.group("args").split(",")) if p)
             doc = " ".join((match.group("doc") or "").split())
             func = Func(match.group("name"), match.group("ret"), params, doc)
             seen.setdefault(func.name, func)
@@ -169,9 +167,7 @@ def declarations(structs: list[Struct], funcs: list[Func]) -> str:
     """Return the text of declarations.h."""
     lines = [f"/* {NOTICE} */", ""]
     for struct in structs:
-        body = " ".join(
-            f"{t} {n}{f'[{c}]' if c else ''};" for t, n, c in struct.fields
-        )
+        body = " ".join(f"{t} {n}{f'[{c}]' if c else ''};" for t, n, c in struct.fields)
         lines.append(f"typedef struct {{ {body} }} {struct.name};")
     for func in funcs:
         args = ", ".join(c_param(p) for p in func.params) or "void"
@@ -266,17 +262,13 @@ def plain_method(func: Func) -> str:
     inputs = func.params[:-2]
     out = func.params[-2]
     skip = {p.name + "_len" for p in inputs}
-    call = [
-        f"count(${p.name[:-4]})" if p.name in skip else param_decl(p)[1] for p in inputs
-    ]
+    call = [f"count(${p.name[:-4]})" if p.name in skip else param_decl(p)[1] for p in inputs]
     out_type = "float" if not out.base.startswith("rm_") else class_name(out.base)
     out_arg = "'float'" if out_type == "float" else f"{out_type}::class"
     name = php_name(func.name.removesuffix("_f32")) + ("F32" if narrow else "")
     flag = "true" if narrow else "false"
     doc = func.doc[:1].upper() + func.doc[1:] if func.doc else name
-    decl_text = ", ".join(
-        f"{param_decl(p)[0]} ${p.name}" for p in inputs if p.name not in skip
-    )
+    decl_text = ", ".join(f"{param_decl(p)[0]} ${p.name}" for p in inputs if p.name not in skip)
     return "\n".join(
         [
             f"    /** {doc} */",
