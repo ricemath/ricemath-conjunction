@@ -2,6 +2,150 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-conjunction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conjunction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conjunction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conjunction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conjunction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-conjunction/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-conjunction/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-conjunction/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-conjunction/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-conjunction/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-conjunction/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-conjunction/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-conjunction/blob/main/vb/README.md)
 
+This library helps you study a close pass of two objects in space.
+Give it their positions, velocities and position uncertainties.
+It finds the closest pass and the chance of a collision.
+You supply the states and covariances. The library does not propagate orbits.
+
+The PHP package calls the C library of this project with the FFI extension of PHP.
+It needs PHP 8.2 or later and `ext-ffi`. It has no other package.
+
+## Install
+
+The package is not on a package index. Copy the `php/` folder of the source into your project and build the C library with cargo:
+
+```sh
+cargo build --release -p ricemath-conjunction-capi
+```
+
+This makes the file `target/release/libricemath_conjunction_capi.so` (the name differs on macOS and Windows).
+Tell the package where the file is, in this order:
+
+1. The environment variable `RICEMATH_CONJUNCTION_LIB` names the file.
+2. The folder `php/lib/` holds the file.
+3. The system library search finds the file.
+
+When no place has the library, the error names each place that the package tried.
+
+Use a Composer path repository to add the package to your project. Put this in the `composer.json` of your project (change `url` to the place of the `php/` folder):
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "../ricemath-conjunction/php" }],
+    "require": { "ricemath/conjunction": "*@dev" }
+}
+```
+
+Then run `composer update ricemath/conjunction`. Without Composer, use `require 'php/src/autoload.php';` instead.
+
+### The `ffi.enable` setting and a web server
+
+PHP lets only some programs use FFI. The setting `ffi.enable` has three values:
+
+- `preload` (the default): FFI works in command-line programs and in preload scripts. A web request cannot use it, and the package reports an error that names the setting.
+- `1` (or `true`): FFI works everywhere. Set this in `php.ini` for a web server.
+- `0`: FFI is off.
+
+Run a command-line program like this: `php -d ffi.enable=1 example.php`.
+For a web server, set `ffi.enable=1` in `php.ini`. You can add `opcache.preload` with a script that requires `php/src/autoload.php`. This loads the package classes one time when the server starts. It does not replace `ffi.enable=1`: the package still loads the C library in each worker.
+
+## Quick start
+
+This complete program uses kilometres and seconds. Covariances use square kilometres.
+Save it as `example.php`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\Conjunction\Conjunction;
+use RiceMath\Conjunction\ConjunctionException;
+use RiceMath\Conjunction\Cov3;
+use RiceMath\Conjunction\State;
+
+$first = new State([7000.0, 0.0, 0.0], [0.0, 7.5, 0.0]);
+$second = new State([7000.1, 0.5, -0.2], [0.0, -7.4, 0.3]);
+$covariance = new Cov3(1.0, 0.0, 0.0, 1.0, 0.0, 1.0);
+$approach = Conjunction::closestApproach($first, $second);
+$plane = Conjunction::encounterPlane($first, $second, $covariance, $covariance);
+printf("time: %.6g s\n", $approach->t);
+printf("miss: %.6g km\n", $approach->miss);
+printf("Pc: %.6g\n", Conjunction::pcFoster($plane, 0.3));
+try {
+    Conjunction::normalInterval(2.0, 1.0);
+} catch (ConjunctionException $error) {
+    echo $error->kind->name, ' ', $error->field, "\n";
+}
+```
+
+Output:
+
+```text
+@@OUT1@@
+```
+
+## Errors
+
+Each error is one `ConjunctionException`. These fields tell you what went wrong:
+
+- `kind`: an `ErrorKind` value: `InvalidInput`, `NoValue`, `NoConvergence`, `NullPointer`, `Panic`, `UnknownError`, `Unavailable` or `LibraryNotFound`.
+- `field`: the name of the input that is wrong (for example `hi`), or an empty text.
+- `reason`: a sentence that says why.
+- `status`: the status code of the C library. `position` is the place of the argument in the C call (one is the first).
+- `set`, `expected`, `found`, `index`, `expectedValue` and `foundValue`: the numbers of the C error detail. `set` has one bit for each number that is valid.
+
+The package also refuses a list of the wrong length (for example a covariance that is not 36 numbers) before it calls C. That error has the kind `InvalidInput`.
+
+## Number types and memory
+
+The `float` forms (names that end in `F32`) use 32-bit numbers in the C library. A PHP number is always 64-bit, so a result of a `float` form is a PHP `float` that holds a 32-bit value.
+The package makes and frees the C memory for each call. You do not free anything.
+Result objects are `readonly` classes: `State`, `Cov3`, `Approach`, `Frame`, `Encounter`, `Principal2`, `PcMax`, `Pair`, `Vec3` and `MonteCarlo`. A three-number field (for example `State::$r`) is a list of three `float` values.
+
+## A result with a standard deviation and a note
+
+Each function that has a `Propagate` form takes the inputs as lists: `$value` and `$stdDev` (same units, a standard deviation of zero means exact), and an optional `$correlation` (a square list of lists, `null` means independent inputs). It returns a `Propagated` object:
+
+- `values`: the result of each output.
+- `stdDevs`: the standard deviation of each output.
+- `notes`: one note number for each output. `0` is clean. `1` (`near_limit`) is a valid result that needs care: its interval of two standard deviations, or a place near it, is near a limit of the formula. `2` means the output has no single standard deviation: the value and the standard deviation are `NAN`.
+- `gradient`: the derivative of each output by each input.
+
+Read the text of a note with `$result->noteText()` (or `Conjunction::noteText($note)`).
+The `U` form (for example `pcFosterU`) takes one `Measured` (a value and a standard deviation) for each input and returns a `MeasuredOut` (a value, a standard deviation and a note).
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
+use RiceMath\Conjunction\Conjunction;
+
+$result = Conjunction::pcFosterPropagate(
+    [2.0, 1.0, 1.0, 0.2, 0.5, 0.3],
+    [0.1, 0.1, 0.1, 0.01, 0.01, 0.01],
+);
+printf("Pc: %.6g\n", $result->values[0]);
+printf("standard deviation: %.6g\n", $result->stdDevs[0]);
+printf("note: %d (%s)\n", $result->notes[0], $result->noteText());
+```
+
+Output:
+
+```text
+@@OUT2@@
+```
+
+## Functions
+
+Lengths use one unit `L` that you choose, times use one unit `t`, speeds use `L/t`, covariances use `L^2` and angles are in radians.
+Each function is a static method of `RiceMath\Conjunction\Conjunction`. The `float`, `U` and `Propagate` forms of a function share one line.
+
 <!-- php-table:begin -->
 
 | Function | Inputs and units | Result and unit | Other forms |
@@ -193,9 +337,14 @@ Not in this language: apsis_gap_batch, batch_kernel, encounter_duration_batch, m
 
 <!-- php-sections:end -->
 
+## C coverage
+
+Every function of the C library has a PHP method. No C function is left out.
+The Rust batch helpers are not in the C library, so they are not in this package. Use a PHP loop for batch calculations.
+
 ## Release notes
 
-No release yet.
+This is the first version of the PHP package. It has one static method for each function of the C library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
