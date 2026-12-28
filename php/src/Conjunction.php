@@ -414,13 +414,13 @@ final class Conjunction
     /** Return error kind name. */
     public static function errorKindName(int $code): string
     {
-        return \FFI::string(Loader::ffi()->rm_conjunction_error_kind_name($code));
+        return Loader::ffi()->rm_conjunction_error_kind_name($code);
     }
 
     /** Return version. */
     public static function version(): string
     {
-        return \FFI::string(Loader::ffi()->rm_conjunction_version());
+        return Loader::ffi()->rm_conjunction_version();
     }
 
     /** pcMonteCarlo */
@@ -438,7 +438,7 @@ final class Conjunction
     /** Return note text. */
     public static function noteText(int $note): string
     {
-        return \FFI::string(Loader::ffi()->rm_conjunction_note_text($note));
+        return Loader::ffi()->rm_conjunction_note_text($note);
     }
 
     /** Pc of Foster with a standard deviation. */

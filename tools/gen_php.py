@@ -310,12 +310,8 @@ def simple_method(func: Func) -> str:
     name = php_name(func.name)
     args = ", ".join(f"int ${p.name}" for p in func.params)
     use = ", ".join(f"${p.name}" for p in func.params)
-    if func.ret == "int32_t":
-        body = f"return Loader::ffi()->{func.name}({use});"
-        kind = "int"
-    else:
-        body = f"return \\FFI::string(Loader::ffi()->{func.name}({use}));"
-        kind = "string"
+    body = f"return Loader::ffi()->{func.name}({use});"
+    kind = "int" if func.ret == "int32_t" else "string"
     return "\n".join(
         [
             f"    /** Return {func.name.removeprefix(PREFIX).replace('_', ' ')}. */",
