@@ -82,7 +82,6 @@ class Param:
 
     ctype: str
     name: str
-    const: bool
     ptr: bool
 
 
@@ -144,7 +143,7 @@ def parse_param(text: str) -> Param:
     if m is None:
         message = f"cannot read parameter: {text}"
         raise SystemExit(message)
-    return Param(m.group(2), m.group(4), bool(m.group(1)), bool(m.group(3)))
+    return Param(m.group(2), m.group(4), bool(m.group(3)))
 
 
 def parse_protos(text: str) -> list[Proto]:
@@ -303,7 +302,7 @@ def is_plain_wrapped(p: Proto) -> bool:
     base = p.name.removeprefix(PREFIX)
     if base in SPECIAL or base.startswith("pc_monte_carlo"):
         return False
-    return not base.endswith("_propagate") and not base.endswith("_propagate_f32")
+    return not base.endswith(("_propagate", "_propagate_f32"))
 
 
 def swift_params(p: Proto) -> list[tuple[str, str]]:
@@ -558,12 +557,13 @@ def render_sections(protos: list[Proto]) -> str:
     return "\n".join(out)
 
 
-def page_text(table: str, sections: str) -> str:
-    """Return the page text with the table and the sections between their markers."""
+def fill_page(table: str, sections: str) -> str:
+    """Return the Swift page with the generated blocks put between their markers."""
     text = PAGE.read_text()
-    for begin, end, body in ((BEGIN, END, table), (SEC_BEGIN, SEC_END, sections)):
-        start, stop = text.index(begin), text.index(end)
-        text = text[: start + len(begin)] + "\n\n" + body + "\n\n" + text[stop:]
+    marks = ((BEGIN, END, table), (SEC_BEGIN, SEC_END, sections))
+    for begin, end, body in marks:
+        head = text[: text.index(begin) + len(begin)]
+        text = head + "\n\n" + body + "\n\n" + text[text.index(end) :]
     return text
 
 
@@ -577,23 +577,22 @@ def outputs() -> dict[Path, str]:
         OUT / "Conjunction.swift": render_conjunction(protos),
         REPLAY: render_replay(protos, structs),
         TSV: render_tsv(protos),
-        PAGE: page_text(render_table(protos), render_sections(protos)),
+        PAGE: fill_page(render_table(protos), render_sections(protos)),
     }
 
 
 def main(argv: list[str]) -> int:
-    """Write the files, or with --check compare them."""
-    check = "--check" in argv
-    bad = 0
-    for path, text in outputs().items():
-        if check:
-            if not path.exists() or path.read_text() != text:
-                sys.stderr.write(f"differs from the generator: {path.relative_to(ROOT)}\n")
-                bad = 1
-        else:
+    """Write the generated files, or with --check count the files that differ."""
+    files = outputs()
+    if "--check" not in argv:
+        for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-    return bad
+        return 0
+    stale = [p for p, t in files.items() if not p.exists() or p.read_text() != t]
+    for path in stale:
+        sys.stderr.write(f"differs from the generator: {path.relative_to(ROOT)}\n")
+    return 1 if stale else 0
 
 
 if __name__ == "__main__":
