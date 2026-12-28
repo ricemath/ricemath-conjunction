@@ -444,9 +444,15 @@ def table(funcs: list[Func]) -> str:
             continue
         forms = [f"`{php_name(func.name)}F32` (float)"]
         if func.name + "_u" in names:
-            forms.append(f"`{php_name(func.name)}U` (inputs with a standard deviation)")
+            forms.append(
+                f"`{php_name(func.name)}U` and `{php_name(func.name)}F32U` "
+                "(inputs with a standard deviation)"
+            )
         if func.name + "_propagate" in names:
-            forms.append(f"`{php_name(func.name)}Propagate` (standard deviation and note)")
+            forms.append(
+                f"`{php_name(func.name)}Propagate` and `{php_name(func.name)}PropagateF32` "
+                "(lists in, standard deviation and note out)"
+            )
         rows.append(
             f"| `{php_name(func.name)}` | {input_text(func)} | {result_text(func)} "
             f"| {'; '.join(forms)} |"

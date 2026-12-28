@@ -276,7 +276,7 @@ echo "propagation replay: $checked rows\n";
 foreach (header_functions() as $name) {
     $base = preg_replace('/_f32$/', '', $name);
     if (!isset($tested[$base]) && !isset($tested[preg_replace('/_propagate$/', '', $base)])) {
-        echo "no replay data: $base (reason: no row in tests/fixtures or tests/data; the checks in errors.php and the page example call it)\n";
+        echo "no replay data: $base (reason: no row for this function in tests/fixtures or tests/data)\n";
     }
 }
 finish('replay');
