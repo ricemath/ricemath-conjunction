@@ -75,7 +75,6 @@ class Doc:
     summary: str = ""
     params: dict[str, str] = field(default_factory=dict)
     ret: str = ""
-    throws: str = ""
 
 
 @dataclass
@@ -102,8 +101,6 @@ def parse_doc(text: str) -> Doc:
             doc.params[m.group(1)] = m.group(2).strip()
         elif ln.startswith("@return "):
             doc.ret = ln[8:].strip()
-        elif ln.startswith("@throws "):
-            doc.throws = ln[8:].strip()
     return doc
 
 
@@ -137,7 +134,7 @@ def split_params(text: str) -> list[tuple[str, str]]:
     return out
 
 
-def c_names(body: str, handles: dict[str, str], names: dict[str, str]) -> list[str]:
+def c_names(body: str, handles: dict[str, str], names: dict[str, list[str]]) -> list[str]:
     """Return the C names that a method body uses, directly or through another method."""
     found = [handles[c] for c in re.findall(r"\b[A-Z][A-Z0-9_]+\b", body) if c in handles]
     for callee in re.findall(r"\b([a-z]\w*)\(", body):
@@ -262,10 +259,12 @@ def render_types() -> str:
         summary = parse_doc(doc_before(src, src.index("public "))).summary
         out.append(kdoc(summary or f"The Java type {name}.", ["@see " + JAVA_PACKAGE + "." + name]))
         out.append(f"typealias {name} = {JAVA_PACKAGE}.{name}\n")
-    out.append(kdoc("The kind of a conjunction error.", []))
-    out.append(f"typealias ErrorKind = {JAVA_PACKAGE}.ConjunctionException.Kind\n")
-    out.append(kdoc("A warning about one input of an uncertain result.", []))
-    out.append(f"typealias Warning = {JAVA_PACKAGE}.UncertainResult.Warning\n")
+    out.extend((
+        kdoc("The kind of a conjunction error.", []),
+        f"typealias ErrorKind = {JAVA_PACKAGE}.ConjunctionException.Kind\n",
+        kdoc("A warning about one input of an uncertain result.", []),
+        f"typealias Warning = {JAVA_PACKAGE}.UncertainResult.Warning\n",
+    ))
     for name in public_types():
         out.extend(render_factory(name))
     return "\n".join(out)
