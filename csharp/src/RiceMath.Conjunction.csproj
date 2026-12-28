@@ -12,7 +12,7 @@
     <!-- Equal to the version of Cargo.toml; tools/gate.sh and nuget.yml check this. -->
     <Version>0.1.2</Version>
     <Description>Spacecraft conjunction geometry and collision probability: closest approach, encounter covariance, Foster integration, Chan series, and Alfano small-radius maximum. The package holds the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -20,12 +20,12 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>conjunction;collision-probability;orbit;space</PackageTags>
     <!-- Folder with one folder per runtime id: <rid>/native/<library file>. -->
-    <NativeStaging Condition="'$(NativeStaging)' == ''"></NativeStaging>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(NativeStaging)</NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <ItemGroup Condition="'$(NativeStaging)' != ''">
-    <None Include="$(NativeStaging)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>

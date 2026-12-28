@@ -205,12 +205,16 @@ fn maven_workflow_publishes_only_on_version_tags() {
 fn nuget_workflow_publishes_only_on_version_tags() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    assert_eq!(
-        text.matches("startsWith(github.ref, 'refs/tags/v')")
-            .count(),
-        1
-    );
+    assert!(text.contains("name: nuget-package"));
+    for word in [
+        "environment:",
+        "secrets.",
+        "API_KEY",
+        "nuget push",
+        "id-token",
+    ] {
+        assert!(!text.contains(word), "{word}");
+    }
     assert!(!text.contains("uses: ricemath/"));
     for line in text.lines().filter(|l| l.contains("uses:")) {
         let spec = line.split_once("uses:").unwrap().1.trim();
