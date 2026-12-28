@@ -55,10 +55,10 @@ Module Program
     End Function
 
     ' The rows of one function of a fixture table: the dictionary has the columns of the header line.
-    Private Function Rows(file As String, [function] As String) As List(Of Dictionary(Of String, String))
+    Private Function Rows(tablePath As String, [function] As String) As List(Of Dictionary(Of String, String))
         Dim result As New List(Of Dictionary(Of String, String))()
         Dim header As String() = Nothing
-        For Each line As String In File.ReadAllLines(file)
+        For Each line As String In File.ReadAllLines(tablePath)
             If line.Length = 0 OrElse line.StartsWith("#"c) Then
                 Continue For
             End If
