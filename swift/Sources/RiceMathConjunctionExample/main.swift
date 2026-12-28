@@ -16,7 +16,7 @@ do {
         szz: Measured(value: 0.5, stdDev: 0.02))
     let uncertain = try pcFoster(encounter, Measured(value: 0.3, stdDev: 0.01))
     print(String(format: "Pc with std dev: %.4g +- %.2g", uncertain.value, uncertain.stdDev))
-    print("note: " + noteText(uncertain.note))
+    print("note code: \(uncertain.note)")
 } catch {
     print("unexpected error: \(error)")
 }
