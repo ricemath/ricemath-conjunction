@@ -59,7 +59,7 @@ final class ReplayTests: XCTestCase {
             .map { String($0) }
             .filter { !$0.hasSuffix("_f32") && !$0.hasSuffix("_u") && !$0.contains("propagate") }
         for name in wide.sorted() where !functions.contains(name) {
-            print("no replay data in the reference tables for \(name)")
+            print("no replay data for \(name): it has no row in the plain reference tables")
         }
     }
 

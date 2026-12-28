@@ -52,6 +52,7 @@ SCALAR_UNITS = {
     "hi": "unit of the variable", "centre": "unit of the variable",
     "half": "unit of the variable", "code": "none",
 }
+NO_C_REASON = "the C library has no function for this call"
 ABSENT_REASON = (
     "the Swift package calls the measured form, a value with a standard deviation, "
     "not the array form"
@@ -408,7 +409,7 @@ def result_items(p: Proto, structs: dict[str, CStruct]) -> str:
     return "[" + ", ".join(items) + "]"
 
 
-def replay_cases(protos: list[Proto], structs: dict[str, CStruct], narrow: bool) -> str:
+def replay_cases(protos: list[Proto], structs: dict[str, CStruct], *, narrow: bool) -> str:
     """Return the cases of the plain replay switch for one precision."""
     conv = "Float" if narrow else "Double"
     cases = []
@@ -477,7 +478,7 @@ def render_replay(protos: list[Proto], structs: dict[str, CStruct]) -> str:
     head += "struct ReplayError: Error { let name: String }\n\n"
     out = [head]
     for title, narrow in (("replayDouble", False), ("replayFloat", True)):
-        cases = replay_cases(protos, structs, narrow)
+        cases = replay_cases(protos, structs, narrow=narrow)
         out.append(
             f"func {title}(_ name: String, _ a: [Double]) throws -> [String: Double] {{\n"
             f"    switch name {{\n{cases}\n    default: throw ReplayError(name: name)\n"
@@ -498,11 +499,13 @@ def unit_of(stype: str, name: str) -> str:
     return STRUCT_UNITS.get(plain) or SCALAR_UNITS.get(name, "none")
 
 
-def table_row(p: Proto, has_measured: bool) -> str:
+def table_row(p: Proto, *, has_measured: bool) -> str:
     """Return one table line for the forms of one function."""
     ins = "; ".join(f"`{n}`: {t} ({unit_of(t, n)})" for n, t in swift_params(p)) or "none"
     unit = re.sub(r"\.$", "", p.doc) or "none"
-    forms = "Double and Float" + (", and Measured with a standard deviation" if has_measured else "")
+    forms = "Double and Float"
+    if has_measured:
+        forms += ", and Measured with a standard deviation"
     return f"| `{func_name(p.name)}` | {ins} | {swift_result(p)} ({unit}). Forms: {forms}. |"
 
 
@@ -515,10 +518,12 @@ def render_table(protos: list[Proto]) -> str:
         if not is_plain_wrapped(p) or p.name.endswith(("_f32", "_u")):
             continue
         seen.add(func_name(p.name))
-        rows.append(table_row(p, func_name(p.name) in measured))
-    rows.append("| `pcMonteCarlo` | `relative`: State (L and L/t); `covariance`: [Double] (L squared); "
-                "`r`: Double (L); `normals`: [Double] (none); `alpha`: Double (none) | "
-                "MonteCarlo (counts and none). Forms: Double and Float. |")
+        rows.append(table_row(p, has_measured=func_name(p.name) in measured))
+    rows.append(
+        "| `pcMonteCarlo` | `relative`: State (L and L/t); `covariance`: [Double] (L squared); "
+        "`r`: Double (L); `normals`: [Double] (none); `alpha`: Double (none) | "
+        "MonteCarlo (counts and none). Forms: Double and Float. |",
+    )
     rows += [
         "| `version` | none | String (none). |",
         "| `errorKind` | `code`: Int32 (none) | ErrorKind (none). |",
@@ -532,7 +537,7 @@ def render_table(protos: list[Proto]) -> str:
             done.add(key)
             rows.append(f"| `{key}` | none | No Swift call: {ABSENT_REASON}. |")
     rows += [
-        f"| `{lower_camel(n)}` | none | No Swift call: the C library has no function for this call. |"
+        f"| `{lower_camel(n)}` | none | No Swift call: {NO_C_REASON}. |"
         for n in RUST_ONLY
     ]
     return "\n".join(rows)
