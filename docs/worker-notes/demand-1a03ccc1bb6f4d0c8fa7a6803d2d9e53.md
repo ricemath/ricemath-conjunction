@@ -4,3 +4,4 @@ t8: studied java pkg+tests; next write tools/gen_kotlin.py (top-level wrappers p
 t12: wrote tools/gen_kotlin.py (needs README markers first)
 t17: generator ruff-clean, wrapper compiles; next TestMain.kt, gate.sh, README
 t19: wrote TestMain.kt; next compile, gate.sh, README text
+t24: tests pass (coverage, errors, replay); page needs ### sections (check_pages) -> generator emits them from java/README; writing README+gate.sh

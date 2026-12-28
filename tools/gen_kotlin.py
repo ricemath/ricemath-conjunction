@@ -25,6 +25,9 @@ TSV = ROOT / "kotlin/not-in-this-package.tsv"
 PAGE = ROOT / "kotlin/README.md"
 BEGIN = "<!-- BEGIN FUNCTION TABLE (python3 -I tools/gen_kotlin.py) -->"
 END = "<!-- END FUNCTION TABLE -->"
+SEC_BEGIN = "<!-- BEGIN FUNCTION SECTIONS (python3 -I tools/gen_kotlin.py) -->"
+SEC_END = "<!-- END FUNCTION SECTIONS -->"
+JAVA_PAGE = ROOT / "java/README.md"
 PREFIX = "rm_conjunction_"
 JAVA_PACKAGE = "com.ricemath.conjunction"
 BANNER = (
@@ -187,6 +190,15 @@ def wrapper_group(group: list[Method]) -> list[Method]:
     if group[0].name.endswith("Propagate"):
         return [m for m in group if len(m.params) == longest]
     return group
+
+
+def signature(meth: Method) -> str:
+    """Return the Kotlin signature of a wrapper function."""
+    args = []
+    for kind, name in meth.params:
+        text = f"{name}: {kotlin_type(kind)}"
+        args.append(f"{name}: Array<DoubleArray>? = null" if name == "correlation" else text)
+    return f"fun {meth.name}({', '.join(args)}): {kotlin_type(meth.ret)}"
 
 
 def render_function(meth: Method) -> str:
@@ -358,11 +370,26 @@ def render_table(methods: list[Method], absent: list[str]) -> str:
     return "\n".join(rows)
 
 
-def page_text(table: str) -> str:
-    """Return the page text with the table between the markers."""
+def render_sections(methods: list[Method]) -> str:
+    """Return one section for each function that the Java page describes."""
+    groups = group_methods(methods)
+    rx = re.compile(r"^### `(\w+)`\n\n(\*\*In plain words:\*\*.*?)\n\n", re.DOTALL | re.MULTILINE)
+    out = []
+    for name, words in rx.findall(JAVA_PAGE.read_text()):
+        if name not in groups:
+            continue
+        sigs = "\n".join(signature(m) for m in wrapper_group(groups[name]))
+        out.append(f"### `{name}`\n\n{words}\n\n```kotlin\n{sigs}\n```\n")
+    return "\n".join(out)
+
+
+def page_text(table: str, sections: str) -> str:
+    """Return the page text with the table and the sections between their markers."""
     text = PAGE.read_text()
-    start, stop = text.index(BEGIN), text.index(END)
-    return text[: start + len(BEGIN)] + "\n\n" + table + "\n\n" + text[stop:]
+    for begin, end, body in ((BEGIN, END, table), (SEC_BEGIN, SEC_END, sections)):
+        start, stop = text.index(begin), text.index(end)
+        text = text[: start + len(begin)] + "\n\n" + body + "\n\n" + text[stop:]
+    return text
 
 
 def outputs() -> dict[Path, str]:
@@ -373,7 +400,7 @@ def outputs() -> dict[Path, str]:
         OUT / "Conjunction.kt": render_conjunction(methods),
         OUT / "Types.kt": render_types(),
         TSV: tsv,
-        PAGE: page_text(render_table(methods, absent)),
+        PAGE: page_text(render_table(methods, absent), render_sections(methods)),
     }
 
 
