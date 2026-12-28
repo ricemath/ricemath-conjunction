@@ -321,7 +321,7 @@ def signature(p: Proto) -> str:
     return f"public func {func_name(p.name)}({args}) throws -> {swift_result(p)}"
 
 
-def render_function(p: Proto, structs: dict[str, CStruct]) -> str:
+def render_function(p: Proto) -> str:
     """Return the Swift text of one wrapped function."""
     setup, call = [], []
     for q in p.params[:-2]:
@@ -343,8 +343,6 @@ def render_function(p: Proto, structs: dict[str, CStruct]) -> str:
     setup.append("    var detail = rm_conjunction_error_detail()")
     joined = ", ".join([*call, "&out", "&detail"])
     doc = p.doc[:1].upper() + p.doc[1:] if p.doc else func_name(p.name)
-    if structs is None:
-        return ""
     return "\n".join([
         f"/// {doc}",
         f"{signature(p)} {{",
@@ -357,10 +355,10 @@ def render_function(p: Proto, structs: dict[str, CStruct]) -> str:
     ])
 
 
-def render_conjunction(protos: list[Proto], structs: dict[str, CStruct]) -> str:
+def render_conjunction(protos: list[Proto]) -> str:
     """Return the text of Conjunction.swift."""
     parts = [f"{BANNER}import CRiceMathConjunction\n"]
-    parts += [render_function(p, structs) for p in protos if is_plain_wrapped(p)]
+    parts += [render_function(p) for p in protos if is_plain_wrapped(p)]
     for scalar, suffix, flag in (("Double", "", ""), ("Float", "F32", "_f32")):
         parts.append(MONTE_CARLO.format(t=scalar, s=suffix, f=flag))
     return "\n".join(parts)
@@ -475,7 +473,7 @@ def measured_cases(protos: list[Proto], structs: dict[str, CStruct]) -> str:
 
 def render_replay(protos: list[Proto], structs: dict[str, CStruct]) -> str:
     """Return the text of ReplayTable.swift."""
-    head = f"{BANNER}@testable import RiceMathConjunction\n\n"
+    head = f"{BANNER}import RiceMathConjunction\n\n"
     head += "struct ReplayError: Error { let name: String }\n\n"
     out = [head]
     for title, narrow in (("replayDouble", False), ("replayFloat", True)):
@@ -571,7 +569,7 @@ def outputs() -> dict[Path, str]:
     return {
         OUT / "Types.swift": render_types(structs),
         OUT / "Errors.swift": BANNER + ERRORS_SWIFT,
-        OUT / "Conjunction.swift": render_conjunction(protos, structs),
+        OUT / "Conjunction.swift": render_conjunction(protos),
         REPLAY: render_replay(protos, structs),
         TSV: render_tsv(protos),
         PAGE: page_text(render_table(protos), render_sections(protos)),
