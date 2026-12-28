@@ -282,7 +282,7 @@ private fun replay() {
     val fnames = Regex("""^fun (\w+)\(""", RegexOption.MULTILINE).findAll(wrapped).map { it.groupValues[1] }
     for (n in fnames.toSortedSet()) {
         if (n in replayed) continue
-        println("no replay data for $n: the data of the Java tests has no row for it; the examples and the error test call it")
+        println("no replay data for $n: the data of the Java tests has no row for it (not a failure)")
     }
 }
 

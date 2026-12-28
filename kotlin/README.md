@@ -77,7 +77,12 @@ fun main() {
 Output:
 
 ```text
-OUTPUT_HERE
+time: 0.0338136 s
+miss: 0.214616 km
+Pc: 0.0219969
+Pc with std dev: 0.006170 +- 0.0014
+notes: 0
+INVALID_INPUT hi
 ```
 
 ## Errors
