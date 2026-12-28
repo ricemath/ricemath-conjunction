@@ -11,10 +11,10 @@ Module Example
         Console.WriteLine("time: " & approach.T.ToString("G6", CultureInfo.InvariantCulture) & " s")
         Console.WriteLine("miss: " & approach.Miss.ToString("G6", CultureInfo.InvariantCulture) & " km")
         Console.WriteLine("Pc: " & Conjunction.PcFoster(plane, 0.3).ToString("G6", CultureInfo.InvariantCulture))
-        Dim measured As MeasuredResult = Conjunction.PcFoster(
+        Dim reading As MeasuredResult = Conjunction.PcFoster(
             New MeasuredEncounter(New Measured(3.0, 0.1), New Measured(0.0, 0.1), New Measured(4.0, 0.2), Measured.Exact(0.0), New Measured(1.0, 0.05)),
             New Measured(0.5, 0.01))
-        Console.WriteLine("Pc with deviation: " & measured.Value.ToString("G6", CultureInfo.InvariantCulture) & " +/- " & measured.StdDev.ToString("G3", CultureInfo.InvariantCulture))
+        Console.WriteLine("Pc with deviation: " & reading.Value.ToString("G6", CultureInfo.InvariantCulture) & " +/- " & reading.StdDev.ToString("G3", CultureInfo.InvariantCulture))
         Try
             Conjunction.NormalInterval(2.0, 1.0)
         Catch ex As ConjunctionException

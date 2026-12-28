@@ -144,8 +144,8 @@ Module Program
             count += 1
         Next
         Check(count > 5, "rows " & count)
-        Dim single As Single = Conjunction.PcFoster(PlaneF32(New Double() {0.5, 0, 1, 0, 1}), 0.3F)
-        Check(single > 0.0F AndAlso single < 1.0F, "single result")
+        Dim narrow As Single = Conjunction.PcFoster(PlaneF32(New Double() {0.5, 0, 1, 0, 1}), 0.3F)
+        Check(narrow > 0.0F AndAlso narrow < 1.0F, "single result")
     End Sub
 
     Private Sub ArrayForm()
