@@ -396,14 +396,6 @@ fun state(rX: Double, rY: Double, rZ: Double, vX: Double, vY: Double, vZ: Double
 fun stateF32(rX: Float, rY: Float, rZ: Float, vX: Float, vY: Float, vZ: Float): StateF32 = StateF32(rX, rY, rZ, vX, vY, vZ)
 
 /**
- * Makes a UncertainResult with named arguments.
- *
- * @param kind the note kind
- * @param input the affected input name
- */
-fun uncertainResult(kind: String, input: String): UncertainResult = UncertainResult(kind, input)
-
-/**
  * Makes a Vec3 with named arguments.
  *
  * @param x the x component

@@ -58,7 +58,7 @@ RESULT_UNITS = (
 )
 HANDLE_RE = re.compile(r'(\w+)\s*=\s*(?:NativeLibrary\.)?bind\("([a-z0-9_]+)"')
 METHOD_RE = re.compile(r"public static ([\w.\[\]<>]+) (\w+)\(([^)]*)\) \{")
-RECORD_RE = re.compile(r"public record (\w+)\(([^)]*)\)", re.DOTALL)
+RECORD_RE = re.compile(r"^public record (\w+)\(([^)]*)\)", re.DOTALL | re.MULTILINE)
 TYPE_RE = re.compile(r"^public (?:final )?(?:record|class|enum) (\w+)", re.MULTILINE)
 
 
@@ -260,9 +260,11 @@ def render_factory(name: str) -> list[str]:
     """Return the factory function with named arguments for one input record."""
     src = (JAVA / f"{name}.java").read_text()
     m = RECORD_RE.search(src)
-    if not m or "Uncertain" in m.group(2):
+    if not m or m.group(1) != name:
         return []
     fields = split_params(re.sub(r"\s+", " ", m.group(2)))
+    if any(kind not in SCALARS for kind, _ in fields):
+        return []
     doc = parse_doc(doc_before(src, m.start()))
     args = []
     for kind, fname in fields:
