@@ -257,8 +257,11 @@ def render_types() -> str:
     for name in public_types():
         src = (JAVA / f"{name}.java").read_text()
         summary = parse_doc(doc_before(src, src.index("public "))).summary
-        out.append(kdoc(summary or f"The Java type {name}.", ["@see " + JAVA_PACKAGE + "." + name]))
-        out.append(f"typealias {name} = {JAVA_PACKAGE}.{name}\n")
+        see = ["@see " + JAVA_PACKAGE + "." + name]
+        out.extend((
+            kdoc(summary or f"The Java type {name}.", see),
+            f"typealias {name} = {JAVA_PACKAGE}.{name}\n",
+        ))
     out.extend((
         kdoc("The kind of a conjunction error.", []),
         f"typealias ErrorKind = {JAVA_PACKAGE}.ConjunctionException.Kind\n",
