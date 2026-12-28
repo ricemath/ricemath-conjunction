@@ -206,7 +206,13 @@ fn nuget_workflow_publishes_only_on_version_tags() {
     let text = read(".github/workflows/nuget.yml");
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("name: nuget-package"));
-    for word in ["environment:", "secrets.", "API_KEY", "nuget push", "id-token"] {
+    for word in [
+        "environment:",
+        "secrets.",
+        "API_KEY",
+        "nuget push",
+        "id-token",
+    ] {
         assert!(!text.contains(word), "{word}");
     }
     assert!(!text.contains("uses: ricemath/"));
