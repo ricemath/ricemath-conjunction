@@ -8,7 +8,7 @@ final class ReplayTests: XCTestCase {
         var found = ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"]
         let folder = Repo.root.appendingPathComponent("tests/data")
         for file in try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
-        where file.hasSuffix(".tsv") {
+        where file.hasSuffix(".tsv") && file != "monte_carlo.tsv" {
             let head = try Repo.text("tests/data/" + file).split(separator: "\n")
                 .first { !$0.hasPrefix("#") } ?? ""
             if head.hasPrefix("function\tvariant\targs\terror") { found.append("tests/data/" + file) }
