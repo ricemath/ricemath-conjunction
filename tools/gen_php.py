@@ -10,6 +10,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_java_uncertain import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE = ROOT / "capi/include"
 HEADERS = (
@@ -92,12 +96,6 @@ class Struct:
 
     name: str
     fields: tuple[tuple[str, str, int], ...]
-
-
-def camel(text: str) -> str:
-    """Return the lower camel case form of a snake case name."""
-    head, *rest = text.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
 def pascal(text: str) -> str:
@@ -486,8 +484,7 @@ def sections(funcs: list[Func]) -> str:
             continue
         text = words[name.replace("_", "")]
         out.append(f"### `{php_name(func.name)}`\n\n**In plain words:** {text}\n")
-        out.append(f"**Inputs:** {input_text(func)}\n")
-        out.append(f"**Result:** {result_text(func)}\n")
+        out.extend((f"**Inputs:** {input_text(func)}\n", f"**Result:** {result_text(func)}\n"))
     out.append("Not in this language: " + ", ".join(missing) + ".\n")
     return "\n".join(out)
 
