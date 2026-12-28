@@ -18,6 +18,8 @@ private fun camelOf(text: String): String {
     return parts[0] + parts.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercase) }
 }
 
+private val replayed = sortedSetOf<String>()
+
 private fun lines(path: String): List<String> = File(root, path).readLines()
 
 private val headers = listOf(
@@ -113,6 +115,7 @@ private fun fixtures(narrow: Boolean): Int {
         if (line.startsWith("#") || line.startsWith("function\t") || line.isBlank()) continue
         val row = line.split("\t")
         val m = method(row[0], narrow)
+        replayed.add(camelOf(row[0]))
         val args = arguments(m, row[2].split(" "), narrow)
         try {
             val result = call(m, args)
@@ -153,6 +156,7 @@ private fun distance3(file: String, narrow: Boolean): Int {
         if (line.startsWith("#")) continue
         val cells = line.split("\t")
         val tail = cells[0] == "mahalanobis_3d_tail"
+        replayed.add(camelOf(cells[0]))
         if (!tail && cells[0] != "mahalanobis_3d") continue
         for (cell in cells.drop(1)) {
             val parts = cell.split("|")
@@ -199,6 +203,7 @@ private fun monteCarlo(): Int {
     for (line in lines("tests/data/monte_carlo.tsv")) {
         if (line.startsWith("#") || line.startsWith("function")) continue
         val c = line.split("\t")
+        replayed.add("pcMonteCarlo")
         val a = c[2].trim().split(Regex("\\s+")).map { it.toDouble() }
         val expected = c[4].toDouble()
         val wide = pcMonteCarlo(
@@ -241,6 +246,8 @@ private fun propagation(): Int {
         val viaMeasured = c[0].endsWith("_u")
         val name = c[0].replace(Regex("_(u|propagate)$"), "")
         val variant = c[1].split("/")
+        replayed.add(camelOf(name))
+        replayed.add(camelOf(name) + "Propagate")
         val part = if (variant.size > 1) variant[1] else if (name == "principal_2d") "var_major" else ""
         val v = c[2].split(" ").map { it.toDouble() }.toDoubleArray()
         val u = c[3].split(" ").map { it.toDouble() }.toDoubleArray()
@@ -274,8 +281,8 @@ private fun replay() {
     val wrapped = File(root, "kotlin/src/main/kotlin/com/ricemath/conjunction/kotlin/Conjunction.kt").readText()
     val fnames = Regex("""^fun (\w+)\(""", RegexOption.MULTILINE).findAll(wrapped).map { it.groupValues[1] }
     for (n in fnames.toSortedSet()) {
-        if (n.endsWith("Propagate") || n == "version" || n.startsWith("errorKind")) continue
-        println("no replay data for $n: tests/fixtures and tests/data have no row for it; the coverage test names it")
+        if (n in replayed) continue
+        println("no replay data for $n: the data of the Java tests has no row for it; the examples and the error test call it")
     }
 }
 
