@@ -123,8 +123,8 @@ def body_of(src: str, pos: int) -> str:
 def split_params(text: str) -> list[tuple[str, str]]:
     """Return the (type, name) pairs of a Java parameter list."""
     out = []
-    for part in text.split(","):
-        part = part.strip()
+    for raw in text.split(","):
+        part = raw.strip()
         if part:
             kind, name = part.rsplit(" ", 1)
             out.append((kind, name))
@@ -166,6 +166,8 @@ def kotlin_type(java: str) -> str:
         return "Array<DoubleArray>"
     if java == "double[]":
         return "DoubleArray"
+    if java == "float[]":
+        return "FloatArray"
     return SCALARS.get(java, java.replace("ConjunctionException.Kind", "ErrorKind"))
 
 
@@ -218,7 +220,7 @@ def render_conjunction(methods: list[Method]) -> str:
     """Return the text of Conjunction.kt."""
     out = [
         BANNER,
-        "@file:Suppress(\"unused\")\n",
+        '@file:Suppress("unused")\n',
         "package com.ricemath.conjunction.kotlin\n",
         f"import {JAVA_PACKAGE}.Conjunction as JavaConjunction\n",
     ]
@@ -239,7 +241,7 @@ def public_types() -> list[str]:
 
 def render_types() -> str:
     """Return the text of Types.kt: names for the Java types and factory functions."""
-    out = [BANNER, "@file:Suppress(\"unused\")\n", "package com.ricemath.conjunction.kotlin\n"]
+    out = [BANNER, '@file:Suppress("unused")\n', "package com.ricemath.conjunction.kotlin\n"]
     for name in public_types():
         src = (JAVA / f"{name}.java").read_text()
         summary = parse_doc(doc_before(src, src.index("public "))).summary
@@ -285,9 +287,9 @@ def header_names() -> list[str]:
 
 def tsv_reason(name: str) -> str:
     """Return the reason that the Java package has no call for a C function."""
-    if name.endswith("_propagate") or name.endswith("_propagate_f32"):
+    if name.endswith(("_propagate", "_propagate_f32")):
         return "the Java package has no array form of this function"
-    if name.endswith("_u") or name.endswith("_f32_u"):
+    if name.endswith(("_u", "_f32_u")):
         return "the Java package calls the propagate form, not this native uncertain form"
     return "the Java package has no public method that calls this function"
 

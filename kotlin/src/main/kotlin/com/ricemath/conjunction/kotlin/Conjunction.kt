@@ -878,7 +878,7 @@ fun pcMonteCarlo(relative: State, covariance: DoubleArray, r: Double, normals: D
  * @return the MonteCarloF32 result, copied into Java memory
  * @throws ConjunctionException when the C library rejects the input
  */
-fun pcMonteCarlo(relative: StateF32, covariance: float[], r: Float, normals: float[], alpha: Float): MonteCarloF32 = JavaConjunction.pcMonteCarlo(relative, covariance, r, normals, alpha)
+fun pcMonteCarlo(relative: StateF32, covariance: FloatArray, r: Float, normals: FloatArray, alpha: Float): MonteCarloF32 = JavaConjunction.pcMonteCarlo(relative, covariance, r, normals, alpha)
 
 /**
  * encounter plane rtn.
