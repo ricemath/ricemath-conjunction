@@ -35,7 +35,8 @@ final class ReplayTests: XCTestCase {
                 do {
                     let result = narrow ? try replayFloat(row[0], input) : try replayDouble(row[0], input)
                     XCTAssertEqual(row[3], "-", "an error was expected: \(row)")
-                    guard let value = result[row[1]] else { return XCTFail("no result part: \(row)") }
+                    let part = ["low": "lo", "min": "lo", "high": "hi", "max": "hi"][row[1]] ?? row[1]
+                    guard let value = result[part] else { return XCTFail("no result part: \(row)") }
                     let expected = try number(row[4])
                     let bound = try number(row[6]) * eps * (try number(row[5]))
                     XCTAssertTrue(value.isFinite && abs(value - expected) <= bound, "O replay: \(row) got \(value)")
