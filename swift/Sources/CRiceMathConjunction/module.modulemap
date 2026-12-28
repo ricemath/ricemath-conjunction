@@ -1,0 +1,7 @@
+module CRiceMathConjunction [system] {
+    header "../../../capi/include/ricemath_conjunction.h"
+    header "../../../capi/include/ricemath_measured_types.h"
+    header "../../../capi/include/ricemath_conjunction_uncertain.h"
+    link "ricemath_conjunction_capi"
+    export *
+}
