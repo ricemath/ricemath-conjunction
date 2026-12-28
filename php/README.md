@@ -84,7 +84,10 @@ try {
 Output:
 
 ```text
-@@OUT1@@
+time: 0.0338136 s
+miss: 0.214616 km
+Pc: 0.0219969
+InvalidInput hi
 ```
 
 ## Errors
@@ -132,13 +135,15 @@ $result = Conjunction::pcFosterPropagate(
 );
 printf("Pc: %.6g\n", $result->values[0]);
 printf("standard deviation: %.6g\n", $result->stdDevs[0]);
-printf("note: %d (%s)\n", $result->notes[0], $result->noteText());
+printf("note: %d\n", $result->notes[0]);
 ```
 
 Output:
 
 ```text
-@@OUT2@@
+Pc: 0.00617031
+standard deviation: 0.00149917
+note: 0
 ```
 
 ## Functions
