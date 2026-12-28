@@ -20,7 +20,11 @@ final class Marshal
         $keep = [];
         $c = [];
         foreach ($args as $value) {
-            if (is_object($value)) {
+            if ($value instanceof ByValue) {
+                $struct = self::toC($ffi, $value->value, $narrow);
+                $keep[] = $struct;
+                $c[] = $struct;
+            } elseif (is_object($value)) {
                 $struct = self::toC($ffi, $value, $narrow);
                 $keep[] = $struct;
                 $c[] = \FFI::addr($struct);
@@ -41,6 +45,12 @@ final class Marshal
             throw ConjunctionException::fromDetail($status, $detail);
         }
         return $out === 'float' ? (float) $result->cdata : self::fromC($out, $result);
+    }
+
+    /** Mark a struct argument that the C function takes by value. */
+    public static function byValue(object $value): ByValue
+    {
+        return new ByValue($value);
     }
 
     /**
@@ -177,5 +187,13 @@ final class Marshal
             $array[$k] = (float) $number;
         }
         return $array;
+    }
+}
+
+/** A struct argument that the C function takes by value. */
+final class ByValue
+{
+    public function __construct(public readonly object $value)
+    {
     }
 }

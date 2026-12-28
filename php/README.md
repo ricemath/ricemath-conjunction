@@ -12,25 +12,25 @@
 | `covRtnToInertial` | `s`: State (L, L/t); `c`: Cov3 (L^2) | Cov3: inertial covariance in L^2 | `covRtnToInertialF32` (float); `covRtnToInertialPropagate` (standard deviation and note) |
 | `covInertialToRtn` | `s`: State (L, L/t); `c`: Cov3 (L^2) | Cov3: RTN covariance in L^2 | `covInertialToRtnF32` (float); `covInertialToRtnPropagate` (standard deviation and note) |
 | `encounterPlane` | `s1`: State (L, L/t); `s2`: State (L, L/t); `c1`: Cov3 (L^2); `c2`: Cov3 (L^2) | Encounter: encounter plane offsets and covariance in L and L^2 | `encounterPlaneF32` (float); `encounterPlanePropagate` (standard deviation and note) |
-| `principal2d` | `sxx`: number (L^2); `sxy`: number (L^2); `syy`: number (L^2) | Principal2: principal variances in L^2 and angle in radians | `principal2dF32` (float); `principal2dPropagate` (standard deviation and note) |
+| `principal2d` | `sxx`: number (L^2); `sxy`: number (L^2); `syy`: number (L^2) | Principal2: principal variances in L^2 and angle in radians | `principal2dF32` (float); `principal2dU` (inputs with a standard deviation); `principal2dPropagate` (standard deviation and note) |
 | `mahalanobis2d` | `e`: Encounter (L, L^2) | number: squared Mahalanobis distance, dimensionless | `mahalanobis2dF32` (float); `mahalanobis2dPropagate` (standard deviation and note) |
-| `pcSmallRadius` | `e`: Encounter (L, L^2); `r`: number (L) | number: small-radius probability, dimensionless | `pcSmallRadiusF32` (float); `pcSmallRadiusPropagate` (standard deviation and note) |
-| `normalInterval` | `lo`: number (no unit); `hi`: number (no unit) | number: normal probability of an interval, dimensionless | `normalIntervalF32` (float); `normalIntervalPropagate` (standard deviation and note) |
-| `normalCentred` | `centre`: number (no unit); `half`: number (no unit) | number: normal probability of a centred interval, dimensionless | `normalCentredF32` (float); `normalCentredPropagate` (standard deviation and note) |
-| `pcFoster` | `e`: Encounter (L, L^2); `r`: number (L) | number: Foster collision probability, dimensionless | `pcFosterF32` (float); `pcFosterPropagate` (standard deviation and note) |
-| `pcChan` | `e`: Encounter (L, L^2); `r`: number (L) | number: Chan collision probability, dimensionless | `pcChanF32` (float); `pcChanPropagate` (standard deviation and note) |
-| `pcEqualAreaSquare` | `e`: Encounter (L, L^2); `r`: number (L) | number: equal-area square collision probability, dimensionless | `pcEqualAreaSquareF32` (float); `pcEqualAreaSquarePropagate` (standard deviation and note) |
-| `pcMaxSmallRadius` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale, dimensionless | `pcMaxSmallRadiusF32` (float); `pcMaxSmallRadiusPropagate` (standard deviation and note) |
-| `apsisGap` | `a1`: number (L); `e1`: number (no unit); `a2`: number (L); `e2`: number (no unit) | number: apsis gap in L | `apsisGapF32` (float); `apsisGapPropagate` (standard deviation and note) |
-| `encounterDuration` | `miss`: number (L); `speed`: number (L/t); `d`: number (L) | number: encounter duration in t | `encounterDurationF32` (float); `encounterDurationPropagate` (standard deviation and note) |
-| `pcOrientationBounds` | `e`: Encounter (L, L^2); `r`: number (L) | Pair: smallest and largest probability over rotations, dimensionless | `pcOrientationBoundsF32` (float); `pcOrientationBoundsPropagate` (standard deviation and note) |
-| `pcMaxMajorAxis` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale with the major axis, dimensionless | `pcMaxMajorAxisF32` (float); `pcMaxMajorAxisPropagate` (standard deviation and note) |
-| `pcMaxOrientationScale` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale over orientation, dimensionless | `pcMaxOrientationScaleF32` (float); `pcMaxOrientationScalePropagate` (standard deviation and note) |
-| `pcSmallRadiusScaled` | `e`: Encounter (L, L^2); `r`: number (L); `k`: number (no unit) | number: scaled small-radius probability, dimensionless | `pcSmallRadiusScaledF32` (float); `pcSmallRadiusScaledPropagate` (standard deviation and note) |
-| `pcDilutionScales` | `e`: Encounter (L, L^2); `r`: number (L); `threshold`: number (no unit) | Pair: dilution scales at a probability threshold, dimensionless | `pcDilutionScalesF32` (float); `pcDilutionScalesPropagate` (standard deviation and note) |
-| `normalUpperTail` | `x`: number (no unit) | number: normal upper tail probability, dimensionless | `normalUpperTailF32` (float); `normalUpperTailPropagate` (standard deviation and note) |
-| `normalUpperQuantile` | `q`: number (no unit) | number: normal upper quantile, dimensionless | `normalUpperQuantileF32` (float); `normalUpperQuantilePropagate` (standard deviation and note) |
-| `normalQuantile` | `p`: number (no unit) | number: normal quantile, dimensionless | `normalQuantileF32` (float); `normalQuantilePropagate` (standard deviation and note) |
+| `pcSmallRadius` | `e`: Encounter (L, L^2); `r`: number (L) | number: small-radius probability, dimensionless | `pcSmallRadiusF32` (float); `pcSmallRadiusU` (inputs with a standard deviation); `pcSmallRadiusPropagate` (standard deviation and note) |
+| `normalInterval` | `lo`: number (no unit); `hi`: number (no unit) | number: normal probability of an interval, dimensionless | `normalIntervalF32` (float); `normalIntervalU` (inputs with a standard deviation); `normalIntervalPropagate` (standard deviation and note) |
+| `normalCentred` | `centre`: number (no unit); `half`: number (no unit) | number: normal probability of a centred interval, dimensionless | `normalCentredF32` (float); `normalCentredU` (inputs with a standard deviation); `normalCentredPropagate` (standard deviation and note) |
+| `pcFoster` | `e`: Encounter (L, L^2); `r`: number (L) | number: Foster collision probability, dimensionless | `pcFosterF32` (float); `pcFosterU` (inputs with a standard deviation); `pcFosterPropagate` (standard deviation and note) |
+| `pcChan` | `e`: Encounter (L, L^2); `r`: number (L) | number: Chan collision probability, dimensionless | `pcChanF32` (float); `pcChanU` (inputs with a standard deviation); `pcChanPropagate` (standard deviation and note) |
+| `pcEqualAreaSquare` | `e`: Encounter (L, L^2); `r`: number (L) | number: equal-area square collision probability, dimensionless | `pcEqualAreaSquareF32` (float); `pcEqualAreaSquareU` (inputs with a standard deviation); `pcEqualAreaSquarePropagate` (standard deviation and note) |
+| `pcMaxSmallRadius` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale, dimensionless | `pcMaxSmallRadiusF32` (float); `pcMaxSmallRadiusU` (inputs with a standard deviation); `pcMaxSmallRadiusPropagate` (standard deviation and note) |
+| `apsisGap` | `a1`: number (L); `e1`: number (no unit); `a2`: number (L); `e2`: number (no unit) | number: apsis gap in L | `apsisGapF32` (float); `apsisGapU` (inputs with a standard deviation); `apsisGapPropagate` (standard deviation and note) |
+| `encounterDuration` | `miss`: number (L); `speed`: number (L/t); `d`: number (L) | number: encounter duration in t | `encounterDurationF32` (float); `encounterDurationU` (inputs with a standard deviation); `encounterDurationPropagate` (standard deviation and note) |
+| `pcOrientationBounds` | `e`: Encounter (L, L^2); `r`: number (L) | Pair: smallest and largest probability over rotations, dimensionless | `pcOrientationBoundsF32` (float); `pcOrientationBoundsU` (inputs with a standard deviation); `pcOrientationBoundsPropagate` (standard deviation and note) |
+| `pcMaxMajorAxis` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale with the major axis, dimensionless | `pcMaxMajorAxisF32` (float); `pcMaxMajorAxisU` (inputs with a standard deviation); `pcMaxMajorAxisPropagate` (standard deviation and note) |
+| `pcMaxOrientationScale` | `e`: Encounter (L, L^2); `r`: number (L) | PcMax: maximum probability and scale over orientation, dimensionless | `pcMaxOrientationScaleF32` (float); `pcMaxOrientationScaleU` (inputs with a standard deviation); `pcMaxOrientationScalePropagate` (standard deviation and note) |
+| `pcSmallRadiusScaled` | `e`: Encounter (L, L^2); `r`: number (L); `k`: number (no unit) | number: scaled small-radius probability, dimensionless | `pcSmallRadiusScaledF32` (float); `pcSmallRadiusScaledU` (inputs with a standard deviation); `pcSmallRadiusScaledPropagate` (standard deviation and note) |
+| `pcDilutionScales` | `e`: Encounter (L, L^2); `r`: number (L); `threshold`: number (no unit) | Pair: dilution scales at a probability threshold, dimensionless | `pcDilutionScalesF32` (float); `pcDilutionScalesU` (inputs with a standard deviation); `pcDilutionScalesPropagate` (standard deviation and note) |
+| `normalUpperTail` | `x`: number (no unit) | number: normal upper tail probability, dimensionless | `normalUpperTailF32` (float); `normalUpperTailU` (inputs with a standard deviation); `normalUpperTailPropagate` (standard deviation and note) |
+| `normalUpperQuantile` | `q`: number (no unit) | number: normal upper quantile, dimensionless | `normalUpperQuantileF32` (float); `normalUpperQuantileU` (inputs with a standard deviation); `normalUpperQuantilePropagate` (standard deviation and note) |
+| `normalQuantile` | `p`: number (no unit) | number: normal quantile, dimensionless | `normalQuantileF32` (float); `normalQuantileU` (inputs with a standard deviation); `normalQuantilePropagate` (standard deviation and note) |
 | `ellipsoidEntryExit` | `dr`: Vec3 (L); `dv`: Vec3 (L/t); `axes`: Vec3 (L) | Pair: entry and exit times in t | `ellipsoidEntryExitF32` (float); `ellipsoidEntryExitPropagate` (standard deviation and note) |
 | `ellipsoidDuration` | `dr`: Vec3 (L); `dv`: Vec3 (L/t); `axes`: Vec3 (L) | number: duration inside the ellipsoid in t | `ellipsoidDurationF32` (float); `ellipsoidDurationPropagate` (standard deviation and note) |
 | `encounterPlaneRtn` | `s1`: State (L, L/t); `s2`: State (L, L/t); `c1_rtn`: Cov3 (L^2); `c2_rtn`: Cov3 (L^2) | Encounter: encounter plane offsets and covariance from RTN covariances in L and L^2 | `encounterPlaneRtnF32` (float); `encounterPlaneRtnPropagate` (standard deviation and note) |
@@ -40,50 +40,14 @@
 | `mahalanobis3dCombined` | `r`: Vec3 (L); `c`: Cov3 (L^2) | number: distance in standard deviations for one miss vector and one combined covariance, dimensionless | `mahalanobis3dCombinedF32` (float) |
 | `mahalanobis3dTail` | `d`: number (no unit) | number: chance that a three-dimensional normal error is at least d standard deviations long, dimensionless | `mahalanobis3dTailF32` (float) |
 | `pcMonteCarlo` | `relative`: State (L, L/t); `covariance`: list of numbers (L^2); `r`: number (L); `normals`: list of numbers (no unit); `alpha`: number (no unit) | MonteCarlo:  | `pcMonteCarloF32` (float) |
-| `pcFosterU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcFosterUF32` (float) |
-| `pcFosterF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcFosterF32UF32` (float) |
-| `pcChanU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcChanUF32` (float) |
-| `pcChanF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcChanF32UF32` (float) |
-| `pcSmallRadiusU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcSmallRadiusUF32` (float) |
-| `pcSmallRadiusF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcSmallRadiusF32UF32` (float) |
-| `principal2dU` | `sxx`: Measured (L^2); `sxy`: Measured (L^2); `syy`: Measured (L^2) | MeasuredPrincipal2Out:  | `principal2dUF32` (float) |
-| `principal2dF32U` | `sxx`: Measured (L^2); `sxy`: Measured (L^2); `syy`: Measured (L^2) | MeasuredPrincipal2Out:  | `principal2dF32UF32` (float) |
-| `normalIntervalU` | `lo`: Measured (no unit); `hi`: Measured (no unit) | MeasuredOut:  | `normalIntervalUF32` (float) |
-| `normalIntervalF32U` | `lo`: Measured (no unit); `hi`: Measured (no unit) | MeasuredOut:  | `normalIntervalF32UF32` (float) |
-| `normalCentredU` | `centre`: Measured (no unit); `half`: Measured (no unit) | MeasuredOut:  | `normalCentredUF32` (float) |
-| `normalCentredF32U` | `centre`: Measured (no unit); `half`: Measured (no unit) | MeasuredOut:  | `normalCentredF32UF32` (float) |
-| `normalUpperTailU` | `x`: Measured (no unit) | MeasuredOut:  | `normalUpperTailUF32` (float) |
-| `normalUpperTailF32U` | `x`: Measured (no unit) | MeasuredOut:  | `normalUpperTailF32UF32` (float) |
-| `normalUpperQuantileU` | `q`: Measured (no unit) | MeasuredOut:  | `normalUpperQuantileUF32` (float) |
-| `normalUpperQuantileF32U` | `q`: Measured (no unit) | MeasuredOut:  | `normalUpperQuantileF32UF32` (float) |
-| `normalQuantileU` | `p`: Measured (no unit) | MeasuredOut:  | `normalQuantileUF32` (float) |
-| `normalQuantileF32U` | `p`: Measured (no unit) | MeasuredOut:  | `normalQuantileF32UF32` (float) |
-| `apsisGapU` | `a1`: Measured (L); `e1`: Measured (no unit); `a2`: Measured (L); `e2`: Measured (no unit) | MeasuredOut:  | `apsisGapUF32` (float) |
-| `apsisGapF32U` | `a1`: Measured (L); `e1`: Measured (no unit); `a2`: Measured (L); `e2`: Measured (no unit) | MeasuredOut:  | `apsisGapF32UF32` (float) |
-| `encounterDurationU` | `miss`: Measured (L); `speed`: Measured (L/t); `d`: Measured (no unit) | MeasuredOut:  | `encounterDurationUF32` (float) |
-| `encounterDurationF32U` | `miss`: Measured (L); `speed`: Measured (L/t); `d`: Measured (no unit) | MeasuredOut:  | `encounterDurationF32UF32` (float) |
-| `pcMaxSmallRadiusU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxSmallRadiusUF32` (float) |
-| `pcMaxSmallRadiusF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxSmallRadiusF32UF32` (float) |
-| `pcMaxMajorAxisU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxMajorAxisUF32` (float) |
-| `pcMaxMajorAxisF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxMajorAxisF32UF32` (float) |
-| `pcMaxOrientationScaleU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxOrientationScaleUF32` (float) |
-| `pcMaxOrientationScaleF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPcMaxOut:  | `pcMaxOrientationScaleF32UF32` (float) |
-| `pcOrientationBoundsU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPairOut:  | `pcOrientationBoundsUF32` (float) |
-| `pcOrientationBoundsF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredPairOut:  | `pcOrientationBoundsF32UF32` (float) |
-| `pcSmallRadiusScaledU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L); `k`: Measured (no unit) | MeasuredOut:  | `pcSmallRadiusScaledUF32` (float) |
-| `pcSmallRadiusScaledF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L); `k`: Measured (no unit) | MeasuredOut:  | `pcSmallRadiusScaledF32UF32` (float) |
-| `pcDilutionScalesU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L); `threshold`: Measured (no unit) | MeasuredPairOut:  | `pcDilutionScalesUF32` (float) |
-| `pcDilutionScalesF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L); `threshold`: Measured (no unit) | MeasuredPairOut:  | `pcDilutionScalesF32UF32` (float) |
-| `pcEqualAreaSquareU` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcEqualAreaSquareUF32` (float) |
-| `pcEqualAreaSquareF32U` | `e`: MeasuredEncounter (L, L^2); `r`: Measured (L) | MeasuredOut:  | `pcEqualAreaSquareF32UF32` (float) |
 | `errorKind` | code | number | none |
 | `errorKindName` | code | text | none |
 | `version` |  | text | none |
 | `noteText` | note | text | none |
-| `apsisGapBatch` | see `apsisGap` | not in this package: call the single form in a loop | none |
-| `batchKernel` | see `batchKernel` | not in this package: call the single form in a loop | none |
-| `encounterDurationBatch` | see `encounterDuration` | not in this package: call the single form in a loop | none |
-| `mahalanobis3dBatch` | see `mahalanobis3d` | not in this package: call the single form in a loop | none |
+| `apsisGapBatch` | the inputs of the single form | not in this package: call the single form in a loop | none |
+| `batchKernel` | the inputs of the single form | not in this package: call the single form in a loop | none |
+| `encounterDurationBatch` | the inputs of the single form | not in this package: call the single form in a loop | none |
+| `mahalanobis3dBatch` | the inputs of the single form | not in this package: call the single form in a loop | none |
 
 <!-- php-table:end -->
 

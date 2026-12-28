@@ -804,216 +804,216 @@ final class Conjunction
     /** pcFosterU */
     public static function pcFosterU(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_foster_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_foster_u', false, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcFosterF32U */
     public static function pcFosterF32U(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_foster_f32_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_foster_f32_u', true, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcChanU */
     public static function pcChanU(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_chan_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_chan_u', false, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcChanF32U */
     public static function pcChanF32U(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_chan_f32_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_chan_f32_u', true, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcSmallRadiusU */
     public static function pcSmallRadiusU(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_small_radius_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_small_radius_u', false, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcSmallRadiusF32U */
     public static function pcSmallRadiusF32U(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_small_radius_f32_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_small_radius_f32_u', true, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** principal2dU */
     public static function principal2dU(Measured $sxx, Measured $sxy, Measured $syy): MeasuredPrincipal2Out
     {
-        return Marshal::call('rm_conjunction_principal_2d_u', false, [$sxx, $sxy, $syy], MeasuredPrincipal2Out::class);
+        return Marshal::call('rm_conjunction_principal_2d_u', false, [Marshal::byValue($sxx), Marshal::byValue($sxy), Marshal::byValue($syy)], MeasuredPrincipal2Out::class);
     }
 
     /** principal2dF32U */
     public static function principal2dF32U(Measured $sxx, Measured $sxy, Measured $syy): MeasuredPrincipal2Out
     {
-        return Marshal::call('rm_conjunction_principal_2d_f32_u', false, [$sxx, $sxy, $syy], MeasuredPrincipal2Out::class);
+        return Marshal::call('rm_conjunction_principal_2d_f32_u', true, [Marshal::byValue($sxx), Marshal::byValue($sxy), Marshal::byValue($syy)], MeasuredPrincipal2Out::class);
     }
 
     /** normalIntervalU */
     public static function normalIntervalU(Measured $lo, Measured $hi): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_interval_u', false, [$lo, $hi], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_interval_u', false, [Marshal::byValue($lo), Marshal::byValue($hi)], MeasuredOut::class);
     }
 
     /** normalIntervalF32U */
     public static function normalIntervalF32U(Measured $lo, Measured $hi): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_interval_f32_u', false, [$lo, $hi], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_interval_f32_u', true, [Marshal::byValue($lo), Marshal::byValue($hi)], MeasuredOut::class);
     }
 
     /** normalCentredU */
     public static function normalCentredU(Measured $centre, Measured $half): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_centred_u', false, [$centre, $half], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_centred_u', false, [Marshal::byValue($centre), Marshal::byValue($half)], MeasuredOut::class);
     }
 
     /** normalCentredF32U */
     public static function normalCentredF32U(Measured $centre, Measured $half): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_centred_f32_u', false, [$centre, $half], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_centred_f32_u', true, [Marshal::byValue($centre), Marshal::byValue($half)], MeasuredOut::class);
     }
 
     /** normalUpperTailU */
     public static function normalUpperTailU(Measured $x): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_upper_tail_u', false, [$x], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_upper_tail_u', false, [Marshal::byValue($x)], MeasuredOut::class);
     }
 
     /** normalUpperTailF32U */
     public static function normalUpperTailF32U(Measured $x): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_upper_tail_f32_u', false, [$x], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_upper_tail_f32_u', true, [Marshal::byValue($x)], MeasuredOut::class);
     }
 
     /** normalUpperQuantileU */
     public static function normalUpperQuantileU(Measured $q): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_upper_quantile_u', false, [$q], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_upper_quantile_u', false, [Marshal::byValue($q)], MeasuredOut::class);
     }
 
     /** normalUpperQuantileF32U */
     public static function normalUpperQuantileF32U(Measured $q): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_upper_quantile_f32_u', false, [$q], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_upper_quantile_f32_u', true, [Marshal::byValue($q)], MeasuredOut::class);
     }
 
     /** normalQuantileU */
     public static function normalQuantileU(Measured $p): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_quantile_u', false, [$p], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_quantile_u', false, [Marshal::byValue($p)], MeasuredOut::class);
     }
 
     /** normalQuantileF32U */
     public static function normalQuantileF32U(Measured $p): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_normal_quantile_f32_u', false, [$p], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_normal_quantile_f32_u', true, [Marshal::byValue($p)], MeasuredOut::class);
     }
 
     /** apsisGapU */
     public static function apsisGapU(Measured $a1, Measured $e1, Measured $a2, Measured $e2): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_apsis_gap_u', false, [$a1, $e1, $a2, $e2], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_apsis_gap_u', false, [Marshal::byValue($a1), Marshal::byValue($e1), Marshal::byValue($a2), Marshal::byValue($e2)], MeasuredOut::class);
     }
 
     /** apsisGapF32U */
     public static function apsisGapF32U(Measured $a1, Measured $e1, Measured $a2, Measured $e2): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_apsis_gap_f32_u', false, [$a1, $e1, $a2, $e2], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_apsis_gap_f32_u', true, [Marshal::byValue($a1), Marshal::byValue($e1), Marshal::byValue($a2), Marshal::byValue($e2)], MeasuredOut::class);
     }
 
     /** encounterDurationU */
     public static function encounterDurationU(Measured $miss, Measured $speed, Measured $d): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_encounter_duration_u', false, [$miss, $speed, $d], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_encounter_duration_u', false, [Marshal::byValue($miss), Marshal::byValue($speed), Marshal::byValue($d)], MeasuredOut::class);
     }
 
     /** encounterDurationF32U */
     public static function encounterDurationF32U(Measured $miss, Measured $speed, Measured $d): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_encounter_duration_f32_u', false, [$miss, $speed, $d], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_encounter_duration_f32_u', true, [Marshal::byValue($miss), Marshal::byValue($speed), Marshal::byValue($d)], MeasuredOut::class);
     }
 
     /** pcMaxSmallRadiusU */
     public static function pcMaxSmallRadiusU(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_small_radius_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_small_radius_u', false, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcMaxSmallRadiusF32U */
     public static function pcMaxSmallRadiusF32U(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_small_radius_f32_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_small_radius_f32_u', true, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcMaxMajorAxisU */
     public static function pcMaxMajorAxisU(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_major_axis_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_major_axis_u', false, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcMaxMajorAxisF32U */
     public static function pcMaxMajorAxisF32U(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_major_axis_f32_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_major_axis_f32_u', true, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcMaxOrientationScaleU */
     public static function pcMaxOrientationScaleU(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_orientation_scale_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_orientation_scale_u', false, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcMaxOrientationScaleF32U */
     public static function pcMaxOrientationScaleF32U(MeasuredEncounter $e, Measured $r): MeasuredPcMaxOut
     {
-        return Marshal::call('rm_conjunction_pc_max_orientation_scale_f32_u', false, [$e, $r], MeasuredPcMaxOut::class);
+        return Marshal::call('rm_conjunction_pc_max_orientation_scale_f32_u', true, [$e, Marshal::byValue($r)], MeasuredPcMaxOut::class);
     }
 
     /** pcOrientationBoundsU */
     public static function pcOrientationBoundsU(MeasuredEncounter $e, Measured $r): MeasuredPairOut
     {
-        return Marshal::call('rm_conjunction_pc_orientation_bounds_u', false, [$e, $r], MeasuredPairOut::class);
+        return Marshal::call('rm_conjunction_pc_orientation_bounds_u', false, [$e, Marshal::byValue($r)], MeasuredPairOut::class);
     }
 
     /** pcOrientationBoundsF32U */
     public static function pcOrientationBoundsF32U(MeasuredEncounter $e, Measured $r): MeasuredPairOut
     {
-        return Marshal::call('rm_conjunction_pc_orientation_bounds_f32_u', false, [$e, $r], MeasuredPairOut::class);
+        return Marshal::call('rm_conjunction_pc_orientation_bounds_f32_u', true, [$e, Marshal::byValue($r)], MeasuredPairOut::class);
     }
 
     /** pcSmallRadiusScaledU */
     public static function pcSmallRadiusScaledU(MeasuredEncounter $e, Measured $r, Measured $k): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_small_radius_scaled_u', false, [$e, $r, $k], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_small_radius_scaled_u', false, [$e, Marshal::byValue($r), Marshal::byValue($k)], MeasuredOut::class);
     }
 
     /** pcSmallRadiusScaledF32U */
     public static function pcSmallRadiusScaledF32U(MeasuredEncounter $e, Measured $r, Measured $k): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_small_radius_scaled_f32_u', false, [$e, $r, $k], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_small_radius_scaled_f32_u', true, [$e, Marshal::byValue($r), Marshal::byValue($k)], MeasuredOut::class);
     }
 
     /** pcDilutionScalesU */
     public static function pcDilutionScalesU(MeasuredEncounter $e, Measured $r, Measured $threshold): MeasuredPairOut
     {
-        return Marshal::call('rm_conjunction_pc_dilution_scales_u', false, [$e, $r, $threshold], MeasuredPairOut::class);
+        return Marshal::call('rm_conjunction_pc_dilution_scales_u', false, [$e, Marshal::byValue($r), Marshal::byValue($threshold)], MeasuredPairOut::class);
     }
 
     /** pcDilutionScalesF32U */
     public static function pcDilutionScalesF32U(MeasuredEncounter $e, Measured $r, Measured $threshold): MeasuredPairOut
     {
-        return Marshal::call('rm_conjunction_pc_dilution_scales_f32_u', false, [$e, $r, $threshold], MeasuredPairOut::class);
+        return Marshal::call('rm_conjunction_pc_dilution_scales_f32_u', true, [$e, Marshal::byValue($r), Marshal::byValue($threshold)], MeasuredPairOut::class);
     }
 
     /** pcEqualAreaSquareU */
     public static function pcEqualAreaSquareU(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_equal_area_square_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_equal_area_square_u', false, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 
     /** pcEqualAreaSquareF32U */
     public static function pcEqualAreaSquareF32U(MeasuredEncounter $e, Measured $r): MeasuredOut
     {
-        return Marshal::call('rm_conjunction_pc_equal_area_square_f32_u', false, [$e, $r], MeasuredOut::class);
+        return Marshal::call('rm_conjunction_pc_equal_area_square_f32_u', true, [$e, Marshal::byValue($r)], MeasuredOut::class);
     }
 }

@@ -434,7 +434,8 @@ def table(funcs: list[Func]) -> str:
     ]
     for func in funcs:
         is_plain = (
-            not func.name.endswith("_f32")
+            "_f32" not in func.name
+            and not func.name.endswith("_u")
             and not is_propagate(func)
             and func.params
             and func.params[-1].base == "rm_conjunction_error_detail"
@@ -442,6 +443,8 @@ def table(funcs: list[Func]) -> str:
         if not is_plain:
             continue
         forms = [f"`{php_name(func.name)}F32` (float)"]
+        if func.name + "_u" in names:
+            forms.append(f"`{php_name(func.name)}U` (inputs with a standard deviation)")
         if func.name + "_propagate" in names:
             forms.append(f"`{php_name(func.name)}Propagate` (standard deviation and note)")
         rows.append(
@@ -453,11 +456,10 @@ def table(funcs: list[Func]) -> str:
         f"{'text' if f.ret != 'int32_t' else 'number'} | none |"
         for f in funcs
         if not f.params or f.params[-1].base != "rm_conjunction_error_detail"
-        if not is_propagate(f)
     ]
     plain = {f.name.removeprefix(PREFIX) for f in funcs}
     rows += [
-        f"| `{camel(n)}` | see `{camel(n.removesuffix('_batch'))}` | "
+        f"| `{camel(n)}` | the inputs of the single form | "
         "not in this package: call the single form in a loop | none |"
         for n in rust_functions()
         if n not in plain and n.endswith(("_batch", "_kernel"))

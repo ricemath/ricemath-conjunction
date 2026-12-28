@@ -195,13 +195,40 @@ $example = Conjunction::pcMonteCarlo(new State([0.0, 0.0, 0.0], [0.0, 1.0, 0.0])
 check($example->hits === 2 && $example->samples === 2 && $example->pc === 1.0 && abs($example->lo - 0.0397) < 1e-4, 'monte carlo page example');
 echo "monte carlo replay: $checked rows\n";
 
+/** Call the Measured form with one Measured for each input. */
+function measured_call(string $plain, array $v, array $u): object
+{
+    $method = new ReflectionMethod(Conjunction::class, $plain . 'U');
+    $args = [];
+    $i = 0;
+    foreach ($method->getParameters() as $parameter) {
+        $type = $parameter->getType()?->getName();
+        if ($type === RiceMath\Conjunction\MeasuredEncounter::class) {
+            $fields = [];
+            for ($k = 0; $k < 5; $k++, $i++) {
+                $fields[] = new RiceMath\Conjunction\Measured($v[$i], $u[$i]);
+            }
+            $args[] = new RiceMath\Conjunction\MeasuredEncounter(...$fields);
+        } else {
+            $args[] = new RiceMath\Conjunction\Measured($v[$i], $u[$i]);
+            $i++;
+        }
+    }
+    return $method->invokeArgs(null, $args);
+}
+
+/** Return the named MeasuredOut of a result. */
+function measured_part(object $result, string $part): object
+{
+    $names = ['lo' => 'lo', 'hi' => 'hi', 'pc' => 'pc', 'k' => 'k', 'var_major' => 'varMajor', 'var_minor' => 'varMinor', 'angle' => 'angle'];
+    return $part === '' ? $result : $result->{$names[$part]};
+}
+
 // Propagation: the reference table, relative tolerance 1e-9 on value, standard deviation and gradient.
 $checked = 0;
 foreach (rows($data . 'uncertain_reference.tsv') as $c) {
-    if (!str_ends_with($c[0], '_propagate')) {
-        continue;
-    }
-    $name = preg_replace('/_propagate$/', '', $c[0]);
+    $viaMeasured = str_ends_with($c[0], '_u');
+    $name = preg_replace('/_(propagate|u)$/', '', $c[0]);
     $variant = explode('/', $c[1]);
     $v = array_map('num', explode(' ', $c[2]));
     $u = array_map('num', explode(' ', $c[3]));
@@ -213,13 +240,26 @@ foreach (rows($data . 'uncertain_reference.tsv') as $c) {
     }
     $part = $variant[1] ?? ($name === 'principal_2d' ? 'var_major' : '');
     $index = ['lo' => 0, 'hi' => 1, 'pc' => 0, 'k' => 1, 'var_major' => 0, 'var_minor' => 1, 'angle' => 2][$part] ?? 0;
-    $method = camel($name) . 'Propagate';
-    $r = Conjunction::$method($v, $u, $corr);
+    if ($viaMeasured) {
+        $result = measured_call(camel($name), $v, $u);
+        $r = measured_part($result, $part);
+        $r = new RiceMath\Conjunction\Propagated([$r->value], [$r->stdDev], [$r->note], [array_fill(0, $n, NAN)]);
+        $index = 0;
+        $g = [];
+    } else {
+        $method = camel($name) . 'Propagate';
+        $r = Conjunction::$method($v, $u, $corr);
+    }
     $rel = static fn (float $x, float $y): bool => abs($x - $y) <= 1e-9 * abs($y) + 1e-300;
     check($rel($r->values[$index], num($c[6])), "propagate value $c[0] $c[1]");
     check($rel($r->stdDevs[$index], num($c[5])), "propagate std_dev $c[0] $c[1]");
     foreach ($g as $i => $expected) {
         check($rel($r->gradient[$index][$i], $expected), "propagate gradient $c[0] $c[1] $i");
+    }
+    if ($viaMeasured) {
+        $tested[$name . '_u'] = true;
+        $checked++;
+        continue;
     }
     $plain = camel($name);
     $same = (new ReflectionMethod(Conjunction::class, $plain))->getParameters()[0]->getType()?->getName() === 'float';
