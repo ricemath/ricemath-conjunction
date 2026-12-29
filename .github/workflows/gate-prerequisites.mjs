@@ -395,7 +395,7 @@ test('CI runs setup, prerequisites and the gate in the shared image on pushes an
 test('gate job uses the shared image by its sha256 digest', () => {
   // Given the gate job, when CI is checked, then it runs in the pinned ricemath-gate digest.
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
-  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9\n/m);
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c\n/m);
   assert.doesNotMatch(workflow, /ricemath-gate:(?!.*@sha256)/);
 });
 
