@@ -191,6 +191,8 @@ done
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
@@ -512,6 +514,18 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "C library: parts list and pkg-config file"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-conjunction-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+mkdir -p "$sbom_dir/pkg/include" "$sbom_dir/pkg/lib"
+cp capi/include/*.h "$sbom_dir/pkg/include/"
+cp target/release/libricemath_conjunction_capi.so "$sbom_dir/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$sbom_dir/pkg" ricemath_conjunction_capi
+PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" cc -std=c99 $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --cflags ricemath_conjunction_capi) capi/examples/example.c $(PKG_CONFIG_PATH="$sbom_dir/pkg/lib/pkgconfig" pkg-config --libs ricemath_conjunction_capi) -o "$sbom_dir/example"
+LD_LIBRARY_PATH="$sbom_dir/pkg/lib" "$sbom_dir/example" > "$sbom_dir/example.actual"
+diff -u target/capi/example.expected "$sbom_dir/example.actual"
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
