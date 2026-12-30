@@ -1,0 +1,2 @@
+- Dependency: `libm` is now the exact version `=0.2.16`, so that all ricemath libraries use one version. No result changes.
+- Tests: edge inputs (`tests/edge_inputs.rs`), laws with a fixed seed (`tests/properties.rs`) and a check that each plain function is pinned, edge-tested and in the validation report or in `docs/validation-gaps.tsv` (`tests/api_names.rs`). No input gave NaN or a panic, so no behaviour changed.
