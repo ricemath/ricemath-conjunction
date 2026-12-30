@@ -27,11 +27,12 @@ fn plain_functions() -> BTreeSet<String> {
         .flatten()
         .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
         .collect();
-    let register = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/bibliography/functions.d"))
-        .into_iter()
-        .flatten()
-        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
-        .collect::<String>();
+    let register =
+        fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/bibliography/functions.d"))
+            .into_iter()
+            .flatten()
+            .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+            .collect::<String>();
     let exports = header
         .split(PREFIX)
         .skip(1)
@@ -45,9 +46,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
@@ -67,7 +69,10 @@ fn missing(text: &str) -> Vec<String> {
 fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
     let report = read("docs/validation-report.json") + &read("docs/validation-gaps.tsv");
     for (what, text) in [
-        ("tests/plain_api_unchanged.rs", read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt")),
+        (
+            "tests/plain_api_unchanged.rs",
+            read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt"),
+        ),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
         ("the validation report", report),
     ] {

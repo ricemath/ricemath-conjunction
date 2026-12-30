@@ -1,0 +1,27 @@
+# function	reason (a function that is not in docs/validation-report.json; the report is made from the fixtures of the older functions)
+batch_force_scalar	gives nothing: it sets a switch
+batch_kernel	gives a text
+error_kind	gives a code of an error, checked in the C tests
+error_kind_name	gives a text
+note_text	gives a text
+version	gives a text
+cov_inertial_to_rtn	compared with generated values in tests/rtn.rs
+cov_rtn_to_inertial	compared with generated values in tests/rtn.rs
+rtn_frame	compared with generated values in tests/rtn.rs
+encounter_plane_rtn	compared with generated values in tests/encounter_rtn.rs
+miss_vector_rtn	compared with generated values in tests/encounter_rtn.rs
+relative_state_rtn	compared with generated values in tests/encounter_rtn.rs
+ellipsoid_duration	compared with generated values in tests/ellipsoid.rs
+ellipsoid_entry_exit	compared with generated values in tests/ellipsoid.rs
+mahalanobis_3d	compared with generated values in tests/distance3.rs
+mahalanobis_3d_combined	compared with generated values in tests/distance3.rs
+mahalanobis_3d_tail	compared with generated values in tests/distance3.rs
+normal_quantile	compared with generated values in tests/quantile.rs
+normal_upper_quantile	compared with generated values in tests/quantile.rs
+normal_upper_tail	compared with generated values in tests/quantile.rs
+pc_dilution_scales	compared with generated values in tests/pc_dilution.rs
+pc_max_major_axis	compared with generated values in tests/pc_shape.rs
+pc_max_orientation_scale	compared with generated values in tests/pc_shape.rs
+pc_orientation_bounds	compared with generated values in tests/pc_shape.rs
+pc_small_radius_scaled	compared with generated values in tests/pc_shape.rs
+pc_monte_carlo	compared with generated values in tests/monte_carlo.rs

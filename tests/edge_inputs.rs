@@ -207,3 +207,10 @@ fn empty_lists_and_wrong_lengths() {
     // A list of 6 good draws is one sample and must work.
     assert!(pc_monte_carlo(s, m, 1.0, &[0.5; 6], 0.05).is_ok());
 }
+
+// not here: batch_kernel: takes no argument and gives a text
+// not here: batch_force_scalar: takes a bool and gives nothing
+// not here: error_kind: takes an error value, not a number, and gives a code
+// not here: error_kind_name: gives a text
+// not here: note_text: gives a text
+// not here: version: gives a text
