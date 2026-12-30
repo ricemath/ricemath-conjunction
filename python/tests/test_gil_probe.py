@@ -13,6 +13,8 @@ import pyrmathconjunction
 
 PROBE = pathlib.Path(__file__).with_name("gil_probe.py")
 SPEC = importlib.util.spec_from_file_location("gil_probe", PROBE)
+assert SPEC is not None
+assert SPEC.loader is not None
 gil_probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gil_probe)
 
@@ -24,7 +26,7 @@ def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, then the values before and after the import fit the Python build."""
     folder = str(pathlib.Path(pyrmathconjunction.__file__).resolve().parent.parent)
     env = os.environ | {"PYTHONPATH": folder}
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, str(PROBE)], capture_output=True, text=True, env=env, check=False
     )
     assert done.returncode == 0, done.stderr
