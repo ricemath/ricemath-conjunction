@@ -25,9 +25,17 @@ BUILD = "free" if FREE else "locked"
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, then the values before and after the import fit the Python build."""
     folder = str(pathlib.Path(pyrmathconjunction.__file__).resolve().parent.parent)
-    env = os.environ | {"PYTHONPATH": folder}
+    env = os.environ | {
+        "PYTHONPATH": folder,
+        "PROBE_PYTHON": sys.executable,
+        "PROBE_FILE": str(PROBE),
+    }
     done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, env=env, check=False
+        ["/usr/bin/env", "sh", "-c", 'exec "$PROBE_PYTHON" "$PROBE_FILE"'],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
     )
     assert done.returncode == 0, done.stderr
     seen = json.loads(done.stdout.strip().splitlines()[-1])
