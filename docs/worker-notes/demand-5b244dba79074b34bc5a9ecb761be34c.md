@@ -1,1 +1,0 @@
-- lint fixes done; kept S603 noqa in test_gil_probe (gate ALL config)
