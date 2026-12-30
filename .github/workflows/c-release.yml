@@ -114,6 +114,7 @@ jobs:
           echo "STATIC=${prefix}${LIB_CAPI_FILE}.${{ matrix.static }}" >> "$GITHUB_ENV"
       - name: Check which processor level this runner has
         run: |
+          mkdir -p target
           rustc --edition 2021 -O tests/c-archives/cpu.rs -o target/cpu-level
           if target/cpu-level "$LEVEL"; then
             echo "CAN_RUN=yes" >> "$GITHUB_ENV"
