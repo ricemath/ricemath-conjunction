@@ -474,3 +474,29 @@ fn pinned_signatures_and_results_are_unchanged() {
         problems.join("\n")
     );
 }
+
+// not here: mahalanobis_3d: results are compared with the generated values in tests/distance3.rs
+// not here: mahalanobis_3d_combined: results are compared with the generated values in tests/distance3.rs
+// not here: mahalanobis_3d_tail: results are compared with the generated values in tests/distance3.rs
+// not here: error_kind: gives a whole number code of an error, checked in the C tests
+// not here: error_kind_name: gives a text
+// not here: note_text: gives a text
+// not here: version: gives a text
+
+/// Every ricemath library uses one exact version of libm, so that two of them work together and
+/// give the same bits.
+#[test]
+fn libm_version_is_exact() {
+    let manifest = read("Cargo.toml");
+    let lines: Vec<&str> = manifest
+        .lines()
+        .filter(|line| line.trim_start().starts_with("libm"))
+        .collect();
+    assert!(!lines.is_empty(), "Cargo.toml has no libm line");
+    for line in lines {
+        assert!(
+            line.contains("\"=0.2.16\"") && !line.contains("force-soft-floats"),
+            "libm must be \"=0.2.16\": {line}"
+        );
+    }
+}
