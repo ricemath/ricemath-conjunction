@@ -181,9 +181,21 @@ fn missing_heading_fails() {
 fn written_file_that_differs_fails() {
     fails_with(
         "differs",
-        |r| put(r, "docs/bibliography/works.bib", "changed\n"),
-        "works.bib differs",
+        |r| put(r, "src/alfano.rs", SRC),
+        "alfano.rs differs",
     );
+}
+
+#[test]
+fn check_writes_the_made_files_and_does_not_compare_them() {
+    let Some(root) = sample("made") else { return };
+    put(&root, "docs/bibliography/works.bib", "changed\n");
+    put(&root, "docs/pages/bibliography.md", "changed\n");
+    let (ok, text) = tool(&root, "--check");
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("@misc{"), "{bib}");
+    drop(fs::remove_dir_all(&root));
 }
 
 #[test]
