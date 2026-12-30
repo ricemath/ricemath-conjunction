@@ -130,6 +130,8 @@ jobs:
           for var in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64; do
             if [ -n "${!var:-}" ]; then export JAVA_HOME="${!var}"; fi
           done
+          # On Windows JAVA_HOME is "C:\..."; its colon breaks a PATH entry in bash.
+          if [[ "$RUNNER_OS" == Windows ]]; then export JAVA_HOME="$(cygpath -u "$JAVA_HOME")"; fi
           export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_CONJUNCTION_LIB
           jar_file=$(ls dist/ricemath-conjunction-*.jar | head -n 1)
