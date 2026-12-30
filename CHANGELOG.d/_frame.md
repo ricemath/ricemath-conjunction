@@ -3,6 +3,7 @@
 Release notes for users of `ricemath-conjunction`.
 
 ## Unreleased
+<!-- parts -->
 - Gate: a review that sets `SKYBUILD_REVIEW_BASE` runs only the steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step as before.
 - CI: the GitHub gate check runs with corrected tool versions in the updated shared image.
 

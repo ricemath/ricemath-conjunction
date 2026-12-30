@@ -17,7 +17,6 @@ READ_RANK = {"none": 0, "via": 1, "direct": 2}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
-BEGIN, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 Table = dict[str, dict]
 Found = dict[str, tuple[Path, int]]
 
@@ -214,24 +213,6 @@ def gen_functions_md(root: Path, funcs: Table) -> str | None:
     return "".join(out)
 
 
-def gen_readme(root: Path, counts: tuple[int, int]) -> str | None:
-    """Return README.md with the line of true counts between two markers."""
-    p = root / "README.md"
-    if not p.exists():
-        return None
-    t = p.read_text(encoding="utf-8")
-    line = (f"{BEGIN}\nSources: {counts[0]} of {counts[1]} public functions of the checked "
-            f"modules have a complete source and method; see the "
-            f"[bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/bibliography.md).\n{END}")
-    if BEGIN in t:
-        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, t,
-                      flags=re.DOTALL)
-    i = t.find("\n---\n**[justanyone.com]")
-    if i < 0:
-        return t.rstrip("\n") + "\n\n" + line + "\n"
-    return t[: i + 1] + line + "\n" + t[i:]
-
-
 def entry_problems(root: Path, funcs: Table, works: Table, found: Found) -> list[str]:
     """Return the faults of the entries of functions.toml and works.toml."""
     errs = []
@@ -330,10 +311,9 @@ def wanted(root: Path, funcs: Table, works: Table, found: Found) -> dict[Path, s
     want = {root / "docs/bibliography/works.bib": gen_bib(works),
             root / "docs/pages/bibliography.md": gen_page(funcs, works, (done, total))}
     want.update(gen_rustdoc(funcs, works, found))
-    for rel, t in (("docs/pages/functions.md", gen_functions_md(root, funcs)),
-                   ("README.md", gen_readme(root, (done, total)))):
-        if t is not None:
-            want[root / rel] = t
+    text = gen_functions_md(root, funcs)
+    if text is not None:
+        want[root / "docs/pages/functions.md"] = text
     return want
 
 
@@ -358,6 +338,9 @@ def main(argv: list[str]) -> int:
             p.write_text(t.rstrip("\n") + "\n", encoding="utf-8")
         print(f"bibliography: wrote {len(want)} files")
         return 0
+    for p in (root / "docs/bibliography/works.bib", root / "docs/pages/bibliography.md"):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(want.pop(p).rstrip("\n") + "\n", encoding="utf-8")
     bad = [p for p, t in want.items()
            if not p.exists() or p.read_text(encoding="utf-8").rstrip("\n") != t.rstrip("\n")]
     for p in bad:
