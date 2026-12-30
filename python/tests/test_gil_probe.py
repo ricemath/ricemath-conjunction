@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given a fresh process, when the package is imported, then the GIL state fits the build."""
 
+import importlib.util
 import json
 import os
 import pathlib
@@ -11,8 +12,9 @@ import sysconfig
 import pyrmathconjunction
 
 PROBE = pathlib.Path(__file__).with_name("gil_probe.py")
-sys.path.insert(0, str(PROBE.parent))
-import gil_probe  # noqa: E402
+SPEC = importlib.util.spec_from_file_location("gil_probe", PROBE)
+gil_probe = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(gil_probe)
 
 FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 BUILD = "free" if FREE else "locked"
@@ -21,7 +23,7 @@ BUILD = "free" if FREE else "locked"
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, then the values before and after the import fit the Python build."""
     folder = str(pathlib.Path(pyrmathconjunction.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": folder}
+    env = os.environ | {"PYTHONPATH": folder}
     done = subprocess.run(  # noqa: S603
         [sys.executable, str(PROBE)], capture_output=True, text=True, env=env, check=False
     )
