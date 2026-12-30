@@ -25,4 +25,3 @@ croak 'Expected InvalidInput for zero radius'
 printf "error: %d %s %d %s\n", $error->status, $error->kind_name, $error->position, $error->field;
 
 1;
-

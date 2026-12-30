@@ -1,4 +1,4 @@
-// Runs the self-test of the gate's shorter-gate program (tools/gate_scope.py).
+// Runs the self-test of the gate's shorter-gate program (`tools/gate_scope.py`).
 // The crate package has no tools/ folder, so the test passes with a message when the file or python3 is absent.
 
 use std::path::Path;
