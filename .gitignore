@@ -41,3 +41,4 @@ swift/.build/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+docs/commit-msg-gate-image.txt

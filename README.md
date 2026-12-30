@@ -1285,7 +1285,7 @@ See [numbers with an uncertainty](https://github.com/ricemath/ricemath-conjuncti
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conjunction/issues).
 
-The [bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
