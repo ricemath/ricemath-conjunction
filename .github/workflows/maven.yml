@@ -85,10 +85,12 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/native-staging
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar with all five platforms
         run: |
-          echo "JAVA_HOME=${JAVA_HOME_25_X64}" >> "$GITHUB_ENV"
-          export JAVA_HOME="${JAVA_HOME_25_X64}"
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
           grep -q "<version>$version</version>" java/pom.xml
           for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64; do
@@ -125,11 +127,12 @@ jobs:
         with:
           name: maven-jar
           path: dist
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar with no library property
         run: |
-          for var in JAVA_HOME_25_X64 JAVA_HOME_25_ARM64; do
-            if [ -n "${!var:-}" ]; then export JAVA_HOME="${!var}"; fi
-          done
           export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_CONJUNCTION_LIB
           jar_file=$(ls dist/ricemath-conjunction-*.jar | head -n 1)
@@ -176,10 +179,13 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/native-staging
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish to Maven Central
         if: env.ALREADY != '1'
         run: |
-          export JAVA_HOME="${JAVA_HOME_25_X64}"
           printf '%s\n' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
           mkdir -p "$HOME/.m2"
           cat > "$HOME/.m2/settings.xml" <<'XML'
