@@ -193,8 +193,16 @@ fn diagonal(d: [f64; 6]) -> [[f64; 6]; 6] {
 fn empty_lists_and_wrong_lengths() {
     let s = st(0.0, 0.0, 0.0, 0.0, 1.0, 0.0);
     let m = diagonal([1.0; 6]);
-    for normals in [&[][..], &[0.5][..], &[0.5; 5][..], &[0.5; 7][..], &[0.5; 13][..]] {
-        run("pc_monte_carlo", &[], || pc_monte_carlo(s, m, 1.0, normals, 0.05));
+    for normals in [
+        &[][..],
+        &[0.5][..],
+        &[0.5; 5][..],
+        &[0.5; 7][..],
+        &[0.5; 13][..],
+    ] {
+        run("pc_monte_carlo", &[], || {
+            pc_monte_carlo(s, m, 1.0, normals, 0.05)
+        });
     }
     // A list of 6 good draws is one sample and must work.
     assert!(pc_monte_carlo(s, m, 1.0, &[0.5; 6], 0.05).is_ok());
