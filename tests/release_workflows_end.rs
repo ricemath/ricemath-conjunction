@@ -20,7 +20,10 @@ fn read_all(dir: &PathBuf) -> Vec<(String, String)> {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = std::fs::read_to_string(&path).expect("read workflow");
-            out.push((path.file_name().unwrap().to_string_lossy().into_owned(), text));
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
         }
     }
     out.sort();
@@ -57,7 +60,9 @@ fn lib_names(text: &str) -> Vec<String> {
         let word_start = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
         if word_start && bytes[i..i + 4] == ['L', 'I', 'B', '_'] {
             let mut j = i + 4;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == '_') {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j].is_ascii_digit() || bytes[j] == '_')
+            {
                 j += 1;
             }
             out.push(bytes[i..j].iter().collect());
@@ -78,7 +83,10 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
             name.starts_with("LIB_").then(|| name.to_string())
         })
         .collect();
-    let mut bad: Vec<String> = lib_names(text).into_iter().filter(|n| !defined.contains(n)).collect();
+    let mut bad: Vec<String> = lib_names(text)
+        .into_iter()
+        .filter(|n| !defined.contains(n))
+        .collect();
     bad.sort();
     bad.dedup();
     bad
@@ -109,26 +117,49 @@ fn tools_are_installed_before_use() {
         for (job, body) in jobs(&text) {
             if let Some(pos) = body.find("cpanm --notest") {
                 let before = &body[..pos];
-                assert!(before.contains("install -y cpanminus"), "{file}:{job}: cpanm not installed");
-                assert!(before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{file}:{job}: no PERL5LIB");
+                assert!(
+                    before.contains("install -y cpanminus"),
+                    "{file}:{job}: cpanm not installed"
+                );
+                assert!(
+                    before.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                    "{file}:{job}: no PERL5LIB"
+                );
             }
-            for tool in ["pytest"] {
+            {
+                let tool = "pytest";
                 let uses = body.lines().any(|l| {
                     let t = l.trim();
                     !t.starts_with('#') && (t.contains("-m pytest") || t.starts_with("pytest "))
                 });
                 if uses {
-                    let first_use = body.find("-m pytest").or_else(|| body.find("pytest ")).unwrap();
-                    assert!(body[..first_use].contains("pip install") && body[..first_use].contains(tool), "{file}:{job}: {tool} not installed");
+                    let first_use = body
+                        .find("-m pytest")
+                        .or_else(|| body.find("pytest "))
+                        .unwrap();
+                    assert!(
+                        body[..first_use].contains("pip install")
+                            && body[..first_use].contains(tool),
+                        "{file}:{job}: {tool} not installed"
+                    );
                 }
             }
             let java = body.lines().any(|l| {
                 let t = l.trim();
-                t.starts_with("javac ") || t.starts_with("java ") || t.starts_with("mvn ") || t.contains("; mvn ")
+                t.starts_with("javac ")
+                    || t.starts_with("java ")
+                    || t.starts_with("mvn ")
+                    || t.contains("; mvn ")
             });
             if java {
-                assert!(body.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961"), "{file}:{job}: no setup-java");
-                assert!(!body.contains("JAVA_HOME_"), "{file}:{job}: machine JAVA_HOME name used");
+                assert!(
+                    body.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961"),
+                    "{file}:{job}: no setup-java"
+                );
+                assert!(
+                    !body.contains("JAVA_HOME_"),
+                    "{file}:{job}: machine JAVA_HOME name used"
+                );
             }
         }
     }
@@ -145,7 +176,9 @@ fn c_release_makes_target_before_probe() {
 }
 
 fn tag_step_script(text: &str) -> String {
-    let start = text.find("- name: Check tag version against tarball").expect("step");
+    let start = text
+        .find("- name: Check tag version against tarball")
+        .expect("step");
     let rest = &text[start..];
     let run = rest.find("run: |\n").expect("run") + "run: |\n".len();
     let mut out = String::new();
