@@ -5,7 +5,7 @@ use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_conjunction::monte_carlo::pc_monte_carlo;
 use ricemath_conjunction::*;
-use ricemath_conjunction::{alfano, approach, distance3, encounter, gauss2, normal, screen};
+use ricemath_conjunction::{alfano, approach, normal, screen};
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 12] = [
@@ -139,7 +139,7 @@ fn covariance_functions() {
             => encounter_plane(st(a, b, c, d, e, f), st(g, h, i, j, k, l), cov(p, q, r, s, t, u), cov(p, q, r, s, t, u));
         encounter_plane_rtn(a = 7000.0, b = 1.0, c = 0.5, d = 0.1, e = -7.5, f = 0.2, g = 7000.0, h = 0.0, i = 0.0, j = 0.0, k = 7.5, l = 0.0,
             p = 4.0, q = 0.0, r = 0.0, s = 3.0, t = 0.0, u = 2.0)
-            => encounter::encounter_plane_rtn(st(a, b, c, d, e, f), st(g, h, i, j, k, l), cov(p, q, r, s, t, u), cov(p, q, r, s, t, u));
+            => approach::encounter_plane_rtn(st(a, b, c, d, e, f), st(g, h, i, j, k, l), cov(p, q, r, s, t, u), cov(p, q, r, s, t, u));
         mahalanobis_3d(a = 1.0, b = 2.0, c = 3.0, d = 0.0, e = 0.0, f = 0.0, p = 4.0, q = 0.0, r = 0.0, s = 3.0, t = 0.0, u = 2.0)
             => mahalanobis_3d([a, b, c], [d, e, f], cov(p, q, r, s, t, u), cov(u, t, s, r, q, p));
         mahalanobis_3d_combined(a = 1.0, b = 2.0, c = 3.0, p = 4.0, q = 0.0, r = 0.0, s = 3.0, t = 0.0, u = 2.0)
