@@ -8,8 +8,8 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import os
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -170,9 +170,16 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603, RUF100
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    read_end, write_end = os.pipe()
+    actions = [(os.POSIX_SPAWN_DUP2, write_end, 1), (os.POSIX_SPAWN_CLOSE, read_end)]
+    args = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
+    pid = os.posix_spawnp("nm", args, os.environ, file_actions=actions)
+    os.close(write_end)
+    with os.fdopen(read_end) as pipe:
+        lines = pipe.read().splitlines()
+    if os.waitpid(pid, 0)[1] != 0:
+        sys.exit(f"nm failed on {library}")
+    there = {x.split()[0] for x in lines if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
