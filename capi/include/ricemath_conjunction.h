@@ -167,5 +167,7 @@ int32_t rm_conjunction_pc_monte_carlo_f32(const rm_conjunction_state_f32 * relat
 #ifdef __cplusplus
 }
 #endif
+#ifndef RICEMATH_CONJUNCTION_NUMBERS_H
 #include "ricemath_conjunction_numbers.h"
+#endif
 #endif

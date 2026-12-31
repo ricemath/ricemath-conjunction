@@ -165,7 +165,8 @@ def generate(source: str) -> str:
     declarations, models = structs(source)
     output.extend(["", *declarations, "", *functions(source, models)])
     ending = ('\n\n#ifdef __cplusplus\n}\n#endif\n'
-              '#include "ricemath_conjunction_numbers.h"\n#endif\n')
+              '#ifndef RICEMATH_CONJUNCTION_NUMBERS_H\n'
+              '#include "ricemath_conjunction_numbers.h"\n#endif\n#endif\n')
     result = "\n".join(output) + ending
     names = re.findall(r"\b(rm_conjunction_\w+)\(", result)
     names += re.findall(r"\} (rm_conjunction_\w+);", result)

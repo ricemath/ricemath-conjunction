@@ -57,3 +57,26 @@ fn c99_number_forms_examples_and_edges() {
             .success()
     );
 }
+
+/// Given either public header as entry point, the header-include-cycle lint is clean.
+#[test]
+fn number_form_headers_have_no_include_cycle() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    // The generated examples include the number header; smoke includes the main header.
+    for source in ["capi/tests/number_forms.c", "capi/tests/smoke.c"] {
+        let status = std::process::Command::new("clang-tidy")
+            .args([
+                "--checks=-*,misc-header-include-cycle",
+                "--warnings-as-errors=*",
+                "--quiet",
+                source,
+                "--",
+                "-std=c99",
+                "-Icapi/include",
+            ])
+            .current_dir(&root)
+            .status()
+            .expect("check header include cycles");
+        assert!(status.success(), "header include cycle in {source}");
+    }
+}
