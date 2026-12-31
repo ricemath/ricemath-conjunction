@@ -209,3 +209,17 @@ and version tests check all three error records, exact messages, wrapping,
 version and precision helpers. `d7_go_type_inventory_disposition` failed on
 the old SKIPPED statement before its correction. This is binding type/transport
 evidence; it is not an independent mathematical oracle route.
+
+## Author post-check report limitation
+
+The supplied `changed-files` post-check reports `Structured report unavailable:
+ValueError`, with no repository path or traceback. Focused Rust clippy, rustfmt,
+Ruff and lint-standard checks pass; no source lint failure was reproduced.
+This does not establish that the external report-generation failure is repaired.
+The factory must rerun that check with its structured diagnostics available.
+
+This continuation's validation: 54 focused Rust tests in std mode, 42 sverif
+tests in no_std mode, 40 C tests, two wasm tests and the focused Go type/error/
+version and screen tests pass. The fixture manifest, spec, bibliography, public
+function documentation and lint-standard checks pass. The full project gate
+remains reserved for the factory, as required for this session.
