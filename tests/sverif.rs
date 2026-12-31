@@ -1976,3 +1976,26 @@ fn d7_go_type_inventory_disposition() {
         assert!(doc.contains("TestAllPublicRecordsBothPrecisions"));
     }
 }
+
+// D5: binding evidence must describe every supported native API and real error witnesses.
+#[test]
+fn d7_binding_replay_and_error_dispositions() {
+    let text = report();
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
+    assert!(text.lines().any(|line| line.starts_with("| D5.17 | yes |")));
+    assert!(
+        followups
+            .lines()
+            .any(|line| line.starts_with("| D5.17 | repaired:"))
+    );
+    for document in [&text, &followups] {
+        for proof in [
+            "test_native_catalog_complete",
+            "test_public_keyword_signatures_and_results",
+            "test_real_null_pointer_transport_details",
+            "TestPublicConvergenceDetails",
+        ] {
+            assert!(document.contains(proof), "missing binding proof: {proof}");
+        }
+    }
+}
