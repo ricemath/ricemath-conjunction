@@ -1,6 +1,0 @@
-I will inspect the verification followups and the retained encounter_duration API failure.
-I will preserve existing repairs, reproduce the failure with focused Rust tests, and make the smallest supported repair.
-I will run applicable focused checks; the factory will run the full gate as required by the session rules.
-The supplied base already includes the duration compatibility repair and its changelog/followup; the retained pinned API test passes. I will verify focused screen, independent verification and lint checks without changing an already repaired implementation.
-Focused mw-test exits 0 for six Rust targets, including pinned API, screen extremes, independent screen points and all 43 verification tests. Focused clippy, fixture integrity, specs and bibliography pass; formatting/lint self-tests are finishing, then I will check no_std.
-All six selected Rust targets also pass without default features. Formatting, focused clippy, lint-standard self-tests, fixture hashes, specs and bibliography pass; no retained source failure was reproduced. No implementation change is necessary for the retained duration finding; the full gate and structured changed-files report must be rerun by the factory.
