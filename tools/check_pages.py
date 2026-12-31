@@ -61,7 +61,12 @@ def root_functions(root: Path) -> list[str]:
     text = (root / "src/lib.rs").read_text()
     groups = re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", text, M)
     names = [n.strip() for g in groups for n in g.strip("{}").split(",")]
-    return [n for n in names if n and n[0].islower()]
+    generated = {
+        n
+        for path in (root / "src/generated").glob("*.rs")
+        for n in re.findall(r"^pub fn (\w+(?:_f32|_ratio))\(", path.read_text(), M)
+    }
+    return [n for n in names if n and n[0].islower() and n not in generated]
 
 
 def sections(text: str) -> dict[str, str]:
