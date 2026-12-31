@@ -45,10 +45,8 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
     for centre, e1, e2 in ((3, 0.25, 0.5), (2, 0.5, 0.5)):
         for neighbor in (np.nextafter(dtype(centre), dtype(0)), dtype(centre),
                          np.nextafter(dtype(centre), dtype(centre + 1))):
-            if centre == 3:
-                rows.append(("apsis_gap", [2, e1, float(neighbor), e2]))
-            else:
-                rows.append(("apsis_gap", [3, 0, float(neighbor), e2]))
+            rows.append(("apsis_gap", [2 if centre == 3 else 3,
+                                      e1 if centre == 3 else 0, float(neighbor), e2]))
     # The gap crosses zero when the second periapsis meets the first apoapsis.
     rows.extend(("apsis_gap", [2, 0.5, float(neighbor), 0.25])
                 for neighbor in (np.nextafter(dtype(4), dtype(0)), dtype(4),
@@ -123,7 +121,10 @@ def main() -> None:
                 rounded = [repr(float(dtype(float(v)))) for v in (o, s)]
                 lines.append("\t".join((tag, name, text, "-", *rounded,
                                         mp.nstr(scale, 20), "32")))
-    (ROOT / "tests/sverif/generated/screen_points.tsv").write_text("\n".join(lines) + "\n")
+    # Group records by precision; pipes delimit records within a physical TSV line.
+    packed = lines[:3] + ["|".join(row for row in lines[3:] if row.startswith(tag + "\t"))
+                          for tag in ("f64", "f32")]
+    (ROOT / "tests/sverif/generated/screen_points.tsv").write_text("\n".join(packed) + "\n")
 
 
 if __name__ == "__main__":

@@ -353,11 +353,8 @@ The full gate is reserved for the factory; no new gate or grade claim is made.
 
 ## Screen finite-endpoint continuation
 
-D3.14 is repaired with a new independent generator and direct numerical repair;
-no grade is assigned. The initial regression returned zero instead of two for
-MIN_POSITIVE radius and equal speed. The normalized calculation repairs this
-underflow and avoids squared-length overflow, including finite short chords
-when d/speed alone overflows. The new O/S table contains 108 rows per precision.
-Original fixtures and their bounds are unchanged. C and pure Go have direct
-extreme-scale regressions as well. Other F1 and audit omissions remain as stated
-in followups.md; the previous closure-limits paragraph is historical.
+D3.14 is repaired: 108 generated O/S records per precision pass. The initial
+central-chord regression returned zero instead of two; scaled chord evaluation
+repairs it and intermediate overflow. C and pure Go regressions pass. Original
+fixtures and bounds are unchanged. Other omissions remain in followups.md;
+previous closure-limits paragraphs are historical. No new grade is assigned.

@@ -101,48 +101,22 @@ Checkout std and no_std `sverif` pass all 29 tests, and no_std `pc_shape`
 passes all 5 tests. The full gate remains a factory check. This packaging
 repair does not close the mathematical and audit omissions inventoried above.
 
-## Retained review continuation
-
-Repaired: D1.12, D1.14, D3.3, D4.4 and D4.7, with the test identifiers in
-those rows. D5.4/D5.10 now have public NoConvergence witnesses and exact recovery
-checks, but retain their other limits. F1 and all other unmarked rows remain open.
-The continuation changes verification evidence only; numerical results are unchanged.
-Focused commands are `mw-test --full tests/sverif.rs`,
-`cargo test --offline --locked -j 2 --no-default-features --test sverif --test pc_shape`,
-`cargo test --offline --locked -j 2 -p ricemath-conjunction-capi --test sverif`,
-and `node wasm/tests/replay.mjs` after the gate's wasm build and native replay steps.
-The full gate remains a factory obligation.
-
-## Closure limits (this continuation)
-
-No code is changed and no numerical result changes. The focused run of `tests/sverif.rs`
-and `tests/pc_shape.rs` passes (35 tests, 0 ignored). D6.2 and the external-source
-audits cannot be closed in this repository: no source text is present offline.
-The other open rows need new matrices or audits that are not written here; they stay open.
-
 ## Screen finite-endpoint repair
 
-D3.14 is repaired by `python3 -I tools/sverif/screen_points.py` and
-`mw-test --full tests/sverif_screen.rs tests/screen.rs`. The new generator is
-independent of the code under test and writes 108 rows per precision. It uses
-800 decimal digits to retain differences between finite extrema and subnormals.
-Its O route uses conic apsides and a factored chord; S uses conic radii and
-normalized quadratic roots. It classifies invalid inputs in signature order and
-reports NoValue only when the exact duration or gap exceeds the caller's range.
-The k=32 bound uses an analytic condition scale; the apsis max/min tie uses a
-conservative bound covering either selected branch. Below the rounding floor,
-replay requires exact bits of the independently rounded result.
+D3.14 is repaired: `python3 -I tools/sverif/screen_points.py` writes 108 O/S
+records per precision; `mw-test --full tests/sverif_screen.rs tests/screen.rs`
+replays them. The generated file groups each precision on one physical line,
+with pipe-separated records. O uses conic apsides and a factored chord; S uses
+conic radii and normalized quadratic roots, both at 800 digits. Classification
+follows signature order. The k=32 analytic condition bound covers max/min ties;
+below the rounding floor replay requires the independently rounded result bits.
 
-The red regression returned zero instead of two for a central crossing with
-radius and speed equal to MIN_POSITIVE. The repair normalizes chord factors
-before square roots and orders the final ratio to retain short chords and
-subnormal durations. Rust and pure Go now return two for equal radius/speed at
-MIN_POSITIVE, minimum subnormal and maximum finite values. C regressions check
-the same result through both ABI precisions. No new ignore or lint exception is
-introduced, and original fixture bounds are unchanged.
+The red regression returned zero instead of two at MIN_POSITIVE radius and equal
+speed. Normalized chord factors and ordered division repair underflow/overflow.
+Rust, C and pure Go extreme-scale regressions now pass. Original fixture bounds
+and iteration limits are unchanged; no ignore or lint exception is added.
 
-F1 remains open for all-API finite-special matrices beyond the two screen APIs,
-output-error inventory, remaining near-singular Pc and dilution endpoints, and
-independent iteration-limit reachability evidence. The D5/D6/D7 inventories above
-also remain incomplete. These are concrete continuation requirements, not
-repository impossibility claims. This repair assigns no verification grade.
+F1 remains open for non-screen finite matrices, output-error inventory, remaining
+Pc/dilution boundaries and iteration reachability evidence. D5/D6/D7 omissions
+remain as inventoried above. These require further repository work; they are not
+impossibility claims. No new grade is assigned. The full gate is a factory check.

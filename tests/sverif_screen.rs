@@ -3,7 +3,7 @@ use ricemath_conjunction::{Error, Float, apsis_gap, encounter_duration};
 
 fn replay<T: Float + core::str::FromStr>(tag: &str) {
     let mut count = 0;
-    for line in include_str!("sverif/generated/screen_points.tsv").lines() {
+    for line in include_str!("sverif/generated/screen_points.tsv").split(['\n', '|']) {
         let c: Vec<_> = line.split('\t').collect();
         if c.first() != Some(&tag) {
             continue;
