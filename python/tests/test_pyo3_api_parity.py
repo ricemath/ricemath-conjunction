@@ -63,7 +63,7 @@ def pyo3() -> ModuleType:
         return sys.modules[NAME]
     loader = importlib.machinery.ExtensionFileLoader(NAME, path)
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
-    _require(spec is not None, f"no module spec for {path}")
+    assert spec is not None, f"no module spec for {path}"
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     sys.modules[NAME] = module
@@ -146,7 +146,7 @@ def test_every_public_name_has_the_same_signature(pyo3: ModuleType) -> None:
     _require(len(public) == 2 * len(_native.PROTOTYPES), f"{len(public)} public functions")
     for name, function in public.items():
         ours = getattr(pyo3, name, None)
-        _require(callable(ours), f"pyo3 has no function {name}")
+        assert callable(ours), f"pyo3 has no function {name}"
         want = _signature(function)
         got = _signature(ours)
         _require(all(p[2] is inspect.Parameter.empty for p in want), f"{name} has a default")
@@ -212,13 +212,14 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
         ):
             change = {k: make(_tuple(SAMPLES[k])) for k in flat}
             _same(pyo3, name, *_args(name, **change))
+    plain_foster = getattr(pyrmathconjunction, "pc_foster")
     wrong = array.array("u", "ab")
     with pytest.raises(TypeError):
-        pyrmathconjunction.pc_foster(wrong, 1.0)
+        plain_foster(wrong, 1.0)
     with pytest.raises(TypeError):
         pyo3.pc_foster(wrong, 1.0)
     encounter = array.array("d", _tuple(SAMPLES["encounter"]))
-    _require(pyo3.pc_foster(encounter, 0.5) == pyrmathconjunction.pc_foster(encounter, 0.5))
+    _require(pyo3.pc_foster(encounter, 0.5) == plain_foster(encounter, 0.5))
 
 
 def _tuple(value: object) -> tuple[float, ...]:

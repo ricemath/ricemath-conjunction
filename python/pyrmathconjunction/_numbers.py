@@ -39,7 +39,11 @@ def _sequence(value: object) -> TypeGuard[abc.Iterable[object]]:
 
 
 def _leaves(value: object) -> abc.Iterator[object]:
-    if isinstance(value, _RECORDS) and dataclasses.is_dataclass(value):
+    if (
+        isinstance(value, _RECORDS)
+        and dataclasses.is_dataclass(value)
+        and not isinstance(value, type)
+    ):
         for field in dataclasses.fields(value):
             yield from _leaves(getattr(value, field.name))
     elif _sequence(value):
@@ -73,7 +77,11 @@ def _checked(value: object, *, single: bool = False) -> object:
 
 
 def _convert(value: object) -> object:
-    if isinstance(value, _RECORDS) and dataclasses.is_dataclass(value):
+    if (
+        isinstance(value, _RECORDS)
+        and dataclasses.is_dataclass(value)
+        and not isinstance(value, type)
+    ):
         return dataclasses.replace(
             value,
             **{f.name: _convert(getattr(value, f.name)) for f in dataclasses.fields(value)},
