@@ -166,6 +166,12 @@ def self_test() -> list[str]:
     expect_hit("Row CONJ-UNCERTAIN-02-RUST", "task name after Row or task")
     expect_hit("see task CONJ-MONTE-CARLO-RS", "task name after Row or task")
     expect_hit("The package is not on NuGet yet.", "package absence from registry")
+    page_errors = scan_text("docs/bad.md", ["The package is not on NuGet yet."])
+    if not any(
+        error.startswith("docs/bad.md:1: package absence from registry:")
+        for error in page_errors
+    ):
+        failures.append(f"self-test: registry error must name its page: {page_errors}")
     expect_clean("COBOL paragraph RM-DIVIDE-OK is a real name.")
     expect_clean("The Row count is 3 and the task is done.")
 
