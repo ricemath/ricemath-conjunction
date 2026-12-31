@@ -1,0 +1,3 @@
+- Preserve the C and wasm argument position for RTN encounter covariance failures while retaining the core field and reason: nonfinite or negative-diagonal covariances now report argument 3 or 4 instead of an unpositioned InvalidInput. Extend the C replay from 17 to all 30 original APIs with null, multifault, unchanged-output and concurrent-detail checks in both precisions.
+- Correct the public orientation-and-scale maximum documentation: its ordering against the major-axis maximum is conditional on rho <= 2 s1/sqrt(E), consistent with the existing formulas and repaired spec.
+- Keep wasm RTN covariance status positions consistent with C and Python replay; regressions cover each covariance component, negative diagonals and output clearing in both precisions.

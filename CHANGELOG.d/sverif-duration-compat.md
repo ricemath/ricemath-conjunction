@@ -1,0 +1,1 @@
+- Restore the established encounter_duration result bits for finite normal squared chords and durations, while retaining the scaled overflow/underflow repair. The pinned API regression reproduced the ordinary f64 rounding change; independent screen endpoint checks retain the extreme-scale coverage.
