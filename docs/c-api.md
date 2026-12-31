@@ -15,7 +15,7 @@ The C library `capi/` is a thin C layer over the Rust crate. It has 30 computing
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout with Rust (Cargo):
+Install the Rust crate with `cargo add ricemath-conjunction@0.1.2`. If the registry does not have this version, build the C library from the source with Rust (Cargo):
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi

@@ -7,7 +7,7 @@ See the [Rust guide](guide/index.md) for methods and input requirements.
 
 ## Install
 
-The crate is not in the Alire index yet, so `alr with ricemath_conjunction` alone does not work. Copy this repository, then add the crate from the copy:
+Install with `alr with ricemath_conjunction`. If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-conjunction.git

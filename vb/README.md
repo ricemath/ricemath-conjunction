@@ -14,8 +14,7 @@ For Excel, read the [Excel page](https://github.com/ricemath/ricemath-conjunctio
 
 ## Install
 
-This library is not on a package index. Build it from the source.
-Build the C library, then add a project reference to the C# assembly:
+Install the C# package with `dotnet add package RiceMath.Conjunction --version 0.1.2`. If the registry does not have this version, build it from the source. Build the C library, then add a project reference to the C# assembly:
 
 ```sh
 cargo build --release -p ricemath-conjunction-capi
