@@ -492,7 +492,7 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
         lines.append(f"        assert_eq!({single}.to_bits(), number::rounded({plain}).to_bits());")
     outs = [p.name for p in f.params if p.kind == "out"]
     return lines + [
-        "        assert_eq!({p}_f32, {p}_f64.map(|result| result.map(number::rounded)));"
+        f"        assert_eq!({p}_f32, {p}_f64.map(|result| result.map(number::rounded)));"
         for p in outs
     ]
 
@@ -511,7 +511,7 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         lines = [
             f"        let ratio = {call};",
             f"        let plain = {plain};",
-            f"        assert_eq!(ratio, {plain if has_outer_error else f'Ok(plain)'});",
+            f"        assert_eq!(ratio, {plain if has_outer_error else 'Ok(plain)'});",
             *[f"        assert_eq!({p}_ratio, {p}_f64);" for p in outs],
         ]
     else:
