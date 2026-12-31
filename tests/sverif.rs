@@ -1624,12 +1624,11 @@ fn fallback_ties<T: Float>(neighbors: [T; 3]) {
                 for (actual, expected) in frame.x.into_iter().zip(projected) {
                     assert!((actual - expected / norm).abs() <= T::from(16) * T::EPSILON);
                 }
-                close(T::from(1) + T::from(0), T::ONE, 1);
                 let mut c = [T::ZERO; 6];
                 c[0] = T::ONE;
                 c[3] = T::ONE;
                 c[5] = T::ONE;
-                let e = encounter_plane(zero, covariance(&c), moving, covariance(&c)).unwrap();
+                let e = encounter_plane(zero, moving, covariance(&c), covariance(&c)).unwrap();
                 close(e.sxx, T::TWO, 32);
                 close(e.szz, T::TWO, 32);
                 assert!(e.xm.abs() <= T::EPSILON && e.zm.abs() <= T::EPSILON);
