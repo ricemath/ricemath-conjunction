@@ -5,6 +5,7 @@ import ctypes
 import dataclasses
 import functools
 import inspect
+import math
 import sys
 from collections import abc
 from fractions import Fraction
@@ -47,8 +48,8 @@ def _leaves(value: object) -> abc.Iterator[object]:
         yield value
 
 
-def _checked(value: object) -> object:
-    if isinstance(value, bool) or isinstance(value, getattr(sys.modules.get("numpy"), "bool_", ())):
+def _checked(value: object, *, single: bool = False) -> object:
+    if isinstance(value, (bool, getattr(sys.modules.get("numpy"), "bool_", ()))):
         message = "bool is not a real number"
         raise TypeError(message)
     if isinstance(value, (int, Fraction)):
@@ -59,6 +60,10 @@ def _checked(value: object) -> object:
     else:
         # Preserve measured objects and the existing nonnumeric error path.
         rounded = value
+    if (single and isinstance(rounded, (int, float)) and math.isfinite(rounded)
+            and abs(rounded) > float.fromhex("0x1.fffffep+127")):
+        message = "value is outside the finite f32 range"
+        raise OverflowError(message)
     return rounded
 
 
@@ -127,7 +132,7 @@ def _wrap(
         float32 = getattr(numpy, "float32", ())
         use_single = explicit or (bool(leaves) and all(isinstance(x, float32) for x in leaves))
         for x in leaves:
-            _checked(x)
+            _checked(x, single=use_single)
         _, _, has_single, has_ratio = FORMS[name]
         exact_inputs = bool(leaves) and all(isinstance(x, (int, Fraction)) for x in leaves)
         if has_ratio and exact_inputs and not use_single:
@@ -143,8 +148,8 @@ def _wrap(
         if use_single and not has_single:
             message = f"{name} has no f32 form in the index"
             raise TypeError(message)
-        if not use_single and all(isinstance(x, float) for x in leaves):
-            return plain(*args, **kwargs)
+        if not any(isinstance(x, (int, Fraction)) for x in leaves):
+            return (single if use_single else plain)(*args, **kwargs)
         converted = [_convert(value) for value in values]
         return (single if use_single else plain)(*converted)
 

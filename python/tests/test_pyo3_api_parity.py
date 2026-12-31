@@ -18,12 +18,14 @@ import re
 import sys
 import tomllib
 from collections import abc
+from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 
 import pyrmathconjunction
 import pytest
-from pyrmathconjunction import _errors, _native
+from pyrmathconjunction import _errors, _native, _numbers, _pyo3
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmathconjunction._native_pyo3"
@@ -108,9 +110,18 @@ def _outcome(function: abc.Callable[..., object], *args: object) -> tuple[object
     return ("ok", _plain(result))
 
 
+@lru_cache
+def _public_pyo3(module: ModuleType) -> dict[str, abc.Callable]:
+    """Compare the public dispatcher on both backends, including its range checks."""
+    namespace = _pyo3.functions(module)
+    namespace["_compiled"] = module
+    _numbers.install(namespace)
+    return namespace
+
+
 def _same(pyo3: ModuleType, name: str, *args: object) -> tuple[object, ...]:
     want = _outcome(getattr(pyrmathconjunction, name), *args)
-    got = _outcome(getattr(pyo3, name), *args)
+    got = _outcome(_public_pyo3(pyo3)[name], *args)
     _require(got == want, f"{name}{args}: pyo3 {got} != ctypes {want}")
     return want
 
@@ -269,3 +280,9 @@ def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
         result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
         _require(type(result.hits) is type(result.samples) is int)
         _require(result.hits == result.samples == 2)
+
+
+def test_ratio_backend_errors(pyo3: ModuleType) -> None:
+    """A ratio error has the exception class of the active Python backend."""
+    with pytest.raises(pyo3.InvalidInputError):
+        _public_pyo3(pyo3)["normal_interval"](Fraction(2), Fraction(1))

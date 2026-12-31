@@ -16,7 +16,6 @@ import pytest
 from pyrmathconjunction import _functions, _native, _numbers
 from pyrmathconjunction._number_forms import FORMS
 from test_pyo3_api_parity import _args, _outcome
-from test_pyo3_api_parity import pyo3 as pyo3
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _stream:
@@ -141,7 +140,7 @@ def test_denominator_and_ratio_bounds() -> None:
 
 def test_f32_range() -> None:
     """Explicit f32 calls reject a finite double above the single precision range."""
-    with pytest.raises(rc.InvalidInputError):
+    with pytest.raises(OverflowError, match="f32 range"):
         rc.normal_upper_tail_f32(1e39)
 
 
@@ -175,9 +174,9 @@ def test_numpy_arrays_and_nested_bool() -> None:
     args = tuple(numpy.asarray(x, dtype=numpy.float32) if isinstance(x, tuple) else x for x in args)
     assert _outcome(rc.pc_monte_carlo, *args) == _outcome(_functions.pc_monte_carlo_f32, *args)
     with pytest.raises(TypeError, match="bool"):
-        rc.pc_small_radius(rc.Encounter(True, 0.0, 1.0, 0.0, 1.0), 0.1)
+        rc.pc_small_radius(rc.Encounter(xm=True, zm=0.0, sxx=1.0, sxz=0.0, szz=1.0), 0.1)
     with pytest.raises(TypeError, match="bool"):
-        rc.normal_upper_tail(numpy.bool_(False))
+        rc.normal_upper_tail(numpy.bool_(0))
 
 
 def test_unsupported_ratio_has_reason() -> None:
@@ -185,14 +184,3 @@ def test_unsupported_ratio_has_reason() -> None:
     with pytest.raises(TypeError, match="no ratio form"):
         rc.mahalanobis_2d(rc.Encounter(*(Fraction(x) for x in (1, 0, 1, 0, 1))))
 
-
-def test_ratio_backend_errors(pyo3: object) -> None:
-    """A ratio error has the exception class of the active Python backend."""
-    from pyrmathconjunction import _pyo3
-
-    namespace = _pyo3.functions(pyo3)
-    namespace["_compiled"] = pyo3
-    _numbers.install(namespace)
-    error = pyo3.InvalidInputError
-    with pytest.raises(error):
-        namespace["normal_interval"](Fraction(2), Fraction(1))

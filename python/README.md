@@ -1533,7 +1533,7 @@ If every real input (including record fields and array items) is `numpy.float32`
 the name selects the single precision form. NumPy is optional and is never imported
 by this package. Mixed NumPy and Python floats select the plain float form.
 The existing explicit `_f32` names also remain available. A finite input above the
-single precision range raises `InvalidInputError` on that explicit route.
+single precision range raises `OverflowError` on that explicit route.
 
 ```python
 import numpy as np
