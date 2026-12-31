@@ -124,8 +124,8 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
         let first_product = xx * yy;
         let second_product = xy * xy;
         let determinant = first_product - second_product
-            + product_error(xx, yy, first_product)
-            - product_error(xy, xy, second_product);
+            - product_error(xx, yy, first_product)
+            + product_error(xy, xy, second_product);
         ((determinant / (var_major / scale)) * scale).max(T::ZERO)
     };
     let angle = if sxy != T::ZERO {
