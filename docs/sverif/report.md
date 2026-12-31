@@ -339,3 +339,9 @@ same conditional ratio already present in the repaired spec. D5.11/D5.12 now
 cite the existing Go geometry and shape/dilution O/X extension replays, which
 pass in both precisions. Remaining evidence gaps are listed in followups.md.
 No grade is assigned by this repair; full gate validation remains a factory step.
+
+The same nested RTN covariance status mapping is repaired in wasm, which
+supplies the Python native replay stream. `wasm/tests/sverif.rs` first failed
+in both precisions (code 1 instead of 769). Its active tests now require the
+owning C argument for each covariance component and negative diagonal, retain
+field `c`, and require empty output after failure.

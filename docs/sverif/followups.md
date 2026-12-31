@@ -143,3 +143,9 @@ iteration reachability, remaining binding transport/signature audits, and the
 item-by-item documentation and evidence audits. Those are unfinished work,
 not claims that the repository cannot support them. Full gate validation is
 reserved for the factory; no new grade or full-gate result is assigned here.
+
+The same nested RTN covariance status mapping is repaired in wasm, which
+supplies the Python native replay stream. `wasm/tests/sverif.rs` first failed
+in both precisions (code 1 instead of 769). Its active tests now require the
+owning C argument for each covariance component and negative diagonal, retain
+field `c`, and require empty output after failure.
