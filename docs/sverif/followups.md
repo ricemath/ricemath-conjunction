@@ -279,3 +279,16 @@ The existing pinned regression guards ordinary bits; `screen_endpoints_f64`,
 independently classified extreme inputs and representable duration repair.
 Full gate validation is reserved for the factory under the session rules.
 The other open evidence inventories above retain their stated remaining work.
+
+Validation of the duration regression repair: the six focused Rust targets
+`plain_api_unchanged`, `screen`, `sverif_screen`, `sverif`, `sverif_dilution`
+and `uncertain_screen` pass in std and no_std mode. The pinned-data printer
+remains ignored because it is an explicit data-generation command, not missing
+verification. The affected batch, ellipsoid, edge-input, fixture, example,
+Fortran measured-call and uncertainty reference/sampling targets pass.
+`mw-test --full capi/tests/replay.rs capi/tests/sverif.rs -p
+ricemath-conjunction-capi --lib` passes 40 tests; the wasm verification target
+passes two tests. Formatting, focused core clippy with warnings as errors,
+fixture hashes, specs, bibliography, public function documentation, page text
+and lint-standard checks pass. This records focused results only; the full
+gate has not been run here.
