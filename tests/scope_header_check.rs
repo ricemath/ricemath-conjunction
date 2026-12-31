@@ -61,6 +61,22 @@ fn gate_check_passes_on_the_real_header() {
     }
 }
 
+/// Scenario: the Rust-only tail form has an explicit C-header exemption.
+#[test]
+fn rust_only_tail_form_is_reported_as_a_c_header_exemption() {
+    // Given the Rust-only tail form, when the header check runs, then it reports the C exemption.
+    if !tool_present("python3", "--version") {
+        return;
+    }
+    let out = run(&[]);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        stdout.contains("mahalanobis_3d_tail: Rust-only uncertainty form"),
+        "{stdout}"
+    );
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+}
+
 /// Scenario: gate check fails when a form is removed (the real header is not changed).
 #[test]
 fn gate_check_fails_when_a_form_is_removed() {
