@@ -15,13 +15,15 @@ The library can tell you that the chance of a hit is small, for example 1 in 10 
 
 ## Install
 
-Install the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-conjunction/releases) page. Set `RICEMATH_CONJUNCTION_LIB` to its full path, or install the library in a system library path.
-
-Install the Perl module from [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Conjunction):
+Install the Perl module:
 
 ```sh
 cpanm Math::RiceMath::Conjunction
 ```
+
+If the registry does not have this version, build it from the source:
+
+Install the C library from the [GitHub releases](https://github.com/ricemath/ricemath-conjunction/releases) page. Set `RICEMATH_CONJUNCTION_LIB` to its full path, or install the library in a system library path.
 
 To build the C library from source, run these commands from the repository root:
 

@@ -26,8 +26,8 @@ pip install pyrmathconjunction
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (CPython 3.11 or later) | abi3 wheel | On PyPI |
-| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python (3.14t) | Wheel for free-threaded Python | Built by the wheel workflow; not on PyPI yet |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Build from source | Use the source build steps below |
+| Free-threaded Python (3.14t) | Build from source | Use the source build steps below |
 
 For more, read the [install guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-notes.md).
 To build from source, read the [install instructions](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python.md#install).

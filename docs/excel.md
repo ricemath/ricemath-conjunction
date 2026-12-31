@@ -13,7 +13,7 @@ The library can tell you that the chance of a hit is small, for example 1 in 10 
 
 ## Install
 
-Nothing is in a store or a registry today. You build from a checkout of the repository. There are two add-ins:
+Build from a checkout of the repository. There are two add-ins:
 
 - **Office add-in** (`excel/`): works in Excel for the web, Mac and Windows where Office add-ins run. It calls a WebAssembly module. Choose it first.
 - **XLL add-in** (`excel-xll/`): a native file for 64-bit Excel for Windows desktop only. Choose it when you want local computation without a web page. Read the [XLL page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/excel-xll.md).
@@ -21,7 +21,7 @@ Nothing is in a store or a registry today. You build from a checkout of the repo
 Both give the same function names with the prefix `CONJUNCTION.`. The import line is the formula itself: type `=CONJUNCTION.NORMAL_QUANTILE(0.975)` in a cell.
 The steps to build and load the Office add-in are in [Build and sideload](#build-and-sideload).
 
-Nothing is published: no AppSource listing and no npm package. The Office.js chain contains
+The Office.js chain contains
 custom functions, generated metadata, a manifest, a shared runtime page, and Node checks.
 The native XLL chain follows this Office.js chain and has separate build and host requirements.
 The add-in is checked without Excel. Do the sideload steps by hand in Excel.
