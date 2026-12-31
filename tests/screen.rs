@@ -93,3 +93,22 @@ fn invalid_eccentricity_and_speed() {
         Err(Error::InvalidInput { name: "speed", .. })
     ));
 }
+
+// The central chord has length 2*d, so equal radius/speed gives exactly two
+// even when squaring the radius would overflow or underflow.
+#[test]
+fn duration_representable_extreme_scales() {
+    fn check<T: Float>() {
+        for d in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON, T::MAX] {
+            let result = encounter_duration(T::ZERO, d, d);
+            assert!(result.is_ok(), "d={d}: {result:?}");
+            assert_eq!(result.unwrap().to_f64().to_bits(), T::TWO.to_f64().to_bits());
+        }
+        assert!(matches!(
+            encounter_duration(T::ZERO, T::MIN_POSITIVE, T::MAX),
+            Err(Error::NoValue { .. })
+        ));
+    }
+    check::<f32>();
+    check::<f64>();
+}
