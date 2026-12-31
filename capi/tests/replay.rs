@@ -82,11 +82,23 @@ mod tests {
         ($kind:ident) => { c::$kind<T> };
     }
     macro_rules! argument {
-        ($arg:ident, Value) => {
+        ($arg:ident, Value, $null:ident) => {
             $arg
         };
-        ($arg:ident, $kind:ident) => {
-            &raw const $arg
+        ($arg:ident, $kind:ident, $null:ident) => {
+            if $null == stringify!($arg) {
+                core::ptr::null()
+            } else {
+                &raw const $arg
+            }
+        };
+    }
+    macro_rules! is_pointer {
+        (Value) => {
+            false
+        };
+        ($kind:ident) => {
+            true
         };
     }
     macro_rules! select {
@@ -140,6 +152,16 @@ mod tests {
                 mirror!(RmConjunctionFrame, Frame, x, y, z);
                 mirror!(RmConjunctionPrincipal2, Principal2, var_major, var_minor, angle);
                 mirror!(RmConjunctionPcMax, PcMax, pc, k);
+                impl Mirror for c::RmConjunctionPair<T> {
+                    type Core = [T; 2];
+                    fn core(self) -> Self::Core { [self.lo, self.hi] }
+                    fn from_core([lo, hi]: Self::Core) -> Self { Self { lo, hi } }
+                }
+                impl Mirror for c::RmConjunctionVec3<T> {
+                    type Core = [T; 3];
+                    fn core(self) -> Self::Core { [self.x, self.y, self.z] }
+                    fn from_core([x, y, z]: Self::Core) -> Self { Self { x, y, z } }
+                }
                 trait Pack: Sized {
                     fn pack(a: &[T]) -> Self;
                     fn numbers(self) -> Vec<T>;
@@ -160,6 +182,9 @@ mod tests {
                 layout!(RmConjunctionPrincipal2, a => {var_major: a[0], var_minor: a[1], angle: a[2]}, s => vec![s.var_major, s.var_minor, s.angle]);
                 layout!(RmConjunctionPcMax, a => {pc: a[0], k: a[1]}, s => vec![s.pc, s.k]);
 
+                layout!(RmConjunctionPair, a => {lo: a[0], hi: a[1]}, s => vec![s.lo, s.hi]);
+                layout!(RmConjunctionVec3, a => {x: a[0], y: a[1], z: a[2]}, s => vec![s.x, s.y, s.z]);
+
                 fn info(name: &str) -> Option<Info> {
                     match name {
                         $(stringify!($function) => Some(Info {
@@ -178,6 +203,19 @@ mod tests {
                     let mut rows = Vec::new();
                     for data in $files {
                         let mut lines = data.lines().filter(|s| !s.starts_with('#'));
+                        // Ellipsoid data packs cases and result fields on each function line.
+                        if !data.lines().any(|line| line.starts_with("function\t")) {
+                            for line in lines {
+                                let (name, cases) = line.split_once('\t').unwrap();
+                                for case in cases.split('\t') {
+                                    let (args, result) = case.split_once('|').unwrap();
+                                    rows.push(Row { name, args: args.split_whitespace()
+                                        .map(|v| v.parse::<T>().unwrap()).collect(),
+                                        error: !result.starts_with("- ") });
+                                }
+                            }
+                            continue;
+                        }
                         let header: Vec<_> = lines.next().unwrap().split('\t').collect();
                         let column = |name| header.iter().position(|s| *s == name).unwrap();
                         let (name, args, error) = (column("function"), column("args"), column("error"));
@@ -212,6 +250,9 @@ mod tests {
                     }
                 }
                 fn c_call(row: &Row, null_detail: bool) -> Observation {
+                    c_call_with_null(row, null_detail, "")
+                }
+                fn c_call_with_null(row: &Row, null_detail: bool, null: &str) -> Observation {
                     let a = &row.args;
                     let mut detail = detail(true);
                     let pointer = if null_detail { core::ptr::null_mut() } else { &raw mut detail };
@@ -221,7 +262,8 @@ mod tests {
                             let mut out = <kind!($result)>::marker();
                             // SAFETY: typed local inputs, output and detail are live, aligned and disjoint.
                             let code = unsafe { select!($which, $wide, $narrow)(
-                                $(argument!($arg, $kind),)+ &raw mut out, pointer) };
+                                $(argument!($arg, $kind, null),)+
+                                if null == "out" { core::ptr::null_mut() } else { &raw mut out }, pointer) };
                             Observation::new(code, out.bits(), detail)
                         },)+
                         _ => panic!("unknown row {}", row.name),
@@ -272,6 +314,31 @@ mod tests {
                     }
                     threads(&rows);
                 }
+                // Null checks precede input reads; output and caller-owned details stay isolated.
+                #[test]
+                fn null_pointer_matrix() {
+                    let rows = rows();
+                    $(
+                        let row = rows.iter().find(|r| r.name == stringify!($function)
+                            && core_call(r).code == 0).unwrap();
+                        let names = [$((stringify!($arg), is_pointer!($kind)),)+ ("out", true)];
+                        for (position, (name, pointer)) in names.iter().enumerate() {
+                            if !pointer { continue; }
+                            let actual = c_call_with_null(row, false, name);
+                            let expected = 4 + 256 * (i32::try_from(position).unwrap() + 1);
+                            assert_eq!(actual.code, expected, "{} {name}", row.name);
+                            assert_eq!(actual.bits, <kind!($result)>::marker().bits());
+                            assert_eq!(actual.detail.code, expected);
+                            assert_eq!(actual.detail.set, 0);
+                            // SAFETY: detail strings are initialized and NUL-terminated.
+                            let field = unsafe { core::ffi::CStr::from_ptr(actual.detail.field.as_ptr()) };
+                            assert_eq!(field.to_str().unwrap(), *name);
+                            let without = c_call_with_null(row, true, name);
+                            assert_eq!(without.code, expected);
+                            assert_eq!(without.bits, actual.bits);
+                        }
+                    )+
+                }
                 // D5.5 requires the full original surface, including all thirteen extensions.
                 #[test]
                 fn original_function_inventory() {
@@ -296,7 +363,7 @@ mod tests {
                             calls += 1;
                         }
                     }
-                    assert_eq!(calls, 127);
+                    assert_eq!(calls, 228);
                     assert!(failures.is_empty(), "{}", failures.join("\n"));
                 }
             }
@@ -305,14 +372,40 @@ mod tests {
     macro_rules! suites {
         ($($rows:tt)*) => {
             precision!(wide, f64, wide,
-                [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/data/rtn.tsv")],
+                [include_str!("../../tests/fixtures/values.tsv"), include_str!("../../tests/data/rtn.tsv"), include_str!("../../tests/data/encounter_rtn.tsv"), include_str!("../../tests/data/pc_dilution.tsv"), include_str!("../../tests/data/pc_shape.tsv"), include_str!("../../tests/data/quantile.tsv"), include_str!("../../tests/data/ellipsoid.tsv")],
                 (1293, 439), [201, 167, 168]; $($rows)*);
             precision!(narrow, f32, narrow,
-                [include_str!("../../tests/fixtures/values_f32.tsv"), include_str!("../../tests/data/rtn_f32.tsv")],
+                [include_str!("../../tests/fixtures/values_f32.tsv"), include_str!("../../tests/data/rtn_f32.tsv"), include_str!("../../tests/data/encounter_rtn_f32.tsv"), include_str!("../../tests/data/pc_dilution_f32.tsv"), include_str!("../../tests/data/pc_shape_f32.tsv"), include_str!("../../tests/data/quantile_f32.tsv"), include_str!("../../tests/data/ellipsoid_f32.tsv")],
                 (1251, 445), [193, 157, 158]; $($rows)*);
         };
     }
     suites! {
+        alfano::pc_orientation_bounds, rm_conjunction_pc_orientation_bounds, rm_conjunction_pc_orientation_bounds_f32, RmConjunctionPair,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        alfano::pc_max_major_axis, rm_conjunction_pc_max_major_axis, rm_conjunction_pc_max_major_axis_f32, RmConjunctionPcMax,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        alfano::pc_max_orientation_scale, rm_conjunction_pc_max_orientation_scale, rm_conjunction_pc_max_orientation_scale_f32, RmConjunctionPcMax,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5], [0,0,0,0,0,1], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1];
+        alfano::pc_small_radius_scaled, rm_conjunction_pc_small_radius_scaled, rm_conjunction_pc_small_radius_scaled_f32, Value,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5, k: Value @ 6], [0,0,0,0,0,1,2], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1, "k": 2];
+        alfano::pc_dilution_scales, rm_conjunction_pc_dilution_scales, rm_conjunction_pc_dilution_scales_f32, RmConjunctionPair,
+        [e: RmConjunctionEncounter @ 0, r: Value @ 5, threshold: Value @ 6], [0,0,0,0,0,1,2], ["xm": 0, "zm": 0, "sxx": 0, "sxz": 0, "szz": 0, "r": 1, "threshold": 2];
+        normal::normal_upper_tail, rm_conjunction_normal_upper_tail, rm_conjunction_normal_upper_tail_f32, Value,
+        [x: Value @ 0], [0], ["x": 0];
+        normal::normal_upper_quantile, rm_conjunction_normal_upper_quantile, rm_conjunction_normal_upper_quantile_f32, Value,
+        [q: Value @ 0], [0], ["q": 0];
+        normal::normal_quantile, rm_conjunction_normal_quantile, rm_conjunction_normal_quantile_f32, Value,
+        [p: Value @ 0], [0], ["p": 0];
+        screen::ellipsoid_entry_exit, rm_conjunction_ellipsoid_entry_exit, rm_conjunction_ellipsoid_entry_exit_f32, RmConjunctionPair,
+        [dr: RmConjunctionVec3 @ 0, dv: RmConjunctionVec3 @ 3, axes: RmConjunctionVec3 @ 6], [0,0,0,1,1,1,2,2,2], ["dr": 0, "dv": 1, "axes": 2];
+        screen::ellipsoid_duration, rm_conjunction_ellipsoid_duration, rm_conjunction_ellipsoid_duration_f32, Value,
+        [dr: RmConjunctionVec3 @ 0, dv: RmConjunctionVec3 @ 3, axes: RmConjunctionVec3 @ 6], [0,0,0,1,1,1,2,2,2], ["dr": 0, "dv": 1, "axes": 2];
+        approach::relative_state_rtn, rm_conjunction_relative_state_rtn, rm_conjunction_relative_state_rtn_f32, RmConjunctionState,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6], [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
+        approach::miss_vector_rtn, rm_conjunction_miss_vector_rtn, rm_conjunction_miss_vector_rtn_f32, RmConjunctionVec3,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6], [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
+        approach::encounter_plane_rtn, rm_conjunction_encounter_plane_rtn, rm_conjunction_encounter_plane_rtn_f32, RmConjunctionEncounter,
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6, c1: RmConjunctionCov3 @ 12, c2: RmConjunctionCov3 @ 18], [0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3], ["s1": 0, "s2": 1, "c1": 2, "c2": 3];
         approach::closest_approach, rm_conjunction_closest_approach, rm_conjunction_closest_approach_f32, RmConjunctionApproach,
         [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6],
         [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
