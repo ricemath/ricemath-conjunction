@@ -8,11 +8,11 @@ use std::process::{Command, Output};
 /// The script text, or `None` when the folder `tools/` is not there (the unpacked crate file).
 fn script() -> Option<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("tools").is_dir() {
-        println!("lint_script: no tools/ folder in this tree; test not run");
+    let path = root.join("tools/lint.sh");
+    if !path.is_file() {
+        println!("lint_script: tools/lint.sh is not in this tree (crate package); test not run");
         return None;
     }
-    let path = root.join("tools/lint.sh");
     Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display())))
 }
 
