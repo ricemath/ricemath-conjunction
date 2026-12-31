@@ -9,7 +9,8 @@ import math
 import sys
 from collections import abc
 from fractions import Fraction
-from typing import cast
+from types import ModuleType
+from typing import TypeGuard, cast
 
 from . import _native
 from ._errors import ConjunctionError, check
@@ -32,13 +33,13 @@ EncounterRatio = type(
 )
 
 
-def _sequence(value: object) -> bool:
+def _sequence(value: object) -> TypeGuard[abc.Iterable[object]]:
     numpy = sys.modules.get("numpy")
     return isinstance(value, (tuple, list, getattr(numpy, "ndarray", ())))
 
 
 def _leaves(value: object) -> abc.Iterator[object]:
-    if isinstance(value, _RECORDS):
+    if isinstance(value, _RECORDS) and dataclasses.is_dataclass(value):
         for field in dataclasses.fields(value):
             yield from _leaves(getattr(value, field.name))
     elif _sequence(value):
@@ -72,7 +73,7 @@ def _checked(value: object, *, single: bool = False) -> object:
 
 
 def _convert(value: object) -> object:
-    if isinstance(value, _RECORDS):
+    if isinstance(value, _RECORDS) and dataclasses.is_dataclass(value):
         return dataclasses.replace(
             value,
             **{f.name: _convert(getattr(value, f.name)) for f in dataclasses.fields(value)},
@@ -122,7 +123,7 @@ def _wrap(
     single: abc.Callable,
     *,
     explicit: bool,
-    compiled: object,
+    compiled: ModuleType | None,
 ) -> abc.Callable:
     original = single if explicit else plain
     signature = inspect.signature(original)
@@ -162,12 +163,9 @@ def _wrap(
 
 def install(namespace: dict[str, object]) -> None:
     """Apply generated form selection to both existing binding backends."""
+    compiled = cast("ModuleType | None", namespace.get("_compiled"))
     for name in FORMS:
         plain = cast("abc.Callable", namespace[name])
         single = cast("abc.Callable", namespace[f"{name}_f32"])
-        namespace[name] = _wrap(
-            name, plain, single, explicit=False, compiled=namespace.get("_compiled")
-        )
-        namespace[f"{name}_f32"] = _wrap(
-            name, plain, single, explicit=True, compiled=namespace.get("_compiled")
-        )
+        namespace[name] = _wrap(name, plain, single, explicit=False, compiled=compiled)
+        namespace[f"{name}_f32"] = _wrap(name, plain, single, explicit=True, compiled=compiled)

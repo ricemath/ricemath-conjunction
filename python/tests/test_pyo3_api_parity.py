@@ -113,10 +113,10 @@ def _outcome(function: abc.Callable[..., object], *args: object) -> tuple[object
 @lru_cache
 def _public_pyo3(module: ModuleType) -> dict[str, abc.Callable]:
     """Compare the public dispatcher on both backends, including its range checks."""
-    namespace = _pyo3.functions(module)
+    namespace: dict[str, object] = dict(_pyo3.functions(module))
     namespace["_compiled"] = module
     _numbers.install(namespace)
-    return namespace
+    return {name: function for name, function in namespace.items() if callable(function)}
 
 
 def _same(pyo3: ModuleType, name: str, *args: object) -> tuple[object, ...]:
