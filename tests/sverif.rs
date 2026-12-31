@@ -1923,3 +1923,10 @@ fn d3_inner_iteration_reachability_bound() {
         assert!(result.is_ok());
     }
 }
+
+// D3.18: search additional public subnormal probabilities for the f64 failure path.
+#[test]
+fn d3_inverse_f64_subnormal_iteration_witness() {
+    let inputs: Vec<_> = (1..=16384).map(f64::from_bits).collect();
+    assert!(scan_inverse(&inputs) > 0, "f64 iteration witness required");
+}
