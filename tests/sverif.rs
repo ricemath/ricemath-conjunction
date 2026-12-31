@@ -1822,7 +1822,9 @@ fn d4_foster_propagated_density_limit() {
 #[test]
 fn d7_repaired_contracts_have_current_proof() {
     let text = report();
-    for id in ["D1.12", "D1.14", "D3.3", "D4.4", "D4.7"] {
+    for id in [
+        "D1.12", "D1.14", "D3.3", "D3.5", "D3.11", "D3.13", "D4.4", "D4.7",
+    ] {
         let prefix = format!("| {id} |");
         let row = text.lines().find(|line| line.starts_with(&prefix)).unwrap();
         assert!(
@@ -1898,6 +1900,10 @@ fn d3_inner_iteration_reachability_bound() {
         "for _ in 0..1_048_576",
         "if y < m + T::TWO",
         "let shape = m + T::ONE",
+        "m = shape;",
+        "let mut denominator = shape;",
+        "let mut term = T::ONE;",
+        "let mut sum = T::ONE;",
         "for _ in 0..100_000",
         "denominator = denominator + T::ONE",
         "term = term * y / denominator",

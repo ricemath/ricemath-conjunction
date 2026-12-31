@@ -2,7 +2,7 @@
 use ricemath_conjunction::alfano::{pc_dilution_scales, pc_small_radius_scaled};
 use ricemath_conjunction::{Encounter, Error, Float, pc_max_small_radius};
 
-fn replay<T: Float + core::str::FromStr>(tag: &str) {
+fn replay<T: Float + core::str::FromStr>(tag: &str, bits: impl Fn(T) -> u64) {
     let text = std::fs::read_to_string("tests/sverif/generated/dilution_neighbors.tsv").unwrap();
     let mut count = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')) {
@@ -26,6 +26,17 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
         };
         let maximum = pc_max_small_radius(e, r).unwrap();
         let result = pc_dilution_scales(e, r, threshold);
+        let expected_bits = match c[2] {
+            "below" => bits(maximum.pc) - 1,
+            "at" => bits(maximum.pc),
+            "above" => bits(maximum.pc) + 1,
+            _ => panic!("unknown relation: {line}"),
+        };
+        assert_eq!(
+            bits(threshold),
+            expected_bits,
+            "exact IEEE neighbor: {line}"
+        );
         match c[2] {
             "above" => assert_eq!(
                 result,
@@ -66,9 +77,9 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
 
 #[test]
 fn adjacent_thresholds_f64() {
-    replay::<f64>("f64");
+    replay::<f64>("f64", f64::to_bits);
 }
 #[test]
 fn adjacent_thresholds_f32() {
-    replay::<f32>("f32");
+    replay::<f32>("f32", |v| u64::from(v.to_bits()));
 }
