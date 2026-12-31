@@ -1,0 +1,5 @@
+["mahalanobis_3d_tail_u"]
+kind = "derived"
+method = "docs/methods/distance3.md#mahalanobis_3d_tail_u"
+derivation_full = true
+refs = []
