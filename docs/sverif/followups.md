@@ -252,3 +252,15 @@ pyo3 returned bare status 1 on 72 RTN covariance failure records. It now retains
 argument statuses 769/1025 and the original field c/reason, matching C and wasm.
 `test_rtn_covariance_error_positions` covers every component, both precisions,
 and multifault precedence; the full compiled replay supplied the red regression.
+
+
+Validation of this continuation: 25 focused Python replay/thread/distance and
+pyo3 API/error-parity tests pass. With the compiled module installed in the
+process before importing test modules, the 13 replay/thread/distance tests also
+pass. Rust verification passes 43 tests in std and no_std, plus four screen and
+dilution tests; C validation passes 26 unit, ten replay and four witness tests.
+Cgo race tests, staticcheck and golangci-lint pass. Python lint/format, pyo3
+clippy, fixture hashes, generated keep checks and page/user-text checks pass.
+The full gate has not been run in this session, as instructed. This is partial
+completion of the overall task: non-screen finite matrices, complete overflow
+witnesses and the remaining D6/D7 audits still need implementation.
