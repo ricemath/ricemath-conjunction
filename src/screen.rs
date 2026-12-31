@@ -161,7 +161,20 @@ pub fn encounter_duration<T: Float>(miss: T, speed: T, d: T) -> Result<T, Error>
     if miss >= d {
         value(T::ZERO)
     } else {
-        value(T::TWO * ((d - miss) * (d + miss)).sqrt() / speed)
+        // Divide the chord factors by d before taking roots: neither d^2 nor
+        // d+miss must be representable. Keep d-miss before division at tangency.
+        let chord = (((d - miss) / d).sqrt() * (T::ONE + miss / d).sqrt()).min(T::ONE);
+        let ratio = d / speed;
+        let duration = if !ratio.is_finite() {
+            // A short chord can still give a finite result when d/speed overflows.
+            (d * chord / speed) * T::TWO
+        } else if ratio < T::MIN_POSITIVE {
+            // Double before division to retain subnormal durations.
+            (d / (speed * T::HALF)) * chord
+        } else {
+            ratio * (T::TWO * chord)
+        };
+        value(duration)
     }
 }
 

@@ -51,7 +51,16 @@ func EncounterDuration[T Float](miss, speed, d T) (T, error) {
 	if miss >= d {
 		return finiteValue(T(0))
 	}
-	return finiteValue(T(2) * sqrt((d-miss)*(d+miss)) / speed)
+	// Normalize the chord before taking roots; preserve d-miss at tangency.
+	chord := fmin(T(sqrt((d-miss)/d)*sqrt(T(1)+miss/d)), T(1))
+	ratio := d / speed
+	if !isFinite(ratio) {
+		return finiteValue(T(T(d*chord)/speed) * T(2))
+	}
+	if ratio < minPositive[T]() {
+		return finiteValue(T(d/(speed*T(0.5))) * chord)
+	}
+	return finiteValue(ratio * T(T(2)*chord))
 }
 
 type ellipsoidPath[T Float] struct {
