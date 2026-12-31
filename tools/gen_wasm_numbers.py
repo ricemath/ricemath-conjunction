@@ -22,9 +22,12 @@ def generate() -> dict[str, str]:
     members = dict(re.findall(r"(?m)^  \['(\w+)', '(\w+)', \[", table))
     members = {name: member for member, name in members.items()}
     declarations = (ROOT / "wasm/js/conjunction.d.ts").read_text()
+    # Keep the first declaration when later interfaces repeat a member name.
     signatures = {
         member: " ".join(signature.split())
-        for member, signature in re.findall(r"^  (\w+)(\([^;]+);", declarations, re.MULTILINE)
+        for member, signature in reversed(
+            re.findall(r"^  (\w+)(\([^;]+);", declarations, re.MULTILINE)
+        )
     }
     rows, types, coverage = [], [], []
     with (ROOT / "docs/number-forms.tsv").open() as inventory:
