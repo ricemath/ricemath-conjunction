@@ -82,7 +82,7 @@ fi
 printf '%s\\n' ${targets.filter((target) => target !== missingTarget && !missingTargets.includes(target)).join(' ')}`);
     }
     if (missingModule) {
-      const tool = ['pytest', 'pip', 'venv', 'build'].includes(missingModule) ? 'python3' :
+      const tool = ['pytest', 'pip', 'venv'].includes(missingModule) ? 'python3' :
         ['testthat', 'codetools'].includes(missingModule) ? 'Rscript' : 'perl';
       stub(dir, tool, `[[ "$*" != *'${missingModule}'* ]]`);
     }
@@ -130,7 +130,7 @@ for (const target of targets) {
 test('rustup failure has a distinct diagnostic', () => {
   assertFailure(runGate({ rustupFails: true }), 'Rust targets (rustup target list --installed failed)');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'build', 'testthat', 'codetools']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'testthat', 'codetools']) {
   test(`missing module ${module}`, () => {
     assertFailure(runGate({ missingModule: module }),
       module);

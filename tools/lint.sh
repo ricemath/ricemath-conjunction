@@ -30,7 +30,7 @@ files() { # files FOLDER PATTERN...: the files of the repository below the folde
 
 need() { # need TOOL...: a missing tool is an error
     for tool in "$@"; do
-        command -v "$tool" >/dev/null 2>&1 || { echo "required tool $tool is missing" >&2; return 1; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 1; }
     done
 }
 
