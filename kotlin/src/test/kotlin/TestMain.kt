@@ -24,6 +24,7 @@ private fun lines(path: String): List<String> = File(root, path).readLines()
 
 private val headers = listOf(
     "capi/include/ricemath_conjunction.h",
+    "capi/include/ricemath_conjunction_numbers.h",
     "capi/include/ricemath_conjunction_uncertain.h",
     "capi/include/ricemath_measured_types.h",
 )

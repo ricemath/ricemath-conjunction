@@ -3,8 +3,7 @@
 #include <stdlib.h>
 static void check(int condition) { if (condition == 0) { abort(); } }
 #include <math.h>
-int main(void) {
-    {
+static void check_form_0(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -69,8 +68,8 @@ int main(void) {
         check((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_small_radius_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_1(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -135,8 +134,8 @@ int main(void) {
         check((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_orientation_bounds_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_2(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -201,8 +200,8 @@ int main(void) {
         check((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_major_axis_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_3(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -267,8 +266,8 @@ int main(void) {
         check((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_max_orientation_scale_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_4(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -334,8 +333,8 @@ int main(void) {
         check((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_small_radius_scaled_i64(&e_whole, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_5(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -404,8 +403,8 @@ int main(void) {
         check((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_dilution_scales_i64(&e_whole, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_6(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -467,8 +466,8 @@ int main(void) {
         check((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_chan_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_7(void) {
         double plain;
         double rounded;
         check(rm_conjunction_mahalanobis_3d_tail(2.0, &plain, NULL) == 0);
@@ -485,8 +484,8 @@ int main(void) {
         check((rm_conjunction_mahalanobis_3d_tail_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_mahalanobis_3d_tail_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_mahalanobis_3d_tail_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_8(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -548,8 +547,8 @@ int main(void) {
         check((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_foster_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_9(void) {
         rm_conjunction_principal2 plain;
         rm_conjunction_principal2 rounded;
         check(rm_conjunction_principal_2d(2.0, 0.0, 1.0, &plain, NULL) == 0);
@@ -580,8 +579,8 @@ int main(void) {
         check((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_principal_2d_i64(2, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_10(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -643,8 +642,8 @@ int main(void) {
         check((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_small_radius_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_11(void) {
         double plain;
         double rounded;
         check(rm_conjunction_normal_interval(-1.0, 1.0, &plain, NULL) == 0);
@@ -665,8 +664,8 @@ int main(void) {
         check((rm_conjunction_normal_interval_ratio((rm_ratio){-1, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_interval_ratio((rm_ratio){-1, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_interval_i64(-1, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_12(void) {
         double plain;
         double rounded;
         check(rm_conjunction_normal_centred(0.0, 0.0, &plain, NULL) == 0);
@@ -687,8 +686,8 @@ int main(void) {
         check((rm_conjunction_normal_centred_ratio((rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_centred_ratio((rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_centred_i64(0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_13(void) {
         double plain;
         double rounded;
         check(rm_conjunction_normal_upper_tail(0.0, &plain, NULL) == 0);
@@ -705,8 +704,8 @@ int main(void) {
         check((rm_conjunction_normal_upper_tail_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_upper_tail_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_upper_tail_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_14(void) {
         double plain;
         double rounded;
         check(rm_conjunction_normal_upper_quantile(0.5, &plain, NULL) == 0);
@@ -723,8 +722,8 @@ int main(void) {
         check((rm_conjunction_normal_upper_quantile_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_upper_quantile_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_upper_quantile_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_15(void) {
         double plain;
         double rounded;
         check(rm_conjunction_normal_quantile(0.5, &plain, NULL) == 0);
@@ -741,8 +740,8 @@ int main(void) {
         check((rm_conjunction_normal_quantile_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_quantile_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_normal_quantile_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_16(void) {
         double plain;
         double rounded;
         check(rm_conjunction_apsis_gap(1.0, 0.0, 4.0, 0.0, &plain, NULL) == 0);
@@ -771,8 +770,8 @@ int main(void) {
         check((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_apsis_gap_i64(1, 0, 4, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_17(void) {
         double plain;
         double rounded;
         check(rm_conjunction_encounter_duration(0.0, 1.0, 1.0, &plain, NULL) == 0);
@@ -797,8 +796,8 @@ int main(void) {
         check((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_encounter_duration_i64(0, 1, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
-    {
+}
+static void check_form_18(void) {
         rm_conjunction_encounter e_base = { 1.0, 0.0, 4.0, 0.0, 1.0 };
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
@@ -860,7 +859,27 @@ int main(void) {
         check((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         check((rm_conjunction_pc_equal_area_square_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
-    }
+}
+int main(void) {
+    check_form_0();
+    check_form_1();
+    check_form_2();
+    check_form_3();
+    check_form_4();
+    check_form_5();
+    check_form_6();
+    check_form_7();
+    check_form_8();
+    check_form_9();
+    check_form_10();
+    check_form_11();
+    check_form_12();
+    check_form_13();
+    check_form_14();
+    check_form_15();
+    check_form_16();
+    check_form_17();
+    check_form_18();
     { float out = 17.0f; check(rm_conjunction_encounter_duration_f32(0.0f, 1e-30f, 1e30f, &out, NULL) != 0); check(out == 17.0f); }
     return 0;
 }

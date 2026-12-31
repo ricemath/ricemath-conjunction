@@ -366,12 +366,16 @@ def c_checks(text: str) -> str:
         "#include <stdlib.h>\n"
         "static void check(int condition) { if (condition == 0) { abort(); } }\n"
     )
-    return text.replace("#include <assert.h>\n", helper).replace("assert(", "check(")
-
-
-def compact(text: str, name: str) -> str:
-    """Ignore Rust formatting; cargo fmt independently checks its canonical layout."""
-    return re.sub(r"[\s,]+", "", text) if name.endswith(".rs") else text
+    checked = text.replace("#include <assert.h>\n", helper).replace("assert(", "check(")
+    head, _, body = checked.partition("int main(void) {\n")
+    groups = re.findall(r"    \{\n(.*?)    \}\n", body, flags=re.DOTALL)
+    functions = [
+        f"static void check_form_{i}(void) {{\n{group}}}\n"
+        for i, group in enumerate(groups)
+    ]
+    remaining = re.sub(r"    \{\n.*?    \}\n", "", body, flags=re.DOTALL)
+    calls = "".join(f"    check_form_{i}();\n" for i in range(len(groups)))
+    return head + "".join(functions) + "int main(void) {\n" + calls + remaining
 
 
 def main() -> None:
@@ -391,9 +395,7 @@ def main() -> None:
             ).stdout
         path = ROOT / name
         if args.check:
-            if not path.exists() or compact(path.read_text(), name) != compact(
-                text, name
-            ):
+            if not path.exists() or path.read_text() != text:
                 msg = f"not current: {name}"
                 raise SystemExit(msg)
         else:
