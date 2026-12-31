@@ -61,7 +61,7 @@ mod tests {
         positions: &'static [i32],
         errors: &'static [(&'static str, i32)],
     }
-    fn error_code(e: &corelib::Error, info: &Info) -> i32 {
+    fn error_code(e: &corelib::Error, info: &Info, args: &[impl corelib::Float]) -> i32 {
         match e {
             corelib::Error::InvalidInput { name, .. } => {
                 let position = info
@@ -70,6 +70,9 @@ mod tests {
                     .find(|(n, _)| n == name)
                     .unwrap_or_else(|| panic!("unknown core error name {name}"))
                     .1;
+                let position = if position < 0 {
+                    if args[12..18].iter().all(|v| v.is_finite()) { 3 } else { 2 }
+                } else { position };
                 1 + 256 * (position + 1)
             }
             corelib::Error::NoValue { .. } => 2,
@@ -241,9 +244,12 @@ mod tests {
                                     let value = <kind!($result)>::from_core(value);
                                     Observation::new(0, value.bits(), detail(false))
                                 }
-                                Err(e) => Observation::new(error_code(&e, &info(row.name).unwrap()),
-                                    <kind!($result)>::marker().bits(),
-                                    c::fault_of(&e, &[$(stringify!($arg),)+ "out"]).detail()),
+                                Err(e) => {
+                                    let code = error_code(&e, &info(row.name).unwrap(), a);
+                                    let mut detail = c::fault_of(&e, &[$(stringify!($arg),)+ "out"]).detail();
+                                    detail.code = code;
+                                    Observation::new(code, <kind!($result)>::marker().bits(), detail)
+                                },
                             }
                         },)+
                         _ => panic!("unknown row {}", row.name),
@@ -405,7 +411,7 @@ mod tests {
         approach::miss_vector_rtn, rm_conjunction_miss_vector_rtn, rm_conjunction_miss_vector_rtn_f32, RmConjunctionVec3,
         [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6], [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
         approach::encounter_plane_rtn, rm_conjunction_encounter_plane_rtn, rm_conjunction_encounter_plane_rtn_f32, RmConjunctionEncounter,
-        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6, c1: RmConjunctionCov3 @ 12, c2: RmConjunctionCov3 @ 18], [0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3], ["s1": 0, "s2": 1, "c1": 2, "c2": 3];
+        [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6, c1_rtn: RmConjunctionCov3 @ 12, c2_rtn: RmConjunctionCov3 @ 18], [0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3], ["s1": 0, "s2": 1, "c1": 2, "c2": 3, "c": -1];
         approach::closest_approach, rm_conjunction_closest_approach, rm_conjunction_closest_approach_f32, RmConjunctionApproach,
         [s1: RmConjunctionState @ 0, s2: RmConjunctionState @ 6],
         [0,0,0,0,0,0,1,1,1,1,1,1], ["s1": 0, "s2": 1];
