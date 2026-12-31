@@ -14,6 +14,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pyrmathconjunction as rc
+import pytest
+from pyrmathconjunction import _errors, _native
 
 # In Rust FUNCTION_NAMES order: public callable, flat argument kinds, integer positions.
 # This catalog currently has no integer arguments; retain the positions for thread replay.
@@ -265,8 +267,6 @@ def test_concurrent_error_details() -> None:
 
 def test_native_catalog_complete() -> None:
     """Given native exports, when replay is built, then no supported API is skipped."""
-    from pyrmathconjunction import _native
-
     native = {name for name, _inputs, _result in _native.PROTOTYPES}
     assert set(FUNCTIONS) == native, f"missing native APIs: {native - FUNCTIONS.keys()}"
 
@@ -310,23 +310,18 @@ def test_public_keyword_signatures_and_results() -> None:
 
 def test_real_null_pointer_transport_details() -> None:
     """Given a null native output, when C returns, then Python keeps its transport kind."""
-    from pyrmathconjunction import _errors, _native
-
     detail = _native.Detail()
     code = _native.LIB.rm_conjunction_normal_interval(0.0, 1.0, None, ctypes.byref(detail))
     assert code == 4 + 3 * 256
-    try:
+    with pytest.raises(_errors.NullPointerError) as caught:
         _errors.check(code, detail)
-    except _errors.NullPointerError as error:
-        assert error.status == code
-        assert error.kind == rc.Kind.NULL_POINTER
-        assert error.position == 2
-        assert error.name == "out"
-        assert error.reason == "must not be null"
-        assert all(
-            getattr(error, field) is None
-            for field in ("expected", "found", "index", "expected_value", "found_value")
-        )
-    else:
-        message = "a real null output did not raise NullPointerError"
-        raise AssertionError(message)
+    error = caught.value
+    assert error.status == code
+    assert error.kind == rc.Kind.NULL_POINTER
+    assert error.position == 2
+    assert error.name == "out"
+    assert error.reason == "the pointer is null"
+    assert all(
+        getattr(error, field) is None
+        for field in ("expected", "found", "index", "expected_value", "found_value")
+    )

@@ -292,11 +292,13 @@ func TestPublicConvergenceDetails(t *testing.T) {
 			}
 			var wg sync.WaitGroup
 			for range 8 {
-				wg.Go(func() {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
 					if err := check(); err != nil {
 						t.Error(err)
 					}
-				})
+				}()
 			}
 			wg.Wait()
 			if single {
