@@ -161,8 +161,7 @@ def test_ratio_uses_c_entry_point() -> None:
 
 def test_numpy32_selects_single() -> None:
     """Single precision dispatch differs from a wide calculation where rounding matters."""
-    numpy = pytest.importorskip("numpy")
-    x = numpy.float32(0.2)
+    x = pytest.importorskip("numpy").float32(0.2)
     result = rc.normal_upper_tail(x).hex()
     assert result == rc.normal_upper_tail_f32(float(x)).hex()
     assert result != rc.normal_upper_tail(float(x)).hex()
