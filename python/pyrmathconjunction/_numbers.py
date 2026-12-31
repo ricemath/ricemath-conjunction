@@ -60,8 +60,12 @@ def _checked(value: object, *, single: bool = False) -> object:
     else:
         # Preserve measured objects and the existing nonnumeric error path.
         rounded = value
-    if (single and isinstance(rounded, (int, float)) and math.isfinite(rounded)
-            and abs(rounded) > float.fromhex("0x1.fffffep+127")):
+    if (
+        single
+        and isinstance(rounded, (int, float))
+        and math.isfinite(rounded)
+        and abs(rounded) > float.fromhex("0x1.fffffep+127")
+    ):
         message = "value is outside the finite f32 range"
         raise OverflowError(message)
     return rounded

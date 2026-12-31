@@ -183,4 +183,3 @@ def test_unsupported_ratio_has_reason() -> None:
     """A structure without a C adapter refuses an all-Fraction ratio call."""
     with pytest.raises(TypeError, match="no ratio form"):
         rc.mahalanobis_2d(rc.Encounter(*(Fraction(x) for x in (1, 0, 1, 0, 1))))
-
