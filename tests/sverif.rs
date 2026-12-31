@@ -1960,3 +1960,15 @@ fn d7_inverse_iteration_disposition_matches_witnesses() {
         assert!(text.contains("d3_inverse_iteration_witnesses_both_types"));
     }
 }
+
+// D5.14: the complete two-precision Go record inventory replaces partial evidence.
+#[test]
+fn d7_go_type_inventory_disposition() {
+    let text = report();
+    assert!(text.lines().any(|line| line.starts_with("| D5.14 | yes |")));
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
+    assert!(followups.lines().any(|line| line.starts_with("| D5.14 | repaired:")));
+    for doc in [&text, &followups] {
+        assert!(doc.contains("TestAllPublicRecordsBothPrecisions"));
+    }
+}

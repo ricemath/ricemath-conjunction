@@ -212,3 +212,20 @@ func replayChecks[T Float](t *testing.T, name string) {
 	}
 	t.Logf("%s: %d input-validation rows replayed", name, checked)
 }
+
+// TestAllPublicRecordsBothPrecisions covers every C5 field in each caller type.
+func TestAllPublicRecordsBothPrecisions(t *testing.T) {
+	t.Run("float32", testAllPublicRecords[float32])
+	t.Run("float64", testAllPublicRecords[float64])
+}
+
+func testAllPublicRecords[T Float](t *testing.T) {
+	t.Helper()
+	assertCopy(t, State[T]{R: [3]T{1, 2, 3}, V: [3]T{4, 5, 6}})
+	assertCopy(t, Cov3[T]{Xx: 1, Xy: 2, Xz: 3, Yy: 4, Yz: 5, Zz: 6})
+	assertCopy(t, Approach[T]{T: 1, Miss: 2, Speed: 3})
+	assertCopy(t, Frame[T]{X: [3]T{1, 2, 3}, Y: [3]T{4, 5, 6}, Z: [3]T{7, 8, 9}})
+	assertCopy(t, Encounter[T]{Xm: 1, Zm: 2, Sxx: 3, Sxz: 4, Szz: 5})
+	assertCopy(t, Principal2[T]{VarMajor: 1, VarMinor: 2, Angle: 3})
+	assertCopy(t, PcMax[T]{Pc: 1, K: 2})
+}
