@@ -127,8 +127,10 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
             + libm::hypot(xx64 * half - yy64 * half, xy64);
         let minor64 = (xx64 * yy64 - xy64 * xy64) / major64;
         T::from_f64(minor64)
-    } else if sxx == syy {
-        (sxx - sxy.abs()).max(T::ZERO)
+    } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
+        ((sxx * T::HALF - sxy.abs() * T::HALF)
+            + (syy * T::HALF - sxy.abs() * T::HALF))
+            .max(T::ZERO)
     } else {
         let first_product = xx * yy;
         let second_product = xy * xy;
