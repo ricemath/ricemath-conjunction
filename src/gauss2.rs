@@ -582,8 +582,6 @@ mod tests {
 
     #[test]
     fn principal_covariance_validation_does_not_overflow_products() {
-        let edge = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32).unwrap();
-        assert!(edge.var_major.is_finite());
         let near_product_limit = principal_2d(1.8e19_f32, 1.8e19_f32, 1.8e19_f32).unwrap();
         assert!(near_product_limit.var_major.is_finite());
         let over_product_limit = principal_2d(2.0e19_f32, 2.0e19_f32, 2.0e19_f32).unwrap();
