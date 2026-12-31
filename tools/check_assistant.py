@@ -61,6 +61,14 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and kind is None:
+        # Compiled wrappers have no per-argument hints; recognize the package input records.
+        package = importlib.import_module("pyrmathconjunction")
+        classes = (getattr(package, name) for name in ("State", "Cov3", "Encounter", "Vec3"))
+        kind = next(
+            (c for c in classes if {f.name for f in dataclasses.fields(c)} == value.keys()),
+            None,
+        )
     if isinstance(value, dict) and isinstance(kind, type):
         if dataclasses.is_dataclass(kind):
             fields = typing.get_type_hints(kind)

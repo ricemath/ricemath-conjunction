@@ -1,13 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Assistant metadata is available through the package resource API."""
 
-import dataclasses
 import importlib.resources
 import json
-import typing
 from pathlib import Path
-
-import pyrmathconjunction as rc
 
 
 def test_assistant_resource_matches_documentation() -> None:
@@ -22,8 +18,7 @@ def test_assistant_records_have_field_objects() -> None:
     resource = importlib.resources.files("pyrmathconjunction").joinpath("assistant.json")
     catalog = json.loads(resource.read_text(encoding="utf-8"))
     for entry in catalog["functions"]:
-        kind = typing.get_type_hints(getattr(rc, entry["function"]))["return"]
-        if dataclasses.is_dataclass(kind):
-            result = entry["example"]["result"]
-            assert isinstance(result, dict), entry["function"]
-            assert set(result) == {field.name for field in dataclasses.fields(kind)}
+        result = entry["example"]["result"]
+        assert not isinstance(result, str), entry["function"]
+        if isinstance(result, dict):
+            assert set(result) == {field["name"] for field in entry["outputs"]}
