@@ -23,11 +23,12 @@ fn put(root: &Path, rel: &str, text: &str) {
 }
 
 fn tool(root: &Path, mode: &str) -> (bool, String) {
-    if !root.join("tools").exists() {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !manifest.join("tools").exists() {
         eprintln!("SKIP bibliography check: tools/ folder is absent");
         return (true, String::new());
     }
-    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
+    let script = manifest.join("tools/bibliography.py");
     assert!(script.exists(), "tools/ exists but tools/bibliography.py is absent");
     let out = Command::new("python3")
         .args(["-I"])

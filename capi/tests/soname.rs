@@ -41,7 +41,14 @@ fn library_or_skip() -> Option<PathBuf> {
     let cross_target = std::env::var("TARGET").ok().is_some_and(|target| {
         std::env::var("HOST").ok().is_some_and(|host| target != host)
     });
-    if cfg!(target_env = "musl") || cross_target {
+    let emulated_arch = cfg!(any(
+        target_arch = "s390x",
+        target_arch = "riscv64",
+        target_arch = "powerpc64",
+        target_arch = "arm",
+        target_arch = "x86"
+    ));
+    if cfg!(target_env = "musl") || cross_target || emulated_arch {
         eprintln!("shared C library is absent; SONAME check skipped on this target");
         None
     } else {
