@@ -31,7 +31,7 @@ use crate::uncertain::{
 /// Error in a rounded product, using a split that fits the bounded normalized inputs.
 fn product_error<T: Float>(a: T, b: T, product: T) -> T {
     let mut splitter = T::ONE;
-    for _ in 0..(T::MANTISSA_DIGITS / 2 + 1) {
+    for _ in 0..=(T::MANTISSA_DIGITS / 2) {
         splitter = splitter * T::TWO;
     }
     splitter = splitter + T::ONE;
@@ -119,12 +119,14 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let var_minor = if var_major == T::ZERO {
         T::ZERO
     } else if T::MANTISSA_DIGITS == 24 {
-        let xx64 = sxx.to_f64();
-        let xy64 = sxy.to_f64();
-        let yy64 = syy.to_f64();
+        let x_variance = sxx.to_f64();
+        let cross_covariance = sxy.to_f64();
+        let y_variance = syy.to_f64();
         let half = 0.5_f64;
-        let major64 = xx64 * half + yy64 * half + libm::hypot(xx64 * half - yy64 * half, xy64);
-        let minor64 = (xx64 * yy64 - xy64 * xy64) / major64;
+        let major64 = x_variance * half
+            + y_variance * half
+            + libm::hypot(x_variance * half - y_variance * half, cross_covariance);
+        let minor64 = (x_variance * y_variance - cross_covariance * cross_covariance) / major64;
         T::from_f64(minor64)
     } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
         ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)

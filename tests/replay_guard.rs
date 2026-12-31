@@ -101,7 +101,7 @@ fn the_textbook_erf_difference_fails() {
     assert!(r.is_err_and(|e| e.contains("route O")));
 }
 
-/// Given an eigenvalue above f32 range, when computed, then NoValue is returned consistently.
+/// Given an eigenvalue above f32 range, when computed, then `NoValue` is returned consistently.
 #[test]
 fn principal_2d_f32_overflow_is_rejected() {
     let result = principal_2d(f32::MAX, f32::MAX / 2.0, f32::MAX);
