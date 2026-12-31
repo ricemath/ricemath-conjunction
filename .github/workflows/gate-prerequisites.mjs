@@ -28,9 +28,13 @@ const tools = [
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy',
   'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
-  'x86_64-w64-mingw32-gcc',
+  'x86_64-w64-mingw32-gcc', 'aarch64-linux-gnu-gcc', 'qemu-aarch64',
+  'gnatformat', 'gnatcheck', 'gnatprove', 'gprbuild', 'gprls', 'javac', 'java',
+  'javadoc', 'jar', 'maturin', 'gfortran', 'fpm', 'cobc', 'eslint', 'prettier',
+  'dotnet', 'kotlinc', 'php', 'swift', 'gofmt', 'podchecker', 'pkg-config',
+  'rustc',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
   const dir = mkdtempSync(join(tmpdir(), 'conjunction-gate-'));
@@ -52,10 +56,13 @@ function stub(dir, name, body = 'exit 0') {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent } = {}) {
+function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingTools = [], missingTargets = [] } = {}) {
   return sandbox((dir) => {
     for (const tool of tools) {
-      if (tool !== missingTool) stub(dir, tool);
+      if (tool !== missingTool && !missingTools.includes(tool)) stub(dir, tool);
+    }
+    for (const name of ['@types/node', 'typescript-eslint']) {
+      mkdirSync(join(dir, 'js-tools/node_modules', name), { recursive: true });
     }
     stub(dir, 'dirname', 'printf "%s\\n" "${1%/*}"');
     if (missingTool !== 'cargo') {
@@ -72,10 +79,11 @@ exit 73`);
   printf 'ambient toolchain pin still set\\n' >&2
   exit 9
 fi
-printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`);
+printf '%s\\n' ${targets.filter((target) => target !== missingTarget && !missingTargets.includes(target)).join(' ')}`);
     }
     if (missingModule) {
-      const tool = missingModule === 'pytest' ? 'python3' : 'perl';
+      const tool = ['pytest', 'pip', 'venv', 'build'].includes(missingModule) ? 'python3' :
+        ['testthat', 'codetools'].includes(missingModule) ? 'Rscript' : 'perl';
       stub(dir, tool, `[[ "$*" != *'${missingModule}'* ]]`);
     }
     return spawnChild('/bin/bash', ['tools/gate.sh'], {
@@ -95,7 +103,7 @@ printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}
 function assertFailure(result, message, beforeCargo = false) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   if (beforeCargo) assert.doesNotMatch(result.stdout + result.stderr, /== cargo/);
 }
@@ -105,33 +113,33 @@ test('complete prerequisites reach the first build command', () => {
   assert.ifError(result.error);
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
-  assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+  assert.doesNotMatch(result.stdout + result.stderr, /MISSING TOOL:|gate: ERROR:|SKIPPED|GATE GREEN/);
 });
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
-    assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`, true);
+    assertFailure(runGate({ missingTool: tool }), tool, true);
   });
 }
 for (const target of targets) {
   test(`missing Rust target ${target}`, () => {
     assertFailure(runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      target);
   });
 }
 test('rustup failure has a distinct diagnostic', () => {
-  assertFailure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+  assertFailure(runGate({ rustupFails: true }), 'Rust targets (rustup target list --installed failed)');
 });
-for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
+for (const module of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'build', 'testthat', 'codetools']) {
   test(`missing module ${module}`, () => {
     assertFailure(runGate({ missingModule: module }),
-      `required ${module === 'pytest' ? 'Python' : 'Perl'} module ${module} is missing`);
+      module);
   });
 }
 for (const component of ['fmt', 'clippy']) {
   test(`missing Rust component ${component}`, () => {
     assertFailure(runGate({ missingComponent: component }),
-      `required Rust component ${component === 'fmt' ? 'rustfmt' : 'clippy'} is missing`);
+      component === 'fmt' ? 'rustfmt' : 'clippy');
   });
 }
 
@@ -166,10 +174,19 @@ for (const reference of ['owner/repo@v4', `owner/repo@${'a'.repeat(39)} # v4`, `
   });
 }
 
-test('skip paths only guard repository files', () => {
-  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
-  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: (?:gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|qemu-aarch64 or aarch64-linux-gnu-gcc is not installed)/);
+test('missing tools are reported together before any build', () => {
+  const result = runGate({ missingTools: ['cc', 'node', 'swift'] });
+  for (const name of ['cc', 'node', 'swift']) assertFailure(result, name, true);
+});
+
+test('missing Rust targets are reported together', () => {
+  const result = runGate({ missingTargets: targets });
+  for (const name of targets) assertFailure(result, name, true);
+});
+
+test('gate scripts contain no missing dependency skip', () => {
+  for (const file of ['tools/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /SKIPPED/);
   }
 });
 

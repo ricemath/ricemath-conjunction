@@ -147,7 +147,7 @@ fn missing_tool_fails() {
     fs::remove_file(s.bin.join("perlcritic")).unwrap();
     let (code, out) = lint(&s, &["perl"]);
     assert_eq!(code, Some(1), "{out}");
-    assert!(out.contains("required tool perlcritic is missing"), "{out}");
+    assert!(out.contains("MISSING TOOL: perlcritic"), "{out}");
     assert!(out.contains("lint: perl has findings"), "{out}");
 }
 
