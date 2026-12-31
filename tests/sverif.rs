@@ -1602,7 +1602,7 @@ fn d1_error_and_version_contract() {
     ] {
         standard_error(&error, expected);
         assert_eq!(error, error);
-        assert!(!format!("{error:?}").is_empty());
+        assert_ne!(format!("{error:?}"), "");
     }
     assert_eq!(ricemath_conjunction::VERSION, env!("CARGO_PKG_VERSION"));
 }

@@ -21,6 +21,7 @@ macro_rules! convergence {
             .detail();
             // SAFETY: encounter, output and detail are live, aligned and disjoint.
             let code =
+                // SAFETY: all pointers are live, aligned and disjoint.
                 unsafe { c::$call(&raw const encounter, 0.1, &raw mut out, &raw mut detail) };
             assert_eq!(code, c::RM_CONJUNCTION_NO_CONVERGENCE);
             assert_eq!(detail.code, code);
@@ -35,6 +36,7 @@ macro_rules! convergence {
             assert_eq!(reason, c"the Chan Poisson mixture");
             // SAFETY: null detail requests no details; other pointers remain valid.
             assert_eq!(
+                // SAFETY: inputs and outputs are live, aligned and disjoint; null detail is allowed.
                 unsafe {
                     c::$call(
                         &raw const encounter,
@@ -52,6 +54,7 @@ macro_rules! convergence {
             };
             // SAFETY: valid, output and detail are live, aligned and disjoint.
             assert_eq!(
+                // SAFETY: inputs and outputs are live, aligned and disjoint; null detail is allowed.
                 unsafe { c::$call(&raw const valid, 0.1, &raw mut out, &raw mut detail) },
                 c::RM_CONJUNCTION_OK
             );
