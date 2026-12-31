@@ -4,6 +4,7 @@ package conjunctioncgo
 
 import (
 	"errors"
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -264,5 +265,51 @@ func TestExportedFunctions(t *testing.T) {
 				t.Errorf("%s must be a function declaration", name+suffix)
 			}
 		}
+	}
+}
+
+// TestPublicConvergenceDetails uses a real public failure rather than a synthetic status.
+func TestPublicConvergenceDetails(t *testing.T) {
+	for _, single := range []bool{false, true} {
+		t.Run(map[bool]string{false: "f64", true: "f32"}[single], func(t *testing.T) {
+			check := func() error {
+				var value float64
+				var err error
+				if single {
+					v, e := PcChanF32(conjunction.Encounter[float32]{Xm: 1500, Sxx: 1, Szz: 1}, 0.1)
+					value, err = float64(v), e
+				} else {
+					value, err = PcChan(conjunction.Encounter[float64]{Xm: 1500, Sxx: 1, Szz: 1}, 0.1)
+				}
+				var failure *conjunction.NoConvergenceError
+				if !errors.As(err, &failure) || !errors.Is(err, conjunction.ErrNoConvergence) {
+					return fmt.Errorf("expected NoConvergence, got %v", err)
+				}
+				if failure.Reason != "the Chan Poisson mixture" || math.Float64bits(value) != 0 {
+					return fmt.Errorf("unexpected failure output/details: %v, %v", value, failure)
+				}
+				return nil
+			}
+			var wg sync.WaitGroup
+			for range 8 {
+				wg.Go(func() {
+					if err := check(); err != nil {
+						t.Error(err)
+					}
+				})
+			}
+			wg.Wait()
+			if single {
+				v, err := PcChanF32(conjunction.Encounter[float32]{Xm: 1, Sxx: 1, Szz: 1}, 0.1)
+				if err != nil || !(v > 0 && v < 1) {
+					t.Fatalf("recovery: %v, %v", v, err)
+				}
+			} else {
+				v, err := PcChan(conjunction.Encounter[float64]{Xm: 1, Sxx: 1, Szz: 1}, 0.1)
+				if err != nil || !(v > 0 && v < 1) {
+					t.Fatalf("recovery: %v, %v", v, err)
+				}
+			}
+		})
 	}
 }

@@ -47,6 +47,9 @@ FUNCTIONS: dict[str, tuple[Callable, tuple[str, ...], tuple[int, ...]]] = {
     "relative_state_rtn": (rc.relative_state_rtn, ("state", "state"), ()),
     "miss_vector_rtn": (rc.miss_vector_rtn, ("state", "state"), ()),
     "pc_monte_carlo": (rc.pc_monte_carlo, ("state", "matrix6", "value", "normals", "value"), ()),
+    "mahalanobis_3d": (rc.mahalanobis_3d, ("vec3", "vec3", "cov3", "cov3"), ()),
+    "mahalanobis_3d_combined": (rc.mahalanobis_3d_combined, ("vec3", "cov3"), ()),
+    "mahalanobis_3d_tail": (rc.mahalanobis_3d_tail, ("value",), ()),
 }
 
 
@@ -77,7 +80,6 @@ def load_records() -> tuple[list[Record], int]:
     end = None
     cases = set()
     names = tuple(FUNCTIONS)
-    skipped = 0
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         assert end is None, "record after END (or duplicate END)"
         if line.startswith("END "):
@@ -90,10 +92,7 @@ def load_records() -> tuple[list[Record], int]:
         assert tag == "R", line
         assert precision in {"f64", "f32"}, line
         assert re.fullmatch(r"0|[1-9][0-9]*", number), line
-        if int(number) >= len(names):
-            # Functions this package lacks (3D miss distance) are skipped.
-            skipped += 1
-            continue
+        assert int(number) < len(names), f"unknown native function: {number}"
         assert re.fullmatch(r"0|[1-9][0-9]*", status), line
         assert int(status) != 100, line
         assert (precision, case) not in cases, f"duplicate case: {precision}:{case}"
@@ -111,7 +110,7 @@ def load_records() -> tuple[list[Record], int]:
             ),
         )
     assert end is not None, "missing END count"
-    return records, end - skipped
+    return records, end
 
 
 def call_arguments(record: Record) -> tuple[object, ...]:
@@ -201,13 +200,7 @@ def test_every_function_covered() -> None:
     expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
     seen = {(record.precision, record.function) for record in records}
     assert seen == expected, f"missing functions: {expected - seen}"
-    # The three-dimensional distance functions have their own reference rows (test_distance3.py).
-    three_d = {"mahalanobis_3d", "mahalanobis_3d_combined", "mahalanobis_3d_tail"}
-    public = {
-        name
-        for name in rc.__all__
-        if inspect.isfunction(getattr(rc, name)) and name.removesuffix("_f32") not in three_d
-    }
+    public = {name for name in rc.__all__ if inspect.isfunction(getattr(rc, name))}
     mapped = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
     assert mapped == public, f"table/public mismatch: {mapped ^ public}"
 
@@ -232,8 +225,10 @@ def test_concurrent_error_details() -> None:
     def observe(index: int) -> tuple:
         suffix = "_f32" if index % 2 else ""
         try:
-            if index % 3:
+            if index % 3 == 1:
                 getattr(rc, "normal_interval" + suffix)(float("nan"), float("nan"))
+            elif index % 3 == 2:
+                getattr(rc, "pc_chan" + suffix)(rc.Encounter(1500, 0, 1, 0, 1), 0.1)
             else:
                 getattr(rc, "pc_max_small_radius" + suffix)(rc.Encounter(0, 0, 1, 0, 1), 1)
         except rc.ConjunctionError as error:
@@ -255,7 +250,11 @@ def test_concurrent_error_details() -> None:
         raise AssertionError(message)
 
     serial = [observe(index) for index in range(6)]
-    assert {result[0] for result in serial} == {rc.InvalidInputError, rc.NoValueError}
+    assert {result[0] for result in serial} == {
+        rc.InvalidInputError,
+        rc.NoValueError,
+        rc.NoConvergenceError,
+    }
     assert all(result[5] for result in serial)
     with ThreadPoolExecutor(max_workers=8) as executor:
         actual = list(executor.map(observe, range(96)))
