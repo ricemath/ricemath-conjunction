@@ -2,6 +2,7 @@
 
 Covers the normal family and all nine Pc methods, including scale/dilution/shape.
 Use --pc-only to preserve normal rows and --audit-quantiles for a read-only audit.
+Use --invalid-only to refresh nonfinite/multifault and boundary rows only.
 
 Covers the normal family plus RTN/RTN-encounter and ellipsoid extensions.
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.
@@ -575,16 +576,155 @@ def osx_lines() -> list[str]:
     return lines
 
 
+def boundary_cases(dtype: type) -> list[tuple[str, list[float]]]:
+    """Adjacent binary neighbors at PSD, covariance-minor and screening boundaries."""
+    gen = importlib.import_module("gen_fixtures")
+    plane = next(f.defaults for f in gen.build() if f.name == "encounter_plane")
+    cases = []
+    for direction in (-math.inf, math.inf):
+        neighbor = float(np.nextafter(dtype(1), dtype(direction)))
+        cases.extend([("principal_2d", [1, neighbor, 1]),
+                      ("principal_2d", [1, -neighbor, 1]),
+                      ("apsis_gap", [2.3, neighbor, 3.7, 0.1]),
+                      ("apsis_gap", [2.3, 0.1, 3.7, neighbor]),
+                      ("encounter_duration", [neighbor, 1.7, 1]),
+                      ("mahalanobis_2d", [0.3, -0.1, 1, neighbor, 1]),
+                      ("pc_small_radius", [0.3, -0.1, 1, neighbor, 1, 0.01])])
+        for at in (12, 18):
+            for cross in (1, 2, 4):
+                a = list(plane)
+                a[at:at+6] = [1, 0, 0, 1, 0, 1]
+                a[at+cross] = neighbor
+                cases.append(("encounter_plane", a))
+        zero = float(np.nextafter(dtype(0), dtype(direction)))
+        cases.extend([("apsis_gap", [2.3, zero, 3.7, 0.1]),
+                      ("apsis_gap", [2.3, 0.1, 3.7, zero])])
+    return cases
+
+
+def boundary_lines() -> list[str]:
+    """O at exact typed inputs, with unchanged spec k and oracle condition scales."""
+    gen = importlib.import_module("gen_fixtures")
+    functions = {f.name: f for f in gen.build()}
+    lines = [(f"# boundary v1: tools/sverif/fresh_points.py; python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              "type function args field error O scale k boundary; O 60 digits; "
+              "scale and k from tools/oracle/gen_fixtures.py")]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, raw in boundary_cases(dtype):
+            fn = functions[name]
+            values = [float(dtype(v)) for v in raw]
+            text = " ".join(map(repr, values))
+            bad = gen.first_bad(fn, values, dtype)
+            if bad:
+                lines.append(f"{tag}\t{name}\t{text}\t-\t{bad}\t-\t-\t-\tboundary")
+                continue
+            a = [mp.mpf(v) for v in values]
+            o = gen.as_dict(fn.fields, fn.o(*a))
+            scale = gen.scales(fn, a, o)
+            lines.extend("\t".join((tag, name, text, field, "-", mp.nstr(o[field], 40),
+                                     mp.nstr(scale[field], 17), str(fn.k), "boundary"))
+                         for field in fn.fields)
+    return lines
+
+
+def invalid_definitions() -> list[tuple[str, list[float], list[str]]]:
+    """Per-component nonfinite and adjacent-pair faults from independent domain rules.
+
+    Finite extreme values need mathematical output bounds and are not classified here.
+    Infinities allowed by the normal APIs are handled by their separate limit tests.
+    """
+    gen = importlib.import_module("gen_fixtures")
+    definitions = [(f.name, f.defaults, [field for field, _ in f.args]) for f in gen.build()]
+    state = [2, 0, 0, 0, 1, 0]
+    other = [3, 1, 0, 0, 0, 1]
+    cov = [1, 0, 0, 1, 0, 1]
+    enc = [1, 0, 2, 0, 1, 0.1]
+    for name in PC_NAMES[4:]:
+        tail = [1] if name == "pc_small_radius_scaled" else (
+            [0.001] if name == "pc_dilution_scales" else [])
+        definitions.append((name, enc + tail,
+                            ["xm", "zm", "sxx", "sxz", "szz", "r"] +
+                            (["k"] if name == "pc_small_radius_scaled" else
+                             (["threshold"] if tail else []))))
+    definitions.extend((name, [0.3], [field]) for name, field in
+                       (("normal_upper_tail", "x"), ("normal_upper_quantile", "q"),
+                        ("normal_quantile", "p")))
+    for name in ("rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn"):
+        tail = [] if name == "rtn_frame" else cov
+        definitions.append((name, state + tail, ["s"]*6 + ["c"]*len(tail)))
+    for name in ("relative_state_rtn", "miss_vector_rtn", "encounter_plane_rtn"):
+        tail = cov*2 if name == "encounter_plane_rtn" else []
+        definitions.append((name, state + other + tail,
+                            ["s1"]*6 + ["s2"]*6 + ["c1"]*6*(bool(tail)) +
+                            ["c2"]*6*(bool(tail))))
+    definitions.extend((name, [2, 0, 0, -1, 0, 0, 1, 1, 1],
+                        ["dr"]*3 + ["dv"]*3 + ["axes"]*3)
+                       for name in ("ellipsoid_entry_exit", "ellipsoid_duration"))
+    definitions = [(name, default, (["s1"]*6 + ["s2"]*6 + ["c"]*12
+                    if name == "encounter_plane_rtn" else fields))
+                   for name, default, fields in definitions]
+    assert len(definitions) == 30
+    return definitions
+
+
+def invalid_lines() -> list[str]:
+    """Write the invalid-input matrix without calling the implementation."""
+    definitions = invalid_definitions()
+    lines = [(f"# invalid v1: tools/sverif/fresh_points.py; python {platform.python_version()}; "
+              f"numpy {np.__version__}; type function args first-invalid component invalid; "
+              "domain rules only; finite extreme outputs not classified")]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, default, fields in definitions:
+            for i, field in enumerate(fields):
+                for value in (math.nan, math.inf, -math.inf):
+                    if math.isinf(value) and name in ("normal_interval", "normal_upper_tail"):
+                        continue
+                    a = [float(dtype(v)) for v in default]
+                    a[i] = value
+                    lines.append("\t".join((tag, name, " ".join(map(repr, a)), field,
+                                              str(i), "invalid")))
+                if i+1 < len(fields):
+                    a = [float(dtype(v)) for v in default]
+                    a[i] = a[i+1] = math.nan
+                    lines.append("\t".join((tag, name, " ".join(map(repr, a)), field,
+                                              f"{i},{i+1}", "invalid")))
+    # Preserve every record while keeping the generated matrix compact.
+    return lines[:1] + ["|".join(row for row in lines[1:] if row.startswith(tag + "\t"))
+                        for tag in ("f64", "f32")]
+
+
+def write_invalid_only(*, enabled: bool) -> bool:
+    """Refresh only matrix rows, preserving all mathematical reference bytes."""
+    if enabled:
+        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        lines = [line for line in out.read_text().splitlines()
+                 if not line.endswith(("\tinvalid", "\tboundary"))
+                 and not line.startswith(("# invalid", "# boundary"))]
+        out.write_text("\n".join(lines + invalid_lines() + boundary_lines()) + "\n")
+    return enabled
+
+
+def special_mode(args: argparse.Namespace) -> bool:
+    """Handle read-only audit or a matrix-only regeneration."""
+    if write_invalid_only(enabled=args.invalid_only):
+        return True
+    if args.audit_quantiles:
+        audit_quantiles()
+        return True
+    return False
+
+
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date")
     parser.add_argument("--audit-quantiles", action="store_true")
     parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--invalid-only", action="store_true")
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
-    if args.audit_quantiles:
-        audit_quantiles()
+    if special_mode(args):
         return
     if args.date is None:
         parser.error("--date is required when generating points")
@@ -635,8 +775,11 @@ def main() -> None:
     if args.pc_only:
         lines = [line for line in out.read_text().splitlines()
                  if ("\tpc_" not in line or line.endswith("\tosx"))
-                 and not line.startswith("# Pc")]
+                 and not line.startswith(("# Pc", "# invalid", "# boundary"))
+                 and not line.endswith(("\tinvalid", "\tboundary"))]
     lines.extend(pc_rows(args.date))
+    lines.extend(invalid_lines())
+    lines.extend(boundary_lines())
     out.write_text("\n".join(lines)+"\n")
 
 

@@ -153,6 +153,11 @@ fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     };
     let field = matches!(name, "xm" | "zm" | "sxx" | "sxz" | "szz");
     find(name)
+        .or_else(|| match name {
+            "c1" => find("c1_rtn"),
+            "c2" => find("c2_rtn"),
+            _ => None,
+        })
         .or_else(|| if field { find("e") } else { None })
         .unwrap_or(kind)
 }
@@ -311,6 +316,17 @@ unsafe fn call<T>(
     out: *mut T,
     f: impl FnOnce() -> Result<T, Error>,
 ) -> Result<(), Fault> {
+    // SAFETY: the caller guarantees the same pointer contract as call_mapped.
+    unsafe { call_mapped(params, nulls, out, || f().map_err(|e| fault_of(&e, params))) }
+}
+
+// Caller guarantees each non-null pointer is valid, aligned and disjoint.
+unsafe fn call_mapped<T>(
+    params: &[&'static str],
+    nulls: &[bool],
+    out: *mut T,
+    f: impl FnOnce() -> Result<T, Fault>,
+) -> Result<(), Fault> {
     for (name, null) in params.iter().zip(nulls) {
         if *null {
             return Err(Fault {
@@ -338,7 +354,7 @@ unsafe fn call<T>(
             }
             Ok(())
         }
-        Err(e) => Err(fault_of(&e, params)),
+        Err(fault) => Err(fault),
     }
 }
 macro_rules! c_type {
@@ -374,12 +390,40 @@ macro_rules! read {
         unsafe { $arg.read() }.into()
     }};
 }
-macro_rules! export {
-    ($doc:literal, $wide:ident, $narrow:ident, $core:path, $result:ident, $($arg:ident: $kind:ident),+) => {
-        export!(@one $doc, $wide, f64, $core, $result, $($arg: $kind),+);
-        export!(@one $doc, $narrow, f32, $core, $result, $($arg: $kind),+);
+macro_rules! boundary_result {
+    (encounter_plane_rtn, $module:ident, $params:ident, $s1:ident, $s2:ident, $c1:ident, $c2:ident) => {{
+        let c1: ricemath_conjunction::Cov3<_> = read!($c1, Cov3);
+        let c2 = read!($c2, Cov3);
+        $module::encounter_plane_rtn(read!($s1, State), read!($s2, State), c1, c2)
+            .map(Into::into)
+            .map_err(|error| {
+                let mut fault = fault_of(&error, $params);
+                if matches!(error, Error::InvalidInput { name: "c", .. }) {
+                    let first = [c1.xx, c1.xy, c1.xz, c1.yy, c1.yz, c1.zz]
+                        .into_iter().all(ricemath_conjunction::Float::is_finite)
+                        && [c1.xx, c1.yy, c1.zz].into_iter().all(|v| v >= 0.0);
+                    fault.code = at(RM_CONJUNCTION_INVALID_INPUT,
+                        if first { "c2_rtn" } else { "c1_rtn" }, $params);
+                }
+                fault
+            })
+    }};
+    (encounter_plane_rtn, $module:ident, $params:ident,
+     $s1:ident: State, $s2:ident: State, $c1:ident: Cov3, $c2:ident: Cov3) => {
+        boundary_result!(encounter_plane_rtn, $module, $params, $s1, $s2, $c1, $c2)
     };
-    (@one $doc:literal, $name:ident, $t:ty, $core:path, $result:ident, $($arg:ident: $kind:ident),+) => {
+    ($function:ident, $module:ident, $params:ident, $($arg:ident: $kind:ident),+) => {
+        $module::$function($(read!($arg, $kind)),+).map(Into::into)
+            .map_err(|error| fault_of(&error, $params))
+    };
+
+}
+macro_rules! export {
+    ($doc:literal, $wide:ident, $narrow:ident, $module:ident::$function:ident, $result:ident, $($arg:ident: $kind:ident),+) => {
+        export!(@one $doc, $wide, f64, $module::$function, $result, $($arg: $kind),+);
+        export!(@one $doc, $narrow, f32, $module::$function, $result, $($arg: $kind),+);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $module:ident::$function:ident, $result:ident, $($arg:ident: $kind:ident),+) => {
         #[doc = $doc]
         /// Returns a status; writes out only on success. Nulls are checked in parameter order.
         /// # Safety
@@ -389,9 +433,10 @@ macro_rules! export {
         /// overlap another argument. A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: input_type!($kind, $t),)+ out: *mut c_type!($result, $t), detail: *mut RmConjunctionErrorDetail) -> i32 {
-            let f = || { $core($(read!($arg, $kind)),+).map(Into::into) };
+            let params = &[$(stringify!($arg),)+ "out"];
+            let f = || { boundary_result!($function, $module, params, $($arg: $kind),+) };
             // SAFETY: the caller supplies valid pointers; nulls are checked before reads or writes.
-            let result = unsafe { call(&[$(stringify!($arg),)+ "out"], &[$(null!($arg, $kind),)+ out.is_null()], out, f) };
+            let result = unsafe { call_mapped(params, &[$(null!($arg, $kind),)+ out.is_null()], out, f) };
             // SAFETY: the caller guarantees detail is null or valid for one disjoint write.
             unsafe { finish(result, detail) }
         }
