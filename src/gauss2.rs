@@ -124,12 +124,15 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
         if !x_product_overflows && !cross_product_overflows {
             ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
         } else {
-            let first_product = xx * yy;
-            let second_product = xy * xy;
-            let determinant = first_product - second_product
-                - product_error(xx, yy, first_product)
-                + product_error(xy, xy, second_product);
-            ((determinant / (var_major / scale)) * scale).max(T::ZERO)
+            let x_variance = sxx.to_f64();
+            let cross_covariance = sxy.to_f64();
+            let y_variance = syy.to_f64();
+            let half = 0.5_f64;
+            let major64 = x_variance * half
+                + y_variance * half
+                + libm::hypot(x_variance * half - y_variance * half, cross_covariance);
+            let minor64 = (x_variance * y_variance - cross_covariance * cross_covariance) / major64;
+            crate::float::from_f64(minor64)
         }
     } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
         ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)
@@ -581,8 +584,10 @@ mod tests {
     fn principal_covariance_validation_does_not_overflow_products() {
         let edge = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32).unwrap();
         assert!(edge.var_major.is_finite());
-        let near_product_limit = principal_2d(1.5e19_f32, 1.5e19_f32, 1.5e19_f32).unwrap();
+        let near_product_limit = principal_2d(1.8e19_f32, 1.8e19_f32, 1.8e19_f32).unwrap();
         assert!(near_product_limit.var_major.is_finite());
+        let over_product_limit = principal_2d(2.0e19_f32, 2.0e19_f32, 2.0e19_f32).unwrap();
+        assert!(over_product_limit.var_minor.is_finite());
         let over_limit = principal_2d(3.0e38_f32, 3.0e38_f32, 3.0e38_f32);
         assert!(matches!(over_limit, Err(Error::NoValue { .. })));
     }
