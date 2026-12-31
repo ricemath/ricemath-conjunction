@@ -95,10 +95,8 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     } else {
         (T::ZERO, T::ZERO, T::ZERO)
     };
-    if scale > T::ZERO {
-        if xy * xy > xx * yy {
-            return Err(invalid("sxy", "the matrix must be positive semidefinite"));
-        }
+    if scale > T::ZERO && xy * xy > xx * yy {
+        return Err(invalid("sxy", "the matrix must be positive semidefinite"));
     }
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
