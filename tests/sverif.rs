@@ -1613,6 +1613,11 @@ fn fallback_ties<T: Float>(neighbors: [T; 3]) {
         r: [T::ZERO; 3],
         v: [T::ZERO; 3],
     };
+    let identity = covariance(&[T::ONE, T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ONE]);
+    assert!(matches!(
+        encounter_plane(zero, zero, identity, identity),
+        Err(Error::NoValue { .. })
+    ));
     // All three pairwise ties, a three-way tie, both signs, and both adjacent sides.
     for pair in [[0, 1], [0, 2], [1, 2]] {
         for sign in [T::ONE, -T::ONE] {
@@ -1736,6 +1741,21 @@ fn pc_mirrors<T: Float>() {
         T::HALF,
         T::ONE / T::from(100),
     ];
+    let small = pc_small_radius(pc_encounter(&a), a[5]).unwrap();
+    close(
+        pc_small_radius(pc_encounter(&a), a[5] * T::TWO).unwrap(),
+        small * T::from(4),
+        64,
+    );
+    let mut reversed = a;
+    reversed[0] = -a[0];
+    reversed[1] = -a[1];
+    close(
+        pc_small_radius(pc_encounter(&reversed), a[5]).unwrap(),
+        small,
+        64,
+    );
+    assert!(pc_small_radius(pc_encounter(&a), T::from(100)).unwrap() > T::ONE);
     for name in PC_NAMES {
         let expected = pc_fields(name, &a).unwrap();
         for (xsign, zsign) in [(T::ONE, -T::ONE), (-T::ONE, T::ONE), (-T::ONE, -T::ONE)] {
@@ -1802,7 +1822,7 @@ fn d4_foster_propagated_density_limit() {
 #[test]
 fn d7_repaired_contracts_have_current_proof() {
     let text = report();
-    for id in ["D1.12", "D1.14", "D3.3", "D3.12", "D4.4", "D4.7"] {
+    for id in ["D1.12", "D1.14", "D3.3", "D4.4", "D4.7"] {
         let prefix = format!("| {id} |");
         let row = text.lines().find(|line| line.starts_with(&prefix)).unwrap();
         assert!(

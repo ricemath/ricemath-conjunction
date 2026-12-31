@@ -52,7 +52,7 @@ missing repository tests and audits require further work rather than outside inp
 | D3.3 | repaired: d3_fallback_smallest_axis_tie_neighbors covers all three pairwise smallest-axis ties, their immediate representable neighbors, both velocity signs and a three-way tie in both types. The independently projected coordinate axis is checked directly; identity-covariance encounter projection checks the consumer. d3_geometry_edges_both_types retains equal-velocity and head-on checks. |
 | D3.5 | New exact-input O neighbors cover mahalanobis_2d and pc_small_radius at positive correlation; the all-API nonfinite matrix also checks every encounter component. Fresh valid near-singular points for every Pc consumer and both correlation signs remain unwritten. |
 | D3.11 | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
-| D3.12 | repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. |
+| D3.12 | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
 | D3.13 | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
 | D3.14 | New exact-input O checks both eccentricities on adjacent sides of zero and one and sphere tangency on adjacent miss values, in both types. Existing screen limits pass. Full independent neighbor coverage at zero speed, zero d and all simultaneous endpoint combinations remains unwritten. |
 | D3.18 | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
@@ -103,7 +103,7 @@ repair does not close the mathematical and audit omissions inventoried above.
 
 ## Retained review continuation
 
-Repaired: D1.12, D1.14, D3.3, D3.12, D4.4 and D4.7, with the test identifiers in
+Repaired: D1.12, D1.14, D3.3, D4.4 and D4.7, with the test identifiers in
 those rows. D5.4/D5.10 now have public NoConvergence witnesses and exact recovery
 checks, but retain their other limits. F1 and all other unmarked rows remain open.
 The continuation changes verification evidence only; numerical results are unchanged.

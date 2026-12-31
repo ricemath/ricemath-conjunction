@@ -50,7 +50,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D3.9 | yes | Fresh normal_interval(1,1.0000001) and normal_centred(2.14,8.6e-5), independently rounded for each type, pass exact-input O and scaled density-quadrature S under k=32 condition bounds; S does not subtract near-equal CDFs. |
 | D3.10 | yes | Pc recheck: fresh O/S/X rows cover small/large disks, thin covariance and correlation; d3_pc_errors_thresholds_both_types checks radius errors and finite-input overflow in both types. |
 | D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
-| D3.12 | yes | repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. |
+| D3.12 | SKIPPED | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
 | D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
 | D3.14 | SKIPPED | New exact-input O checks both eccentricities on adjacent sides of zero and one and sphere tangency on adjacent miss values, in both types. Existing screen limits pass. Full independent neighbor coverage at zero speed, zero d and all simultaneous endpoint combinations remains unwritten. |
 | D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
@@ -330,7 +330,7 @@ The absence of evidence is not an algorithm defect or an impossibility proof.
 
 ## Retained review continuation: direct contract evidence
 
-The six repaired statement rows D1.12, D1.14, D3.3, D3.12, D4.4 and D4.7 now
+The five repaired statement rows D1.12, D1.14, D3.3, D4.4 and D4.7 now
 name direct assertions instead of leaving those assertions absent. No numerical
 implementation or generated reference value changed in this continuation. The
 Foster density-limit bound follows by bounding the log-density variation across
