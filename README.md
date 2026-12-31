@@ -105,6 +105,12 @@ error: invalid input r: must be finite and greater than 0
 
 ## Functions
 
+### Number types
+
+Each plain function `name` takes `f64`. Its `name_f32` form takes `f32` and rounds the result once. Its `name_u` form takes measured numbers. Its `name_ratio` form takes integers and exact ratios. A ratio result is exact when the function has an exact formula in [the number forms list](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/number-forms.tsv); otherwise it rounds each ratio once to `f64` and returns the plain result. A 64-bit integer that `f64` cannot hold is an error, never rounded.
+
+For example, `apsis_gap(1.0_f64, 0.0, 4.0, 0.0)` returns `Ok(3.0)`; `apsis_gap_f32(1.0_f32, 0.0, 4.0, 0.0)` returns `Ok(3.0_f32)`; `apsis_gap_u` with those four values wrapped in `Measured::exact` returns value `3.0` with standard deviation `0.0`; and `apsis_gap_ratio(1_i64, 0_i64, 4_i64, 0_i64)` returns `Ok(3.0)`. The list shows the forms for every function.
+
 Relative motion is linear during the short encounter. Each function takes `f64` or `f32` numbers.
 Each function returns a `Result`.
 

@@ -1,0 +1,40 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+alfano	pc_max_small_radius	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+alfano	pc_orientation_bounds	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+alfano	pc_max_major_axis	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+alfano	pc_max_orientation_scale	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+alfano	pc_small_radius_scaled	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1, 2.0	
+alfano	pc_dilution_scales	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1, 0.001	
+approach	closest_approach	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	encounter_frame	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	rtn_frame	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	cov_rtn_to_inertial	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	cov_inertial_to_rtn	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	encounter_plane_rtn	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	relative_state_rtn	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+approach	miss_vector_rtn	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	batch_force_scalar	-	-	-	-	-			no real number
+batch	apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut out	uncertain: batch slices do not have measured-number forms
+batch	encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut out	uncertain: batch slices do not have measured-number forms
+chan	pc_chan	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+distance3	mahalanobis_3d	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d_combined	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d_batch	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d_tail	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+encounter	encounter_plane	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+foster	pc_foster	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+gauss2	principal_2d	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0	
+gauss2	mahalanobis_2d	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+gauss2	pc_small_radius	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
+monte_carlo	pc_monte_carlo	yes	native	-	rounded	yes		State { r: [0.0; 3], v: [0.0, 1.0, 0.0] }, [[0.0; 6]; 6], 1.0, &[0.0; 12], 1.0 / 20.0	uncertain: to do
+normal	normal_interval	yes	native	yes	rounded	yes		-1.0_f64, 1.0	
+normal	normal_centred	yes	native	yes	rounded	yes		0.0_f64, 0.0	
+normal	normal_upper_tail	yes	native	yes	rounded	yes		0.0_f64	
+normal	normal_upper_quantile	yes	native	yes	rounded	yes		0.5_f64	
+normal	normal_quantile	yes	native	yes	rounded	yes		0.5_f64	
+screen	apsis_gap	yes	native	yes	rounded	yes		1.0_f64, 0.0, 4.0, 0.0	
+screen	encounter_duration	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0	
+screen	ellipsoid_entry_exit	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+screen	ellipsoid_duration	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+square	pc_equal_area_square	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
