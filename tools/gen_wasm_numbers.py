@@ -22,13 +22,10 @@ def generate() -> dict[str, str]:
     members = dict(re.findall(r"(?m)^  \['(\w+)', '(\w+)', \[", table))
     members = {name: member for member, name in members.items()}
     declarations = (ROOT / "wasm/js/conjunction.d.ts").read_text()
-    signatures = {}
-    for member in members.values():
-        match = re.search(rf"^  {member}(\([^;]+);", declarations, re.MULTILINE)
-        if match is None:
-            msg = f"missing JavaScript declaration: {member}"
-            raise SystemExit(msg)
-        signatures[member] = " ".join(match[1].split())
+    signatures = {
+        member: " ".join(signature.split())
+        for member, signature in re.findall(r"^  (\w+)(\([^;]+);", declarations, re.MULTILINE)
+    }
     rows, types, coverage = [], [], []
     with (ROOT / "docs/number-forms.tsv").open() as inventory:
         for row in csv.DictReader(inventory, delimiter="\t"):
@@ -57,7 +54,9 @@ def generate() -> dict[str, str]:
                 types.append(f"    {member}Ratio{args}): {result};")
             else:
                 coverage.append(f"| `{name}` | Ratio and integer forms: {row['reason']} |")
-    runtime = (ROOT / "tools/wasm/number_forms.js.in").read_text().replace("@ROWS@", "\n".join(rows))
+    runtime = (
+        (ROOT / "tools/wasm/number_forms.js.in").read_text().replace("@ROWS@", "\n".join(rows))
+    )
     header = (
         NOTICE
         + "import type { State, Cov3, Encounter, Approach, Frame, Principal2, PcMax,\n"
