@@ -1,68 +1,75 @@
-//! Exact scalar inputs preserve the plain results and remain available at the crate root.
+//! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
-use ricemath_conjunction::{
-    Encounter, Error, apsis_gap_ratio, encounter_duration_ratio, normal_centred_ratio,
-    normal_interval_ratio, pc_chan_ratio, pc_foster_ratio,
-};
+mod tool_present;
+
+use ricemath_conjunction::{ExactNumber, Fraction};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 #[test]
-fn root_forms_accept_signed_integer_widths_and_ratios() {
-    let plain = ricemath_conjunction::normal_interval(-1.0_f64, 1.0).unwrap();
-    for result in [
-        normal_interval_ratio(-1_i32, 1_i32),
-        normal_interval_ratio(-1_i64, 1_i64),
-        normal_interval_ratio((-2_i64, 2_i64), (2_i64, 2_i64)),
-    ] {
-        assert_eq!(result.unwrap().to_bits(), plain.to_bits());
-    }
-    assert_eq!(
-        apsis_gap_ratio(1_i32, 0_i64, 4_i64, 0_i32)
-            .unwrap()
-            .to_bits(),
-        3.0_f64.to_bits()
-    );
+fn an_integer_that_f64_cannot_hold_is_refused() {
+    let limit = 9_007_199_254_740_992_i64; // 2^53
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let path = root.join("tools/gen_number_forms.py");
+    let run = Command::new("python3")
+        .arg("-I")
+        .arg(path)
+        .args(args)
+        .output()
+        .unwrap();
+    let text = [run.stdout, run.stderr].concat();
+    (run.status.success(), String::from_utf8(text).unwrap())
 }
 
 #[test]
-fn ratio_forms_keep_domain_checks_and_exact_boundaries() {
-    assert_eq!(
-        normal_centred_ratio(0_i32, (0, 1)).unwrap().to_bits(),
-        0.0_f64.to_bits()
-    );
-    assert_eq!(
-        encounter_duration_ratio(1_i64, 1_i32, (2, 2))
-            .unwrap()
-            .to_bits(),
-        0.0_f64.to_bits()
-    );
-    for result in [
-        normal_interval_ratio((1, 0), 1_i32),
-        normal_interval_ratio(2_i32, 1_i64),
-        normal_interval_ratio(0_i32, 9_007_199_254_740_993_i64),
-    ] {
-        assert!(matches!(result, Err(Error::InvalidInput { .. })));
+fn the_check_finds_a_new_function_and_an_open_cell() {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+        return;
     }
-}
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    for folder in ["src", "tools"] {
+        fs::create_dir_all(root.join(folder)).unwrap();
+    }
+    let script = "tools/gen_number_forms.py";
+    fs::copy(here.join(script), root.join(script)).unwrap();
+    let source = root.join("src/a.rs");
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    fs::write(&source, one).unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
 
-#[test]
-fn encounter_ratio_forms_round_only_scalar_arguments() {
-    let encounter = Encounter {
-        xm: 1.0_f64,
-        zm: 0.0,
-        sxx: 4.0,
-        sxz: 0.0,
-        szz: 1.0,
-    };
-    assert_eq!(
-        pc_chan_ratio(encounter, (1, 10)).unwrap().to_bits(),
-        ricemath_conjunction::pc_chan(encounter, 0.1)
-            .unwrap()
-            .to_bits()
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
     );
-    assert_eq!(
-        pc_foster_ratio(encounter, (1, 10)).unwrap().to_bits(),
-        ricemath_conjunction::pc_foster(encounter, 0.1)
-            .unwrap()
-            .to_bits()
-    );
+    fs::remove_dir_all(&root).unwrap();
 }
