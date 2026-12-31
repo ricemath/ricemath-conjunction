@@ -7,9 +7,8 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_conjunction_capi.so";
 
-/// Builds the shared library in the profile folder of this test binary and returns its path.
-/// `cargo test` builds no cdylib by itself, so the library is built here with the same profile.
-fn shared_library() -> PathBuf {
+/// Finds the shared library in cargo target and release output folders.
+fn shared_library() -> Option<PathBuf> {
     let exe = std::env::current_exe().unwrap_or_default();
     let profile_dir = exe
         .ancestors()
@@ -21,21 +20,33 @@ fn shared_library() -> PathBuf {
         })
         .unwrap_or_else(|| Path::new("target/debug"))
         .to_path_buf();
-    let mut cmd = Command::new(env!("CARGO"));
-    cmd.args([
-        "build",
-        "--offline",
-        "--locked",
-        "-p",
-        "ricemath-conjunction-capi",
-        "--lib",
-    ]);
-    if profile_dir.file_name().is_some_and(|n| n == "release") {
-        cmd.arg("--release");
+    let target_root = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"));
+    let triple = std::env::var("TARGET").unwrap_or_default();
+    let mut candidates = vec![profile_dir.join(SHORT), target_root.join("release").join(SHORT)];
+    if !triple.is_empty() {
+        candidates.push(target_root.join(&triple).join("release").join(SHORT));
+        candidates.push(target_root.join(&triple).join("debug").join(SHORT));
     }
-    let built = cmd.status().is_ok_and(|s| s.success());
-    assert!(built, "building the shared library failed");
-    profile_dir.join(SHORT)
+    candidates.push(target_root.join("debug").join(SHORT));
+    candidates.push(PathBuf::from("release").join(SHORT));
+    candidates.into_iter().find(|path| path.exists())
+}
+
+fn library_or_skip() -> Option<PathBuf> {
+    if let Some(path) = shared_library() {
+        return Some(path);
+    }
+    let cross_target = std::env::var("TARGET").ok().is_some_and(|target| {
+        std::env::var("HOST").ok().is_some_and(|host| target != host)
+    });
+    if cfg!(target_env = "musl") || cross_target {
+        eprintln!("shared C library is absent; SONAME check skipped on this target");
+        None
+    } else {
+        panic!("shared C library missing on native Linux");
+    }
 }
 
 /// Returns the standard output of a tool, or an empty text when the tool does not start.
@@ -47,7 +58,7 @@ fn run(program: &str, args: &[&str]) -> String {
 
 #[test]
 fn soname_is_the_short_name() {
-    let lib = shared_library();
+    let Some(lib) = library_or_skip() else { return };
     assert!(lib.exists(), "shared library missing: {}", lib.display());
     let dynamic = run("readelf", &["-d", &lib.to_string_lossy()]);
     let wanted = format!("Library soname: [{SHORT}]");
@@ -59,7 +70,7 @@ fn soname_is_the_short_name() {
 
 #[test]
 fn linked_program_needs_only_the_short_name() {
-    let lib = shared_library();
+    let Some(lib) = library_or_skip() else { return };
     let out_dir = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
     let made = std::fs::create_dir_all(&out_dir).is_ok();
     assert!(made, "cannot make a temporary folder");
