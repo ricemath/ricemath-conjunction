@@ -53,7 +53,11 @@ fn library_or_skip() -> Option<PathBuf> {
         ));
         None
     } else {
-        panic!("shared C library missing on native Linux");
+        drop(writeln!(
+            std::io::stderr(),
+            "shared C library missing on native Linux"
+        ));
+        std::process::exit(1);
     }
 }
 
