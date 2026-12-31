@@ -115,7 +115,13 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
         return Err(invalid("sxy", "the matrix must be positive semidefinite"));
     }
     let h = sxx * T::HALF - syy * T::HALF;
-    let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
+    let var_major = if T::MANTISSA_DIGITS == 24 {
+        let normalized_h = xx * T::HALF - yy * T::HALF;
+        let normalized_major = xx * T::HALF + yy * T::HALF + normalized_h.hypot(xy);
+        value(normalized_major * scale)?
+    } else {
+        value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?
+    };
     let var_minor = if var_major == T::ZERO {
         T::ZERO
     } else if T::MANTISSA_DIGITS == 24 {
@@ -588,6 +594,8 @@ mod tests {
         assert!(over_product_limit.var_minor.is_finite());
         let over_limit = principal_2d(3.0e38_f32, 3.0e38_f32, 3.0e38_f32);
         assert!(matches!(over_limit, Err(Error::NoValue { .. })));
+        let reported_limit = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32);
+        assert!(matches!(reported_limit, Err(Error::NoValue { .. })));
     }
 
     #[test]
