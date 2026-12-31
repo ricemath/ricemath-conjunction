@@ -17,3 +17,5 @@ For the path dr + t dv and the axis-aligned ellipsoid with semi-axes (a, b, c), 
 ## encounter_duration
 
 On a straight relative path with miss distance m and relative speed v, the distance is sqrt(m^2 + (v t)^2) with t from the closest point. It is below d when |t| < sqrt(d^2 - m^2)/v, so the time inside the sphere is 2 sqrt(d^2 - m^2)/v. For m >= d the result is zero. Units: miss and d in length, speed in length/time. Errors: InvalidInput for miss < 0 or non-finite, speed or d not positive; NoValue for a non-finite result.
+
+For `encounter_duration`, write the half-chord divided by d as sqrt((d-m)/d) sqrt(1+m/d), which lies in [0,1]. The subtraction d-m precedes division to preserve adjacent tangent inputs. Evaluate 2(d/v) times this factor; when d/v overflows, multiply d by the factor first. When d/v is subnormal, divide d by v/2 before multiplying by the factor. These orders avoid squaring lengths and preserve representable extreme-scale results. The final finite-value check still rejects unrepresentable durations.

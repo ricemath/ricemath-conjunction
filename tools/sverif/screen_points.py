@@ -78,8 +78,8 @@ def reference(name: str, a: list[mp.mpf], route: str) -> mp.mpf:
 
 def main() -> None:
     """Write exact-input O/S, analytic condition scales, and domain decisions."""
-    lines = [f"# tools/sverif/screen_points.py; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; O/S 800 digits",
+    lines = [(f"# tools/sverif/screen_points.py; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; O/S 800 digits"),
              "# type function args error O-rounded S-rounded scale k; k=32 (screen spec)",
              "# O/S agreement <=1e-700 max(1,|O|); exact-bit subnormal replay"]
     # Retain differences across the entire finite exponent range (including S conic radii).

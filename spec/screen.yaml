@@ -10,6 +10,7 @@ signatures: |
 summary: "the radial gap of two elliptic orbits (the apsis filter) and the time that a straight relative path stays inside a screening sphere"
 fixture: values.tsv apsis_gap
 formula: "gap = max(a1 (1 - e1), a2 (1 - e2)) - min(a1 (1 + e1), a2 (1 + e2)); duration = 2 sqrt((d - miss)(d + miss)) / speed, 0 when miss >= d"
+evaluation_note: "duration normalizes chord factors by d to avoid squared-length overflow/underflow; forms d/speed with short-chord and subnormal ordering; retains d-miss before division at tangency"
 range_note: "a finite and greater than 0, e in [0, 1) (InvalidInput a1, e1, a2, e2); miss finite and at least 0, speed and d finite and greater than 0; fixtures: LEO, GPS and GEO orbits, near-equal shells, a path that touches the sphere (miss = 1 - 2^-30)"
 citations:
   - source: "The relations of linear relative motion, of the bivariate normal distribution and of its integral over a disk, as the conjunction assessment literature gives them; no source text was read in the seed session"

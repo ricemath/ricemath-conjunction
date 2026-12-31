@@ -66,3 +66,28 @@ macro_rules! convergence {
 }
 convergence!(public_chan_convergence_f64, f64, rm_conjunction_pc_chan);
 convergence!(public_chan_convergence_f32, f32, rm_conjunction_pc_chan_f32);
+
+macro_rules! screen_extremes {
+    ($test:ident, $t:ty, $call:ident) => {
+        #[test]
+        fn $test() {
+            for d in [<$t>::MIN_POSITIVE, <$t>::from_bits(1), <$t>::MAX] {
+                let mut out: $t = 41.0;
+                // SAFETY: out is live and aligned; null detail requests no details.
+                let code = unsafe { c::$call(0.0, d, d, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!(code, c::RM_CONJUNCTION_OK);
+                assert_eq!(out.to_bits(), <$t>::from(2_u16).to_bits());
+            }
+        }
+    };
+}
+screen_extremes!(
+    public_screen_extremes_f64,
+    f64,
+    rm_conjunction_encounter_duration
+);
+screen_extremes!(
+    public_screen_extremes_f32,
+    f32,
+    rm_conjunction_encounter_duration_f32
+);

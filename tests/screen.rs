@@ -102,7 +102,10 @@ fn duration_representable_extreme_scales() {
         for d in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON, T::MAX] {
             let result = encounter_duration(T::ZERO, d, d);
             assert!(result.is_ok(), "d={d}: {result:?}");
-            assert_eq!(result.unwrap().to_f64().to_bits(), T::TWO.to_f64().to_bits());
+            assert_eq!(
+                result.unwrap().to_f64().to_bits(),
+                T::TWO.to_f64().to_bits()
+            );
         }
         assert!(matches!(
             encounter_duration(T::ZERO, T::MIN_POSITIVE, T::MAX),

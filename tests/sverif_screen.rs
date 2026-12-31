@@ -8,7 +8,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
         if c.first() != Some(&tag) {
             continue;
         }
-        let a: Vec<T> = c[2].split_whitespace().map(|v| v.parse().ok().unwrap()).collect();
+        let a: Vec<T> = c[2]
+            .split_whitespace()
+            .map(|v| v.parse().ok().unwrap())
+            .collect();
         let got = match a.as_slice() {
             &[a1, e1, a2, e2] => apsis_gap(a1, e1, a2, e2),
             &[miss, speed, d] => encounter_duration(miss, speed, d),
@@ -30,7 +33,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
                 }
             }
             "NoValue" => assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}"),
-            field => assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == field), "{line}: {got:?}"),
+            field => assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == field),
+                "{line}: {got:?}"
+            ),
         }
         count += 1;
     }
@@ -38,6 +44,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
 }
 
 #[test]
-fn screen_endpoints_f64() { replay::<f64>("f64"); }
+fn screen_endpoints_f64() {
+    replay::<f64>("f64");
+}
 #[test]
-fn screen_endpoints_f32() { replay::<f32>("f32"); }
+fn screen_endpoints_f32() {
+    replay::<f32>("f32");
+}

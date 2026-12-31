@@ -119,3 +119,19 @@ func TestEllipsoidEntryExitEllipsoidDurationReplayOracles(t *testing.T) {
 	replayEllipsoid[float64](t, "ellipsoid.tsv")
 	replayEllipsoid[float32](t, "ellipsoid_f32.tsv")
 }
+
+// A central crossing has duration 2*d/speed at every representable length scale.
+func TestEncounterDurationExtremeScales(t *testing.T) {
+	checkDurationExtremes[float32](t, []float32{math.SmallestNonzeroFloat32, 0x1p-126, math.MaxFloat32})
+	checkDurationExtremes[float64](t, []float64{math.SmallestNonzeroFloat64, 0x1p-1022, math.MaxFloat64})
+}
+
+func checkDurationExtremes[T Float](t *testing.T, scales []T) {
+	t.Helper()
+	for _, d := range scales {
+		y, err := EncounterDuration(T(0), d, d)
+		if err != nil || math.Float64bits(float64(y)) != math.Float64bits(2) {
+			t.Fatalf("d=%g: got %g, %v; want two", d, y, err)
+		}
+	}
+}

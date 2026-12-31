@@ -1,0 +1,1 @@
+- Repair sphere encounter durations at extreme length scales: central crossings with equal radius and speed now return two instead of zero from squared-length underflow or NoValue from intermediate overflow. Normalize the chord and order the final ratio in Rust and pure Go; add independent finite-screen endpoint replay and Rust, C and Go regressions.
