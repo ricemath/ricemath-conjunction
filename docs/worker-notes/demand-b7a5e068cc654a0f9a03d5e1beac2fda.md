@@ -1,6 +1,0 @@
-I will inspect the retained verification findings and reproduce the pinned plain API failure.
-I will preserve the planned scope, repair the cause with focused regression evidence, and update the followups.
-I will run only relevant tests and checks; the factory runs the full gate under the session rules.
-The pinned API test already passes (3 passed, one intentional data-printer ignore); the duration compatibility repair and followup are present on the declared base. Next I will check screen extremes and focused lint without changing working numerical code.
-Focused clippy passed with warnings denied. The existing repaired duration code needs no numerical change; focused Rust replay and no_std checks plus fixture/spec/document/lint checks are running to verify the retained implementation.
-Final: all 61 focused Rust tests pass in std and no_std (one intentional data-printer ignore per mode); clippy, rustfmt, Ruff, fixture hashes, specs, bibliography, function docs, user text and pages pass. No source change was needed for the retained pinned API failure. The external ValueError has no reproducible repository diagnostic; its existing disposition remains accurate. The full gate and external report rerun are reserved for the factory.
