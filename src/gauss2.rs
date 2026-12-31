@@ -116,20 +116,17 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     }
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
-    let var_minor = if var_major > T::ZERO {
+    let var_minor = if var_major == T::ZERO {
+        T::ZERO
+    } else if sxx == syy {
+        (sxx - sxy.abs()).max(T::ZERO)
+    } else {
         let first_product = xx * yy;
         let second_product = xy * xy;
         let determinant = first_product - second_product
             + product_error(xx, yy, first_product)
             - product_error(xy, xy, second_product);
-        let minor_scaled = if sxx == syy {
-            (sxx - sxy.abs()) / scale
-        } else {
-            determinant / (var_major / scale)
-        };
-        (minor_scaled * scale).max(T::ZERO)
-    } else {
-        T::ZERO
+        ((determinant / (var_major / scale)) * scale).max(T::ZERO)
     };
     let angle = if sxy != T::ZERO {
         sxy.atan2(h) * T::HALF
