@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+import shutil
 import subprocess
 from fractions import Fraction
 from pathlib import Path
@@ -32,6 +33,231 @@ def generate() -> dict[str, str]:
     """Build the boundary, the header, coverage page, and executable C tests."""
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     exports = bindings()
+    rust, header, tests, page = preambles()
+    count = 0
+    for row in rows:
+        name = row["function"]
+        binding = exports.get(name)
+        if binding is None:
+            reason = (
+                "Existing pointer/array binding has no allocation-free number adapter."
+            )
+            page.append(f"| `{name}` | existing C binding | {reason} |\n")
+            continue
+        core, result, params = binding
+        if row["ratio"] == "-":
+            page.append(f"| `{name}` | native | Not in the index: {row['reason']} |\n")
+            continue
+        if any(kind not in ("Value", "Encounter") for _, kind in params):
+            msg = f"unsupported indexed input: {name}"
+            raise SystemExit(msg)
+        if row["ratio"] != "rounded":
+            msg = f"exact result needs a checked rm_ratio adapter: {name}"
+            raise SystemExit(msg)
+        page.append(f"| `{name}` | native | `_ratio`, `_i64` |\n")
+        values = example(row["example"])
+        out_rust = "f64" if result == "Value" else f"RmConjunction{result}<f64>"
+        out_c = (
+            "double"
+            if result == "Value"
+            else "rm_conjunction_"
+            + re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", result).lower()
+        )
+        fields = {
+            "Value": [""],
+            "Principal2": ["var_major", "var_minor", "angle"],
+            "Pair": ["lo", "hi"],
+            "PcMax": ["pc", "k"],
+        }[result]
+        boundary(rust, header, name, core, params, out_rust, out_c)
+        example_test(tests, name, params, values, out_c, fields, result)
+        count += 1
+    tests += [
+        "    { float out = 17.0f; assert(rm_conjunction_encounter_duration_f32(0.0f, 1e-30f, 1e30f, &out, NULL) != 0); assert(out == 17.0f); }\n",
+        "    return 0;\n}\n",
+    ]
+    header.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
+    print(f"C number forms: {len(rows)} index entries, {count} ratio and i64 pairs")
+    return {
+        "capi/src/numbers.rs": "".join(rust),
+        "capi/include/ricemath_conjunction_numbers.h": "".join(header),
+        "capi/tests/number_forms.c": "".join(tests),
+        "docs/c-number-forms.md": "".join(page),
+    }
+
+
+def error_tests(tests, name, params, ratio, whole) -> None:
+    """Reject invalid exact inputs at each scalar and encounter field."""
+    # Reject every bad real parameter, including each field of an encounter.
+    for index, (arg, kind) in enumerate(params):
+        for bad, form in [
+            ("(rm_ratio){1, 0}", "ratio"),
+            ("(rm_ratio){9007199254740993LL, 1}", "ratio"),
+            ("9007199254740993LL", "i64"),
+        ]:
+            args = list(ratio if form == "ratio" else whole)
+            tag = "ratio" if form == "ratio" else "whole"
+            if kind == "Encounter":
+                for field in FIELDS:
+                    tests.append(
+                        f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
+                    )
+                    tests.append(
+                        f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, &rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n"
+                    )
+            else:
+                args[index] = bad
+                tests.append(
+                    f"        assert((rm_conjunction_{name}_{form}({', '.join(args)}, &rounded, NULL) & 255) == 1);\n"
+                )
+
+
+def test_arguments(tests, params, values) -> tuple:
+    """Build all four number representations of an indexed example."""
+    base, ratio, whole, narrow = [], [], [], []
+    cursor = 0
+    for arg, kind in params:
+        n = 5 if kind == "Encounter" else 1
+        numbers = values[cursor : cursor + n]
+        cursor += n
+        dec = [str(float(v)) for v in numbers]
+        rat = [f"{{{v.numerator}, {v.denominator}}}" for v in numbers]
+        # Integer calls exercise the same example scaled to integral inputs where possible.
+        ints = [str(v.numerator // v.denominator) for v in numbers]
+        if kind == "Encounter":
+            for tag, typ, vals in [
+                ("base", "rm_conjunction_encounter", dec),
+                ("ratio", "rm_conjunction_encounter_ratio", rat),
+                ("whole", "rm_conjunction_encounter_i64", ints),
+                ("narrow", "rm_conjunction_encounter_f32", [v + "f" for v in dec]),
+            ]:
+                tests.append(
+                    f"        {typ} {arg}_{tag} = {{ {', '.join(vals)} }};\n"
+                )
+            base.append(f"&{arg}_base")
+            ratio.append(f"&{arg}_ratio")
+            whole.append(f"&{arg}_whole")
+            narrow.append(f"&{arg}_narrow")
+        else:
+            base += dec
+            ratio += [f"(rm_ratio){rat[0]}"]
+            whole += ints
+            narrow += [v + "f" for v in dec]
+    return base, ratio, whole, narrow
+
+
+def boundary_arguments(params, suffix, real_type, c_type) -> tuple:
+    """Return ABI arguments and checked real conversions."""
+    args, cargs, conversions, nulls, calls = [], [], [], [], []
+    for arg, kind in params:
+        if kind == "Value":
+            args.append(f"{arg}: {real_type}")
+            cargs.append(f"{c_type} {arg}")
+            conversion = (
+                f"{arg}.num, {arg}.den" if suffix == "ratio" else f"{arg}, 1"
+            )
+            conversions.append(f'let {arg} = real({conversion}, "{arg}")?;')
+            nulls.append("false")
+        else:
+            args.append(f"{arg}: *const RmEncounter{suffix.title()}")
+            cargs.append(f"const rm_conjunction_encounter_{suffix} *{arg}")
+            conversions.append(
+                f"// SAFETY: call checked all nulls; caller guarantees readable aligned input.\nlet {arg} = unsafe {{ {arg}.read() }};"
+            )
+            parts = []
+            for field in FIELDS:
+                conversion = (
+                    f"{arg}.{field}.num, {arg}.{field}.den"
+                    if suffix == "ratio"
+                    else f"{arg}.{field}, 1"
+                )
+                parts.append(f'{field}: real({conversion}, "{field}")?')
+            conversions.append(
+                f"let {arg} = Encounter {{ " + ", ".join(parts) + " };"
+            )
+            nulls.append(f"{arg}.is_null()")
+        calls.append(arg)
+    return args, cargs, conversions, nulls, calls
+
+
+def boundary(rust, header, name, core, params, out_rust, out_c) -> None:
+    """Emit the integer and ratio boundary functions and prototypes."""
+            for suffix, real_type, c_type in [
+                ("ratio", "RmRatio", "rm_ratio"),
+                ("i64", "i64", "int64_t"),
+            ]:
+                args, cargs, conversions, nulls, calls = boundary_arguments(params, suffix, real_type, c_type)
+                names = ", ".join(f'"{arg}"' for arg, _ in params) + ', "out"'
+                rust += [
+                    f"""/// Number form of `{name}`; output is written only on success.
+    /// # Safety
+    /// Inputs are readable and aligned; out is writable and aligned. Detail is null or
+    /// writable and aligned, disjoint from every argument. Objects stay live during the call.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn rm_conjunction_{name}_{suffix}(
+        {", ".join(args)}, out: *mut {out_rust}, detail: *mut RmConjunctionErrorDetail,
+    ) -> i32 {{
+        let f = || {{
+            {" ".join(conversions)}
+            {core}({", ".join(calls)}).map(Into::into)
+        }};
+        // SAFETY: caller guarantees valid pointers; call checks nulls before access.
+        let result = unsafe {{ call(&[{names}], &[{", ".join(nulls)}, out.is_null()], out, f) }};
+        // SAFETY: caller guarantees detail is null or valid for a disjoint write.
+        unsafe {{ finish(result, detail) }}
+    }}
+    """
+                ]
+                header.append(
+                    f"int32_t rm_conjunction_{name}_{suffix}({', '.join(cargs)}, {out_c} *out, rm_conjunction_error_detail *detail);\n"
+                )
+
+
+def example_test(tests, name, params, values, out_c, fields, result) -> None:
+    """Compare the indexed example with plain and integer reference calls."""
+    tests.append("    {\n")
+    base, ratio, whole, narrow = test_arguments(tests, params, values)
+    tests += [
+        f"        {out_c} plain, rounded;\n",
+        f"        assert(rm_conjunction_{name}({', '.join(base)}, &plain, NULL) == 0);\n",
+        f"        assert(rm_conjunction_{name}_ratio({', '.join(ratio)}, &rounded, NULL) == 0);\n",
+    ]
+    for field in fields:
+        part = "." + field if field else ""
+        tests.append(f"        assert(plain{part} == rounded{part});\n")
+    # Integer form compares against the plain call with the same integral inputs,
+    # including domain errors (quantiles have no interior integer probability).
+    integral_base = []
+    for (arg, kind), item in zip(params, whole, strict=True):
+        if kind == "Encounter":
+            tests.append(
+                f"        rm_conjunction_encounter {arg}_integral = {{ "
+                + ", ".join(f"(double){arg}_whole.{f}" for f in FIELDS)
+                + " };\n"
+            )
+            integral_base.append(f"&{arg}_integral")
+        else:
+            integral_base.append(f"(double){item}")
+    tests += [
+        f"        int32_t status = rm_conjunction_{name}({', '.join(integral_base)}, &plain, NULL);\n",
+        f"        assert(rm_conjunction_{name}_i64({', '.join(whole)}, &rounded, NULL) == status);\n",
+    ]
+    for field in fields:
+        part = "." + field if field else ""
+        tests.append(
+            f"        if (status == 0) {{ assert(plain{part} == rounded{part}); }}\n"
+        )
+    narrow_type = "float" if result == "Value" else out_c + "_f32"
+    tests += [
+        f"        {narrow_type} single;\n",
+        f"        assert(rm_conjunction_{name}_f32({', '.join(narrow)}, &single, NULL) == 0);\n",
+    ]
+    error_tests(tests, name, params, ratio, whole)
+    tests.append("    }\n")
+
+
+def preambles() -> tuple:
+    """Build the shared type declarations and generated file headers."""
     rust = [
         NOTICE,
         "use super::*;\n",
@@ -87,199 +313,7 @@ fn real(num: i64, den: i64, name: &'static str) -> Result<f64, Error> {
             + " ".join(f"{cscalar} {f};" for f in FIELDS)
             + f" }} rm_conjunction_encounter_{suffix};\n"
         ]
-    count = 0
-    for row in rows:
-        name = row["function"]
-        binding = exports.get(name)
-        if binding is None:
-            reason = (
-                "Existing pointer/array binding has no allocation-free number adapter."
-            )
-            page.append(f"| `{name}` | existing C binding | {reason} |\n")
-            continue
-        core, result, params = binding
-        if row["ratio"] == "-":
-            page.append(f"| `{name}` | native | Not in the index: {row['reason']} |\n")
-            continue
-        if any(kind not in ("Value", "Encounter") for _, kind in params):
-            msg = f"unsupported indexed input: {name}"
-            raise SystemExit(msg)
-        if row["ratio"] != "rounded":
-            msg = f"exact result needs a checked rm_ratio adapter: {name}"
-            raise SystemExit(msg)
-        page.append(f"| `{name}` | native | `_ratio`, `_i64` |\n")
-        values = example(row["example"])
-        out_rust = "f64" if result == "Value" else f"RmConjunction{result}<f64>"
-        out_c = (
-            "double"
-            if result == "Value"
-            else "rm_conjunction_"
-            + re.sub(r"(?<=[a-z0-9])([A-Z])", r"_\1", result).lower()
-        )
-        fields = {
-            "Value": [""],
-            "Principal2": ["var_major", "var_minor", "angle"],
-            "Pair": ["lo", "hi"],
-            "PcMax": ["pc", "k"],
-        }[result]
-        for suffix, real_type, c_type in [
-            ("ratio", "RmRatio", "rm_ratio"),
-            ("i64", "i64", "int64_t"),
-        ]:
-            args, cargs, conversions, nulls, calls = [], [], [], [], []
-            for arg, kind in params:
-                if kind == "Value":
-                    args.append(f"{arg}: {real_type}")
-                    cargs.append(f"{c_type} {arg}")
-                    conversion = (
-                        f"{arg}.num, {arg}.den" if suffix == "ratio" else f"{arg}, 1"
-                    )
-                    conversions.append(f'let {arg} = real({conversion}, "{arg}")?;')
-                    nulls.append("false")
-                else:
-                    args.append(f"{arg}: *const RmEncounter{suffix.title()}")
-                    cargs.append(f"const rm_conjunction_encounter_{suffix} *{arg}")
-                    conversions.append(
-                        f"// SAFETY: call checked all nulls; caller guarantees readable aligned input.\nlet {arg} = unsafe {{ {arg}.read() }};"
-                    )
-                    parts = []
-                    for field in FIELDS:
-                        conversion = (
-                            f"{arg}.{field}.num, {arg}.{field}.den"
-                            if suffix == "ratio"
-                            else f"{arg}.{field}, 1"
-                        )
-                        parts.append(f'{field}: real({conversion}, "{field}")?')
-                    conversions.append(
-                        f"let {arg} = Encounter {{ " + ", ".join(parts) + " };"
-                    )
-                    nulls.append(f"{arg}.is_null()")
-                calls.append(arg)
-            names = ", ".join(f'"{arg}"' for arg, _ in params) + ', "out"'
-            rust += [
-                f"""/// Number form of `{name}`; output is written only on success.
-/// # Safety
-/// Inputs are readable and aligned; out is writable and aligned. Detail is null or
-/// writable and aligned, disjoint from every argument. Objects stay live during the call.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_conjunction_{name}_{suffix}(
-    {", ".join(args)}, out: *mut {out_rust}, detail: *mut RmConjunctionErrorDetail,
-) -> i32 {{
-    let f = || {{
-        {" ".join(conversions)}
-        {core}({", ".join(calls)}).map(Into::into)
-    }};
-    // SAFETY: caller guarantees valid pointers; call checks nulls before access.
-    let result = unsafe {{ call(&[{names}], &[{", ".join(nulls)}, out.is_null()], out, f) }};
-    // SAFETY: caller guarantees detail is null or valid for a disjoint write.
-    unsafe {{ finish(result, detail) }}
-}}
-"""
-            ]
-            header.append(
-                f"int32_t rm_conjunction_{name}_{suffix}({', '.join(cargs)}, {out_c} *out, rm_conjunction_error_detail *detail);\n"
-            )
-        tests.append("    {\n")
-        base, ratio, whole, narrow = [], [], [], []
-        cursor = 0
-        for arg, kind in params:
-            n = 5 if kind == "Encounter" else 1
-            numbers = values[cursor : cursor + n]
-            cursor += n
-            dec = [str(float(v)) for v in numbers]
-            rat = [f"{{{v.numerator}, {v.denominator}}}" for v in numbers]
-            # Integer calls exercise the same example scaled to integral inputs where possible.
-            ints = [str(v.numerator // v.denominator) for v in numbers]
-            if kind == "Encounter":
-                for tag, typ, vals in [
-                    ("base", "rm_conjunction_encounter", dec),
-                    ("ratio", "rm_conjunction_encounter_ratio", rat),
-                    ("whole", "rm_conjunction_encounter_i64", ints),
-                    ("narrow", "rm_conjunction_encounter_f32", [v + "f" for v in dec]),
-                ]:
-                    tests.append(
-                        f"        {typ} {arg}_{tag} = {{ {', '.join(vals)} }};\n"
-                    )
-                base.append(f"&{arg}_base")
-                ratio.append(f"&{arg}_ratio")
-                whole.append(f"&{arg}_whole")
-                narrow.append(f"&{arg}_narrow")
-            else:
-                base += dec
-                ratio += [f"(rm_ratio){rat[0]}"]
-                whole += ints
-                narrow += [v + "f" for v in dec]
-        tests += [
-            f"        {out_c} plain, rounded;\n",
-            f"        assert(rm_conjunction_{name}({', '.join(base)}, &plain, NULL) == 0);\n",
-            f"        assert(rm_conjunction_{name}_ratio({', '.join(ratio)}, &rounded, NULL) == 0);\n",
-        ]
-        for field in fields:
-            part = "." + field if field else ""
-            tests.append(f"        assert(plain{part} == rounded{part});\n")
-        # Integer form compares against the plain call with the same integral inputs,
-        # including domain errors (quantiles have no interior integer probability).
-        integral_base = []
-        for (arg, kind), item in zip(params, whole, strict=True):
-            if kind == "Encounter":
-                tests.append(
-                    f"        rm_conjunction_encounter {arg}_integral = {{ "
-                    + ", ".join(f"(double){arg}_whole.{f}" for f in FIELDS)
-                    + " };\n"
-                )
-                integral_base.append(f"&{arg}_integral")
-            else:
-                integral_base.append(f"(double){item}")
-        tests += [
-            f"        int32_t status = rm_conjunction_{name}({', '.join(integral_base)}, &plain, NULL);\n",
-            f"        assert(rm_conjunction_{name}_i64({', '.join(whole)}, &rounded, NULL) == status);\n",
-        ]
-        for field in fields:
-            part = "." + field if field else ""
-            tests.append(
-                f"        if (status == 0) {{ assert(plain{part} == rounded{part}); }}\n"
-            )
-        narrow_type = "float" if result == "Value" else out_c + "_f32"
-        tests += [
-            f"        {narrow_type} single;\n",
-            f"        assert(rm_conjunction_{name}_f32({', '.join(narrow)}, &single, NULL) == 0);\n",
-        ]
-        # Reject every bad real parameter, including each field of an encounter.
-        for index, (arg, kind) in enumerate(params):
-            for bad, form in [
-                ("(rm_ratio){1, 0}", "ratio"),
-                ("(rm_ratio){9007199254740993LL, 1}", "ratio"),
-                ("9007199254740993LL", "i64"),
-            ]:
-                args = list(ratio if form == "ratio" else whole)
-                tag = "ratio" if form == "ratio" else "whole"
-                if kind == "Encounter":
-                    for field in FIELDS:
-                        tests.append(
-                            f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
-                        )
-                        tests.append(
-                            f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, &rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n"
-                        )
-                else:
-                    args[index] = bad
-                    tests.append(
-                        f"        assert((rm_conjunction_{name}_{form}({', '.join(args)}, &rounded, NULL) & 255) == 1);\n"
-                    )
-        tests.append("    }\n")
-        count += 1
-    tests += [
-        "    { float out = 17.0f; assert(rm_conjunction_encounter_duration_f32(0.0f, 1e-30f, 1e30f, &out, NULL) != 0); assert(out == 17.0f); }\n",
-        "    return 0;\n}\n",
-    ]
-    header.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
-    print(f"C number forms: {len(rows)} index entries, {count} ratio and i64 pairs")
-    return {
-        "capi/src/numbers.rs": "".join(rust),
-        "capi/include/ricemath_conjunction_numbers.h": "".join(header),
-        "capi/tests/number_forms.c": "".join(tests),
-        "docs/c-number-forms.md": "".join(page),
-    }
+    return rust, header, tests, page
 
 
 def main() -> None:
@@ -287,10 +321,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for name, text in generate().items():
+    for name, original in generate().items():
+        text = original
         if name.endswith(".rs"):
             result = subprocess.run(
-                ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+                [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024", "--emit", "stdout"],
                 input=text,
                 text=True,
                 capture_output=True,
