@@ -20,7 +20,6 @@ mod private {
 /// The trait is sealed: other crates cannot implement it.
 pub trait Float:
     num_core::measured::MeasuredFloat
-    + num_core::Scalar
     + Copy
     + Debug
     + Display
@@ -62,6 +61,8 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// Convert from `f64` with the rounding of the target type.
+    fn from_f64(value: f64) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value (libm).
@@ -173,6 +174,10 @@ macro_rules! impl_float {
             const MIN_POSITIVE: Self = $t::MIN_POSITIVE;
             const MANTISSA_DIGITS: u32 = $t::MANTISSA_DIGITS;
 
+            #[inline]
+            fn from_f64(value: f64) -> Self {
+                <$t as num_core::Scalar>::from_f64(value)
+            }
             #[inline]
             fn to_f64(self) -> f64 {
                 $to64(self)

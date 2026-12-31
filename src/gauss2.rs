@@ -126,7 +126,7 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
         let major64 = xx64 * half + yy64 * half
             + libm::hypot(xx64 * half - yy64 * half, xy64);
         let minor64 = (xx64 * yy64 - xy64 * xy64) / major64;
-        <T as num_core::Scalar>::from_f64(minor64)
+        T::from_f64(minor64)
     } else if sxx == syy {
         (sxx - sxy.abs()).max(T::ZERO)
     } else {
