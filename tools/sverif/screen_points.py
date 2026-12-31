@@ -1,10 +1,4 @@
-"""Generate independent screen endpoint and finite-extreme evidence, without Rust.
-
-O uses conic apsides and the factored chord. S uses the conic-radius equation
-and the normalized quadratic roots. Inputs are rounded separately before either
-route. Subnormal expected results are rounded to the caller type; the replay
-requires those exact bits when k*eps*scale is below half a subnormal unit.
-"""
+"""Independent exact-input O/S screen boundary and finite-extreme generator."""
 from __future__ import annotations
 
 import platform
@@ -38,18 +32,14 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
     for d in (tiny, normal, maximum):
         rows.extend((("encounter_duration", [0, d, d]),
                      ("encounter_duration", [float(dtype(d / 2)), d, d])))
-    # Both adjacent sides of zero speed/radius and tangent miss are above.
-    # Neighbors of the equal-apsis decisions select each max/min branch.
     for neighbor in (np.nextafter(dtype(2), dtype(0)), dtype(2),
                      np.nextafter(dtype(2), dtype(3))):
         rows.extend(("apsis_gap", [2, e, float(neighbor), e]) for e in (0, 0.25))
-    # Equal periapses (1.5) and equal apoapses (3), with unequal eccentricities.
     for centre, e1, e2 in ((3, 0.25, 0.5), (2, 0.5, 0.5)):
         rows.extend(("apsis_gap", [2 if centre == 3 else 3,
                                   e1 if centre == 3 else 0, float(neighbor), e2])
                     for neighbor in (np.nextafter(dtype(centre), dtype(0)), dtype(centre),
                                      np.nextafter(dtype(centre), dtype(centre + 1))))
-    # The gap crosses zero when the second periapsis meets the first apoapsis.
     rows.extend(("apsis_gap", [2, 0.5, float(neighbor), 0.25])
                 for neighbor in (np.nextafter(dtype(4), dtype(0)), dtype(4),
                                  np.nextafter(dtype(4), dtype(5))))
@@ -96,7 +86,6 @@ def main() -> None:
              f"mpmath {mp.__version__}; numpy {np.__version__}; O/S 800 digits"),
              "# type function args error O-rounded S-rounded scale k; k=32 (screen spec)",
              "# O/S agreement <=1e-700 max(1,|O|); exact-bit subnormal replay"]
-    # Retain differences across the entire finite exponent range (including S conic radii).
     with mp.workdps(800):
         for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
             for name, values in cases(dtype):
@@ -111,7 +100,6 @@ def main() -> None:
                 if abs(o) > mp.mpf(float(np.finfo(dtype).max)):
                     lines.append(f"{tag}\t{name}\t{text}\tNoValue\t-\t-\t-\t32")
                     continue
-                # Analytic screen condition scale; branch ties use the larger bound.
                 if name == "apsis_gap":
                     a1, e1, a2, e2 = a
                     scale = abs(o) + a1*(1+2*e1) + a2*(1+2*e2)
@@ -123,7 +111,6 @@ def main() -> None:
                 rounded = [repr(float(dtype(float(v)))) for v in (o, s)]
                 lines.append("\t".join((tag, name, text, "-", *rounded,
                                         str(mp.nstr(scale, 20)), "32")))
-    # Group records by precision; pipes delimit records within a physical TSV line.
     packed = lines[:3] + ["|".join(row for row in lines[3:] if row.startswith(tag + "\t"))
                           for tag in ("f64", "f32")]
     (ROOT / "tests/sverif/generated/screen_points.tsv").write_text("\n".join(packed) + "\n")

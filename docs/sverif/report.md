@@ -308,26 +308,12 @@ for the factory; no new grade or gate result is assigned here.
 
 ## Retained review continuation: direct contract evidence
 
-The five repaired statement rows D1.12, D1.14, D3.3, D4.4 and D4.7 now
-name direct assertions instead of leaving those assertions absent. No numerical
-implementation or generated reference value changed in this continuation. The
-Foster density-limit bound follows by bounding the log-density variation across
-the disk; it is a derived bound, not a replacement for the independent oracle.
-The new report regression failed on D1.12 before those evidence rows were updated.
-
-C and wasm now exercise a public Chan iteration failure in both precisions and
-verify failure-to-success recovery. D5.4/D5.10 remain partial for their other
-transport obligations. The C panic helper test already injects and catches a panic;
-there is no public API hook to force a panic or manufacture a future Error variant.
-F1 finite-extreme matrices, output-error inventory, remaining independent boundary
-routes and the documentation/binding audits in followups.md remain unfinished.
-Those are repository work, not claims of impossibility or requests for outside data.
-
-Focused checks: std and no_std sverif each pass 35 tests with zero ignored;
-no_std pc_shape passes 5; C public convergence passes 2; wasm replay passes
-5929 records with equal bits, including the new failure/recovery assertions.
-Clippy for both changed Rust test targets passes with warnings denied.
-The full gate is reserved for the factory; no new gate or grade claim is made.
+D1.12, D1.14, D3.3, D4.4 and D4.7 have direct assertions. Earlier focused
+std/no_std sverif runs passed 35 tests, pc_shape five, C convergence two, and wasm
+5929 records with equal bits. The Foster density bound is derived in the test.
+C/wasm public Chan failures check recovery; D5.4/D5.10 retain their other limits.
+There is no public panic/future-Error injection hook. F1 and the binding/doc audits
+remain open; followups.md distinguishes repository work from unavailable sources.
 
 ## Screen finite-endpoint continuation
 
