@@ -1401,6 +1401,8 @@ fn d7_report_claims_no_grade_a_or_full_coverage() {
     }
 }
 
+// Document links under tests/sverif are packaged as regular files by Cargo.
+// This keeps the canonical document assertions active in the unpacked crate.
 // Given the shape domains, the written property must state their conditional order.
 #[test]
 fn d6_shape_ordering_contract() {
