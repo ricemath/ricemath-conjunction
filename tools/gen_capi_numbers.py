@@ -89,7 +89,7 @@ def generate() -> dict[str, str]:
     return {
         "capi/src/numbers.rs": "".join(rust),
         "capi/include/ricemath_conjunction_numbers.h": "".join(header),
-        "capi/tests/number_forms.c": "".join(tests),
+        "capi/tests/number_forms.c": c_checks("".join(tests)),
         "docs/c-number-forms.md": "".join(page),
     }
 
@@ -233,7 +233,7 @@ def example_test(tests: list[str], info: tuple) -> None:
     tests.append("    {\n")
     base, ratio, whole, narrow = test_arguments(tests, params, values)
     tests += [
-        f"        {out_c} plain, rounded;\n",
+        f"        {out_c} plain;\n        {out_c} rounded;\n",
         f"        assert(rm_conjunction_{name}({', '.join(base)}, &plain, NULL) == 0);\n",
         f"        assert(rm_conjunction_{name}_ratio({', '.join(ratio)}, &rounded, NULL) == 0);\n",
     ]
@@ -265,9 +265,7 @@ def example_test(tests: list[str], info: tuple) -> None:
     ]
     for field in fields:
         part = "." + field if field else ""
-        tests.append(
-            f"        if (status == 0) {{ assert(plain{part} == rounded{part}); }}\n"
-        )
+        tests.append(f"        assert(status != 0 || plain{part} == rounded{part});\n")
     narrow_type = "float" if result == "Value" else out_c + "_f32"
     tests += [
         f"        {narrow_type} single;\n",
@@ -360,6 +358,15 @@ fn real(num: i64, den: i64, name: &'static str) -> Result<f64, Error> {
             + f" }} rm_conjunction_encounter_{suffix};\n"
         ]
     return rust, header, tests, page
+
+
+def c_checks(text: str) -> str:
+    """Use a shared failure helper so assertion macros do not inflate test complexity."""
+    helper = (
+        "#include <stdlib.h>\n"
+        "static void check(int condition) { if (condition == 0) { abort(); } }\n"
+    )
+    return text.replace("#include <assert.h>\n", helper).replace("assert(", "check(")
 
 
 def compact(text: str, name: str) -> str:

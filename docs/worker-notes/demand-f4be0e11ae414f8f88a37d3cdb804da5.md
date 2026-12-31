@@ -8,3 +8,4 @@ C executable passes all generated examples and rejection cases; fixing generator
 Added native header exposure, header/library symbol comparison, and generated Kotlin/Swift/PHP exclusions; PHP declarations now include the native number types.
 Generated form tests pass at the C boundary. Canonicalizing generated Rust with rustfmt fixes a generation-check mismatch caused by import sorting.
 Focused C forms and original fixture replay passed (2 and 6 tests); shared language coverage passed for 203 names across 13 languages. Running final generator and lint checks.
+Workspace Clippy is clean; C lint found assertion-macro complexity in generated tests, so the generator now uses one shared failure helper and separate variable declarations.
