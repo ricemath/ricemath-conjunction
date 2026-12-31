@@ -21,9 +21,9 @@ The R4 follow-ups retain these requirements:
   documented representability error, not a status learned from Rust.
 - R4-2: adjacent multifault precedence is repaired for all 30 APIs; still add a complete
   output-overflow inventory and public witnesses for every reachable output error.
-- R4-3: PSD and c1/c2 minor neighbors are repaired. Still add smallest-axis tie
-  neighbors, both correlation signs for every encounter consumer, and all screen
-  endpoint neighbors. Preserve spec k; report conditioning or representability failures.
+- R4-3: PSD and c1/c2 minor neighbors are repaired. Smallest-axis tie neighbors are now repaired by
+  d3_fallback_smallest_axis_tie_neighbors. Still add both correlation signs for
+  every encounter consumer and all screen endpoint neighbors. Preserve spec k; report conditioning or representability failures.
 - R4-4: repaired f32 witness: `f32::from_bits(3)` reaches the eight-step NoValue error
   for both inverses. The bounded scan examines 518 inputs per type (including duplicates)
   within 64 IEEE bit units of 0, 1/4, 1/2, 3/4 and 1. It finds four f32 failing calls,
@@ -37,8 +37,8 @@ The focused command is `mw-test --full tests/sverif.rs`; also run the same Rust 
 with --no-default-features and tests/pc_shape.rs. Factory validation must run the
 unchanged full gate; this session was instructed not to run it.
 
-Every current SKIPPED/no statement is inventoried below. Each remains open for the
-specific missing proof in its row; none is silently treated as repaired. In particular,
+Every current SKIPPED/no statement is inventoried below. Rows marked repaired now cite the added proof; all other rows remain open for
+the specific missing evidence they name. In particular,
 external-source audits cannot be completed from unread/unavailable source texts, while
 missing repository tests and audits require further work rather than outside input.
 
@@ -46,7 +46,7 @@ missing repository tests and audits require further work rather than outside inp
 |---|---|
 | D1.12 | repaired: d1_root_types_fields_and_traits_both_types constructs all seven C5 records and every field in both precisions, checks Copy/Clone/Debug/PartialEq; d1_error_and_version_contract checks all three Error variants, Display and core::error::Error. src/error.rs retains #[non_exhaustive]. Units/meaning are read in src/types.rs against PLAN.md C5. |
 | D1.14 | repaired: root imports in tests/sverif.rs compile the original fourteen functions, seven records, Error and Float; d1_error_and_version_contract asserts VERSION equals env!("CARGO_PKG_VERSION"), replacing the nonempty-only check. |
-| D1.18 | Partial: Cargo.toml has only libm and no dev-dependency; src/lib.rs forbids unsafe, float tests check libm; std/no_std tests and thumb build pass. Allocation search found no Vec/Box/alloc use; full call-path audit remains absent. |
+| D1.18 | Partial: Cargo.toml has libm and the owner-authorized num_core dependency, and no dev-dependency; src/lib.rs forbids unsafe, float tests check libm; std/no_std tests and thumb build pass. Allocation search found no Vec/Box/alloc use; full call-path audit remains absent. |
 | D3.1 | Repaired nonfinite subset: d3_all_api_nonfinite_and_multifault_matrix replays all argument components of all 30 original APIs in both types (876 rows/type including adjacent multifaults). Allowed infinities remain in normal limit tests. Signed-zero, finite subnormal/normal/extreme and negative-value classification for every component remains unwritten; no complete special-value claim. |
 | D3.2 | Repaired multifault subset: d3_all_api_nonfinite_and_multifault_matrix checks each adjacent NaN pair, first-invalid names, all 30 APIs and both types. RTN covariance passthrough is c as documented. A complete output-overflow matrix remains unwritten. |
 | D3.3 | repaired: d3_fallback_smallest_axis_tie_neighbors covers all three pairwise smallest-axis ties, their immediate representable neighbors, both velocity signs and a three-way tie in both types. The independently projected coordinate axis is checked directly; identity-covariance encounter projection checks the consumer. d3_geometry_edges_both_types retains equal-velocity and head-on checks. |
@@ -62,9 +62,9 @@ missing repository tests and audits require further work rather than outside inp
 | D4.7 | repaired: d4_foster_propagated_density_limit bounds Pc/(area*density(0)) by exp(+-b), with b=|C^-1 m| r + trace(C)/det(C) r^2/2. The disk log-density bound is derived in the test; rounding adds the existing Foster k=256 and small-radius k=64 budgets. Four shrinking radii in both types satisfy the bound and decreasing discrepancy. Existing Foster tests retain probability bounds/monotonicity and fresh O/S/X cases. |
 | D4.18 | Both-type simultaneous length/time transformations now cover RTN relative/miss/encounter outputs and ellipsoid roots/duration, including position, velocity and projected covariance. Frame and covariance rotations also have separate fresh O/S/X and geometric checks. Whole-library speed/probability transforms remain outside this task. |
 | D5.1 | Present inventory: C 30 functions x 2 precisions (header/symbol gate and C smoke); wasm 30 x 2 (replay.mjs and check-types.mjs); pure Go 30 generic functions (TestEveryRustFunctionHasAGoFunction); cgo 17 x 2 (TestExportedFunctions); Python ctypes 30 x 2 (test_every_function_covered). The 13 core additions have no cgo export. Pending task ids and pyo3/SIMD evidence are unavailable; no REST access is authorized. Absence is not a defect. |
-| D5.4 | smoke.c::{errors_geometry_f64,errors_geometry_f32,errors_scalars_f64,errors_scalars_f32,fixed_exports} witness InvalidInput, NoValue and null pointers and decode all kind names (including 3/5/6). Public-call NoConvergence, actual panic and unknown-core-error transport witnesses remain absent. Decoding a numeric status is not a core failure witness. |
+| D5.4 | Partly repaired: capi/tests/sverif.rs::public_chan_convergence_f64/f32 exercise actual public NoConvergence, exact reason, untouched outputs, null detail and successful detail recovery. Existing capi unit test tests::panic_preserves_output injects a panic through the boundary helper and verifies status 5/details/output preservation. Existing smoke tests cover InvalidInput/NoValue/null pointers. No current core variant can produce UnknownError through a public numeric call; that fallback is for a future Error variant. No public panic-injection hook is added. Full transport-path audit remains open. |
 | D5.5 | replay.rs::{wide,narrow}::replay preserve marker outputs on failure, compare details, test null detail on error, and run four concurrent callers; nan_gives_the_position checks 127 component positions per precision. smoke.c::details_f64/details_f32 dirty-fill then verify detail clearing. These replay matrices cover 17 functions; a complete 13-extension failure/null/detail matrix remains unresolved. |
-| D5.10 | replay.mjs compares core failure status/input, requires nonempty named-call reasons, asserts first-invalid lo for two NaNs, BAD_CALL for unknown name/wrong counts/unknown function number/oversized buffer, and zero stale result length followed by successful recovery. STATUS names 0/1/2/3/4/5/6/100 are decoded. Actual public NoConvergence, panic and unknown-error witnesses remain absent; name decoding alone does not close them. |
+| D5.10 | Partly repaired: wasm/tests/replay.mjs now observes a public Chan NoConvergence in both precisions with exact status/code/input/reason, clears a prior successful result and verifies recovery. Existing replay covers first-invalid lo, bad call names/counts/numbers, oversize buffers and status-name decoding. Public panic/unknown-error witnesses and a complete transport-path audit remain absent; numeric status-name decoding alone does not prove reachability. |
 | D5.11 | go/encounter_test.go::TestEveryRustFunctionHasAGoFunction inventories all 30 exports. TestClosestApproachReplayF64/F32, TestGauss2ReplayF64/F32 and cgo/TestFixtureAgreement assert original geometry contracts against stored O tolerances; rtn rows also run in the cgo comparison. A statement-complete independent test inventory for EncounterPlaneRtn/RelativeStateRtn/MissVectorRtn remains unresolved. |
 | D5.12 | go/alfano_test.go::TestPcChanPcMaxSmallRadiusReplayF64/F32, foster_test.go::TestPcFosterReplayF64AndProbabilityBounds/TestPcFosterReplayF32AndAgreementWithF64 and screen_test.go::TestApsisGapEncounterDurationPcEqualAreaSquareReplay check stored O/X and properties. TestEveryRustFunctionHasAGoFunction proves exports for the five shape/dilution additions; independent replay assertions for those additions remain unresolved. |
 | D5.14 | go/conjunction_test.go::TestVersionAndModule/TestErrors and types_test.go::TestStateTypesArePlainData/TestStateFloatHelpers/TestEncounterChecks assert version, error distinctions, representative copyable records and precision/check rules. Constructed NoConvergenceError in TestErrors tests type behavior only; public-call reachability and a complete field/precision inventory remain unresolved. |
@@ -100,3 +100,15 @@ contents were compared byte for byte to both canonical documents before replay.
 Checkout std and no_std `sverif` pass all 29 tests, and no_std `pc_shape`
 passes all 5 tests. The full gate remains a factory check. This packaging
 repair does not close the mathematical and audit omissions inventoried above.
+
+## Retained review continuation
+
+Repaired: D1.12, D1.14, D3.3, D3.12, D4.4 and D4.7, with the test identifiers in
+those rows. D5.4/D5.10 now have public NoConvergence witnesses and exact recovery
+checks, but retain their other limits. F1 and all other unmarked rows remain open.
+The continuation changes verification evidence only; numerical results are unchanged.
+Focused commands are `mw-test --full tests/sverif.rs`,
+`cargo test --offline --locked -j 2 --no-default-features --test sverif --test pc_shape`,
+`cargo test --offline --locked -j 2 -p ricemath-conjunction-capi --test sverif`,
+and `node wasm/tests/replay.mjs` after the gate's wasm build and native replay steps.
+The full gate remains a factory obligation.
