@@ -20,9 +20,10 @@ fn shared_library() -> Option<PathBuf> {
         })
         .unwrap_or_else(|| Path::new("target/debug"))
         .to_path_buf();
-    let target_root = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"));
+    let target_root = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"),
+        PathBuf::from,
+    );
     let triple = std::env::var("TARGET").unwrap_or_default();
     let mut candidates = Vec::new();
     if !triple.is_empty() {
@@ -40,11 +41,8 @@ fn library_or_skip() -> Option<PathBuf> {
     if let Some(path) = shared_library() {
         return Some(path);
     }
-    let cross_target = std::env::var("TARGET").ok().is_some_and(|target| {
-        std::env::var("HOST")
-            .ok()
-            .is_some_and(|host| target != host)
-    });
+    let cross_target = std::env::var("TARGET")
+        .is_ok_and(|target| std::env::var("HOST").is_ok_and(|host| target != host));
     let emulated_arch = cfg!(any(
         target_arch = "s390x",
         target_arch = "riscv64",
@@ -53,10 +51,11 @@ fn library_or_skip() -> Option<PathBuf> {
         target_arch = "x86"
     ));
     if cfg!(target_env = "musl") || cross_target || emulated_arch {
-        eprintln!("shared C library is absent; SONAME check skipped on this target");
+        drop(writeln!(std::io::stdout(), "shared C library is absent; SONAME check skipped on this target"));
         None
     } else {
-        panic!("shared C library missing on native Linux");
+        assert!(false, "shared C library missing on native Linux");
+        None
     }
 }
 
