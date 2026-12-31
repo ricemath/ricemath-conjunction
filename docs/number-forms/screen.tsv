@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+apsis_gap	yes	native	yes	rounded	yes		1.0_f64, 0.0, 4.0, 0.0	
+encounter_duration	yes	native	yes	rounded	yes		0.0_f64, 1.0, 1.0	
+ellipsoid_entry_exit	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+ellipsoid_duration	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator

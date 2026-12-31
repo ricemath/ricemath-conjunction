@@ -471,6 +471,11 @@ pub fn pc_foster_propagate<T: UncertainFloat>(
     foster_uncertain(values, std_dev, correlation)
 }
 
+#[rustfmt::skip]
+#[path = "generated/foster.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;

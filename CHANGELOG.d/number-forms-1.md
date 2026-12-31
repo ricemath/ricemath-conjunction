@@ -1,0 +1,1 @@
+- Add generated ratio and integer scalar forms for the conjunction, probability, normal and screening modules, with root exports and tested examples. Record native f32 support and reasons for unavailable structured exact inputs and measured forms in the eleven module lists.

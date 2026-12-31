@@ -61,7 +61,12 @@ def root_functions(root: Path) -> list[str]:
     text = (root / "src/lib.rs").read_text()
     groups = re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", text, M)
     names = [n.strip() for g in groups for n in g.strip("{}").split(",")]
-    return [n for n in names if n and n[0].islower()]
+    generated = {
+        n
+        for path in (root / "src/generated").glob("*.rs")
+        for n in re.findall(r"^pub fn (\w+(?:_f32|_ratio))\(", path.read_text(), M)
+    }
+    return [n for n in names if n and n[0].islower() and n not in generated]
 
 
 def sections(text: str) -> dict[str, str]:
@@ -194,12 +199,20 @@ def self_test() -> int:
     for name, fn, pg, fault, word in cases:
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
-            for sub in ("src", "docs/pages", "go"):
+            for sub in ("src/generated", "docs/pages", "go"):
                 (r / sub).mkdir(parents=True)
-            (r / "src/lib.rs").write_text(lib)
+            forms = "pub use a::{alpha_one_f32, alpha_one_ratio};\n"
+            (r / "src/lib.rs").write_text(lib + forms)
+            (r / "src/generated/a.rs").write_text(
+                "pub fn alpha_one_f32() {}\npub fn alpha_one_ratio() {}\n"
+            )
             (r / "docs/pages/functions.md").write_text(fn)
             (r / "go/README.md").write_text(pg)
             errs = check(r)
+            (r / "src/lib.rs").write_text(lib + forms + "pub use a::{manual_f32, manual_ratio};\n")
+            if root_functions(r) != ["alpha_one", "beta", "manual_f32", "manual_ratio"]:
+                print("self-test FAIL: handwritten forms must remain in scope")
+                return 1
         if bool(errs) != fault or word not in " ".join(errs):
             print(f"self-test FAIL: {name}: {errs}")
             return 1
