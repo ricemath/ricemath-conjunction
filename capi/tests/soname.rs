@@ -2,9 +2,9 @@
 //! with the full path of the file keeps only the short name in its NEEDED list.
 #![cfg(target_os = "linux")]
 
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::io::Write as _;
 
 const SHORT: &str = "libricemath_conjunction_capi.so";
 
@@ -42,8 +42,18 @@ fn library_or_skip() -> Option<PathBuf> {
     if let Some(path) = shared_library() {
         return Some(path);
     }
-    if cfg!(target_env = "musl") || env!("TARGET") != env!("HOST") {
-        drop(writeln!(std::io::stdout(), "shared C library is absent; SONAME check skipped on this target"));
+    let emulated_target = cfg!(any(
+        target_arch = "x86",
+        target_arch = "arm",
+        target_arch = "s390x",
+        target_arch = "riscv64",
+        target_arch = "powerpc64"
+    ));
+    if cfg!(target_env = "musl") || emulated_target {
+        drop(writeln!(
+            std::io::stdout(),
+            "shared C library is absent; SONAME check skipped on this target"
+        ));
         None
     } else {
         assert!(
