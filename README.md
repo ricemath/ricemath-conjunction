@@ -23,7 +23,7 @@ You supply the states and the covariances. The crate does not propagate orbits.
 
 ## Install
 
-See [worked examples](docs/pages/examples.md) for complete Rust and Python tasks.
+See [worked examples](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/pages/examples.md) for complete Rust and Python tasks.
 
 For Ada, the crate is not on the Alire index yet. Use a copy of this repository: see the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md) for the source steps.
 
