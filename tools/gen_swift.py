@@ -373,6 +373,10 @@ def render_tsv(protos: list[Proto]) -> str:
     """Return the text of the list of absent calls."""
     head = "# function\treason (written by python3 -I tools/gen_swift.py)\n"
     rows = [f"{p.name}\t{ABSENT_REASON}\n" for p in absent_protos(protos)]
+    number_header = ROOT / "capi/include/ricemath_conjunction_numbers.h"
+    number_names = re.findall(r"int32_t (rm_conjunction_\w+)\(", number_header.read_text())
+    rows += [f"{name}\tthe forms of this language come with its own task\n"
+             for name in number_names]
     return head + "".join(rows)
 
 

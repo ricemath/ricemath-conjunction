@@ -31,8 +31,9 @@ test('every function of the header has its own section with all parts', () => {
 
 test('the sections are in order and every link is absolute', () => {
   const found = lines.filter((l) => /^## /.test(l));
-  assert.deepEqual(found, ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types',
-    '## Accuracy', '## Release notes', '## Help', '## Technical notes']);
+  assert.deepEqual(found, ['## Install', '## Quick start', '## Functions', '## Measured calls', '## Errors', '## Number types',
+    '## Accuracy', '## Prebuilt archives', '## Release notes', '## Help',
+    '## Uncertainty propagation', '## Numbers with an uncertainty', '## Technical notes']);
   lines.forEach((line, i) => {
     for (const m of line.matchAll(/\]\(([^)]*)\)/g)) {
       assert.ok(m[1].startsWith('https://') || m[1].startsWith('#'), `line ${i + 1}: link ${m[1]}`);

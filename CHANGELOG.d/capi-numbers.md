@@ -1,0 +1,2 @@
+- Add generated C ratio and int64 input forms, checked integer conversion, fixed-size encounter inputs, and indexed coverage and examples.
+- Check PHP page coverage against wrappers and reasoned exclusions; verify C number examples and complete the existing C function reference.
