@@ -71,6 +71,10 @@ LIMITS = {
     "miss_vector_rtn": "finite states; r and v of object 1 not parallel",
     "principal_2d": "sxx >= 0, syy >= 0, sxy finite, sxy^2 <= sxx syy",
     "mahalanobis_2d": "finite fields; sxx > 0, szz > 0, sxx szz - sxz^2 > 0",
+    "mahalanobis_3d_tail": (
+        "has Rust mahalanobis_3d_tail_u in src/uncertain.rs; finite d >= 0; "
+        "analytic first-order slope -sqrt(2/pi) d^2 exp(-d^2/2)"
+    ),
     "pc_small_radius": (
         "as mahalanobis_2d; r > 0; not clamped to 1 (the estimate can "
         "exceed 1 when r is not small)"
@@ -134,10 +138,6 @@ OUT = {
     ),
     "mahalanobis_3d_combined": "as mahalanobis_3d",
     "mahalanobis_3d_batch": "batch function (arrays in, array out)",
-    "mahalanobis_3d_tail": (
-        "one input; the slope is -sqrt(2/pi) d^2 exp(-d^2/2), "
-        "which the caller applies to the plain result"
-    ),
 }
 
 
