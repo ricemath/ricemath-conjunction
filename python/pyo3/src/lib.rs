@@ -583,8 +583,8 @@ macro_rules! function {
             // The nested rotation reports field c; preserve that field and locate its owner.
             let first_valid = [$c1.xx, $c1.xy, $c1.xz, $c1.yy, $c1.yz, $c1.zz]
                 .into_iter()
-                .all(Float::is_finite)
-                && [$c1.xx, $c1.yy, $c1.zz].into_iter().all(|v| v >= <$t>::ZERO);
+                .all(ricemath_conjunction::Float::is_finite)
+                && [$c1.xx, $c1.yy, $c1.zz].into_iter().all(|v| v >= 0.0);
             match py.detach(|| approach::encounter_plane_rtn::<$t>($s1, $s2, $c1, $c2)) {
                 Ok(result) => result.out().into_py_any(py),
                 Err(e) => {

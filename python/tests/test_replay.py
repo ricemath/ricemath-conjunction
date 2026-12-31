@@ -349,7 +349,7 @@ def test_rtn_covariance_error_positions() -> None:
                 assert error.status == 1 + 256 * (owner + 3)
                 assert error.position == owner + 2
                 assert error.name == "c"
-                assert error.reason == "must be finite"
+                assert error.reason == "finite entries and nonnegative variances required"
         with pytest.raises(rc.InvalidInputError) as caught:
             function(s1, s2, dataclasses.replace(valid, xx=-1), dataclasses.replace(valid, zz=-1))
         assert caught.value.status == 769

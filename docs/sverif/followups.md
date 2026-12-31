@@ -246,3 +246,9 @@ python/tests/test_replay.py python/tests/test_threads.py python/tests/test_dista
 The Rust disposition check guards the repaired D5.17 row and its named proof.
 Full gate validation remains reserved for the factory. F1 and the other listed
 open matrices/audits remain work to finish; no grade is assigned.
+
+Compiled-backend validation also found and repaired a real D5.17/D5.18 defect:
+pyo3 returned bare status 1 on 72 RTN covariance failure records. It now retains
+argument statuses 769/1025 and the original field c/reason, matching C and wasm.
+`test_rtn_covariance_error_positions` covers every component, both precisions,
+and multifault precedence; the full compiled replay supplied the red regression.

@@ -77,3 +77,10 @@ a loader failure, separately tested in `test_part1.py::test_missing_library`.
 
 Remaining independent O/S/X, special-value matrices, documentation and property
 sensitivity audits remain listed in followups.md. No grade is assigned here.
+
+Compiled pyo3 replay initially failed on 72 RTN covariance records: it returned
+bare InvalidInput status 1 instead of the owning argument status 769 or 1025.
+The specialized RTN wrapper now preserves the covariance owner, the core field
+`c`, and the exact core reason. `test_rtn_covariance_error_positions` checks every
+covariance component and first-invalid precedence in both precisions. The full
+compiled replay and the existing pyo3 API/error parity tests check the repair.
