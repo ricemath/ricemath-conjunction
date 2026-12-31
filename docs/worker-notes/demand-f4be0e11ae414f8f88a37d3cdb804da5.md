@@ -6,3 +6,4 @@ Implemented generator for indexed rounded C ratio/i64 forms, including fixed enc
 Generated C example and edge executable passes; refactoring generator to the repository lint limits and integrating the number header into language declarations next.
 C executable passes all generated examples and rejection cases; fixing generator lint and wiring repeatable C compilation into the focused integration test.
 Added native header exposure, header/library symbol comparison, and generated Kotlin/Swift/PHP exclusions; PHP declarations now include the native number types.
+Generated form tests pass at the C boundary. Canonicalizing generated Rust with rustfmt fixes a generation-check mismatch caused by import sorting.

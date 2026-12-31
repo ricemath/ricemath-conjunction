@@ -3,6 +3,7 @@
 import argparse
 import csv
 import re
+import subprocess
 from fractions import Fraction
 from pathlib import Path
 
@@ -370,6 +371,14 @@ def main() -> None:
     args = parser.parse_args()
     for name, original in generate().items():
         text = original
+        if name.endswith(".rs"):
+            text = subprocess.run(
+                ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
+                input=original,
+                text=True,
+                capture_output=True,
+                check=True,
+            ).stdout
         path = ROOT / name
         if args.check:
             if not path.exists() or compact(path.read_text(), name) != compact(
