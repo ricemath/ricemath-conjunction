@@ -8,34 +8,31 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_conjunction_capi.so";
 
-/// Finds the shared library in cargo target and release output folders.
+/// Finds the shared library in Cargo target and release output folders.
 fn shared_library() -> Option<PathBuf> {
-    let exe = std::env::current_exe().unwrap_or_default();
-    let profile_dir = exe
-        .ancestors()
-        .find(|p| {
-            matches!(
-                p.file_name().and_then(|n| n.to_str()),
-                Some("debug" | "release")
-            )
-        })
-        .unwrap_or_else(|| Path::new("target/debug"))
-        .to_path_buf();
     let target_root = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
         || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"),
         PathBuf::from,
     );
-    let triple = std::env::var("TARGET").unwrap_or_default();
+    let exe = std::env::current_exe().ok()?;
+    let profile_dir = exe.ancestors().find(|path| {
+        matches!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some("debug" | "release")
+        )
+    });
     let mut candidates = Vec::new();
-    if !triple.is_empty() {
-        candidates.push(target_root.join(&triple).join("release").join(SHORT));
-        candidates.push(target_root.join(&triple).join("debug").join(SHORT));
+    if let Some(profile) = profile_dir {
+        let profile_name = profile.file_name()?;
+        candidates.push(target_root.join(profile_name).join(SHORT));
+        if let Some(triple_dir) = profile.parent() {
+            if triple_dir != target_root {
+                candidates.push(triple_dir.join(profile_name).join(SHORT));
+            }
+        }
     }
-    candidates.push(target_root.join("release").join(SHORT));
-    candidates.push(target_root.join("debug").join(SHORT));
-    candidates.push(profile_dir.join(SHORT));
     candidates.push(PathBuf::from("release").join(SHORT));
-    candidates.into_iter().find(|path| path.exists())
+    candidates.into_iter().find(|path| path.is_file())
 }
 
 fn library_or_skip() -> Option<PathBuf> {
@@ -56,11 +53,7 @@ fn library_or_skip() -> Option<PathBuf> {
         ));
         None
     } else {
-        assert!(
-            shared_library().is_some(),
-            "shared C library missing on native Linux"
-        );
-        None
+        panic!("shared C library missing on native Linux");
     }
 }
 
