@@ -1148,7 +1148,7 @@ Not in this language: apsis_gap_batch, encounter_duration_batch, batch_kernel
 
 Newest first. Only what an Ada user can see.
 
-- **Ada, not released.** The first Ada release will have the version of the Rust crate, 0.1.1. The Alire crate is `ricemath_conjunction`. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
+- **Ada package.** Install `ricemath_conjunction` with Alire, or follow the source build steps above when the registry does not have this version. It holds all functions of this page. Version 0 makes no promise that the interface stays the same.
 - **Rust 0.1.1 (2026-12-08)** and **Rust 0.1.0 (2026-12-07)**: the crate on crates.io. The Ada package follows its functions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conjunction/blob/main/CHANGELOG.md).

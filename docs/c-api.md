@@ -1420,7 +1420,7 @@ The batch form `mahalanobis_3d_batch` is not in this language: the C library has
 
 ## Release notes
 
-Newest first. Only changes that a C user can see are here. The C library is not in a package registry. Build it from a checkout.
+Newest first. Only changes that a C user can see are here. Install the Rust crate with `cargo add ricemath-conjunction@0.1.2`; build the C library from a checkout as described above.
 
 ### Unreleased
 
@@ -1491,7 +1491,7 @@ The text below is for maintainers. It is the earlier text of this page.
 
 `capi/` is a thin C layer over the Rust crate. Its 30 computing functions return
 exactly the bits of the corresponding Rust result, in f64 (`double`) or f32
-(`float`). The library is not published. The generated header is
+(`float`). The generated header is
 [`capi/include/ricemath_conjunction.h`](https://github.com/ricemath/ricemath-conjunction/blob/main/capi/include/ricemath_conjunction.h).
 No calculation method is changed at the boundary; see the [Rust guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/guide/index.md)
 for methods and input requirements.
