@@ -24,15 +24,14 @@ fn shared_library() -> Option<PathBuf> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"));
     let triple = std::env::var("TARGET").unwrap_or_default();
-    let mut candidates = vec![
-        profile_dir.join(SHORT),
-        target_root.join("release").join(SHORT),
-    ];
+    let mut candidates = Vec::new();
     if !triple.is_empty() {
         candidates.push(target_root.join(&triple).join("release").join(SHORT));
         candidates.push(target_root.join(&triple).join("debug").join(SHORT));
     }
+    candidates.push(target_root.join("release").join(SHORT));
     candidates.push(target_root.join("debug").join(SHORT));
+    candidates.push(profile_dir.join(SHORT));
     candidates.push(PathBuf::from("release").join(SHORT));
     candidates.into_iter().find(|path| path.exists())
 }
