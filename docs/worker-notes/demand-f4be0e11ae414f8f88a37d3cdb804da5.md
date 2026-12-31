@@ -10,3 +10,5 @@ Generated form tests pass at the C boundary. Canonicalizing generated Rust with 
 Focused C forms and original fixture replay passed (2 and 6 tests); shared language coverage passed for 203 names across 13 languages. Running final generator and lint checks.
 Workspace Clippy is clean; C lint found assertion-macro complexity in generated tests, so the generator now uses one shared failure helper and separate variable declarations.
 All focused Rust/C examples and fixture replay now pass; generated C tests have separate functions and clean strict compiler, clang-tidy and cppcheck checks. Final verification is in progress.
+Final checks: strict C and C++ compilation, generated-form examples, fixture replay, shared language coverage, generator checks, formatting, Clippy, and Python/lint-standard checks pass. Full gate remains the factory check.
+Completed generated C number forms, coverage and documentation. All executed focused tests and lint checks pass; no fixture, dependency, existing function signature, or result changed. Factory must run the full gate.
