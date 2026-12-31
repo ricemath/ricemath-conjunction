@@ -11,3 +11,5 @@ Added regression checks for the package guard and missing checkout script. Isola
 All language functions reported done without findings on the second probe, but editing the running shell file disrupted its final parse. Re-running the final unchanged script through its exact gate part, plus lint_script tests from the actual unpacked crate with repository tools unavailable.
 
 Seven focused tests pass in 0.25 s; clippy, rustfmt, shell syntax, lint-standard and parts checks pass. Actual crate packaging and its lint_script tests pass with git/node/python3 unavailable. Confirmed and corrected the requested executable bit. Waiting for the final unchanged all-language gate part.
+
+The unpacked-package reproduction passes, and gate_scope_self_test_passes passes. Added direct coverage of a committed one-language change as well as the untracked-file case. The final lint gate part has passed through COBOL so far.
