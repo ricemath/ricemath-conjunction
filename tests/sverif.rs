@@ -556,7 +556,7 @@ fn close_scaled<T: Float>(a: T, b: T, scale: T, k: u16) {
 }
 fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
     let mut counts = [[0; 9]; 8];
-    for line in data.lines() {
+    for line in data.split(['\n', '|']) {
         let c: Vec<_> = line.split('\t').collect();
         if c.len() != 9 || c[0] != tag || c.last() == Some(&"boundary") {
             continue;
@@ -1431,7 +1431,7 @@ fn invalid_matrix<T: Float + core::str::FromStr>(tag: &str) {
     let data = std::fs::read_to_string(FRESH).unwrap();
     let mut covered = std::collections::HashSet::new();
     let mut count = 0;
-    for line in data.lines() {
+    for line in data.split(['\n', '|']) {
         let c: Vec<_> = line.split('\t').collect();
         if c.len() != 6 || c[0] != tag || c[5] != "invalid" {
             continue;
@@ -1442,7 +1442,7 @@ fn invalid_matrix<T: Float + core::str::FromStr>(tag: &str) {
         count += 1;
     }
     assert_eq!(covered.len(), 30, "each original API needs a fault row");
-    assert!(count > 500, "per-component nonfinite and multifault rows");
+    assert_eq!(count, 876, "per-component nonfinite and multifault rows");
 }
 
 // Each row is independently classified by oracle input-domain rules, never by Rust output.

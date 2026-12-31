@@ -689,7 +689,9 @@ def invalid_lines() -> list[str]:
                     a[i] = a[i+1] = math.nan
                     lines.append("\t".join((tag, name, " ".join(map(repr, a)), field,
                                               f"{i},{i+1}", "invalid")))
-    return lines
+    # Preserve every record while keeping the generated matrix compact.
+    return lines[:1] + ["|".join(row for row in lines[1:] if row.startswith(tag + "\t"))
+                        for tag in ("f64", "f32")]
 
 
 def write_invalid_only(*, enabled: bool) -> bool:
