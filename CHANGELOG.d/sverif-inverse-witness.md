@@ -1,1 +1,2 @@
 - Close the missing f64 normal-inverse iteration witness with public subnormal calls in both precisions, exact error reasons and midpoint recovery; correct the verification disposition without changing numerical results.
+- Complete the original Go public-record field inventory in both precisions and link its type, error and version checks to the verification disposition.

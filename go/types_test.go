@@ -222,10 +222,10 @@ func TestAllPublicRecordsBothPrecisions(t *testing.T) {
 func testAllPublicRecords[T Float](t *testing.T) {
 	t.Helper()
 	assertCopy(t, State[T]{R: [3]T{1, 2, 3}, V: [3]T{4, 5, 6}})
-	assertCopy(t, Cov3[T]{Xx: 1, Xy: 2, Xz: 3, Yy: 4, Yz: 5, Zz: 6})
-	assertCopy(t, Approach[T]{T: 1, Miss: 2, Speed: 3})
+	assertCopy(t, Cov3[T]{Xx: T(1), Xy: T(2), Xz: T(3), Yy: T(4), Yz: T(5), Zz: T(6)})
+	assertCopy(t, Approach[T]{T: T(1), Miss: T(2), Speed: T(3)})
 	assertCopy(t, Frame[T]{X: [3]T{1, 2, 3}, Y: [3]T{4, 5, 6}, Z: [3]T{7, 8, 9}})
-	assertCopy(t, Encounter[T]{Xm: 1, Zm: 2, Sxx: 3, Sxz: 4, Szz: 5})
-	assertCopy(t, Principal2[T]{VarMajor: 1, VarMinor: 2, Angle: 3})
-	assertCopy(t, PcMax[T]{Pc: 1, K: 2})
+	assertCopy(t, Encounter[T]{Xm: T(1), Zm: T(2), Sxx: T(3), Sxz: T(4), Szz: T(5)})
+	assertCopy(t, Principal2[T]{VarMajor: T(1), VarMinor: T(2), Angle: T(3)})
+	assertCopy(t, PcMax[T]{Pc: T(1), K: T(2)})
 }

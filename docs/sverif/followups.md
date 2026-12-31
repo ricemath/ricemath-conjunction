@@ -66,7 +66,7 @@ missing repository tests and audits require further work rather than outside inp
 | D5.10 | Partly repaired: wasm/tests/replay.mjs now observes a public Chan NoConvergence in both precisions with exact status/code/input/reason, clears a prior successful result and verifies recovery. Existing replay covers first-invalid lo, bad call names/counts/numbers, oversize buffers and status-name decoding. Public panic/unknown-error witnesses and a complete transport-path audit remain absent; numeric status-name decoding alone does not prove reachability. |
 | D5.11 | repaired: go/approach_test.go::TestClosestApproachReplayF64/F32 replay 698 encounter_rtn O/X rows per type (154 errors, 544 X), covering EncounterPlaneRtn, RelativeStateRtn and MissVectorRtn, plus seed and rtn geometry. TestGauss2ReplayF64/F32 supply the remaining geometry/density contracts. The earlier missing-extension inventory was stale. |
 | D5.12 | repaired: go/alfano_test.go::TestPcChanPcMaxSmallRadiusReplayF64/F32 independently check stored O/X for all five shape/dilution additions: 56 dilution rows/type and 290/273 shape rows, including invalid rows and endpoint properties. The existing Foster and square replays cover the other probability methods. The earlier missing-extension inventory was stale. |
-| D5.14 | go/conjunction_test.go::TestVersionAndModule/TestErrors and types_test.go::TestStateTypesArePlainData/TestStateFloatHelpers/TestEncounterChecks assert version, error distinctions, representative copyable records and precision/check rules. Constructed NoConvergenceError in TestErrors tests type behavior only; public-call reachability and a complete field/precision inventory remain unresolved. |
+| D5.14 | repaired: go/types_test.go::TestAllPublicRecordsBothPrecisions constructs all seven original records with every field assigned in both float32 and float64, using typed values and checking independent comparable copies. TestStateFloatHelpers checks precision operations and constraints; go/conjunction_test.go::TestVersionAndModule and TestErrors verify version, all three typed error fields, exact error text and wrapped distinctions. |
 | D5.15 | go/cgo/conjunctioncgo_test.go::TestExportedFunctions checks all 17 base declarations and F32 forms; TestFixtureAgreement compares these to pure Go and stored O bounds after input rounding. The 13 later APIs are absent from cgo. Pending task-id/subset evidence is unavailable and remains SKIPPED, not classified as a binding defect. |
 | D5.16 | go/cgo/conjunctioncgo_test.go::TestFixtureAgreement checks invalid kind/name; TestConcurrentCallDetails now compares full error text (including reason) as well as identity/result bits across eight workers in both precisions. A real public NoConvergence witness and C-only transport failures through cgo remain unresolved; no simulated core error closes them. |
 | D5.17 | python/tests/test_replay.py::test_fixture_rows_replay/test_every_function_covered check all 30 APIs and _f32 forms against native status/field/result bits and match the public export set. test_part1.py::test_public_stubs checks declared parameters for its function inventory; full all-60 keyword/signature/type inventory remains unresolved. Existing scalar/dataclass/vector replay verifies flattened results, not every declared return type. |
@@ -198,3 +198,14 @@ failed on the obsolete SKIPPED statement and passes after this repair.
 Reproduce with `cargo test --offline --locked -j 2 --test sverif`, also with
 `--no-default-features`. No algorithm or iteration limit changed. Other finite
 matrices and binding/document/evidence audits above remain unfinished work.
+
+## Go public-record inventory repair
+
+Repaired D5.14: `TestAllPublicRecordsBothPrecisions` constructs all seven
+original public records with every field assigned in both precisions and
+checks value copying. Scalar assignments are explicitly T-typed, so a field
+silently changed to a concrete precision cannot compile. The existing error
+and version tests check all three error records, exact messages, wrapping,
+version and precision helpers. `d7_go_type_inventory_disposition` failed on
+the old SKIPPED statement before its correction. This is binding type/transport
+evidence; it is not an independent mathematical oracle route.

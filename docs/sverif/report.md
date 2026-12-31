@@ -90,7 +90,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D5.11 | yes | repaired: go/approach_test.go::TestClosestApproachReplayF64/F32 replay 698 encounter_rtn O/X rows per type (154 errors, 544 X), covering EncounterPlaneRtn, RelativeStateRtn and MissVectorRtn, plus seed and rtn geometry. TestGauss2ReplayF64/F32 supply the remaining geometry/density contracts. The earlier missing-extension inventory was stale. |
 | D5.12 | yes | repaired: go/alfano_test.go::TestPcChanPcMaxSmallRadiusReplayF64/F32 independently check stored O/X for all five shape/dilution additions: 56 dilution rows/type and 290/273 shape rows, including invalid rows and endpoint properties. The existing Foster and square replays cover the other probability methods. The earlier missing-extension inventory was stale. |
 | D5.13 | yes | go/normal_test.go::TestNormalIntervalNormalCentredReplayF64/F32 and TestNormalQuantileReplayF64/F32 check O/X for all five normal APIs. go/screen_test.go::TestApsisGapEncounterDurationPcEqualAreaSquareReplay and TestEllipsoidEntryExitEllipsoidDurationReplayOracles check both precisions against generated stored references. These reuse existing oracles and are not fresh O/S/X samples. |
-| D5.14 | SKIPPED | go/conjunction_test.go::TestVersionAndModule/TestErrors and types_test.go::TestStateTypesArePlainData/TestStateFloatHelpers/TestEncounterChecks assert version, error distinctions, representative copyable records and precision/check rules. Constructed NoConvergenceError in TestErrors tests type behavior only; public-call reachability and a complete field/precision inventory remain unresolved. |
+| D5.14 | yes | repaired: go/types_test.go::TestAllPublicRecordsBothPrecisions constructs all seven original records with every field assigned in both float32 and float64, using typed values and checking independent comparable copies. TestStateFloatHelpers checks precision operations and constraints; go/conjunction_test.go::TestVersionAndModule and TestErrors verify version, all three typed error fields, exact error text and wrapped distinctions. |
 | D5.15 | SKIPPED | go/cgo/conjunctioncgo_test.go::TestExportedFunctions checks all 17 base declarations and F32 forms; TestFixtureAgreement compares these to pure Go and stored O bounds after input rounding. The 13 later APIs are absent from cgo. Pending task-id/subset evidence is unavailable and remains SKIPPED, not classified as a binding defect. |
 | D5.16 | SKIPPED | go/cgo/conjunctioncgo_test.go::TestFixtureAgreement checks invalid kind/name; TestConcurrentCallDetails now compares full error text (including reason) as well as identity/result bits across eight workers in both precisions. A real public NoConvergence witness and C-only transport failures through cgo remain unresolved; no simulated core error closes them. |
 | D5.17 | SKIPPED | python/tests/test_replay.py::test_fixture_rows_replay/test_every_function_covered check all 30 APIs and _f32 forms against native status/field/result bits and match the public export set. test_part1.py::test_public_stubs checks declared parameters for its function inventory; full all-60 keyword/signature/type inventory remains unresolved. Existing scalar/dataclass/vector replay verifies flattened results, not every declared return type. |
@@ -375,3 +375,13 @@ This establishes reachability, not numerical accuracy or unreachability elsewher
 statement before this documentation repair. The public numerical algorithm,
 iteration limit, fixtures and tolerances are unchanged. Remaining F1 and audit
 gaps remain explicit in followups.md. No new grade is assigned.
+
+## Go type inventory continuation
+
+D5.14 is repaired by `TestAllPublicRecordsBothPrecisions`, together with
+`TestStateFloatHelpers`, `TestErrors` and `TestVersionAndModule`. The new test
+compiles each field with its caller type for all seven original records in
+both precisions; copies remain independent comparable values. The disposition
+regression `d7_go_type_inventory_disposition` failed on the old SKIPPED row.
+This closes the original type inventory, without claiming mathematical route
+coverage or completeness for later public additions.
