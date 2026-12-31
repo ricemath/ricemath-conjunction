@@ -1577,3 +1577,175 @@ fn d7_open_findings_have_dispositions() {
     }
     assert!(followups.contains("F4 | repaired"));
 }
+
+// D1.12/D1.14: exact public error text, standard error trait, and package metadata.
+#[test]
+fn d1_error_and_version_contract() {
+    fn standard_error<E: core::error::Error>(error: &E, expected: &str) {
+        assert_eq!(error.to_string(), expected);
+        assert!(error.source().is_none());
+    }
+    for (error, expected) in [
+        (
+            Error::InvalidInput { name: "sxx", reason: "must be positive" },
+            "invalid input sxx: must be positive",
+        ),
+        (Error::NoValue { reason: "overflow" }, "no value: overflow"),
+        (
+            Error::NoConvergence { reason: "iteration" },
+            "no convergence: iteration",
+        ),
+    ] {
+        standard_error(&error, expected);
+        assert_eq!(error, error);
+        assert!(!format!("{error:?}").is_empty());
+    }
+    assert_eq!(ricemath_conjunction::VERSION, env!("CARGO_PKG_VERSION"));
+}
+
+// C6: compare the projected coordinate axis, independently of the cross-product path.
+fn fallback_ties<T: Float>(neighbors: [T; 3]) {
+    let zero = State { r: [T::ZERO; 3], v: [T::ZERO; 3] };
+    // All three pairwise ties, a three-way tie, both signs, and both adjacent sides.
+    for pair in [[0, 1], [0, 2], [1, 2]] {
+        for sign in [T::ONE, -T::ONE] {
+            for neighbor in neighbors {
+                let mut velocity = [T::TWO; 3];
+                velocity[pair[0]] = sign;
+                velocity[pair[1]] = neighbor * sign;
+                let moving = State { r: [T::ZERO; 3], v: velocity };
+                let frame = encounter_frame(zero, moving).unwrap();
+                let chosen = if neighbor < T::ONE { pair[1] } else { pair[0] };
+                let yk = frame.y[chosen];
+                let projected = core::array::from_fn::<_, 3, _>(|j| {
+                    (if j == chosen { T::ONE } else { T::ZERO }) - yk * frame.y[j]
+                });
+                let norm = projected.iter().fold(T::ZERO, |s, v| s + *v * *v).sqrt();
+                for (actual, expected) in frame.x.into_iter().zip(projected) {
+                    assert!((actual - expected / norm).abs() <= T::from(16) * T::EPSILON);
+                }
+                close(T::from(1) + T::from(0), T::ONE, 1);
+                let mut c = [T::ZERO; 6];
+                c[0] = T::ONE;
+                c[3] = T::ONE;
+                c[5] = T::ONE;
+                let e = encounter_plane(zero, covariance(&c), moving, covariance(&c)).unwrap();
+                close(e.sxx, T::TWO, 32);
+                close(e.szz, T::TWO, 32);
+                assert!(e.xm.abs() <= T::EPSILON && e.zm.abs() <= T::EPSILON);
+            }
+        }
+    }
+    let frame = encounter_frame(zero, State { r: [T::ZERO; 3], v: [T::ONE; 3] }).unwrap();
+    assert!(frame.x[0] > T::ZERO && frame.x[1] < T::ZERO && frame.x[2] < T::ZERO);
+}
+
+#[test]
+fn d3_fallback_smallest_axis_tie_neighbors() {
+    fallback_ties([f32::from_bits(1.0_f32.to_bits() - 1), 1.0, f32::from_bits(1.0_f32.to_bits() + 1)]);
+    fallback_ties([f64::from_bits(1.0_f64.to_bits() - 1), 1.0, f64::from_bits(1.0_f64.to_bits() + 1)]);
+}
+
+// D3.12: every encounter field precedes radius/extra arguments for every Pc method.
+fn pc_validation_inventory<T: Float>() {
+    let good = [T::ONE, T::HALF, T::from(4), T::ONE, T::TWO, T::HALF, T::from(1) / T::from(100)];
+    for name in PC_NAMES {
+        for (index, field) in [(0, "xm"), (1, "zm"), (2, "sxx"), (3, "sxz"), (4, "szz"), (5, "r")] {
+            let mut a = good;
+            a[index] = T::NAN;
+            invalid(name, &a, field);
+            // Every earlier field wins when all later fields also contain NaNs.
+            for value in &mut a[index + 1..] { *value = T::NAN; }
+            invalid(name, &a, field);
+        }
+        for (index, field) in [(2, "sxx"), (4, "szz")] {
+            for value in [T::ZERO, -T::ZERO, -T::ONE] {
+                let mut a = good;
+                a[index] = value;
+                invalid(name, &a, field);
+            }
+        }
+        // A positive determinant alone does not make negative variances valid.
+        let mut a = good;
+        a[2] = -T::from(4);
+        a[4] = -T::TWO;
+        invalid(name, &a, "sxx");
+        // Determinant failure is checked after both diagonal field domains.
+        a = good;
+        a[3] = T::from(3);
+        a[5] = T::ZERO;
+        invalid(name, &a, "sxz");
+    }
+}
+
+#[test]
+fn d3_pc_complete_field_precedence_and_negative_definite() {
+    pc_validation_inventory::<f32>();
+    pc_validation_inventory::<f64>();
+}
+
+// Reflecting a coordinate also changes the sign of the cross covariance.
+fn pc_mirrors<T: Float>() {
+    let a = [T::ONE, T::HALF, T::from(4), T::ONE, T::TWO, T::HALF, T::ONE / T::from(100)];
+    for name in PC_NAMES {
+        let expected = pc_fields(name, &a).unwrap();
+        for (xsign, zsign) in [(T::ONE, -T::ONE), (-T::ONE, T::ONE), (-T::ONE, -T::ONE)] {
+            let mut reflected = a;
+            reflected[0] = a[0] * xsign;
+            reflected[1] = a[1] * zsign;
+            reflected[3] = a[3] * xsign * zsign;
+            for (actual, reference) in pc_fields(name, &reflected).unwrap().into_iter().zip(&expected) {
+                close(actual, *reference, 128);
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_all_pc_coordinate_reflections() {
+    pc_mirrors::<f32>();
+    pc_mirrors::<f64>();
+}
+
+// The log-density variation on a disk is bounded by |C^-1 m| r + ||C^-1|| r^2/2.
+// Integrating the pointwise bound gives exp(-b) <= Pc/(area*density(0)) <= exp(b).
+fn foster_density_limit<T: Float>() {
+    let e = Encounter { xm: T::ONE, zm: T::HALF, sxx: T::from(4), sxz: T::ONE, szz: T::TWO };
+    let determinant = e.sxx * e.szz - e.sxz * e.sxz;
+    let qx = (e.szz * e.xm - e.sxz * e.zm) / determinant;
+    let qz = (e.sxx * e.zm - e.sxz * e.xm) / determinant;
+    let qnorm = (qx * qx + qz * qz).sqrt();
+    // lambda_min(C) >= det(C)/trace(C), so trace/det bounds ||C^-1||.
+    let inverse_norm_bound = (e.sxx + e.szz) / determinant;
+    let mut previous = T::ONE;
+    for denominator in [16, 64, 256, 1024] {
+        let radius = T::ONE / T::from(denominator);
+        let leading = pc_small_radius(e, radius).unwrap();
+        let probability = pc_foster(e, radius).unwrap();
+        let ratio = probability / leading;
+        let b = qnorm * radius + inverse_norm_bound * radius * radius * T::HALF;
+        // k=256 is Foster's spec budget; 64 is the density approximation's budget.
+        let rounding = T::from(256 + 64) * T::EPSILON;
+        assert!(ratio >= (-b).exp() - rounding && ratio <= b.exp() + rounding);
+        let error = (ratio - T::ONE).abs();
+        assert!(error <= previous + rounding);
+        previous = error;
+    }
+}
+
+#[test]
+fn d4_foster_propagated_density_limit() {
+    foster_density_limit::<f32>();
+    foster_density_limit::<f64>();
+}
+
+// Repairs of verification documents must be observable, not unsupported status changes.
+#[test]
+fn d7_repaired_contracts_have_current_proof() {
+    let text = report();
+    for id in ["D1.12", "D1.14", "D3.3", "D3.12", "D4.4", "D4.7"] {
+        let prefix = format!("| {id} |");
+        let row = text.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        assert!(row.contains("| yes |"), "missing repaired contract {id}: {row}");
+    }
+}
