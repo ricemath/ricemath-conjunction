@@ -48,7 +48,7 @@ mod tests {
 
     #[test]
     fn apsis_gap_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut out_f64 = [Ok(0.0); 1];
         let mut out_ratio = [Ok(0.0); 1];
         let ratio = apsis_gap_batch_ratio(&[1_i64], &[0_i64], &[4_i64], &[0_i64], &mut out_ratio, &mut [0.0; 64]);
         let plain = super::super::apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut out_f64);
@@ -60,7 +60,7 @@ mod tests {
 
     #[test]
     fn encounter_duration_batch_forms() {
-        let (mut out_f64, mut out_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut out_f64 = [Ok(0.0); 1];
         let mut out_ratio = [Ok(0.0); 1];
         let ratio = encounter_duration_batch_ratio(&[0_i64], &[1_i64], &[1_i64], &mut out_ratio, &mut [0.0; 64]);
         let plain = super::super::encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut out_f64);

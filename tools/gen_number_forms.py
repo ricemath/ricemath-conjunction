@@ -538,8 +538,11 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
-            names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([Ok(0.0); {size}], [Ok(0.0); {size}]);"]
+            if row["f32"] == "rounded":
+                names = f"(mut {p.name}_f64, mut {p.name}_f32)"
+                lines += [f"        let {names} = ([Ok(0.0); {size}], [Ok(0.0); {size}]);"]
+            else:
+                lines += [f"        let mut {p.name}_f64 = [Ok(0.0); {size}];"]
             lines += [f"        let mut {p.name}_ratio = [Ok(0.0); {size}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
