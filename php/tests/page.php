@@ -17,12 +17,21 @@ foreach (['## Install', '## Quick start', '## Errors', '## Functions', '## Relea
     check(str_contains($page, $needle), "the page lacks: $needle");
 }
 
-// Each function of the headers has a line on the page (a method name in backticks).
+// Each wrapped function has a line on the page; unwrapped functions need a reason.
+$excluded = [];
+foreach (rows(dirname(__DIR__) . '/not-in-this-package.tsv') as $cells) {
+    check(count($cells) === 2 && trim($cells[1]) !== '', 'each excluded function needs a reason');
+    $excluded[$cells[0]] = true;
+}
 $names = header_functions();
 check(count($names) > 0, 'the headers have no function: the test cannot run');
 foreach ($names as $name) {
     $method = camel(preg_replace('/_f32$/', 'F32', $name) ?? $name);
-    check(str_contains($page, "`$method`"), "the page has no line for $method");
+    if (method_exists(RiceMath\Conjunction\Conjunction::class, $method)) {
+        check(str_contains($page, "`$method`"), "the page has no line for $method");
+    } else {
+        check(isset($excluded["rm_conjunction_$name"]), "function $name has no PHP call and no reason");
+    }
 }
 
 // Each example (a php block that a text block "Output:" follows) runs and agrees with its output.

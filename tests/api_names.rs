@@ -8,7 +8,15 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_conjunction_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
@@ -45,16 +53,28 @@ fn plain_functions() -> BTreeSet<String> {
         .map(|name| name.rsplit("::").next().unwrap_or(name))
         .filter(|name| words(name).count() == 1)
         .collect();
-    let second = |name: &str| {
-        FORMS.iter().any(|form| {
-            name.strip_suffix(form)
-                .is_some_and(|base| all.contains(base))
-        })
-    };
     all.iter()
-        .filter(|name| !second(name))
+        .filter(|name| !is_second_form(name, &all))
         .map(ToString::to_string)
         .collect()
+}
+
+fn is_second_form(name: &str, all: &BTreeSet<&str>) -> bool {
+    FORMS.iter().any(|form| {
+        name.strip_suffix(form)
+            .is_some_and(|base| all.contains(base))
+    })
+}
+
+#[test]
+fn number_forms_need_a_plain_counterpart() {
+    let all = BTreeSet::from(["apsis_gap", "apsis_gap_ratio", "apsis_gap_i64"]);
+    assert!(!is_second_form("apsis_gap", &all));
+    assert!(is_second_form("apsis_gap_ratio", &all));
+    assert!(is_second_form("apsis_gap_i64", &all));
+    let without_plain = BTreeSet::from(["apsis_gap_ratio", "apsis_gap_i64"]);
+    assert!(!is_second_form("apsis_gap_ratio", &without_plain));
+    assert!(!is_second_form("apsis_gap_i64", &without_plain));
 }
 
 fn missing(text: &str) -> Vec<String> {

@@ -1223,6 +1223,9 @@ Each example below is the body of `main` in a program that starts with `#include
 ### `mahalanobis_3d`
 
 - **In plain words:** Tells you how far apart two objects are, counted in units of their combined position uncertainty, in three dimensions. Use it to screen a pair when you have two positions and two 3 x 3 covariances.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d(const rm_conjunction_vec3 *r1, const rm_conjunction_vec3 *r2, const rm_conjunction_cov3 *c1, const rm_conjunction_cov3 *c2, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_f32`.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1256,6 +1259,9 @@ Each example below is the body of `main` in a program that starts with `#include
 ### `mahalanobis_3d_combined`
 
 - **In plain words:** Tells you the distance of one relative position in units of one combined 3 x 3 uncertainty. Use it when you already added the two covariances.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d_combined(const rm_conjunction_vec3 *r, const rm_conjunction_cov3 *c, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_combined_f32`.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1286,6 +1292,9 @@ Each example below is the body of `main` in a program that starts with `#include
 ### `mahalanobis_3d_tail`
 
 - **In plain words:** Tells you the chance that a normal error in three dimensions is at least a given number of standard deviations long. Use it to read a screening distance as a probability. It is not a collision probability.
+- **Call:** `int32_t rm_conjunction_mahalanobis_3d_tail(double d, double *out, rm_conjunction_error_detail *detail);`
+  Single precision: `rm_conjunction_mahalanobis_3d_tail_f32`.
+- **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
@@ -1309,6 +1318,40 @@ Each example below is the body of `main` in a program that starts with `#include
   ```
 
 - **Method:** `erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2)`.
+
+### `pc_monte_carlo`
+
+- **In plain words:** Counts hits in the possible close passes that you supply. It gives the fraction of hits and a range for the chance of a hit.
+- **Call:** `int32_t rm_conjunction_pc_monte_carlo(const rm_conjunction_state * relative, const double * covariance, double r, const double * normals, uint64_t normals_len, double alpha, rm_conjunction_monte_carlo * out, rm_conjunction_error_detail * detail);`
+  Single precision: `rm_conjunction_pc_monte_carlo_f32` uses float fields and arrays.
+- **Inputs:** The caller supplies the relative state in `L` and `L/t`, a row-major
+  6 by 6 covariance ordered `rx ry rz vx vy vz`, a positive radius in `L`, and
+  `normals_len` finite standard normal values, six per sample. The covariance
+  must be symmetric and permit Cholesky elimination with nonnegative pivots.
+  `normals_len` must be positive and a multiple of six. Sample counts must fit
+  the exact integer range of the floating type. `alpha` is strictly between 0 and 1.
+  Input and output pointers must be valid; `detail` may be `NULL`.
+- **Result:** The caller-owned result holds hits, samples, their ratio `pc`, and
+  dimensionless confidence limits `lo` and `hi`. An error leaves it unchanged.
+- **Errors:** Invalid states, covariance, radius, draws or alpha give invalid input.
+  Arithmetic overflow gives no value. Required null pointers give null pointer.
+- **Example:** Deterministic draws illustrate the call; independent normal draws
+  are required for a statistical confidence guarantee.
+
+  ```c
+  const rm_conjunction_state relative = {{0, 0, 0}, {0, 1, 0}};
+  const double covariance[36] = {0};
+  const double normals[12] = {0};
+  rm_conjunction_monte_carlo out;
+  if (rm_conjunction_pc_monte_carlo(&relative, covariance, 1.0, normals, 12, 0.05, &out, NULL) != RM_CONJUNCTION_OK) { return 1; }
+  printf("%.0f\n", out.pc);
+  ```
+  ```text
+  1
+  ```
+
+- **Method:** Transform caller draws with a Cholesky factor, find each sampled
+  closest approach, count strict hits, and bound the hit fraction with a Hoeffding interval.
 
 ## Measured calls
 
@@ -1351,9 +1394,45 @@ A `NULL` input gives `null_pointer`, and `field` holds the C argument name. A ca
 
 ## Number types
 
-- The f64 functions use `double`. The `_f32` functions use `float` and the `_f32` structs.
-- The f32 result is the exact f32 result of the Rust core. It is not the f64 result rounded.
-- All functions are safe to call from any thread, because the library keeps no state.
+The plain functions take `double`. The `_f32` functions take and return `float`,
+including the fields of their `_f32` structs. They run the native f32 core.
+The `_ratio` functions take `rm_ratio { int64_t num; int64_t den; }` for each real
+input. A denominator of zero is an error. The `_i64` functions take `int64_t`;
+an `int32_t` converts to this input without loss.
+
+Use `_i64` for integer inputs because C silently converts `int64_t` to `double`,
+including values above 2^53. Rounded forms reject integers that double cannot
+represent, including 9007199254740993, also when supplied as a ratio with denominator 1.
+Other ratios round once to double. All ratio forms currently in the index are
+rounded: they return the plain function's double or result struct. An exact form,
+when present in the index, requires a checked `rm_ratio` result; there are none now.
+
+For example, each call below returns status 0 and writes 0.5 to its output:
+
+```c
+float single;
+double plain, ratio, integer;
+rm_conjunction_normal_upper_tail(0.0, &plain, NULL);
+rm_conjunction_normal_upper_tail_f32(0.0f, &single, NULL);
+rm_conjunction_normal_upper_tail_ratio((rm_ratio){0, 1}, &ratio, NULL);
+rm_conjunction_normal_upper_tail_i64(INT64_C(0), &integer, NULL);
+printf("%.1f %.1f %.1f %.1f\n", plain, (double)single, ratio, integer);
+```
+
+```text
+0.5 0.5 0.5 0.5
+```
+
+The standard header includes `ricemath_conjunction_numbers.h`. Encounter inputs
+use caller-owned `rm_conjunction_encounter_ratio` or `rm_conjunction_encounter_i64`
+structs, with the five fields in the same order as the plain encounter. No call
+allocates memory. The output and detail-pointer rules are the same as the plain calls;
+errors leave outputs unchanged. Native f32 overflow returns an error.
+
+The [C number-form coverage](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/c-number-forms.md) names every function without a form
+and explains the missing structured, pointer or array adapter. A dash in the shared
+index creates no C form. The generator check rejects a missing supported form.
+All calls keep their state in caller-owned memory and can run on any thread.
 
 ## Accuracy
 
