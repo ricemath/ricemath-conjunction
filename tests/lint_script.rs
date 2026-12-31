@@ -178,3 +178,17 @@ fn formatter_failure_is_not_hidden() {
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("lint: go has findings"), "{out}");
 }
+
+/// Given a commit changing one language, when the script runs, then other languages stay out.
+#[test]
+fn committed_change_lints_its_language_only() {
+    let Some(text) = script() else { return };
+    let s = setup("committed", &text, 0);
+    fs::write(s.work.join("perl/b.pl"), "1;\n").unwrap();
+    git(&s.work, &["add", "perl/b.pl"]);
+    git(&s.work, &["commit", "-q", "-m", "change"]);
+    let (code, out) = lint(&s, &[]);
+    assert_eq!(code, Some(0), "{out}");
+    assert!(out.contains("lint: perl is done"), "{out}");
+    assert!(!out.contains("lint: go"), "{out}");
+}
