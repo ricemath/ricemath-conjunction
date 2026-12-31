@@ -371,7 +371,12 @@ mod tests {
                         for (i, position) in info(name).unwrap().positions.iter().enumerate() {
                             let mut bad = row.clone();
                             bad.args[i] = T::NAN;
-                            let code = c_call(&bad, true).code;
+                            // An adjacent second fault must not replace the first argument.
+                            if let Some(next) = bad.args.get_mut(i + 1) { *next = T::NAN; }
+                            let observed = c_call(&bad, false);
+                            let code = observed.code;
+                            assert_eq!(observed.bits, core_call(&bad).bits);
+                            assert_eq!(observed.detail.code, code);
                             let expected = 1 + 256 * (position + 1);
                             if code != expected && failures.len() < 20 {
                                 failures.push(format!("{bad:?}: number {i}: expected {expected}, got {code}"));

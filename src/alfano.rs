@@ -155,7 +155,10 @@ pub fn pc_max_major_axis<T: Float>(e: Encounter<T>, r: T) -> Result<PcMax<T>, Er
 ///
 /// Maximum small-radius Pc over covariance orientation and scale together.
 /// # Usage
-/// Units/inputs: [`pc_max_small_radius`]. Result is at least that maximum and [`pc_max_major_axis`].
+/// Units/inputs: [`pc_max_small_radius`]. Result is at least that scale-only maximum.
+/// Its ratio to [`pc_max_major_axis`] is `2 s1/(rho sqrt(E))`, where `s1` is the
+/// major standard deviation and `rho` the miss distance. It bounds that maximum
+/// only when `rho <= 2 s1/sqrt(E)`. These small-radius estimates may exceed one.
 /// # Errors
 /// Inputs: [`pc_max_small_radius`]; zero miss/eigenvalue or nonfinite result: [`Error::NoValue`].
 /// # Examples
