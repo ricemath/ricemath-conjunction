@@ -20,7 +20,7 @@
 //! form does not (design point C8 of `PLAN.md`). The angle is in `(-pi/2, pi/2]`; when the two
 //! eigenvalues are equal it is 0 by the rule above.
 
-use crate::error::{Error, check_encounter, check_finite, check_non_negative, check_positive};
+use crate::error::{check_encounter, check_finite, check_non_negative, check_positive, Error};
 use crate::error::{invalid, value};
 use crate::float::Float;
 use crate::types::{Encounter, Principal2};

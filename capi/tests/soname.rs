@@ -10,11 +10,15 @@ const SHORT: &str = "libricemath_conjunction_capi.so";
 
 /// Finds the shared library in Cargo target and release output folders.
 fn shared_library() -> Option<PathBuf> {
-    let target_root = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
-        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"),
-        PathBuf::from,
-    );
     let exe = std::env::current_exe().ok()?;
+    let target_root = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .or_else(|| {
+            exe.ancestors()
+                .find(|path| path.file_name().is_some_and(|name| name == "target"))
+                .map(Path::to_path_buf)
+        })
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"));
     let profile_dir = exe.ancestors().find(|path| {
         matches!(
             path.file_name().and_then(|name| name.to_str()),
