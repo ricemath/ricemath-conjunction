@@ -127,7 +127,7 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
             + y_variance * half
             + libm::hypot(x_variance * half - y_variance * half, cross_covariance);
         let minor64 = (x_variance * y_variance - cross_covariance * cross_covariance) / major64;
-        T::from_f64(minor64)
+        crate::float::from_f64(minor64)
     } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
         ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)
     } else {
