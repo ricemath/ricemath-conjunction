@@ -12,9 +12,10 @@ fn read(path: &str) -> String {
 #[test]
 fn stub_plain_overload_precedes_measured_overload() {
     let stub = read("python/pyrmathconjunction/__init__.pyi");
-    assert!(stub
-        .lines()
-        .any(|line| line == "RealInput: TypeAlias = float | Fraction | Float32"));
+    assert!(
+        stub.lines()
+            .any(|line| line == "RealInput: TypeAlias = float | Fraction | Float32")
+    );
     let lines: Vec<&str> = stub.lines().collect();
     let mut seen = 0;
     for (i, line) in lines.iter().enumerate() {
