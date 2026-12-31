@@ -263,6 +263,39 @@ fn call_first<T: Num>(function: u32, r: &mut &[T], p: &[&str]) -> Result<Vec<f64
     }
 }
 
+// Nested covariance rotation retains field "c"; the transport also retains its argument.
+fn rtn_encounter<T: Num>(r: &mut &[T], params: &[&str]) -> Result<Vec<f64>, Fault> {
+    if r.len() != 24 {
+        return Err(Fault::BadCall(if r.len() < 24 {
+            "too few values"
+        } else {
+            "too many values"
+        }));
+    }
+    let (s1, s2, c1, c2) = (a_st(r)?, a_st(r)?, a_cov(r)?, a_cov(r)?);
+    approach::encounter_plane_rtn(s1, s2, c1, c2)
+        .map(o_enc)
+        .map_err(|error| {
+            let names = if matches!(
+                error,
+                ricemath_conjunction::Error::InvalidInput { name: "c", .. }
+            ) {
+                let first = [c1.xx, c1.xy, c1.xz, c1.yy, c1.yz, c1.zz]
+                    .into_iter()
+                    .all(Float::is_finite)
+                    && [c1.xx, c1.yy, c1.zz].into_iter().all(|v| v >= T::ZERO);
+                if first {
+                    &["s1", "s2", "c1_rtn", "c", "out"]
+                } else {
+                    &["s1", "s2", "c", "c2_rtn", "out"]
+                }
+            } else {
+                params
+            };
+            Fault::Core(fault_of(&error, names))
+        })
+}
+
 fn call_second<T: Num>(function: u32, r: &mut &[T], p: &[&str]) -> Result<Vec<f64>, Fault> {
     match function {
         17 => run!(r, p, alfano::pc_orientation_bounds => o_arr; a_enc, a_val),
@@ -275,7 +308,7 @@ fn call_second<T: Num>(function: u32, r: &mut &[T], p: &[&str]) -> Result<Vec<f6
         24 => run!(r, p, normal::normal_quantile => o_val; a_val),
         25 => run!(r, p, screen::ellipsoid_entry_exit => o_arr; a_v3, a_v3, a_v3),
         26 => run!(r, p, screen::ellipsoid_duration => o_val; a_v3, a_v3, a_v3),
-        27 => run!(r, p, approach::encounter_plane_rtn => o_enc; a_st, a_st, a_cov, a_cov),
+        27 => rtn_encounter(r, p),
         28 => run!(r, p, approach::relative_state_rtn => o_st; a_st, a_st),
         29 => run!(r, p, approach::miss_vector_rtn => o_arr; a_st, a_st),
         30 => monte_carlo_args(r).and_then(|(s, c, x, alpha, draws)| {

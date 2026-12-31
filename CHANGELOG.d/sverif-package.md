@@ -1,0 +1,1 @@
+- Repair packaged independent-verification tests by including linked copies of the definition-of-done and follow-up documents under the packaged test-data directory. Keep the shape-contract and open-finding disposition assertions active; numerical results are unchanged.

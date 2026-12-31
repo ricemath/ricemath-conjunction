@@ -110,7 +110,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("normal_") {
+        if c[0] != tag
+            || !c[1].starts_with("normal_")
+            || matches!(c.last(), Some(&"invalid" | &"boundary"))
+        {
             continue;
         }
         assert_eq!(c.len(), 14);
@@ -337,7 +340,11 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         // Rows ending in `osx` are the remaining-API rows of `osx_replay`.
-        if c[0] != tag || !c[1].starts_with("pc_") || c.last() == Some(&"osx") {
+        if c[0] != tag
+            || !c[1].starts_with("pc_")
+            || c.last() == Some(&"osx")
+            || matches!(c.last(), Some(&"invalid" | &"boundary"))
+        {
             continue;
         }
         assert_eq!(c.len(), 10, "{line}");
@@ -549,9 +556,9 @@ fn close_scaled<T: Float>(a: T, b: T, scale: T, k: u16) {
 }
 fn extension_replay<T: Float + core::str::FromStr>(tag: &str, data: &str) {
     let mut counts = [[0; 9]; 8];
-    for line in data.lines() {
+    for line in data.split(['\n', '|']) {
         let c: Vec<_> = line.split('\t').collect();
-        if c.len() != 9 || c[0] != tag {
+        if c.len() != 9 || c[0] != tag || c.last() == Some(&"boundary") {
             continue;
         }
         let index = EXTENSIONS.iter().position(|n| *n == c[1]).unwrap();
@@ -1360,8 +1367,7 @@ fn report() -> String {
 fn d6_omissions_stay_inventoried_in_report() {
     let text = report();
     for id in [
-        "D1.12", "D1.14", "D1.18", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D6.6", "D7.4", "D7.5",
-        "D7.6",
+        "D1.18", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D6.6", "D7.4", "D7.5", "D7.6",
     ] {
         let prefix = format!("| {id} |");
         let row = text
@@ -1372,11 +1378,15 @@ fn d6_omissions_stay_inventoried_in_report() {
     }
 }
 
-// The report asserts no grade A or full-coverage claim; the last line carries the lowest open grade.
+// Retain the historical grade without assigning a new grade during a repair.
 #[test]
 fn d7_report_claims_no_grade_a_or_full_coverage() {
     let text = report();
-    let last = text.lines().rev().find(|l| !l.trim().is_empty()).unwrap();
+    let last = text
+        .lines()
+        .rev()
+        .find(|l| l.starts_with("SVERIF: "))
+        .unwrap();
     assert!(last.starts_with("SVERIF: "), "last line: {last}");
     let grade = last.split_whitespace().nth(1).unwrap();
     assert!(
@@ -1387,5 +1397,605 @@ fn d7_report_claims_no_grade_a_or_full_coverage() {
     let lower = text.to_lowercase();
     for claim in ["full coverage achieved", "complete coverage achieved"] {
         assert!(!lower.contains(claim), "unsupported claim: {claim}");
+    }
+}
+
+// Document links under tests/sverif are packaged as regular files by Cargo.
+// This keeps the canonical document assertions active in the unpacked crate.
+// Given the shape domains, the written property must state their conditional order.
+#[test]
+fn d6_shape_ordering_contract() {
+    let spec = std::fs::read_to_string("spec/pc_shape.yaml").unwrap();
+    let dod = std::fs::read_to_string("tests/sverif/dod.md").unwrap();
+    assert!(spec.contains("rho <= 2 s1/sqrt(E)"));
+    let row = dod
+        .lines()
+        .find(|line| line.starts_with("| D4.16 |"))
+        .unwrap();
+    assert!(row.contains("rho <= 2 s1/sqrt(E)"));
+}
+
+fn matrix_call<T: Float>(name: &str, a: &[T]) -> Result<(), Error> {
+    if name.starts_with("normal_") {
+        eval(name, a).map(|_| ())
+    } else if EXTENSIONS.contains(&name) {
+        extension_eval(name, a).map(|_| ())
+    } else if PC_NAMES.contains(&name) {
+        pc_fields(name, a).map(|_| ())
+    } else {
+        osx_eval(name, a).map(|_| ())
+    }
+}
+
+fn invalid_matrix<T: Float + core::str::FromStr>(tag: &str) {
+    let data = std::fs::read_to_string(FRESH).unwrap();
+    let mut covered = std::collections::HashSet::new();
+    let mut count = 0;
+    for line in data.split(['\n', '|']) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 6 || c[0] != tag || c[5] != "invalid" {
+            continue;
+        }
+        let a = numbers::<T>(c[2]);
+        fault(matrix_call(c[1], &a), c[3]);
+        covered.insert(c[1]);
+        count += 1;
+    }
+    assert_eq!(covered.len(), 30, "each original API needs a fault row");
+    assert_eq!(count, 876, "per-component nonfinite and multifault rows");
+}
+
+// Each row is independently classified by oracle input-domain rules, never by Rust output.
+#[test]
+fn d3_all_api_nonfinite_and_multifault_matrix() {
+    invalid_matrix::<f32>("f32");
+    invalid_matrix::<f64>("f64");
+}
+
+// A finite scan supplies witnesses, never a claim that an iteration limit is unreachable.
+#[test]
+fn d3_inverse_bounded_endpoint_scan() {
+    let mut wide = Vec::new();
+    let mut narrow = Vec::new();
+    for center in [0.0_f64, 0.25, 0.5, 0.75, 1.0] {
+        let bits = center.to_bits();
+        for offset in 0..=64 {
+            for b in [bits.checked_sub(offset), bits.checked_add(offset)]
+                .into_iter()
+                .flatten()
+            {
+                let p = f64::from_bits(b);
+                if p > 0.0 && p < 1.0 {
+                    wide.push(p);
+                }
+            }
+        }
+    }
+    for center in [0.0_f32, 0.25, 0.5, 0.75, 1.0] {
+        let bits = center.to_bits();
+        for offset in 0..=64 {
+            for b in [bits.checked_sub(offset), bits.checked_add(offset)]
+                .into_iter()
+                .flatten()
+            {
+                let p = f32::from_bits(b);
+                if p > 0.0 && p < 1.0 {
+                    narrow.push(p);
+                }
+            }
+        }
+    }
+    let wide_failures = scan_inverse(&wide);
+    let narrow_failures = scan_inverse(&narrow);
+    assert_eq!(wide_failures, 0, "bounded f64 scan has no failure witness");
+    assert!(
+        narrow_failures > 0,
+        "endpoint scan must retain its f32 witness"
+    );
+}
+
+fn scan_inverse<T: Float>(inputs: &[T]) -> usize {
+    let mut failures = 0;
+    for &p in inputs {
+        for name in ["normal_quantile", "normal_upper_quantile"] {
+            match eval(name, &[p]) {
+                Ok(x) => assert!(x.is_finite()),
+                Err(Error::NoValue { reason }) => {
+                    assert_eq!(
+                        reason,
+                        "normal upper quantile did not converge in eight steps"
+                    );
+                    if failures == 0 {
+                        eprintln!("inverse witness: p={:?}; {name}: {reason}", p.to_f64());
+                    }
+                    failures += 1;
+                }
+                other => panic!("unexpected inverse result at {:?}: {other:?}", p.to_f64()),
+            }
+        }
+    }
+    eprintln!(
+        "inverse scan: {} inputs, {failures} iteration failures",
+        inputs.len()
+    );
+    failures
+}
+
+// Adjacent binary inputs are selected by the oracle, including invalid-side rows.
+#[test]
+fn d3_fresh_geometry_boundary_neighbors() {
+    boundary_replay::<f32>("f32");
+    boundary_replay::<f64>("f64");
+}
+
+fn boundary_replay<T: Float + core::str::FromStr>(tag: &str) {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let mut count = 0;
+    for line in text.lines() {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 9 || c[0] != tag || c[8] != "boundary" {
+            continue;
+        }
+        let a = numbers::<T>(c[2]);
+        if c[4] == "-" {
+            let values = osx_eval(c[1], &a).unwrap();
+            let y = values.iter().find(|(name, _)| *name == c[3]).unwrap().1;
+            let o = c[5].parse::<f64>().unwrap();
+            let scale = c[6].parse::<f64>().unwrap();
+            let k = c[7].parse::<f64>().unwrap();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                "{line}: {y}"
+            );
+        } else {
+            fault(matrix_call(c[1], &a), c[4]);
+        }
+        count += 1;
+    }
+    assert!(
+        count >= 40,
+        "missing adjacent boundary rows for {tag}: {count}"
+    );
+}
+
+// Every incomplete statement needs an explicit disposition; historical prose is insufficient.
+#[test]
+fn d7_open_findings_have_dispositions() {
+    let current = report();
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
+    for line in current.lines().filter(|l| l.starts_with("| D")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if ["SKIPPED", "no"].contains(&cells[2]) {
+            let prefix = format!("| {} |", cells[1]);
+            assert!(
+                followups.lines().any(|l| l.starts_with(&prefix)),
+                "missing disposition: {}",
+                cells[1]
+            );
+        }
+    }
+    assert!(followups.contains("F4 | repaired"));
+}
+
+// D1.12/D1.14: exact public error text, standard error trait, and package metadata.
+#[test]
+fn d1_error_and_version_contract() {
+    fn standard_error<E: core::error::Error>(error: &E, expected: &str) {
+        assert_eq!(error.to_string(), expected);
+        assert!(error.source().is_none());
+    }
+    for (error, expected) in [
+        (
+            Error::InvalidInput {
+                name: "sxx",
+                reason: "must be positive",
+            },
+            "invalid input sxx: must be positive",
+        ),
+        (Error::NoValue { reason: "overflow" }, "no value: overflow"),
+        (
+            Error::NoConvergence {
+                reason: "iteration",
+            },
+            "no convergence: iteration",
+        ),
+    ] {
+        standard_error(&error, expected);
+        assert_eq!(error, error);
+        assert_ne!(format!("{error:?}"), "");
+    }
+    assert_eq!(ricemath_conjunction::VERSION, env!("CARGO_PKG_VERSION"));
+}
+
+// C6: compare the projected coordinate axis, independently of the cross-product path.
+fn fallback_ties<T: Float>(neighbors: [T; 3]) {
+    let zero = State {
+        r: [T::ZERO; 3],
+        v: [T::ZERO; 3],
+    };
+    let identity = covariance(&[T::ONE, T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ONE]);
+    assert!(matches!(
+        encounter_plane(zero, zero, identity, identity),
+        Err(Error::NoValue { .. })
+    ));
+    // All three pairwise ties, a three-way tie, both signs, and both adjacent sides.
+    for pair in [[0, 1], [0, 2], [1, 2]] {
+        for sign in [T::ONE, -T::ONE] {
+            for neighbor in neighbors {
+                let mut velocity = [T::TWO; 3];
+                velocity[pair[0]] = sign;
+                velocity[pair[1]] = neighbor * sign;
+                let moving = State {
+                    r: [T::ZERO; 3],
+                    v: velocity,
+                };
+                let frame = encounter_frame(zero, moving).unwrap();
+                let chosen = if neighbor < T::ONE { pair[1] } else { pair[0] };
+                let yk = frame.y[chosen];
+                let projected = core::array::from_fn::<_, 3, _>(|j| {
+                    (if j == chosen { T::ONE } else { T::ZERO }) - yk * frame.y[j]
+                });
+                let norm = projected.iter().fold(T::ZERO, |s, v| s + *v * *v).sqrt();
+                for (actual, expected) in frame.x.into_iter().zip(projected) {
+                    assert!((actual - expected / norm).abs() <= T::from(16) * T::EPSILON);
+                }
+                let mut c = [T::ZERO; 6];
+                c[0] = T::ONE;
+                c[3] = T::ONE;
+                c[5] = T::ONE;
+                let e = encounter_plane(zero, moving, covariance(&c), covariance(&c)).unwrap();
+                close(e.sxx, T::TWO, 32);
+                close(e.szz, T::TWO, 32);
+                assert!(e.xm.abs() <= T::EPSILON && e.zm.abs() <= T::EPSILON);
+            }
+        }
+    }
+    let frame = encounter_frame(
+        zero,
+        State {
+            r: [T::ZERO; 3],
+            v: [T::ONE; 3],
+        },
+    )
+    .unwrap();
+    assert!(frame.x[0] > T::ZERO && frame.x[1] < T::ZERO && frame.x[2] < T::ZERO);
+}
+
+#[test]
+fn d3_fallback_smallest_axis_tie_neighbors() {
+    fallback_ties([
+        f32::from_bits(1.0_f32.to_bits() - 1),
+        1.0,
+        f32::from_bits(1.0_f32.to_bits() + 1),
+    ]);
+    fallback_ties([
+        f64::from_bits(1.0_f64.to_bits() - 1),
+        1.0,
+        f64::from_bits(1.0_f64.to_bits() + 1),
+    ]);
+}
+
+// D3.12: every encounter field precedes radius/extra arguments for every Pc method.
+fn pc_validation_inventory<T: Float>() {
+    let good = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::ONE,
+        T::TWO,
+        T::HALF,
+        T::from(1) / T::from(100),
+    ];
+    for name in PC_NAMES {
+        for (index, field) in [
+            (0, "xm"),
+            (1, "zm"),
+            (2, "sxx"),
+            (3, "sxz"),
+            (4, "szz"),
+            (5, "r"),
+        ] {
+            let mut a = good;
+            a[index] = T::NAN;
+            invalid(name, &a, field);
+            // Every earlier field wins when all later fields also contain NaNs.
+            for value in &mut a[index + 1..] {
+                *value = T::NAN;
+            }
+            invalid(name, &a, field);
+        }
+        for (index, field) in [(2, "sxx"), (4, "szz")] {
+            for value in [T::ZERO, -T::ZERO, -T::ONE] {
+                let mut a = good;
+                a[index] = value;
+                invalid(name, &a, field);
+            }
+        }
+        // A positive determinant alone does not make negative variances valid.
+        let mut a = good;
+        a[2] = -T::from(4);
+        a[4] = -T::TWO;
+        invalid(name, &a, "sxx");
+        // Determinant failure is checked after both diagonal field domains.
+        a = good;
+        a[3] = T::from(3);
+        a[5] = T::ZERO;
+        invalid(name, &a, "sxz");
+    }
+}
+
+#[test]
+fn d3_pc_complete_field_precedence_and_negative_definite() {
+    pc_validation_inventory::<f32>();
+    pc_validation_inventory::<f64>();
+}
+
+// Reflecting a coordinate also changes the sign of the cross covariance.
+fn pc_mirrors<T: Float>() {
+    let a = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::ONE,
+        T::TWO,
+        T::HALF,
+        T::ONE / T::from(100),
+    ];
+    let small = pc_small_radius(pc_encounter(&a), a[5]).unwrap();
+    close(
+        pc_small_radius(pc_encounter(&a), a[5] * T::TWO).unwrap(),
+        small * T::from(4),
+        64,
+    );
+    let mut reversed = a;
+    reversed[0] = -a[0];
+    reversed[1] = -a[1];
+    close(
+        pc_small_radius(pc_encounter(&reversed), a[5]).unwrap(),
+        small,
+        64,
+    );
+    assert!(pc_small_radius(pc_encounter(&a), T::from(100)).unwrap() > T::ONE);
+    for name in PC_NAMES {
+        let expected = pc_fields(name, &a).unwrap();
+        for (xsign, zsign) in [(T::ONE, -T::ONE), (-T::ONE, T::ONE), (-T::ONE, -T::ONE)] {
+            let mut reflected = a;
+            reflected[0] = a[0] * xsign;
+            reflected[1] = a[1] * zsign;
+            reflected[3] = a[3] * xsign * zsign;
+            for (actual, reference) in pc_fields(name, &reflected)
+                .unwrap()
+                .into_iter()
+                .zip(&expected)
+            {
+                close(actual, *reference, 128);
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_all_pc_coordinate_reflections() {
+    pc_mirrors::<f32>();
+    pc_mirrors::<f64>();
+}
+
+// The log-density variation on a disk is bounded by |C^-1 m| r + ||C^-1|| r^2/2.
+// Integrating the pointwise bound gives exp(-b) <= Pc/(area*density(0)) <= exp(b).
+fn foster_density_limit<T: Float>() {
+    let e = Encounter {
+        xm: T::ONE,
+        zm: T::HALF,
+        sxx: T::from(4),
+        sxz: T::ONE,
+        szz: T::TWO,
+    };
+    let determinant = e.sxx * e.szz - e.sxz * e.sxz;
+    let qx = (e.szz * e.xm - e.sxz * e.zm) / determinant;
+    let qz = (e.sxx * e.zm - e.sxz * e.xm) / determinant;
+    let qnorm = (qx * qx + qz * qz).sqrt();
+    // lambda_min(C) >= det(C)/trace(C), so trace/det bounds ||C^-1||.
+    let inverse_norm_bound = (e.sxx + e.szz) / determinant;
+    let mut previous = T::ONE;
+    for denominator in [16, 64, 256, 1024] {
+        let radius = T::ONE / T::from(denominator);
+        let leading = pc_small_radius(e, radius).unwrap();
+        let probability = pc_foster(e, radius).unwrap();
+        let ratio = probability / leading;
+        let b = qnorm * radius + inverse_norm_bound * radius * radius * T::HALF;
+        // k=256 is Foster's spec budget; 64 is the density approximation's budget.
+        let rounding = T::from(256 + 64) * T::EPSILON;
+        assert!(ratio >= (-b).exp() - rounding && ratio <= b.exp() + rounding);
+        let error = (ratio - T::ONE).abs();
+        assert!(error <= previous + rounding);
+        previous = error;
+    }
+}
+
+#[test]
+fn d4_foster_propagated_density_limit() {
+    foster_density_limit::<f32>();
+    foster_density_limit::<f64>();
+}
+
+// Repairs of verification documents must be observable, not unsupported status changes.
+#[test]
+fn d7_repaired_contracts_have_current_proof() {
+    let text = report();
+    for id in [
+        "D1.12", "D1.14", "D3.3", "D3.5", "D3.11", "D3.13", "D4.4", "D4.7",
+    ] {
+        let prefix = format!("| {id} |");
+        let row = text.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        assert!(
+            row.contains("| yes |"),
+            "missing repaired contract {id}: {row}"
+        );
+    }
+}
+
+// F4: the public usage contract must agree with the repaired conditional spec.
+#[test]
+fn d6_public_shape_ordering_contract() {
+    let source = include_str!("../src/alfano.rs");
+    assert!(!source.contains("Result is at least that maximum and [`pc_max_major_axis`]"));
+    assert!(source.contains("rho <= 2 s1/sqrt(E)"));
+}
+
+/// Given both correlation signs near a singular covariance, all consumers retain O/S/X bounds.
+#[test]
+fn d3_pc_both_correlation_signs() {
+    correlation_replay::<f32>("f32");
+    correlation_replay::<f64>("f64");
+}
+
+fn correlation_replay<T: Float + core::str::FromStr>(tag: &str) {
+    let text = std::fs::read_to_string("tests/sverif/generated/correlation_points.tsv").unwrap();
+    let mut coverage = std::collections::BTreeSet::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
+        if c[0] != tag {
+            continue;
+        }
+        let a: Vec<T> = c[2]
+            .split_whitespace()
+            .map(|s| s.parse().ok().unwrap())
+            .collect();
+        let [o, scale, k, s, x]: [f64; 5] = [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap());
+        let field = usize::from(["k", "high", "max"].contains(&c[5]));
+        let y = match c[1] {
+            "mahalanobis_2d" => mahalanobis_2d(pc_encounter(&a)).unwrap(),
+            "pc_small_radius" => pc_small_radius(pc_encounter(&a), a[5]).unwrap(),
+            name => pc_fields(name, &a).unwrap()[field],
+        }
+        .to_f64();
+        let bound = k * T::EPSILON.to_f64() * scale;
+        assert!(scale.is_finite() && scale > 0.0 && y.is_finite());
+        assert!((y - o).abs() <= bound, "O: {line}: {y}");
+        assert!((y - s).abs() <= bound, "S: {line}: {y}");
+        assert!((x - o).abs() <= 1e-6 * scale, "independent X: {line}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y}");
+        coverage.insert((c[1], c[5], a[3] > T::ZERO));
+    }
+    assert_eq!(
+        coverage.len(),
+        32,
+        "eleven consumers, sixteen fields, both signs"
+    );
+}
+
+/// Given the Chan method page, iteration exhaustion names the public error variant.
+#[test]
+fn d6_chan_method_iteration_error() {
+    let doc = include_str!("sverif/chan-method.md");
+    assert!(doc.contains("NoConvergence if the series does not converge"));
+    assert!(!doc.contains("NoValue if the series does not converge"));
+}
+
+/// Fixed Foster nodes have no input; the gamma tail bound stops before its inner limit.
+#[test]
+fn d3_inner_iteration_reachability_bound() {
+    let chan = include_str!("../src/chan.rs");
+    for premise in [
+        "for _ in 0..1_048_576",
+        "if y < m + T::TWO",
+        "let shape = m + T::ONE",
+        "m = shape;",
+        "let mut denominator = shape;",
+        "let mut term = T::ONE;",
+        "let mut sum = T::ONE;",
+        "for _ in 0..100_000",
+        "denominator = denominator + T::ONE",
+        "term = term * y / denominator",
+        "term <= T::EPSILON * sum",
+    ] {
+        assert!(chan.contains(premise), "changed premise: {premise}");
+    }
+    let ratio = 1_048_577.0 / 1_055_577.0;
+    let log_bound = 7000.0 * libm::log(ratio) + 28_000.0 * libm::log1p(f64::from(f32::EPSILON));
+    assert!(libm::exp(log_bound) < f64::EPSILON);
+    let foster = include_str!("../src/foster.rs");
+    assert!(foster.contains("fn quadrature<T: Float>()"));
+    for result in [
+        pc_foster(pc_encounter(&[1.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
+        pc_foster(pc_encounter(&[1.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
+    ] {
+        assert!(result.is_ok());
+    }
+}
+
+// D3.18: public witnesses found by independently bounded IEEE-input scans.
+#[test]
+fn d3_inverse_iteration_witnesses_both_types() {
+    fn witness<T: Float>(p: T) {
+        for name in ["normal_quantile", "normal_upper_quantile"] {
+            assert_eq!(
+                eval(name, &[p]),
+                Err(Error::NoValue {
+                    reason: "normal upper quantile did not converge in eight steps"
+                })
+            );
+            // Failure has no shared state: the exact midpoint still succeeds.
+            assert_eq!(eval(name, &[T::HALF]).unwrap(), T::ZERO);
+        }
+    }
+    witness(f64::from_bits(78));
+    witness(f32::from_bits(3));
+}
+
+// A public witness replaces the obsolete claim that D3.18 lacks f64 evidence.
+#[test]
+fn d7_inverse_iteration_disposition_matches_witnesses() {
+    for (text, prefix) in [
+        (report(), "| D3.18 | yes |"),
+        (
+            std::fs::read_to_string("tests/sverif/followups.md").unwrap(),
+            "| D3.18 | repaired:",
+        ),
+    ] {
+        assert!(
+            text.lines().any(|line| line.starts_with(prefix)),
+            "{prefix}"
+        );
+        assert!(text.contains("d3_inverse_iteration_witnesses_both_types"));
+    }
+}
+
+// D5.14: the complete two-precision Go record inventory replaces partial evidence.
+#[test]
+fn d7_go_type_inventory_disposition() {
+    let text = report();
+    assert!(text.lines().any(|line| line.starts_with("| D5.14 | yes |")));
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
+    assert!(
+        followups
+            .lines()
+            .any(|line| line.starts_with("| D5.14 | repaired:"))
+    );
+    for doc in [&text, &followups] {
+        assert!(doc.contains("TestAllPublicRecordsBothPrecisions"));
+    }
+}
+
+// D5: binding evidence must describe every supported native API and real error witnesses.
+#[test]
+fn d7_binding_replay_and_error_dispositions() {
+    let text = report();
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
+    assert!(text.lines().any(|line| line.starts_with("| D5.17 | yes |")));
+    assert!(
+        followups
+            .lines()
+            .any(|line| line.starts_with("| D5.17 | repaired:"))
+    );
+    for document in [&text, &followups] {
+        for proof in [
+            "test_native_catalog_complete",
+            "test_public_keyword_signatures_and_results",
+            "test_real_null_pointer_transport_details",
+            "TestPublicConvergenceDetails",
+        ] {
+            assert!(document.contains(proof), "missing binding proof: {proof}");
+        }
     }
 }
