@@ -167,3 +167,14 @@ fn checkout_with_missing_script_fails() {
     fs::create_dir_all(s.root.join("tools/gate.d")).unwrap();
     assert!(std::panic::catch_unwind(|| script_in(&s.root)).is_err());
 }
+
+/// Given a formatter error without output, when Go lint runs, then the language fails.
+#[test]
+fn formatter_failure_is_not_hidden() {
+    let Some(text) = script() else { return };
+    let s = setup("formatter", &text, 0);
+    fs::write(s.bin.join("gofmt"), "#!/bin/sh\nexit 1\n").unwrap();
+    let (code, out) = lint(&s, &["go"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.contains("lint: go has findings"), "{out}");
+}
