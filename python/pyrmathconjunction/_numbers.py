@@ -5,16 +5,17 @@ import ctypes
 import dataclasses
 import functools
 import inspect
-import math
 import sys
 from collections import abc
 from fractions import Fraction
 from typing import cast
 
 from . import _native
-from ._errors import check
+from ._errors import ConjunctionError, check
 from ._number_forms import FORMS
 from ._types import RESULTS
+
+_RECORDS = tuple(RESULTS.values())
 
 
 class Ratio(ctypes.Structure):
@@ -30,19 +31,24 @@ EncounterRatio = type(
 )
 
 
+def _sequence(value: object) -> bool:
+    numpy = sys.modules.get("numpy")
+    return isinstance(value, (tuple, list)) or isinstance(value, getattr(numpy, "ndarray", ()))
+
+
 def _leaves(value: object) -> abc.Iterator[object]:
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+    if isinstance(value, _RECORDS):
         for field in dataclasses.fields(value):
             yield from _leaves(getattr(value, field.name))
-    elif isinstance(value, (tuple, list)):
+    elif _sequence(value):
         for item in value:
             yield from _leaves(item)
     else:
         yield value
 
 
-def _checked(value: object, *, single: bool = False) -> object:
-    if isinstance(value, bool):
+def _checked(value: object) -> object:
+    if isinstance(value, bool) or isinstance(value, getattr(sys.modules.get("numpy"), "bool_", ())):
         message = "bool is not a real number"
         raise TypeError(message)
     if isinstance(value, (int, Fraction)):
@@ -53,29 +59,18 @@ def _checked(value: object, *, single: bool = False) -> object:
     else:
         # Preserve measured objects and the existing nonnumeric error path.
         rounded = value
-    if (
-        single
-        and isinstance(rounded, (int, float))
-        and math.isfinite(rounded)
-        and abs(rounded) > float.fromhex("0x1.fffffep+127")
-    ):
-        message = "value is outside the finite f32 range"
-        raise OverflowError(message)
     return rounded
 
 
-def _convert(value: object, *, single: bool) -> object:
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+def _convert(value: object) -> object:
+    if isinstance(value, _RECORDS):
         return dataclasses.replace(
             value,
-            **{
-                f.name: _convert(getattr(value, f.name), single=single)
-                for f in dataclasses.fields(value)
-            },
+            **{f.name: _convert(getattr(value, f.name)) for f in dataclasses.fields(value)},
         )
-    if isinstance(value, (tuple, list)):
-        return tuple(_convert(item, single=single) for item in value)
-    return _checked(value, single=single)
+    if _sequence(value):
+        return tuple(_convert(item) for item in value)
+    return _checked(value)
 
 
 def _ratio(value: object) -> Ratio:
@@ -118,6 +113,7 @@ def _wrap(
     single: abc.Callable,
     *,
     explicit: bool,
+    compiled: object,
 ) -> abc.Callable:
     original = single if explicit else plain
     signature = inspect.signature(original)
@@ -131,12 +127,17 @@ def _wrap(
         float32 = getattr(numpy, "float32", ())
         use_single = explicit or (bool(leaves) and all(isinstance(x, float32) for x in leaves))
         for x in leaves:
-            _checked(x, single=use_single)
+            _checked(x)
         _, _, has_single, has_ratio = FORMS[name]
         exact_inputs = bool(leaves) and all(isinstance(x, (int, Fraction)) for x in leaves)
         if has_ratio and exact_inputs and not use_single:
-            return _ratio_call(name, values)
-        if not has_ratio and any(isinstance(x, Fraction) for x in leaves):
+            try:
+                return _ratio_call(name, values)
+            except ConjunctionError as error:
+                if compiled is not None:
+                    compiled.raise_status(error.status, error.name, error.reason)
+                raise
+        if not has_ratio and exact_inputs and any(isinstance(x, Fraction) for x in leaves):
             message = f"{name} has no ratio form for its structured or array inputs"
             raise TypeError(message)
         if use_single and not has_single:
@@ -144,7 +145,7 @@ def _wrap(
             raise TypeError(message)
         if not use_single and all(isinstance(x, float) for x in leaves):
             return plain(*args, **kwargs)
-        converted = [_convert(value, single=use_single) for value in values]
+        converted = [_convert(value) for value in values]
         return (single if use_single else plain)(*converted)
 
     return call
@@ -155,5 +156,9 @@ def install(namespace: dict[str, object]) -> None:
     for name in FORMS:
         plain = cast("abc.Callable", namespace[name])
         single = cast("abc.Callable", namespace[f"{name}_f32"])
-        namespace[name] = _wrap(name, plain, single, explicit=False)
-        namespace[f"{name}_f32"] = _wrap(name, plain, single, explicit=True)
+        namespace[name] = _wrap(
+            name, plain, single, explicit=False, compiled=namespace.get("_compiled")
+        )
+        namespace[f"{name}_f32"] = _wrap(
+            name, plain, single, explicit=True, compiled=namespace.get("_compiled")
+        )

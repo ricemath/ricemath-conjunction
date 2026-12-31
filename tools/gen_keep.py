@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     ROOT / "capi" / "include" / "ricemath_conjunction.h",
     ROOT / "capi" / "include" / "ricemath_conjunction_uncertain.h",
+    ROOT / "capi" / "include" / "ricemath_conjunction_numbers.h",
 )
 OUT = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 DECLARATION = re.compile(r"^[A-Za-z_][\w \t]*?[ \t*]+(rm_conjunction_\w+)\(", re.MULTILINE)

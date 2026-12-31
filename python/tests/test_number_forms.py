@@ -140,7 +140,7 @@ def test_denominator_and_ratio_bounds() -> None:
 
 def test_f32_range() -> None:
     """Explicit f32 calls reject a finite double above the single precision range."""
-    with pytest.raises(OverflowError, match="f32 range"):
+    with pytest.raises(rc.InvalidInputError):
         rc.normal_upper_tail_f32(1e39)
 
 
