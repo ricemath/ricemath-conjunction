@@ -1,7 +1,7 @@
 # SVERIF recheck 2: repaired normal-family and Pc verification
 
 Base: db41acdf7af51db46e69ceff1482415b3acd53e3. Date: 2026-12-06.
-All 105 prior statement IDs are retained. A partial check remains SKIPPED when any required proof is missing; passing fixture or wrapper tests are not fresh independent mathematical verification.
+The current statement table includes the repairs below; later recheck sections are historical observations. All 105 prior statement IDs are retained. A partial check remains SKIPPED when any required proof is missing; passing fixture or wrapper tests are not fresh independent mathematical verification.
 Historical recheck 1 environment: the default isolated Python import failed (ModuleNotFoundError: mpmath). The supplied oracle environment runs mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 with `-I`; no installation or network was used.
 
 | ID | Result | Evidence |
@@ -39,12 +39,12 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D2.13 | yes | Pc recheck: scaled Pc and both dilution endpoints pass fresh independently rounded O/S/X cases in both types; Lambert-W O, bracketed log-density S, SciPy Lambert-W/brentq X. Extension bounds follow the independent typed numpy mirror rule. |
 | D2.14 | yes | Pc recheck: orientation min/max and both fields of both shape maxima pass fresh O/S/X cases in both types. S uses eigsy and numerical stationary points. F4 property contradiction remains open. |
 | D2.15 | yes | tests/sverif.rs::d2_fresh_points_f32/f64 replay 33 f32 and 35 f64 tail/inverse tuples with exact binary O, independent S and X, k=32 tail/64 inverse. d2_known_upper_quantile_near_half_f64 is enabled and asserts all six F3 rows; none is excluded. |
-| D3.1 | SKIPPED | No per-argument/component matrix of signed zeros, subnormals, extrema, NaNs and infinities for all 30 APIs exists in tests/sverif.rs; passing fixture errors are partial coverage. |
-| D3.2 | SKIPPED | Existing Chan/Foster/RTN tests check selected first-invalid fields; no all-function multifault and output-overflow matrix was supplied or run. |
+| D3.1 | SKIPPED | Repaired nonfinite subset: d3_all_api_nonfinite_and_multifault_matrix replays all argument components of all 30 original APIs in both types (876 rows/type including adjacent multifaults). Allowed infinities remain in normal limit tests. Signed-zero, finite subnormal/normal/extreme and negative-value classification for every component remains unwritten; no complete special-value claim. |
+| D3.2 | SKIPPED | Repaired multifault subset: d3_all_api_nonfinite_and_multifault_matrix checks each adjacent NaN pair, first-invalid names, all 30 APIs and both types. RTN covariance passthrough is c as documented. A complete output-overflow matrix remains unwritten. |
 | D3.3 | SKIPPED | approach fallback/zero-speed unit tests and fixture replay pass; fresh probes on both sides of every smallest-axis tie are absent. |
-| D3.4 | SKIPPED | principal_rules, eigenvalue properties and fixture replay pass; fresh next-representable PSD-boundary O samples are absent. |
-| D3.5 | SKIPPED | Encounter consumer error fixtures pass; every consumer and both near-singular correlation limits lack fresh independent O checks. |
-| D3.6 | SKIPPED | tests/encounter.rs bad_covariance_and_zero_velocity and fixtures pass; no fresh full c1/c2 covariance-minor boundary matrix with O. |
+| D3.4 | yes | d3_fresh_geometry_boundary_neighbors checks both signs of the next-representable neighbors of determinant zero using exact-input O, spec k=32 and oracle condition scale, in both types; invalid sides name sxy. Existing principal_rules and eigenvalue tests cover zero diagonals, isotropy and angle conventions. |
+| D3.5 | SKIPPED | New exact-input O neighbors cover mahalanobis_2d and pc_small_radius at positive correlation; the all-API nonfinite matrix also checks every encounter component. Fresh valid near-singular points for every Pc consumer and both correlation signs remain unwritten. |
+| D3.6 | yes | d3_fresh_geometry_boundary_neighbors checks both adjacent sides of all three 2x2 covariance-minor boundaries for each of c1/c2 with exact-input O and spec k=128 in both types. d3_all_api_nonfinite_and_multifault_matrix covers every nonfinite component; existing encounter edge/fixture tests cover negative diagonals and zero covariance. |
 | D3.7 | yes | tests/sverif.rs::d3_normal_endpoints_both_types checks the Cartesian ordered/unordered endpoint matrix for both types: infinities, finite extrema, signed zeros, minimum subnormal/normal, NaN; first-invalid lo/hi names, zero mass, half-line/full-line limits and centre/half validation order pass. |
 | D3.8 | yes | Fresh adjacent representable samples at h=1/8, |c|h=1 and lo/hi=0 pass O/S/X for both types in d2_fresh_points_f32/f64. d4_normal_branch_neighbors_both_types also checks inverse neighbors around 1/4, 1/2 and 3/4. |
 | D3.9 | yes | Fresh normal_interval(1,1.0000001) and normal_centred(2.14,8.6e-5), independently rounded for each type, pass exact-input O and scaled density-quadrature S under k=32 condition bounds; S does not subtract near-equal CDFs. |
@@ -52,11 +52,11 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
 | D3.12 | SKIPPED | Partial: all nine Pc APIs reject a nonfinite miss, zero radius and an indefinite covariance in both types; zero miss returns NoValue for maxima/dilution. Exhaustive field precedence and positive-determinant negative-definite rejection remain outside this harness. |
 | D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
-| D3.14 | SKIPPED | screen invalid_eccentricity_and_speed and duration limits pass; no full eccentricity/neighbor endpoint matrix with independent O. |
+| D3.14 | SKIPPED | New exact-input O checks both eccentricities on adjacent sides of zero and one and sphere tangency on adjacent miss values, in both types. Existing screen limits pass. Full independent neighbor coverage at zero speed, zero d and all simultaneous endpoint combinations remains unwritten. |
 | D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
 | D3.16 | yes | d234_extensions_both_types checks equal-velocity behavior, rounded-collinear frames and multifault precedence for both types; existing encounter_rtn tests cover self-state and undefined object frames; equal velocities project to zero without a rotating-frame correction. |
 | D3.17 | yes | F5 closed (recheck 3 after fixes): tests/sverif.rs::d3_ellipsoid_tangent_repeated_root_bits runs without ignore and passes; both tangent roots have equal bits. Bounded tangent neighbors, stationary/miss behavior, signed receding roots and independent slow-path O/S/X checks pass for both types. |
-| D3.18 | SKIPPED | Partial: both-type endpoint validation and adjacent inverse branch round trips now pass in tests/sverif.rs. The eight-step termination limit is present in src/normal.rs; no inverse iteration-failure witness has been established. That remaining claim is not closed. |
+| D3.18 | SKIPPED | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
 | D3.19 | SKIPPED | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
 | D3.20 | SKIPPED | Pc scope complete for all three variants: invalid fields/radii, zero-miss/overflow NoValue, public Chan Poisson and Foster quadrature NoConvergence. Complete all-30-API coverage remains outside this recheck. |
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
@@ -74,7 +74,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D4.13 | yes | d234_extensions_both_types checks all five encounter components bitwise against explicit inertial composition for both types; existing encounter_rtn properties additionally check miss norm and self-state. |
 | D4.14 | yes | d234_extensions_both_types checks ordered root boundary-equation residuals, duration difference and time-unit transformation in both types with explicit operation-count bounds; exact tangent coincidence is separately tracked as F5. |
 | D4.15 | yes | Existing scale_properties_f64/f32 plus consolidated Pc checks cover endpoint residuals, straddling and maximum equality. Fresh independent Lambert-W, bracketed-root and SciPy rows pass spec bounds. |
-| D4.16 | no | F4 (test now asserts the ratio and passes; the statement as worded stays false until the owner changes the spec P wording): d4_orientation_scale_bounds_major_axis passes with the ratio relation. At xm=4, zm=0, C=I, r=0.1, both.pc=0.00022992465073215152 < major.pc=0.0007581633246407919. The spec formula and its P claim conflict. |
+| D4.16 | yes | F4 repaired in spec/pc_shape.yaml and dod.md: both.pc/major.pc = 2 s1/(rho sqrt(E)); ordering is conditional on rho <= 2 s1/sqrt(E). d6_shape_ordering_contract guards the wording; d4_orientation_scale_bounds_major_axis and d4_orientation_scale_major_axis_ratio check the relation and both orderings. |
 | D4.17 | yes | tests/sverif.rs::d4_normal_branch_neighbors_both_types checks inverse monotonicity, sign symmetry and upper/lower round trips on both sides of 1/4, 1/2 and 3/4 for f32/f64; bound is the propagated sum of k=64 inverse and k=32 tail condition bounds. |
 | D4.18 | SKIPPED | Both-type simultaneous length/time transformations now cover RTN relative/miss/encounter outputs and ellipsoid roots/duration, including position, velocity and projected covariance. Frame and covariance rotations also have separate fresh O/S/X and geometric checks. Whole-library speed/probability transforms remain outside this task. |
 | D5.1 | SKIPPED | Present inventory: C 30 functions x 2 precisions (header/symbol gate and C smoke); wasm 30 x 2 (replay.mjs and check-types.mjs); pure Go 30 generic functions (TestEveryRustFunctionHasAGoFunction); cgo 17 x 2 (TestExportedFunctions); Python ctypes 30 x 2 (test_every_function_covered). The 13 core additions have no cgo export. Pending task ids and pyo3/SIMD evidence are unavailable; no REST access is authorized. Absence is not a defect. |
@@ -101,7 +101,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D6.3 | SKIPPED | No complete every-function comparison of documented caller-type versus f64-coefficient evaluation paths was established; fixture agreement is not proof of the precision-policy implementation. |
 | D6.4 | SKIPPED | check_fn_docs reports all sections for 30 functions and 29 core doctests pass; this does not establish one executable example for every public type, field and constant. |
 | D6.5 | SKIPPED | PLAN.md distinguishes Chan isotropic, Foster disk, square and small-radius approximations; no every-API documentation audit of values above one was established. |
-| D6.6 | SKIPPED | Extension specs state domains/conventions, but complete doc-to-contract audit remains incomplete; F4 also exposes contradictory shape-property wording. |
+| D6.6 | SKIPPED | F4 contradictory shape wording repaired and guarded by d6_shape_ordering_contract. A complete every-extension doc-to-contract audit remains unwritten; this repair is not that audit. |
 | D7.1 | yes | check_fixtures: 4 files match tests/fixtures/MANIFEST. Generator sources were read as oracle definitions, never as crate implementation; fixture headers carry provenance. |
 | D7.2 | yes | Normal replay now uses k=32 mass/tail and k=64 inverse with each exact-input analytic condition scale. No tolerance was widened; actual errors include the stored O rounding residual. Other function rows remain outside this repair. |
 | D7.3 | no | F1: fresh replay lacks complete O/S/X and all-function P routes; wrapper/native bit agreement is explicitly not counted as an independent mathematical route. |
@@ -292,3 +292,36 @@ Findings:
 Other SKIPPED statements (D1, D5, D6, D7 audits and binding inventories) need tests or audits that this row may not add within its limits; they stay SKIPPED with their reasons above. No line of src/ or other limited folders is changed; no code defect was found. Follow-ups are in docs/sverif/followups.md (SVERIF-FIX-R4 rows).
 
 SVERIF: B 2026-12-07 2cd1053
+
+## Open-finding repair evidence
+
+This repair assigns no grade. F4 wording is repaired under the present task authorization;
+the mathematical formulas and implementation are unchanged. Earlier owner-decision and
+ignored-test statements above describe historical heads, not this repair.
+
+The generator adds 876 domain-error rows and 58 boundary rows per precision. The new
+nonfinite matrix covers every component and adjacent pair of the 30 originally audited
+APIs. It does not claim to audit APIs added after that inventory. Boundary O is evaluated
+at exact binary inputs with 60 digits, using the unchanged oracle condition scales and
+spec k. The normal/Pc/extension/osx reference rows are preserved by --invalid-only.
+No fixture value is hand-authored. Reproduce the additions with:
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-31 --invalid-only`.
+The appended sections record the actual oracle versions; historical headers describe
+only their original sections. Full generation and --pc-only also write these sections.
+
+Before repair, d6_shape_ordering_contract and the new invalid-matrix test failed while
+all 24 original sverif tests passed. Before boundary generation the new boundary test
+failed with zero rows. The new disposition-inventory test also failed before the
+followups were updated. These are verification/documentation repairs, not changes to
+numerical library results. The inverse scan observes an existing f32 NoValue path;
+its bounded f64 result does not prove that path unreachable.
+
+Focused validation: std and no_std sverif (28 tests at the first completed replay,
+zero ignored, under one second per target); no_std pc_shape (5 tests). The final
+replay also includes the disposition test. Spec, fixture MANIFEST, function-doc,
+Rust clippy and Python ruff checks pass. The full gate is reserved for the factory
+by the session instructions; no new GATE GREEN claim is made here.
+
+F1 and the other audit/inventory omissions are not fully repaired. Their precise
+remaining work, including all SKIPPED/no table statements, is in followups.md.
+The absence of evidence is not an algorithm defect or an impossibility proof.
