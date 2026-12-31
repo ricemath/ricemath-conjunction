@@ -575,6 +575,55 @@ def osx_lines() -> list[str]:
     return lines
 
 
+def boundary_cases(dtype: type) -> list[tuple[str, list[float]]]:
+    """Adjacent binary neighbors at PSD, covariance-minor and screening boundaries."""
+    gen = importlib.import_module("gen_fixtures")
+    plane = next(f.defaults for f in gen.build() if f.name == "encounter_plane")
+    cases = []
+    for direction in (-math.inf, math.inf):
+        neighbor = float(np.nextafter(dtype(1), dtype(direction)))
+        cases.extend([("principal_2d", [1, neighbor, 1]),
+                      ("principal_2d", [1, -neighbor, 1]),
+                      ("apsis_gap", [2.3, neighbor, 3.7, 0.1]),
+                      ("apsis_gap", [2.3, 0.1, 3.7, neighbor]),
+                      ("encounter_duration", [neighbor, 1.7, 1]),
+                      ("mahalanobis_2d", [0.3, -0.1, 1, neighbor, 1]),
+                      ("pc_small_radius", [0.3, -0.1, 1, neighbor, 1, 0.01])])
+        for at in (12, 18):
+            for cross in (1, 2, 4):
+                a = list(plane)
+                a[at:at+6] = [1, 0, 0, 1, 0, 1]
+                a[at+cross] = neighbor
+                cases.append(("encounter_plane", a))
+        zero = float(np.nextafter(dtype(0), dtype(direction)))
+        cases.extend([("apsis_gap", [2.3, zero, 3.7, 0.1]),
+                      ("apsis_gap", [2.3, 0.1, 3.7, zero])])
+    return cases
+
+
+def boundary_lines() -> list[str]:
+    """O at exact typed inputs, with unchanged spec k and oracle condition scales."""
+    gen = importlib.import_module("gen_fixtures")
+    functions = {f.name: f for f in gen.build()}
+    lines = ["# boundary v1: type function args field error O scale k boundary; O 60 digits"]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, raw in boundary_cases(dtype):
+            fn = functions[name]
+            values = [float(dtype(v)) for v in raw]
+            text = " ".join(map(repr, values))
+            bad = gen.first_bad(fn, values, dtype)
+            if bad:
+                lines.append("\t".join((tag, name, text, "-", bad, "-", "-", "-", "boundary")))
+                continue
+            a = [mp.mpf(v) for v in values]
+            o = gen.as_dict(fn.fields, fn.o(*a))
+            scale = gen.scales(fn, a, o)
+            for field in fn.fields:
+                lines.append("\t".join((tag, name, text, field, "-", mp.nstr(o[field], 40),
+                                          mp.nstr(scale[field], 17), str(fn.k), "boundary")))
+    return lines
+
+
 def invalid_definitions() -> list[tuple[str, list[float], list[str]]]:
     """Per-component nonfinite and adjacent-pair faults from independent domain rules.
 
@@ -642,8 +691,9 @@ def write_invalid_only(*, enabled: bool) -> bool:
     if enabled:
         out = ROOT / "tests/sverif/generated/fresh_points.tsv"
         lines = [line for line in out.read_text().splitlines()
-                 if not line.endswith("\tinvalid") and not line.startswith("# invalid")]
-        out.write_text("\n".join(lines + invalid_lines()) + "\n")
+                 if not line.endswith(("\tinvalid", "\tboundary"))
+                 and not line.startswith(("# invalid", "# boundary"))]
+        out.write_text("\n".join(lines + invalid_lines() + boundary_lines()) + "\n")
     return enabled
 
 
@@ -720,6 +770,7 @@ def main() -> None:
                  and not line.startswith("# Pc")]
     lines.extend(pc_rows(args.date))
     lines.extend(invalid_lines())
+    lines.extend(boundary_lines())
     out.write_text("\n".join(lines)+"\n")
 
 

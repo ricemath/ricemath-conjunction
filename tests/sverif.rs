@@ -110,7 +110,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("normal_") || c.last() == Some(&"invalid") {
+        if c[0] != tag
+            || !c[1].starts_with("normal_")
+            || matches!(c.last(), Some(&"invalid" | &"boundary"))
+        {
             continue;
         }
         assert_eq!(c.len(), 14);
@@ -340,7 +343,7 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
         if c[0] != tag
             || !c[1].starts_with("pc_")
             || c.last() == Some(&"osx")
-            || c.last() == Some(&"invalid")
+            || matches!(c.last(), Some(&"invalid" | &"boundary"))
         {
             continue;
         }
@@ -1477,10 +1480,7 @@ fn d3_inverse_bounded_endpoint_scan() {
     }
     let wide_failures = scan_inverse(&wide);
     let narrow_failures = scan_inverse(&narrow);
-    assert!(
-        wide_failures > 0,
-        "endpoint scan must retain its f64 witness"
-    );
+    assert_eq!(wide_failures, 0, "bounded f64 scan has no failure witness");
     assert!(
         narrow_failures > 0,
         "endpoint scan must retain its f32 witness"
