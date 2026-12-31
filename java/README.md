@@ -28,9 +28,6 @@ Then tell the library where the C library is. Set the system property `ricemath.
 java --enable-native-access=ALL-UNNAMED -Dricemath.conjunction.lib=target/release/libricemath_conjunction_capi.so -cp target/java/conjunction.jar:. Example
 ```
 
-When the package is on Maven Central, this command installs it. The package is not on Maven Central yet.
-The jar from Maven Central holds the C library, so you set no property.
-
 Maven:
 
 ```xml
@@ -48,6 +45,17 @@ implementation 'com.ricemath:ricemath-conjunction:0.1.2'
 ```
 
 Gradle (Kotlin DSL): `implementation("com.ricemath:ricemath-conjunction:0.1.2")`.
+
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-conjunction-capi
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/conjunction/*.java
+jar --create --file target/java/conjunction.jar -C target/java/classes .
+```
+
+The jar from Maven Central holds the C library, so you set no property.
 
 The jar holds the native library for these platforms, at `native/<os>-<arch>/<file>`:
 
