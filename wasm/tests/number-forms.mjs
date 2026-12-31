@@ -116,6 +116,10 @@ for (const row of rows) {
       const input = column === 'f32' ? args : map(args, rational);
       const expected = m[column === 'f32' ? 'f32' : 'f64'][member](...args);
       for (const api of [m.f64, m.f32]) assert.deepEqual(api[name](...input), expected);
+      if (column === 'ratio') {
+        const pairs = map(input, x => typeof x === 'bigint' ? { num: x, den: 1n } : x);
+        assert.deepEqual(m.f64[name](...pairs), expected);
+      }
       if (column === 'f32') {
         map(expected, x => { assert.equal(x, Math.fround(x)); return x; });
       }
@@ -155,6 +159,7 @@ test('fraction conversion rounds once, including halfway ties and negative denom
   ];
   for (const [value, expected] of cases) {
     assert.equal(m.f64.normalUpperTailRatio(value), m.f64.normalUpperTail(expected));
+    if (expected > 0) assert.equal(m.f64.encounterDurationRatio(0n, 2n, value), expected);
   }
 });
 
@@ -164,4 +169,11 @@ test('F32 recursively rounds typed-array inputs and rejects wrong argument count
   assert.equal(m.f64.mahalanobis3dCombinedF32(r, c), m.f32.mahalanobis3dCombined([1, 0, 0], c));
   assert.throws(() => m.f64.normalIntervalF32(0));
   assert.throws(() => m.f64.normalIntervalRatio(0n));
+});
+
+
+test('single precision rejects result overflow and nonnumeric arguments', () => {
+  assert.throws(() => m.f64.encounterDurationF32(0, 1e-30, 1e30));
+  assert.throws(() => m.f64.normalUpperTailF32(0n), TypeError);
+  assert.throws(() => m.f64.normalUpperTailF32(NaN), RangeError);
 });
