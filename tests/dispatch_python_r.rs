@@ -8,10 +8,13 @@ fn read(path: &str) -> String {
     fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {full}: {e}"))
 }
 
-/// Plain overload comes first: each in-scope stub function has the plain line, then the measured.
+/// The plain number-form overload accepts floats and precedes the measured overload.
 #[test]
 fn stub_plain_overload_precedes_measured_overload() {
     let stub = read("python/pyrmathconjunction/__init__.pyi");
+    assert!(stub
+        .lines()
+        .any(|line| line == "RealInput: TypeAlias = float | Fraction | Float32"));
     let lines: Vec<&str> = stub.lines().collect();
     let mut seen = 0;
     for (i, line) in lines.iter().enumerate() {
@@ -19,7 +22,7 @@ fn stub_plain_overload_precedes_measured_overload() {
             if line.contains("Uncertain") {
                 assert_eq!(
                     lines[i - 2],
-                    "def pc_foster(e: Encounter, r: float) -> float: ..."
+                    "def pc_foster(e: Encounter, r: RealInput) -> float: ..."
                 );
                 assert_eq!(lines[i - 3], "@overload");
                 seen += 1;
