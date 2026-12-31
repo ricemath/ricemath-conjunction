@@ -605,7 +605,10 @@ def boundary_lines() -> list[str]:
     """O at exact typed inputs, with unchanged spec k and oracle condition scales."""
     gen = importlib.import_module("gen_fixtures")
     functions = {f.name: f for f in gen.build()}
-    lines = ["# boundary v1: type function args field error O scale k boundary; O 60 digits"]
+    lines = [(f"# boundary v1: tools/sverif/fresh_points.py; python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              "type function args field error O scale k boundary; O 60 digits; "
+              "scale and k from tools/oracle/gen_fixtures.py")]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, raw in boundary_cases(dtype):
             fn = functions[name]
@@ -667,7 +670,9 @@ def invalid_definitions() -> list[tuple[str, list[float], list[str]]]:
 def invalid_lines() -> list[str]:
     """Write the invalid-input matrix without calling the implementation."""
     definitions = invalid_definitions()
-    lines = ["# invalid v1: type function args first-invalid component invalid; domain rules only"]
+    lines = [(f"# invalid v1: tools/sverif/fresh_points.py; python {platform.python_version()}; "
+              f"numpy {np.__version__}; type function args first-invalid component invalid; "
+              "domain rules only; finite extreme outputs not classified")]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, default, fields in definitions:
             for i, field in enumerate(fields):
@@ -767,7 +772,8 @@ def main() -> None:
     if args.pc_only:
         lines = [line for line in out.read_text().splitlines()
                  if ("\tpc_" not in line or line.endswith("\tosx"))
-                 and not line.startswith("# Pc")]
+                 and not line.startswith(("# Pc", "# invalid", "# boundary"))
+                 and not line.endswith(("\tinvalid", "\tboundary"))]
     lines.extend(pc_rows(args.date))
     lines.extend(invalid_lines())
     lines.extend(boundary_lines())
