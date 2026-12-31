@@ -400,7 +400,7 @@ Statement table (changes since recheck 3):
 
 | Statement | Result | Evidence |
 |---|---|---|
-| D3.18 inverse iteration failure | closed (witness exists) | `d3_inverse_iteration_witnesses_both_types` and `d7_inverse_iteration_disposition_matches_witnesses` pass |
+| Statement D3.18 inverse iteration failure | closed (witness exists) | `d3_inverse_iteration_witnesses_both_types` and `d7_inverse_iteration_disposition_matches_witnesses` pass |
 | D5.14 Go type inventory | closed | `d7_go_type_inventory_disposition` passes; Go tests are run by the factory gate, not here |
 | D4.16 / D6.6 shape ordering | closed | `d4_orientation_scale_bounds_major_axis`, `d4_orientation_scale_major_axis_ratio`, `d6_shape_ordering_contract` pass; tests/pc_shape.rs passes |
 | D3.17 repeated root bits | closed | `d3_ellipsoid_tangent_repeated_root_bits` passes |
