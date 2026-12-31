@@ -2,43 +2,106 @@
 """Indexed number forms supported by the existing Python ABI."""
 
 FORMS = {
-    "closest_approach": (("state", "state"), "approach", True, False),
-    "encounter_frame": (("state", "state"), "frame", True, False),
-    "rtn_frame": (("state",), "frame", True, False),
-    "cov_rtn_to_inertial": (("state", "cov3"), "cov3", True, False),
-    "cov_inertial_to_rtn": (("state", "cov3"), "cov3", True, False),
-    "encounter_plane": (("state", "state", "cov3", "cov3"), "encounter", True, False),
-    "principal_2d": (("value", "value", "value"), "principal2", True, True),
-    "mahalanobis_2d": (("encounter",), "value", True, False),
-    "pc_small_radius": (("encounter", "value"), "value", True, True),
-    "normal_interval": (("value", "value"), "value", True, True),
-    "normal_centred": (("value", "value"), "value", True, True),
-    "pc_foster": (("encounter", "value"), "value", True, True),
-    "pc_chan": (("encounter", "value"), "value", True, True),
-    "pc_equal_area_square": (("encounter", "value"), "value", True, True),
-    "pc_max_small_radius": (("encounter", "value"), "pc_max", True, True),
-    "apsis_gap": (("value", "value", "value", "value"), "value", True, True),
-    "encounter_duration": (("value", "value", "value"), "value", True, True),
-    "pc_orientation_bounds": (("encounter", "value"), "pair", True, True),
-    "pc_max_major_axis": (("encounter", "value"), "pc_max", True, True),
-    "pc_max_orientation_scale": (("encounter", "value"), "pc_max", True, True),
-    "pc_small_radius_scaled": (("encounter", "value", "value"), "value", True, True),
-    "pc_dilution_scales": (("encounter", "value", "value"), "pair", True, True),
-    "normal_upper_tail": (("value",), "value", True, True),
-    "normal_upper_quantile": (("value",), "value", True, True),
-    "normal_quantile": (("value",), "value", True, True),
-    "ellipsoid_entry_exit": (("vec3", "vec3", "vec3"), "pair", True, False),
-    "ellipsoid_duration": (("vec3", "vec3", "vec3"), "value", True, False),
-    "encounter_plane_rtn": (("state", "state", "cov3", "cov3"), "encounter", True, False),
-    "relative_state_rtn": (("state", "state"), "state", True, False),
-    "miss_vector_rtn": (("state", "state"), "vec3", True, False),
-    "mahalanobis_3d": (("vec3", "vec3", "cov3", "cov3"), "value", True, False),
-    "mahalanobis_3d_combined": (("vec3", "cov3"), "value", True, False),
-    "mahalanobis_3d_tail": (("value",), "value", True, True),
-    "pc_monte_carlo": (
-        ("state", "matrix6", "value", "normals", "value"),
-        "monte_carlo",
-        True,
-        False,
+    'closest_approach': (
+        ('state', 'state'), 'approach', True, False,
+    ),
+    'encounter_frame': (
+        ('state', 'state'), 'frame', True, False,
+    ),
+    'rtn_frame': (
+        ('state',), 'frame', True, False,
+    ),
+    'cov_rtn_to_inertial': (
+        ('state', 'cov3'), 'cov3', True, False,
+    ),
+    'cov_inertial_to_rtn': (
+        ('state', 'cov3'), 'cov3', True, False,
+    ),
+    'encounter_plane': (
+        ('state', 'state', 'cov3', 'cov3'), 'encounter', True, False,
+    ),
+    'principal_2d': (
+        ('value', 'value', 'value'), 'principal2', True, True,
+    ),
+    'mahalanobis_2d': (
+        ('encounter',), 'value', True, False,
+    ),
+    'pc_small_radius': (
+        ('encounter', 'value'), 'value', True, True,
+    ),
+    'normal_interval': (
+        ('value', 'value'), 'value', True, True,
+    ),
+    'normal_centred': (
+        ('value', 'value'), 'value', True, True,
+    ),
+    'pc_foster': (
+        ('encounter', 'value'), 'value', True, True,
+    ),
+    'pc_chan': (
+        ('encounter', 'value'), 'value', True, True,
+    ),
+    'pc_equal_area_square': (
+        ('encounter', 'value'), 'value', True, True,
+    ),
+    'pc_max_small_radius': (
+        ('encounter', 'value'), 'pc_max', True, True,
+    ),
+    'apsis_gap': (
+        ('value', 'value', 'value', 'value'), 'value', True, True,
+    ),
+    'encounter_duration': (
+        ('value', 'value', 'value'), 'value', True, True,
+    ),
+    'pc_orientation_bounds': (
+        ('encounter', 'value'), 'pair', True, True,
+    ),
+    'pc_max_major_axis': (
+        ('encounter', 'value'), 'pc_max', True, True,
+    ),
+    'pc_max_orientation_scale': (
+        ('encounter', 'value'), 'pc_max', True, True,
+    ),
+    'pc_small_radius_scaled': (
+        ('encounter', 'value', 'value'), 'value', True, True,
+    ),
+    'pc_dilution_scales': (
+        ('encounter', 'value', 'value'), 'pair', True, True,
+    ),
+    'normal_upper_tail': (
+        ('value',), 'value', True, True,
+    ),
+    'normal_upper_quantile': (
+        ('value',), 'value', True, True,
+    ),
+    'normal_quantile': (
+        ('value',), 'value', True, True,
+    ),
+    'ellipsoid_entry_exit': (
+        ('vec3', 'vec3', 'vec3'), 'pair', True, False,
+    ),
+    'ellipsoid_duration': (
+        ('vec3', 'vec3', 'vec3'), 'value', True, False,
+    ),
+    'encounter_plane_rtn': (
+        ('state', 'state', 'cov3', 'cov3'), 'encounter', True, False,
+    ),
+    'relative_state_rtn': (
+        ('state', 'state'), 'state', True, False,
+    ),
+    'miss_vector_rtn': (
+        ('state', 'state'), 'vec3', True, False,
+    ),
+    'mahalanobis_3d': (
+        ('vec3', 'vec3', 'cov3', 'cov3'), 'value', True, False,
+    ),
+    'mahalanobis_3d_combined': (
+        ('vec3', 'cov3'), 'value', True, False,
+    ),
+    'mahalanobis_3d_tail': (
+        ('value',), 'value', True, True,
+    ),
+    'pc_monte_carlo': (
+        ('state', 'matrix6', 'value', 'normals', 'value'), 'monte_carlo', True, False,
     ),
 }

@@ -53,10 +53,14 @@ def _checked(value: object, *, single: bool = False) -> object:
     else:
         # Preserve measured objects and the existing nonnumeric error path.
         rounded = value
-    if single and isinstance(rounded, (int, float)) and math.isfinite(rounded):
-        if abs(rounded) > float.fromhex("0x1.fffffep+127"):
-            message = "value is outside the finite f32 range"
-            raise OverflowError(message)
+    if (
+        single
+        and isinstance(rounded, (int, float))
+        and math.isfinite(rounded)
+        and abs(rounded) > float.fromhex("0x1.fffffep+127")
+    ):
+        message = "value is outside the finite f32 range"
+        raise OverflowError(message)
     return rounded
 
 
@@ -64,7 +68,10 @@ def _convert(value: object, *, single: bool) -> object:
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return dataclasses.replace(
             value,
-            **{f.name: _convert(getattr(value, f.name), single=single) for f in dataclasses.fields(value)},
+            **{
+                f.name: _convert(getattr(value, f.name), single=single)
+                for f in dataclasses.fields(value)
+            },
         )
     if isinstance(value, (tuple, list)):
         return tuple(_convert(item, single=single) for item in value)
@@ -94,7 +101,9 @@ def _ratio_call(name: str, values: tuple[object, ...]) -> object:
     out, detail = _native.CTYPES[result, False](), _native.Detail()
     function = getattr(_native.LIB, f"rm_conjunction_{name}_ratio")
     function.argtypes = [
-        *ctypes_args, ctypes.POINTER(type(out)), ctypes.POINTER(_native.Detail),
+        *ctypes_args,
+        ctypes.POINTER(type(out)),
+        ctypes.POINTER(_native.Detail),
     ]
     function.restype = ctypes.c_int32
     check(function(*cargs, ctypes.byref(out), ctypes.byref(detail)), detail)
@@ -104,7 +113,11 @@ def _ratio_call(name: str, values: tuple[object, ...]) -> object:
 
 
 def _wrap(
-    name: str, plain: abc.Callable, single: abc.Callable, *, explicit: bool,
+    name: str,
+    plain: abc.Callable,
+    single: abc.Callable,
+    *,
+    explicit: bool,
 ) -> abc.Callable:
     original = single if explicit else plain
     signature = inspect.signature(original)
@@ -116,7 +129,7 @@ def _wrap(
         leaves = tuple(x for value in values for x in _leaves(value))
         numpy = sys.modules.get("numpy")
         float32 = getattr(numpy, "float32", ())
-        use_single = explicit or bool(leaves) and all(isinstance(x, float32) for x in leaves)
+        use_single = explicit or (bool(leaves) and all(isinstance(x, float32) for x in leaves))
         for x in leaves:
             _checked(x, single=use_single)
         _, _, has_single, has_ratio = FORMS[name]
@@ -129,6 +142,8 @@ def _wrap(
         if use_single and not has_single:
             message = f"{name} has no f32 form in the index"
             raise TypeError(message)
+        if not use_single and all(isinstance(x, float) for x in leaves):
+            return plain(*args, **kwargs)
         converted = [_convert(value, single=use_single) for value in values]
         return (single if use_single else plain)(*converted)
 

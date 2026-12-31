@@ -11,29 +11,29 @@ The Python name selects the form from its input types. All current ratio results
 | `pc_max_orientation_scale` | yes | yes |
 | `pc_small_radius_scaled` | yes | yes |
 | `pc_dilution_scales` | yes | yes |
-| `closest_approach` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `encounter_frame` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `rtn_frame` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `cov_rtn_to_inertial` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `cov_inertial_to_rtn` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `encounter_plane_rtn` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `relative_state_rtn` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `miss_vector_rtn` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `closest_approach` | yes | No exact C input adapter for these structures or arrays. |
+| `encounter_frame` | yes | No exact C input adapter for these structures or arrays. |
+| `rtn_frame` | yes | No exact C input adapter for these structures or arrays. |
+| `cov_rtn_to_inertial` | yes | No exact C input adapter for these structures or arrays. |
+| `cov_inertial_to_rtn` | yes | No exact C input adapter for these structures or arrays. |
+| `encounter_plane_rtn` | yes | No exact C input adapter for these structures or arrays. |
+| `relative_state_rtn` | yes | No exact C input adapter for these structures or arrays. |
+| `miss_vector_rtn` | yes | No exact C input adapter for these structures or arrays. |
 | `batch_kernel` | No current Python binding; batch arrays have no caller conversion workspace. | No current Python binding; batch arrays have no caller conversion workspace. |
 | `batch_force_scalar` | No current Python binding; batch arrays have no caller conversion workspace. | No current Python binding; batch arrays have no caller conversion workspace. |
 | `apsis_gap_batch` | No current Python binding; batch arrays have no caller conversion workspace. | No current Python binding; batch arrays have no caller conversion workspace. |
 | `encounter_duration_batch` | No current Python binding; batch arrays have no caller conversion workspace. | No current Python binding; batch arrays have no caller conversion workspace. |
 | `pc_chan` | yes | yes |
-| `mahalanobis_3d` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `mahalanobis_3d_combined` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `mahalanobis_3d` | yes | No exact C input adapter for these structures or arrays. |
+| `mahalanobis_3d_combined` | yes | No exact C input adapter for these structures or arrays. |
 | `mahalanobis_3d_batch` | No current Python binding; batch arrays have no caller conversion workspace. | No current Python binding; batch arrays have no caller conversion workspace. |
 | `mahalanobis_3d_tail` | yes | yes |
-| `encounter_plane` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `encounter_plane` | yes | No exact C input adapter for these structures or arrays. |
 | `pc_foster` | yes | yes |
 | `principal_2d` | yes | yes |
-| `mahalanobis_2d` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `mahalanobis_2d` | yes | No exact C input adapter for these structures or arrays. |
 | `pc_small_radius` | yes | yes |
-| `pc_monte_carlo` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `pc_monte_carlo` | yes | No exact C input adapter for these structures or arrays. |
 | `normal_interval` | yes | yes |
 | `normal_centred` | yes | yes |
 | `normal_upper_tail` | yes | yes |
@@ -41,6 +41,6 @@ The Python name selects the form from its input types. All current ratio results
 | `normal_quantile` | yes | yes |
 | `apsis_gap` | yes | yes |
 | `encounter_duration` | yes | yes |
-| `ellipsoid_entry_exit` | yes | The current C binding has no exact input adapter for these structures or arrays. |
-| `ellipsoid_duration` | yes | The current C binding has no exact input adapter for these structures or arrays. |
+| `ellipsoid_entry_exit` | yes | No exact C input adapter for these structures or arrays. |
+| `ellipsoid_duration` | yes | No exact C input adapter for these structures or arrays. |
 | `pc_equal_area_square` | yes | yes |

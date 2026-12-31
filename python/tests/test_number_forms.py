@@ -16,7 +16,7 @@ def test_rounded_integer_is_checked() -> None:
 def test_bool_is_refused() -> None:
     """A boolean is never a real input number."""
     with pytest.raises(TypeError):
-        rc.normal_upper_tail(True)
+        rc.normal_upper_tail(x=True)
 
 
 def test_fraction_dispatch() -> None:
