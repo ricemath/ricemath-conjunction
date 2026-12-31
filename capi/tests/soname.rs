@@ -24,7 +24,10 @@ fn shared_library() -> Option<PathBuf> {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../target"));
     let triple = std::env::var("TARGET").unwrap_or_default();
-    let mut candidates = vec![profile_dir.join(SHORT), target_root.join("release").join(SHORT)];
+    let mut candidates = vec![
+        profile_dir.join(SHORT),
+        target_root.join("release").join(SHORT),
+    ];
     if !triple.is_empty() {
         candidates.push(target_root.join(&triple).join("release").join(SHORT));
         candidates.push(target_root.join(&triple).join("debug").join(SHORT));
@@ -39,7 +42,9 @@ fn library_or_skip() -> Option<PathBuf> {
         return Some(path);
     }
     let cross_target = std::env::var("TARGET").ok().is_some_and(|target| {
-        std::env::var("HOST").ok().is_some_and(|host| target != host)
+        std::env::var("HOST")
+            .ok()
+            .is_some_and(|host| target != host)
     });
     let emulated_arch = cfg!(any(
         target_arch = "s390x",

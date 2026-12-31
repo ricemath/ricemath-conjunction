@@ -29,7 +29,10 @@ fn tool(root: &Path, mode: &str) -> (bool, String) {
         return (true, String::new());
     }
     let script = manifest.join("tools/bibliography.py");
-    assert!(script.exists(), "tools/ exists but tools/bibliography.py is absent");
+    assert!(
+        script.exists(),
+        "tools/ exists but tools/bibliography.py is absent"
+    );
     let out = Command::new("python3")
         .args(["-I"])
         .arg(script)
