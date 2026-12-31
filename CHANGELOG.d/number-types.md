@@ -1,0 +1,1 @@
+- Input types: the new `ExactNumber` trait takes `i32`, `u32`, `i64`, `u64`, a `Fraction` or an `(i64, i64)` pair as an exact input; an integer that `f64` cannot hold is refused, not rounded.

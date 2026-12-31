@@ -1,5 +1,7 @@
 //! Conjunction geometry and probability of collision for `f32` and `f64`.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The closest approach of two objects whose relative motion is linear over the encounter, the
 //! encounter frame and the encounter plane with the combined position covariance; the
 //! two-dimensional probability of collision by Foster's numerical integration, the Chan series
@@ -42,6 +44,7 @@
 
 mod error;
 mod float;
+mod number;
 mod types;
 mod vector;
 
@@ -66,6 +69,7 @@ pub use uncertain::{
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{Approach, Cov3, Encounter, Frame, PcMax, Principal2, State};
 
 // Root-level re-exports of the public functions.
