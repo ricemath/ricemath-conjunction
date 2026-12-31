@@ -1227,9 +1227,33 @@ A panic in the module is a `WebAssembly.RuntimeError`, not a `ConjunctionError`.
 
 ## Number types
 
-- JavaScript numbers are f64 (double precision). The `m.f64` functions use them as they are.
-- The `m.f32` functions round every input to f32 (to nearest, ties to even). They return exact f32 results as JavaScript numbers.
-- Use one module instance for each thread. Make the calls to it one after the other.
+The plain names take JavaScript numbers and use double precision. A name ending in
+`F32` rounds each input with `Math.fround`, computes in single precision, and returns
+single precision numbers in the same result shape. The existing `m.f32` namespace
+continues to work. Both namespaces also have the new endings.
+
+A name ending in `Ratio` accepts signed 64-bit `bigint` integers or
+`{ num, den }` records with signed 64-bit bigint parts. Mix these in one call,
+including the numeric fields of records and arrays. A zero denominator or a part
+outside the signed 64-bit range is an error. An integer that a JavaScript number
+cannot hold exactly, such as `9007199254740993n`, is also an error. Each fraction
+is rounded once to double precision. All currently available ratio results are
+rounded numbers, in the same shape as the plain result.
+
+```js
+console.log(m.f64.encounterDuration(0, 1, 1));
+console.log(m.f64.encounterDurationF32(0, 1, 1));
+console.log(m.f64.encounterDurationRatio(0n, 1n, { num: 1n, den: 1n }));
+```
+```text
+2
+2
+2
+```
+
+Inputs outside the finite single precision range are errors in the `F32` forms.
+The following forms are unavailable. The batch operations need an adapter for
+caller-owned output arrays; other absent ratio forms follow the shared inventory.
 
 ## Accuracy
 

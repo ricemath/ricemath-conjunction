@@ -22,10 +22,10 @@ def generate() -> dict[str, str]:
     members = dict(re.findall(r"\['(\w+)', '(\w+)'", table))
     members = {name: member for member, name in members.items()}
     declarations = (ROOT / "wasm/js/conjunction.d.ts").read_text()
-    signatures = dict(re.findall(r"^  (\w+)(\([^\n]+);$", declarations, re.MULTILINE))
-    # Take the first (plain) overload, not the measured-number overload.
+    signatures = {}
     for member in members.values():
-        signatures[member] = re.search(rf"^  {member}(\([^\n]+);$", declarations, re.MULTILINE)[1]
+        match = re.search(rf"^  {member}(\([^;]+);", declarations, re.MULTILINE)
+        signatures[member] = " ".join(match[1].split())
     rows, types, coverage = [], [], []
     with (ROOT / "docs/number-forms.tsv").open() as inventory:
         for row in csv.DictReader(inventory, delimiter="\t"):
@@ -34,13 +34,15 @@ def generate() -> dict[str, str]:
                 if row["f64"] == "-":
                     continue
                 if name not in EXCLUDED:
-                    raise SystemExit(f"new binding needs implementation or a documented reason: {name}")
+                    msg = f"new binding needs implementation or a documented reason: {name}"
+                    raise SystemExit(msg)
                 coverage.append(f"| `{name}` | {EXCLUDED[name]} |")
                 continue
             member = members[name]
             single, ratio = row["f32"] != "-", row["ratio"] != "-"
             if ratio and row["ratio"] != "rounded":
-                raise SystemExit(f"exact result requires an exact adapter: {name}")
+                msg = f"exact result requires an exact adapter: {name}"
+                raise SystemExit(msg)
             rows.append(f"  [{json.dumps(member)}, {str(single).lower()}, {str(ratio).lower()}],")
             args, result = signatures[member].split("): ", 1)
             if single:
@@ -52,11 +54,13 @@ def generate() -> dict[str, str]:
                 types.append(f"    {member}Ratio{args}): {result};")
             else:
                 coverage.append(f"| `{name}` | Ratio and integer forms: {row['reason']} |")
-    runtime = (ROOT / "tools/wasm/number_forms.js.in").read_text().replace("@ROWS@", "\n".join(rows))
+    template = (ROOT / "tools/wasm/number_forms.js.in").read_text()
+    runtime = template.replace("@ROWS@", "\n".join(rows))
     header = (
         NOTICE
         + "import type { State, Cov3, Encounter, Approach, Frame, Principal2, PcMax,\n"
-        + "  MonteCarlo, StateResult, CovResult, EncounterResult, Vec3 } from './conjunction.js';\n\n"
+        + "  MonteCarlo, StateResult, CovResult, EncounterResult, Vec3 }\n"
+        + "  from './conjunction.js';\n\n"
         + "/** A signed 64-bit integer or ratio; inputs may mix both forms. */\n"
         + "export type RatioInput = bigint | Readonly<{ num: bigint; den: bigint }>;\n"
         + "export type RatioEncounter = { [K in keyof Encounter]: RatioInput };\n"
