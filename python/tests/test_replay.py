@@ -329,3 +329,28 @@ def test_real_null_pointer_transport_details() -> None:
         getattr(error, field) is None
         for field in ("expected", "found", "index", "expected_value", "found_value")
     )
+
+
+def test_rtn_covariance_error_positions() -> None:
+    """Given bad RTN covariances, when Python calls, then their owning argument survives."""
+    s1 = rc.State((7, 0, 0), (0, 7, 0))
+    s2 = rc.State((8, 1, 0), (0, 6, 1))
+    valid = rc.Cov3(1, 0, 0, 1, 0, 1)
+    fields = tuple(field.name for field in dataclasses.fields(valid))
+    for suffix in ("", "_f32"):
+        function = getattr(rc, "encounter_plane_rtn" + suffix)
+        for owner in (0, 1):
+            for field in fields:
+                bad = dataclasses.replace(valid, **{field: float("nan")})
+                covariances = (bad, valid) if owner == 0 else (valid, bad)
+                with pytest.raises(rc.InvalidInputError) as caught:
+                    function(s1, s2, *covariances)
+                error = caught.value
+                assert error.status == 1 + 256 * (owner + 3)
+                assert error.position == owner + 2
+                assert error.name == "c"
+                assert error.reason == "must be finite"
+        with pytest.raises(rc.InvalidInputError) as caught:
+            function(s1, s2, dataclasses.replace(valid, xx=-1), dataclasses.replace(valid, zz=-1))
+        assert caught.value.status == 769
+        assert caught.value.name == "c"
