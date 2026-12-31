@@ -257,3 +257,47 @@ pub(crate) fn finish<T: UncertainFloat, const N: usize>(
         gradient,
     })
 }
+
+/// Return the three-dimensional normal tail and its first-order standard deviation.
+///
+/// # Usage
+/// Pass a measured, nonnegative Mahalanobis distance. The analytic derivative is
+/// `-sqrt(2/pi) d^2 exp(-d^2/2)`. The nominal value keeps the bits of the plain call.
+/// A warning means that two standard deviations extend below zero. At zero the
+/// first-order deviation is zero; it does not describe higher-order variation.
+///
+/// # Errors
+/// Returns the plain input error, an invalid standard deviation, or an unavailable
+/// result if the propagated deviation cannot be represented.
+///
+/// # Examples
+/// ```
+/// use ricemath_conjunction::{distance3::mahalanobis_3d_tail_u, uncertain::Measured};
+/// let tail = mahalanobis_3d_tail_u(Measured::new(2.0_f64, 0.01).unwrap()).unwrap();
+/// assert!(tail.std_dev > 0.0);
+/// assert!(tail.warning.is_none());
+/// ```
+///
+/// # See also
+/// [`crate::distance3::mahalanobis_3d_tail`], [`Measured`].
+///
+/// # References
+///
+/// Method: `docs/methods/distance3.md#mahalanobis_3d_tail_u`.
+/// No outside source is named for this method.
+pub fn mahalanobis_3d_tail_u<T: UncertainFloat>(
+    d: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let [sigma] = inputs([d.std_dev()], ["d"])?;
+    let value = crate::distance3::mahalanobis_3d_tail(d.value())?;
+    let x = d.value().to_f64();
+    // Split the exponential so a large finite x cannot overflow the derivative's square.
+    let scaled = x * libm::exp((-0.25 * x) * x);
+    let derivative = -libm::sqrt(2.0 / core::f64::consts::PI) * scaled * scaled;
+    let warning = if sigma > 0.0 && x < 2.0 * sigma {
+        Some(warning("d"))
+    } else {
+        None
+    };
+    finish(value, [derivative], [sigma], &[[1.0]], warning).map(|p| p.output)
+}

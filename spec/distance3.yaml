@@ -9,6 +9,7 @@ signatures: |
   pub fn mahalanobis_3d_combined<T: Float>(r: [T; 3], c: Cov3<T>) -> Result<T, Error>
   pub fn mahalanobis_3d_batch<T: Float>(r1: &[[T; 3]], r2: &[[T; 3]], c1: &[Cov3<T>], c2: &[Cov3<T>], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error>
+  pub fn mahalanobis_3d_tail_u<T: UncertainFloat>(d: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 summary: "the miss distance in standard deviations in three dimensions from two positions and two covariances, and the normal tail probability of that distance (not a collision probability)"
 fixture: ../data/distance3.tsv mahalanobis_3d
 formula: "d = sqrt(r^T C^-1 r), r = r2 - r1, C = c1 + c2, by a Cholesky factor C = L L^T and a forward solve L y = r, d = |y| (derived); tail = erfc(d / sqrt 2) + sqrt(2 / pi) d exp(-d^2 / 2) (derived: the upper tail of the chi distribution with three degrees of freedom)"
@@ -38,3 +39,9 @@ validation:
     what: "tail(2) = 0.261464129949111; a rotation of both states keeps d; d in the encounter plane is not larger than d in three dimensions; the combined form and the batch form agree with the scalar form; one invalid input for each argument"
     test: tests/distance3.rs
 types: [f32, f64]
+
+uncertainty:
+  function: mahalanobis_3d_tail_u
+  implementation: src/uncertain.rs (re-exported by distance3)
+  formula: "std_dev = sqrt(2/pi) d^2 exp(-d^2/2) std_dev_d; value is the plain result"
+  validation: "tests/uncertain_distance3.rs: analytic derivative, nominal bits, f32, exact and extreme values, zero-limit warnings and plain errors"

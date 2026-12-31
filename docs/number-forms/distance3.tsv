@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 mahalanobis_3d	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 mahalanobis_3d_combined	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 mahalanobis_3d_batch	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
-mahalanobis_3d_tail	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+mahalanobis_3d_tail	yes	native	yes	rounded	yes		2.0_f64	

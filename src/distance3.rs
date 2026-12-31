@@ -275,3 +275,6 @@ pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error> {
 #[path = "generated/distance3.rs"]
 mod forms;
 pub use forms::*;
+
+/// Measured form of [`mahalanobis_3d_tail`] with analytic first-order propagation.
+pub use crate::uncertain::mahalanobis_3d_tail_u;

@@ -1,0 +1,1 @@
+- Add `distance3::mahalanobis_3d_tail_u` for measured distances, with analytic first-order uncertainty and a warning near the zero limit.

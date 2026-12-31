@@ -21,7 +21,7 @@ chan	pc_chan	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0,
 distance3	mahalanobis_3d	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 distance3	mahalanobis_3d_combined	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 distance3	mahalanobis_3d_batch	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
-distance3	mahalanobis_3d_tail	yes	native	-	rounded	yes		2.0_f64	uncertain: to do
+distance3	mahalanobis_3d_tail	yes	native	yes	rounded	yes		2.0_f64	
 encounter	encounter_plane	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 foster	pc_foster	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
 gauss2	principal_2d	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0	
