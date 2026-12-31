@@ -272,6 +272,12 @@ mod tests {
                     }
                     threads(&rows);
                 }
+                // D5.5 requires the full original surface, including all thirteen extensions.
+                #[test]
+                fn original_function_inventory() {
+                    let names = [$(stringify!($function)),+];
+                    assert_eq!(names.len(), 30, "C replay must cover every D1 function");
+                }
                 #[test]
                 fn nan_gives_the_position() {
                     let rows = rows();
