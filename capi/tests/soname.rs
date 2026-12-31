@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::io::Write as _;
 
 const SHORT: &str = "libricemath_conjunction_capi.so";
 
@@ -54,7 +55,10 @@ fn library_or_skip() -> Option<PathBuf> {
         drop(writeln!(std::io::stdout(), "shared C library is absent; SONAME check skipped on this target"));
         None
     } else {
-        assert!(false, "shared C library missing on native Linux");
+        assert!(
+            shared_library().is_some(),
+            "shared C library missing on native Linux"
+        );
         None
     }
 }
