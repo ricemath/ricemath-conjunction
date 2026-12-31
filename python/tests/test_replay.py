@@ -260,6 +260,10 @@ def test_concurrent_error_details() -> None:
         rc.NoConvergenceError,
     }
     assert all(result[5] for result in serial)
+    for result in serial:
+        if result[0] is rc.NoConvergenceError:
+            assert result[1:7] == (3, 3, "no_convergence", "", "the Chan Poisson mixture", None)
+            assert result[7:] == (None,) * 5
     with ThreadPoolExecutor(max_workers=8) as executor:
         actual = list(executor.map(observe, range(96)))
     assert actual == [serial[index % 6] for index in range(96)]

@@ -243,6 +243,6 @@ Focused commands: `go test -tags ricemath_capi -race -count=1 ./cgo` from go/;
 Python's gate-configured environment with `python3 -m pytest -q -p no:cacheprovider
 python/tests/test_replay.py python/tests/test_threads.py python/tests/test_distance3.py`;
 `mw-test --full tests/sverif.rs tests/sverif_screen.rs tests/sverif_dilution.rs`.
-The first Rust disposition check failed until the stale D5.17 row was repaired.
+The Rust disposition check guards the repaired D5.17 row and its named proof.
 Full gate validation remains reserved for the factory. F1 and the other listed
 open matrices/audits remain work to finish; no grade is assigned.
