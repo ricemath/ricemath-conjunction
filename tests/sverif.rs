@@ -1556,3 +1556,22 @@ fn boundary_replay<T: Float + core::str::FromStr>(tag: &str) {
         "missing adjacent boundary rows for {tag}: {count}"
     );
 }
+
+// Every incomplete statement needs an explicit disposition; historical prose is insufficient.
+#[test]
+fn d7_open_findings_have_dispositions() {
+    let current = report();
+    let followups = std::fs::read_to_string("docs/sverif/followups.md").unwrap();
+    for line in current.lines().filter(|l| l.starts_with("| D")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        if ["SKIPPED", "no"].contains(&cells[2]) {
+            let prefix = format!("| {} |", cells[1]);
+            assert!(
+                followups.lines().any(|l| l.starts_with(&prefix)),
+                "missing disposition: {}",
+                cells[1]
+            );
+        }
+    }
+    assert!(followups.contains("F4 | repaired"));
+}
