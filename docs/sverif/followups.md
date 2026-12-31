@@ -264,3 +264,18 @@ clippy, fixture hashes, generated keep checks and page/user-text checks pass.
 The full gate has not been run in this session, as instructed. This is partial
 completion of the overall task: non-screen finite matrices, complete overflow
 witnesses and the remaining D6/D7 audits still need implementation.
+
+## Plain API duration regression repair
+
+Repaired the retained review failure: the scaled screen calculation changed the
+f64 result bits for `encounter_duration(3, 12, 10)`. Before repair,
+`mw-test --full tests/plain_api_unchanged.rs tests/sverif_screen.rs tests/screen.rs`
+failed in `pinned_signatures_and_results_are_unchanged`, naming duration point 2.
+The calculation now preserves the original operation order when the squared
+half-chord and result are finite normal values, retaining the scaled path for
+overflow, underflow and subnormal results. No pin, oracle value or bound changes.
+The existing pinned regression guards ordinary bits; `screen_endpoints_f64`,
+`screen_endpoints_f32` and `duration_representable_extreme_scales` guard the
+independently classified extreme inputs and representable duration repair.
+Full gate validation is reserved for the factory under the session rules.
+The other open evidence inventories above retain their stated remaining work.
