@@ -20,7 +20,7 @@ include = [
     "!/tests/repo_doc_links.rs", "!/tests/licence_staging.rs", "!/tests/data/plain_api.txt",
     # Read by tests/doc_examples.rs (guide pages and the targets of their links),
     # tests/sverif.rs (report.md) and tests/fn_docs.rs (check_fn_docs.py).
-    "/docs/guide/**", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
+    "/docs/guide/**", "/docs/pages/examples.md", "/docs/sverif/report.md", "/tools/lint/check_fn_docs.py",
     "/PLAN.md", "/spec/**", "/docs/validation-report.json", "/docs/c-api.md",
     "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
     "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
