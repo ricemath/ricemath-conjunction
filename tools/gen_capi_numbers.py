@@ -100,23 +100,23 @@ def error_tests(
     """Reject invalid exact inputs at each scalar and encounter field."""
     # Reject every bad real parameter, including each field of an encounter.
     for index, (arg, kind) in enumerate(params):
-        for bad, form in [
+        for bad, form in (
             ("(rm_ratio){1, 0}", "ratio"),
             ("(rm_ratio){9007199254740993LL, 1}", "ratio"),
             ("(rm_ratio){-9007199254740993LL, -1}", "ratio"),
             ("9007199254740993LL", "i64"),
-        ]:
+        ):
             args = list(ratio if form == "ratio" else whole)
             tag = "ratio" if form == "ratio" else "whole"
             if kind == "Encounter":
                 for field in FIELDS:
-                    tests.append(
-                        f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} "
-                        f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
-                    )
-                    tests.append(
-                        f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
-                        f"&rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n"
+                    tests.extend(
+                        (
+                            f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} "
+                            f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n",
+                            f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
+                            f"&rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n",
+                        )
                     )
             else:
                 args[index] = bad
@@ -139,12 +139,12 @@ def test_arguments(tests: list[str], params: list, values: list[Fraction]) -> tu
         # Integer calls exercise the same example scaled to integral inputs where possible.
         ints = [str(v.numerator // v.denominator) for v in numbers]
         if kind == "Encounter":
-            for tag, typ, vals in [
+            for tag, typ, vals in (
                 ("base", "rm_conjunction_encounter", dec),
                 ("ratio", "rm_conjunction_encounter_ratio", rat),
                 ("whole", "rm_conjunction_encounter_i64", ints),
                 ("narrow", "rm_conjunction_encounter_f32", [v + "f" for v in dec]),
-            ]:
+            ):
                 tests.append(f"        {typ} {arg}_{tag} = {{ {', '.join(vals)} }};\n")
             base.append(f"&{arg}_base")
             ratio.append(f"&{arg}_ratio")
@@ -193,10 +193,10 @@ def boundary(rust: list[str], header: list[str], info: tuple) -> None:
     """Emit the integer and ratio boundary functions and prototypes."""
     name, core, params, out_rust, out_c = info
     mapping = "" if out_rust == "f64" else ".map(Into::into)"
-    for suffix, real_type, c_type in [
+    for suffix, real_type, c_type in (
         ("ratio", "RmRatio", "rm_ratio"),
         ("i64", "i64", "int64_t"),
-    ]:
+    ):
         args, cargs, conversions, nulls, calls = boundary_arguments(
             params, suffix, real_type, c_type
         )
