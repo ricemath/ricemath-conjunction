@@ -103,7 +103,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if type_ == "&mut [f64]" or re.fullmatch(r"&mut \[Result<.*>\]", type_):
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -327,7 +327,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
     """Return the parameters of a form, its first lines, and the plain arguments."""
     params, lines, args = [], [], []
     single = form == "f32"
-    lists = [p for p in f.params if p.kind == "list" or (p.kind == "out" and single)]
+    lists = [p for p in f.params if p.kind == "list"]
     work = "work_f64" if any(p.name == "work" for p in f.params) else "work"
     for p in f.params:
         if p in lists:
@@ -337,6 +337,10 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
             slot = "&mut " if p.kind == "out" else "&"
             params.append(f"{p.name}: {slot}[{'f32' if single else 'impl ExactNumber'}]")
             args.append(f"{p.name}_f64")
+        elif p.kind == "out":
+            output_type = p.type.replace("T", "f32" if single else "f64")
+            params.append(f"{p.name}: {output_type}")
+            args.append(p.name)
         elif p.kind == "real":
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
             exact = f'number::real({p.name}, "{p.name}")?'
@@ -359,7 +363,6 @@ def f32_form(f: Function) -> str:
     lines.append(
         f"    {call};" if end == "Ok(value)" and "<(), " in result else f"    let value = {call};"
     )
-    lines += [f"    number::narrow({p.name}_f64, {p.name})?;" for p in f.params if p.kind == "out"]
     lines.append("    Ok(())" if "<(), " in result else f"    {end}")
     text = "It calculates in `f64` and rounds the result one time."
     docs = [f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. {text}"]
@@ -451,7 +454,8 @@ def call_args(f: Function, args: list[str], form: str, big: str) -> str:
         if big == p.name and texts:
             texts[0] = texts[0] if pair else BIG
         if p.kind == "out":
-            out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
+            suffix = {"f32": "f32", "ratio": "ratio"}.get(form, "f64")
+            out.append(f"&mut {p.name}_{suffix}")
         elif p.kind == "list":
             out.append(f"&[{', '.join(texts)}]")
         else:
@@ -487,7 +491,10 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
         single = "single.unwrap()" if result.startswith("Result") else "single"
         lines.append(f"        assert_eq!({single}.to_bits(), number::rounded({plain}).to_bits());")
     outs = [p.name for p in f.params if p.kind == "out"]
-    return lines + [f"        assert_eq!({p}_f32, {p}_f64.map(number::rounded));" for p in outs]
+    return lines + [
+        f"        assert_eq!({p}_f32, {p}_f64.map(|result| result.map(number::rounded)));"
+        for p in outs
+    ]
 
 
 def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
@@ -496,10 +503,19 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     has_outer_error = bool(re.fullmatch(r"Result<.*\s*,\s*Error>", f.result))
     if formula:
-        plain += ".unwrap()" * checked
+        plain += ".unwrap()" * has_outer_error
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if has_outer_error else f'Ok({plain})'});"]
+    outs = [p.name for p in f.params if p.kind == "out"]
+    if outs:
+        lines = [
+            f"        let ratio = {call};",
+            f"        let plain = {plain};",
+            f"        assert_eq!(ratio, {plain if has_outer_error else f'Ok(plain)'});",
+            *[f"        assert_eq!({p}_ratio, {p}_f64);" for p in outs],
+        ]
+    else:
+        lines = [f"        assert_eq!({call}, {plain if has_outer_error else f'Ok({plain})'});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -524,6 +540,7 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
             lines += [f"        let {names} = ([Ok(0.0); {size}], [Ok(0.0); {size}]);"]
+            lines += [f"        let mut {p.name}_ratio = [Ok(0.0); {size}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":

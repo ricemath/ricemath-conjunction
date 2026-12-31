@@ -48,15 +48,25 @@ mod tests {
 
     #[test]
     fn apsis_gap_batch_forms() {
-        assert_eq!(apsis_gap_batch_ratio(&[1_i64], &[0_i64], &[4_i64], &[0_i64], &mut [0.0; 1], &mut [0.0; 64]), Ok(super::super::apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut [0.0; 1])));
-        let big = apsis_gap_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &[4_i64], &[0_i64], &mut [0.0; 1], &mut [0.0; 64]);
+        let (mut out_f64, mut out_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut out_ratio = [Ok(0.0); 1];
+        let ratio = apsis_gap_batch_ratio(&[1_i64], &[0_i64], &[4_i64], &[0_i64], &mut out_ratio, &mut [0.0; 64]);
+        let plain = super::super::apsis_gap_batch(&[1.0], &[0.0], &[4.0], &[0.0], &mut out_f64);
+        assert_eq!(ratio, Ok(plain));
+        assert_eq!(out_ratio, out_f64);
+        let big = apsis_gap_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &[4_i64], &[0_i64], &mut out_ratio, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a1")));
     }
 
     #[test]
     fn encounter_duration_batch_forms() {
-        assert_eq!(encounter_duration_batch_ratio(&[0_i64], &[1_i64], &[1_i64], &mut [0.0; 1], &mut [0.0; 64]), Ok(super::super::encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut [0.0; 1])));
-        let big = encounter_duration_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut [0.0; 1], &mut [0.0; 64]);
+        let (mut out_f64, mut out_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut out_ratio = [Ok(0.0); 1];
+        let ratio = encounter_duration_batch_ratio(&[0_i64], &[1_i64], &[1_i64], &mut out_ratio, &mut [0.0; 64]);
+        let plain = super::super::encounter_duration_batch(&[0.0], &[1.0], &[1.0], &mut out_f64);
+        assert_eq!(ratio, Ok(plain));
+        assert_eq!(out_ratio, out_f64);
+        let big = encounter_duration_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut out_ratio, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("miss")));
     }
 }
