@@ -164,7 +164,9 @@ def generate(source: str) -> str:
         output.append(f"#define {name} (({c_type(kind, '')}){value})")
     declarations, models = structs(source)
     output.extend(["", *declarations, "", *functions(source, models)])
-    result = "\n".join(output) + '\n\n#ifdef __cplusplus\n}\n#endif\n#include "ricemath_conjunction_numbers.h"\n#endif\n'
+    ending = ('\n\n#ifdef __cplusplus\n}\n#endif\n'
+              '#include "ricemath_conjunction_numbers.h"\n#endif\n')
+    result = "\n".join(output) + ending
     names = re.findall(r"\b(rm_conjunction_\w+)\(", result)
     names += re.findall(r"\} (rm_conjunction_\w+);", result)
     names += re.findall(r"^#define (RM_\w+)", result, re.MULTILINE)

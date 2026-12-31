@@ -38,7 +38,10 @@ def generate() -> dict[str, str]:
         name = row["function"]
         binding = exports.get(name)
         if binding is None:
-            reason = "Pointer/array inputs have no typed exact-number adapter or caller conversion workspace."
+            reason = (
+                "Pointer/array inputs have no typed exact-number adapter "
+                "or caller conversion workspace."
+            )
             f32 = (
                 "native"
                 if name not in {"apsis_gap_batch", "encounter_duration_batch"}
