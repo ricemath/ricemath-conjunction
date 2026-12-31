@@ -1881,3 +1881,11 @@ fn correlation_replay<T: Float + core::str::FromStr>(tag: &str) {
         "eleven consumers, sixteen fields, both signs"
     );
 }
+
+/// Given the Chan method page, iteration exhaustion names the public error variant.
+#[test]
+fn d6_chan_method_iteration_error() {
+    let doc = include_str!("sverif/chan-method.md");
+    assert!(doc.contains("NoConvergence if the series does not converge"));
+    assert!(!doc.contains("NoValue if the series does not converge"));
+}
