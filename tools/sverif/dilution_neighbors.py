@@ -53,7 +53,8 @@ def main() -> None:
                             s = mp.exp(mp.findroot(residual, bracket, solver="bisect",
                                                   maxsteps=400))
                             scale = abs(o) + sum(abs(v * mp.diff(
-                                lambda t, i=i, a=a, branch=branch: roots([*a[:i], t, *a[i+1:]], branch), v))
+                                lambda t, i=i, a=a, branch=branch:
+                                    roots([*a[:i], t, *a[i+1:]], branch), v))
                                 for i, v in enumerate(a))
                             assert abs(s-o) <= mp.mpf("1e-80") * scale
                             result.append(mp.nstr(o, 60))

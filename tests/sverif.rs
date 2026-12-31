@@ -1852,22 +1852,32 @@ fn correlation_replay<T: Float + core::str::FromStr>(tag: &str) {
     let mut coverage = std::collections::BTreeSet::new();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag { continue; }
-        let a: Vec<T> = c[2].split_whitespace().map(|s| s.parse().ok().unwrap()).collect();
+        if c[0] != tag {
+            continue;
+        }
+        let a: Vec<T> = c[2]
+            .split_whitespace()
+            .map(|s| s.parse().ok().unwrap())
+            .collect();
         let [o, scale, k, s, x]: [f64; 5] = [3, 6, 7, 8, 9].map(|i| c[i].parse().unwrap());
         let field = usize::from(["k", "high", "max"].contains(&c[5]));
         let y = match c[1] {
             "mahalanobis_2d" => mahalanobis_2d(pc_encounter(&a)).unwrap(),
             "pc_small_radius" => pc_small_radius(pc_encounter(&a), a[5]).unwrap(),
             name => pc_fields(name, &a).unwrap()[field],
-        }.to_f64();
+        }
+        .to_f64();
         let bound = k * T::EPSILON.to_f64() * scale;
         assert!(scale.is_finite() && scale > 0.0 && y.is_finite());
-        assert!((y-o).abs() <= bound, "O: {line}: {y}");
-        assert!((y-s).abs() <= bound, "S: {line}: {y}");
-        assert!((x-o).abs() <= 1e-6 * scale, "independent X: {line}");
-        assert!((y-x).abs() <= bound + (x-o).abs(), "X: {line}: {y}");
+        assert!((y - o).abs() <= bound, "O: {line}: {y}");
+        assert!((y - s).abs() <= bound, "S: {line}: {y}");
+        assert!((x - o).abs() <= 1e-6 * scale, "independent X: {line}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}: {y}");
         coverage.insert((c[1], c[5], a[3] > T::ZERO));
     }
-    assert_eq!(coverage.len(), 32, "eleven consumers, sixteen fields, both signs");
+    assert_eq!(
+        coverage.len(),
+        32,
+        "eleven consumers, sixteen fields, both signs"
+    );
 }
