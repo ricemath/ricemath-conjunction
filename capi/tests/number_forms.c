@@ -8,7 +8,7 @@ int main(void) {
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
         rm_conjunction_encounter_f32 e_narrow = { 1.0f, 0.0f, 4.0f, 0.0f, 1.0f };
-        rm_conjunction_pcmax plain, rounded;
+        rm_conjunction_pc_max plain, rounded;
         assert(rm_conjunction_pc_max_small_radius(&e_base, 0.1, &plain, NULL) == 0);
         assert(rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) == 0);
         assert(plain.pc == rounded.pc);
@@ -18,7 +18,7 @@ int main(void) {
         assert(rm_conjunction_pc_max_small_radius_i64(&e_whole, 0, &rounded, NULL) == status);
         if (status == 0) { assert(plain.pc == rounded.pc); }
         if (status == 0) { assert(plain.k == rounded.k); }
-        rm_conjunction_pcmax_f32 single;
+        rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_small_radius_f32(&e_narrow, 0.1f, &single, NULL) == 0);
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
@@ -110,7 +110,7 @@ int main(void) {
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
         rm_conjunction_encounter_f32 e_narrow = { 1.0f, 0.0f, 4.0f, 0.0f, 1.0f };
-        rm_conjunction_pcmax plain, rounded;
+        rm_conjunction_pc_max plain, rounded;
         assert(rm_conjunction_pc_max_major_axis(&e_base, 0.1, &plain, NULL) == 0);
         assert(rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) == 0);
         assert(plain.pc == rounded.pc);
@@ -120,7 +120,7 @@ int main(void) {
         assert(rm_conjunction_pc_max_major_axis_i64(&e_whole, 0, &rounded, NULL) == status);
         if (status == 0) { assert(plain.pc == rounded.pc); }
         if (status == 0) { assert(plain.k == rounded.k); }
-        rm_conjunction_pcmax_f32 single;
+        rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_major_axis_f32(&e_narrow, 0.1f, &single, NULL) == 0);
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
@@ -161,7 +161,7 @@ int main(void) {
         rm_conjunction_encounter_ratio e_ratio = { {1, 1}, {0, 1}, {4, 1}, {0, 1}, {1, 1} };
         rm_conjunction_encounter_i64 e_whole = { 1, 0, 4, 0, 1 };
         rm_conjunction_encounter_f32 e_narrow = { 1.0f, 0.0f, 4.0f, 0.0f, 1.0f };
-        rm_conjunction_pcmax plain, rounded;
+        rm_conjunction_pc_max plain, rounded;
         assert(rm_conjunction_pc_max_orientation_scale(&e_base, 0.1, &plain, NULL) == 0);
         assert(rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) == 0);
         assert(plain.pc == rounded.pc);
@@ -171,7 +171,7 @@ int main(void) {
         assert(rm_conjunction_pc_max_orientation_scale_i64(&e_whole, 0, &rounded, NULL) == status);
         if (status == 0) { assert(plain.pc == rounded.pc); }
         if (status == 0) { assert(plain.k == rounded.k); }
-        rm_conjunction_pcmax_f32 single;
+        rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_orientation_scale_f32(&e_narrow, 0.1f, &single, NULL) == 0);
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }

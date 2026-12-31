@@ -75,7 +75,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_small_radius_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::alfano::pc_max_small_radius(e, r).map(Into::into)
+        alfano::pc_max_small_radius(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -111,7 +111,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_small_radius_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::alfano::pc_max_small_radius(e, r).map(Into::into)
+        alfano::pc_max_small_radius(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -147,7 +147,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_orientation_bounds_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::alfano::pc_orientation_bounds(e, r).map(Into::into)
+        alfano::pc_orientation_bounds(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -183,7 +183,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_orientation_bounds_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::alfano::pc_orientation_bounds(e, r).map(Into::into)
+        alfano::pc_orientation_bounds(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -219,7 +219,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_major_axis_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::alfano::pc_max_major_axis(e, r).map(Into::into)
+        alfano::pc_max_major_axis(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -255,7 +255,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_major_axis_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::alfano::pc_max_major_axis(e, r).map(Into::into)
+        alfano::pc_max_major_axis(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_orientation_scale_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::alfano::pc_max_orientation_scale(e, r).map(Into::into)
+        alfano::pc_max_orientation_scale(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -327,7 +327,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_max_orientation_scale_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::alfano::pc_max_orientation_scale(e, r).map(Into::into)
+        alfano::pc_max_orientation_scale(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -365,7 +365,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_small_radius_scaled_ratio(
         };
         let r = real(r.num, r.den, "r")?;
         let k = real(k.num, k.den, "k")?;
-        ricemath_conjunction::alfano::pc_small_radius_scaled(e, r, k).map(Into::into)
+        alfano::pc_small_radius_scaled(e, r, k).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -403,7 +403,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_small_radius_scaled_i64(
         };
         let r = real(r, 1, "r")?;
         let k = real(k, 1, "k")?;
-        ricemath_conjunction::alfano::pc_small_radius_scaled(e, r, k).map(Into::into)
+        alfano::pc_small_radius_scaled(e, r, k).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -441,7 +441,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_dilution_scales_ratio(
         };
         let r = real(r.num, r.den, "r")?;
         let threshold = real(threshold.num, threshold.den, "threshold")?;
-        ricemath_conjunction::alfano::pc_dilution_scales(e, r, threshold).map(Into::into)
+        alfano::pc_dilution_scales(e, r, threshold).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -479,7 +479,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_dilution_scales_i64(
         };
         let r = real(r, 1, "r")?;
         let threshold = real(threshold, 1, "threshold")?;
-        ricemath_conjunction::alfano::pc_dilution_scales(e, r, threshold).map(Into::into)
+        alfano::pc_dilution_scales(e, r, threshold).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -515,7 +515,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_chan_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::chan::pc_chan(e, r).map(Into::into)
+        chan::pc_chan(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -551,7 +551,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_chan_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::chan::pc_chan(e, r).map(Into::into)
+        chan::pc_chan(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -577,7 +577,7 @@ pub unsafe extern "C" fn rm_conjunction_mahalanobis_3d_tail_ratio(
 ) -> i32 {
     let f = || {
         let d = real(d.num, d.den, "d")?;
-        ricemath_conjunction::distance3::mahalanobis_3d_tail(d).map(Into::into)
+        distance3::mahalanobis_3d_tail(d).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["d", "out"], &[false, out.is_null()], out, f) };
@@ -596,7 +596,7 @@ pub unsafe extern "C" fn rm_conjunction_mahalanobis_3d_tail_i64(
 ) -> i32 {
     let f = || {
         let d = real(d, 1, "d")?;
-        ricemath_conjunction::distance3::mahalanobis_3d_tail(d).map(Into::into)
+        distance3::mahalanobis_3d_tail(d).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["d", "out"], &[false, out.is_null()], out, f) };
@@ -625,7 +625,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_foster_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::foster::pc_foster(e, r).map(Into::into)
+        foster::pc_foster(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -661,7 +661,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_foster_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::foster::pc_foster(e, r).map(Into::into)
+        foster::pc_foster(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -691,7 +691,7 @@ pub unsafe extern "C" fn rm_conjunction_principal_2d_ratio(
         let sxx = real(sxx.num, sxx.den, "sxx")?;
         let sxy = real(sxy.num, sxy.den, "sxy")?;
         let syy = real(syy.num, syy.den, "syy")?;
-        ricemath_conjunction::gauss2::principal_2d(sxx, sxy, syy).map(Into::into)
+        gauss2::principal_2d(sxx, sxy, syy).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -721,7 +721,7 @@ pub unsafe extern "C" fn rm_conjunction_principal_2d_i64(
         let sxx = real(sxx, 1, "sxx")?;
         let sxy = real(sxy, 1, "sxy")?;
         let syy = real(syy, 1, "syy")?;
-        ricemath_conjunction::gauss2::principal_2d(sxx, sxy, syy).map(Into::into)
+        gauss2::principal_2d(sxx, sxy, syy).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -757,7 +757,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_small_radius_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::gauss2::pc_small_radius(e, r).map(Into::into)
+        gauss2::pc_small_radius(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -793,7 +793,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_small_radius_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::gauss2::pc_small_radius(e, r).map(Into::into)
+        gauss2::pc_small_radius(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -821,7 +821,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_interval_ratio(
     let f = || {
         let lo = real(lo.num, lo.den, "lo")?;
         let hi = real(hi.num, hi.den, "hi")?;
-        ricemath_conjunction::normal::normal_interval(lo, hi).map(Into::into)
+        normal::normal_interval(lo, hi).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["lo", "hi", "out"], &[false, false, out.is_null()], out, f) };
@@ -842,7 +842,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_interval_i64(
     let f = || {
         let lo = real(lo, 1, "lo")?;
         let hi = real(hi, 1, "hi")?;
-        ricemath_conjunction::normal::normal_interval(lo, hi).map(Into::into)
+        normal::normal_interval(lo, hi).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["lo", "hi", "out"], &[false, false, out.is_null()], out, f) };
@@ -863,7 +863,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_centred_ratio(
     let f = || {
         let centre = real(centre.num, centre.den, "centre")?;
         let half = real(half.num, half.den, "half")?;
-        ricemath_conjunction::normal::normal_centred(centre, half).map(Into::into)
+        normal::normal_centred(centre, half).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -891,7 +891,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_centred_i64(
     let f = || {
         let centre = real(centre, 1, "centre")?;
         let half = real(half, 1, "half")?;
-        ricemath_conjunction::normal::normal_centred(centre, half).map(Into::into)
+        normal::normal_centred(centre, half).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -917,7 +917,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_upper_tail_ratio(
 ) -> i32 {
     let f = || {
         let x = real(x.num, x.den, "x")?;
-        ricemath_conjunction::normal::normal_upper_tail(x).map(Into::into)
+        normal::normal_upper_tail(x).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["x", "out"], &[false, out.is_null()], out, f) };
@@ -936,7 +936,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_upper_tail_i64(
 ) -> i32 {
     let f = || {
         let x = real(x, 1, "x")?;
-        ricemath_conjunction::normal::normal_upper_tail(x).map(Into::into)
+        normal::normal_upper_tail(x).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["x", "out"], &[false, out.is_null()], out, f) };
@@ -955,7 +955,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_upper_quantile_ratio(
 ) -> i32 {
     let f = || {
         let q = real(q.num, q.den, "q")?;
-        ricemath_conjunction::normal::normal_upper_quantile(q).map(Into::into)
+        normal::normal_upper_quantile(q).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["q", "out"], &[false, out.is_null()], out, f) };
@@ -974,7 +974,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_upper_quantile_i64(
 ) -> i32 {
     let f = || {
         let q = real(q, 1, "q")?;
-        ricemath_conjunction::normal::normal_upper_quantile(q).map(Into::into)
+        normal::normal_upper_quantile(q).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["q", "out"], &[false, out.is_null()], out, f) };
@@ -993,7 +993,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_quantile_ratio(
 ) -> i32 {
     let f = || {
         let p = real(p.num, p.den, "p")?;
-        ricemath_conjunction::normal::normal_quantile(p).map(Into::into)
+        normal::normal_quantile(p).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["p", "out"], &[false, out.is_null()], out, f) };
@@ -1012,7 +1012,7 @@ pub unsafe extern "C" fn rm_conjunction_normal_quantile_i64(
 ) -> i32 {
     let f = || {
         let p = real(p, 1, "p")?;
-        ricemath_conjunction::normal::normal_quantile(p).map(Into::into)
+        normal::normal_quantile(p).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe { call(&["p", "out"], &[false, out.is_null()], out, f) };
@@ -1037,7 +1037,7 @@ pub unsafe extern "C" fn rm_conjunction_apsis_gap_ratio(
         let e1 = real(e1.num, e1.den, "e1")?;
         let a2 = real(a2.num, a2.den, "a2")?;
         let e2 = real(e2.num, e2.den, "e2")?;
-        ricemath_conjunction::screen::apsis_gap(a1, e1, a2, e2).map(Into::into)
+        screen::apsis_gap(a1, e1, a2, e2).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -1069,7 +1069,7 @@ pub unsafe extern "C" fn rm_conjunction_apsis_gap_i64(
         let e1 = real(e1, 1, "e1")?;
         let a2 = real(a2, 1, "a2")?;
         let e2 = real(e2, 1, "e2")?;
-        ricemath_conjunction::screen::apsis_gap(a1, e1, a2, e2).map(Into::into)
+        screen::apsis_gap(a1, e1, a2, e2).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -1099,7 +1099,7 @@ pub unsafe extern "C" fn rm_conjunction_encounter_duration_ratio(
         let miss = real(miss.num, miss.den, "miss")?;
         let speed = real(speed.num, speed.den, "speed")?;
         let d = real(d.num, d.den, "d")?;
-        ricemath_conjunction::screen::encounter_duration(miss, speed, d).map(Into::into)
+        screen::encounter_duration(miss, speed, d).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -1129,7 +1129,7 @@ pub unsafe extern "C" fn rm_conjunction_encounter_duration_i64(
         let miss = real(miss, 1, "miss")?;
         let speed = real(speed, 1, "speed")?;
         let d = real(d, 1, "d")?;
-        ricemath_conjunction::screen::encounter_duration(miss, speed, d).map(Into::into)
+        screen::encounter_duration(miss, speed, d).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -1165,7 +1165,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_equal_area_square_ratio(
             szz: real(e.szz.num, e.szz.den, "szz")?,
         };
         let r = real(r.num, r.den, "r")?;
-        ricemath_conjunction::square::pc_equal_area_square(e, r).map(Into::into)
+        square::pc_equal_area_square(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
@@ -1201,7 +1201,7 @@ pub unsafe extern "C" fn rm_conjunction_pc_equal_area_square_i64(
             szz: real(e.szz, 1, "szz")?,
         };
         let r = real(r, 1, "r")?;
-        ricemath_conjunction::square::pc_equal_area_square(e, r).map(Into::into)
+        square::pc_equal_area_square(e, r).map(Into::into)
     };
     // SAFETY: caller guarantees valid pointers; call checks nulls before access.
     let result = unsafe {
