@@ -362,7 +362,11 @@ def f32_form(f: Function) -> str:
     call = f"super::{f.name}({', '.join(args)}){mark}"
     lines.extend(
         (
-            f"    {call};" if end == "Ok(value)" and "<(), " in result else f"    let value = {call};",
+            (
+                f"    {call};"
+                if end == "Ok(value)" and "<(), " in result
+                else f"    let value = {call};"
+            ),
             "    Ok(())" if "<(), " in result else f"    {end}",
         )
     )
