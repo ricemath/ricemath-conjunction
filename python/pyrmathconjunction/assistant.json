@@ -1,0 +1,2197 @@
+{
+ "library": "pyrmathconjunction",
+ "groups": [
+  {
+   "id": "geometry",
+   "title": "Closest approach and encounter geometry"
+  },
+  {
+   "id": "frames",
+   "title": "Orbital axes and covariance rotation"
+  },
+  {
+   "id": "distance",
+   "title": "Uncertainty shape and statistical distances"
+  },
+  {
+   "id": "collision",
+   "title": "Short-encounter collision probability"
+  },
+  {
+   "id": "worst_case",
+   "title": "Small-body uncertainty scales and worst cases"
+  },
+  {
+   "id": "normal",
+   "title": "Standard normal probabilities and cutoffs"
+  },
+  {
+   "id": "screening",
+   "title": "Orbit and close-pass screening"
+  },
+  {
+   "id": "sampling",
+   "title": "Collision sampling and confidence bounds"
+  }
+ ],
+ "functions": [
+  {
+   "function": "apsis_gap",
+   "summary": "Radial gap between two orbit height ranges; a positive gap rules out a meeting.",
+   "other_names": [
+    "orbit height overlap",
+    "radial separation",
+    "apsis filter",
+    "CONJUNCTION.APSIS_GAP"
+   ],
+   "group": "screening",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a1",
+     "unit": "L",
+     "meaning": "Finite positive semi-major axis of orbit 1."
+    },
+    {
+     "name": "e1",
+     "unit": "1",
+     "meaning": "Orbit 1 eccentricity, from zero inclusive to one exclusive."
+    },
+    {
+     "name": "a2",
+     "unit": "L",
+     "meaning": "Finite positive semi-major axis of orbit 2."
+    },
+    {
+     "name": "e2",
+     "unit": "1",
+     "meaning": "Orbit 2 eccentricity, from zero inclusive to one exclusive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "Radial gap; positive excludes a shared height, zero or negative does not prove a collision."
+    }
+   ],
+   "forms": [
+    "apsis_gap_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a1": 10.0,
+     "e1": 0.1,
+     "a2": 20.0,
+     "e2": 0.1
+    },
+    "result": 7.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "closest_approach",
+   "summary": "Time, miss distance, and relative speed when two straight paths pass closest.",
+   "other_names": [
+    "time to closest pass",
+    "minimum separation",
+    "TCA",
+    "CONJUNCTION.CLOSEST_APPROACH"
+   ],
+   "group": "geometry",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "t",
+     "unit": "t",
+     "meaning": "Time from the input epoch to closest approach; may be negative."
+    },
+    {
+     "name": "miss",
+     "unit": "L",
+     "meaning": "Minimum separation over all real time."
+    },
+    {
+     "name": "speed",
+     "unit": "L/t",
+     "meaning": "Relative speed."
+    }
+   ],
+   "forms": [
+    "closest_approach_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "t": 5.0,
+     "miss": 3.0,
+     "speed": 2.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cov_inertial_to_rtn",
+   "summary": "Position covariance on radial, transverse, and normal axes from inertial axes.",
+   "other_names": [
+    "inertial uncertainty to orbital axes",
+    "covariance rotation to RTN",
+    "CONJUNCTION.COV_INERTIAL_TO_RTN"
+   ],
+   "group": "frames",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object position and velocity defining its radial, transverse, and normal axes."
+    },
+    {
+     "name": "c",
+     "unit": "L^2",
+     "meaning": "Position covariance on inertial axes, with nonnegative diagonal."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xx",
+     "unit": "L^2",
+     "meaning": "xx component of the position covariance on RTN axes."
+    },
+    {
+     "name": "xy",
+     "unit": "L^2",
+     "meaning": "xy component of the position covariance on RTN axes."
+    },
+    {
+     "name": "xz",
+     "unit": "L^2",
+     "meaning": "xz component of the position covariance on RTN axes."
+    },
+    {
+     "name": "yy",
+     "unit": "L^2",
+     "meaning": "yy component of the position covariance on RTN axes."
+    },
+    {
+     "name": "yz",
+     "unit": "L^2",
+     "meaning": "yz component of the position covariance on RTN axes."
+    },
+    {
+     "name": "zz",
+     "unit": "L^2",
+     "meaning": "zz component of the position covariance on RTN axes."
+    }
+   ],
+   "forms": [
+    "cov_inertial_to_rtn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "c": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": {
+     "xx": 1.0,
+     "xy": 0.0,
+     "xz": 0.0,
+     "yy": 1.0,
+     "yz": 0.0,
+     "zz": 1.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cov_rtn_to_inertial",
+   "summary": "Position covariance on inertial axes from radial, transverse, and normal axes.",
+   "other_names": [
+    "orbital uncertainty to inertial axes",
+    "covariance rotation from RTN",
+    "CONJUNCTION.COV_RTN_TO_INERTIAL"
+   ],
+   "group": "frames",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object position and velocity defining its radial, transverse, and normal axes."
+    },
+    {
+     "name": "c",
+     "unit": "L^2",
+     "meaning": "Position covariance on radial, transverse, and normal axes, with nonnegative diagonal."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xx",
+     "unit": "L^2",
+     "meaning": "xx component of the position covariance on inertial axes."
+    },
+    {
+     "name": "xy",
+     "unit": "L^2",
+     "meaning": "xy component of the position covariance on inertial axes."
+    },
+    {
+     "name": "xz",
+     "unit": "L^2",
+     "meaning": "xz component of the position covariance on inertial axes."
+    },
+    {
+     "name": "yy",
+     "unit": "L^2",
+     "meaning": "yy component of the position covariance on inertial axes."
+    },
+    {
+     "name": "yz",
+     "unit": "L^2",
+     "meaning": "yz component of the position covariance on inertial axes."
+    },
+    {
+     "name": "zz",
+     "unit": "L^2",
+     "meaning": "zz component of the position covariance on inertial axes."
+    }
+   ],
+   "forms": [
+    "cov_rtn_to_inertial_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "c": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": {
+     "xx": 1.0,
+     "xy": 0.0,
+     "xz": 0.0,
+     "yy": 1.0,
+     "yz": 0.0,
+     "zz": 1.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ellipsoid_duration",
+   "summary": "Time a straight relative path spends inside an ellipsoid with unequal screening radii.",
+   "other_names": [
+    "ellipsoidal screening time",
+    "time inside stretched sphere",
+    "CONJUNCTION.ELLIPSOID_DURATION"
+   ],
+   "group": "screening",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dr",
+     "unit": "L",
+     "meaning": "Relative position components in the ellipsoid axes at the epoch."
+    },
+    {
+     "name": "dv",
+     "unit": "L/t",
+     "meaning": "Nonzero relative velocity components in the ellipsoid axes."
+    },
+    {
+     "name": "axes",
+     "unit": "L",
+     "meaning": "Positive semi-axis lengths x, y, z of the screening ellipsoid."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Time inside the ellipsoid; zero for a miss or tangency."
+    }
+   ],
+   "forms": [
+    "ellipsoid_duration_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dr": {
+      "x": 10.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "dv": {
+      "x": -2.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "axes": {
+      "x": 2.0,
+      "y": 3.0,
+      "z": 4.0
+     }
+    },
+    "result": 2.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ellipsoid_entry_exit",
+   "summary": "Entry and exit times of a straight path through an ellipsoid with unequal screening radii.",
+   "other_names": [
+    "ellipsoid crossing times",
+    "screening boundary intersections",
+    "CONJUNCTION.ELLIPSOID_ENTRY_EXIT"
+   ],
+   "group": "screening",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dr",
+     "unit": "L",
+     "meaning": "Relative position components in the ellipsoid axes at the epoch."
+    },
+    {
+     "name": "dv",
+     "unit": "L/t",
+     "meaning": "Nonzero relative velocity components in the ellipsoid axes."
+    },
+    {
+     "name": "axes",
+     "unit": "L",
+     "meaning": "Positive semi-axis lengths x, y, z of the screening ellipsoid."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lo",
+     "unit": "t",
+     "meaning": "Entry time from the epoch; may be negative."
+    },
+    {
+     "name": "hi",
+     "unit": "t",
+     "meaning": "Exit time from the epoch; equals entry at tangency."
+    }
+   ],
+   "forms": [
+    "ellipsoid_entry_exit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dr": {
+      "x": 10.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "dv": {
+      "x": -2.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "axes": {
+      "x": 2.0,
+      "y": 3.0,
+      "z": 4.0
+     }
+    },
+    "result": {
+     "lo": 4.0,
+     "hi": 6.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "encounter_duration",
+   "summary": "Time a straight relative path spends inside a screening sphere.",
+   "other_names": [
+    "spherical screening time",
+    "time inside safety sphere",
+    "CONJUNCTION.ENCOUNTER_DURATION"
+   ],
+   "group": "screening",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "miss",
+     "unit": "L",
+     "meaning": "Nonnegative closest separation of the straight relative path."
+    },
+    {
+     "name": "speed",
+     "unit": "L/t",
+     "meaning": "Finite positive relative speed."
+    },
+    {
+     "name": "d",
+     "unit": "L",
+     "meaning": "Finite positive screening sphere radius."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "t",
+     "meaning": "Time inside the sphere; zero for a miss or tangency."
+    }
+   ],
+   "forms": [
+    "encounter_duration_f32"
+   ],
+   "example": {
+    "arguments": {
+     "miss": 3.0,
+     "speed": 2.0,
+     "d": 5.0
+    },
+    "result": 4.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "encounter_frame",
+   "summary": "Unit axes along the miss, relative velocity, and normal of a close pass.",
+   "other_names": [
+    "encounter coordinate axes",
+    "side view of close pass",
+    "CONJUNCTION.ENCOUNTER_FRAME"
+   ],
+   "group": "geometry",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Unit axis along the miss vector, with a deterministic choice at zero miss."
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "Unit axis along the relative velocity."
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "Unit axis normal to the encounter."
+    }
+   ],
+   "forms": [
+    "encounter_frame_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "x": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "y": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      -0.0,
+      1.0
+     ]
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "encounter_plane",
+   "summary": "Miss point and combined position uncertainty in the plane perpendicular to relative velocity.",
+   "other_names": [
+    "project two states and covariances",
+    "encounter plane uncertainty",
+    "CONJUNCTION.ENCOUNTER_PLANE"
+   ],
+   "group": "geometry",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    },
+    {
+     "name": "c1",
+     "unit": "L^2",
+     "meaning": "Object 1 symmetric position covariance in the common inertial frame."
+    },
+    {
+     "name": "c2",
+     "unit": "L^2",
+     "meaning": "Object 2 symmetric position covariance in the common inertial frame."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xm",
+     "unit": "L",
+     "meaning": "Miss component along the encounter x axis."
+    },
+    {
+     "name": "zm",
+     "unit": "L",
+     "meaning": "Miss component along the encounter z axis, zero by construction."
+    },
+    {
+     "name": "sxx",
+     "unit": "L^2",
+     "meaning": "Combined variance along encounter x."
+    },
+    {
+     "name": "sxz",
+     "unit": "L^2",
+     "meaning": "Combined covariance of encounter x and z."
+    },
+    {
+     "name": "szz",
+     "unit": "L^2",
+     "meaning": "Combined variance along encounter z."
+    }
+   ],
+   "forms": [
+    "encounter_plane_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     },
+     "c1": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     },
+     "c2": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": {
+     "xm": 3.0,
+     "zm": 0.0,
+     "sxx": 2.0,
+     "sxz": 0.0,
+     "szz": 2.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "encounter_plane_rtn",
+   "summary": "Miss point and encounter covariance from two objects with uncertainty on their own orbital axes.",
+   "other_names": [
+    "project orbital covariances",
+    "RTN uncertainty to encounter plane",
+    "CONJUNCTION.ENCOUNTER_PLANE_RTN"
+   ],
+   "group": "frames",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    },
+    {
+     "name": "c1_rtn",
+     "unit": "L^2",
+     "meaning": "Object 1 position covariance on its own radial, transverse, and normal axes."
+    },
+    {
+     "name": "c2_rtn",
+     "unit": "L^2",
+     "meaning": "Object 2 position covariance on its own radial, transverse, and normal axes."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "xm",
+     "unit": "L",
+     "meaning": "Miss component along the encounter x axis."
+    },
+    {
+     "name": "zm",
+     "unit": "L",
+     "meaning": "Miss component along the encounter z axis, zero by construction."
+    },
+    {
+     "name": "sxx",
+     "unit": "L^2",
+     "meaning": "Combined variance along encounter x."
+    },
+    {
+     "name": "sxz",
+     "unit": "L^2",
+     "meaning": "Combined covariance of encounter x and z."
+    },
+    {
+     "name": "szz",
+     "unit": "L^2",
+     "meaning": "Combined variance along encounter z."
+    }
+   ],
+   "forms": [
+    "encounter_plane_rtn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     },
+     "c1_rtn": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     },
+     "c2_rtn": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": {
+     "xm": 3.0,
+     "zm": 0.0,
+     "sxx": 2.0,
+     "sxz": 0.0,
+     "szz": 2.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "mahalanobis_2d",
+   "summary": "Miss distance in standard deviations of the two-dimensional encounter uncertainty.",
+   "other_names": [
+    "uncertainty normalized planar miss",
+    "two dimensional statistical distance",
+    "CONJUNCTION.MAHALANOBIS_2D"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Miss distance in standard deviations of encounter uncertainty."
+    }
+   ],
+   "forms": [
+    "mahalanobis_2d_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     }
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mahalanobis_3d",
+   "summary": "Separation in standard deviations from two positions and their three-dimensional covariances.",
+   "other_names": [
+    "three dimensional statistical separation",
+    "two position uncertainty distance",
+    "CONJUNCTION.MAHALANOBIS_3D"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r1",
+     "unit": "L",
+     "meaning": "Object 1 position components in common axes."
+    },
+    {
+     "name": "r2",
+     "unit": "L",
+     "meaning": "Object 2 position components in common axes."
+    },
+    {
+     "name": "c1",
+     "unit": "L^2",
+     "meaning": "Object 1 symmetric position covariance in the common inertial frame."
+    },
+    {
+     "name": "c2",
+     "unit": "L^2",
+     "meaning": "Object 2 symmetric position covariance in the common inertial frame."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Distance in standard deviations using the sum c1 + c2; not collision probability."
+    }
+   ],
+   "forms": [
+    "mahalanobis_3d_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r1": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "r2": {
+      "x": 2.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "c1": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     },
+     "c2": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": 1.414213562373095
+   },
+   "source": "derivation",
+   "notice": "do not use these numbers to decide whether to move a satellite."
+  },
+  {
+   "function": "mahalanobis_3d_combined",
+   "summary": "Relative position distance in standard deviations of one combined three-dimensional covariance.",
+   "other_names": [
+    "combined covariance statistical distance",
+    "relative vector normalized separation",
+    "CONJUNCTION.MAHALANOBIS_3D_COMBINED"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Relative position vector in common axes."
+    },
+    {
+     "name": "c",
+     "unit": "L^2",
+     "meaning": "Combined positive definite position covariance."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Distance in standard deviations of combined covariance c; not collision probability."
+    }
+   ],
+   "forms": [
+    "mahalanobis_3d_combined_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": {
+      "x": 2.0,
+      "y": 0.0,
+      "z": 0.0
+     },
+     "c": {
+      "xx": 1.0,
+      "xy": 0.0,
+      "xz": 0.0,
+      "yy": 1.0,
+      "yz": 0.0,
+      "zz": 1.0
+     }
+    },
+    "result": 2.0
+   },
+   "source": "derivation",
+   "notice": "do not use these numbers to decide whether to move a satellite."
+  },
+  {
+   "function": "mahalanobis_3d_tail",
+   "summary": "Chance a three-dimensional normal error is at least this long; a screening tail, not collision risk.",
+   "other_names": [
+    "three dimensional Gaussian tail",
+    "chi distribution survival probability",
+    "CONJUNCTION.MAHALANOBIS_3D_TAIL"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "Finite nonnegative distance in standard deviations."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Upper chi tail with three degrees of freedom; not collision probability."
+    }
+   ],
+   "forms": [
+    "mahalanobis_3d_tail_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d": 2.0
+    },
+    "result": 0.26146412994911067
+   },
+   "source": "derivation",
+   "notice": "do not use these numbers to decide whether to move a satellite."
+  },
+  {
+   "function": "miss_vector_rtn",
+   "summary": "Closest-pass miss vector on the first object's orbital axes fixed at the input epoch.",
+   "other_names": [
+    "closest pass radial transverse normal components",
+    "orbital miss vector",
+    "CONJUNCTION.MISS_VECTOR_RTN"
+   ],
+   "group": "frames",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "L",
+     "meaning": "Radial miss component in the object 1 frame fixed at the input epoch."
+    },
+    {
+     "name": "y",
+     "unit": "L",
+     "meaning": "Transverse miss component in that frame."
+    },
+    {
+     "name": "z",
+     "unit": "L",
+     "meaning": "Normal miss component in that frame."
+    }
+   ],
+   "forms": [
+    "miss_vector_rtn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "x": 0.0,
+     "y": 3.0,
+     "z": 0.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_centred",
+   "summary": "Bell-curve probability in a range given by its centre and half width, in standard deviations.",
+   "other_names": [
+    "centered normal interval",
+    "bell curve middle and width",
+    "CONJUNCTION.NORMAL_CENTRED"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "centre",
+     "unit": "1",
+     "meaning": "Finite centre of the standard normal interval, in standard deviations."
+    },
+    {
+     "name": "half",
+     "unit": "1",
+     "meaning": "Finite nonnegative half width of the interval, in standard deviations."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability mass of the specified standard normal range."
+    }
+   ],
+   "forms": [
+    "normal_centred_f32"
+   ],
+   "example": {
+    "arguments": {
+     "centre": 0.0,
+     "half": 1.0
+    },
+    "result": 0.682689492137086
+   },
+   "source": "definition"
+  },
+  {
+   "function": "normal_interval",
+   "summary": "Bell-curve probability between a lower and an upper bound in standard deviations.",
+   "other_names": [
+    "normal probability between bounds",
+    "Gaussian interval mass",
+    "CONJUNCTION.NORMAL_INTERVAL"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lo",
+     "unit": "1",
+     "meaning": "Lower standard normal bound in standard deviations; lo must not exceed hi."
+    },
+    {
+     "name": "hi",
+     "unit": "1",
+     "meaning": "Upper standard normal bound in standard deviations."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability mass of the specified standard normal range."
+    }
+   ],
+   "forms": [
+    "normal_interval_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lo": -1.0,
+     "hi": 1.0
+    },
+    "result": 0.682689492137086
+   },
+   "source": "definition"
+  },
+  {
+   "function": "normal_quantile",
+   "summary": "Standard-deviation cutoff with a given bell-curve probability below it.",
+   "other_names": [
+    "inverse normal CDF",
+    "normal percentile",
+    "NORM.S.INV",
+    "CONJUNCTION.NORMAL_QUANTILE"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Probability below the returned cutoff, strictly between zero and one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Standard normal cutoff in standard deviations."
+    }
+   ],
+   "forms": [
+    "normal_quantile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 0.5
+    },
+    "result": 0.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_upper_quantile",
+   "summary": "Standard-deviation cutoff with a given bell-curve probability above it.",
+   "other_names": [
+    "inverse normal survival function",
+    "upper tail cutoff",
+    "CONJUNCTION.NORMAL_UPPER_QUANTILE"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "1",
+     "meaning": "Probability above the returned cutoff, strictly between zero and one."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Standard normal cutoff in standard deviations."
+    }
+   ],
+   "forms": [
+    "normal_upper_quantile_f32"
+   ],
+   "example": {
+    "arguments": {
+     "q": 0.5
+    },
+    "result": 0.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_upper_tail",
+   "summary": "Bell-curve probability above a given cutoff in standard deviations.",
+   "other_names": [
+    "normal survival probability",
+    "Gaussian upper tail",
+    "CONJUNCTION.NORMAL_UPPER_TAIL"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Standard normal cutoff in standard deviations; not NaN."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability mass of the specified standard normal range."
+    }
+   ],
+   "forms": [
+    "normal_upper_tail_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 0.0
+    },
+    "result": 0.5
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_chan",
+   "summary": "Collision probability from a series with round uncertainty of equal area; an approximation.",
+   "other_names": [
+    "round uncertainty collision series",
+    "isotropic collision estimate",
+    "CONJUNCTION.PC_CHAN"
+   ],
+   "group": "collision",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability of collision in the stated model."
+    }
+   ],
+   "forms": [
+    "pc_chan_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": 0.0010104632895360387
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_dilution_scales",
+   "summary": "Two uncertainty scales where the small-body collision estimate equals a given threshold.",
+   "other_names": [
+    "dilution region endpoints",
+    "collision threshold scale crossings",
+    "CONJUNCTION.PC_DILUTION_SCALES"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    },
+    {
+     "name": "threshold",
+     "unit": "1",
+     "meaning": "Positive target small-radius probability, no greater than its scale maximum."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lo",
+     "unit": "1",
+     "meaning": "Smaller standard-deviation scale where the estimate equals threshold."
+    },
+    {
+     "name": "hi",
+     "unit": "1",
+     "meaning": "Larger scale where the estimate equals threshold; they coincide at the maximum."
+    }
+   ],
+   "forms": [
+    "pc_dilution_scales_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1,
+     "threshold": 0.0001
+    },
+    "result": {
+     "lo": 0.31175551554356,
+     "hi": 4.019807278815542
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_equal_area_square",
+   "summary": "Collision probability estimate using a square with the same area as the hard-body disk.",
+   "other_names": [
+    "square approximation collision chance",
+    "equal area box risk",
+    "CONJUNCTION.PC_EQUAL_AREA_SQUARE"
+   ],
+   "group": "collision",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability of collision in the stated model."
+    }
+   ],
+   "forms": [
+    "pc_equal_area_square_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": 0.0010095627456804895
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_foster",
+   "summary": "Collision probability integrated over the hard-body disk for a short encounter.",
+   "other_names": [
+    "accurate disk collision probability",
+    "chance spacecraft hit",
+    "CONJUNCTION.PC_FOSTER"
+   ],
+   "group": "collision",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Probability of collision in the stated model."
+    }
+   ],
+   "forms": [
+    "pc_foster_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": 0.0010096223921868346
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_max_major_axis",
+   "summary": "Largest small-body collision estimate when only the major uncertainty axis is scaled.",
+   "other_names": [
+    "major axis worst case risk",
+    "stretch long uncertainty axis",
+    "CONJUNCTION.PC_MAX_MAJOR_AXIS"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Maximum of the small-radius estimate; not clamped to one."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Scale of major standard deviation, with its axis along the miss and the minor variance fixed at the maximum."
+    }
+   ],
+   "forms": [
+    "pc_max_major_axis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": {
+     "pc": 0.0010108844328543891,
+     "k": 1.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_max_orientation_scale",
+   "summary": "Largest small-body collision estimate over uncertainty orientation and common scale.",
+   "other_names": [
+    "rotated and scaled worst case risk",
+    "orientation and size maximum",
+    "CONJUNCTION.PC_MAX_ORIENTATION_SCALE"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Maximum of the small-radius estimate; not clamped to one."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Scale of both standard deviations at the maximum."
+    }
+   ],
+   "forms": [
+    "pc_max_orientation_scale_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": {
+     "pc": 0.0012262648039048077,
+     "k": 0.7071067811865476
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_max_small_radius",
+   "summary": "Largest small-body collision estimate over a common uncertainty scale, and the scale at its peak.",
+   "other_names": [
+    "worst case covariance size",
+    "maximum risk uncertainty scale",
+    "CONJUNCTION.PC_MAX_SMALL_RADIUS"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Maximum of the small-radius estimate; not clamped to one."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Scale of both standard deviations at the maximum."
+    }
+   ],
+   "forms": [
+    "pc_max_small_radius_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": {
+     "pc": 0.0012262648039048079,
+     "k": 0.7071067811865476
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_monte_carlo",
+   "summary": "Hit count, sampled collision probability, and confidence bounds from supplied normal draws.",
+   "other_names": [
+    "sampled close passes",
+    "count simulated collisions",
+    "Monte Carlo confidence interval",
+    "CONJUNCTION.PC_MONTE_CARLO"
+   ],
+   "group": "sampling",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "relative",
+     "unit": "r: L; v: L/t",
+     "meaning": "Mean relative state at one epoch; the sampled paths are straight for all real time."
+    },
+    {
+     "name": "covariance",
+     "unit": "position block: L^2; cross blocks: L^2/t; velocity block: L^2/t^2",
+     "meaning": "36 row-major entries of a symmetric positive semidefinite 6 by 6 covariance, ordered rx ry rz vx vy vz."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    },
+    {
+     "name": "normals",
+     "unit": "1",
+     "meaning": "Nonempty flat sequence of six finite standard normal draws per sample; independent draws are required for coverage."
+    },
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "Confidence failure probability strictly between zero and one; 0.05 gives at least 95% coverage."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hits",
+     "unit": "1",
+     "meaning": "Count of samples with minimum separation strictly less than the radius."
+    },
+    {
+     "name": "samples",
+     "unit": "1",
+     "meaning": "Number of supplied six-normal samples."
+    },
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Fraction of samples that hit."
+    },
+    {
+     "name": "lo",
+     "unit": "1",
+     "meaning": "Lower conservative confidence bound."
+    },
+    {
+     "name": "hi",
+     "unit": "1",
+     "meaning": "Upper conservative confidence bound."
+    }
+   ],
+   "forms": [
+    "pc_monte_carlo_f32"
+   ],
+   "example": {
+    "arguments": {
+     "relative": {
+      "r": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "covariance": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "r": 1.0,
+     "normals": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "alpha": 0.05
+    },
+    "result": {
+     "hits": 2,
+     "samples": 2,
+     "pc": 1.0,
+     "lo": 0.03967720868007929,
+     "hi": 1.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_orientation_bounds",
+   "summary": "Small-body collision estimate bounds over uncertainty orientation, keeping its axis sizes fixed.",
+   "other_names": [
+    "rotation only risk bounds",
+    "uncertainty ellipse orientation extrema",
+    "CONJUNCTION.PC_ORIENTATION_BOUNDS"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "lo",
+     "unit": "1",
+     "meaning": "Smallest small-radius estimate over covariance orientation."
+    },
+    {
+     "name": "hi",
+     "unit": "1",
+     "meaning": "Largest small-radius estimate over covariance orientation."
+    }
+   ],
+   "forms": [
+    "pc_orientation_bounds_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": {
+     "lo": 1.8514994230403846e-05,
+     "hi": 0.0010108844328543891
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_small_radius",
+   "summary": "Collision probability estimate when the hard-body radius is small compared with uncertainty.",
+   "other_names": [
+    "small body fast collision estimate",
+    "disk area times Gaussian density",
+    "CONJUNCTION.PC_SMALL_RADIUS"
+   ],
+   "group": "collision",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Small-radius collision estimate; may exceed one outside its approximation regime."
+    }
+   ],
+   "forms": [
+    "pc_small_radius_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1
+    },
+    "result": 0.0010108844328543891
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pc_small_radius_scaled",
+   "summary": "Small-body collision estimate after multiplying both uncertainty standard deviations by a scale.",
+   "other_names": [
+    "risk at chosen covariance size",
+    "scaled uncertainty collision estimate",
+    "CONJUNCTION.PC_SMALL_RADIUS_SCALED"
+   ],
+   "group": "worst_case",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "xm, zm: L; sxx, sxz, szz: L^2",
+     "meaning": "Encounter miss point and positive definite position covariance on the encounter plane."
+    },
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Combined hard-body radius, finite and strictly positive."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Finite positive multiplier on both standard deviations; covariance becomes k^2 C."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Small-radius collision estimate; may exceed one outside its approximation regime."
+    }
+   ],
+   "forms": [
+    "pc_small_radius_scaled_f32"
+   ],
+   "example": {
+    "arguments": {
+     "e": {
+      "xm": 3.0,
+      "zm": 0.0,
+      "sxx": 9.0,
+      "sxz": 0.0,
+      "szz": 1.0
+     },
+     "r": 0.1,
+     "k": 2.0
+    },
+    "result": 0.0003677070427435815
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "principal_2d",
+   "summary": "Long and short uncertainty variances and ellipse angle for a two-dimensional covariance.",
+   "other_names": [
+    "uncertainty ellipse axes",
+    "covariance eigenvalues",
+    "CONJUNCTION.PRINCIPAL_2D"
+   ],
+   "group": "distance",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "sxx",
+     "unit": "L^2",
+     "meaning": "Nonnegative variance along the first axis."
+    },
+    {
+     "name": "sxy",
+     "unit": "L^2",
+     "meaning": "Covariance between the two axes; the matrix must be positive semidefinite."
+    },
+    {
+     "name": "syy",
+     "unit": "L^2",
+     "meaning": "Nonnegative variance along the second axis."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "var_major",
+     "unit": "L^2",
+     "meaning": "Larger covariance eigenvalue."
+    },
+    {
+     "name": "var_minor",
+     "unit": "L^2",
+     "meaning": "Smaller covariance eigenvalue."
+    },
+    {
+     "name": "angle",
+     "unit": "rad",
+     "meaning": "Long-axis direction above -pi/2 and up to pi/2."
+    }
+   ],
+   "forms": [
+    "principal_2d_f32"
+   ],
+   "example": {
+    "arguments": {
+     "sxx": 9.0,
+     "sxy": 0.0,
+     "syy": 1.0
+    },
+    "result": {
+     "var_major": 9.0,
+     "var_minor": 1.0,
+     "angle": 0.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "relative_state_rtn",
+   "summary": "Relative position and velocity on the first object's orbital axes, without rotation correction.",
+   "other_names": [
+    "relative state in orbital coordinates",
+    "radial transverse normal separation velocity",
+    "CONJUNCTION.RELATIVE_STATE_RTN"
+   ],
+   "group": "frames",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s1",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 1 position and velocity in a common inertial frame at the epoch."
+    },
+    {
+     "name": "s2",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object 2 position and velocity in the same frame and at the same epoch."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "r",
+     "unit": "L",
+     "meaning": "Relative position on object 1 RTN axes at the epoch."
+    },
+    {
+     "name": "v",
+     "unit": "L/t",
+     "meaning": "Relative velocity projected onto those axes; no rotating-frame correction."
+    }
+   ],
+   "forms": [
+    "relative_state_rtn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s1": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     },
+     "s2": {
+      "r": [
+       20.0,
+       3.0,
+       0.0
+      ],
+      "v": [
+       -2.0,
+       1.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "r": [
+      10.0,
+      3.0,
+      0.0
+     ],
+     "v": [
+      -2.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rtn_frame",
+   "summary": "Unit radial, transverse, and normal axes of one object from its position and velocity.",
+   "other_names": [
+    "orbital coordinate frame",
+    "radial transverse normal basis",
+    "CONJUNCTION.RTN_FRAME"
+   ],
+   "group": "frames",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "r: L; v: L/t",
+     "meaning": "Object position and velocity defining its radial, transverse, and normal axes."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Unit radial axis."
+    },
+    {
+     "name": "y",
+     "unit": "1",
+     "meaning": "Unit transverse axis."
+    },
+    {
+     "name": "z",
+     "unit": "1",
+     "meaning": "Unit orbit-normal axis."
+    }
+   ],
+   "forms": [
+    "rtn_frame_f32"
+   ],
+   "example": {
+    "arguments": {
+     "s": {
+      "r": [
+       10.0,
+       0.0,
+       0.0
+      ],
+      "v": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     }
+    },
+    "result": {
+     "x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "z": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   },
+   "source": "definition"
+  }
+ ]
+}
