@@ -487,7 +487,7 @@ cargo build --offline --locked $J --release -p ricemath-conjunction-capi
 mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
-sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h capi/include/ricemath_conjunction_uncertain.h | LC_ALL=C sort > target/capi/header-symbols.txt
+sed -n 's/^[^;]* \(rm_conjunction_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_conjunction.h capi/include/ricemath_conjunction_uncertain.h capi/include/ricemath_conjunction_numbers.h | LC_ALL=C sort > target/capi/header-symbols.txt
 nm -D --defined-only target/release/libricemath_conjunction_capi.so | awk '$3 ~ /^rm_conjunction_/ { print $3 }' | LC_ALL=C sort > target/capi/library-symbols.txt
 diff -u target/capi/header-symbols.txt target/capi/library-symbols.txt
 

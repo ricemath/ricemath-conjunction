@@ -184,7 +184,9 @@ Functions that have no Kotlin call are in the last lines of the table, with the 
 | `pcSmallRadiusScaledPropagate` | `value`: DoubleArray (none); `stdDev`: DoubleArray (none); `correlation`: Array<DoubleArray> (none) | UncertainResult (none). |
 | `pcDilutionScalesPropagate` | `value`: DoubleArray (none); `stdDev`: DoubleArray (none); `correlation`: Array<DoubleArray> (none) | UncertainPair (none). |
 | `apsisGapF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `apsisGapI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `apsisGapPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `apsisGapRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `apsisGapUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `closestApproachPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `covInertialToRtnPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
@@ -192,61 +194,97 @@ Functions that have no Kotlin call are in the last lines of the table, with the 
 | `ellipsoidDurationPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `ellipsoidEntryExitPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `encounterDurationF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `encounterDurationI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `encounterDurationPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `encounterDurationRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `encounterDurationUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `encounterFramePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `encounterPlanePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `encounterPlaneRtnPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `mahalanobis2dPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `mahalanobis3dTailI64` | none | No Kotlin call: the forms of this language come with its own task. |
+| `mahalanobis3dTailRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `missVectorRtnPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `normalCentredF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `normalCentredI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalCentredPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `normalCentredRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalCentredUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `normalIntervalF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `normalIntervalI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalIntervalPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `normalIntervalRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalIntervalUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `normalQuantileF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `normalQuantileI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalQuantilePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `normalQuantileRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalQuantileUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `normalUpperQuantileF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `normalUpperQuantileI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalUpperQuantilePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `normalUpperQuantileRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalUpperQuantileUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `normalUpperTailF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `normalUpperTailI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalUpperTailPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `normalUpperTailRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `normalUpperTailUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `noteText` | none | No Kotlin call: the Java package has no public method that calls this function. |
 | `pcChanF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcChanI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcChanPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcChanRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcChanUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcDilutionScalesF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcDilutionScalesI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcDilutionScalesPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcDilutionScalesRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcDilutionScalesUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcEqualAreaSquareF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcEqualAreaSquareI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcEqualAreaSquarePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcEqualAreaSquareRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcEqualAreaSquareUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcFosterF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcFosterI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcFosterPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcFosterRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcFosterUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcMaxMajorAxisF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcMaxMajorAxisI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxMajorAxisPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcMaxMajorAxisRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxMajorAxisUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcMaxOrientationScaleF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcMaxOrientationScaleI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxOrientationScalePropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcMaxOrientationScaleRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxOrientationScaleUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcMaxSmallRadiusF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcMaxSmallRadiusI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxSmallRadiusPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcMaxSmallRadiusRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcMaxSmallRadiusUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcOrientationBoundsF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcOrientationBoundsI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcOrientationBoundsPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcOrientationBoundsRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcOrientationBoundsUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcSmallRadiusF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcSmallRadiusI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcSmallRadiusPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcSmallRadiusRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcSmallRadiusScaledF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `pcSmallRadiusScaledI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcSmallRadiusScaledPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `pcSmallRadiusScaledRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `pcSmallRadiusScaledUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `pcSmallRadiusUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `principal2dF32UU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
+| `principal2dI64` | none | No Kotlin call: the forms of this language come with its own task. |
 | `principal2dPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
+| `principal2dRatio` | none | No Kotlin call: the forms of this language come with its own task. |
 | `principal2dUU` | none | No Kotlin call: the Java package calls the propagate form, not this native uncertain form. |
 | `relativeStateRtnPropagate` | none | No Kotlin call: the Java package has no array form of this function. |
 | `rtnFramePropagate` | none | No Kotlin call: the Java package has no array form of this function. |

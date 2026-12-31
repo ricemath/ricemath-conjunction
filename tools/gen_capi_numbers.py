@@ -71,7 +71,10 @@ def generate() -> dict[str, str]:
         example_test(tests, (name, params, values, out_c, fields, result))
         count += 1
     tests += [
-        "    { float out = 17.0f; assert(rm_conjunction_encounter_duration_f32(0.0f, 1e-30f, 1e30f, &out, NULL) != 0); assert(out == 17.0f); }\n",
+        (
+            "    { float out = 17.0f; assert(rm_conjunction_encounter_duration_f32("
+            "0.0f, 1e-30f, 1e30f, &out, NULL) != 0); assert(out == 17.0f); }\n"
+        ),
         "    return 0;\n}\n",
     ]
     header.append("#ifdef __cplusplus\n}\n#endif\n#endif\n")
@@ -100,7 +103,8 @@ def error_tests(
             if kind == "Encounter":
                 for field in FIELDS:
                     tests.append(
-                        f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
+                        f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} "
+                        f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
                     )
                     tests.append(
                         f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
@@ -334,7 +338,7 @@ fn real(num: i64, den: i64, name: &'static str) -> Result<f64, Error> {
 
 def compact(text: str, name: str) -> str:
     """Ignore Rust formatting; cargo fmt independently checks its canonical layout."""
-    return re.sub(r"\s+", "", text) if name.endswith(".rs") else text
+    return re.sub(r"[\s,]+", "", text) if name.endswith(".rs") else text
 
 
 def main() -> None:

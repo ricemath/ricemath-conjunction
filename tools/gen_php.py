@@ -499,12 +499,22 @@ def outputs() -> dict[Path, str]:
     texts = read_headers()
     structs = parse_structs(texts)
     funcs = parse_funcs(texts)
+    number_text = (INCLUDE / "ricemath_conjunction_numbers.h").read_text()
+    number_funcs = parse_funcs([number_text])
+    all_structs = parse_structs([*texts, number_text])
+    all_funcs = [*funcs, *number_funcs]
     readme = ROOT / "php/README.md"
     page = readme.read_text()
     page = replace_block(page, BEGIN_TABLE, END_TABLE, table(funcs))
     page = replace_block(page, BEGIN_SECTIONS, END_SECTIONS, sections(funcs))
+    absent = ROOT / "php/not-in-this-package.tsv"
+    existing = [line for line in absent.read_text().splitlines()
+                if not line.split("\t")[0].endswith(("_ratio", "_i64"))]
+    missing = [f"{f.name}\tthe forms of this language come with its own task"
+               for f in number_funcs]
     return {
-        ROOT / "php/src/declarations.h": declarations(structs, funcs),
+        absent: "\n".join([*existing, *missing]) + "\n",
+        ROOT / "php/src/declarations.h": declarations(all_structs, all_funcs),
         ROOT / "php/src/Types.php": types_php(structs),
         ROOT / "php/src/Conjunction.php": conjunction_php(funcs),
         readme: page,

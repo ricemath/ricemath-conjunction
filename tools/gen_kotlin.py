@@ -18,6 +18,7 @@ JAVA = ROOT / "java/src/main/java/com/ricemath/conjunction"
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/conjunction/kotlin"
 HEADERS = (
     "capi/include/ricemath_conjunction.h",
+    "capi/include/ricemath_conjunction_numbers.h",
     "capi/include/ricemath_conjunction_uncertain.h",
     "capi/include/ricemath_measured_types.h",
 )
@@ -306,6 +307,8 @@ def header_names() -> list[str]:
 
 def tsv_reason(name: str) -> str:
     """Return the reason that the Java package has no call for a C function."""
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if name.endswith(("_propagate", "_propagate_f32")):
         return "the Java package has no array form of this function"
     if name.endswith(("_u", "_f32_u")):

@@ -15,17 +15,45 @@ fn generated_number_forms_are_current() {
 fn c99_number_forms_examples_and_edges() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let profile = std::env::var("CARGO_TARGET_DIR")
-        .map_or_else(|_| root.join("target"), std::path::PathBuf::from).join("debug");
+        .map_or_else(|_| root.join("target"), std::path::PathBuf::from)
+        .join("debug");
     let build = std::process::Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-conjunction-capi"])
-        .current_dir(&root).status().expect("build C library");
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-conjunction-capi",
+        ])
+        .current_dir(&root)
+        .status()
+        .expect("build C library");
     assert!(build.success());
     let exe = profile.join("c-number-forms");
     let compile = std::process::Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/include", "capi/tests/number_forms.c"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+            "capi/include",
+            "capi/tests/number_forms.c",
+        ])
         .arg(profile.join("libricemath_conjunction_capi.a"))
-        .args(["-ldl", "-lpthread", "-lm", "-o"]).arg(&exe)
-        .current_dir(&root).status().expect("compile C examples");
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .current_dir(&root)
+        .status()
+        .expect("compile C examples");
     assert!(compile.success());
-    assert!(std::process::Command::new(exe).status().expect("run C examples").success());
+    assert!(
+        std::process::Command::new(exe)
+            .status()
+            .expect("run C examples")
+            .success()
+    );
 }
