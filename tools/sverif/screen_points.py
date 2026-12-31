@@ -41,6 +41,17 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
     for neighbor in (np.nextafter(dtype(2), dtype(0)), dtype(2),
                      np.nextafter(dtype(2), dtype(3))):
         rows.extend(("apsis_gap", [2, e, float(neighbor), e]) for e in (0, 0.25))
+    # Equal periapses (1.5) and equal apoapses (3), with unequal eccentricities.
+    for centre, e1, e2 in ((3, 0.25, 0.5), (2, 0.5, 0.5)):
+        for neighbor in (np.nextafter(dtype(centre), dtype(0)), dtype(centre),
+                         np.nextafter(dtype(centre), dtype(centre + 1))):
+            if centre == 3:
+                rows.append(("apsis_gap", [2, e1, float(neighbor), e2]))
+            else:
+                rows.append(("apsis_gap", [3, 0, float(neighbor), e2]))
+    for speed in (0.5, 1, 2):
+        rows.append(("encounter_duration", [float(np.nextafter(dtype(maximum), dtype(0))),
+                                             speed, maximum]))
     return rows
 
 

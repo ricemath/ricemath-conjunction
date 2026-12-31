@@ -40,7 +40,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
         }
         count += 1;
     }
-    assert_eq!(count, 96, "all screen arguments and branch neighbors");
+    assert_eq!(count, 105, "all screen arguments and branch neighbors");
 }
 
 #[test]
