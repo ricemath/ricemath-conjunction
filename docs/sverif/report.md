@@ -43,15 +43,15 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D3.2 | SKIPPED | Repaired multifault subset: d3_all_api_nonfinite_and_multifault_matrix checks each adjacent NaN pair, first-invalid names, all 30 APIs and both types. RTN covariance passthrough is c as documented. A complete output-overflow matrix remains unwritten. |
 | D3.3 | yes | repaired: d3_fallback_smallest_axis_tie_neighbors covers all three pairwise smallest-axis ties, their immediate representable neighbors, both velocity signs and a three-way tie in both types. The independently projected coordinate axis is checked directly; identity-covariance encounter projection checks the consumer. d3_geometry_edges_both_types retains equal-velocity and head-on checks. |
 | D3.4 | yes | d3_fresh_geometry_boundary_neighbors checks both signs of the next-representable neighbors of determinant zero using exact-input O, spec k=32 and oracle condition scale, in both types; invalid sides name sxy. Existing principal_rules and eigenvalue tests cover zero diagonals, isotropy and angle conventions. |
-| D3.5 | SKIPPED | New exact-input O neighbors cover mahalanobis_2d and pc_small_radius at positive correlation; the all-API nonfinite matrix also checks every encounter component. Fresh valid near-singular points for every Pc consumer and both correlation signs remain unwritten. |
+| D3.5 | yes | repaired: tests/sverif.rs::d3_pc_both_correlation_signs checks all eleven encounter consumers and all sixteen result fields at both signs of correlation 1-2^-12 (eigenvalue ratio 8191), both caller types, against fresh exact-input O/S/X with existing bounds. Existing field/negative-definite and next-representable boundary matrices retain invalid-input proof. |
 | D3.6 | yes | d3_fresh_geometry_boundary_neighbors checks both adjacent sides of all three 2x2 covariance-minor boundaries for each of c1/c2 with exact-input O and spec k=128 in both types. d3_all_api_nonfinite_and_multifault_matrix covers every nonfinite component; existing encounter edge/fixture tests cover negative diagonals and zero covariance. |
 | D3.7 | yes | tests/sverif.rs::d3_normal_endpoints_both_types checks the Cartesian ordered/unordered endpoint matrix for both types: infinities, finite extrema, signed zeros, minimum subnormal/normal, NaN; first-invalid lo/hi names, zero mass, half-line/full-line limits and centre/half validation order pass. |
 | D3.8 | yes | Fresh adjacent representable samples at h=1/8, |c|h=1 and lo/hi=0 pass O/S/X for both types in d2_fresh_points_f32/f64. d4_normal_branch_neighbors_both_types also checks inverse neighbors around 1/4, 1/2 and 3/4. |
 | D3.9 | yes | Fresh normal_interval(1,1.0000001) and normal_centred(2.14,8.6e-5), independently rounded for each type, pass exact-input O and scaled density-quadrature S under k=32 condition bounds; S does not subtract near-equal CDFs. |
 | D3.10 | yes | Pc recheck: fresh O/S/X rows cover small/large disks, thin covariance and correlation; d3_pc_errors_thresholds_both_types checks radius errors and finite-input overflow in both types. |
-| D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
+| D3.11 | yes | repaired: tests/sverif.rs::d3_inner_iteration_reachability_bound and docs/sverif/iteration-limits.md bound the lower-gamma tail before 14000 steps and establish input-independent Foster node convergence for both sealed types. Public Chan Poisson-mixture and Foster composite-quadrature NoConvergence witnesses remain active. No limit was changed. |
 | D3.12 | SKIPPED | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
-| D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
+| D3.13 | yes | repaired: tests/sverif_dilution.rs::adjacent_thresholds_f64/adjacent_thresholds_f32 check exact adjacent thresholds below/at/above the computed maximum for three dyadic geometries per type. Below-maximum roots agree with independent Lambert-W O and log-density bisection S under k=64 condition bounds; roots straddle the maximum, coincide bitwise at it, and above gives the exact NoValue reason. |
 | D3.14 | yes | repaired: tests/sverif_screen.rs::screen_endpoints_f64/screen_endpoints_f32 replay 108 independently generated exact-input O/S rows per precision, covering finite specials for each screen argument, adjacent domain/tangent/apsis branch boundaries, output overflow and extreme-scale central/short chords. tests/screen.rs::duration_representable_extreme_scales failed before the scaled-chord repair and now passes. |
 | D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
 | D3.16 | yes | d234_extensions_both_types checks equal-velocity behavior, rounded-collinear frames and multifault precedence for both types; existing encounter_rtn tests cover self-state and undefined object frames; equal velocities project to zero without a rotating-frame correction. |
@@ -345,3 +345,18 @@ supplies the Python native replay stream. `wasm/tests/sverif.rs` first failed
 in both precisions (code 1 instead of 769). Its active tests now require the
 owning C argument for each covariance component and negative diagonal, retain
 field `c`, and require empty output after failure.
+
+
+## Correlation, dilution and inner-limit proof continuation
+
+D3.5, D3.11 and D3.13 have current proof in the statement table. New generators
+supply 64 both-sign O/S/X field rows and 18 adjacent dilution-threshold rows.
+All reference values come from independent oracle definitions. The inner-limit
+reachability argument and its checked assumptions are in iteration-limits.md.
+The Chan method page now correctly identifies series exhaustion as NoConvergence;
+its documentation regression failed before the sentence correction.
+
+The new evidence regressions failed before generation and pass after it. No
+core algorithm, iteration bound, seed fixture or tolerance changed. Other open
+statements remain inventoried in followups.md; no new grade or full-gate result
+is assigned. Full gate execution is reserved for the factory.

@@ -22,8 +22,8 @@ The R4 follow-ups retain these requirements:
 - R4-2: adjacent multifault precedence is repaired for all 30 APIs; still add a complete
   output-overflow inventory and public witnesses for every reachable output error.
 - R4-3: PSD and c1/c2 minor neighbors are repaired. Smallest-axis tie neighbors are now repaired by
-  d3_fallback_smallest_axis_tie_neighbors. Still add both correlation signs for
-  every encounter consumer and all screen endpoint neighbors. Preserve spec k; report conditioning or representability failures.
+  d3_fallback_smallest_axis_tie_neighbors. Both correlation signs for every encounter consumer are repaired by
+  d3_pc_both_correlation_signs; screen endpoint neighbors are repaired by sverif_screen. Preserve spec k; report conditioning or representability failures.
 - R4-4: repaired f32 witness: `f32::from_bits(3)` reaches the eight-step NoValue error
   for both inverses. The bounded scan examines 518 inputs per type (including duplicates)
   within 64 IEEE bit units of 0, 1/4, 1/2, 3/4 and 1. It finds four f32 failing calls,
@@ -50,10 +50,10 @@ missing repository tests and audits require further work rather than outside inp
 | D3.1 | Repaired nonfinite subset: d3_all_api_nonfinite_and_multifault_matrix replays all argument components of all 30 original APIs in both types (876 rows/type including adjacent multifaults). Allowed infinities remain in normal limit tests. Signed-zero, finite subnormal/normal/extreme and negative-value classification for every component remains unwritten; no complete special-value claim. |
 | D3.2 | Repaired multifault subset: d3_all_api_nonfinite_and_multifault_matrix checks each adjacent NaN pair, first-invalid names, all 30 APIs and both types. RTN covariance passthrough is c as documented. A complete output-overflow matrix remains unwritten. |
 | D3.3 | repaired: d3_fallback_smallest_axis_tie_neighbors covers all three pairwise smallest-axis ties, their immediate representable neighbors, both velocity signs and a three-way tie in both types. The independently projected coordinate axis is checked directly; identity-covariance encounter projection checks the consumer. d3_geometry_edges_both_types retains equal-velocity and head-on checks. |
-| D3.5 | New exact-input O neighbors cover mahalanobis_2d and pc_small_radius at positive correlation; the all-API nonfinite matrix also checks every encounter component. Fresh valid near-singular points for every Pc consumer and both correlation signs remain unwritten. |
-| D3.11 | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
+| D3.5 | repaired: tests/sverif.rs::d3_pc_both_correlation_signs checks all eleven encounter consumers and all sixteen result fields at both signs of correlation 1-2^-12 (eigenvalue ratio 8191), both caller types, against fresh exact-input O/S/X with existing bounds. Existing field/negative-definite and next-representable boundary matrices retain invalid-input proof. |
+| D3.11 | repaired: tests/sverif.rs::d3_inner_iteration_reachability_bound and docs/sverif/iteration-limits.md bound the lower-gamma tail before 14000 steps and establish input-independent Foster node convergence for both sealed types. Public Chan Poisson-mixture and Foster composite-quadrature NoConvergence witnesses remain active. No limit was changed. |
 | D3.12 | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
-| D3.13 | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
+| D3.13 | repaired: tests/sverif_dilution.rs::adjacent_thresholds_f64/adjacent_thresholds_f32 check exact adjacent thresholds below/at/above the computed maximum for three dyadic geometries per type. Below-maximum roots agree with independent Lambert-W O and log-density bisection S under k=64 condition bounds; roots straddle the maximum, coincide bitwise at it, and above gives the exact NoValue reason. |
 | D3.14 | repaired: tests/sverif_screen.rs::screen_endpoints_f64/::screen_endpoints_f32 replay 108 generated rows/type for every screen argument's signed zeros, negative values, smallest/largest subnormals, MIN_POSITIVE, finite extrema and adjacent zero/one/tangency/apsis-selection boundaries. Independent 800-digit O/S routes supply results, analytic condition bounds and output-overflow decisions; tests/screen.rs::duration_representable_extreme_scales exposes and guards the repaired squared-chord underflow/overflow. |
 | D3.18 | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
 | D3.19 | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
@@ -109,8 +109,8 @@ speed. Normalized chord factors and ordered division repair underflow/overflow.
 Rust, C and pure Go extreme-scale regressions now pass. Original fixture bounds
 and iteration limits are unchanged; no ignore or lint exception is added.
 
-F1 remains open for non-screen finite matrices, output-error inventory, remaining
-Pc/dilution boundaries and iteration reachability evidence. D5/D6/D7 omissions
+F1 remains open for non-screen finite matrices and output-error inventory.
+The later continuation below repairs the Pc/dilution boundaries and inner iteration reachability. D5/D6/D7 omissions
 remain as inventoried above. These require further repository work; they are not
 impossibility claims. No new grade is assigned. The full gate is a factory check.
 
@@ -149,3 +149,41 @@ supplies the Python native replay stream. `wasm/tests/sverif.rs` first failed
 in both precisions (code 1 instead of 769). Its active tests now require the
 owning C argument for each covariance component and negative diagonal, retain
 field `c`, and require empty output after failure.
+
+
+## Correlation, dilution and iteration continuation
+
+Repaired D3.5: `python3 -I tools/sverif/correlation_points.py` generates 64
+fresh O/S/X field rows, rounded separately for f32/f64, with both correlation
+signs and eigenvalue ratio 8191. It calls the existing oracle routes and bound
+construction. No core result is used to choose a bound. The new regression
+first failed because this evidence file was absent, then passed after generation.
+Seed fixtures, their manifest and tolerances are unchanged.
+
+Repaired D3.13: `python3 -I tools/sverif/dilution_neighbors.py` generates 18
+neighbor rows. The at/above classifications explicitly refer to the caller-type
+computed maximum; below-maximum roots use 100-digit Lambert W and independent
+log-density bisection. Their condition scale is |k| + sum |a_i dk/da_i|, with
+k=64. Both Rust tests first failed without the generated evidence and now pass.
+The independent generator does not call the crate.
+
+Repaired D3.11: `d3_inner_iteration_reachability_bound` checks the premises and
+the tail bound derived in iteration-limits.md. The inner gamma and Legendre
+failure branches cannot be selected by a public input under the fixed limits;
+the two reachable outer iteration failures retain public regression witnesses.
+This replaces the prior missing-witness claim with its reason, without changing
+an iteration count or adding a test hook.
+
+Repaired the Chan method page's error sentence: it incorrectly said NoValue for
+series exhaustion. `d6_chan_method_iteration_error` failed on that sentence and
+passes after it names NoConvergence. The test includes the method through a
+packaged tests/sverif link, following the existing document packaging convention.
+The complete D6 audits remain open; this sentence fix does not close them.
+
+Focused validation: std/no_std sverif, dilution and shape tests, changed-target
+clippy, Python lint and the fixture/lint/document gate steps. Full gate remains
+reserved for the factory. No new grade is assigned. Remaining repository work:
+non-screen finite-special matrices, output-overflow inventory, all-function
+cross-precision extremes, the f64 inverse iteration witness/proof, remaining
+binding signatures/transport/tolerance audits, and item-by-item D6/D7 audits.
+These are unfinished repository work, not claims of impossibility.
