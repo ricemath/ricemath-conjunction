@@ -118,28 +118,24 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
     let var_minor = if var_major == T::ZERO {
         T::ZERO
+    } else if T::MANTISSA_DIGITS == 24 {
+        let xx64 = sxx.to_f64();
+        let xy64 = sxy.to_f64();
+        let yy64 = syy.to_f64();
+        let half = 0.5_f64;
+        let major64 = xx64 * half + yy64 * half
+            + libm::hypot(xx64 * half - yy64 * half, xy64);
+        let minor64 = (xx64 * yy64 - xy64 * xy64) / major64;
+        <T as num_core::Scalar>::from_f64(minor64)
     } else if sxx == syy {
         (sxx - sxy.abs()).max(T::ZERO)
     } else {
-        let root_max = T::MAX.sqrt();
-        let (determinant, major) = if sxx <= root_max && syy <= root_max && sxy.abs() <= root_max {
-            let first_product = sxx * syy;
-            let second_product = sxy * sxy;
-            (
-                first_product - second_product - product_error(sxx, syy, first_product)
-                    + product_error(sxy, sxy, second_product),
-                var_major,
-            )
-        } else {
-            let first_product = xx * yy;
-            let second_product = xy * xy;
-            (
-                first_product - second_product - product_error(xx, yy, first_product)
-                    + product_error(xy, xy, second_product),
-                var_major / scale,
-            )
-        };
-        (determinant / major).max(T::ZERO)
+        let first_product = xx * yy;
+        let second_product = xy * xy;
+        let determinant = first_product - second_product
+            - product_error(xx, yy, first_product)
+            + product_error(xy, xy, second_product);
+        ((determinant / (var_major / scale)) * scale).max(T::ZERO)
     };
     let angle = if sxy != T::ZERO {
         sxy.atan2(h) * T::HALF
