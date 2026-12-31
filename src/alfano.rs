@@ -108,13 +108,8 @@ fn shape_axes<T: Float>(e: &Encounter<T>) -> Result<[T; 3], Error> {
 pub fn pc_orientation_bounds<T: Float>(e: Encounter<T>, r: T) -> Result<[T; 2], Error> {
     check_encounter(&e)?;
     check_positive("r", r)?;
-    let [s1, s2, _] = shape_axes(&e)?;
-    let miss_minor = (e.xm / s2).hypot(e.zm / s2);
-    let miss_major = (e.xm / s1).hypot(e.zm / s1);
-    Ok([
-        pc_at(r, s1, s2, miss_minor)?,
-        pc_at(r, s1, s2, miss_major)?,
-    ])
+    let [s1, s2, rho] = shape_axes(&e)?;
+    Ok([pc_at(r, s1, s2, rho / s2)?, pc_at(r, s1, s2, rho / s1)?])
 }
 
 /// Gives the largest small-radius chance of a hit when you scale only the long axis of the
