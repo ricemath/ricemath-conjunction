@@ -71,7 +71,11 @@ mod tests {
                     .unwrap_or_else(|| panic!("unknown core error name {name}"))
                     .1;
                 let position = if position < 0 {
-                    if args[12..18].iter().all(|v| v.is_finite()) {
+                    if args[12..18].iter().all(|v| v.is_finite())
+                        && [args[12], args[15], args[17]]
+                            .iter()
+                            .all(|v| v.to_f64() >= 0.0)
+                    {
                         3
                     } else {
                         2

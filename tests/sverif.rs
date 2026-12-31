@@ -1831,3 +1831,11 @@ fn d7_repaired_contracts_have_current_proof() {
         );
     }
 }
+
+// F4: the public usage contract must agree with the repaired conditional spec.
+#[test]
+fn d6_public_shape_ordering_contract() {
+    let source = include_str!("../src/alfano.rs");
+    assert!(!source.contains("Result is at least that maximum and [`pc_max_major_axis`]"));
+    assert!(source.contains("rho <= 2 s1/sqrt(E)"));
+}

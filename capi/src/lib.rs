@@ -397,7 +397,8 @@ macro_rules! boundary_result {
                 let mut fault = fault_of(&error, $params);
                 if matches!(error, Error::InvalidInput { name: "c", .. }) {
                     let first = [c1.xx, c1.xy, c1.xz, c1.yy, c1.yz, c1.zz]
-                        .into_iter().all(ricemath_conjunction::Float::is_finite);
+                        .into_iter().all(ricemath_conjunction::Float::is_finite)
+                        && [c1.xx, c1.yy, c1.zz].into_iter().all(|v| v >= 0.0);
                     fault.code = at(RM_CONJUNCTION_INVALID_INPUT,
                         if first { "c2_rtn" } else { "c1_rtn" }, $params);
                 }
@@ -666,7 +667,7 @@ mod tests {
         };
     }
     macro_rules! check {
-        ($f:ident, $module:ident::$function:ident, $kind:ident, $marker:expr; $($arg:ident = $value:expr),+; $errors:expr; $nullcode:expr) => {{
+        ($f:ident, $core:path, $kind:ident, $marker:expr; $($arg:ident = $value:expr),+; $errors:expr; $nullcode:expr) => {{
             let marker = $marker;
             let mut out = marker;
             $(let $arg = $value;)+
