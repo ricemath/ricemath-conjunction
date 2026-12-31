@@ -138,9 +138,10 @@ No reference, domain classification or tolerance is removed by packing.
 
 F1 and the other statements still marked partial/open above require further
 repository work. In particular: finish non-screen finite-special matrices and
-overflow witnesses, both-sign Pc boundaries and adjacent dilution thresholds,
-iteration reachability, remaining binding transport/signature audits, and the
-item-by-item documentation and evidence audits. Those are unfinished work,
+overflow witnesses, the f64 inverse iteration witness or proof, remaining
+binding transport/signature audits, and item-by-item documentation and evidence
+audits. The continuation below repairs the Pc correlation/dilution boundaries
+and fixed inner iteration reachability. Those are unfinished work,
 not claims that the repository cannot support them. Full gate validation is
 reserved for the factory; no new grade or full-gate result is assigned here.
 
