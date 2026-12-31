@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mahalanobis_3d	yes	native	-	-	-			?
+mahalanobis_3d_combined	yes	native	-	-	-			?
+mahalanobis_3d_batch	yes	native	-	-	-			?
+mahalanobis_3d_tail	yes	native	-	rounded	yes		2.0_f64	?

@@ -1099,6 +1099,11 @@ pub fn pc_dilution_scales_propagate<T: UncertainFloat>(
     dilution_uncertain(values, std_dev, correlation, false)
 }
 
+#[rustfmt::skip]
+#[path = "generated/alfano.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::lambert_u;

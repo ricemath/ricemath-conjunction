@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+principal_2d	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0	
+mahalanobis_2d	yes	native	yes	-	-			?
+pc_small_radius	yes	native	yes	rounded	yes		?	

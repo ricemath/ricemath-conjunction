@@ -739,6 +739,11 @@ pub fn normal_quantile_propagate<T: UncertainFloat>(
     normal_single(values, std_dev, correlation, 2, true)
 }
 
+#[rustfmt::skip]
+#[path = "generated/normal.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{normal_centred, normal_interval, series};

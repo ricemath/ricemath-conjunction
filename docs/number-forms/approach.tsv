@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+closest_approach	yes	native	yes	-	-			?
+encounter_frame	yes	native	yes	-	-			?
+rtn_frame	yes	native	yes	-	-			?
+cov_rtn_to_inertial	yes	native	yes	-	-			?
+cov_inertial_to_rtn	yes	native	yes	-	-			?
+encounter_plane_rtn	yes	native	yes	-	-			?
+relative_state_rtn	yes	native	yes	-	-			?
+miss_vector_rtn	yes	native	yes	-	-			?
