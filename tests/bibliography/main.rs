@@ -48,6 +48,12 @@ fn tool(root: &Path, mode: &str) -> (bool, String) {
 
 /// A right sample: one gap function, written with `--write`.
 fn sample(name: &str) -> Option<PathBuf> {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !manifest.join("tools").is_dir() {
+        static SKIP: std::sync::Once = std::sync::Once::new();
+        SKIP.call_once(|| eprintln!("SKIP bibliography tests: tools/ folder is absent"));
+        return None;
+    }
     if !tool_present("python3", "--version") {
         return None;
     }
