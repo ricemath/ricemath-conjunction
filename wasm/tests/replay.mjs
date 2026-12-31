@@ -117,6 +117,12 @@ for (const api of [m.f64, m.f32]) {
   assert.throws(() => api.normalInterval(NaN, NaN), error =>
     error instanceof ConjunctionError && error.status === 257 && error.input === 'lo'
     && error.code === 'invalid_input' && !!error.reason);
+  // A public core iteration failure must retain its kind/reason and clear old results.
+  assert.equal(api.normalInterval(0, 0), 0);
+  assert.throws(() => api.pcChan([1500, 0, 1, 0, 1], 0.1), error =>
+    error instanceof ConjunctionError && error.status === STATUS.NO_CONVERGENCE
+    && error.code === 'no_convergence' && error.input === ''
+    && error.reason === 'Chan Poisson mixture');
   assert.equal(m.exports.rm_conjunction_wasm_result_len(), 0);
   assert.equal(api.normalInterval(0, 0), 0);
   assert.equal(m.exports.rm_conjunction_wasm_result_len(), 1);

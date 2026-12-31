@@ -1367,8 +1367,7 @@ fn report() -> String {
 fn d6_omissions_stay_inventoried_in_report() {
     let text = report();
     for id in [
-        "D1.12", "D1.14", "D1.18", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D6.6", "D7.4", "D7.5",
-        "D7.6",
+        "D1.18", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D6.6", "D7.4", "D7.5", "D7.6",
     ] {
         let prefix = format!("| {id} |");
         let row = text
@@ -1587,12 +1586,17 @@ fn d1_error_and_version_contract() {
     }
     for (error, expected) in [
         (
-            Error::InvalidInput { name: "sxx", reason: "must be positive" },
+            Error::InvalidInput {
+                name: "sxx",
+                reason: "must be positive",
+            },
             "invalid input sxx: must be positive",
         ),
         (Error::NoValue { reason: "overflow" }, "no value: overflow"),
         (
-            Error::NoConvergence { reason: "iteration" },
+            Error::NoConvergence {
+                reason: "iteration",
+            },
             "no convergence: iteration",
         ),
     ] {
@@ -1605,7 +1609,10 @@ fn d1_error_and_version_contract() {
 
 // C6: compare the projected coordinate axis, independently of the cross-product path.
 fn fallback_ties<T: Float>(neighbors: [T; 3]) {
-    let zero = State { r: [T::ZERO; 3], v: [T::ZERO; 3] };
+    let zero = State {
+        r: [T::ZERO; 3],
+        v: [T::ZERO; 3],
+    };
     // All three pairwise ties, a three-way tie, both signs, and both adjacent sides.
     for pair in [[0, 1], [0, 2], [1, 2]] {
         for sign in [T::ONE, -T::ONE] {
@@ -1613,7 +1620,10 @@ fn fallback_ties<T: Float>(neighbors: [T; 3]) {
                 let mut velocity = [T::TWO; 3];
                 velocity[pair[0]] = sign;
                 velocity[pair[1]] = neighbor * sign;
-                let moving = State { r: [T::ZERO; 3], v: velocity };
+                let moving = State {
+                    r: [T::ZERO; 3],
+                    v: velocity,
+                };
                 let frame = encounter_frame(zero, moving).unwrap();
                 let chosen = if neighbor < T::ONE { pair[1] } else { pair[0] };
                 let yk = frame.y[chosen];
@@ -1635,26 +1645,58 @@ fn fallback_ties<T: Float>(neighbors: [T; 3]) {
             }
         }
     }
-    let frame = encounter_frame(zero, State { r: [T::ZERO; 3], v: [T::ONE; 3] }).unwrap();
+    let frame = encounter_frame(
+        zero,
+        State {
+            r: [T::ZERO; 3],
+            v: [T::ONE; 3],
+        },
+    )
+    .unwrap();
     assert!(frame.x[0] > T::ZERO && frame.x[1] < T::ZERO && frame.x[2] < T::ZERO);
 }
 
 #[test]
 fn d3_fallback_smallest_axis_tie_neighbors() {
-    fallback_ties([f32::from_bits(1.0_f32.to_bits() - 1), 1.0, f32::from_bits(1.0_f32.to_bits() + 1)]);
-    fallback_ties([f64::from_bits(1.0_f64.to_bits() - 1), 1.0, f64::from_bits(1.0_f64.to_bits() + 1)]);
+    fallback_ties([
+        f32::from_bits(1.0_f32.to_bits() - 1),
+        1.0,
+        f32::from_bits(1.0_f32.to_bits() + 1),
+    ]);
+    fallback_ties([
+        f64::from_bits(1.0_f64.to_bits() - 1),
+        1.0,
+        f64::from_bits(1.0_f64.to_bits() + 1),
+    ]);
 }
 
 // D3.12: every encounter field precedes radius/extra arguments for every Pc method.
 fn pc_validation_inventory<T: Float>() {
-    let good = [T::ONE, T::HALF, T::from(4), T::ONE, T::TWO, T::HALF, T::from(1) / T::from(100)];
+    let good = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::ONE,
+        T::TWO,
+        T::HALF,
+        T::from(1) / T::from(100),
+    ];
     for name in PC_NAMES {
-        for (index, field) in [(0, "xm"), (1, "zm"), (2, "sxx"), (3, "sxz"), (4, "szz"), (5, "r")] {
+        for (index, field) in [
+            (0, "xm"),
+            (1, "zm"),
+            (2, "sxx"),
+            (3, "sxz"),
+            (4, "szz"),
+            (5, "r"),
+        ] {
             let mut a = good;
             a[index] = T::NAN;
             invalid(name, &a, field);
             // Every earlier field wins when all later fields also contain NaNs.
-            for value in &mut a[index + 1..] { *value = T::NAN; }
+            for value in &mut a[index + 1..] {
+                *value = T::NAN;
+            }
             invalid(name, &a, field);
         }
         for (index, field) in [(2, "sxx"), (4, "szz")] {
@@ -1685,7 +1727,15 @@ fn d3_pc_complete_field_precedence_and_negative_definite() {
 
 // Reflecting a coordinate also changes the sign of the cross covariance.
 fn pc_mirrors<T: Float>() {
-    let a = [T::ONE, T::HALF, T::from(4), T::ONE, T::TWO, T::HALF, T::ONE / T::from(100)];
+    let a = [
+        T::ONE,
+        T::HALF,
+        T::from(4),
+        T::ONE,
+        T::TWO,
+        T::HALF,
+        T::ONE / T::from(100),
+    ];
     for name in PC_NAMES {
         let expected = pc_fields(name, &a).unwrap();
         for (xsign, zsign) in [(T::ONE, -T::ONE), (-T::ONE, T::ONE), (-T::ONE, -T::ONE)] {
@@ -1693,7 +1743,11 @@ fn pc_mirrors<T: Float>() {
             reflected[0] = a[0] * xsign;
             reflected[1] = a[1] * zsign;
             reflected[3] = a[3] * xsign * zsign;
-            for (actual, reference) in pc_fields(name, &reflected).unwrap().into_iter().zip(&expected) {
+            for (actual, reference) in pc_fields(name, &reflected)
+                .unwrap()
+                .into_iter()
+                .zip(&expected)
+            {
                 close(actual, *reference, 128);
             }
         }
@@ -1709,7 +1763,13 @@ fn d4_all_pc_coordinate_reflections() {
 // The log-density variation on a disk is bounded by |C^-1 m| r + ||C^-1|| r^2/2.
 // Integrating the pointwise bound gives exp(-b) <= Pc/(area*density(0)) <= exp(b).
 fn foster_density_limit<T: Float>() {
-    let e = Encounter { xm: T::ONE, zm: T::HALF, sxx: T::from(4), sxz: T::ONE, szz: T::TWO };
+    let e = Encounter {
+        xm: T::ONE,
+        zm: T::HALF,
+        sxx: T::from(4),
+        sxz: T::ONE,
+        szz: T::TWO,
+    };
     let determinant = e.sxx * e.szz - e.sxz * e.sxz;
     let qx = (e.szz * e.xm - e.sxz * e.zm) / determinant;
     let qz = (e.sxx * e.zm - e.sxz * e.xm) / determinant;
@@ -1745,6 +1805,9 @@ fn d7_repaired_contracts_have_current_proof() {
     for id in ["D1.12", "D1.14", "D3.3", "D3.12", "D4.4", "D4.7"] {
         let prefix = format!("| {id} |");
         let row = text.lines().find(|line| line.starts_with(&prefix)).unwrap();
-        assert!(row.contains("| yes |"), "missing repaired contract {id}: {row}");
+        assert!(
+            row.contains("| yes |"),
+            "missing repaired contract {id}: {row}"
+        );
     }
 }
