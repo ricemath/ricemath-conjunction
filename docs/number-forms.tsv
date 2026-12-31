@@ -15,8 +15,8 @@ approach	relative_state_rtn	yes	native	yes	-	-			ratio: structured real inputs a
 approach	miss_vector_rtn	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_force_scalar	-	-	-	-	-			no real number
-batch	apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut out	uncertain: batch slices do not have measured-number forms
-batch	encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut out	uncertain: batch slices do not have measured-number forms
+batch	apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
+batch	encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
 chan	pc_chan	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
 distance3	mahalanobis_3d	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 distance3	mahalanobis_3d_combined	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
