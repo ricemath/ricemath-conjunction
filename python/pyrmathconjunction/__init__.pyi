@@ -9,8 +9,6 @@ from types import ModuleType
 from typing import Protocol, TypeAlias, overload
 
 class Float32(Protocol):
-    """A numpy.float32 scalar, accepted without a runtime NumPy import."""
-
     @property
     def itemsize(self) -> int: ...
     def __float__(self) -> float: ...

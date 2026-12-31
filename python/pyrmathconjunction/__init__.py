@@ -26,6 +26,7 @@ from ._errors import (
     UnknownError,
 )
 from ._native import LibraryNotFoundError
+from ._numbers import install as _install_number_forms
 from ._types import (
     Approach,
     Cov3,
@@ -238,6 +239,5 @@ __all__ = [
     "rtn_frame_f32",
 ]
 
-from ._numbers import install as _install_number_forms
 
 _install_number_forms(globals())

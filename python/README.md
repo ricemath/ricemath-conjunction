@@ -1517,8 +1517,8 @@ when an indexed form supplies one, is represented by `fractions.Fraction`.
 from fractions import Fraction
 import pyrmathconjunction as rc
 
-print(rc.normal_upper_tail(0.0))          # 0.5 (plain float)
-print(rc.normal_upper_tail(0))            # 0.5 (integer input)
+print(rc.normal_upper_tail(0.0))  # 0.5 (plain float)
+print(rc.normal_upper_tail(0))  # 0.5 (integer input)
 print(rc.normal_upper_tail(Fraction(0)))  # 0.5 (ratio input)
 ```
 
@@ -1539,7 +1539,7 @@ single precision range raises `OverflowError` on that explicit route.
 import numpy as np
 
 print(rc.normal_upper_tail(np.float32(0)))  # 0.5 (single precision)
-print(rc.normal_upper_tail_f32(0.0))        # 0.5 (explicit single precision)
+print(rc.normal_upper_tail_f32(0.0))  # 0.5 (explicit single precision)
 ```
 
 The current state, vector, covariance, and array bindings have no ratio adapter;
