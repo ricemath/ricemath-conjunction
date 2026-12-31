@@ -33,7 +33,7 @@ EncounterRatio = type(
 
 def _sequence(value: object) -> bool:
     numpy = sys.modules.get("numpy")
-    return isinstance(value, (tuple, list)) or isinstance(value, getattr(numpy, "ndarray", ()))
+    return isinstance(value, (tuple, list, getattr(numpy, "ndarray", ())))
 
 
 def _leaves(value: object) -> abc.Iterator[object]:

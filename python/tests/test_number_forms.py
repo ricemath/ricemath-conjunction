@@ -16,6 +16,7 @@ import pytest
 from pyrmathconjunction import _functions, _native, _numbers
 from pyrmathconjunction._number_forms import FORMS
 from test_pyo3_api_parity import _args, _outcome
+from test_pyo3_api_parity import pyo3 as pyo3
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open() as _stream:
@@ -165,3 +166,33 @@ def test_numpy32_selects_single() -> None:
     x = numpy.float32(0.2)
     assert rc.normal_upper_tail(x).hex() == rc.normal_upper_tail_f32(float(x)).hex()
     assert rc.normal_upper_tail(x).hex() != rc.normal_upper_tail(float(x)).hex()
+
+
+def test_numpy_arrays_and_nested_bool() -> None:
+    """Array elements participate in type selection and boolean refusal."""
+    numpy = pytest.importorskip("numpy")
+    args = tuple(_map(x, numpy.float32) for x in _args("pc_monte_carlo"))
+    args = tuple(numpy.asarray(x, dtype=numpy.float32) if isinstance(x, tuple) else x for x in args)
+    assert _outcome(rc.pc_monte_carlo, *args) == _outcome(_functions.pc_monte_carlo_f32, *args)
+    with pytest.raises(TypeError, match="bool"):
+        rc.pc_small_radius(rc.Encounter(True, 0.0, 1.0, 0.0, 1.0), 0.1)
+    with pytest.raises(TypeError, match="bool"):
+        rc.normal_upper_tail(numpy.bool_(False))
+
+
+def test_unsupported_ratio_has_reason() -> None:
+    """A structure without a C adapter refuses an all-Fraction ratio call."""
+    with pytest.raises(TypeError, match="no ratio form"):
+        rc.mahalanobis_2d(rc.Encounter(*(Fraction(x) for x in (1, 0, 1, 0, 1))))
+
+
+def test_ratio_backend_errors(pyo3: object) -> None:
+    """A ratio error has the exception class of the active Python backend."""
+    from pyrmathconjunction import _pyo3
+
+    namespace = _pyo3.functions(pyo3)
+    namespace["_compiled"] = pyo3
+    _numbers.install(namespace)
+    error = pyo3.InvalidInputError
+    with pytest.raises(error):
+        namespace["normal_interval"](Fraction(2), Fraction(1))
