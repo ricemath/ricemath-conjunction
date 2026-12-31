@@ -18,9 +18,9 @@ batch	batch_force_scalar	-	-	-	-	-			no real number
 batch	apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
 batch	encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
 chan	pc_chan	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
-distance3	mahalanobis_3d	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
-distance3	mahalanobis_3d_combined	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
-distance3	mahalanobis_3d_batch	yes	native	-	-	-			uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d	yes	native	-	-	-			uncertain: covariance matrix inputs; one standard deviation per element without the correlations is misleading; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d_combined	yes	native	-	-	-			uncertain: covariance matrix input; one standard deviation per element without the correlations is misleading; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+distance3	mahalanobis_3d_batch	yes	native	-	-	-			uncertain: list input, use Monte Carlo of the caller; covariance matrix elements also require correlations; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 distance3	mahalanobis_3d_tail	yes	native	yes	rounded	yes		2.0_f64	uncertain: provided by mahalanobis_3d_tail_u
 encounter	encounter_plane	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
 foster	pc_foster	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
