@@ -575,12 +575,66 @@ def osx_lines() -> list[str]:
     return lines
 
 
+def invalid_lines() -> list[str]:
+    """Per-component nonfinite and adjacent-pair faults from independent domain rules.
+
+    Finite extreme values need mathematical output bounds and are not classified here.
+    Infinities allowed by the normal APIs are handled by their separate limit tests.
+    """
+    gen = importlib.import_module("gen_fixtures")
+    definitions = [(f.name, f.defaults, [field for field, _ in f.args]) for f in gen.build()]
+    state = [2, 0, 0, 0, 1, 0]
+    other = [3, 1, 0, 0, 0, 1]
+    cov = [1, 0, 0, 1, 0, 1]
+    enc = [1, 0, 2, 0, 1, 0.1]
+    for name in PC_NAMES[4:]:
+        tail = [1] if name == "pc_small_radius_scaled" else (
+            [0.001] if name == "pc_dilution_scales" else [])
+        definitions.append((name, enc + tail,
+                            ["xm", "zm", "sxx", "sxz", "szz", "r"] +
+                            (["k"] if name == "pc_small_radius_scaled" else
+                             (["threshold"] if tail else []))))
+    for name in ("normal_upper_tail", "normal_upper_quantile", "normal_quantile"):
+        definitions.append((name, [0.3], [{"normal_upper_tail": "x",
+                            "normal_upper_quantile": "q", "normal_quantile": "p"}[name]]))
+    for name in ("rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn"):
+        tail = [] if name == "rtn_frame" else cov
+        definitions.append((name, state + tail, ["s"]*6 + ["c"]*len(tail)))
+    for name in ("relative_state_rtn", "miss_vector_rtn", "encounter_plane_rtn"):
+        tail = cov*2 if name == "encounter_plane_rtn" else []
+        definitions.append((name, state + other + tail,
+                            ["s1"]*6 + ["s2"]*6 + ["c1"]*6*(bool(tail)) +
+                            ["c2"]*6*(bool(tail))))
+    for name in ("ellipsoid_entry_exit", "ellipsoid_duration"):
+        definitions.append((name, [2, 0, 0, -1, 0, 0, 1, 1, 1],
+                            ["dr"]*3 + ["dv"]*3 + ["axes"]*3))
+    assert len(definitions) == 30
+    lines = ["# invalid v1: type function args first-invalid component invalid; domain rules only"]
+    for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
+        for name, default, fields in definitions:
+            for i, field in enumerate(fields):
+                for value in (math.nan, math.inf, -math.inf):
+                    if math.isinf(value) and name in ("normal_interval", "normal_upper_tail"):
+                        continue
+                    a = [float(dtype(v)) for v in default]
+                    a[i] = value
+                    lines.append("\t".join((tag, name, " ".join(map(repr, a)), field,
+                                              str(i), "invalid")))
+                if i+1 < len(fields):
+                    a = [float(dtype(v)) for v in default]
+                    a[i] = a[i+1] = math.nan
+                    lines.append("\t".join((tag, name, " ".join(map(repr, a)), field,
+                                              f"{i},{i+1}", "invalid")))
+    return lines
+
+
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date")
     parser.add_argument("--audit-quantiles", action="store_true")
     parser.add_argument("--upstream-src", default=None)
+    parser.add_argument("--invalid-only", action="store_true")
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
     if args.audit_quantiles:
@@ -588,6 +642,12 @@ def main() -> None:
         return
     if args.date is None:
         parser.error("--date is required when generating points")
+    if args.invalid_only:
+        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        lines = [line for line in out.read_text().splitlines()
+                 if not line.endswith("\tinvalid") and not line.startswith("# invalid")]
+        out.write_text("\n".join(lines + invalid_lines()) + "\n")
+        return
     lines = [
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -637,6 +697,7 @@ def main() -> None:
                  if ("\tpc_" not in line or line.endswith("\tosx"))
                  and not line.startswith("# Pc")]
     lines.extend(pc_rows(args.date))
+    lines.extend(invalid_lines())
     out.write_text("\n".join(lines)+"\n")
 
 
