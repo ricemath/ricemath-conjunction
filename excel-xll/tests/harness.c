@@ -556,6 +556,11 @@ int main(int argc, char **argv) {
     if (open == NULL || principal == NULL || distance == NULL || small == NULL || maximum == NULL) { return 1; }
     check(open() == 1);
     version_checks(dll);
+    if (argc == 3 && strcmp(argv[2], "--version") == 0) {
+        check(xll_unload(dll) != 0);
+        (void)printf("XLL version: %u failures\n", failures);
+        return failures == 0 ? 0 : 1;
+    }
     for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) { check(registered[i] == 1); }
     rm_conjunction_principal2 p = {0}; rm_conjunction_pc_max m = {0}; double d = 0;
     rm_conjunction_encounter e = {2, 1, 4, 0.5, 3};
