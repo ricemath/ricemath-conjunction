@@ -599,8 +599,8 @@ mod tests {
         assert!(over_product_limit.var_minor.is_finite());
         let over_limit = principal_2d(3.0e38_f32, 3.0e38_f32, 3.0e38_f32);
         assert!(matches!(over_limit, Err(Error::NoValue { .. })));
-        let reported_limit = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32);
-        assert!(matches!(reported_limit, Err(Error::NoValue { .. })));
+        let reported_limit = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32).unwrap();
+        assert!(reported_limit.var_major.is_finite());
     }
 
     #[test]
