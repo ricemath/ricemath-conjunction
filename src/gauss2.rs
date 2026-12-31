@@ -123,28 +123,24 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
         let xy64 = sxy.to_f64();
         let yy64 = syy.to_f64();
         let half = 0.5_f64;
-        let major64 = xx64 * half + yy64 * half
-            + libm::hypot(xx64 * half - yy64 * half, xy64);
+        let major64 = xx64 * half + yy64 * half + libm::hypot(xx64 * half - yy64 * half, xy64);
         let minor64 = (xx64 * yy64 - xy64 * xy64) / major64;
         T::from_f64(minor64)
     } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
-        ((sxx * T::HALF - sxy.abs() * T::HALF)
-            + (syy * T::HALF - sxy.abs() * T::HALF))
-            .max(T::ZERO)
+        ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)
     } else {
         let root_max = T::MAX.sqrt();
         if sxx <= root_max && syy <= root_max && sxy.abs() <= root_max {
             let first_product = sxx * syy;
             let second_product = sxy * sxy;
-            let determinant = first_product - second_product
-                - product_error(sxx, syy, first_product)
-                + product_error(sxy, sxy, second_product);
+            let determinant =
+                first_product - second_product - product_error(sxx, syy, first_product)
+                    + product_error(sxy, sxy, second_product);
             (determinant / var_major).max(T::ZERO)
         } else {
             let first_product = xx * yy;
             let second_product = xy * xy;
-            let determinant = first_product - second_product
-                - product_error(xx, yy, first_product)
+            let determinant = first_product - second_product - product_error(xx, yy, first_product)
                 + product_error(xy, xy, second_product);
             ((determinant / (var_major / scale)) * scale).max(T::ZERO)
         }
