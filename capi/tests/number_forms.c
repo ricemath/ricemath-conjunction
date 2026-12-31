@@ -20,6 +20,9 @@ int main(void) {
         if (status == 0) { assert(plain.k == rounded.k); }
         rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_small_radius_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_max_small_radius(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single.pc - plain.pc) <= 1e-5 * (1.0 + fabs(plain.pc)));
+        assert(fabs((double)single.k - plain.k) <= 1e-5 * (1.0 + fabs(plain.k)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -40,6 +43,16 @@ int main(void) {
           assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_max_small_radius_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -52,6 +65,7 @@ int main(void) {
           assert((rm_conjunction_pc_max_small_radius_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_max_small_radius_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_small_radius_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -71,6 +85,9 @@ int main(void) {
         if (status == 0) { assert(plain.hi == rounded.hi); }
         rm_conjunction_pair_f32 single;
         assert(rm_conjunction_pc_orientation_bounds_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_orientation_bounds(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single.lo - plain.lo) <= 1e-5 * (1.0 + fabs(plain.lo)));
+        assert(fabs((double)single.hi - plain.hi) <= 1e-5 * (1.0 + fabs(plain.hi)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -91,6 +108,16 @@ int main(void) {
           assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_orientation_bounds_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -103,6 +130,7 @@ int main(void) {
           assert((rm_conjunction_pc_orientation_bounds_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_orientation_bounds_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_orientation_bounds_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -122,6 +150,9 @@ int main(void) {
         if (status == 0) { assert(plain.k == rounded.k); }
         rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_major_axis_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_max_major_axis(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single.pc - plain.pc) <= 1e-5 * (1.0 + fabs(plain.pc)));
+        assert(fabs((double)single.k - plain.k) <= 1e-5 * (1.0 + fabs(plain.k)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -142,6 +173,16 @@ int main(void) {
           assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_max_major_axis_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -154,6 +195,7 @@ int main(void) {
           assert((rm_conjunction_pc_max_major_axis_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_max_major_axis_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_major_axis_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -173,6 +215,9 @@ int main(void) {
         if (status == 0) { assert(plain.k == rounded.k); }
         rm_conjunction_pc_max_f32 single;
         assert(rm_conjunction_pc_max_orientation_scale_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_max_orientation_scale(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single.pc - plain.pc) <= 1e-5 * (1.0 + fabs(plain.pc)));
+        assert(fabs((double)single.k - plain.k) <= 1e-5 * (1.0 + fabs(plain.k)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -193,6 +238,16 @@ int main(void) {
           assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_max_orientation_scale_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -205,6 +260,7 @@ int main(void) {
           assert((rm_conjunction_pc_max_orientation_scale_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_max_orientation_scale_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_max_orientation_scale_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -222,6 +278,8 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_pc_small_radius_scaled_f32(&e_narrow, 0.1f, 2.0f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_small_radius_scaled(&e_base, 0.1, 2.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -242,6 +300,16 @@ int main(void) {
           assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_small_radius_scaled_i64(&e_whole, 0, 2, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -254,9 +322,11 @@ int main(void) {
           assert((rm_conjunction_pc_small_radius_scaled_i64(&e_whole, 0, 2, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 0}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){2, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_scaled_i64(&e_whole, 9007199254740993LL, 2, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_small_radius_scaled_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_scaled_i64(&e_whole, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -276,6 +346,9 @@ int main(void) {
         if (status == 0) { assert(plain.hi == rounded.hi); }
         rm_conjunction_pair_f32 single;
         assert(rm_conjunction_pc_dilution_scales_f32(&e_narrow, 0.1f, 0.001f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_dilution_scales(&e_base, 0.1, 0.001, &plain, NULL) == 0);
+        assert(fabs((double)single.lo - plain.lo) <= 1e-5 * (1.0 + fabs(plain.lo)));
+        assert(fabs((double)single.hi - plain.hi) <= 1e-5 * (1.0 + fabs(plain.hi)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -296,6 +369,16 @@ int main(void) {
           assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_dilution_scales_i64(&e_whole, 0, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -308,9 +391,11 @@ int main(void) {
           assert((rm_conjunction_pc_dilution_scales_i64(&e_whole, 0, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 0}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){1, 1000}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_dilution_scales_i64(&e_whole, 9007199254740993LL, 0, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_dilution_scales_ratio(&e_ratio, (rm_ratio){1, 10}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_dilution_scales_i64(&e_whole, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -328,6 +413,8 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_pc_chan_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_chan(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -348,6 +435,16 @@ int main(void) {
           assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_chan_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -360,6 +457,7 @@ int main(void) {
           assert((rm_conjunction_pc_chan_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_chan_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_chan_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -372,8 +470,11 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_mahalanobis_3d_tail_f32(2.0f, &single, NULL) == 0);
+        assert(rm_conjunction_mahalanobis_3d_tail(2.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_mahalanobis_3d_tail_ratio((rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_mahalanobis_3d_tail_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_mahalanobis_3d_tail_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_mahalanobis_3d_tail_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -391,6 +492,8 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_pc_foster_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_foster(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -411,6 +514,16 @@ int main(void) {
           assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_foster_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -423,6 +536,7 @@ int main(void) {
           assert((rm_conjunction_pc_foster_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_foster_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_foster_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -439,14 +553,21 @@ int main(void) {
         if (status == 0) { assert(plain.angle == rounded.angle); }
         rm_conjunction_principal2_f32 single;
         assert(rm_conjunction_principal_2d_f32(2.0f, 0.0f, 1.0f, &single, NULL) == 0);
+        assert(rm_conjunction_principal_2d(2.0, 0.0, 1.0, &plain, NULL) == 0);
+        assert(fabs((double)single.var_major - plain.var_major) <= 1e-5 * (1.0 + fabs(plain.var_major)));
+        assert(fabs((double)single.var_minor - plain.var_minor) <= 1e-5 * (1.0 + fabs(plain.var_minor)));
+        assert(fabs((double)single.angle - plain.angle) <= 1e-5 * (1.0 + fabs(plain.angle)));
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){1, 0}, (rm_ratio){0, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){9007199254740993LL, 1}, (rm_ratio){0, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_principal_2d_ratio((rm_ratio){-9007199254740993LL, -1}, (rm_ratio){0, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_i64(9007199254740993LL, 0, 1, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){1, 0}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_i64(2, 9007199254740993LL, 1, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){0, 1}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_principal_2d_ratio((rm_ratio){2, 1}, (rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_principal_2d_i64(2, 0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -464,6 +585,8 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_pc_small_radius_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_small_radius(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -484,6 +607,16 @@ int main(void) {
           assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_small_radius_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -496,6 +629,7 @@ int main(void) {
           assert((rm_conjunction_pc_small_radius_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_small_radius_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_small_radius_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -508,11 +642,15 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_normal_interval_f32(-1.0f, 1.0f, &single, NULL) == 0);
+        assert(rm_conjunction_normal_interval(-1.0, 1.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_normal_interval_ratio((rm_ratio){1, 0}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_interval_ratio((rm_ratio){9007199254740993LL, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_interval_ratio((rm_ratio){-9007199254740993LL, -1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_interval_i64(9007199254740993LL, 1, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_interval_ratio((rm_ratio){-1, 1}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_interval_ratio((rm_ratio){-1, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_interval_ratio((rm_ratio){-1, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_interval_i64(-1, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -525,11 +663,15 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_normal_centred_f32(0.0f, 0.0f, &single, NULL) == 0);
+        assert(rm_conjunction_normal_centred(0.0, 0.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_normal_centred_ratio((rm_ratio){1, 0}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_centred_ratio((rm_ratio){9007199254740993LL, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_centred_ratio((rm_ratio){-9007199254740993LL, -1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_centred_i64(9007199254740993LL, 0, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_centred_ratio((rm_ratio){0, 1}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_centred_ratio((rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_centred_ratio((rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_centred_i64(0, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -542,8 +684,11 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_normal_upper_tail_f32(0.0f, &single, NULL) == 0);
+        assert(rm_conjunction_normal_upper_tail(0.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_normal_upper_tail_ratio((rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_upper_tail_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_upper_tail_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_upper_tail_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -556,8 +701,11 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_normal_upper_quantile_f32(0.5f, &single, NULL) == 0);
+        assert(rm_conjunction_normal_upper_quantile(0.5, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_normal_upper_quantile_ratio((rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_upper_quantile_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_upper_quantile_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_upper_quantile_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -570,8 +718,11 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_normal_quantile_f32(0.5f, &single, NULL) == 0);
+        assert(rm_conjunction_normal_quantile(0.5, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_normal_quantile_ratio((rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_quantile_ratio((rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_normal_quantile_ratio((rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_normal_quantile_i64(9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -584,17 +735,23 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_apsis_gap_f32(1.0f, 0.0f, 4.0f, 0.0f, &single, NULL) == 0);
+        assert(rm_conjunction_apsis_gap(1.0, 0.0, 4.0, 0.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 0}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){9007199254740993LL, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_apsis_gap_ratio((rm_ratio){-9007199254740993LL, -1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_i64(9007199254740993LL, 0, 4, 0, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){1, 0}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){4, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_i64(1, 9007199254740993LL, 4, 0, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){1, 0}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){0, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_i64(1, 0, 9007199254740993LL, 0, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_apsis_gap_ratio((rm_ratio){1, 1}, (rm_ratio){0, 1}, (rm_ratio){4, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_apsis_gap_i64(1, 0, 4, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -607,14 +764,19 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_encounter_duration_f32(0.0f, 1.0f, 1.0f, &single, NULL) == 0);
+        assert(rm_conjunction_encounter_duration(0.0, 1.0, 1.0, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){1, 0}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){9007199254740993LL, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_encounter_duration_ratio((rm_ratio){-9007199254740993LL, -1}, (rm_ratio){1, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_i64(9007199254740993LL, 1, 1, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 0}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){9007199254740993LL, 1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){-9007199254740993LL, -1}, (rm_ratio){1, 1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_i64(0, 9007199254740993LL, 1, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_encounter_duration_ratio((rm_ratio){0, 1}, (rm_ratio){1, 1}, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_encounter_duration_i64(0, 1, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     {
@@ -632,6 +794,8 @@ int main(void) {
         if (status == 0) { assert(plain == rounded); }
         float single;
         assert(rm_conjunction_pc_equal_area_square_f32(&e_narrow, 0.1f, &single, NULL) == 0);
+        assert(rm_conjunction_pc_equal_area_square(&e_base, 0.1, &plain, NULL) == 0);
+        assert(fabs((double)single - plain) <= 1e-5 * (1.0 + fabs(plain)));
         { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){1, 0};
           assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
         { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){1, 0};
@@ -652,6 +816,16 @@ int main(void) {
           assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
         { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){9007199254740993LL, 1};
           assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
+        { rm_ratio saved = e_ratio.xm; e_ratio.xm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.xm = saved; }
+        { rm_ratio saved = e_ratio.zm; e_ratio.zm = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.zm = saved; }
+        { rm_ratio saved = e_ratio.sxx; e_ratio.sxx = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxx = saved; }
+        { rm_ratio saved = e_ratio.sxz; e_ratio.sxz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.sxz = saved; }
+        { rm_ratio saved = e_ratio.szz; e_ratio.szz = (rm_ratio){-9007199254740993LL, -1};
+          assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 10}, &rounded, NULL) & 255) == 1); e_ratio.szz = saved; }
         { int64_t saved = e_whole.xm; e_whole.xm = 9007199254740993LL;
           assert((rm_conjunction_pc_equal_area_square_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.xm = saved; }
         { int64_t saved = e_whole.zm; e_whole.zm = 9007199254740993LL;
@@ -664,6 +838,7 @@ int main(void) {
           assert((rm_conjunction_pc_equal_area_square_i64(&e_whole, 0, &rounded, NULL) & 255) == 1); e_whole.szz = saved; }
         assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){1, 0}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){9007199254740993LL, 1}, &rounded, NULL) & 255) == 1);
+        assert((rm_conjunction_pc_equal_area_square_ratio(&e_ratio, (rm_ratio){-9007199254740993LL, -1}, &rounded, NULL) & 255) == 1);
         assert((rm_conjunction_pc_equal_area_square_i64(&e_whole, 9007199254740993LL, &rounded, NULL) & 255) == 1);
     }
     { float out = 17.0f; assert(rm_conjunction_encounter_duration_f32(0.0f, 1e-30f, 1e30f, &out, NULL) != 0); assert(out == 17.0f); }

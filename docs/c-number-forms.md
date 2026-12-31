@@ -19,21 +19,21 @@ Rounded ratio and integer forms return the same double result or result struct a
 | `encounter_plane_rtn` | native | Not in the index: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `relative_state_rtn` | native | Not in the index: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `miss_vector_rtn` | native | Not in the index: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
-| `batch_kernel` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
-| `batch_force_scalar` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
-| `apsis_gap_batch` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
-| `encounter_duration_batch` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
+| `batch_kernel` | native | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
+| `batch_force_scalar` | native | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
+| `apsis_gap_batch` | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
+| `encounter_duration_batch` | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
 | `pc_chan` | native | `_ratio`, `_i64` |
 | `mahalanobis_3d` | native | Not in the index: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `mahalanobis_3d_combined` | native | Not in the index: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
-| `mahalanobis_3d_batch` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
+| `mahalanobis_3d_batch` | native | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
 | `mahalanobis_3d_tail` | native | `_ratio`, `_i64` |
 | `encounter_plane` | native | Not in the index: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `pc_foster` | native | `_ratio`, `_i64` |
 | `principal_2d` | native | `_ratio`, `_i64` |
 | `mahalanobis_2d` | native | Not in the index: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `pc_small_radius` | native | `_ratio`, `_i64` |
-| `pc_monte_carlo` | existing C binding | Existing pointer/array binding has no allocation-free number adapter. |
+| `pc_monte_carlo` | native | Pointer/array inputs have no typed exact-number adapter or caller conversion workspace. |
 | `normal_interval` | native | `_ratio`, `_i64` |
 | `normal_centred` | native | `_ratio`, `_i64` |
 | `normal_upper_tail` | native | `_ratio`, `_i64` |

@@ -1,0 +1,1 @@
+- Add generated C ratio and int64 input forms, checked integer conversion, fixed-size encounter inputs, and indexed coverage and examples.

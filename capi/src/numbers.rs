@@ -17,11 +17,16 @@ pub struct RmRatio {
 }
 
 fn real(num: i64, den: i64, name: &'static str) -> Result<f64, Error> {
-    let value = if den == 1 {
-        num.to_f64()
+    let numerator = i128::from(num);
+    let denominator = i128::from(den);
+    let integral = denominator != 0 && numerator % denominator == 0;
+    let valid = if integral {
+        let size = (numerator / denominator).unsigned_abs();
+        128 - size.leading_zeros() <= 53 + size.trailing_zeros()
     } else {
-        (num, den).to_f64()
+        den != 0
     };
+    let value = valid.then(|| (num, den).to_f64()).flatten();
     value.ok_or(Error::InvalidInput {
         name,
         reason: "zero denominator or integer not exactly representable in double",

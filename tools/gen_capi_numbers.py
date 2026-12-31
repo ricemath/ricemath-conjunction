@@ -37,10 +37,13 @@ def generate() -> dict[str, str]:
         name = row["function"]
         binding = exports.get(name)
         if binding is None:
-            reason = (
-                "Existing pointer/array binding has no allocation-free number adapter."
+            reason = "Pointer/array inputs have no typed exact-number adapter or caller conversion workspace."
+            f32 = (
+                "native"
+                if name not in {"apsis_gap_batch", "encounter_duration_batch"}
+                else reason
             )
-            page.append(f"| `{name}` | existing C binding | {reason} |\n")
+            page.append(f"| `{name}` | {f32} | {reason} |\n")
             continue
         core, result, params = binding
         if row["ratio"] == "-":
@@ -96,6 +99,7 @@ def error_tests(
         for bad, form in [
             ("(rm_ratio){1, 0}", "ratio"),
             ("(rm_ratio){9007199254740993LL, 1}", "ratio"),
+            ("(rm_ratio){-9007199254740993LL, -1}", "ratio"),
             ("9007199254740993LL", "i64"),
         ]:
             args = list(ratio if form == "ratio" else whole)
@@ -265,6 +269,15 @@ def example_test(tests: list[str], info: tuple) -> None:
         f"        {narrow_type} single;\n",
         f"        assert(rm_conjunction_{name}_f32({', '.join(narrow)}, &single, NULL) == 0);\n",
     ]
+    tests.append(
+        f"        assert(rm_conjunction_{name}({', '.join(base)}, &plain, NULL) == 0);\n"
+    )
+    for field in fields:
+        part = "." + field if field else ""
+        tests.append(
+            f"        assert(fabs((double)single{part} - plain{part}) <= "
+            f"1e-5 * (1.0 + fabs(plain{part})));\n"
+        )
     error_tests(tests, name, params, ratio, whole)
     tests.append("    }\n")
 
@@ -291,7 +304,16 @@ pub struct RmRatio {
 }
 
 fn real(num: i64, den: i64, name: &'static str) -> Result<f64, Error> {
-    let value = if den == 1 { num.to_f64() } else { (num, den).to_f64() };
+    let numerator = i128::from(num);
+    let denominator = i128::from(den);
+    let integral = denominator != 0 && numerator % denominator == 0;
+    let valid = if integral {
+        let size = (numerator / denominator).unsigned_abs();
+        128 - size.leading_zeros() <= 53 + size.trailing_zeros()
+    } else {
+        den != 0
+    };
+    let value = valid.then(|| (num, den).to_f64()).flatten();
     value.ok_or(Error::InvalidInput {
         name,
         reason: "zero denominator or integer not exactly representable in double",
