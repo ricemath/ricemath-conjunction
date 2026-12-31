@@ -61,7 +61,7 @@ fn plane([x, z, sxx, szz, rho, _]: [f64; 6]) -> Encounter<f64> {
     }
 }
 
-/// Bound the standardized squared miss and radius with lambda_min >= det / trace.
+/// Bound the standardized squared miss and radius with `lambda_min >= det / trace`.
 fn probability_scale(e: Encounter<f64>, r: f64) -> f64 {
     let det = e.sxx * e.szz - e.sxz * e.sxz;
     1.0 + (e.xm * e.xm + e.zm * e.zm + r * r) * (e.sxx + e.szz) / det
