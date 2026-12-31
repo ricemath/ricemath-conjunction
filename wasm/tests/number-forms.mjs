@@ -177,3 +177,11 @@ test('single precision rejects result overflow and nonnumeric arguments', () => 
   assert.throws(() => m.f64.normalUpperTailF32(0n), TypeError);
   assert.throws(() => m.f64.normalUpperTailF32(NaN), RangeError);
 });
+
+
+test('suffix forms preserve enumeration used by plain-API consumers', () => {
+  assert.equal(Object.keys(m.f64).length, m.functionNames.length + 1);
+  assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+  assert.ok(!Object.keys(m.f64).some(name => /F32$|Ratio$/.test(name)));
+  assert.ok(Object.getOwnPropertyNames(m.f64).includes('normalUpperTailRatio'));
+});

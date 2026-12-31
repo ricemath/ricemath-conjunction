@@ -63,8 +63,13 @@ function single(value) {
  */
 export function installNumberForms(api, double, float) {
   for (const [member, hasSingle, hasRatio] of FORMS) {
-    if (hasSingle) api[member + 'F32'] = (...args) => float[member](...args.map(x => mapInput(x, single)));
-    if (hasRatio) api[member + 'Ratio'] = (...args) => double[member](...args.map(x => mapInput(x, ratio)));
+    // Keep existing Object.keys consumers on the established plain function list.
+    if (hasSingle) Object.defineProperty(api, member + 'F32', {
+      value: (/** @type {any[]} */ ...args) => float[member](...args.map(x => mapInput(x, single))),
+    });
+    if (hasRatio) Object.defineProperty(api, member + 'Ratio', {
+      value: (/** @type {any[]} */ ...args) => double[member](...args.map(x => mapInput(x, ratio))),
+    });
   }
 }
 

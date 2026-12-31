@@ -1230,7 +1230,8 @@ A panic in the module is a `WebAssembly.RuntimeError`, not a `ConjunctionError`.
 The plain names take JavaScript numbers and use double precision. A name ending in
 `F32` rounds each input with `Math.fround`, computes in single precision, and returns
 single precision numbers in the same result shape. The existing `m.f32` namespace
-continues to work. Both namespaces also have the new endings.
+continues to work. Both namespaces also have the new endings. These new methods
+are non-enumerable, so `Object.keys` still gives the established plain method list.
 
 A name ending in `Ratio` accepts signed 64-bit `bigint` integers or
 `{ num, den }` records with signed 64-bit bigint parts. Mix these in one call,
