@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay every native fixture record through the public Python package."""
 
+import ast
+import ctypes
 import dataclasses
 import inspect
 import os
@@ -267,3 +269,64 @@ def test_native_catalog_complete() -> None:
 
     native = {name for name, _inputs, _result in _native.PROTOTYPES}
     assert set(FUNCTIONS) == native, f"missing native APIs: {native - FUNCTIONS.keys()}"
+
+
+def test_public_keyword_signatures_and_results() -> None:
+    """Given each plain API, when called by keyword, then its stub result type agrees."""
+    tree = ast.parse((Path(__file__).parents[1] / "pyrmathconjunction/__init__.pyi").read_text())
+    declarations = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            # The first overload is the plain numeric API; later ones accept measured inputs.
+            declarations.setdefault(node.name, node)
+    records, _end = load_records()
+    successful = {}
+    for record in records:
+        if record.status == 0:
+            successful.setdefault((record.precision, record.function), record)
+    expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
+    assert successful.keys() == expected
+    for (precision, name), record in successful.items():
+        full = name + ("_f32" if precision == "f32" else "")
+        function = getattr(rc, full)
+        declaration = declarations[full]
+        parameters = [arg.arg for arg in declaration.args.args]
+        signature = inspect.signature(function)
+        assert list(signature.parameters) == parameters, full
+        assert all(
+            p.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+            and p.default is inspect.Parameter.empty
+            for p in signature.parameters.values()
+        ), full
+        arguments = call_arguments(record)
+        result = function(**dict(zip(parameters, arguments, strict=True)))
+        assert isinstance(declaration.returns, ast.Name), full
+        expected_type = (
+            float if declaration.returns.id == "float" else getattr(rc, declaration.returns.id)
+        )
+        assert type(result) is expected_type, full
+        assert result_bits(result) == record.expected, full
+
+
+def test_real_null_pointer_transport_details() -> None:
+    """Given a null native output, when C returns, then Python keeps its transport kind."""
+    from pyrmathconjunction import _errors, _native
+
+    detail = _native.Detail()
+    code = _native.LIB.rm_conjunction_normal_interval(0.0, 1.0, None, ctypes.byref(detail))
+    assert code == 4 + 3 * 256
+    try:
+        _errors.check(code, detail)
+    except _errors.NullPointerError as error:
+        assert error.status == code
+        assert error.kind == rc.Kind.NULL_POINTER
+        assert error.position == 2
+        assert error.name == "out"
+        assert error.reason == "must not be null"
+        assert all(
+            getattr(error, field) is None
+            for field in ("expected", "found", "index", "expected_value", "found_value")
+        )
+    else:
+        message = "a real null output did not raise NullPointerError"
+        raise AssertionError(message)
