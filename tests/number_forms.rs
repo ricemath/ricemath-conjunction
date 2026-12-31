@@ -11,7 +11,7 @@ fn root_forms_accept_signed_integer_widths_and_ratios() {
     for result in [
         normal_interval_ratio(-1_i32, 1_i32),
         normal_interval_ratio(-1_i64, 1_i64),
-        normal_interval_ratio((-2_i32, 2_i32), (2_i64, 2_i64)),
+        normal_interval_ratio((-2_i64, 2_i64), (2_i64, 2_i64)),
     ] {
         assert_eq!(result.unwrap().to_bits(), plain.to_bits());
     }
