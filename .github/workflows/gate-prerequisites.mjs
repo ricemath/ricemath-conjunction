@@ -33,6 +33,7 @@ const tools = [
   'javadoc', 'jar', 'maturin', 'gfortran', 'fpm', 'cobc', 'eslint', 'prettier',
   'dotnet', 'kotlinc', 'php', 'swift', 'gofmt', 'podchecker', 'pkg-config',
   'rustc',
+  'bash', 'sh', 'git', 'awk', 'sed', 'grep', 'find', 'sort', 'head', 'tail', 'cmp', 'diff', 'cp', 'mkdir', 'mktemp', 'tar', 'uname', 'readlink', 'tee', 'cut', 'touch', 'env', 'basename', 'dirname',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -56,15 +57,15 @@ function stub(dir, name, body = 'exit 0') {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingTools = [], missingTargets = [] } = {}) {
+function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, missingLibrary, reviewBase, missingTools = [], missingTargets = [] } = {}) {
   return sandbox((dir) => {
     for (const tool of tools) {
       if (tool !== missingTool && !missingTools.includes(tool)) stub(dir, tool);
     }
     for (const name of ['@types/node', 'typescript-eslint']) {
-      mkdirSync(join(dir, 'js-tools/node_modules', name), { recursive: true });
+      if (name !== missingPackage) mkdirSync(join(dir, 'js-tools/node_modules', name), { recursive: true });
     }
-    stub(dir, 'dirname', 'printf "%s\\n" "${1%/*}"');
+    if (missingTool !== 'dirname') stub(dir, 'dirname', 'printf "%s\\n" "${1%/*}"');
     if (missingTool !== 'cargo') {
       stub(dir, 'cargo', `if [[ "$2" == --version ]]; then
   [[ "$1" != '${missingComponent}' ]] || exit 1
@@ -81,6 +82,7 @@ exit 73`);
 fi
 printf '%s\\n' ${targets.filter((target) => target !== missingTarget && !missingTargets.includes(target)).join(' ')}`);
     }
+    if (missingLibrary) stub(dir, 'gprls', 'exit 1');
     if (missingModule) {
       const tool = ['pytest', 'pip', 'venv'].includes(missingModule) ? 'python3' :
         ['testthat', 'codetools'].includes(missingModule) ? 'Rscript' : 'perl';
@@ -93,6 +95,7 @@ printf '%s\\n' ${targets.filter((target) => target !== missingTarget && !missing
         PATH: join(dir, 'bin'),
         RICEMATH_JS_TOOLS: join(dir, 'js-tools'),
         RUSTUP_TOOLCHAIN: 'pinned',
+        ...(reviewBase ? { SKYBUILD_REVIEW_BASE: 'base' } : {}),
       },
       encoding: 'utf8',
       timeout: CHILD_LIMIT_MS,
@@ -141,6 +144,42 @@ for (const component of ['fmt', 'clippy']) {
     assertFailure(runGate({ missingComponent: component }),
       component === 'fmt' ? 'rustfmt' : 'clippy');
   });
+}
+
+
+for (const name of ['@types/node', 'typescript-eslint']) {
+  test(`missing JavaScript package ${name}`, () => {
+    assertFailure(runGate({ missingPackage: name }), name, true);
+  });
+}
+test('missing AUnit fails before builds', () => {
+  assertFailure(runGate({ missingLibrary: true }), 'AUnit', true);
+});
+test('missing dependencies fail before scoped gate dispatch', () => {
+  assertFailure(runGate({ missingTool: 'node', reviewBase: true }), 'node', true);
+});
+
+for (const [language, compiler, secondary] of [
+  ['kotlin', 'kotlinc', 'javac'], ['php', 'php', 'python3'],
+  ['swift', 'swift', 'cargo'], ['vb', 'dotnet', 'cargo'],
+]) {
+  for (const missing of [compiler, secondary]) {
+    test(`${language} standalone gate fails when ${missing} is missing`, () => {
+      const result = sandbox((dir) => {
+        mkdirSync(join(dir, language));
+        copyFileSync(join(root, language, 'gate.sh'), join(dir, language, 'gate.sh'));
+        for (const name of [compiler, 'javac', 'java', 'python3', 'cargo']) {
+          if (name !== missing) stub(dir, name);
+        }
+        stub(dir, 'dirname', 'printf "%s\\n" "${1%/*}"');
+        return spawnChild('/bin/bash', [`${language}/gate.sh`], {
+          cwd: dir, env: { HOME: dir, PATH: join(dir, 'bin') },
+          encoding: 'utf8', timeout: CHILD_LIMIT_MS,
+        });
+      });
+      assertFailure(result, missing, true);
+    });
+  }
 }
 
 function workflowCheck(contents) {
@@ -536,7 +575,7 @@ for (const member of ['pyrmathconjunction/other.so', 'pyrmathconjunction/_native
 
 test('gate tools are listed in the missing-tool cases', () => {
   // Given the tools that tools/gate.sh requires, when the gate is checked, then each one has a missing-tool case.
-  const required = gate.match(/for tool in ([\s\S]+?); do\n  require_tool/)[1]
+  const required = gate.match(/^require_tools ([\s\S]+?) \|\| exit 1/m)[1]
     .replaceAll('\\', '').split(/\s+/).filter(Boolean);
   for (const tool of required) assert.ok(tools.includes(tool), `missing-tool case for ${tool}`);
 });

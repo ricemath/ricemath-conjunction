@@ -8,7 +8,7 @@ unset RUSTUP_TOOLCHAIN
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"
@@ -130,7 +130,8 @@ require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports gola
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
   aarch64-linux-gnu-gcc qemu-aarch64 gnatformat gnatcheck gnatprove gprbuild gprls \
   javac java javadoc jar maturin gfortran fpm cobc eslint prettier dotnet kotlinc php swift \
-  gofmt podchecker pkg-config rustc || exit 1
+  gofmt podchecker pkg-config rustc \
+  bash sh git awk sed grep find sort head tail cmp diff cp mkdir mktemp tar uname readlink tee cut touch env basename dirname || exit 1
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.

@@ -1,0 +1,1 @@
+- The gate reports all missing tools, Rust targets, modules and packages before starting checks and exits with status 1; language gates fail when their compilers are absent.
