@@ -1389,3 +1389,50 @@ fn d7_report_claims_no_grade_a_or_full_coverage() {
         assert!(!lower.contains(claim), "unsupported claim: {claim}");
     }
 }
+
+// Given the shape domains, the written property must state their conditional order.
+#[test]
+fn d6_shape_ordering_contract() {
+    let spec = std::fs::read_to_string("spec/pc_shape.yaml").unwrap();
+    let dod = std::fs::read_to_string("docs/sverif/dod.md").unwrap();
+    assert!(spec.contains("rho <= 2 s1/sqrt(E)"));
+    let row = dod.lines().find(|line| line.starts_with("| D4.16 |")).unwrap();
+    assert!(row.contains("rho <= 2 s1/sqrt(E)"));
+}
+
+fn matrix_call<T: Float>(name: &str, a: &[T]) -> Result<(), Error> {
+    if name.starts_with("normal_") {
+        eval(name, a).map(|_| ())
+    } else if EXTENSIONS.contains(&name) {
+        extension_eval(name, a).map(|_| ())
+    } else if PC_NAMES.contains(&name) {
+        pc_fields(name, a).map(|_| ())
+    } else {
+        osx_eval(name, a).map(|_| ())
+    }
+}
+
+fn invalid_matrix<T: Float + core::str::FromStr>(tag: &str) {
+    let data = std::fs::read_to_string(FRESH).unwrap();
+    let mut covered = std::collections::HashSet::new();
+    let mut count = 0;
+    for line in data.lines() {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 6 || c[0] != tag || c[5] != "invalid" {
+            continue;
+        }
+        let a = numbers::<T>(c[2]);
+        fault(matrix_call(c[1], &a), c[3]);
+        covered.insert(c[1]);
+        count += 1;
+    }
+    assert_eq!(covered.len(), 30, "each original API needs a fault row");
+    assert!(count > 500, "per-component nonfinite and multifault rows");
+}
+
+// Each row is independently classified by oracle input-domain rules, never by Rust output.
+#[test]
+fn d3_all_api_nonfinite_and_multifault_matrix() {
+    invalid_matrix::<f32>("f32");
+    invalid_matrix::<f64>("f64");
+}
