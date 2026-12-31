@@ -67,7 +67,7 @@ fn probability_scale(e: Encounter<f64>, r: f64) -> f64 {
     1.0 + (e.xm * e.xm + e.zm * e.zm + r * r) * (e.sxx + e.szz) / det
 }
 
-// Tolerance: PLAN.md Accuracy gives Chan k=128, eps times condition scale.
+// Tolerance: src/chan.rs module documentation gives k=128, eps times condition scale.
 // For p=1-exp(-q), q=r^2/(2 sqrt(det)), input rounding contributes at most
 // 4 q exp(-q)/(1-rho^2); expm1 avoids cancellation as r tends to zero.
 #[test]
@@ -90,7 +90,7 @@ fn chan_zero_miss_has_the_closed_exponential_form() {
     });
 }
 
-// Tolerance: PLAN.md Accuracy, Chan k=128. Add the rounding bounds of both
+// Tolerance: src/chan.rs module documentation, k=128. Add the rounding bounds of both
 // probabilities; probability_scale includes squared standardized miss/radius
 // sensitivity, using the conservative eigenvalue bound det / trace.
 #[test]
@@ -285,7 +285,11 @@ fn monte_carlo_negating_paths_preserves_counts_and_bounds() {
             forward, backward,
             "seed={seed:#x}, case={case}, state={relative:?}, C={covariance:?}, r={radius}, normals={normals:?}, alpha={alpha}"
         );
-        assert_eq!(forward.unwrap().samples, samples);
+        assert_eq!(
+            forward.unwrap().samples,
+            samples,
+            "seed={seed:#x}, case={case}, state={relative:?}, C={covariance:?}, r={radius}, normals={normals:?}, alpha={alpha}"
+        );
     }
 }
 
@@ -316,7 +320,7 @@ fn monte_carlo_deterministic_paths_obey_the_strict_radius_rule() {
     );
 }
 
-// Tolerance: PLAN.md Accuracy gives square k=128. A half turn preserves every
+// Tolerance: src/square.rs module documentation gives k=128. A half turn preserves every
 // standardized magnitude and the principal covariance exactly (spec/square.yaml),
 // so symmetry is checked within the sum of the two condition-scaled bounds.
 #[test]
@@ -339,7 +343,7 @@ fn square_half_turn_preserves_probability() {
     });
 }
 
-// Tolerance: PLAN.md Accuracy, square k=128, summed for two evaluations with
+// Tolerance: src/square.rs module documentation, k=128, summed for two evaluations with
 // probability_scale bounding standardized miss/radius sensitivity as above.
 #[test]
 fn square_probability_grows_with_radius() {
