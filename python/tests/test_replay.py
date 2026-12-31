@@ -260,3 +260,11 @@ def test_concurrent_error_details() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         actual = list(executor.map(observe, range(96)))
     assert actual == [serial[index % 6] for index in range(96)]
+
+
+def test_native_catalog_complete() -> None:
+    """Given native exports, when replay is built, then no supported API is skipped."""
+    from pyrmathconjunction import _native
+
+    native = {name for name, _inputs, _result in _native.PROTOTYPES}
+    assert set(FUNCTIONS) == native, f"missing native APIs: {native - FUNCTIONS.keys()}"
