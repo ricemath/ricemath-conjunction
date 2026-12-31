@@ -13,8 +13,7 @@ The library can tell you that the chance of a hit is small, for example 1 in 10 
 
 ## Install
 
-This package is not in a package registry, and it is not on Octave Forge or MATLAB File Exchange.
-You build it from a checkout of the repository.
+Build this package from a checkout of the repository. Add the resulting package folder to the MATLAB or Octave path.
 
 - **Octave 8 or later:** build the MEX file, then install the package with `pkg`.
 - **MATLAB:** build the MEX file with `mex`. You need a C compiler that MATLAB supports.

@@ -35,6 +35,10 @@ fn missing_tool_names_the_program() {
 fn given_checker_when_self_test_then_missing_sections_are_rejected() {
     // This checks a lint tool of the repository, not the library.
     if let Some(reason) = missing_tool("python3") {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3: {reason}"
+        );
         eprintln!("SKIP given_checker_when_self_test_then_missing_sections_are_rejected: {reason}");
         return;
     }
@@ -47,6 +51,10 @@ fn given_checker_when_self_test_then_missing_sections_are_rejected() {
 fn given_crate_when_docs_checked_then_all_sections_exist() {
     // This checks a lint tool of the repository, not the library.
     if let Some(reason) = missing_tool("python3") {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3: {reason}"
+        );
         eprintln!("SKIP given_crate_when_docs_checked_then_all_sections_exist: {reason}");
         return;
     }
