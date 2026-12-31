@@ -8,3 +8,6 @@ Regression tests added: aggregate tools/targets and no dependency skips; the bas
 Implemented aggregate command, target, module, component and package checks; language gates now fail on missing compilers. Running the existing Node prerequisite suite to find compatibility gaps.
 
 Expanded tests cover standalone language gates, AUnit, JavaScript packages and scoped dispatch; standardized dependency diagnostics. Checking Node tests and Rust formatting next.
+
+All 149 Node checks pass. Focused Rust tests and parts/lint/shell checks are running; full gate remains assigned to factory validation.
+The mw-test wrapper selected no Rust files and passed pytest's --collect-only option to cargo; I switched to explicit cargo test targets. Parts, scoped-gate self-test, lint checks and shell syntax pass.
