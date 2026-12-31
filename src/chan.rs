@@ -283,6 +283,11 @@ pub fn pc_chan_propagate<T: UncertainFloat>(
     chan_uncertain(values, std_dev, correlation)
 }
 
+#[rustfmt::skip]
+#[path = "generated/chan.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::lower_gamma;

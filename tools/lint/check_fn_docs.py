@@ -182,6 +182,9 @@ def main() -> int:
     count = 0
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Number-form documentation is generated from the checked plain functions.
+        if path.is_relative_to(ROOT / "src/generated"):
+            continue
         found, faults = check_source(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)))
         count += found
         errors.extend(faults)

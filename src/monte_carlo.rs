@@ -220,3 +220,8 @@ fn factor_covariance<T: Float>(covariance: &[[T; 6]; 6]) -> Result<[[T; 6]; 6], 
     }
     Ok(lower)
 }
+
+#[rustfmt::skip]
+#[path = "generated/monte_carlo.rs"]
+mod forms;
+pub use forms::*;

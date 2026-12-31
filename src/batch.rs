@@ -220,3 +220,8 @@ pub fn encounter_duration_batch<T: Float>(
     );
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

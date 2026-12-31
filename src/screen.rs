@@ -547,3 +547,8 @@ pub fn encounter_duration_propagate<T: UncertainFloat>(
 ) -> Result<Propagated<T, 3>, UncertainError> {
     duration_uncertain(values, std_dev, correlation, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/screen.rs"]
+mod forms;
+pub use forms::*;

@@ -111,6 +111,21 @@ fn readme_examples_run_and_print_the_shown_result() -> Result<(), ricemath_conju
 #[test]
 fn readme_has_a_section_for_every_root_function() {
     let readme = include_str!("../README.md");
+    let generated: std::collections::BTreeSet<String> =
+        std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
+            .flat_map(|path| {
+                std::fs::read_to_string(path)
+                    .unwrap()
+                    .lines()
+                    .filter_map(|line| line.strip_prefix("pub fn ")?.split_once('('))
+                    .map(|(name, _)| name.to_string())
+                    .filter(|name| name.ends_with("_f32") || name.ends_with("_ratio"))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
     for export in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let Some((declaration, _)) = export.split_once(';') else {
             continue;
@@ -119,7 +134,7 @@ fn readme_has_a_section_for_every_root_function() {
             continue;
         };
         for name in names.trim_matches(['{', '}']).split(',').map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !generated.contains(name) {
                 let section = format!("\n### `{name}`\n");
                 assert!(readme.contains(&section), "no section {name}");
                 let link = format!("(#{name})");
