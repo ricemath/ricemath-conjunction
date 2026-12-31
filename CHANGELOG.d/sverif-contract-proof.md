@@ -1,0 +1,1 @@
+- Add direct verification of root Error/version contracts, smallest-axis fallback ties, Pc field precedence and reflections, and a derived Foster density-limit bound in both precisions. Exercise public C/wasm Chan convergence failures and recovery; numerical results are unchanged, and remaining verification omissions stay explicit.

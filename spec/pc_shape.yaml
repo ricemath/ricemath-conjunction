@@ -24,6 +24,6 @@ validation:
     what: "numpy.linalg.eigh float64 form (coarse), checked using the TSV header bound"
     test: tests/pc_shape.rs
   - route: P
-    what: "min <= pc_small_radius <= max; the orientation-and-scale maximum is at least the scale and major-axis maxima; isotropic covariance gives min = max"
+    what: "min <= pc_small_radius <= max; the orientation-and-scale maximum is at least the scale-only maximum; its ratio to the major-axis maximum is 2 s1/(rho sqrt(E)), so it is at least that maximum only when rho <= 2 s1/sqrt(E); isotropic covariance gives min = max"
     test: tests/pc_shape.rs
 types: [f32, f64]
