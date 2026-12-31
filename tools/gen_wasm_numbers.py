@@ -19,7 +19,7 @@ def generate() -> dict[str, str]:
     """Produce runtime forms, their types, and the page coverage table."""
     source = (ROOT / "wasm/js/conjunction.js").read_text()
     table = source.split("const TABLE = [", 1)[1].split("\n];", 1)[0]
-    members = dict(re.findall(r"\['(\w+)', '(\w+)'", table))
+    members = dict(re.findall(r"(?m)^  \['(\w+)', '(\w+)', \[", table))
     members = {name: member for member, name in members.items()}
     declarations = (ROOT / "wasm/js/conjunction.d.ts").read_text()
     signatures = {}

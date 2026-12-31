@@ -1255,6 +1255,30 @@ Inputs outside the finite single precision range are errors in the `F32` forms.
 The following forms are unavailable. The batch operations need an adapter for
 caller-owned output arrays; other absent ratio forms follow the shared inventory.
 
+<!-- number-forms:start -->
+
+| Function | Unavailable forms and reason |
+| --- | --- |
+| `closest_approach` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `encounter_frame` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `rtn_frame` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `cov_rtn_to_inertial` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `cov_inertial_to_rtn` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `encounter_plane_rtn` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `relative_state_rtn` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `miss_vector_rtn` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `apsis_gap_batch` | The JavaScript binding has no caller-owned batch output adapter. |
+| `encounter_duration_batch` | The JavaScript binding has no caller-owned batch output adapter. |
+| `mahalanobis_3d` | Ratio and integer forms: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `mahalanobis_3d_combined` | Ratio and integer forms: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `mahalanobis_3d_batch` | The JavaScript binding has no caller-owned batch output adapter. |
+| `encounter_plane` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `mahalanobis_2d` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `ellipsoid_entry_exit` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `ellipsoid_duration` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+
+<!-- number-forms:end -->
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/validation-report.json) compares 14 functions of the Rust core with reference values.
