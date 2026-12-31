@@ -12,3 +12,4 @@ Workspace Clippy is clean; C lint found assertion-macro complexity in generated 
 All focused Rust/C examples and fixture replay now pass; generated C tests have separate functions and clean strict compiler, clang-tidy and cppcheck checks. Final verification is in progress.
 Final checks: strict C and C++ compilation, generated-form examples, fixture replay, shared language coverage, generator checks, formatting, Clippy, and Python/lint-standard checks pass. Full gate remains the factory check.
 Completed generated C number forms, coverage and documentation. All executed focused tests and lint checks pass; no fixture, dependency, existing function signature, or result changed. Factory must run the full gate.
+Final generator check, Ruff, and lint-standard check are clean after the generated page header adjustment. Ready for factory full-gate validation.
