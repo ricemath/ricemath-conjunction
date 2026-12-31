@@ -1405,7 +1405,7 @@ fn d7_report_claims_no_grade_a_or_full_coverage() {
 #[test]
 fn d6_shape_ordering_contract() {
     let spec = std::fs::read_to_string("spec/pc_shape.yaml").unwrap();
-    let dod = std::fs::read_to_string("docs/sverif/dod.md").unwrap();
+    let dod = std::fs::read_to_string("tests/sverif/dod.md").unwrap();
     assert!(spec.contains("rho <= 2 s1/sqrt(E)"));
     let row = dod
         .lines()
@@ -1561,7 +1561,7 @@ fn boundary_replay<T: Float + core::str::FromStr>(tag: &str) {
 #[test]
 fn d7_open_findings_have_dispositions() {
     let current = report();
-    let followups = std::fs::read_to_string("docs/sverif/followups.md").unwrap();
+    let followups = std::fs::read_to_string("tests/sverif/followups.md").unwrap();
     for line in current.lines().filter(|l| l.starts_with("| D")) {
         let cells: Vec<_> = line.split('|').map(str::trim).collect();
         if ["SKIPPED", "no"].contains(&cells[2]) {
