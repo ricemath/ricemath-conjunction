@@ -86,7 +86,8 @@ def simple(value: object) -> object:
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     asdict = getattr(value, "_asdict", None)
     if callable(asdict):
-        return {k: simple(v) for k, v in asdict().items()}
+        record = typing.cast("dict[str, object]", asdict())
+        return {k: simple(v) for k, v in record.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
