@@ -28,6 +28,22 @@ use crate::uncertain::{
     self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, UncertainFloat,
 };
 
+/// Error in a rounded product, using a split that fits the bounded normalized inputs.
+fn product_error<T: Float>(a: T, b: T, product: T) -> T {
+    let mut splitter = T::ONE;
+    for _ in 0..(T::MANTISSA_DIGITS / 2 + 1) {
+        splitter = splitter * T::TWO;
+    }
+    splitter = splitter + T::ONE;
+    let split_a = splitter * a;
+    let high_a = split_a - (split_a - a);
+    let low_a = a - high_a;
+    let split_b = splitter * b;
+    let high_b = split_b - (split_b - b);
+    let low_b = b - high_b;
+    ((high_a * high_b - product) + high_a * low_b + low_a * high_b) + low_a * low_b
+}
+
 /// The Mahalanobis distance of the miss point (no input check; the crate-internal helper of
 /// [`mahalanobis_2d`] for the row modules, which check the encounter first).
 pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
@@ -101,11 +117,17 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
     let var_minor = if var_major > T::ZERO {
-        if sxx == syy {
-            (sxx - sxy.abs()).max(T::ZERO)
+        let first_product = xx * yy;
+        let second_product = xy * xy;
+        let determinant = first_product - second_product
+            + product_error(xx, yy, first_product)
+            - product_error(xy, xy, second_product);
+        let minor_scaled = if sxx == syy {
+            (sxx - sxy.abs()) / scale
         } else {
-            (((xx * yy - xy * xy) / (var_major / scale)) * scale).max(T::ZERO)
-        }
+            determinant / (var_major / scale)
+        };
+        (minor_scaled * scale).max(T::ZERO)
     } else {
         T::ZERO
     };
