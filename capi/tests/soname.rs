@@ -26,9 +26,13 @@ fn shared_library() -> Option<PathBuf> {
         let profile_name = profile.file_name()?;
         candidates.push(target_root.join(profile_name).join(SHORT));
         if let Some(triple_dir) = profile.parent() {
-            if triple_dir != target_root {
-                candidates.push(triple_dir.join(profile_name).join(SHORT));
-            }
+            candidates.push(triple_dir.join(profile_name).join(SHORT));
+        }
+    }
+    for profile in ["debug", "release"] {
+        candidates.push(target_root.join(profile).join(SHORT));
+        if let Some(triple) = std::env::var_os("TARGET") {
+            candidates.push(target_root.join(triple).join(profile).join(SHORT));
         }
     }
     candidates.push(PathBuf::from("release").join(SHORT));
