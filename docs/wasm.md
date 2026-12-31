@@ -21,6 +21,8 @@ Install the package from npm:
 npm install @ricemath/conjunction
 ```
 
+If the registry does not have this version, build it from the source:
+
 Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/conjunction.
 
 ## Build
