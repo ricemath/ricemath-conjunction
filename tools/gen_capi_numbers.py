@@ -131,9 +131,7 @@ def test_arguments(tests, params, values) -> tuple:
                 ("whole", "rm_conjunction_encounter_i64", ints),
                 ("narrow", "rm_conjunction_encounter_f32", [v + "f" for v in dec]),
             ]:
-                tests.append(
-                    f"        {typ} {arg}_{tag} = {{ {', '.join(vals)} }};\n"
-                )
+                tests.append(f"        {typ} {arg}_{tag} = {{ {', '.join(vals)} }};\n")
             base.append(f"&{arg}_base")
             ratio.append(f"&{arg}_ratio")
             whole.append(f"&{arg}_whole")
@@ -153,9 +151,7 @@ def boundary_arguments(params, suffix, real_type, c_type) -> tuple:
         if kind == "Value":
             args.append(f"{arg}: {real_type}")
             cargs.append(f"{c_type} {arg}")
-            conversion = (
-                f"{arg}.num, {arg}.den" if suffix == "ratio" else f"{arg}, 1"
-            )
+            conversion = f"{arg}.num, {arg}.den" if suffix == "ratio" else f"{arg}, 1"
             conversions.append(f'let {arg} = real({conversion}, "{arg}")?;')
             nulls.append("false")
         else:
@@ -172,9 +168,7 @@ def boundary_arguments(params, suffix, real_type, c_type) -> tuple:
                     else f"{arg}.{field}, 1"
                 )
                 parts.append(f'{field}: real({conversion}, "{field}")?')
-            conversions.append(
-                f"let {arg} = Encounter {{ " + ", ".join(parts) + " };"
-            )
+            conversions.append(f"let {arg} = Encounter {{ " + ", ".join(parts) + " };")
             nulls.append(f"{arg}.is_null()")
         calls.append(arg)
     return args, cargs, conversions, nulls, calls
@@ -182,35 +176,38 @@ def boundary_arguments(params, suffix, real_type, c_type) -> tuple:
 
 def boundary(rust, header, name, core, params, out_rust, out_c) -> None:
     """Emit the integer and ratio boundary functions and prototypes."""
-            for suffix, real_type, c_type in [
-                ("ratio", "RmRatio", "rm_ratio"),
-                ("i64", "i64", "int64_t"),
-            ]:
-                args, cargs, conversions, nulls, calls = boundary_arguments(params, suffix, real_type, c_type)
-                names = ", ".join(f'"{arg}"' for arg, _ in params) + ', "out"'
-                rust += [
-                    f"""/// Number form of `{name}`; output is written only on success.
+    mapping = "" if out_rust == "f64" else ".map(Into::into)"
+    for suffix, real_type, c_type in [
+        ("ratio", "RmRatio", "rm_ratio"),
+        ("i64", "i64", "int64_t"),
+    ]:
+        args, cargs, conversions, nulls, calls = boundary_arguments(
+            params, suffix, real_type, c_type
+        )
+        names = ", ".join(f'"{arg}"' for arg, _ in params) + ', "out"'
+        rust += [
+            f"""/// Number form of `{name}`; output is written only on success.
     /// # Safety
     /// Inputs are readable and aligned; out is writable and aligned. Detail is null or
     /// writable and aligned, disjoint from every argument. Objects stay live during the call.
     #[unsafe(no_mangle)]
     pub unsafe extern "C" fn rm_conjunction_{name}_{suffix}(
-        {", ".join(args)}, out: *mut {out_rust}, detail: *mut RmConjunctionErrorDetail,
+{", ".join(args)}, out: *mut {out_rust}, detail: *mut RmConjunctionErrorDetail,
     ) -> i32 {{
-        let f = || {{
-            {" ".join(conversions)}
-            {core}({", ".join(calls)}).map(Into::into)
-        }};
-        // SAFETY: caller guarantees valid pointers; call checks nulls before access.
-        let result = unsafe {{ call(&[{names}], &[{", ".join(nulls)}, out.is_null()], out, f) }};
-        // SAFETY: caller guarantees detail is null or valid for a disjoint write.
-        unsafe {{ finish(result, detail) }}
+let f = || {{
+    {" ".join(conversions)}
+    {core}({", ".join(calls)}){mapping}
+}};
+// SAFETY: caller guarantees valid pointers; call checks nulls before access.
+let result = unsafe {{ call(&[{names}], &[{", ".join(nulls)}, out.is_null()], out, f) }};
+// SAFETY: caller guarantees detail is null or valid for a disjoint write.
+unsafe {{ finish(result, detail) }}
     }}
     """
-                ]
-                header.append(
-                    f"int32_t rm_conjunction_{name}_{suffix}({', '.join(cargs)}, {out_c} *out, rm_conjunction_error_detail *detail);\n"
-                )
+        ]
+        header.append(
+            f"int32_t rm_conjunction_{name}_{suffix}({', '.join(cargs)}, {out_c} *out, rm_conjunction_error_detail *detail);\n"
+        )
 
 
 def example_test(tests, name, params, values, out_c, fields, result) -> None:
@@ -260,7 +257,9 @@ def preambles() -> tuple:
     """Build the shared type declarations and generated file headers."""
     rust = [
         NOTICE,
-        "use super::*;\n",
+        "use super::{Error, RmConjunctionPcMax, RmConjunctionErrorDetail, Encounter, "
+        "alfano, call, finish, RmConjunctionPair, chan, distance3, foster, "
+        "RmConjunctionPrincipal2, gauss2, normal, screen, square};\n",
         "use ricemath_conjunction::ExactNumber;\n",
         """
 /// A signed 64-bit ratio. A zero denominator is invalid.
@@ -325,7 +324,13 @@ def main() -> None:
         text = original
         if name.endswith(".rs"):
             result = subprocess.run(
-                [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024", "--emit", "stdout"],
+                [
+                    shutil.which("rustfmt") or "/usr/bin/rustfmt",
+                    "--edition",
+                    "2024",
+                    "--emit",
+                    "stdout",
+                ],
                 input=text,
                 text=True,
                 capture_output=True,
