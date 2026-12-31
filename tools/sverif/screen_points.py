@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import platform
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
 import numpy as np
 
+OracleReal: TypeAlias = Any
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -34,8 +36,8 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
                 a[i] = value
                 rows.append((name, a))
     for d in (tiny, normal, maximum):
-        rows.append(("encounter_duration", [0, d, d]))
-        rows.append(("encounter_duration", [float(dtype(d / 2)), d, d]))
+        rows.extend((("encounter_duration", [0, d, d]),
+                     ("encounter_duration", [float(dtype(d / 2)), d, d])))
     # Both adjacent sides of zero speed/radius and tangent miss are above.
     # Neighbors of the equal-apsis decisions select each max/min branch.
     for neighbor in (np.nextafter(dtype(2), dtype(0)), dtype(2),
@@ -43,10 +45,10 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
         rows.extend(("apsis_gap", [2, e, float(neighbor), e]) for e in (0, 0.25))
     # Equal periapses (1.5) and equal apoapses (3), with unequal eccentricities.
     for centre, e1, e2 in ((3, 0.25, 0.5), (2, 0.5, 0.5)):
-        for neighbor in (np.nextafter(dtype(centre), dtype(0)), dtype(centre),
-                         np.nextafter(dtype(centre), dtype(centre + 1))):
-            rows.append(("apsis_gap", [2 if centre == 3 else 3,
-                                      e1 if centre == 3 else 0, float(neighbor), e2]))
+        rows.extend(("apsis_gap", [2 if centre == 3 else 3,
+                                  e1 if centre == 3 else 0, float(neighbor), e2])
+                    for neighbor in (np.nextafter(dtype(centre), dtype(0)), dtype(centre),
+                                     np.nextafter(dtype(centre), dtype(centre + 1))))
     # The gap crosses zero when the second periapsis meets the first apoapsis.
     rows.extend(("apsis_gap", [2, 0.5, float(neighbor), 0.25])
                 for neighbor in (np.nextafter(dtype(4), dtype(0)), dtype(4),
@@ -67,11 +69,11 @@ def invalid(name: str, a: list[float]) -> str:
     return "-"
 
 
-def reference(name: str, a: list[mp.mpf], route: str) -> mp.mpf:
+def reference(name: str, a: list[OracleReal], route: str) -> OracleReal:
     """Conic radii or roots of the normalized straight-path equation."""
     if name == "apsis_gap":
         a1, e1, a2, e2 = a
-        def radii(axis: mp.mpf, ecc: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+        def radii(axis: OracleReal, ecc: OracleReal) -> tuple[OracleReal, OracleReal]:
             if route == "O":
                 return axis * (1 - ecc), axis * (1 + ecc)
             parameter = axis * (1 - ecc * ecc)
@@ -120,7 +122,7 @@ def main() -> None:
                     scale = abs(o)
                 rounded = [repr(float(dtype(float(v)))) for v in (o, s)]
                 lines.append("\t".join((tag, name, text, "-", *rounded,
-                                        mp.nstr(scale, 20), "32")))
+                                        str(mp.nstr(scale, 20)), "32")))
     # Group records by precision; pipes delimit records within a physical TSV line.
     packed = lines[:3] + ["|".join(row for row in lines[3:] if row.startswith(tag + "\t"))
                           for tag in ("f64", "f32")]

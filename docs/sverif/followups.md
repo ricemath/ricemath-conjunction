@@ -87,19 +87,12 @@ missing repository tests and audits require further work rather than outside inp
 
 ## Packaged verification repair
 
-The packaged-test failure is repaired. Cargo's existing include list packages
-`tests/**` but omits `docs/sverif/dod.md` and `docs/sverif/followups.md`.
-The links `tests/sverif/dod.md` and `tests/sverif/followups.md` point to those
-canonical documents; Cargo stores their contents as regular archive members.
-The tests read those packaged paths and retain every original assertion.
-
-Before repair, the unpacked crate failed `d6_shape_ordering_contract` and
-`d7_open_findings_have_dispositions` with missing-file errors (27 passed,
-2 failed). The repaired crate passes all 29 `sverif` tests. The archive member
-contents were compared byte for byte to both canonical documents before replay.
-Checkout std and no_std `sverif` pass all 29 tests, and no_std `pc_shape`
-passes all 5 tests. The full gate remains a factory check. This packaging
-repair does not close the mathematical and audit omissions inventoried above.
+Repaired: tests/sverif/dod.md and tests/sverif/followups.md link to the canonical
+documents, which Cargo stores as regular members under its existing tests/**
+include. Before repair the unpacked crate had two missing-document failures;
+after repair all 29 sverif tests passed. Archive contents matched both canonical
+documents byte for byte; checkout std/no_std replays and five pc_shape tests passed.
+This packaging repair leaves the mathematical/audit omissions above open.
 
 ## Screen finite-endpoint repair
 

@@ -295,38 +295,16 @@ SVERIF: B 2026-12-07 2cd1053
 
 ## Open-finding repair evidence
 
-This repair assigns no grade. F4 wording is repaired under the present task authorization;
-the mathematical formulas and implementation are unchanged. Earlier owner-decision and
-ignored-test statements above describe historical heads, not this repair.
-
-The generator adds 876 domain-error rows and 58 boundary rows per precision. The new
-nonfinite matrix covers every component and adjacent pair of the 30 originally audited
-APIs. It does not claim to audit APIs added after that inventory. Boundary O is evaluated
-at exact binary inputs with 60 digits, using the unchanged oracle condition scales and
-spec k. The normal/Pc/extension/osx reference rows are preserved by --invalid-only.
-No fixture value is hand-authored. Reproduce the additions with:
-`python3 -I tools/sverif/fresh_points.py --date 2026-12-31 --invalid-only`.
-The appended sections record the actual oracle versions; historical headers describe
-only their original sections. Full generation and --pc-only also write these sections.
-
-Before repair, d6_shape_ordering_contract and the new invalid-matrix test failed while
-all 24 original sverif tests passed. Before boundary generation the new boundary test
-failed with zero rows. The new disposition-inventory test also failed before the
-followups were updated. These are verification/documentation repairs, not changes to
-numerical library results. The inverse scan observes an existing f32 NoValue path;
-its bounded f64 result does not prove that path unreachable.
-
-Focused validation: std and no_std sverif (28 tests at the first completed replay,
-zero ignored, under one second per target); no_std pc_shape (5 tests). The final
-std/no_std replays each pass 29 tests with zero ignored; pc_shape passes 5 tests.
-The matrix-only generator reproduces byte for byte and leaves every original
-reference line unchanged. Pyright reports zero errors and zero warnings. Spec, fixture MANIFEST, function-doc,
-Rust clippy and Python ruff checks pass. The full gate is reserved for the factory
-by the session instructions; no new GATE GREEN claim is made here.
-
-F1 and the other audit/inventory omissions are not fully repaired. Their precise
-remaining work, including all SKIPPED/no table statements, is in followups.md.
-The absence of evidence is not an algorithm defect or an impossibility proof.
+F4 wording and the conditional shape contract are repaired. The generator adds
+876 domain-error and 58 boundary rows per precision for the original 30 APIs.
+Reproduce them with `python3 -I tools/sverif/fresh_points.py --date 2026-12-31 --invalid-only`.
+The matrix and boundary regression tests failed before generation; the shape and
+disposition tests failed before the documentation repair. No numerical code was
+changed by that earlier repair. The inverse scan supplies an f32 NoValue witness;
+a bounded f64 scan does not prove unreachability. F1 remains open in followups.md.
+Earlier focused std/no_std replays passed 29 tests, plus five pc_shape tests;
+the fixture MANIFEST, spec/docs and lint checks passed. The full gate is reserved
+for the factory; no new grade or gate result is assigned here.
 
 ## Retained review continuation: direct contract evidence
 
