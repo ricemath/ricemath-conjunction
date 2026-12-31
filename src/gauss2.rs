@@ -101,19 +101,11 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
     let var_minor = if var_major > T::ZERO {
-        let determinant = if xy == T::ZERO {
-            xx * yy
-        } else if xx >= yy {
-            yy * (xx - xy * (xy / yy))
+        if sxx == syy {
+            (sxx - sxy.abs()).max(T::ZERO)
         } else {
-            xx * (yy - xy * (xy / xx))
-        };
-        let minor_scaled = if sxx == syy {
-            xx - xy.abs()
-        } else {
-            determinant / (var_major / scale)
-        };
-        (minor_scaled * scale).max(T::ZERO)
+            (((xx * yy - xy * xy) / (var_major / scale)) * scale).max(T::ZERO)
+        }
     } else {
         T::ZERO
     };

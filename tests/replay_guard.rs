@@ -100,3 +100,19 @@ fn the_textbook_erf_difference_fails() {
     });
     assert!(r.is_err_and(|e| e.contains("route O")));
 }
+
+/// Given an eigenvalue above f32 range, when computed, then NoValue is returned consistently.
+#[test]
+fn principal_2d_f32_overflow_is_rejected() {
+    let result = principal_2d(f32::MAX, f32::MAX / 2.0, f32::MAX);
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+/// Given a finite eigenvalue near f32 range, when computed, then its finite value is retained.
+#[test]
+fn principal_2d_f32_near_limit_stays_finite() {
+    let diagonal = f32::MAX * 0.98;
+    let result = principal_2d(diagonal, 0.0, diagonal).unwrap();
+    assert!(result.var_major.is_finite());
+    assert!(result.var_major > f32::MAX * 0.97);
+}
