@@ -7,7 +7,10 @@ use std::process::{Command, Output};
 
 /// The unpacked crate omits `tools/gate.d/`, which owns this repository check.
 fn script() -> Option<String> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    script_in(Path::new(env!("CARGO_MANIFEST_DIR")))
+}
+
+fn script_in(root: &Path) -> Option<String> {
     let path = root.join("tools/lint.sh");
     if !root.join("tools/gate.d").is_dir() {
         println!("lint_script: tools/gate.d is not in this tree (crate package); test not run");
@@ -146,4 +149,21 @@ fn missing_tool_fails() {
     assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("required tool perlcritic is missing"), "{out}");
     assert!(out.contains("lint: perl has findings"), "{out}");
+}
+
+/// Given an unpacked crate, when the gate folder is absent, then no repository tool is needed.
+#[test]
+fn package_without_gate_folder_skips_repository_check() {
+    let Some(text) = script() else { return };
+    let s = setup("package", &text, 0);
+    assert!(script_in(&s.root).is_none());
+}
+
+/// Given a checkout with the gate folder, when its script is missing, then the check fails.
+#[test]
+fn checkout_with_missing_script_fails() {
+    let Some(text) = script() else { return };
+    let s = setup("broken_checkout", &text, 0);
+    fs::create_dir_all(s.root.join("tools/gate.d")).unwrap();
+    assert!(std::panic::catch_unwind(|| script_in(&s.root)).is_err());
 }

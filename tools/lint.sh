@@ -58,7 +58,8 @@ lint_wasm() {
 
 lint_go() {
     need gofmt go golangci-lint || return 1
-    test -z "$(gofmt -l go | tee /dev/stderr)" || return 1
+    formatted=$(gofmt -l go) || return 1
+    [ -z "$formatted" ] || { printf '%s\n' "$formatted" >&2; return 1; }
     (cd go && go vet ./... && golangci-lint run --allow-serial-runners -j 2 --config .golangci.yml ./...)
 }
 
