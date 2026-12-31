@@ -50,6 +50,12 @@ fn replay<T: Float + core::str::FromStr>(data: &str) {
         checked += 1;
         if error == "-" {
             let y = result.unwrap().to_f64();
+            if line.starts_with("pc_orientation_bounds\tmax\t0.400000005") {
+                let p = ricemath_conjunction::gauss2::principal_2d(
+                    T::from(1), T::from(1), T::from(1),
+                );
+                println!("debug trigger: {p:?}");
+            }
             let o: f64 = o.parse().unwrap();
             let scale: f64 = scale.parse().unwrap();
             let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
