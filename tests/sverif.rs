@@ -1924,9 +1924,36 @@ fn d3_inner_iteration_reachability_bound() {
     }
 }
 
-// D3.18: search additional public subnormal probabilities for the f64 failure path.
+// D3.18: public witnesses found by independently bounded IEEE-input scans.
 #[test]
-fn d3_inverse_f64_subnormal_iteration_witness() {
-    let inputs: Vec<_> = (1..=16384).map(f64::from_bits).collect();
-    assert!(scan_inverse(&inputs) > 0, "f64 iteration witness required");
+fn d3_inverse_iteration_witnesses_both_types() {
+    fn witness<T: Float>(p: T) {
+        for name in ["normal_quantile", "normal_upper_quantile"] {
+            assert_eq!(
+                eval(name, &[p]),
+                Err(Error::NoValue {
+                    reason: "normal upper quantile did not converge in eight steps"
+                })
+            );
+            // Failure has no shared state: the exact midpoint still succeeds.
+            assert_eq!(eval(name, &[T::HALF]).unwrap(), T::ZERO);
+        }
+    }
+    witness(f64::from_bits(78));
+    witness(f32::from_bits(3));
+}
+
+// A public witness replaces the obsolete claim that D3.18 lacks f64 evidence.
+#[test]
+fn d7_inverse_iteration_disposition_matches_witnesses() {
+    for (text, prefix) in [
+        (report(), "| D3.18 | yes |"),
+        (
+            std::fs::read_to_string("tests/sverif/followups.md").unwrap(),
+            "| D3.18 | repaired:",
+        ),
+    ] {
+        assert!(text.lines().any(|line| line.starts_with(prefix)), "{prefix}");
+        assert!(text.contains("d3_inverse_iteration_witnesses_both_types"));
+    }
 }
