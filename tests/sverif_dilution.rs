@@ -10,17 +10,29 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
         if c[0] != tag {
             continue;
         }
-        let a: Vec<T> = c[1].split_whitespace().map(|v| v.parse().ok().unwrap()).collect();
+        let a: Vec<T> = c[1]
+            .split_whitespace()
+            .map(|v| v.parse().ok().unwrap())
+            .collect();
         let [xm, zm, sxx, sxz, szz, r, threshold] = *a.as_slice() else {
             panic!("seven inputs required: {line}");
         };
-        let e = Encounter { xm, zm, sxx, sxz, szz };
+        let e = Encounter {
+            xm,
+            zm,
+            sxx,
+            sxz,
+            szz,
+        };
         let maximum = pc_max_small_radius(e, r).unwrap();
         let result = pc_dilution_scales(e, r, threshold);
         match c[2] {
-            "above" => assert_eq!(result, Err(Error::NoValue {
-                reason: "threshold exceeds maximum probability",
-            })),
+            "above" => assert_eq!(
+                result,
+                Err(Error::NoValue {
+                    reason: "threshold exceeds maximum probability",
+                })
+            ),
             "at" => {
                 let [lo, hi] = result.unwrap();
                 assert_eq!(lo.to_f64().to_bits(), maximum.k.to_f64().to_bits());
@@ -33,11 +45,16 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
                 for (k, (o, scale)) in [lo, hi].into_iter().zip([(c[3], c[5]), (c[4], c[6])]) {
                     let o = o.parse::<f64>().unwrap();
                     let scale = scale.parse::<f64>().unwrap();
-                    assert!((k.to_f64() - o).abs() <= 64.0 * T::EPSILON.to_f64() * scale,
-                            "{line}: {k}");
+                    assert!(
+                        (k.to_f64() - o).abs() <= 64.0 * T::EPSILON.to_f64() * scale,
+                        "{line}: {k}"
+                    );
                     let p = pc_small_radius_scaled(e, r, k).unwrap();
-                    assert!((p - threshold).abs() <= T::from(64) * T::EPSILON * threshold,
-                            "{line}: residual {}", p - threshold);
+                    assert!(
+                        (p - threshold).abs() <= T::from(64) * T::EPSILON * threshold,
+                        "{line}: residual {}",
+                        p - threshold
+                    );
                 }
             }
             _ => panic!("unknown relation: {line}"),
@@ -48,6 +65,10 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
 }
 
 #[test]
-fn adjacent_thresholds_f64() { replay::<f64>("f64"); }
+fn adjacent_thresholds_f64() {
+    replay::<f64>("f64");
+}
 #[test]
-fn adjacent_thresholds_f32() { replay::<f32>("f32"); }
+fn adjacent_thresholds_f32() {
+    replay::<f32>("f32");
+}
