@@ -34,6 +34,12 @@ PATTERNS = [
     (re.compile(r"\b(?:Row |task )CONJ-[A-Z0-9-]*"), "task name after Row or task"),
 ]
 
+ABSENT_REGISTRY = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"
+    r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
 SPEC_FIELD = re.compile(r"^\s*-?\s*(source|via|read|locator|note):")
 
 # Work notes in docs/ that no page links to. Each entry needs its reason.
@@ -54,6 +60,12 @@ def scan_text(where: str, lines: list[str], first_line: int = 1) -> list[str]:
             match = pattern.search(line)
             if match:
                 found.append(f"{where}:{number}: {kind}: {match.group(0)!r}")
+        if not line.lstrip().startswith("|"):
+            match = ABSENT_REGISTRY.search(line)
+            if match:
+                found.append(
+                    f"{where}:{number}: package absence from registry: {match.group(0)!r}"
+                )
     return found
 
 
@@ -153,6 +165,7 @@ def self_test() -> list[str]:
     expect_hit("Built for CONJ-PC-MAX-ORIENTATION-SHAPE.", "task name")
     expect_hit("Row CONJ-UNCERTAIN-02-RUST", "task name after Row or task")
     expect_hit("see task CONJ-MONTE-CARLO-RS", "task name after Row or task")
+    expect_hit("The package is not on NuGet yet.", "package absence from registry")
     expect_clean("COBOL paragraph RM-DIVIDE-OK is a real name.")
     expect_clean("The Row count is 3 and the task is done.")
 
