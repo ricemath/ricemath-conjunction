@@ -5,8 +5,8 @@ Only the below-maximum neighbor has two mathematical roots. The at/above
 rows test the API's documented comparison with its computed maximum.
 No code under test is called; all inputs are dyadic and rounded per type.
 """
-from pathlib import Path
 import platform
+from pathlib import Path
 
 import mpmath as mp
 import numpy as np
@@ -25,8 +25,8 @@ def roots(a: list, branch: int) -> mp.mpf:
 
 def main() -> None:
     """Generate both precisions, independent roots and analytic condition bounds."""
-    lines = [f"# tools/sverif/dilution_neighbors.py; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; O/S 100 digits",
+    lines = [(f"# tools/sverif/dilution_neighbors.py; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; O/S 100 digits"),
              "# type args relation O-low O-high condition-low condition-high; k=64",
              "# scale=|k|+sum |a_i dk/da_i|; S log-density bisection agrees to 1e-80 scale"]
     with mp.workdps(100):
@@ -44,7 +44,8 @@ def main() -> None:
                     if relation == "below":
                         result, scales = [], []
                         peak = mp.log(mp.mpf(miss) / mp.sqrt(2))
-                        def residual(z: mp.mpf) -> mp.mpf:
+                        def residual(z: mp.mpf, radius: int = radius, miss: int = miss,
+                                     a: list = a) -> mp.mpf:
                             return (2*mp.log(radius) - mp.log(2) - 2*z
                                     - mp.mpf(miss)**2/(2*mp.exp(2*z)) - mp.log(a[-1]))
                         for branch, bracket in ((-1, (peak-1, peak)), (0, (peak, peak+1))):
@@ -52,7 +53,7 @@ def main() -> None:
                             s = mp.exp(mp.findroot(residual, bracket, solver="bisect",
                                                   maxsteps=400))
                             scale = abs(o) + sum(abs(v * mp.diff(
-                                lambda t, i=i: roots(a[:i]+[t]+a[i+1:], branch), v))
+                                lambda t, i=i, a=a, branch=branch: roots([*a[:i], t, *a[i+1:]], branch), v))
                                 for i, v in enumerate(a))
                             assert abs(s-o) <= mp.mpf("1e-80") * scale
                             result.append(mp.nstr(o, 60))
