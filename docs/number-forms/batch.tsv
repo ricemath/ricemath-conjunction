@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
 batch_force_scalar	-	-	-	-	-			no real number
-apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut out	uncertain: batch slices do not have measured-number forms
-encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut out	uncertain: batch slices do not have measured-number forms
+apsis_gap_batch	yes	native	-	rounded	yes		&[1.0], &[0.0], &[4.0], &[0.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
+encounter_duration_batch	yes	native	-	rounded	yes		&[0.0], &[1.0], &[1.0], &mut [0.0; 1]	uncertain: batch slices do not have measured-number forms
