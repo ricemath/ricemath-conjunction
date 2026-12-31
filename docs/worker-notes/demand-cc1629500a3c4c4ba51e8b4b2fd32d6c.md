@@ -13,3 +13,5 @@ All 149 Node checks pass. Focused Rust tests and parts/lint/shell checks are run
 The mw-test wrapper selected no Rust files and passed pytest's --collect-only option to cargo; I switched to explicit cargo test targets. Parts, scoped-gate self-test, lint checks and shell syntax pass.
 
 Focused Rust tests pass (25 tests across five targets), as does targeted clippy. Added a bash -c compatibility check for scoped gate execution and completed the utility prerequisite list.
+
+Node suite now passes 153 checks, including bash -c execution. Adding an explicit Rust regression for missing Python in repository mode before final verification.

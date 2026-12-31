@@ -39,3 +39,23 @@ fn gate_scope_self_test_passes() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+/// Given repository mode without Python, when the checker test runs, then it fails with the tool name.
+#[test]
+fn missing_python_fails_in_repository_mode() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gate_scope.py").is_file() {
+        return;
+    }
+    let out = Command::new(std::env::current_exe().expect("current test executable"))
+        .args(["--exact", "gate_scope_self_test_passes", "--nocapture"])
+        .env("PATH", "")
+        .env("RICEMATH_REPO_TESTS", "1")
+        .output()
+        .expect("run checker without Python");
+    assert!(!out.status.success(), "a missing tool must fail the test");
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("MISSING TOOL: python3"),
+        "{out:?}"
+    );
+}
