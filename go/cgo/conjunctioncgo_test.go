@@ -283,10 +283,10 @@ func TestPublicConvergenceDetails(t *testing.T) {
 				}
 				var failure *conjunction.NoConvergenceError
 				if !errors.As(err, &failure) || !errors.Is(err, conjunction.ErrNoConvergence) {
-					return fmt.Errorf("expected NoConvergence, got %v", err)
+					return fmt.Errorf("expected NoConvergence, got %w", err)
 				}
 				if failure.Reason != "the Chan Poisson mixture" || math.Float64bits(value) != 0 {
-					return fmt.Errorf("unexpected failure output/details: %v, %v", value, failure)
+					return fmt.Errorf("unexpected failure output/details: %v, %w", value, failure)
 				}
 				return nil
 			}
