@@ -270,3 +270,8 @@ pub fn mahalanobis_3d_tail<T: Float>(d: T) -> Result<T, Error> {
     let p = (d * T::FRAC_1_SQRT_2).erfc() + sqrt_2_over_pi * d * (-(d * d) * T::HALF).exp();
     Ok(p.min(T::ONE))
 }
+
+#[rustfmt::skip]
+#[path = "generated/distance3.rs"]
+mod forms;
+pub use forms::*;

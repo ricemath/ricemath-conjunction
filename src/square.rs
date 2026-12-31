@@ -318,3 +318,8 @@ pub fn pc_equal_area_square_propagate<T: UncertainFloat>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     square_uncertain(values, std_dev, correlation, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/square.rs"]
+mod forms;
+pub use forms::*;

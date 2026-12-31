@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+principal_2d	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.0	
+mahalanobis_2d	yes	native	yes	-	-			ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator
+pc_small_radius	yes	native	yes	rounded	yes		Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1	
