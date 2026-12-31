@@ -1,0 +1,1 @@
+- Close the missing f64 normal-inverse iteration witness with public subnormal calls in both precisions, exact error reasons and midpoint recovery; correct the verification disposition without changing numerical results.

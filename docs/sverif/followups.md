@@ -24,12 +24,11 @@ The R4 follow-ups retain these requirements:
 - R4-3: PSD and c1/c2 minor neighbors are repaired. Smallest-axis tie neighbors are now repaired by
   d3_fallback_smallest_axis_tie_neighbors. Both correlation signs for every encounter consumer are repaired by
   d3_pc_both_correlation_signs; screen endpoint neighbors are repaired by sverif_screen. Preserve spec k; report conditioning or representability failures.
-- R4-4: repaired f32 witness: `f32::from_bits(3)` reaches the eight-step NoValue error
-  for both inverses. The bounded scan examines 518 inputs per type (including duplicates)
-  within 64 IEEE bit units of 0, 1/4, 1/2, 3/4 and 1. It finds four f32 failing calls,
-  zero f64 failing calls. No f64 witness or unreachability proof is supplied. The
-  implementation documents NoValue for inverse failure, so expecting NoConvergence
-  for this path would be incorrect. No owner decision is inferred from a finite scan.
+- R4-4: repaired: `d3_inverse_iteration_witnesses_both_types` checks
+  `f64::from_bits(78)` and `f32::from_bits(3)` for both inverses, the exact
+  eight-step NoValue reason, and successful midpoint calls after failure.
+  The original 518-input scan remains active; its f64 subset ends at bit 64
+  above zero and did not cover this witness. No unreachability claim is made.
 - R4-5: repaired; the current task expressly authorizes the spec/doc correction.
 
 No `#[ignore]` remains in tests/sverif.rs. Do not add an ignore for missing evidence.
@@ -55,7 +54,7 @@ missing repository tests and audits require further work rather than outside inp
 | D3.12 | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
 | D3.13 | repaired: tests/sverif_dilution.rs::adjacent_thresholds_f64/adjacent_thresholds_f32 check exact adjacent thresholds below/at/above the computed maximum for three dyadic geometries per type. Below-maximum roots agree with independent Lambert-W O and log-density bisection S under k=64 condition bounds; roots straddle the maximum, coincide bitwise at it, and above gives the exact NoValue reason. |
 | D3.14 | repaired: tests/sverif_screen.rs::screen_endpoints_f64/::screen_endpoints_f32 replay 108 generated rows/type for every screen argument's signed zeros, negative values, smallest/largest subnormals, MIN_POSITIVE, finite extrema and adjacent zero/one/tangency/apsis-selection boundaries. Independent 800-digit O/S routes supply results, analytic condition bounds and output-overflow decisions; tests/screen.rs::duration_representable_extreme_scales exposes and guards the repaired squared-chord underflow/overflow. |
-| D3.18 | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
+| D3.18 | repaired: tests/sverif.rs::d3_inverse_iteration_witnesses_both_types checks f64::from_bits(78) and f32::from_bits(3) for both inverse APIs: the public call returns NoValue with the exact eight-step reason, then a midpoint call succeeds. Existing endpoint, branch-neighbor, monotonicity, symmetry and round-trip checks remain active. |
 | D3.19 | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
 | D3.20 | Pc scope complete for all three variants: invalid fields/radii, zero-miss/overflow NoValue, public Chan Poisson and Foster quadrature NoConvergence. Complete all-30-API coverage remains outside this recheck. |
 | D4.4 | repaired: d4_all_pc_coordinate_reflections checks all nine Pc APIs, every output field, and all three nontrivial coordinate reflections in both types; reflecting one coordinate also reverses sxz. Existing d3_pc_errors_thresholds_both_types checks unclipped approximation outputs above one. |
@@ -138,7 +137,7 @@ No reference, domain classification or tolerance is removed by packing.
 
 F1 and the other statements still marked partial/open above require further
 repository work. In particular: finish non-screen finite-special matrices and
-overflow witnesses, the f64 inverse iteration witness or proof, remaining
+overflow witnesses, remaining
 binding transport/signature audits, and item-by-item documentation and evidence
 audits. The continuation below repairs the Pc correlation/dilution boundaries
 and fixed inner iteration reachability. Those are unfinished work,
@@ -185,6 +184,17 @@ Focused validation: std/no_std sverif, dilution and shape tests, changed-target
 clippy, Python lint and the fixture/lint/document gate steps. Full gate remains
 reserved for the factory. No new grade is assigned. Remaining repository work:
 non-screen finite-special matrices, output-overflow inventory, all-function
-cross-precision extremes, the f64 inverse iteration witness/proof, remaining
+cross-precision extremes, remaining
 binding signatures/transport/tolerance audits, and item-by-item D6/D7 audits.
 These are unfinished repository work, not claims of impossibility.
+
+## Inverse iteration reachability repair
+
+Repaired D3.18/R4-4: the f64 public witness is `f64::from_bits(78)`, beyond
+what the original scan examined. `d3_inverse_iteration_witnesses_both_types`
+asserts both inverses' exact NoValue reason in both precisions and successful
+midpoint recovery. `d7_inverse_iteration_disposition_matches_witnesses` first
+failed on the obsolete SKIPPED statement and passes after this repair.
+Reproduce with `cargo test --offline --locked -j 2 --test sverif`, also with
+`--no-default-features`. No algorithm or iteration limit changed. Other finite
+matrices and binding/document/evidence audits above remain unfinished work.

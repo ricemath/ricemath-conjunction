@@ -1953,7 +1953,10 @@ fn d7_inverse_iteration_disposition_matches_witnesses() {
             "| D3.18 | repaired:",
         ),
     ] {
-        assert!(text.lines().any(|line| line.starts_with(prefix)), "{prefix}");
+        assert!(
+            text.lines().any(|line| line.starts_with(prefix)),
+            "{prefix}"
+        );
         assert!(text.contains("d3_inverse_iteration_witnesses_both_types"));
     }
 }

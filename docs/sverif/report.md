@@ -56,7 +56,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
 | D3.16 | yes | d234_extensions_both_types checks equal-velocity behavior, rounded-collinear frames and multifault precedence for both types; existing encounter_rtn tests cover self-state and undefined object frames; equal velocities project to zero without a rotating-frame correction. |
 | D3.17 | yes | F5 closed (recheck 3 after fixes): tests/sverif.rs::d3_ellipsoid_tangent_repeated_root_bits runs without ignore and passes; both tangent roots have equal bits. Bounded tangent neighbors, stationary/miss behavior, signed receding roots and independent slow-path O/S/X checks pass for both types. |
-| D3.18 | SKIPPED | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
+| D3.18 | yes | repaired: tests/sverif.rs::d3_inverse_iteration_witnesses_both_types checks f64::from_bits(78) and f32::from_bits(3) for both inverse APIs: the public call returns NoValue with the exact eight-step reason, then a midpoint call succeeds. Existing endpoint, branch-neighbor, monotonicity, symmetry and round-trip checks remain active. |
 | D3.19 | SKIPPED | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
 | D3.20 | SKIPPED | Pc scope complete for all three variants: invalid fields/radii, zero-miss/overflow NoValue, public Chan Poisson and Foster quadrature NoConvergence. Complete all-30-API coverage remains outside this recheck. |
 | D4.1 | yes | tests/approach.rs frame_is_orthonormal_and_holds_the_miss_vector: dot/cross, velocity alignment and propagated miss residuals pass. |
@@ -360,3 +360,18 @@ The new evidence regressions failed before generation and pass after it. No
 core algorithm, iteration bound, seed fixture or tolerance changed. Other open
 statements remain inventoried in followups.md; no new grade or full-gate result
 is assigned. Full gate execution is reserved for the factory.
+
+## Inverse iteration witness continuation
+
+D3.18 is repaired by `d3_inverse_iteration_witnesses_both_types`. The previous
+518-input scan per precision stops 64 bit units above zero and misses the f64
+witness at bit pattern 78. A supplementary bounded scan of the first 16,384
+positive f64 subnormals observed 46 failing inverse calls (23 probabilities,
+both inverse APIs). The permanent regression uses one witness per precision;
+it asserts the documented NoValue reason and successful midpoint recovery.
+This establishes reachability, not numerical accuracy or unreachability elsewhere.
+
+`d7_inverse_iteration_disposition_matches_witnesses` failed on the old SKIPPED
+statement before this documentation repair. The public numerical algorithm,
+iteration limit, fixtures and tolerances are unchanged. Remaining F1 and audit
+gaps remain explicit in followups.md. No new grade is assigned.
