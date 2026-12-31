@@ -1,5 +1,5 @@
 // JavaScript wrapper of the conjunction WebAssembly module. It computes nothing: every number comes
-// from the module. ES module for Node 22 and browsers; no import, no network.
+// from the module. ES module for Node 22 and browsers; numeric calls use no network.
 
 /** Status kinds of the C library, and the code of a wrong call of the module. */
 export const STATUS = Object.freeze({
