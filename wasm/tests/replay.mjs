@@ -122,7 +122,7 @@ for (const api of [m.f64, m.f32]) {
   assert.throws(() => api.pcChan([1500, 0, 1, 0, 1], 0.1), error =>
     error instanceof ConjunctionError && error.status === STATUS.NO_CONVERGENCE
     && error.code === 'no_convergence' && error.input === ''
-    && error.reason === 'Chan Poisson mixture');
+    && error.reason === 'the Chan Poisson mixture');
   assert.equal(m.exports.rm_conjunction_wasm_result_len(), 0);
   assert.equal(api.normalInterval(0, 0), 0);
   assert.equal(m.exports.rm_conjunction_wasm_result_len(), 1);

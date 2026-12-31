@@ -32,7 +32,7 @@ macro_rules! convergence {
             assert!(detail.field.iter().all(|v| *v == 0));
             // SAFETY: detail.reason is initialized and NUL terminated by the C call.
             let reason = unsafe { core::ffi::CStr::from_ptr(detail.reason.as_ptr()) };
-            assert_eq!(reason, c"Chan Poisson mixture");
+            assert_eq!(reason, c"the Chan Poisson mixture");
             // SAFETY: null detail requests no details; other pointers remain valid.
             assert_eq!(
                 unsafe {
