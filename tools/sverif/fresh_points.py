@@ -2,6 +2,7 @@
 
 Covers the normal family and all nine Pc methods, including scale/dilution/shape.
 Use --pc-only to preserve normal rows and --audit-quantiles for a read-only audit.
+Use --invalid-only to refresh nonfinite/multifault and boundary rows only.
 
 Covers the normal family plus RTN/RTN-encounter and ellipsoid extensions.
 Run in the oracle environment: python -I tools/sverif/fresh_points.py --date YYYY-MM-DD.

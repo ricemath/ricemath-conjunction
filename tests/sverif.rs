@@ -1379,7 +1379,7 @@ fn d6_omissions_stay_inventoried_in_report() {
     }
 }
 
-// The report asserts no grade A or full-coverage claim; the last line carries the lowest open grade.
+// Retain the historical grade without assigning a new grade during a repair.
 #[test]
 fn d7_report_claims_no_grade_a_or_full_coverage() {
     let text = report();

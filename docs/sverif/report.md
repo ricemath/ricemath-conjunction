@@ -318,7 +318,9 @@ its bounded f64 result does not prove that path unreachable.
 
 Focused validation: std and no_std sverif (28 tests at the first completed replay,
 zero ignored, under one second per target); no_std pc_shape (5 tests). The final
-replay also includes the disposition test. Spec, fixture MANIFEST, function-doc,
+std/no_std replays each pass 29 tests with zero ignored; pc_shape passes 5 tests.
+The matrix-only generator reproduces byte for byte and leaves every original
+reference byte unchanged. Pyright reports zero errors and zero warnings. Spec, fixture MANIFEST, function-doc,
 Rust clippy and Python ruff checks pass. The full gate is reserved for the factory
 by the session instructions; no new GATE GREEN claim is made here.
 
