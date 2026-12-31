@@ -225,6 +225,16 @@ test('missing tools are reported together before any build', () => {
   for (const name of ['cc', 'node', 'swift']) assertFailure(result, name, true);
 });
 
+test('one preflight reports missing commands, targets, modules, components and packages', () => {
+  const result = runGate({
+    missingTools: ['cc', 'swift'], missingTarget: targets[0], missingModule: 'pytest',
+    missingComponent: 'fmt', missingPackage: '@types/node', missingLibrary: true,
+  });
+  for (const name of ['cc', 'swift', targets[0], 'pytest', 'rustfmt', '@types/node', 'AUnit']) {
+    assertFailure(result, name, true);
+  }
+});
+
 test('missing Rust targets are reported together', () => {
   const result = runGate({ missingTargets: targets });
   for (const name of targets) assertFailure(result, name, true);
