@@ -121,12 +121,25 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     } else if sxx == syy {
         (sxx - sxy.abs()).max(T::ZERO)
     } else {
-        let first_product = xx * yy;
-        let second_product = xy * xy;
-        let determinant = first_product - second_product
-            - product_error(xx, yy, first_product)
-            + product_error(xy, xy, second_product);
-        ((determinant / (var_major / scale)) * scale).max(T::ZERO)
+        let root_max = T::MAX.sqrt();
+        let (determinant, major) = if sxx <= root_max && syy <= root_max && sxy.abs() <= root_max {
+            let first_product = sxx * syy;
+            let second_product = sxy * sxy;
+            (
+                first_product - second_product - product_error(sxx, syy, first_product)
+                    + product_error(sxy, sxy, second_product),
+                var_major,
+            )
+        } else {
+            let first_product = xx * yy;
+            let second_product = xy * xy;
+            (
+                first_product - second_product - product_error(xx, yy, first_product)
+                    + product_error(xy, xy, second_product),
+                var_major / scale,
+            )
+        };
+        (determinant / major).max(T::ZERO)
     };
     let angle = if sxy != T::ZERO {
         sxy.atan2(h) * T::HALF
