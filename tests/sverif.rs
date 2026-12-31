@@ -110,7 +110,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str, eps: f64, f3_only: bool) -> 
         .filter(|l| !l.starts_with('#') && !l.starts_with("type"))
     {
         let c: Vec<_> = line.split('\t').collect();
-        if c[0] != tag || !c[1].starts_with("normal_") {
+        if c[0] != tag || !c[1].starts_with("normal_") || c.last() == Some(&"invalid") {
             continue;
         }
         assert_eq!(c.len(), 14);
@@ -337,7 +337,11 @@ fn pc_replay<T: Float + core::str::FromStr>(tag: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<_> = line.split('\t').collect();
         // Rows ending in `osx` are the remaining-API rows of `osx_replay`.
-        if c[0] != tag || !c[1].starts_with("pc_") || c.last() == Some(&"osx") {
+        if c[0] != tag
+            || !c[1].starts_with("pc_")
+            || c.last() == Some(&"osx")
+            || c.last() == Some(&"invalid")
+        {
             continue;
         }
         assert_eq!(c.len(), 10, "{line}");

@@ -575,7 +575,7 @@ def osx_lines() -> list[str]:
     return lines
 
 
-def invalid_lines() -> list[str]:
+def invalid_definitions() -> list[tuple[str, list[float], list[str]]]:
     """Per-component nonfinite and adjacent-pair faults from independent domain rules.
 
     Finite extreme values need mathematical output bounds and are not classified here.
@@ -594,9 +594,9 @@ def invalid_lines() -> list[str]:
                             ["xm", "zm", "sxx", "sxz", "szz", "r"] +
                             (["k"] if name == "pc_small_radius_scaled" else
                              (["threshold"] if tail else []))))
-    for name in ("normal_upper_tail", "normal_upper_quantile", "normal_quantile"):
-        definitions.append((name, [0.3], [{"normal_upper_tail": "x",
-                            "normal_upper_quantile": "q", "normal_quantile": "p"}[name]]))
+    definitions.extend((name, [0.3], [field]) for name, field in
+                       (("normal_upper_tail", "x"), ("normal_upper_quantile", "q"),
+                        ("normal_quantile", "p")))
     for name in ("rtn_frame", "cov_rtn_to_inertial", "cov_inertial_to_rtn"):
         tail = [] if name == "rtn_frame" else cov
         definitions.append((name, state + tail, ["s"]*6 + ["c"]*len(tail)))
@@ -605,10 +605,19 @@ def invalid_lines() -> list[str]:
         definitions.append((name, state + other + tail,
                             ["s1"]*6 + ["s2"]*6 + ["c1"]*6*(bool(tail)) +
                             ["c2"]*6*(bool(tail))))
-    for name in ("ellipsoid_entry_exit", "ellipsoid_duration"):
-        definitions.append((name, [2, 0, 0, -1, 0, 0, 1, 1, 1],
-                            ["dr"]*3 + ["dv"]*3 + ["axes"]*3))
+    definitions.extend((name, [2, 0, 0, -1, 0, 0, 1, 1, 1],
+                        ["dr"]*3 + ["dv"]*3 + ["axes"]*3)
+                       for name in ("ellipsoid_entry_exit", "ellipsoid_duration"))
+    definitions = [(name, default, (["s1"]*6 + ["s2"]*6 + ["c"]*12
+                    if name == "encounter_plane_rtn" else fields))
+                   for name, default, fields in definitions]
     assert len(definitions) == 30
+    return definitions
+
+
+def invalid_lines() -> list[str]:
+    """Write the invalid-input matrix without calling the implementation."""
+    definitions = invalid_definitions()
     lines = ["# invalid v1: type function args first-invalid component invalid; domain rules only"]
     for dtype, tag in ((np.float64, "f64"), (np.float32, "f32")):
         for name, default, fields in definitions:
@@ -628,6 +637,16 @@ def invalid_lines() -> list[str]:
     return lines
 
 
+def write_invalid_only(enabled: bool) -> bool:
+    """Refresh only matrix rows, preserving all mathematical reference bytes."""
+    if enabled:
+        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        lines = [line for line in out.read_text().splitlines()
+                 if not line.endswith("\tinvalid") and not line.startswith("# invalid")]
+        out.write_text("\n".join(lines + invalid_lines()) + "\n")
+    return enabled
+
+
 def main() -> None:
     """Write references, recording all routes, bounds, binary tuples and freshness."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -637,17 +656,13 @@ def main() -> None:
     parser.add_argument("--invalid-only", action="store_true")
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
+    if write_invalid_only(args.invalid_only):
+        return
     if args.audit_quantiles:
         audit_quantiles()
         return
     if args.date is None:
         parser.error("--date is required when generating points")
-    if args.invalid_only:
-        out = ROOT / "tests/sverif/generated/fresh_points.tsv"
-        lines = [line for line in out.read_text().splitlines()
-                 if not line.endswith("\tinvalid") and not line.startswith("# invalid")]
-        out.write_text("\n".join(lines + invalid_lines()) + "\n")
-        return
     lines = [
         (f"# generator: tools/sverif/fresh_points.py 2; date {args.date}; "
         f"python {platform.python_version()}; mpmath {mp.__version__}; "
