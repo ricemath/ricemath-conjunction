@@ -1396,7 +1396,10 @@ fn d6_shape_ordering_contract() {
     let spec = std::fs::read_to_string("spec/pc_shape.yaml").unwrap();
     let dod = std::fs::read_to_string("docs/sverif/dod.md").unwrap();
     assert!(spec.contains("rho <= 2 s1/sqrt(E)"));
-    let row = dod.lines().find(|line| line.starts_with("| D4.16 |")).unwrap();
+    let row = dod
+        .lines()
+        .find(|line| line.starts_with("| D4.16 |"))
+        .unwrap();
     assert!(row.contains("rho <= 2 s1/sqrt(E)"));
 }
 
@@ -1435,4 +1438,74 @@ fn invalid_matrix<T: Float + core::str::FromStr>(tag: &str) {
 fn d3_all_api_nonfinite_and_multifault_matrix() {
     invalid_matrix::<f32>("f32");
     invalid_matrix::<f64>("f64");
+}
+
+// A finite scan supplies witnesses, never a claim that an iteration limit is unreachable.
+#[test]
+fn d3_inverse_bounded_endpoint_scan() {
+    let mut wide = Vec::new();
+    let mut narrow = Vec::new();
+    for center in [0.0_f64, 0.25, 0.5, 0.75, 1.0] {
+        let bits = center.to_bits();
+        for offset in 0..=64 {
+            for candidate in [bits.checked_sub(offset), bits.checked_add(offset)] {
+                if let Some(b) = candidate {
+                    let p = f64::from_bits(b);
+                    if p > 0.0 && p < 1.0 {
+                        wide.push(p);
+                    }
+                }
+            }
+        }
+    }
+    for center in [0.0_f32, 0.25, 0.5, 0.75, 1.0] {
+        let bits = center.to_bits();
+        for offset in 0..=64 {
+            for candidate in [bits.checked_sub(offset), bits.checked_add(offset)] {
+                if let Some(b) = candidate {
+                    let p = f32::from_bits(b);
+                    if p > 0.0 && p < 1.0 {
+                        narrow.push(p);
+                    }
+                }
+            }
+        }
+    }
+    let wide_failures = scan_inverse(&wide);
+    let narrow_failures = scan_inverse(&narrow);
+    assert!(
+        wide_failures > 0,
+        "endpoint scan must retain its f64 witness"
+    );
+    assert!(
+        narrow_failures > 0,
+        "endpoint scan must retain its f32 witness"
+    );
+}
+
+fn scan_inverse<T: Float>(inputs: &[T]) -> usize {
+    let mut failures = 0;
+    for &p in inputs {
+        for name in ["normal_quantile", "normal_upper_quantile"] {
+            match eval(name, &[p]) {
+                Ok(x) => assert!(x.is_finite()),
+                Err(Error::NoValue { reason }) => {
+                    assert_eq!(
+                        reason,
+                        "normal upper quantile did not converge in eight steps"
+                    );
+                    if failures == 0 {
+                        eprintln!("inverse witness: p={:?}; {name}: {reason}", p.to_f64());
+                    }
+                    failures += 1;
+                }
+                other => panic!("unexpected inverse result at {:?}: {other:?}", p.to_f64()),
+            }
+        }
+    }
+    eprintln!(
+        "inverse scan: {} inputs, {failures} iteration failures",
+        inputs.len()
+    );
+    failures
 }
