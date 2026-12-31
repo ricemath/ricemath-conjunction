@@ -5,8 +5,8 @@ use ricemath_conjunction::{Encounter, apsis_gap, encounter_duration, mahalanobis
 fn page() -> Option<String> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("docs/pages/examples.md");
-    if !root.join("docs").is_dir() {
-        eprintln!("docs folder absent in unpacked crate; skipping page check");
+    if !root.join("docs/pages").is_dir() {
+        eprintln!("docs/pages folder absent in unpacked crate; skipping page check");
         return None;
     }
     Some(std::fs::read_to_string(path).expect("worked examples page must exist"))
