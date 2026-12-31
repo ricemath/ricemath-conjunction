@@ -71,8 +71,14 @@ mod tests {
                     .unwrap_or_else(|| panic!("unknown core error name {name}"))
                     .1;
                 let position = if position < 0 {
-                    if args[12..18].iter().all(|v| v.is_finite()) { 3 } else { 2 }
-                } else { position };
+                    if args[12..18].iter().all(|v| v.is_finite()) {
+                        3
+                    } else {
+                        2
+                    }
+                } else {
+                    position
+                };
                 1 + 256 * (position + 1)
             }
             corelib::Error::NoValue { .. } => 2,
