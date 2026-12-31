@@ -119,15 +119,18 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let var_minor = if var_major == T::ZERO {
         T::ZERO
     } else if T::MANTISSA_DIGITS == 24 {
-        let x_variance = sxx.to_f64();
-        let cross_covariance = sxy.to_f64();
-        let y_variance = syy.to_f64();
-        let half = 0.5_f64;
-        let major64 = x_variance * half
-            + y_variance * half
-            + libm::hypot(x_variance * half - y_variance * half, cross_covariance);
-        let minor64 = (x_variance * y_variance - cross_covariance * cross_covariance) / major64;
-        crate::float::from_f64(minor64)
+        let x_product_overflows = sxx > T::ZERO && syy > T::MAX / sxx;
+        let cross_product_overflows = sxy.abs() > T::ZERO && sxy.abs() > T::MAX / sxy.abs();
+        if !x_product_overflows && !cross_product_overflows {
+            ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
+        } else {
+            let first_product = xx * yy;
+            let second_product = xy * xy;
+            let determinant = first_product - second_product
+                - product_error(xx, yy, first_product)
+                + product_error(xy, xy, second_product);
+            ((determinant / (var_major / scale)) * scale).max(T::ZERO)
+        }
     } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
         ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)
     } else {

@@ -6,9 +6,6 @@ use std::process::Command;
 fn missing_tool(program: &str) -> Option<String> {
     match Command::new(program).arg("--version").output() {
         Ok(output) if output.status.success() => None,
-        Ok(output) if output.status.code() == Some(127) => {
-            Some(format!("{program} cannot start (exit status 127)"))
-        }
         Ok(output) => Some(format!("{program} --version failed: {}", output.status)),
         Err(error) => Some(format!("{program} cannot start: {error}")),
     }
