@@ -57,7 +57,11 @@ func EncounterDuration[T Float](miss, speed, d T) (T, error) {
 	if !isFinite(ratio) {
 		return finiteValue(T(T(d*chord)/speed) * T(2))
 	}
-	if ratio < minPositive[T]() {
+	minNormal := fromF64[T](0x1p-1022)
+	if is32[T]() {
+		minNormal = T(0x1p-126)
+	}
+	if ratio < minNormal {
 		return finiteValue(T(d/(speed*T(0.5))) * chord)
 	}
 	return finiteValue(ratio * T(T(2)*chord))
