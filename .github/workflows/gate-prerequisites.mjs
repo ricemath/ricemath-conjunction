@@ -33,7 +33,7 @@ const tools = [
   'javadoc', 'jar', 'maturin', 'gfortran', 'fpm', 'cobc', 'eslint', 'prettier',
   'dotnet', 'kotlinc', 'php', 'swift', 'gofmt', 'podchecker', 'pkg-config',
   'rustc',
-  'bash', 'sh', 'git', 'awk', 'sed', 'grep', 'find', 'sort', 'head', 'tail', 'cmp', 'diff', 'cp', 'mkdir', 'mktemp', 'tar', 'uname', 'readlink', 'tee', 'cut', 'touch', 'env', 'basename', 'dirname',
+  'cat', 'rm', 'make', 'bash', 'sh', 'git', 'awk', 'sed', 'grep', 'find', 'sort', 'head', 'tail', 'cmp', 'diff', 'cp', 'mkdir', 'mktemp', 'tar', 'uname', 'readlink', 'tee', 'cut', 'touch', 'env', 'basename', 'dirname',
 ];
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -57,7 +57,7 @@ function stub(dir, name, body = 'exit 0') {
   chmodSync(path, 0o755);
 }
 
-function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, missingLibrary, reviewBase, missingTools = [], missingTargets = [] } = {}) {
+function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, missingLibrary, reviewBase, commandString, missingTools = [], missingTargets = [] } = {}) {
   return sandbox((dir) => {
     for (const tool of tools) {
       if (tool !== missingTool && !missingTools.includes(tool)) stub(dir, tool);
@@ -88,7 +88,7 @@ printf '%s\\n' ${targets.filter((target) => target !== missingTarget && !missing
         ['testthat', 'codetools'].includes(missingModule) ? 'Rscript' : 'perl';
       stub(dir, tool, `[[ "$*" != *'${missingModule}'* ]]`);
     }
-    return spawnChild('/bin/bash', ['tools/gate.sh'], {
+    return spawnChild('/bin/bash', commandString ? ['-c', gate, 'tools/gate.sh'] : ['tools/gate.sh'], {
       cwd: dir,
       env: {
         HOME: dir,
@@ -117,6 +117,13 @@ test('complete prerequisites reach the first build command', () => {
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
   assert.doesNotMatch(result.stdout + result.stderr, /MISSING TOOL:|gate: ERROR:|SKIPPED|GATE GREEN/);
+});
+
+test('prerequisites also work when scoped gate text runs with bash -c', () => {
+  const result = runGate({ commandString: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
 });
 
 for (const tool of tools) {
