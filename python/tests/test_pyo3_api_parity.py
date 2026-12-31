@@ -22,6 +22,7 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 import pyrmathconjunction
 import pytest
@@ -212,7 +213,7 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
         ):
             change = {k: make(_tuple(SAMPLES[k])) for k in flat}
             _same(pyo3, name, *_args(name, **change))
-    plain_foster: abc.Callable[..., object] = pyrmathconjunction.pc_foster
+    plain_foster = cast("abc.Callable[..., object]", pyrmathconjunction.pc_foster)
     wrong = array.array("u", "ab")
     with pytest.raises(TypeError):
         plain_foster(wrong, 1.0)
