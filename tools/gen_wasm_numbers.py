@@ -25,6 +25,9 @@ def generate() -> dict[str, str]:
     signatures = {}
     for member in members.values():
         match = re.search(rf"^  {member}(\([^;]+);", declarations, re.MULTILINE)
+        if match is None:
+            msg = f"missing JavaScript declaration: {member}"
+            raise SystemExit(msg)
         signatures[member] = " ".join(match[1].split())
     rows, types, coverage = [], [], []
     with (ROOT / "docs/number-forms.tsv").open() as inventory:
@@ -54,8 +57,7 @@ def generate() -> dict[str, str]:
                 types.append(f"    {member}Ratio{args}): {result};")
             else:
                 coverage.append(f"| `{name}` | Ratio and integer forms: {row['reason']} |")
-    template = (ROOT / "tools/wasm/number_forms.js.in").read_text()
-    runtime = template.replace("@ROWS@", "\n".join(rows))
+    runtime = (ROOT / "tools/wasm/number_forms.js.in").read_text().replace("@ROWS@", "\n".join(rows))
     header = (
         NOTICE
         + "import type { State, Cov3, Encounter, Approach, Frame, Principal2, PcMax,\n"
