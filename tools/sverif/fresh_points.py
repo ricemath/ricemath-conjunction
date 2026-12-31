@@ -637,7 +637,7 @@ def invalid_lines() -> list[str]:
     return lines
 
 
-def write_invalid_only(enabled: bool) -> bool:
+def write_invalid_only(*, enabled: bool) -> bool:
     """Refresh only matrix rows, preserving all mathematical reference bytes."""
     if enabled:
         out = ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -645,6 +645,16 @@ def write_invalid_only(enabled: bool) -> bool:
                  if not line.endswith("\tinvalid") and not line.startswith("# invalid")]
         out.write_text("\n".join(lines + invalid_lines()) + "\n")
     return enabled
+
+
+def special_mode(args: argparse.Namespace) -> bool:
+    """Handle read-only audit or a matrix-only regeneration."""
+    if write_invalid_only(enabled=args.invalid_only):
+        return True
+    if args.audit_quantiles:
+        audit_quantiles()
+        return True
+    return False
 
 
 def main() -> None:
@@ -656,10 +666,7 @@ def main() -> None:
     parser.add_argument("--invalid-only", action="store_true")
     parser.add_argument("--pc-only", action="store_true", help="Preserve existing normal rows")
     args = parser.parse_args()
-    if write_invalid_only(args.invalid_only):
-        return
-    if args.audit_quantiles:
-        audit_quantiles()
+    if special_mode(args):
         return
     if args.date is None:
         parser.error("--date is required when generating points")

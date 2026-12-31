@@ -1513,3 +1513,40 @@ fn scan_inverse<T: Float>(inputs: &[T]) -> usize {
     );
     failures
 }
+
+// Adjacent binary inputs are selected by the oracle, including invalid-side rows.
+#[test]
+fn d3_fresh_geometry_boundary_neighbors() {
+    boundary_replay::<f32>("f32");
+    boundary_replay::<f64>("f64");
+}
+
+fn boundary_replay<T: Float + core::str::FromStr>(tag: &str) {
+    let text = std::fs::read_to_string(FRESH).unwrap();
+    let mut count = 0;
+    for line in text.lines() {
+        let c: Vec<_> = line.split('\t').collect();
+        if c.len() != 9 || c[0] != tag || c[8] != "boundary" {
+            continue;
+        }
+        let a = numbers::<T>(c[2]);
+        if c[4] != "-" {
+            fault(matrix_call(c[1], &a), c[4]);
+        } else {
+            let values = osx_eval(c[1], &a).unwrap();
+            let y = values.iter().find(|(name, _)| *name == c[3]).unwrap().1;
+            let o = c[5].parse::<f64>().unwrap();
+            let scale = c[6].parse::<f64>().unwrap();
+            let k = c[7].parse::<f64>().unwrap();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                "{line}: {y}"
+            );
+        }
+        count += 1;
+    }
+    assert!(
+        count >= 40,
+        "missing adjacent boundary rows for {tag}: {count}"
+    );
+}
