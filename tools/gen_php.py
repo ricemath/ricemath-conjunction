@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from check_pages import root_functions
 from gen_java_uncertain import camel
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -367,11 +368,8 @@ def conjunction_php(funcs: list[Func]) -> str:
 
 
 def rust_functions() -> list[str]:
-    """Return the public function names at the root of the Rust crate."""
-    text = (ROOT / "src/lib.rs").read_text()
-    groups = re.findall(r"^pub use \w+::(\{[^}]*\}|\w+);", text, re.MULTILINE)
-    names = [n.strip() for g in groups for n in g.strip("{}").split(",")]
-    return [n for n in names if n and n[0].islower()]
+    """Return handwritten public functions, excluding generated number forms."""
+    return root_functions(ROOT)
 
 
 def plain_words() -> dict[str, str]:

@@ -496,6 +496,11 @@ pub fn principal_2d_propagate<T: UncertainFloat>(
     principal_uncertain(values, std_dev, correlation, false)
 }
 
+#[rustfmt::skip]
+#[path = "generated/gauss2.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{mahalanobis_2d, pc_small_radius, principal_2d};

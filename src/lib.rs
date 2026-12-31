@@ -88,6 +88,23 @@ pub use normal::{normal_centred, normal_interval};
 pub use screen::{apsis_gap, encounter_duration};
 pub use square::pc_equal_area_square;
 
+// Generated number forms of the public functions.
+pub use alfano::{
+    pc_dilution_scales_ratio, pc_max_major_axis_ratio, pc_max_orientation_scale_ratio,
+    pc_max_small_radius_ratio, pc_orientation_bounds_ratio, pc_small_radius_scaled_ratio,
+};
+pub use chan::pc_chan_ratio;
+pub use distance3::mahalanobis_3d_tail_ratio;
+pub use foster::pc_foster_ratio;
+pub use gauss2::{pc_small_radius_ratio, principal_2d_ratio};
+pub use monte_carlo::pc_monte_carlo_ratio;
+pub use normal::{
+    normal_centred_ratio, normal_interval_ratio, normal_quantile_ratio,
+    normal_upper_quantile_ratio, normal_upper_tail_ratio,
+};
+pub use screen::{apsis_gap_ratio, encounter_duration_ratio};
+pub use square::pc_equal_area_square_ratio;
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
