@@ -237,3 +237,7 @@ __all__ = [
     "rtn_frame",
     "rtn_frame_f32",
 ]
+
+from ._numbers import install as _install_number_forms
+
+_install_number_forms(globals())
