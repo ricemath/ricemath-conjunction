@@ -32,9 +32,16 @@ def generate() -> dict[str, str]:
         row = index[name]
         ratio = row["ratio"] != "-" and f"rm_conjunction_{name}_ratio(" in header
         single = row["f32"] != "-"
-        lines.append(f"    {name!r}: (\n")
-        lines.append(
-            f"        {tuple(inputs.split())!r}, {result!r}, {single!r}, {ratio!r},\n    ),\n"
+        lines.append(f'    "{name}": (\n')
+        kinds = repr(tuple(inputs.split())).replace("'", '"')
+        lines.extend(
+            [
+                f"        {kinds},\n",
+                f'        "{result}",\n',
+                f"        {single!r},\n",
+                f"        {ratio!r},\n",
+                "    ),\n",
+            ]
         )
     lines.append("}\n")
     for row in rows:
