@@ -118,6 +118,11 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let var_major = if T::MANTISSA_DIGITS == 24 {
         let normalized_h = xx * T::HALF - yy * T::HALF;
         let normalized_major = xx * T::HALF + yy * T::HALF + normalized_h.hypot(xy);
+        if normalized_major > T::MAX / scale {
+            return Err(Error::NoValue {
+                reason: "the result is not a finite value",
+            });
+        }
         value(normalized_major * scale)?
     } else {
         value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?
