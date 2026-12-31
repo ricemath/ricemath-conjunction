@@ -360,10 +360,12 @@ def f32_form(f: Function) -> str:
     result, end = single_result(f, fallible=lists)
     mark = "?" if f.result.startswith("Result") else ""
     call = f"super::{f.name}({', '.join(args)}){mark}"
-    lines.append(
-        f"    {call};" if end == "Ok(value)" and "<(), " in result else f"    let value = {call};"
+    lines.extend(
+        (
+            f"    {call};" if end == "Ok(value)" and "<(), " in result else f"    let value = {call};",
+            "    Ok(())" if "<(), " in result else f"    {end}",
+        )
     )
-    lines.append("    Ok(())" if "<(), " in result else f"    {end}")
     text = "It calculates in `f64` and rounds the result one time."
     docs = [f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. {text}"]
     if "f32" not in result and re.search(r"\b(?!Result|Option|Error)[A-Z]\w+", result):
