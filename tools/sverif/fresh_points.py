@@ -613,14 +613,14 @@ def boundary_lines() -> list[str]:
             text = " ".join(map(repr, values))
             bad = gen.first_bad(fn, values, dtype)
             if bad:
-                lines.append("\t".join((tag, name, text, "-", bad, "-", "-", "-", "boundary")))
+                lines.append(f"{tag}\t{name}\t{text}\t-\t{bad}\t-\t-\t-\tboundary")
                 continue
             a = [mp.mpf(v) for v in values]
             o = gen.as_dict(fn.fields, fn.o(*a))
             scale = gen.scales(fn, a, o)
-            for field in fn.fields:
-                lines.append("\t".join((tag, name, text, field, "-", mp.nstr(o[field], 40),
-                                          mp.nstr(scale[field], 17), str(fn.k), "boundary")))
+            lines.extend("\t".join((tag, name, text, field, "-", mp.nstr(o[field], 40),
+                                     mp.nstr(scale[field], 17), str(fn.k), "boundary"))
+                         for field in fn.fields)
     return lines
 
 
