@@ -5,12 +5,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-/// The script text, or `None` when the folder `tools/` is not there (the unpacked crate file).
+/// The unpacked crate omits `tools/gate.d/`, which owns this repository check.
 fn script() -> Option<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("tools/lint.sh");
-    if !path.is_file() {
-        println!("lint_script: tools/lint.sh is not in this tree (crate package); test not run");
+    if !root.join("tools/gate.d").is_dir() {
+        println!("lint_script: tools/gate.d is not in this tree (crate package); test not run");
         return None;
     }
     Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display())))
@@ -69,6 +69,12 @@ fn setup(name: &str, text: &str, exit_code: i32) -> Setup {
     fs::write(origin.join("tools/lint.sh"), text).unwrap();
     fs::write(origin.join("go/a.go"), "package a\n").unwrap();
     fs::write(origin.join("perl/a.pl"), "1;\n").unwrap();
+    // Only shell utilities are real; no installed linter can leak into the test PATH.
+    for tool in [
+        "sh", "git", "dirname", "mktemp", "cut", "sort", "grep", "cat", "touch", "rm", "tee",
+    ] {
+        fs::copy(Path::new("/usr/bin").join(tool), bin.join(tool)).unwrap();
+    }
     for tool in ["gofmt", "go", "golangci-lint", "perlcritic", "podchecker"] {
         let code = if tool == "gofmt" { 0 } else { exit_code };
         fs::write(bin.join(tool), format!("#!/bin/sh\nexit {code}\n")).unwrap();
@@ -81,8 +87,8 @@ fn setup(name: &str, text: &str, exit_code: i32) -> Setup {
     Setup { root, work, bin }
 }
 
-fn lint(s: &Setup, args: &[&str]) -> (bool, String) {
-    let path = format!("{}:/usr/bin:/bin", s.bin.display());
+fn lint(s: &Setup, args: &[&str]) -> (Option<i32>, String) {
+    let path = s.bin.display().to_string();
     let out = run(
         &s.work,
         "sh",
@@ -94,7 +100,7 @@ fn lint(s: &Setup, args: &[&str]) -> (bool, String) {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-    (out.status.success(), text)
+    (out.status.code(), text)
 }
 
 /// Given a clean branch, when the script runs with no argument, then it names no language.
@@ -102,8 +108,8 @@ fn lint(s: &Setup, args: &[&str]) -> (bool, String) {
 fn clean_branch_lints_nothing() {
     let Some(text) = script() else { return };
     let s = setup("clean", &text, 0);
-    let (ok, out) = lint(&s, &[]);
-    assert!(ok, "{out}");
+    let (code, out) = lint(&s, &[]);
+    assert_eq!(code, Some(0), "{out}");
     assert!(!out.contains("lint: "), "{out}");
 }
 
@@ -113,8 +119,8 @@ fn new_file_lints_its_language_only() {
     let Some(text) = script() else { return };
     let s = setup("new", &text, 0);
     fs::write(s.work.join("perl/b.pl"), "1;\n").unwrap();
-    let (ok, out) = lint(&s, &[]);
-    assert!(ok, "{out}");
+    let (code, out) = lint(&s, &[]);
+    assert_eq!(code, Some(0), "{out}");
     assert!(out.contains("lint: perl is done"), "{out}");
     assert!(!out.contains("lint: go"), "{out}");
 }
@@ -124,8 +130,8 @@ fn new_file_lints_its_language_only() {
 fn finding_exits_one_and_names_language() {
     let Some(text) = script() else { return };
     let s = setup("finding", &text, 1);
-    let (ok, out) = lint(&s, &["go"]);
-    assert!(!ok, "{out}");
+    let (code, out) = lint(&s, &["go"]);
+    assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("lint: go has findings"), "{out}");
     assert!(!out.contains("lint: perl"), "{out}");
 }
@@ -136,8 +142,8 @@ fn missing_tool_fails() {
     let Some(text) = script() else { return };
     let s = setup("missing", &text, 0);
     fs::remove_file(s.bin.join("perlcritic")).unwrap();
-    let (ok, out) = lint(&s, &["perl"]);
-    assert!(!ok, "{out}");
+    let (code, out) = lint(&s, &["perl"]);
+    assert_eq!(code, Some(1), "{out}");
     assert!(out.contains("required tool perlcritic is missing"), "{out}");
     assert!(out.contains("lint: perl has findings"), "{out}");
 }
