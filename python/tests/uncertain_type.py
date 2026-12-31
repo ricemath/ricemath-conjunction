@@ -46,7 +46,10 @@ class Lin:
             keys = self.derivs.keys() | other.derivs.keys()
             derivs = {k: self.derivs.get(k, 0.0) + sign * other.derivs.get(k, 0.0) for k in keys}
             return Lin(self.nominal + sign * other.nominal, derivs)
-        return Lin(self.nominal + sign * float(typing.cast("float", other)), dict(self.derivs))
+        return Lin(
+            self.nominal + sign * float(typing.cast("typing.SupportsFloat", other)),
+            self.derivs.copy(),
+        )
 
     def __add__(self, other: object) -> "Lin":
         """Sum."""
@@ -61,7 +64,7 @@ class Lin:
     def __rsub__(self, other: object) -> "Lin":
         """Reversed difference."""
         derivs = {k: -d for k, d in self.derivs.items()}
-        return Lin(float(typing.cast("float", other)) - self.nominal, derivs)
+        return Lin(float(typing.cast("typing.SupportsFloat", other)) - self.nominal, derivs)
 
     def __mul__(self, factor: float) -> "Lin":
         """Product with a plain number."""
