@@ -74,7 +74,11 @@ fn rust_only_tail_form_is_reported_as_a_c_header_exemption() {
         stdout.contains("mahalanobis_3d_tail: Rust-only uncertainty form"),
         "{stdout}"
     );
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 /// Scenario: gate check fails when a form is removed (the real header is not changed).
