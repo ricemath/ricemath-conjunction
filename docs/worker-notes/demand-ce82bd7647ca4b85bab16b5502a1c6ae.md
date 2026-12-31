@@ -3,3 +3,5 @@ I will repair only task-related behavior and add concrete evidence for the accep
 I will run focused Rust tests and affected lint gate steps; the full gate is reserved for the factory by the session rules.
 
 Inspection: the package guard currently skips a missing script even in a checkout; tests also expose the system PATH and only check boolean failure. Tightening these tests while the all-language lint probe runs.
+
+Focused tests passed (4/4, 0.27 s). The all-language probe failed on Ada test-project discovery and missing standalone Perl/JavaScript search paths; updating the script to use the gate library project and tool environment.
