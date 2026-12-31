@@ -10,7 +10,7 @@ coverage does not establish coverage of later additions to the public API.
 | F1 | repaired in part; open | 876 nonfinite/adjacent-multifault rows and 58 exact-input O boundary rows per type; tests/sverif.rs::d3_all_api_nonfinite_and_multifault_matrix and ::d3_fresh_geometry_boundary_neighbors. Finite special values, all output overflows and the remaining property/audit matrices below are still required. |
 | F2 | repaired previously | Historical binding recheck records the retained MATLAB staging test and successful gate. No MATLAB change in this repair. |
 | F3 | repaired previously | tests/sverif.rs::d2_known_upper_quantile_near_half_f64 is active and passes. |
-| F4 | repaired | spec/pc_shape.yaml P and dod.md D4.16 state the conditional ratio/order. tests/sverif.rs::d6_shape_ordering_contract failed before the wording repair; ::d4_orientation_scale_bounds_major_axis and ::d4_orientation_scale_major_axis_ratio prove the relation and both orderings. No formula changed. |
+| F4 | repaired | spec/pc_shape.yaml P, dod.md D4.16 and src/alfano.rs public usage docs state the conditional ratio/order; d6_public_shape_ordering_contract failed on the retained public wording and passes after repair. tests/sverif.rs::d6_shape_ordering_contract failed before the wording repair; ::d4_orientation_scale_bounds_major_axis and ::d4_orientation_scale_major_axis_ratio prove the relation and both orderings. No formula changed. |
 | F5 | repaired previously | tests/sverif.rs::d3_ellipsoid_tangent_repeated_root_bits is active and passes. |
 
 The R4 follow-ups retain these requirements:
@@ -63,10 +63,10 @@ missing repository tests and audits require further work rather than outside inp
 | D4.18 | Both-type simultaneous length/time transformations now cover RTN relative/miss/encounter outputs and ellipsoid roots/duration, including position, velocity and projected covariance. Frame and covariance rotations also have separate fresh O/S/X and geometric checks. Whole-library speed/probability transforms remain outside this task. |
 | D5.1 | Present inventory: C 30 functions x 2 precisions (header/symbol gate and C smoke); wasm 30 x 2 (replay.mjs and check-types.mjs); pure Go 30 generic functions (TestEveryRustFunctionHasAGoFunction); cgo 17 x 2 (TestExportedFunctions); Python ctypes 30 x 2 (test_every_function_covered). The 13 core additions have no cgo export. Pending task ids and pyo3/SIMD evidence are unavailable; no REST access is authorized. Absence is not a defect. |
 | D5.4 | Partly repaired: capi/tests/sverif.rs::public_chan_convergence_f64/f32 exercise actual public NoConvergence, exact reason, untouched outputs, null detail and successful detail recovery. Existing capi unit test tests::panic_preserves_output injects a panic through the boundary helper and verifies status 5/details/output preservation. Existing smoke tests cover InvalidInput/NoValue/null pointers. No current core variant can produce UnknownError through a public numeric call; that fallback is for a future Error variant. No public panic-injection hook is added. Full transport-path audit remains open. |
-| D5.5 | replay.rs::{wide,narrow}::replay preserve marker outputs on failure, compare details, test null detail on error, and run four concurrent callers; nan_gives_the_position checks 127 component positions per precision. smoke.c::details_f64/details_f32 dirty-fill then verify detail clearing. These replay matrices cover 17 functions; a complete 13-extension failure/null/detail matrix remains unresolved. |
+| D5.5 | repaired: capi/tests/replay.rs::{wide,narrow} now inventory all 30 original APIs, replay every output field against core bits and full details, preserve marker outputs on every failure, and use four concurrent callers. nan_gives_the_position checks all 228 components with adjacent multifaults; null_pointer_matrix checks every pointer argument with all readable inputs NaN, including null detail. RTN covariance errors now retain C argument 3/4 and core field/reason. No later API coverage is inferred. |
 | D5.10 | Partly repaired: wasm/tests/replay.mjs now observes a public Chan NoConvergence in both precisions with exact status/code/input/reason, clears a prior successful result and verifies recovery. Existing replay covers first-invalid lo, bad call names/counts/numbers, oversize buffers and status-name decoding. Public panic/unknown-error witnesses and a complete transport-path audit remain absent; numeric status-name decoding alone does not prove reachability. |
-| D5.11 | go/encounter_test.go::TestEveryRustFunctionHasAGoFunction inventories all 30 exports. TestClosestApproachReplayF64/F32, TestGauss2ReplayF64/F32 and cgo/TestFixtureAgreement assert original geometry contracts against stored O tolerances; rtn rows also run in the cgo comparison. A statement-complete independent test inventory for EncounterPlaneRtn/RelativeStateRtn/MissVectorRtn remains unresolved. |
-| D5.12 | go/alfano_test.go::TestPcChanPcMaxSmallRadiusReplayF64/F32, foster_test.go::TestPcFosterReplayF64AndProbabilityBounds/TestPcFosterReplayF32AndAgreementWithF64 and screen_test.go::TestApsisGapEncounterDurationPcEqualAreaSquareReplay check stored O/X and properties. TestEveryRustFunctionHasAGoFunction proves exports for the five shape/dilution additions; independent replay assertions for those additions remain unresolved. |
+| D5.11 | repaired: go/approach_test.go::TestClosestApproachReplayF64/F32 replay 698 encounter_rtn O/X rows per type (154 errors, 544 X), covering EncounterPlaneRtn, RelativeStateRtn and MissVectorRtn, plus seed and rtn geometry. TestGauss2ReplayF64/F32 supply the remaining geometry/density contracts. The earlier missing-extension inventory was stale. |
+| D5.12 | repaired: go/alfano_test.go::TestPcChanPcMaxSmallRadiusReplayF64/F32 independently check stored O/X for all five shape/dilution additions: 56 dilution rows/type and 290/273 shape rows, including invalid rows and endpoint properties. The existing Foster and square replays cover the other probability methods. The earlier missing-extension inventory was stale. |
 | D5.14 | go/conjunction_test.go::TestVersionAndModule/TestErrors and types_test.go::TestStateTypesArePlainData/TestStateFloatHelpers/TestEncounterChecks assert version, error distinctions, representative copyable records and precision/check rules. Constructed NoConvergenceError in TestErrors tests type behavior only; public-call reachability and a complete field/precision inventory remain unresolved. |
 | D5.15 | go/cgo/conjunctioncgo_test.go::TestExportedFunctions checks all 17 base declarations and F32 forms; TestFixtureAgreement compares these to pure Go and stored O bounds after input rounding. The 13 later APIs are absent from cgo. Pending task-id/subset evidence is unavailable and remains SKIPPED, not classified as a binding defect. |
 | D5.16 | go/cgo/conjunctioncgo_test.go::TestFixtureAgreement checks invalid kind/name; TestConcurrentCallDetails now compares full error text (including reason) as well as identity/result bits across eight workers in both precisions. A real public NoConvergence witness and C-only transport failures through cgo remain unresolved; no simulated core error closes them. |
@@ -113,3 +113,33 @@ F1 remains open for non-screen finite matrices, output-error inventory, remainin
 Pc/dilution boundaries and iteration reachability evidence. D5/D6/D7 omissions
 remain as inventoried above. These require further repository work; they are not
 impossibility claims. No new grade is assigned. The full gate is a factory check.
+
+## C transport and public documentation continuation
+
+Repaired D5.5: `mw-test --full capi/tests/replay.rs capi/tests/sverif.rs -p
+ricemath-conjunction-capi --lib` passes the C unit, replay and public witness
+checks. The new inventory assertion first failed with 17 versus 30 functions.
+The expanded argument matrix then exposed RTN covariance error codes lacking
+argument positions. Both precision suites now require argument 3/4, preserving
+core `c`, `c1` or `c2` field names and reasons. Null checks run before malformed
+input reads; failures preserve all output marker bits. Native comparison is
+transport evidence and is not counted as an independent mathematical route.
+
+F4 public wording is repaired by `d6_public_shape_ordering_contract` and the
+existing numerical shape-order tests. Generated number forms were refreshed
+through their generator. D5.11/D5.12 are repaired evidence inventories: existing
+Go extension replays already exercise their independently generated O/X rows;
+no missing Go implementation was inferred or added.
+
+The invalid-point generator now packs records by precision, using the same
+pipe-separated convention as screen points. It retains exactly 876 nonfinite
+and adjacent-multifault records per precision; replay requires that exact count.
+No reference, domain classification or tolerance is removed by packing.
+
+F1 and the other statements still marked partial/open above require further
+repository work. In particular: finish non-screen finite-special matrices and
+overflow witnesses, both-sign Pc boundaries and adjacent dilution thresholds,
+iteration reachability, remaining binding transport/signature audits, and the
+item-by-item documentation and evidence audits. Those are unfinished work,
+not claims that the repository cannot support them. Full gate validation is
+reserved for the factory; no new grade or full-gate result is assigned here.

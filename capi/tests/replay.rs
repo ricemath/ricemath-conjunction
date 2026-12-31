@@ -340,7 +340,9 @@ mod tests {
                         let names = [$((stringify!($arg), is_pointer!($kind)),)+ ("out", true)];
                         for (position, (name, pointer)) in names.iter().enumerate() {
                             if !pointer { continue; }
-                            let actual = c_call_with_null(row, false, name);
+                            let mut invalid = row.clone();
+                            invalid.args.fill(T::NAN);
+                            let actual = c_call_with_null(&invalid, false, name);
                             let expected = 4 + 256 * (i32::try_from(position).unwrap() + 1);
                             assert_eq!(actual.code, expected, "{} {name}", row.name);
                             assert_eq!(actual.bits, <kind!($result)>::marker().bits());
@@ -349,7 +351,7 @@ mod tests {
                             // SAFETY: detail strings are initialized and NUL-terminated.
                             let field = unsafe { core::ffi::CStr::from_ptr(actual.detail.field.as_ptr()) };
                             assert_eq!(field.to_str().unwrap(), *name);
-                            let without = c_call_with_null(row, true, name);
+                            let without = c_call_with_null(&invalid, true, name);
                             assert_eq!(without.code, expected);
                             assert_eq!(without.bits, actual.bits);
                         }
