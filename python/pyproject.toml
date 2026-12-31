@@ -48,4 +48,4 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathconjunction._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathconjunction"]
-include = ["pyrmathconjunction/py.typed", "pyrmathconjunction/*.pyi"]
+include = ["pyrmathconjunction/py.typed", "pyrmathconjunction/*.pyi", "pyrmathconjunction/assistant.json"]

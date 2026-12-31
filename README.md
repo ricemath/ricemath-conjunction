@@ -23,7 +23,7 @@ You supply the states and the covariances. The crate does not propagate orbits.
 
 ## Install
 
-For Ada, the crate is not on the Alire index yet. Use a copy of this repository: see the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md) for the source steps.
+For Ada, add `ricemath_conjunction` with `alr with ricemath_conjunction`. If the registry does not have this version, build it from the source: see the [Ada guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/ada.md).
 
 For Perl, run `cpanm Math::RiceMath::Conjunction`. See the [Perl guide](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/perl.md).
 
