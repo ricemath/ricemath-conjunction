@@ -4,3 +4,4 @@ Implement any gaps through the generator and run focused C tests, language cover
 The full gate is reserved for factory validation by the session instructions.
 Implemented generator for indexed rounded C ratio/i64 forms, including fixed encounter structs, generated examples and all-parameter rejection cases; next compile and lint.
 Generated C example and edge executable passes; refactoring generator to the repository lint limits and integrating the number header into language declarations next.
+C executable passes all generated examples and rejection cases; fixing generator lint and wiring repeatable C compilation into the focused integration test.
