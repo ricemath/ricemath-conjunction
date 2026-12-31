@@ -70,10 +70,18 @@ fn gitattributes_checks_out_text_with_lf() {
     );
     let version = Command::new("git").arg("--version").output();
     let Ok(version) = version else {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: git"
+        );
         eprintln!("SKIP git attribute check: git cannot start");
         return;
     };
     if !version.status.success() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: git"
+        );
         eprintln!(
             "SKIP git attribute check: git --version failed: {}",
             version.status

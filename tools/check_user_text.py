@@ -7,7 +7,7 @@ nothing to a user. This check fails, with file and line, on:
   - a task name: "CONJ-" followed by at least three words in capitals joined by "-";
   - "Row " or "task " before a word in capitals that starts with "CONJ-".
 
-It reads the user pages (README.md, CHANGELOG.md, */README.md, docs/*.md,
+It reads the user pages (README.md, */README.md, docs/*.md,
 docs/pages/, docs/guide/, docs/validation/), the citation fields of spec/
 (source, via, read, locator, note) and the doc comments of src/.
 
@@ -34,6 +34,12 @@ PATTERNS = [
     (re.compile(r"\b(?:Row |task )CONJ-[A-Z0-9-]*"), "task name after Row or task"),
 ]
 
+ABSENT_REGISTRY = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"
+    r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
 SPEC_FIELD = re.compile(r"^\s*-?\s*(source|via|read|locator|note):")
 
 # Work notes in docs/ that no page links to. Each entry needs its reason.
@@ -54,6 +60,12 @@ def scan_text(where: str, lines: list[str], first_line: int = 1) -> list[str]:
             match = pattern.search(line)
             if match:
                 found.append(f"{where}:{number}: {kind}: {match.group(0)!r}")
+        if not line.lstrip().startswith("|"):
+            match = ABSENT_REGISTRY.search(line)
+            if match:
+                found.append(
+                    f"{where}:{number}: package absence from registry: {match.group(0)!r}"
+                )
     return found
 
 
@@ -81,7 +93,7 @@ def text_files(directory: pathlib.Path) -> list[pathlib.Path]:
 
 def user_page_files() -> list[pathlib.Path]:
     """List the user pages that the check reads."""
-    files = [ROOT / name for name in ("README.md", "CHANGELOG.md")]
+    files = [ROOT / "README.md"]
     files = [f for f in files if f.is_file()]
     skipped = ("cobol", "docs")
     files += [r for r in sorted(ROOT.glob("*/README.md")) if r.parent.name not in skipped]
@@ -153,6 +165,26 @@ def self_test() -> list[str]:
     expect_hit("Built for CONJ-PC-MAX-ORIENTATION-SHAPE.", "task name")
     expect_hit("Row CONJ-UNCERTAIN-02-RUST", "task name after Row or task")
     expect_hit("see task CONJ-MONTE-CARLO-RS", "task name after Row or task")
+    expect_hit("The package is not on NuGet yet.", "package absence from registry")
+    page_errors = scan_text("docs/bad.md", ["The package is not on NuGet yet."])
+    if not any(
+        error.startswith("docs/bad.md:1: package absence from registry:")
+        for error in page_errors
+    ):
+        failures.append(f"self-test: registry error must name its page: {page_errors}")
+    with tempfile.TemporaryDirectory() as directory:
+        base = pathlib.Path(directory)
+        (base / "README.md").write_text("A user page.\n", encoding="utf-8")
+        (base / "CHANGELOG.md").write_text(
+            "The package is not on NuGet yet.\n", encoding="utf-8"
+        )
+        original_root = ROOT
+        try:
+            globals()["ROOT"] = base
+            if check_user_pages():
+                failures.append("self-test: changelog must not be checked as a user page")
+        finally:
+            globals()["ROOT"] = original_root
     expect_clean("COBOL paragraph RM-DIVIDE-OK is a real name.")
     expect_clean("The Row count is 3 and the task is done.")
 

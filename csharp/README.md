@@ -12,8 +12,10 @@ You supply the states and covariances. The library does not propagate orbits.
 Use .NET 10 or later. Add the package. It has no C library to install and no other package dependency:
 
 ```sh
-dotnet add package RiceMath.Conjunction
+dotnet add package RiceMath.Conjunction --version 0.1.2
 ```
+
+If the registry does not have this version, build it from the source:
 
 The package holds the C library `ricemath_conjunction_capi` in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
