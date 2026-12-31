@@ -1,0 +1,1 @@
+- Add assistant metadata for every plain Python function, verified examples, natural-language search questions, and a packaged assistant.json resource checked in the installed wheel.

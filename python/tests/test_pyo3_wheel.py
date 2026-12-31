@@ -14,6 +14,7 @@ import subprocess
 import sys
 import typing
 import zipfile
+from importlib.resources import files
 from pathlib import Path
 
 import pyrmathconjunction as rc
@@ -108,6 +109,16 @@ def test_wheel_holds_both_layers() -> None:
     assert any(re.fullmatch(r"pyrmathconjunction/_native_pyo3\.abi3\.(so|pyd)", n) for n in names)
     for layer in ("__init__", "_errors", "_functions", "_native", "_pyo3", "_types"):
         assert f"pyrmathconjunction/{layer}.py" in names, layer
+
+
+def test_assistant_resource_matches_documentation() -> None:
+    """Given the wheel, when its assistant resource is opened, then it equals the documentation."""
+    _wheel()
+    assert "wheel-venv" in Path(rc.__file__).as_posix(), rc.__file__
+    documented = ROOT / "docs/assistant/functions.json"
+    assert files("pyrmathconjunction").joinpath("assistant.json").read_bytes() == (
+        documented.read_bytes()
+    )
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
