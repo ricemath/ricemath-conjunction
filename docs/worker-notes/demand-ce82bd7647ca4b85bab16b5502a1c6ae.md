@@ -13,3 +13,5 @@ All language functions reported done without findings on the second probe, but e
 Seven focused tests pass in 0.25 s; clippy, rustfmt, shell syntax, lint-standard and parts checks pass. Actual crate packaging and its lint_script tests pass with git/node/python3 unavailable. Confirmed and corrected the requested executable bit. Waiting for the final unchanged all-language gate part.
 
 The unpacked-package reproduction passes, and gate_scope_self_test_passes passes. Added direct coverage of a committed one-language change as well as the untracked-file case. The final lint gate part has passed through COBOL so far.
+
+Finished: the exact lint gate part (sh tools/gate.d/60-lint-languages.sh) passed with exit 0 for all 12 languages. All 8 lint_script tests passed in 0.33 s; focused clippy/rustfmt/syntax/lint-standard/parts and gate_scope checks passed. Actual unpacked-crate reproduction passed. Full tools/gate.sh was not run, as the session explicitly reserves it for the factory.
