@@ -117,7 +117,8 @@ def error_tests(
                                 f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
                             ),
                             (
-                                f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
+                                f"          assert((rm_conjunction_{name}_{form}("
+                                f"{', '.join(args)}, "
                                 f"&rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n"
                             ),
                         )
