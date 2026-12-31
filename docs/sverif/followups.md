@@ -112,3 +112,10 @@ Focused commands are `mw-test --full tests/sverif.rs`,
 `cargo test --offline --locked -j 2 -p ricemath-conjunction-capi --test sverif`,
 and `node wasm/tests/replay.mjs` after the gate's wasm build and native replay steps.
 The full gate remains a factory obligation.
+
+## Closure limits (this continuation)
+
+No code is changed and no numerical result changes. The focused run of `tests/sverif.rs`
+and `tests/pc_shape.rs` passes (35 tests, 0 ignored). D6.2 and the external-source
+audits cannot be closed in this repository: no source text is present offline.
+The other open rows need new matrices or audits that are not written here; they stay open.
