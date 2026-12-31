@@ -1889,3 +1889,31 @@ fn d6_chan_method_iteration_error() {
     assert!(doc.contains("NoConvergence if the series does not converge"));
     assert!(!doc.contains("NoValue if the series does not converge"));
 }
+
+/// Fixed Foster nodes have no input; the gamma tail bound stops before its inner limit.
+#[test]
+fn d3_inner_iteration_reachability_bound() {
+    let chan = include_str!("../src/chan.rs");
+    for premise in [
+        "for _ in 0..1_048_576",
+        "if y < m + T::TWO",
+        "let shape = m + T::ONE",
+        "for _ in 0..100_000",
+        "denominator = denominator + T::ONE",
+        "term = term * y / denominator",
+        "term <= T::EPSILON * sum",
+    ] {
+        assert!(chan.contains(premise), "changed premise: {premise}");
+    }
+    let ratio = 1_048_577.0 / 1_055_577.0;
+    let log_bound = 7000.0 * libm::log(ratio) + 28_000.0 * libm::log1p(f64::from(f32::EPSILON));
+    assert!(libm::exp(log_bound) < f64::EPSILON);
+    let foster = include_str!("../src/foster.rs");
+    assert!(foster.contains("fn quadrature<T: Float>()"));
+    for result in [
+        pc_foster(pc_encounter(&[1.0_f32, 0.0, 1.0, 0.0, 1.0]), 0.1).map(f64::from),
+        pc_foster(pc_encounter(&[1.0_f64, 0.0, 1.0, 0.0, 1.0]), 0.1),
+    ] {
+        assert!(result.is_ok());
+    }
+}
