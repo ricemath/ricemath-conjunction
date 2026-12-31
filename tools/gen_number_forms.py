@@ -492,7 +492,7 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
         lines.append(f"        assert_eq!({single}.to_bits(), number::rounded({plain}).to_bits());")
     outs = [p.name for p in f.params if p.kind == "out"]
     return lines + [
-        f"        assert_eq!({p}_f32, {p}_f64.map(|result| result.map(number::rounded)));"
+        "        assert_eq!({p}_f32, {p}_f64.map(|result| result.map(number::rounded)));"
         for p in outs
     ]
 
