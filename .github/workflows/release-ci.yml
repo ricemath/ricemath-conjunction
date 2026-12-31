@@ -67,11 +67,10 @@ jobs:
           (cd "$pkg_dir"/"$LIB_CRATE"-* && mkdir -p vendor/generated && cp -R "$GITHUB_WORKSPACE/vendor/generated/num-core" vendor/generated/num-core && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"')
       - name: Test the WebAssembly crate of the workspace
         run: cargo test --release --locked -p "$LIB_WASM_PACKAGE" --lib
+      - name: Build the C library for tests
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test all tests of the C package
         run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -126,8 +125,8 @@ jobs:
               tar -xzf "$1" -C /tmp/unpacked
               (cd /tmp/unpacked/"$LIB_CRATE"-* && mkdir -p vendor/generated && cp -R /w/vendor/generated/num-core vendor/generated/num-core && CARGO_TARGET_DIR=/tmp/package-test cargo test --release --config "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"")
               cargo test --release --locked -p "$LIB_WASM_PACKAGE" --lib
-              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
               cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
@@ -165,4 +164,6 @@ jobs:
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && mkdir -p vendor/generated && cp -R "$GITHUB_WORKSPACE/vendor/generated/num-core" vendor/generated/num-core && cross test --release --target ${{ matrix.target }} --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"')
       - name: Test all tests of the C package with cross
-        run: cross test --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+        run: |
+          cross build --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+          cross test --release --locked --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'

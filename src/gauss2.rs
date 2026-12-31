@@ -528,6 +528,14 @@ mod tests {
     }
 
     #[test]
+    fn principal_covariance_validation_does_not_overflow_products() {
+        let edge = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32).unwrap();
+        assert!(edge.var_major.is_finite());
+        let over_limit = principal_2d(4.0e20_f32, 1.5e20_f32, 9.0e19_f32);
+        assert!(matches!(over_limit, Err(Error::NoValue { .. })));
+    }
+
+    #[test]
     fn encounter_functions_check_their_inputs() {
         let e = Encounter {
             xm: 1.0_f64,
