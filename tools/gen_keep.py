@@ -45,7 +45,9 @@ def render(functions: list[str]) -> str:
         expression = f"ricemath_conjunction_capi::{name} as *mut ()"
         line = f"    AtomicPtr::new({expression}),"
         lines += (
-            [line] if len(line) <= 100 else ["    AtomicPtr::new(", f"        {expression},", "    ),"]
+            [line]
+            if len(line) <= 100
+            else ["    AtomicPtr::new(", f"        {expression},", "    ),"]
         )
     lines += ["];", ""]
     return "\n".join(lines)
