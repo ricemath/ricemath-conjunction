@@ -112,10 +112,14 @@ def error_tests(
                 for field in FIELDS:
                     tests.extend(
                         (
-                            f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} "
-                            f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n",
-                            f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
-                            f"&rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n",
+                            (
+                                f"        {{ {'rm_ratio' if form == 'ratio' else 'int64_t'} "
+                                f"saved = {arg}_{tag}.{field}; {arg}_{tag}.{field} = {bad};\n"
+                            ),
+                            (
+                                f"          assert((rm_conjunction_{name}_{form}({', '.join(args)}, "
+                                f"&rounded, NULL) & 255) == 1); {arg}_{tag}.{field} = saved; }}\n"
+                            ),
                         )
                     )
             else:
