@@ -49,6 +49,10 @@ def cases(dtype: type) -> list[tuple[str, list[float]]]:
                 rows.append(("apsis_gap", [2, e1, float(neighbor), e2]))
             else:
                 rows.append(("apsis_gap", [3, 0, float(neighbor), e2]))
+    # The gap crosses zero when the second periapsis meets the first apoapsis.
+    rows.extend(("apsis_gap", [2, 0.5, float(neighbor), 0.25])
+                for neighbor in (np.nextafter(dtype(4), dtype(0)), dtype(4),
+                                 np.nextafter(dtype(4), dtype(5))))
     rows.extend(("encounter_duration", [float(np.nextafter(dtype(maximum), dtype(0))),
                                         speed, maximum]) for speed in (0.5, 1, 2))
     return rows

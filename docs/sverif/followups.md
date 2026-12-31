@@ -54,7 +54,7 @@ missing repository tests and audits require further work rather than outside inp
 | D3.11 | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
 | D3.12 | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
 | D3.13 | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
-| D3.14 | New exact-input O checks both eccentricities on adjacent sides of zero and one and sphere tangency on adjacent miss values, in both types. Existing screen limits pass. Full independent neighbor coverage at zero speed, zero d and all simultaneous endpoint combinations remains unwritten. |
+| D3.14 | repaired: tests/sverif_screen.rs::screen_endpoints_f64/::screen_endpoints_f32 replay 108 generated rows/type for every screen argument's signed zeros, negative values, smallest/largest subnormals, MIN_POSITIVE, finite extrema and adjacent zero/one/tangency/apsis-selection boundaries. Independent 800-digit O/S routes supply results, analytic condition bounds and output-overflow decisions; tests/screen.rs::duration_representable_extreme_scales exposes and guards the repaired squared-chord underflow/overflow. |
 | D3.18 | d3_inverse_bounded_endpoint_scan checks offsets 0..64 IEEE bit units above/below 0, 1/4, 1/2, 3/4, 1 (518 valid inputs/type, duplicates retained), for both inverse APIs. f32 bits 3 is a public eight-step failure returning NoValue, not NoConvergence; four failing calls total. No f64 witness in this finite scan; unreachability is not established. |
 | D3.19 | RTN/ellipsoid subset now covers caller-rounded collinearity, adjacent tangency and tiny velocity in both types; all-function cross-precision extreme/determinant coverage remains outside this task. |
 | D3.20 | Pc scope complete for all three variants: invalid fields/radii, zero-miss/overflow NoValue, public Chan Poisson and Foster quadrature NoConvergence. Complete all-30-API coverage remains outside this recheck. |
@@ -119,3 +119,30 @@ No code is changed and no numerical result changes. The focused run of `tests/sv
 and `tests/pc_shape.rs` passes (35 tests, 0 ignored). D6.2 and the external-source
 audits cannot be closed in this repository: no source text is present offline.
 The other open rows need new matrices or audits that are not written here; they stay open.
+
+## Screen finite-endpoint repair
+
+D3.14 is repaired by `python3 -I tools/sverif/screen_points.py` and
+`mw-test --full tests/sverif_screen.rs tests/screen.rs`. The new generator is
+independent of the code under test and writes 108 rows per precision. It uses
+800 decimal digits to retain differences between finite extrema and subnormals.
+Its O route uses conic apsides and a factored chord; S uses conic radii and
+normalized quadratic roots. It classifies invalid inputs in signature order and
+reports NoValue only when the exact duration or gap exceeds the caller's range.
+The k=32 bound uses an analytic condition scale; the apsis max/min tie uses a
+conservative bound covering either selected branch. Below the rounding floor,
+replay requires exact bits of the independently rounded result.
+
+The red regression returned zero instead of two for a central crossing with
+radius and speed equal to MIN_POSITIVE. The repair normalizes chord factors
+before square roots and orders the final ratio to retain short chords and
+subnormal durations. Rust and pure Go now return two for equal radius/speed at
+MIN_POSITIVE, minimum subnormal and maximum finite values. C regressions check
+the same result through both ABI precisions. No new ignore or lint exception is
+introduced, and original fixture bounds are unchanged.
+
+F1 remains open for all-API finite-special matrices beyond the two screen APIs,
+output-error inventory, remaining near-singular Pc and dilution endpoints, and
+independent iteration-limit reachability evidence. The D5/D6/D7 inventories above
+also remain incomplete. These are concrete continuation requirements, not
+repository impossibility claims. This repair assigns no verification grade.

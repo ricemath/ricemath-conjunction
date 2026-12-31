@@ -12,9 +12,9 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
             .split_whitespace()
             .map(|v| v.parse().ok().unwrap())
             .collect();
-        let got = match a.as_slice() {
-            &[a1, e1, a2, e2] => apsis_gap(a1, e1, a2, e2),
-            &[miss, speed, d] => encounter_duration(miss, speed, d),
+        let got = match *a.as_slice() {
+            [a1, e1, a2, e2] => apsis_gap(a1, e1, a2, e2),
+            [miss, speed, d] => encounter_duration(miss, speed, d),
             _ => panic!("wrong argument count: {line}"),
         };
         match c[3] {
@@ -40,7 +40,7 @@ fn replay<T: Float + core::str::FromStr>(tag: &str) {
         }
         count += 1;
     }
-    assert_eq!(count, 105, "all screen arguments and branch neighbors");
+    assert_eq!(count, 108, "all screen arguments and branch neighbors");
 }
 
 #[test]

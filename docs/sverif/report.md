@@ -52,7 +52,7 @@ Historical recheck 1 environment: the default isolated Python import failed (Mod
 | D3.11 | SKIPPED | Partial: new public Chan Poisson-mixture witnesses in f32/f64 and four Foster composite-quadrature witnesses in f64 are observed. Public Legendre-node and Chan lower-gamma iteration-limit witnesses remain unestablished; no claim of unreachable branches. |
 | D3.12 | SKIPPED | Partly repaired: d3_pc_complete_field_precedence_and_negative_definite checks all encounter fields before radius and extra arguments for all nine Pc APIs in both types, zero/negative diagonals, positive-determinant negative-definite matrices, and determinant failure before invalid radius. d3_pc_errors_thresholds_both_types retains zero-miss, scale/threshold and output errors. A public zero-eigenvalue shape representability witness after successful input validation remains unestablished; no domain change is made. |
 | D3.13 | SKIPPED | Partial: d3_pc_errors_thresholds_both_types checks coincident endpoints at the computed maximum, straddling endpoints below it, residuals, and NoValue above it in both types. Fresh independent endpoint O/S/X bounds pass; adjacent-ULP probes are not retained in this consolidated harness. |
-| D3.14 | SKIPPED | New exact-input O checks both eccentricities on adjacent sides of zero and one and sphere tangency on adjacent miss values, in both types. Existing screen limits pass. Full independent neighbor coverage at zero speed, zero d and all simultaneous endpoint combinations remains unwritten. |
+| D3.14 | yes | repaired: tests/sverif_screen.rs::screen_endpoints_f64/screen_endpoints_f32 replay 108 independently generated exact-input O/S rows per precision, covering finite specials for each screen argument, adjacent domain/tangent/apsis branch boundaries, output overflow and extreme-scale central/short chords. tests/screen.rs::duration_representable_extreme_scales failed before the scaled-chord repair and now passes. |
 | D3.15 | yes | d234_extensions_both_types checks defined near-collinear and rounded-collinear frames, permitted indefinite covariance rotations, c/s validation precedence for both types; tests/encounter_rtn.rs edge_cases_f32/f64 cover encounter covariance rejection. |
 | D3.16 | yes | d234_extensions_both_types checks equal-velocity behavior, rounded-collinear frames and multifault precedence for both types; existing encounter_rtn tests cover self-state and undefined object frames; equal velocities project to zero without a rotating-frame correction. |
 | D3.17 | yes | F5 closed (recheck 3 after fixes): tests/sverif.rs::d3_ellipsoid_tangent_repeated_root_bits runs without ignore and passes; both tangent roots have equal bits. Bounded tangent neighbors, stationary/miss behavior, signed receding roots and independent slow-path O/S/X checks pass for both types. |
@@ -350,3 +350,14 @@ no_std pc_shape passes 5; C public convergence passes 2; wasm replay passes
 5929 records with equal bits, including the new failure/recovery assertions.
 Clippy for both changed Rust test targets passes with warnings denied.
 The full gate is reserved for the factory; no new gate or grade claim is made.
+
+## Screen finite-endpoint continuation
+
+D3.14 is repaired with a new independent generator and direct numerical repair;
+no grade is assigned. The initial regression returned zero instead of two for
+MIN_POSITIVE radius and equal speed. The normalized calculation repairs this
+underflow and avoids squared-length overflow, including finite short chords
+when d/speed alone overflows. The new O/S table contains 108 rows per precision.
+Original fixtures and their bounds are unchanged. C and pure Go have direct
+extreme-scale regressions as well. Other F1 and audit omissions remain as stated
+in followups.md; the previous closure-limits paragraph is historical.
