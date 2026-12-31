@@ -38,4 +38,3 @@ The [C number-form coverage](../docs/c-number-forms.md) names every function wit
 and explains the missing structured, pointer or array adapter. A dash in the shared
 index creates no C form. The generator check rejects a missing supported form.
 All calls keep their state in caller-owned memory and can run on any thread.
-
