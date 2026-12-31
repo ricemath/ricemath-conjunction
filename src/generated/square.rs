@@ -16,4 +16,10 @@ pub fn pc_equal_area_square_ratio(e: Encounter<f64>, r: impl ExactNumber) -> Res
 mod tests {
     use super::*;
 
+    #[test]
+    fn pc_equal_area_square_forms() {
+        assert_eq!(pc_equal_area_square_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_equal_area_square(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_equal_area_square_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }

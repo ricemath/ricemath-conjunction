@@ -16,4 +16,10 @@ pub fn pc_foster_ratio(e: Encounter<f64>, r: impl ExactNumber) -> Result<f64, Er
 mod tests {
     use super::*;
 
+    #[test]
+    fn pc_foster_forms() {
+        assert_eq!(pc_foster_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_foster(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_foster_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }

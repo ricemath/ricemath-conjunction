@@ -34,4 +34,11 @@ mod tests {
         let big = principal_2d_ratio(9_007_199_254_740_993_i64, 0_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("sxx")));
     }
+
+    #[test]
+    fn pc_small_radius_forms() {
+        assert_eq!(pc_small_radius_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_small_radius(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_small_radius_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }

@@ -16,4 +16,10 @@ pub fn pc_chan_ratio(e: Encounter<f64>, r: impl ExactNumber) -> Result<f64, Erro
 mod tests {
     use super::*;
 
+    #[test]
+    fn pc_chan_forms() {
+        assert_eq!(pc_chan_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_chan(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_chan_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }

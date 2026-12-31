@@ -76,4 +76,45 @@ pub fn pc_dilution_scales_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn pc_max_small_radius_forms() {
+        assert_eq!(pc_max_small_radius_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_max_small_radius(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_max_small_radius_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
+
+    #[test]
+    fn pc_orientation_bounds_forms() {
+        assert_eq!(pc_orientation_bounds_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_orientation_bounds(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_orientation_bounds_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
+
+    #[test]
+    fn pc_max_major_axis_forms() {
+        assert_eq!(pc_max_major_axis_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_max_major_axis(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_max_major_axis_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
+
+    #[test]
+    fn pc_max_orientation_scale_forms() {
+        assert_eq!(pc_max_orientation_scale_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10)), super::super::pc_max_orientation_scale(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1));
+        let big = pc_max_orientation_scale_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
+
+    #[test]
+    fn pc_small_radius_scaled_forms() {
+        assert_eq!(pc_small_radius_scaled_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10), 2_i64), super::super::pc_small_radius_scaled(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1, 2.0));
+        let big = pc_small_radius_scaled_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
+
+    #[test]
+    fn pc_dilution_scales_forms() {
+        assert_eq!(pc_dilution_scales_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, (1, 10), (1, 1_000)), super::super::pc_dilution_scales(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 0.1, 0.001));
+        let big = pc_dilution_scales_ratio(Encounter { xm: 1.0, zm: 0.0, sxx: 4.0, sxz: 0.0, szz: 1.0 }, 9_007_199_254_740_993_i64, (1, 1_000));
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }

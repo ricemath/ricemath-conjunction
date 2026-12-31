@@ -25,4 +25,10 @@ pub fn pc_monte_carlo_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn pc_monte_carlo_forms() {
+        assert_eq!(pc_monte_carlo_ratio(State { r: [0.0; 3], v: [0.0, 1.0, 0.0] }, [[0.0; 6]; 6], 1_i64, &[0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], (1, 20), &mut [0.0; 64]), super::super::pc_monte_carlo(State { r: [0.0; 3], v: [0.0, 1.0, 0.0] }, [[0.0; 6]; 6], 1.0, &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], 0.05));
+        let big = pc_monte_carlo_ratio(State { r: [0.0; 3], v: [0.0, 1.0, 0.0] }, [[0.0; 6]; 6], 9_007_199_254_740_993_i64, &[0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], (1, 20), &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("r")));
+    }
 }
