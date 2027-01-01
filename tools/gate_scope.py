@@ -63,22 +63,22 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    found: str | None = None
     if name.startswith(NEUTRAL):
-        return ""
+        found = ""
     for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
-            return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
-    if name.startswith(PARTS):
-        return part_language(name)
-    if name.startswith("tests/"):
-        return "core"
-    if name in ("AGENTS.md", "README.md") or name.startswith("docs/"):
-        return "doc"
-    return None
+        own = "|".join(
+            rf"docs/{s}\.md|docs/{s}/.+|tools/{s}/.+|tools/gen_{s}\.\w+" for s in stems
+        )
+        if found is None and (name.startswith(folders) or re.fullmatch(own, name)):
+            found = lang
+    if found is None and name.startswith(PARTS):
+        found = part_language(name)
+    elif found is None and name.startswith("tests/"):
+        found = "core"
+    elif found is None and (name in ("AGENTS.md", "README.md") or name.startswith("docs/")):
+        found = "doc"
+    return found
 
 
 def part_language(name: str) -> str | None:
