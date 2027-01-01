@@ -129,4 +129,3 @@ relative_state_rtn_propagate_f32: ada cobol csharp excel excel-xll fortran go ja
 rtn_frame_f32: ada cobol excel excel-xll fortran matlab r
 rtn_frame_propagate: ada csharp excel excel-xll java matlab perl r
 rtn_frame_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-version: excel-xll

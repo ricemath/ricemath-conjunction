@@ -44,6 +44,9 @@ def render() -> str:
         "do not edit by hand.",
         "Inputs are in row 1 and their standard deviations in row 2.",
         "",
+        "Use `=CONJUNCTION.VERSION()` to return the C library version as text.",
+        "This call takes no arguments and has no uncertainty form.",
+        "",
         "| Function | Plain call | Call with uncertainty |",
         "|---|---|---|",
     ]

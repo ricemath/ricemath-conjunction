@@ -1,0 +1,1 @@
+- Add `CONJUNCTION.VERSION()` to the Excel XLL, with C version text checks and worksheet documentation.
