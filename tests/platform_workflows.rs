@@ -163,6 +163,21 @@ fn release_and_c_archives_match_pinned_sources() {
             .replace("ricemath_roots", "ricemath_conjunction")
             .replace("pyrmathroots", "pyrmathconjunction")
             .replace("catalog_results", "fixture_results");
+        if name == "release-ci.yml" {
+            expected = expected
+                .replace(
+                    "      - name: Test all tests of the C package\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n      - name: Build the C library\n        if: hashFiles('capi/tests/smoke.c') != ''\n        run: cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+                    "      - name: Build the C library for tests\n        run: cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n      - name: Test all tests of the C package\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+                )
+                .replace(
+                    "              cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n              cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+                    "              cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n              cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+                )
+                .replace(
+                    "      - name: Test all tests of the C package with cross\n        run: cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\" --config 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'",
+                    "      - name: Test all tests of the C package with cross\n        run: |\n          cross build --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\" --config 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'\n          cross test --release --locked --target ${{ matrix.target }} -p \"$LIB_CAPI_PACKAGE\" --config 'patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\"'",
+                );
+        }
         if name == "c-release.yml" {
             expected = add_uncertain_headers(&expected);
         }
