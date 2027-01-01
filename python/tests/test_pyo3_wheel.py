@@ -103,7 +103,8 @@ def test_number_dispatch_preserves_compiled_function_origin() -> None:
     namespace: dict[str, object] = dict(functions)
     _numbers.install(namespace)
     for name, function in namespace.items():
-        assert function.__wrapped__ is functions[name]
+        assert inspect.isfunction(function)
+        assert getattr(function, "__wrapped__") is functions[name]
         assert inspect.unwrap(function) is getattr(compiled, name), name
 
 
