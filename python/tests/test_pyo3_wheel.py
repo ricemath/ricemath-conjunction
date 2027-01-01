@@ -93,12 +93,14 @@ def test_number_dispatch_preserves_compiled_function_origin() -> None:
     # A stand-in exercises the same wrapper chain without requiring an installed wheel.
     compiled = ModuleType("compiled")
 
-    def native() -> float:
-        return 0.5
-
     for name, _inputs, _result in PROTOTYPES:
-        setattr(compiled, name, native)
-        setattr(compiled, f"{name}_f32", native)
+        for full in (name, f"{name}_f32"):
+
+            def native() -> float:
+                return 0.5
+
+            # Distinct objects catch wrappers that retain another name or precision.
+            setattr(compiled, full, native)
     functions = _pyo3.functions(compiled)
     namespace: dict[str, object] = dict(functions)
     _numbers.install(namespace)
