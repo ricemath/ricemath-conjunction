@@ -104,7 +104,7 @@ def test_number_dispatch_preserves_compiled_function_origin() -> None:
     _numbers.install(namespace)
     for name, function in namespace.items():
         assert inspect.isfunction(function)
-        assert function.__wrapped__ is functions[name]
+        assert vars(function)["__wrapped__"] is functions[name]
         assert inspect.unwrap(function) is getattr(compiled, name), name
 
 
