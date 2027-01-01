@@ -583,6 +583,14 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+**Sources:** none named; method in `docs/methods/monte_carlo.md#pc_monte_carlo`.
+
+### mahalanobis_3d_tail_u
+
+The Rust form `distance3::mahalanobis_3d_tail_u(Measured<T>)` returns the plain
+three-dimensional normal tail with its first-order standard deviation. It warns
+when two input standard deviations extend below zero. See
+[the analytic method and example](../methods/distance3.md#mahalanobis_3d_tail_u).
 
 ## Numbers with uncertainty
 
@@ -623,4 +631,4 @@ in the deviation and full gradient. Unrepresentable deviations or gradients are 
 
 The functions `closest_approach`, `encounter_frame`, `rtn_frame`, `cov_rtn_to_inertial`, `cov_inertial_to_rtn`, `encounter_plane`, `encounter_plane_rtn`, `relative_state_rtn`, `miss_vector_rtn`, `mahalanobis_2d`, `ellipsoid_entry_exit` and `ellipsoid_duration` have `_u` and `_propagate` forms in Rust, C, Go, JavaScript, Excel (Office.js) and Ada. They take the inputs flat, in the order of the plain function, and give the value, the standard deviation, the Jacobian and the covariance of all outputs. In Ada, the package `Geometry_Measured` also has the forms of `pc_max_small_radius`, `pc_max_major_axis`, `pc_max_orientation_scale`, `pc_orientation_bounds`, `pc_small_radius_scaled` and `pc_dilution_scales`. The batch functions, `pc_monte_carlo` and the helpers take plain numbers or arrays only.
 
-**Sources:** none named; method in `docs/methods/monte_carlo.md#pc_monte_carlo`.
+**Sources:** none named; method in `docs/methods/distance3.md#mahalanobis_3d_tail_u`.

@@ -49,13 +49,13 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `batch_force_scalar` | not in scope | helper: switches the batch kernel, no real input |
 | `apsis_gap_batch` | not in scope | batch function (arrays in, array out) |
 | `encounter_duration_batch` | not in scope | batch function (arrays in, array out) |
-| `mahalanobis_3d` | not in scope | the slope needs the derivative of the Cholesky factor of C, which has no finite value near a singular C; the caller can apply the first-order rule to the plain result |
-| `mahalanobis_3d_combined` | not in scope | as mahalanobis_3d |
-| `mahalanobis_3d_batch` | not in scope | batch function (arrays in, array out) |
-| `mahalanobis_3d_tail` | not in scope | one input; the slope is -sqrt(2/pi) d^2 exp(-d^2/2), which the caller applies to the plain result |
 | `pc_chan` | in scope | as mahalanobis_2d; r > 0 |
 | `pc_chan_u` | not in scope | already accepts measured inputs |
 | `pc_chan_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `mahalanobis_3d` | not in scope | the slope needs the derivative of the Cholesky factor of C, which has no finite value near a singular C; the caller can apply the first-order rule to the plain result |
+| `mahalanobis_3d_combined` | not in scope | as mahalanobis_3d |
+| `mahalanobis_3d_batch` | not in scope | batch function (arrays in, array out) |
+| `mahalanobis_3d_tail` | in scope | has Rust mahalanobis_3d_tail_u in src/uncertain.rs; finite d >= 0; analytic first-order slope -sqrt(2/pi) d^2 exp(-d^2/2) |
 | `encounter_plane` | in scope | has Rust _u and _propagate forms in src/uncertain_geometry.rs and C forms in capi/include/ricemath_conjunction_uncertain.h; finite states; finite covariances; positive combined covariance in the plane |
 | `pc_foster` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 | `pc_foster_u` | not in scope | already accepts measured inputs |
@@ -94,6 +94,7 @@ The page is made by `python3 -I tools/oracle/uncertainty_scope.py`. Do not edit 
 | `pc_equal_area_square` | in scope | as mahalanobis_2d; r > 0; minor standard deviation > 0 |
 | `pc_equal_area_square_u` | not in scope | already accepts measured inputs |
 | `pc_equal_area_square_propagate` | not in scope | already propagates arrays of uncertain inputs |
+| `mahalanobis_3d_tail_u` | not in scope | already accepts measured inputs |
 
 ## Seams of the functions in scope
 

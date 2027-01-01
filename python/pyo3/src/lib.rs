@@ -565,6 +565,43 @@ conversions!(f32);
 /// One Python function: read the inputs, run the core function without the GIL, map an error to
 /// the class the ctypes layer raises for the same C status.
 macro_rules! function {
+    ($name:ident, $t:ty, approach::encounter_plane_rtn, $s1:ident, $s2:ident, $c1:ident, $c2:ident) => {
+        #[doc = "RTN encounter with the owning covariance argument retained in error details."]
+        #[pyfunction]
+        #[pyo3(signature = ($s1, $s2, $c1, $c2))]
+        fn $name(
+            py: Python<'_>,
+            $s1: &Bound<'_, PyAny>,
+            $s2: &Bound<'_, PyAny>,
+            $c1: &Bound<'_, PyAny>,
+            $c2: &Bound<'_, PyAny>,
+        ) -> PyResult<Py<PyAny>> {
+            let $s1 = Input::read($s1)?;
+            let $s2 = Input::read($s2)?;
+            let $c1: Cov3<$t> = Input::read($c1)?;
+            let $c2 = Input::read($c2)?;
+            // The nested rotation reports field c; preserve that field and locate its owner.
+            let first_valid = [$c1.xx, $c1.xy, $c1.xz, $c1.yy, $c1.yz, $c1.zz]
+                .into_iter()
+                .all(ricemath_conjunction::Float::is_finite)
+                && [$c1.xx, $c1.yy, $c1.zz].into_iter().all(|v| v >= 0.0);
+            match py.detach(|| approach::encounter_plane_rtn::<$t>($s1, $s2, $c1, $c2)) {
+                Ok(result) => result.out().into_py_any(py),
+                Err(e) => {
+                    let params: &[&str] = if matches!(e, Error::InvalidInput { name: "c", .. }) {
+                        if first_valid {
+                            &["s1", "s2", "c1_rtn", "c", "out"]
+                        } else {
+                            &["s1", "s2", "c", "c2_rtn", "out"]
+                        }
+                    } else {
+                        &["s1", "s2", "c1_rtn", "c2_rtn", "out"]
+                    };
+                    Err(core_error(py, &e, params)?)
+                }
+            }
+        }
+    };
     ($name:ident, $t:ty, $module:ident :: $core:ident, $($arg:ident),+) => {
         #[doc = concat!("`", stringify!($module), "::", stringify!($core), "` for `", stringify!($t), "`, as the ctypes function `", stringify!($name), "`.")]
         #[pyfunction]

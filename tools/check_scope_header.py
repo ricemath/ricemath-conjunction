@@ -15,8 +15,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCOPE = ROOT / "docs/uncertainty-scope.md"
 HEADER = ROOT / "capi/include/ricemath_conjunction_uncertain.h"
 
-# Function name -> reason why it has no C uncertainty form. Empty: every in-scope function has one.
-EXEMPT: dict[str, str] = {}
+# Function name -> reason why it has no C uncertainty form.
+EXEMPT: dict[str, str] = {
+    "mahalanobis_3d_tail": (
+        "Rust-only uncertainty form in src/uncertain.rs; "
+        "C and language bindings are outside its scope"
+    ),
+}
 
 ROW = re.compile(r"^\| `([a-z0-9_]+)` \| in scope \|", re.MULTILINE)
 
@@ -89,7 +94,11 @@ def main() -> int:
     for msg in found:
         print(f"scope check: {msg}", file=sys.stderr)
     if not found:
-        print(f"scope check: ok ({len(functions)} in-scope functions have a C form)")
+        exempt = [name for name in functions if name in EXEMPT]
+        for name in exempt:
+            print(f"scope check: exempt {name}: {EXEMPT[name]}")
+        covered = len(functions) - len(exempt)
+        print(f"scope check: ok ({covered} in-scope functions have a C form; {len(exempt)} exempt)")
     return 1 if found else 0
 
 

@@ -1,0 +1,1 @@
+- Correct the conditional ordering of the small-radius shape maxima in the spec and verification contract; numerical results are unchanged. Add independent nonfinite/multifault and covariance/screen boundary verification, a bounded inverse-failure witness scan, and explicit dispositions for remaining verification gaps.

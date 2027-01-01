@@ -1,0 +1,1 @@
+- Add generated JavaScript `F32` and `Ratio` forms from the number-form inventory, with signed 64-bit bigint checks, one rounding per ratio, TypeScript declarations, and example and boundary coverage.

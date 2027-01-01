@@ -1,0 +1,2 @@
+- Repair verification evidence for both-sign near-singular covariance consumers, adjacent dilution thresholds, and fixed inner iteration-limit reachability in both precisions, retaining the existing bounds.
+- Correct the Chan methods page: series exhaustion returns NoConvergence; NoValue describes a nonfinite computed value. Numerical results and error behavior are unchanged.
