@@ -15,7 +15,8 @@ def generate() -> dict[str, str]:
     native = (ROOT / "python/pyrmathconjunction/_native.py").read_text()
     prototypes = re.findall(r'^            "(\w+): ([\w ]+) -> (\w+)"', native, re.MULTILINE)
     header = (ROOT / "capi/include/ricemath_conjunction_numbers.h").read_text()
-    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
+    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
     index = {row["function"]: row for row in rows}
     lines = [NOTICE, '"""Indexed number forms supported by the existing Python ABI."""\n\n']
     lines += ["FORMS = {\n"]
