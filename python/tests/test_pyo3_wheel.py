@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pyrmathconjunction as rc
 import pytest
+from pyrmathconjunction import _numbers, _pyo3
 
 ROOT = Path(__file__).resolve().parents[2]
 ERRORS = (
@@ -83,6 +84,29 @@ def _wheel() -> Path:
     if not path:
         pytest.skip("RICEMATH_CONJUNCTION_WHEEL is not set (the gate wheel step sets it)")
     return Path(path)
+
+
+def test_number_dispatch_preserves_compiled_function_origin() -> None:
+    """Given compiled wrappers, number dispatch retains their original native functions."""
+    # A stand-in exercises the same wrapper chain without requiring an installed wheel.
+    from types import ModuleType
+
+    from pyrmathconjunction._native import PROTOTYPES
+
+    compiled = ModuleType("compiled")
+
+    def native(*args: object, **kwargs: object) -> float:
+        return 0.5
+
+    for name, _inputs, _result in PROTOTYPES:
+        setattr(compiled, name, native)
+        setattr(compiled, f"{name}_f32", native)
+    functions = _pyo3.functions(compiled)
+    namespace: dict[str, object] = dict(functions)
+    _numbers.install(namespace)
+    for name, function in namespace.items():
+        assert function.__wrapped__ is functions[name]
+        assert function.__wrapped__ is getattr(compiled, name), name
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
