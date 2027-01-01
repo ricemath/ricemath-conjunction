@@ -1,4 +1,6 @@
-// Declarations of wasm/js/conjunction.js (hand-written).
+// Declarations of wasm/js/conjunction.js. Number-form declarations are generated separately.
+import type { NumberForms } from './number-forms.js';
+export type { RatioInput, RatioEncounter, RatioState } from './number-forms.js';
 
 export const STATUS: Readonly<{
   OK: 0;
@@ -53,7 +55,7 @@ export type UncertainResult<V, G> = Readonly<{
   unavailable: readonly UncertainUnavailable[];
 }>;
 
-export interface Functions {
+export interface Functions extends NumberForms {
   /** Call by module name with flat or nested arguments; return raw result values. */
   call(name: string, args: ArrayLike<unknown>): number[];
   closestApproach(s1: State, s2: State): Approach;

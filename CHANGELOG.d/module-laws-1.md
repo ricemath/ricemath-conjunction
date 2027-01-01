@@ -1,0 +1,1 @@
+- Add fixed-seed randomized laws for Chan probability, encounter covariance projection, caller-draw Monte Carlo and equal-area square probability, including strict tangencies and zero-miss geometry.
