@@ -190,12 +190,18 @@ def self_test() -> None:
         "0.1; // note: cited: x",
         "// exact-ok-begin:",
         "// cited: ",
+        "// exact-ok: ",
+        "// cited-begin: \t",
         "// exact-ok-begin: pi\n0.1\n// exact-ok-end\n0.2",
         "/* #[cfg(test)] */\n0.1",
         '"// cited: fake"; 0.1;',
         "/* // cited-begin: fake */ 0.1;",
-        "0..0.1; 0..=0.2; 0.1..0.3;",
-        "1.0e-3f64; 2e-3_f32; 1e-500;",
+        "0..0.1",
+        "0..=0.2",
+        "0.1..0.3",
+        "1.0e-3f64",
+        "2e-3_f32",
+        "1e-500",
     )
     for text in passing:
         assert not check_text(text, "sample.rs"), text
