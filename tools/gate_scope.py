@@ -54,6 +54,7 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
+PARTS = ("tools/gate.d/", "tools/language_gaps", "tools/lint")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,7 +72,29 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(PARTS):
+        return part_language(name)
+    if name.startswith("tests/"):
+        return "core"
+    if name in ("AGENTS.md", "README.md") or name.startswith("docs/"):
+        return "doc"
     return None
+
+
+def part_language(name: str) -> str | None:
+    """Return the language in the name of a gate part, a gap list or a lint file, else None."""
+    base = name.rsplit("/", 1)[-1].lower().replace("_", "-")
+    found = {}
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            word = stem.replace("_", "-")
+            if re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", base):
+                found[lang] = max(found.get(lang, 0), len(word))
+    if not found:
+        return None
+    best = max(found.values())
+    top = [lang for lang, size in found.items() if size == best]
+    return top[0] if len(top) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -160,7 +183,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and "core" not in langs)
+            or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +235,16 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {"core"}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs"], None),
+            (["tools/gate.d/30-perl.sh"], {"perl"}),
+            (["tools/gate.d/30-check.sh"], None),
+            (["tools/lint/check_fn_docs.py"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/gate.d/40-kotlin.sh"], {"kotlin", "java"}),
+            (["docs/x.md", "README.md", "AGENTS.md"], {"doc"}),
+            (["docs/x.md", "unknown.bin"], None),
         )
         if kept(files) != want
     ]
@@ -222,6 +256,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    left_out = shorten(text, {"core"})[1]
+    if any(CORE.match(t) for t in left_out) or not any(language(t) for t in left_out):
+        errors.append("tests only: a Rust step is left out or no language step is")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
