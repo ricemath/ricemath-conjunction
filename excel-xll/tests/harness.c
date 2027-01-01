@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <float.h>
 #include <math.h>
-static unsigned registered[34], registered_u[18], failures, freed;
+static unsigned registered[34], registered_u[18], registered_version, failures, freed;
 static const char *const names[] = {
 #define UDF(name, id, shape, args, help) #id,
 #include "udf_list.h"
@@ -69,6 +69,12 @@ static int text_is(const XLOPER12 *v, const char *s) {
 }
 __declspec(dllexport) int MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 static int register_plain(XLOPER12 **args) {
+    if (text_is(args[3], "CONJUNCTION.VERSION")) {
+        check(text_is(args[1], "xll_version") && text_is(args[2], "Q$"));
+        check(text_is(args[4], "") && text_is(args[6], "ricemath conjunction"));
+        check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+        ++registered_version; return 1;
+    }
     for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) {
         char name[80]; char proc[80];
         (void)snprintf(name, sizeof name, "CONJUNCTION.%s", names[i]);
@@ -502,6 +508,22 @@ static unsigned docs_check(XllModule dll) {
     return ok ? 0U : 1U;
 }
 #include "harness_u.h"
+/* Given the loaded XLL, a no-argument call returns the C library's version text. */
+static void version_checks(XllModule dll) {
+    typedef XLOPER12 *(*Version)(void);
+    Version version = NULL; XllProc address = xll_symbol(dll, "xll_version");
+    _Static_assert(sizeof version == sizeof address, "function pointer size");
+    memcpy((void *)&version, (const void *)&address, sizeof version);
+    check(registered_version == 1 && version != NULL);
+    if (version == NULL) { return; }
+    const char *expected = rm_conjunction_version();
+    check(expected != NULL && expected[0] != '\0');
+    if (expected == NULL) { return; }
+    const XLOPER12 *value = version();
+    check(value != NULL && text_is(value, expected));
+    value = version();
+    check(value != NULL && text_is(value, expected));
+}
 static void input_checks(XllModule dll) {
     typedef XLOPER12 *(*Rtn)(XLOPER12 *);
     Rtn rtn = NULL; XllProc address = xll_symbol(dll,"xll_rtn_frame");
@@ -533,6 +555,12 @@ int main(int argc, char **argv) {
     LOAD(small, "xll_pc_small_radius"); LOAD(maximum, "xll_pc_max_small_radius");
     if (open == NULL || principal == NULL || distance == NULL || small == NULL || maximum == NULL) { return 1; }
     check(open() == 1);
+    version_checks(dll);
+    if (argc == 3 && strcmp(argv[2], "--version") == 0) {
+        check(xll_unload(dll) != 0);
+        (void)printf("XLL version: %u failures\n", failures);
+        return failures == 0 ? 0 : 1;
+    }
     for (XllSize i = 0; i < sizeof names / sizeof names[0]; ++i) { check(registered[i] == 1); }
     rm_conjunction_principal2 p = {0}; rm_conjunction_pc_max m = {0}; double d = 0;
     rm_conjunction_encounter e = {2, 1, 4, 0.5, 3};
@@ -556,6 +584,6 @@ int main(int argc, char **argv) {
     failures += docs_check(dll);
     check(argc > 2); if (argc > 2) { failures += replay(dll, argv[2]); }
     check(freed > 0); check(xll_unload(dll) != 0);
-    (void)printf("XLL: 34 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
+    (void)printf("XLL: version, 34 plain and 18 uncertain registrations, bit comparisons and invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

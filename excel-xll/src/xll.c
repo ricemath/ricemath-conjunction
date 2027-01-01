@@ -168,6 +168,11 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
     for (XllSize i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)s[i]; }
     buffer[0] = (XCHAR)n; XLOPER12 value = {0}; value.xltype = xltypeStr; value.val.str = buffer; return value;
 }
+XLL_EXPORT XLOPER12 *xll_version(void);
+XLOPER12 *xll_version(void) {
+    static _Thread_local XCHAR version[256];
+    result = text(rm_conjunction_version(), version); return &result;
+}
 #include "xll_u.h"
 #define UDF(name, id, shape, args, help) shape(name)
 #include "udf_list.h"
@@ -199,6 +204,7 @@ static XLOPER12 text(const char *s, XCHAR *buffer) {
 #define TYPE_DIST3 "QQQQQ$"
 #define TYPE_DIST3C "QQQ$"
 static const struct { const char *proc, *type, *name, *args, *help; } registrations[] = {
+    {"xll_version", "Q$", "CONJUNCTION.VERSION", "", "Return the C library version as text."},
 #define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "CONJUNCTION." #id, args, help},
 #include "udf_list.h"
 #undef UDF
