@@ -105,7 +105,10 @@ fn the_textbook_erf_difference_fails() {
 #[test]
 fn principal_2d_f32_overflow_is_rejected() {
     let result = principal_2d(f32::MAX, f32::MAX / 2.0, f32::MAX);
-    assert!(matches!(result, Err(Error::NoValue { .. })));
+    assert!(matches!(
+        result,
+        Err(Error::NoValue { reason }) if reason.starts_with("the result is not a finite value")
+    ));
 }
 
 /// Given a finite eigenvalue near f32 range, when computed, then its finite value is retained.
