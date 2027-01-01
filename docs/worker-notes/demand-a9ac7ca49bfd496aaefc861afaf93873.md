@@ -6,3 +6,5 @@ Checked existing review regressions and generated form coverage; next reproduce 
 Generator, language coverage and Ruff pass. Refurb returns exit 0 on the number-form implementation and tests; its reported ValueError does not reproduce. Corrected mw-test invocation to use an explicit command.
 The focused-test runner defaults to cargo and has rejected Python arguments; inspecting its command syntax before retrying. Existing inventory examples are blank for several structured forms, so fallback samples are intentional.
 Added direct all-function plain-float dispatch regression coverage for criterion 3. Refurb passes for the entire Python package and generator.
+mw-test --full tests/dispatch_python_r.rs passes all 5 tests. Python mode in mw-test is unavailable: project configuration invokes Cargo, and default Python mode requires absent skybuild.pytest_basetemp. Running the four focused Python files directly without changing runner configuration.
+Rustfmt, root lint checker and self-test, Ruff check/format, generator check, language coverage and Refurb are clean. Waiting for focused Python tests and Clippy checks.
