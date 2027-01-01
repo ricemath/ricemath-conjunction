@@ -210,6 +210,10 @@ def self_test() -> None:
     assert check_text("\n0.3333333333333333", "sample.rs") == [
         "sample.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark",
     ]
+    assert check_text("fn f() {\n let x = 0.3333333333333333;\n}", "sample.rs") == [
+        "sample.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark",
+    ]
+    assert not check_text("fn f() {\n let x = 1.0 / 3.0;\n}", "sample.rs")
     print("check_exact_numbers self-test: ok")
 
 
