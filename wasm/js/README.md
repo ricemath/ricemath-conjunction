@@ -1270,8 +1270,8 @@ caller-owned output arrays; other absent ratio forms follow the shared inventory
 | `miss_vector_rtn` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `apsis_gap_batch` | The JavaScript binding has no caller-owned batch output adapter. |
 | `encounter_duration_batch` | The JavaScript binding has no caller-owned batch output adapter. |
-| `mahalanobis_3d` | Ratio and integer forms: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
-| `mahalanobis_3d_combined` | Ratio and integer forms: uncertain: to do; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `mahalanobis_3d` | Ratio and integer forms: uncertain: covariance matrix inputs; one standard deviation per element without the correlations is misleading; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
+| `mahalanobis_3d_combined` | Ratio and integer forms: uncertain: covariance matrix input; one standard deviation per element without the correlations is misleading; ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `mahalanobis_3d_batch` | The JavaScript binding has no caller-owned batch output adapter. |
 | `encounter_plane` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
 | `mahalanobis_2d` | Ratio and integer forms: ratio: structured real inputs are not supported by the generator; integer: structured real inputs are not supported by the generator |
