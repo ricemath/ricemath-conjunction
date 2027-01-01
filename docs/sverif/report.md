@@ -385,3 +385,35 @@ both precisions; copies remain independent comparable values. The disposition
 regression `d7_go_type_inventory_disposition` failed on the old SKIPPED row.
 This closes the original type inventory, without claiming mathematical route
 coverage or completeness for later public additions.
+
+## Recheck 5 after the last fixes (CONJ-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Base commit dab6f64. Each statement marked SKIPPED or no was checked by a command, not by the word `repaired`. Evidence, as command and output:
+
+- `python3 -I -c 'import mpmath'` exits 0, so the system interpreter serves as the oracle.
+- `cargo test --offline --test sverif`: 43 passed, 0 failed, 0 ignored.
+- `cargo test --offline --test pc_shape`: 5 passed, 0 failed, 0 ignored.
+- `grep -c ignore tests/sverif.rs` -> 0: no ignored test.
+- `python3 -I tools/sverif/fresh_points.py --date 2026-12-06` leaves `git status --short` empty: the oracle rows (O, S, X) reproduce byte for byte.
+
+Statement table (changes since recheck 3):
+
+| Statement | Result | Evidence |
+|---|---|---|
+| Statement D3.18 inverse iteration failure | closed (witness exists) | `d3_inverse_iteration_witnesses_both_types` and `d7_inverse_iteration_disposition_matches_witnesses` pass |
+| D5.14 Go type inventory | closed | `d7_go_type_inventory_disposition` passes; Go tests are run by the factory gate, not here |
+| D4.16 / D6.6 shape ordering | closed | `d4_orientation_scale_bounds_major_axis`, `d4_orientation_scale_major_axis_ratio`, `d6_shape_ordering_contract` pass; tests/pc_shape.rs passes |
+| D3.17 repeated root bits | closed | `d3_ellipsoid_tangent_repeated_root_bits` passes |
+| D3.1, D3.2, D3.12, D3.19, D3.20, D4.18, D1.18, D5.1, D5.15, D5.19, D7.3 | still SKIPPED or no | only a subset has a test (nonfinite and multifault rows, Pc scope); the finite special-value matrix, the output-overflow inventory and the all-API cross-precision statements have no test |
+
+Findings:
+
+- F1 OPEN, grade B. Open: D3.1 finite special-value matrix, D3.2 output-overflow inventory, and the SKIPPED statements named in the table. This task does not correct code. Not closed by any test run here.
+- F2, F3, F5 CLOSED (tests pass, see above).
+- F4 CLOSED: the spec wording, the ratio test and the public contract test pass.
+- Limit L1: D1.17 and the upstream inventory part of D1.1 cannot be closed. They need upstream texts that AGENTS.md does not allow us to read. They keep grade B and the reason is the source rule.
+- Whole gate: not run in this session; the factory runs it on the head.
+
+The grade is the lowest grade of the open findings (F1: B).
+
+SVERIF: B 2026-12-31 dab6f64
