@@ -1,0 +1,1 @@
+- Give each compiled-function stand-in a distinct identity in the Python number-form regression, so an incorrect name or precision in the wrapper chain fails validation.
