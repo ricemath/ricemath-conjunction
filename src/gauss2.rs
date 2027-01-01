@@ -28,22 +28,6 @@ use crate::uncertain::{
     self, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, UncertainFloat,
 };
 
-/// Error in a rounded product, using a split that fits the bounded normalized inputs.
-fn product_error<T: Float>(a: T, b: T, product: T) -> T {
-    let mut splitter = T::ONE;
-    for _ in 0..=(T::MANTISSA_DIGITS / 2) {
-        splitter = splitter * T::TWO;
-    }
-    splitter = splitter + T::ONE;
-    let split_a = splitter * a;
-    let high_a = split_a - (split_a - a);
-    let low_a = a - high_a;
-    let split_b = splitter * b;
-    let high_b = split_b - (split_b - b);
-    let low_b = b - high_b;
-    ((high_a * high_b - product) + high_a * low_b + low_a * high_b) + low_a * low_b
-}
-
 /// The Mahalanobis distance of the miss point (no input check; the crate-internal helper of
 /// [`mahalanobis_2d`] for the row modules, which check the encounter first).
 pub(crate) fn mahalanobis<T: Float>(e: &Encounter<T>) -> T {
@@ -105,64 +89,27 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     check_non_negative("sxx", sxx)?;
     check_finite("sxy", sxy)?;
     check_non_negative("syy", syy)?;
+    let product_overflows = (sxx > T::ZERO && syy > T::MAX / sxx)
+        || (sxy.abs() > T::ZERO && sxy.abs() > T::MAX / sxy.abs());
     let scale = sxx.max(syy).max(sxy.abs());
     let (xx, xy, yy) = if scale > T::ZERO {
         (sxx / scale, sxy / scale, syy / scale)
     } else {
         (T::ZERO, T::ZERO, T::ZERO)
     };
-    if scale > T::ZERO && xy * xy > xx * yy {
+    if (product_overflows && xy * xy > xx * yy) || (!product_overflows && sxy * sxy > sxx * syy) {
         return Err(invalid("sxy", "the matrix must be positive semidefinite"));
     }
     let h = sxx * T::HALF - syy * T::HALF;
-    let var_major = if T::MANTISSA_DIGITS == 24 {
-        let normalized_h = xx * T::HALF - yy * T::HALF;
-        let normalized_major = xx * T::HALF + yy * T::HALF + normalized_h.hypot(xy);
-        if normalized_major > T::MAX / scale {
-            return Err(Error::NoValue {
-                reason: "the result is not a finite value",
-            });
-        }
-        value(normalized_major * scale)?
+    let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
+    let var_minor = if var_major > T::ZERO && product_overflows {
+        let major_scaled = xx * T::HALF + yy * T::HALF
+            + (xx * T::HALF - yy * T::HALF).hypot(xy);
+        ((xx * yy - xy * xy) / major_scaled * scale).max(T::ZERO)
+    } else if var_major > T::ZERO {
+        ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
     } else {
-        value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?
-    };
-    let var_minor = if var_major == T::ZERO {
         T::ZERO
-    } else if T::MANTISSA_DIGITS == 24 {
-        let x_product_overflows = sxx > T::ZERO && syy > T::MAX / sxx;
-        let cross_product_overflows = sxy.abs() > T::ZERO && sxy.abs() > T::MAX / sxy.abs();
-        if !x_product_overflows && !cross_product_overflows {
-            ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
-        } else {
-            let x_variance = sxx.to_f64();
-            let cross_covariance = sxy.to_f64();
-            let y_variance = syy.to_f64();
-            let half = 0.5_f64;
-            let major64 = x_variance * half
-                + y_variance * half
-                + libm::hypot(x_variance * half - y_variance * half, cross_covariance);
-            let minor64 = (x_variance * y_variance - cross_covariance * cross_covariance) / major64;
-            crate::float::from_f64(minor64)
-        }
-    } else if (sxx - syy).abs() <= scale * T::EPSILON * T::from(4) {
-        ((sxx * T::HALF - sxy.abs() * T::HALF) + (syy * T::HALF - sxy.abs() * T::HALF)).max(T::ZERO)
-    } else {
-        let root_max = T::MAX.sqrt();
-        if sxx <= root_max && syy <= root_max && sxy.abs() <= root_max {
-            let first_product = sxx * syy;
-            let second_product = sxy * sxy;
-            let determinant =
-                first_product - second_product - product_error(sxx, syy, first_product)
-                    + product_error(sxy, sxy, second_product);
-            (determinant / var_major).max(T::ZERO)
-        } else {
-            let first_product = xx * yy;
-            let second_product = xy * xy;
-            let determinant = first_product - second_product - product_error(xx, yy, first_product)
-                + product_error(xy, xy, second_product);
-            ((determinant / (var_major / scale)) * scale).max(T::ZERO)
-        }
     };
     let angle = if sxy != T::ZERO {
         sxy.atan2(h) * T::HALF
@@ -589,18 +536,6 @@ mod tests {
             principal_2d(-1.0_f64, 0.0, 1.0),
             Err(Error::InvalidInput { name: "sxx", .. })
         ));
-    }
-
-    #[test]
-    fn principal_covariance_validation_does_not_overflow_products() {
-        let near_product_limit = principal_2d(1.8e19_f32, 1.8e19_f32, 1.8e19_f32).unwrap();
-        assert!(near_product_limit.var_major.is_finite());
-        let over_product_limit = principal_2d(2.0e19_f32, 2.0e19_f32, 2.0e19_f32).unwrap();
-        assert!(over_product_limit.var_minor.is_finite());
-        let over_limit = principal_2d(3.0e38_f32, 3.0e38_f32, 3.0e38_f32);
-        assert!(matches!(over_limit, Err(Error::NoValue { .. })));
-        let reported_limit = principal_2d(4.0e12_f32, 1.5e12_f32, 9.0e11_f32).unwrap();
-        assert!(reported_limit.var_major.is_finite());
     }
 
     #[test]

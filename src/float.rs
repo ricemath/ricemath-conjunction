@@ -11,9 +11,6 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
     pub trait Sealed {}
-    pub trait FromF64 {
-        fn from_f64(value: f64) -> Self;
-    }
     impl Sealed for f32 {}
     impl Sealed for f64 {}
 }
@@ -34,7 +31,6 @@ pub trait Float:
     + Div<Output = Self>
     + Neg<Output = Self>
     + private::Sealed
-    + private::FromF64
 {
     /// 0.
     const ZERO: Self;
@@ -160,11 +156,6 @@ macro_rules! impl_float {
      $hypot:path, $exp:path, $expm1:path, $ln:path, $ln1p:path, $sin:path, $cos:path,
      $tan:path, $asin:path, $acos:path, $atan:path, $atan2:path, $sinh:path, $cosh:path,
      $tanh:path, $asinh:path, $atanh:path, $erf:path, $erfc:path, $lgamma:path) => {
-        impl private::FromF64 for $t {
-            fn from_f64(value: f64) -> Self {
-                <$t as num_core::Scalar>::from_f64(value)
-            }
-        }
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -363,11 +354,6 @@ impl_float!(
     libm::erfc,
     libm::lgamma
 );
-
-/// Convert an `f64` intermediate into one of the sealed float types.
-pub(crate) fn from_f64<T: Float>(value: f64) -> T {
-    private::FromF64::from_f64(value)
-}
 
 #[cfg(test)]
 mod tests {
