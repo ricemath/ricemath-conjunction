@@ -110,3 +110,20 @@ fn every_overloaded_stub_function_lists_plain_first() {
         );
     }
 }
+
+/// Given Python number dispatch, the language coverage check accepts its completed forms.
+#[test]
+fn python_number_forms_have_no_obsolete_coverage_exceptions() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/check_language_functions.py"])
+        .current_dir(root)
+        .output()
+        .expect("run the language coverage check");
+    assert!(
+        output.status.success(),
+        "language coverage failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

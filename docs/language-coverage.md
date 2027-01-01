@@ -9,8 +9,6 @@ is missing and is on neither list.
 | language | function | reason |
 | --- | --- | --- |
 | wasm | `*_i64` | The forms of this language come with its own task. |
-| python | `*_ratio` | The forms of this language come with its own task. |
-| python | `*_i64` | The forms of this language come with its own task. |
 | go | `*_ratio` | The forms of this language come with its own task. |
 | go | `*_i64` | The forms of this language come with its own task. |
 | ada | `*_ratio` | The forms of this language come with its own task. |
