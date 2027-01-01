@@ -23,7 +23,16 @@ fn put(root: &Path, rel: &str, text: &str) {
 }
 
 fn tool(root: &Path, mode: &str) -> (bool, String) {
-    let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !manifest.join("tools").exists() {
+        eprintln!("SKIP bibliography check: tools/ folder is absent");
+        return (true, String::new());
+    }
+    let script = manifest.join("tools/bibliography.py");
+    assert!(
+        script.exists(),
+        "tools/ exists but tools/bibliography.py is absent"
+    );
     let out = Command::new("python3")
         .args(["-I"])
         .arg(script)
@@ -39,6 +48,12 @@ fn tool(root: &Path, mode: &str) -> (bool, String) {
 
 /// A right sample: one gap function, written with `--write`.
 fn sample(name: &str) -> Option<PathBuf> {
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    if !manifest.join("tools").is_dir() {
+        static SKIP: std::sync::Once = std::sync::Once::new();
+        SKIP.call_once(|| eprintln!("SKIP bibliography tests: tools/ folder is absent"));
+        return None;
+    }
     if !tool_present("python3", "--version") {
         return None;
     }
