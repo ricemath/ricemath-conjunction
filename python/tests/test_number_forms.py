@@ -92,6 +92,14 @@ def test_every_ratio_example(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", tuple(FORMS))
+def test_every_plain_form_preserves_bits(name: str) -> None:
+    """Given float inputs, dispatch preserves the original binding's result bits and errors."""
+    sample = _example(name) if name in RATIOS else tuple(_args(name))
+    plain = tuple(_map(x, float) for x in sample)
+    assert _outcome(getattr(rc, name), *plain) == _outcome(getattr(_functions, name), *plain)
+
+
+@pytest.mark.parametrize("name", tuple(FORMS))
 def test_every_single_form(name: str) -> None:
     """Every bound f32 form selects the existing single precision implementation."""
     numpy = pytest.importorskip("numpy")
