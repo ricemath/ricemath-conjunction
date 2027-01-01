@@ -110,10 +110,20 @@ def inexact_literals(code: str) -> list[str]:
         literal = token[0]
         if not literal[0].isdigit() or literal.lower().startswith(("0x", "0o", "0b")):
             continue
-        if token.start() and code[token.start() - 1] == ".":
+        if (
+            token.start()
+            and code[token.start() - 1] == "."
+            and not code[: token.start()].endswith("..")
+        ):
             continue
-        value = re.sub(r"_?f(?:32|64)$", "", literal)
-        if value == literal and not any(char in value for char in ".eE"):
+        decimal = re.fullmatch(
+            r"([0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9_]+)?)(f32|f64)?",
+            literal,
+        )
+        if not decimal:
+            continue
+        value, suffix = decimal.groups()
+        if not suffix and not any(char in value for char in ".eE"):
             continue
         denominator = Fraction(value.replace("_", "")).denominator
         if denominator & (denominator - 1):
@@ -155,6 +165,14 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "1.0;\n#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "3usize + 4isize + 5u128 + 6i64",
+        "1. + 2.f64_method() + 0..=3",
+        "'0'; b'1'; '\\n'; '\\x31'; '\\u{0031}';",
+        '"escaped \\" 0.1"; br##"0.1 " 0.3"##; cr"0.2";',
+        '/* // cited: fake */ 0.5; "// exact-ok-begin: fake";',
+        'r#"\n#[cfg(test)]\n0.3"#; 0.5;',
+        "// exact-ok-begin: formula pi\n0.3\n0.4\n// exact-ok-end",
+        "/* nested\n/* #[cfg(test)] */\n*/ 0.5;",
     )
     failing = (
         "0.3333333333333333",
@@ -170,6 +188,14 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// cited: ",
+        "// exact-ok-begin: pi\n0.1\n// exact-ok-end\n0.2",
+        "/* #[cfg(test)] */\n0.1",
+        '"// cited: fake"; 0.1;',
+        "/* // cited-begin: fake */ 0.1;",
+        "0..0.1; 0..=0.2; 0.1..0.3;",
+        "1.0e-3f64; 2e-3_f32; 1e-500;",
     )
     for text in passing:
         assert not check_text(text, "sample.rs"), text
