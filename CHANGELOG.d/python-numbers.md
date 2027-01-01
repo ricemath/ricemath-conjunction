@@ -1,0 +1,1 @@
+- Python selects indexed ratio and single precision forms from input types, checks integer conversion, and documents the forms omitted by the current binding.

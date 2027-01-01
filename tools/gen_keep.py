@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     ROOT / "capi" / "include" / "ricemath_conjunction.h",
     ROOT / "capi" / "include" / "ricemath_conjunction_uncertain.h",
+    ROOT / "capi" / "include" / "ricemath_conjunction_numbers.h",
 )
 OUT = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 DECLARATION = re.compile(r"^[A-Za-z_][\w \t]*?[ \t*]+(rm_conjunction_\w+)\(", re.MULTILINE)
@@ -40,9 +41,14 @@ def render(functions: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [
-        f"    AtomicPtr::new(ricemath_conjunction_capi::{name} as *mut ())," for name in functions
-    ]
+    for name in functions:
+        expression = f"ricemath_conjunction_capi::{name} as *mut ()"
+        line = f"    AtomicPtr::new({expression}),"
+        lines += (
+            [line]
+            if len(line) <= 100
+            else ["    AtomicPtr::new(", f"        {expression},", "    ),"]
+        )
     lines += ["];", ""]
     return "\n".join(lines)
 

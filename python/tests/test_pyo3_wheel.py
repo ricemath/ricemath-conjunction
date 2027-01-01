@@ -16,9 +16,12 @@ import typing
 import zipfile
 from importlib.resources import files
 from pathlib import Path
+from types import ModuleType
 
 import pyrmathconjunction as rc
 import pytest
+from pyrmathconjunction import _numbers, _pyo3
+from pyrmathconjunction._native import PROTOTYPES
 
 ROOT = Path(__file__).resolve().parents[2]
 ERRORS = (
@@ -85,6 +88,28 @@ def _wheel() -> Path:
     return Path(path)
 
 
+def test_number_dispatch_preserves_compiled_function_origin() -> None:
+    """Given compiled wrappers, number dispatch retains their original native functions."""
+    # A stand-in exercises the same wrapper chain without requiring an installed wheel.
+    compiled = ModuleType("compiled")
+
+    for name, _inputs, _result in PROTOTYPES:
+        for full in (name, f"{name}_f32"):
+
+            def native() -> float:
+                return 0.5
+
+            # Distinct objects catch wrappers that retain another name or precision.
+            setattr(compiled, full, native)
+    functions = _pyo3.functions(compiled)
+    namespace: dict[str, object] = dict(functions)
+    _numbers.install(namespace)
+    for name, function in namespace.items():
+        assert inspect.isfunction(function)
+        assert vars(function)["__wrapped__"] is functions[name]
+        assert inspect.unwrap(function) is getattr(compiled, name), name
+
+
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then _native_pyo3 is in use."""
     _wheel()
@@ -98,7 +123,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     for name in rc.__all__:
         value = getattr(rc, name)
         if inspect.isfunction(value):
-            wrapped = value.__wrapped__  # type: ignore[attr-defined]
+            wrapped = inspect.unwrap(value)
             assert wrapped is getattr(compiled, name), name
 
 

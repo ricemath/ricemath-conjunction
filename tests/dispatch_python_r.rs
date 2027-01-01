@@ -8,10 +8,14 @@ fn read(path: &str) -> String {
     fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {full}: {e}"))
 }
 
-/// Plain overload comes first: each in-scope stub function has the plain line, then the measured.
+/// The plain number-form overload accepts floats and precedes the measured overload.
 #[test]
 fn stub_plain_overload_precedes_measured_overload() {
     let stub = read("python/pyrmathconjunction/__init__.pyi");
+    assert!(
+        stub.lines()
+            .any(|line| line == "RealInput: TypeAlias = float | Fraction | Float32")
+    );
     let lines: Vec<&str> = stub.lines().collect();
     let mut seen = 0;
     for (i, line) in lines.iter().enumerate() {
@@ -19,7 +23,7 @@ fn stub_plain_overload_precedes_measured_overload() {
             if line.contains("Uncertain") {
                 assert_eq!(
                     lines[i - 2],
-                    "def pc_foster(e: Encounter, r: float) -> float: ..."
+                    "def pc_foster(e: Encounter, r: RealInput) -> float: ..."
                 );
                 assert_eq!(lines[i - 3], "@overload");
                 seen += 1;
@@ -105,4 +109,21 @@ fn every_overloaded_stub_function_lists_plain_first() {
             "{name}: the second overload is the measured one"
         );
     }
+}
+
+/// Given Python number dispatch, the language coverage check accepts its completed forms.
+#[test]
+fn python_number_forms_have_no_obsolete_coverage_exceptions() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let output = std::process::Command::new("python3")
+        .args(["-I", "tools/check_language_functions.py"])
+        .current_dir(root)
+        .output()
+        .expect("run the language coverage check");
+    assert!(
+        output.status.success(),
+        "language coverage failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

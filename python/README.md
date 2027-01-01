@@ -1468,6 +1468,66 @@ All results are Python floats or frozen dataclasses (a frozen dataclass is a sma
 The small-radius probability and its maxima are approximations.
 Outside the small-radius regime they can be more than one.
 
+
+Use the same function name for Python floats, integers, and `fractions.Fraction` values.
+All floats keep the usual double precision result. With only integers and fractions,
+the binding calls the C ratio form. The current ratio forms return rounded floats or
+result records, so a Fraction input does not promise an exact answer. An exact result,
+when an indexed form supplies one, is represented by `fractions.Fraction`.
+
+```python
+from fractions import Fraction
+import pyrmathconjunction as rc
+
+print(rc.normal_upper_tail(0.0))  # 0.5 (plain float)
+print(rc.normal_upper_tail(0))  # 0.5 (integer input)
+print(rc.normal_upper_tail(Fraction(0)))  # 0.5 (ratio input)
+```
+
+Output:
+
+```text
+0.5
+0.5
+0.5
+```
+
+A float mixed with integers or fractions selects the plain float form. Each integer
+must fit exactly in a Python float: `2**53 + 1` raises `ValueError`. This check also
+applies inside input records and arrays. Booleans raise `TypeError`. C ratio inputs
+must have a numerator and a positive denominator within signed 64-bit range; values
+outside that range raise `OverflowError`. A zero denominator is refused by `Fraction`
+before the function is called.
+
+If every real input (including record fields and array items) is `numpy.float32`,
+the name selects the single precision form. NumPy is optional and is never imported
+by this package. Mixed NumPy and Python floats select the plain float form.
+The existing explicit `_f32` names also remain available. A finite input above the
+single precision range raises `OverflowError` on that explicit route.
+
+```python
+import numpy as np
+import pyrmathconjunction as rc
+
+print(rc.normal_upper_tail(np.float32(0)))  # 0.5 (single precision)
+print(rc.normal_upper_tail_f32(0.0))  # 0.5 (explicit single precision)
+```
+
+Output:
+
+```text
+0.5
+0.5
+```
+
+The current state, vector, covariance, and array bindings have no ratio adapter;
+they keep their float and single precision forms. This includes the Monte Carlo
+array inputs. Batch functions without a Python binding remain unavailable.
+The [number form coverage page](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/python-number-forms.md) names every exception
+and explains the missing adapter or workspace. The inventory contains no exact
+Fraction result for the current Python functions.
+
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-conjunction/blob/main/docs/validation-report.json) compares 14 functions of the library with reference values.

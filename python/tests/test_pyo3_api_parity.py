@@ -18,12 +18,15 @@ import re
 import sys
 import tomllib
 from collections import abc
+from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 import pyrmathconjunction
 import pytest
-from pyrmathconjunction import _errors, _native
+from pyrmathconjunction import _errors, _native, _numbers, _pyo3
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmathconjunction._native_pyo3"
@@ -61,7 +64,7 @@ def pyo3() -> ModuleType:
         return sys.modules[NAME]
     loader = importlib.machinery.ExtensionFileLoader(NAME, path)
     spec = importlib.util.spec_from_file_location(NAME, path, loader=loader)
-    _require(spec is not None, f"no module spec for {path}")
+    assert spec is not None, f"no module spec for {path}"
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     sys.modules[NAME] = module
@@ -108,9 +111,18 @@ def _outcome(function: abc.Callable[..., object], *args: object) -> tuple[object
     return ("ok", _plain(result))
 
 
+@lru_cache
+def _public_pyo3(module: ModuleType) -> dict[str, abc.Callable]:
+    """Compare the public dispatcher on both backends, including its range checks."""
+    namespace: dict[str, object] = dict(_pyo3.functions(module))
+    namespace["_compiled"] = module
+    _numbers.install(namespace)
+    return {name: function for name, function in namespace.items() if callable(function)}
+
+
 def _same(pyo3: ModuleType, name: str, *args: object) -> tuple[object, ...]:
     want = _outcome(getattr(pyrmathconjunction, name), *args)
-    got = _outcome(getattr(pyo3, name), *args)
+    got = _outcome(_public_pyo3(pyo3)[name], *args)
     _require(got == want, f"{name}{args}: pyo3 {got} != ctypes {want}")
     return want
 
@@ -135,7 +147,7 @@ def test_every_public_name_has_the_same_signature(pyo3: ModuleType) -> None:
     _require(len(public) == 2 * len(_native.PROTOTYPES), f"{len(public)} public functions")
     for name, function in public.items():
         ours = getattr(pyo3, name, None)
-        _require(callable(ours), f"pyo3 has no function {name}")
+        assert callable(ours), f"pyo3 has no function {name}"
         want = _signature(function)
         got = _signature(ours)
         _require(all(p[2] is inspect.Parameter.empty for p in want), f"{name} has a default")
@@ -201,13 +213,14 @@ def test_buffer_inputs_are_accepted_and_checked(pyo3: ModuleType) -> None:
         ):
             change = {k: make(_tuple(SAMPLES[k])) for k in flat}
             _same(pyo3, name, *_args(name, **change))
+    plain_foster = cast("abc.Callable[..., object]", pyrmathconjunction.pc_foster)
     wrong = array.array("u", "ab")
     with pytest.raises(TypeError):
-        pyrmathconjunction.pc_foster(wrong, 1.0)
+        plain_foster(wrong, 1.0)
     with pytest.raises(TypeError):
         pyo3.pc_foster(wrong, 1.0)
     encounter = array.array("d", _tuple(SAMPLES["encounter"]))
-    _require(pyo3.pc_foster(encounter, 0.5) == pyrmathconjunction.pc_foster(encounter, 0.5))
+    _require(pyo3.pc_foster(encounter, 0.5) == plain_foster(encounter, 0.5))
 
 
 def _tuple(value: object) -> tuple[float, ...]:
@@ -269,3 +282,9 @@ def test_monte_carlo_draws_and_shapes(pyo3: ModuleType) -> None:
         result = getattr(pyrmathconjunction, name)(relative, (0.0,) * 36, 1.0, (0.0,) * 12, 0.05)
         _require(type(result.hits) is type(result.samples) is int)
         _require(result.hits == result.samples == 2)
+
+
+def test_ratio_backend_errors(pyo3: ModuleType) -> None:
+    """A ratio error has the exception class of the active Python backend."""
+    with pytest.raises(pyo3.InvalidInputError):
+        _public_pyo3(pyo3)["normal_interval"](Fraction(2), Fraction(1))
