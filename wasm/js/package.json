@@ -27,6 +27,8 @@
   "files": [
     "conjunction.js",
     "conjunction.d.ts",
+    "number-forms.js",
+    "number-forms.d.ts",
     "conjunction.wasm",
     "README.md",
     "LICENSE-MIT",

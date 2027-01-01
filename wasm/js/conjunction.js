@@ -1,5 +1,5 @@
 // JavaScript wrapper of the conjunction WebAssembly module. It computes nothing: every number comes
-// from the module. ES module for Node 22 and browsers; no import, no network.
+// from the module. ES module for Node 22 and browsers; numeric calls use no network.
 
 /** Status kinds of the C library, and the code of a wrong call of the module. */
 export const STATUS = Object.freeze({
@@ -35,6 +35,8 @@ export class ConjunctionError extends Error {
     this.reason = reason;
   }
 }
+
+import { installNumberForms } from './number-forms.js';
 
 // Field order of a record argument and of a result struct (the order of the Rust struct).
 /** @type {Record<string, string[]>} */
@@ -373,14 +375,18 @@ export async function load(source) {
         }
       };
     }
-    return Object.freeze(api);
+    return api;
   };
 
+  const f64 = precision('rm_conjunction_wasm_call');
+  const f32 = precision('rm_conjunction_wasm_call_f32');
+  installNumberForms(f64, f64, f32);
+  installNumberForms(f32, f64, f32);
   return Object.freeze({
     version,
     exports: x,
     functionNames,
-    f64: precision('rm_conjunction_wasm_call'),
-    f32: precision('rm_conjunction_wasm_call_f32'),
+    f64: Object.freeze(f64),
+    f32: Object.freeze(f32),
   });
 }
