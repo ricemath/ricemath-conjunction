@@ -89,12 +89,23 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     check_non_negative("sxx", sxx)?;
     check_finite("sxy", sxy)?;
     check_non_negative("syy", syy)?;
-    if sxy * sxy > sxx * syy {
+    let product_overflows = (sxx > T::ZERO && syy > T::MAX / sxx)
+        || (sxy.abs() > T::ZERO && sxy.abs() > T::MAX / sxy.abs());
+    let scale = sxx.max(syy).max(sxy.abs());
+    let (xx, xy, yy) = if scale > T::ZERO {
+        (sxx / scale, sxy / scale, syy / scale)
+    } else {
+        (T::ZERO, T::ZERO, T::ZERO)
+    };
+    if (product_overflows && xy * xy > xx * yy) || (!product_overflows && sxy * sxy > sxx * syy) {
         return Err(invalid("sxy", "the matrix must be positive semidefinite"));
     }
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
-    let var_minor = if var_major > T::ZERO {
+    let var_minor = if var_major > T::ZERO && product_overflows {
+        let major_scaled = xx * T::HALF + yy * T::HALF + (xx * T::HALF - yy * T::HALF).hypot(xy);
+        ((xx * yy - xy * xy) / major_scaled * scale).max(T::ZERO)
+    } else if var_major > T::ZERO {
         ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
     } else {
         T::ZERO
