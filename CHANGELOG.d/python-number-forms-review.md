@@ -1,0 +1,1 @@
+- Python wheel validation follows the full number-dispatch wrapper chain to the compiled function; a checkout regression covers both precisions of every bound function.
