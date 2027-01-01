@@ -103,8 +103,7 @@ pub fn principal_2d<T: Float>(sxx: T, sxy: T, syy: T) -> Result<Principal2<T>, E
     let h = sxx * T::HALF - syy * T::HALF;
     let var_major = value(sxx * T::HALF + syy * T::HALF + h.hypot(sxy))?;
     let var_minor = if var_major > T::ZERO && product_overflows {
-        let major_scaled = xx * T::HALF + yy * T::HALF
-            + (xx * T::HALF - yy * T::HALF).hypot(xy);
+        let major_scaled = xx * T::HALF + yy * T::HALF + (xx * T::HALF - yy * T::HALF).hypot(xy);
         ((xx * yy - xy * xy) / major_scaled * scale).max(T::ZERO)
     } else if var_major > T::ZERO {
         ((sxx * syy - sxy * sxy) / var_major).max(T::ZERO)
